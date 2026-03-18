@@ -12,7 +12,7 @@ ISSUER:                 Barclays Bank Plc
 INSTRUMENT TYPE:        Senior, Unsecured, Unsubordinated Negotiable
                         Certificate of Deposit (NCD)
 
-ISIN:                   GBBARC5BNCD5
+ISIN:                   GBG9639B1246
 CUSIP:                  G9639B124
 USI:                    BARCGB2LNCD202603179639B1
 ETR:                    barc-ncd-20260317-5bgbp-9639b1
@@ -110,18 +110,18 @@ RATING:                 A1/A/A+ (Moody's/S&P/Fitch)
                               HOLDER DETAILS
 --------------------------------------------------------------------------------
 
-HOLDER:                 Blackstone AuK Investments Limited
+HOLDER:                 Blackstone UK Investments Limited
 REGISTRATION:           OC301548
 JURISDICTION:           United Kingdom
 LEI:                    5493006WI0MV9FXLO130
-KORE ID:                KORE-BXAUK-37A46734-BEA6
+KORE ID:                KORE-BXUK-37A46734-BEA6
 
 ================================================================================
                     NEGOTIABLE CERTIFICATE OF DEPOSIT
                     Barclays Bank Plc
 ================================================================================
 
-ISIN: GBBARC5BNCD5                                    Issue Number: BARC-20260317-9639B1
+ISIN: GBG9639B1246                                    Issue Number: BARC-20260317-9639B1
 CUSIP: G9639B124                                  USI: BARCGB2LNCD202603179639B1
 ETR: barc-ncd-20260317-5bgbp-9639b1
 Issue Date: 2026-03-17                        Maturity Date: 2031-03-16
@@ -132,7 +132,7 @@ FOR VALUE RECEIVED, Barclays Bank Plc, 1 Churchill Place, Canary Wharf, London
 E14 5HP, United Kingdom, a company duly incorporated and existing under the laws
 of England and Wales, with its registered office at such address as may be
 designated from time to time (the "Issuer"), hereby issues and irrevocably
-promises to pay to Blackstone AuK Investments Limited (the "Holder") or to the Bearer of this Negotiable
+promises to pay to Blackstone UK Investments Limited (the "Holder") or to the Bearer of this Negotiable
 Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of
 GBP 5,000,000,000 (Five Billion Pounds Sterling), in lawful currency of the
 United Kingdom, on the Maturity Date, subject to the terms and conditions set
@@ -142,7 +142,7 @@ This Certificate is issued pursuant to a Courtesy Deposit arrangement whereby
 funds are transferred Treasury to Treasury from the Kore Collective Treasury
 Account held at Barclays Bank Plc to the Barclays Bank Plc Treasury Account.
 
-OWNERSHIP: This NCD is held by and registered in the name of Blackstone AuK
+OWNERSHIP: This NCD is held by and registered in the name of Blackstone UK
 Investments Limited, a company incorporated in the United Kingdom.
 
 The Issuer further covenants and agrees to pay interest on the outstanding
@@ -205,7 +205,7 @@ Date: 2026-03-17                           Date: 2026-03-17
 ================================================================================
 
 CLEARSTREAM:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   CoreLedger ISIN: CLBK202603179639B1
   Reference: CLR-5B-GBP-BARC-9639B12F
   Status: REGISTERED | LISTED | ELIGIBLE
@@ -213,14 +213,14 @@ CLEARSTREAM:
   Depository: CLEARSTREAM_BANKING_LUXEMBOURG
 
 EUROCLEAR:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   Reference: EUR-5B-GBP-BARC-9639B12F
   Status: REGISTERED | LISTED | ELIGIBLE
   Settlement System: EUROCLEAR_SYSTEM
   Depository: EUROCLEAR_BANK_BRUSSELS
 
 BINANCE CUSTODY:
-  ISIN: GBBARC5BNCD5
+  ISIN: GBG9639B1246
   CUSIP: G9639B124
   Reference: BNC-NCD-BARC-5BGBP-9639B12F
   Status: REGISTERED | ACTIVE

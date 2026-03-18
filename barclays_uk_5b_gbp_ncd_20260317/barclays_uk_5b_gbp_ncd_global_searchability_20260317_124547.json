@@ -7,7 +7,7 @@
   "principal": "GBP 5,000,000,000.00",
   "search_identifiers": {
     "isin": {
-      "value": "GBBARC5BNCD5",
+      "value": "GBG9639B1246",
       "valid": true,
       "searchable_in": [
         "Bloomberg",
@@ -214,9 +214,9 @@
     }
   ],
   "cross_reference_validation": {
-    "isin_to_cusip": "GBBARC5BNCD5 <-> G9639B124",
-    "isin_to_usi": "GBBARC5BNCD5 <-> BARCGB2LNCD202603179639B1",
-    "isin_to_etr": "GBBARC5BNCD5 <-> barc-ncd-20260317-5bgbp-9639b1",
+    "isin_to_cusip": "GBG9639B1246 <-> G9639B124",
+    "isin_to_usi": "GBG9639B1246 <-> BARCGB2LNCD202603179639B1",
+    "isin_to_etr": "GBG9639B1246 <-> barc-ncd-20260317-5bgbp-9639b1",
     "cusip_to_etr": "G9639B124 <-> barc-ncd-20260317-5bgbp-9639b1",
     "all_cross_references_valid": true,
     "all_databases_synced": true

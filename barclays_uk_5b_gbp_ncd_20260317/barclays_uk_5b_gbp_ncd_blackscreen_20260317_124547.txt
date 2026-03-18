@@ -26,7 +26,7 @@
   +-------------------+----------------------------------------------+
   | IDENTIFIER        | VALUE                                        |
   +-------------------+----------------------------------------------+
-  | ISIN              | GBBARC5BNCD5                                 |
+  | ISIN              | GBG9639B1246                                 |
   | CUSIP             | G9639B124                                    |
   | USI               | BARCGB2LNCD202603179639B1                    |
   | ETR               | barc-ncd-20260317-5bgbp-9639b1               |
@@ -74,11 +74,11 @@
                     HOLDER
 ================================================================================
 
-  ENTITY:           Blackstone AuK Investments Limited
+  ENTITY:           Blackstone UK Investments Limited
   REGISTRATION:     OC301548
   JURISDICTION:     United Kingdom
   LEI:              5493006WI0MV9FXLO130
-  KORE ID:          KORE-BXAUK-37A46734-BEA6
+  KORE ID:          KORE-BXUK-37A46734-BEA6
 
 ================================================================================
                     DEPOSITORY STATUS
