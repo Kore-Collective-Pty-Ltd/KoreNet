@@ -723,6 +723,7 @@ from korenet_infrastructure.services.africa_bank_africa_bank_united_african_king
 from korenet_infrastructure.services.africa_bank_africa_bank_african_development_bank import AfricaBankAfricanDevelopmentBank
 from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import AfricaBankAfreximbank
 from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
+from korenet_infrastructure.services.autonomous_orchestrator import AutonomousOrchestrator, PaymentInstruction
 
 def create_app(
     paypack_output_dir: str = "paypack_output",
@@ -14151,6 +14152,73 @@ def create_app(
         return item.to_dict()
 
 
+
+
+    # ── Autonomous Orchestrator (Go Live) ─────────────────────────
+    autonomous_orch = AutonomousOrchestrator(output_base_dir="autonomous_executions")
+
+    class AutonomousPaymentRequest(BaseModel):
+        """Request to execute an autonomous payment pipeline."""
+        sender_name: str = Field(..., description="Sender name")
+        sender_bank: str = Field(..., description="Sender bank name")
+        sender_bic: str = Field(..., description="Sender BIC (ISO 9362)")
+        sender_routing: str = Field(default="", description="Sender routing number")
+        sender_account: str = Field(..., description="Sender account")
+        sender_nostro: str = Field(default="", description="Sender nostro bank")
+        beneficiary_name: str = Field(..., description="Beneficiary name")
+        beneficiary_bank: str = Field(..., description="Beneficiary bank name")
+        beneficiary_bic: str = Field(..., description="Beneficiary BIC")
+        beneficiary_routing: str = Field(default="", description="Beneficiary routing number")
+        beneficiary_account: str = Field(..., description="Beneficiary account number")
+        beneficiary_account_type: str = Field(default="Current Account", description="Account type")
+        amount: float = Field(..., gt=0, description="Payment amount")
+        currency: str = Field(default="USD", description="ISO 4217 currency code")
+        reference: str = Field(..., description="Payment reference")
+        settlement_type: str = Field(default="T+0 RTGS", description="Settlement type")
+        urgency: str = Field(default="urgent", description="Urgency level")
+
+    @app.post("/api/v1/autonomous/execute", tags=["Autonomous Orchestrator"])
+    def autonomous_execute(req: AutonomousPaymentRequest):
+        """Execute the full autonomous pipeline for a payment."""
+        instruction = PaymentInstruction(
+            sender_name=req.sender_name,
+            sender_bank=req.sender_bank,
+            sender_bic=req.sender_bic,
+            sender_routing=req.sender_routing,
+            sender_account=req.sender_account,
+            sender_nostro=req.sender_nostro,
+            beneficiary_name=req.beneficiary_name,
+            beneficiary_bank=req.beneficiary_bank,
+            beneficiary_bic=req.beneficiary_bic,
+            beneficiary_routing=req.beneficiary_routing,
+            beneficiary_account=req.beneficiary_account,
+            beneficiary_account_type=req.beneficiary_account_type,
+            amount=req.amount,
+            currency=req.currency,
+            reference=req.reference,
+            settlement_type=req.settlement_type,
+            urgency=req.urgency,
+        )
+        execution = autonomous_orch.execute(instruction)
+        return execution.to_dict()
+
+    @app.get("/api/v1/autonomous/executions", tags=["Autonomous Orchestrator"])
+    async def autonomous_list_executions(limit: int = Query(default=50, ge=1, le=500)):
+        """List all autonomous pipeline executions."""
+        return autonomous_orch.list_executions(limit=limit)
+
+    @app.get("/api/v1/autonomous/executions/{execution_id}", tags=["Autonomous Orchestrator"])
+    async def autonomous_get_execution(execution_id: str):
+        """Get a specific autonomous pipeline execution by ID."""
+        execution = autonomous_orch.get_execution(execution_id)
+        if execution is None:
+            raise HTTPException(status_code=404, detail=f"Execution {execution_id} not found")
+        return execution.to_dict()
+
+    @app.get("/api/v1/autonomous/status", tags=["Autonomous Orchestrator"])
+    async def autonomous_status():
+        """Get the autonomous orchestrator status."""
+        return autonomous_orch.get_status()
 
     return app
 
