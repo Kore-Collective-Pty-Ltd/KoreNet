@@ -636,8 +636,25 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
 
+        #endregion
+
+        #region Helper Methods
+
+        private string? ExtractBearerToken(string? authorization)
+        {
+            if (string.IsNullOrEmpty(authorization))
+                return null;
+
+            if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                return authorization.Substring(7);
+
+            return authorization;
         }
-public class LickValidationRequest
+
+        #endregion
+    }
+
+    public class LickValidationRequest
     {
         public string Payload { get; set; } = string.Empty;
         public string Signature { get; set; } = string.Empty;
@@ -649,8 +666,10 @@ public class LickValidationRequest
     {
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object>? Data { get; set; }
+    }
 
-        [HttpPost("validate-global")]
+}
+
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.BankCode))
