@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
 using KoreNet.API.Handlers;
-using System.Text.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,7 +16,6 @@ namespace KoreNet.API.Controllers
     public class UniversalAccountsController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
-        private readonly IConfiguration _configuration;
         private readonly IVaultHandler _vaultHandler;
         private readonly ILogger<UniversalAccountsController> _logger;
 
@@ -40,12 +38,10 @@ namespace KoreNet.API.Controllers
 
         public UniversalAccountsController(
             ILickSigner lickSigner,
-            IConfiguration configuration,
             IVaultHandler vaultHandler,
             ILogger<UniversalAccountsController> logger)
         {
             _lickSigner = lickSigner;
-            _configuration = configuration;
             _vaultHandler = vaultHandler;
             _logger = logger;
         }
@@ -602,7 +598,11 @@ namespace KoreNet.API.Controllers
         {
             if (!ValidateLickAuth()) return LickUnauthorized();
 
-            var accounts = await GetVaultAccountsByInstitutionAsync(institution);
+            var allNostro = await GetNostroAccountsAsync();
+            var normalized = institution.ToLower().Replace("-", " ").Replace("_", " ");
+            var accounts = allNostro.Where(a =>
+                a.AccountName.ToLower().Contains(normalized)
+            ).ToList();
 
             return Ok(new
             {
@@ -627,7 +627,11 @@ namespace KoreNet.API.Controllers
         {
             if (!ValidateLickAuth()) return LickUnauthorized();
 
-            var accounts = await GetVaultAccountsByInstitutionAsync(institution);
+            var allNostro = await GetNostroAccountsAsync();
+            var normalized = institution.ToLower().Replace("-", " ").Replace("_", " ");
+            var accounts = allNostro.Where(a =>
+                a.AccountName.ToLower().Contains(normalized)
+            ).ToList();
 
             return Ok(new
             {
