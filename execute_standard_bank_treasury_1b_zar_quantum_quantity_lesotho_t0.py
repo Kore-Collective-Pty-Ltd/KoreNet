@@ -148,7 +148,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "9080000393009",
     "bankName": "Standard Lesotho Bank",
     "swiftCode": "SBICLSMX",
-    "branchCode": "JHB",
+    "branchCode": "063167",
     "branchName": "Maseru Mall Branch",
     "bankAddress": "Maseru Mall, Maseru, Lesotho",
     "accountType": "BUSINESS CURRENT ACCOUNT",
