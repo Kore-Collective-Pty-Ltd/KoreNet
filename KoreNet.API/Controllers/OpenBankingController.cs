@@ -537,12 +537,5 @@ namespace KoreNet.API.Controllers
         public string Region { get; set; } = "global";
         public bool IncludeBalances { get; set; } = false;
     }
-public class OpenBankingSyncRequest
-    {
-        public string BankSwift { get; set; } = string.Empty;
-        public string Region { get; set; } = "global";
-        public bool IncludeBalances { get; set; } = false;
-
-}
 
 }
