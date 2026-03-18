@@ -243,6 +243,11 @@ namespace KoreRouter.Module.Services
                 routes.Add(await CreateRtpRouteAsync(request));
             }
 
+            if (request.PreferredRails.Contains("INTERNAL") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateInternalRouteAsync(request));
+            }
+
             return routes.Where(r => r.Available).ToList();
         }
 
@@ -629,6 +634,37 @@ namespace KoreRouter.Module.Services
             };
         }
 
+        private async Task<OptimalRouteCandidate> CreateInternalRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "INTERNAL", "KORENET_INTERNAL");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "INTERNAL",
+                Provider = "KoreNet Internal Ledger",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 1, // Instant internal transfer
+                Available = request.SourceCurrency == request.TargetCurrency,
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "INTERNAL",
+                        Provider = "KoreNet Internal Ledger",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 1,
+                        Description = "KoreNet internal ledger transfer"
+                    }
+                }
+            };
+        }
+
         private async Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
         {
             _logger.LogInformation("Calculating fixed fee for {RailType} via {Provider}", railType, provider);
@@ -653,6 +689,7 @@ namespace KoreRouter.Module.Services
                 "FASTER_PAYMENTS" => 0.10,
                 "TARGET2" => 0.80,
                 "RTP" => 0.25,
+                "INTERNAL" => 0.0,
                 _ => 10.0
             };
         }
