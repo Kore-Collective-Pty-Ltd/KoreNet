@@ -8,7 +8,7 @@
     "registration_id": "ISIN-REG-BARC5B9639B12F",
     "instrument_type": "NCD",
     "issuer": "Barclays Bank Plc",
-    "holder": "Blackstone AuK Investments Limited",
+    "holder": "Blackstone UK Investments Limited",
     "principal": 5000000000.0,
     "currency": "GBP",
     "issue_date": "2026-03-17T12:45:47.643688+00:00",
@@ -71,7 +71,7 @@
     "holder_registration": "OC301548",
     "holder_jurisdiction": "United Kingdom",
     "holder_lei": "5493006WI0MV9FXLO130",
-    "holder_kore_id": "KORE-BXAUK-37A46734-BEA6"
+    "holder_kore_id": "KORE-BXUK-37A46734-BEA6"
   },
   "visibility_state": "SPENDABLE",
   "node_desk_status": "FINAL",
