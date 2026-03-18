@@ -162,7 +162,8 @@ class ISINRegistry:
         ncd_id: str = None,
         coreledger_ref: str = None,
         deposit_reference: str = None,
-        additional_data: Dict[str, Any] = None
+        additional_data: Dict[str, Any] = None,
+        nsin_base: str = None
     ) -> Dict[str, Any]:
         """
         Register a new ISIN in the registry.
@@ -180,12 +181,13 @@ class ISINRegistry:
             coreledger_ref: CoreLedger reference (optional)
             deposit_reference: Deposit reference (optional)
             additional_data: Additional metadata (optional)
+            nsin_base: Optional 9-character NSIN base to embed in the ISIN (e.g., a valid CUSIP)
         
         Returns:
             Registration record with generated ISIN
         """
         # Generate valid ISIN
-        isin = generate_valid_isin(country_code)
+        isin = generate_valid_isin(country_code, nsin_base=nsin_base)
         
         # Generate CoreLedger ISIN reference
         coreledger_isin = f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
@@ -220,7 +222,10 @@ class ISINRegistry:
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
-            "additional_data": additional_data or {}
+            "additional_data": additional_data or {},
+            "searchable_identifiers": {
+                "cusip": nsin_base or "",
+            }
         }
         
         # Store in registry
