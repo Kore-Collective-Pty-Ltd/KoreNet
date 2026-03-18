@@ -12,11 +12,15 @@ public static class DependencyInjection
         services.AddHttpClient<FIXAdapter>();
         services.AddHttpClient<FpMLAdapter>();
         services.AddHttpClient<CardSettlementAdapter>();
+        services.AddHttpClient<RTGSAdapter>();
+        services.AddHttpClient<PASAAdapter>();
 
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<ACHAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<FIXAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<FpMLAdapter>());
         services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<CardSettlementAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<RTGSAdapter>());
+        services.AddScoped<IMessagingRailAdapter>(sp => sp.GetRequiredService<PASAAdapter>());
 
         return services;
     }
