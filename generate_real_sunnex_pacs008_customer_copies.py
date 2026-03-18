@@ -374,7 +374,7 @@ def generate_qr_code(data: str) -> BytesIO:
 
 def generate_barcode_image(data: str) -> BytesIO:
     """Generate Code128 barcode image."""
-    clean = data.replace("-", "").replace("/", "").replace(" ", "")[:30]
+    clean = data.replace("-", "").replace("/", "").replace(" ", "")
     code128 = barcode.get_barcode_class("code128")
     bc = code128(clean, writer=ImageWriter())
     buf = BytesIO()
