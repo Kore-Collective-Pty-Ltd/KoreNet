@@ -36,7 +36,8 @@
     "entity_name": "Blackstone AuK Investments Limited",
     "registration_number": "OC301548",
     "jurisdiction": "United Kingdom",
-    "lei": "5493006WI0MV9FXLO130"
+    "lei": "5493006WI0MV9FXLO130",
+    "kore_id": "KORE-BXAUK-37A46734-BEA6"
   },
   "depository_registrations": {
     "clearstream": {
@@ -82,8 +83,8 @@
   "visibility_state": "SPENDABLE",
   "node_desk_status": "FINAL",
   "pasa_required": false,
-  "resync_timestamp": "2026-03-17T12:45:47.643688+00:00",
-  "resync_status": "INTL_RESYNCED",
+  "resync_timestamp": "2026-03-18T10:47:06.734099+00:00",
+  "resync_status": "INTL_RESYNCED_AMENDMENT",
   "truthful_pipeline": true,
   "ledger_merge": "CONSENSUS",
   "sweep_status": "SWEPT",
