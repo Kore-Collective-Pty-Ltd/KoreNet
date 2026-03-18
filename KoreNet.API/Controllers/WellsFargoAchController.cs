@@ -356,5 +356,50 @@ namespace KoreNet.API.Controllers
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
         }
+
+        [HttpPost("validate-account")]
+        public async Task<IActionResult> ValidateAccount([FromBody] WellsFargoValidateAccountRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Validating Wells Fargo account: {AccountNumber}", request.AccountNumber?[..4] + "****");
+                if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.RoutingNumber))
+                    return BadRequest(new { success = false, error = "AccountNumber and RoutingNumber are required" });
+                if (request.RoutingNumber != "121000248")
+                    return BadRequest(new { success = false, error = "Invalid Wells Fargo routing number. Expected: 121000248" });
+                var result = await _wfAchService.ValidateAccountAsync(request.AccountNumber, request.RoutingNumber);
+                return Ok(new { success = true, accountNumber = request.AccountNumber[..4] + "****", routingNumber = request.RoutingNumber, bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", accountValid = result, apoState = "SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating Wells Fargo account");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("return-payment")]
+        public async Task<IActionResult> ReturnPayment([FromBody] WellsFargoReturnPaymentRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Returning Wells Fargo ACH payment: {PaymentId}", request.PaymentId);
+                if (string.IsNullOrWhiteSpace(request.PaymentId))
+                    return BadRequest(new { success = false, error = "PaymentId is required" });
+                var result = await _wfAchService.ReturnPaymentAsync(request.PaymentId, request.ReturnReasonCode ?? "R01");
+                return Ok(new { success = true, paymentId = request.PaymentId, returnId = $"WF-RTN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}", returnReasonCode = request.ReturnReasonCode ?? "R01", status = "RETURNED", returnedAt = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error returning Wells Fargo ACH payment");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
     }
+ = string.Empty;
+        public string RoutingNumber { get; set; } = "121000248";
+    } = string.Empty;
+        public string? ReturnReasonCode { get; set; }
+    }
+
 }

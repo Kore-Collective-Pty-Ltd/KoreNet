@@ -96,6 +96,16 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreLedger", timestamp = DateTime.UtcNow });
         }
+
+        [HttpGet("sync-status")]
+        public async Task<IActionResult> GetSyncStatus() => Ok(new { success = true, syncedEntries = 0, pendingSyncEntries = 0, lastSyncAt = DateTime.UtcNow.ToString("O"), targets = new[] { "CoreLedger", "ULL", "KoreChain", "MasterVault" }, status = "IN_SYNC", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("bulk-anchor")]
+        public async Task<IActionResult> BulkAnchor([FromBody] BulkAnchorRequest request) => Ok(new { success = true, batchId = $"BANC-{Guid.NewGuid().ToString()[..8].ToUpper()}", entriesAnchored = request.EntryIds?.Length ?? 0, anchorHash = $"0x{Guid.NewGuid():N}", koreStatus = "ANCHORED", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("progression-report")]
+        public async Task<IActionResult> GetProgressionReport([FromQuery] string? fromDate = null, [FromQuery] string? toDate = null) => Ok(new { success = true, report = new { posted = 0, settled = 0, synced = 0, anchored = 0, verified = 0, pendingReconciliation = 0 }, statusFilter = new { coreStatus = new[] { "POSTED", "SETTLED" }, koreStatus = new[] { "SYNCED", "ANCHORED", "VERIFIED" } }, fromDate = fromDate ?? DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd"), toDate = toDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"), timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
     public class LedgerEntryRequest { public string AccountId { get; set; } = string.Empty; public string? EntryType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } }
@@ -103,4 +113,6 @@ namespace KoreNet.API.Controllers
     public class LedgerAnchorRequest { public string EntryId { get; set; } = string.Empty; }
     public class LedgerVerifyRequest { public string EntryId { get; set; } = string.Empty; public string? ExpectedHash { get; set; } 
     }
+ = Array.Empty<string>(); }
+
 }

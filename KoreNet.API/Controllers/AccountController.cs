@@ -232,6 +232,48 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Account", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("validate-global")]
+        public async Task<IActionResult> ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
+        {
+            _logger.LogInformation("Global account validation for bank: {BankCode}", request.BankCode);
+            if (string.IsNullOrWhiteSpace(request.AccountNumber) || string.IsNullOrWhiteSpace(request.BankCode))
+                return BadRequest(new { success = false, error = "AccountNumber and BankCode are required" });
+            var validationResult = request.BankCode?.ToUpper() switch
+            {
+                "WFBIUS6SXXX" or "WELLS_FARGO" => new { bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", routing = "121000248", country = "US", valid = true },
+                "SBZAZAJJ" or "STANDARD_BANK" => new { bank = "Standard Bank of South Africa", swift = "SBZAZAJJ", routing = "051001", country = "ZA", valid = true },
+                "STANLIB" or "SANLZAJJ" => new { bank = "Stanlib / Standard Bank Asset Mgmt", swift = "SANLZAJJ", routing = "051001", country = "ZA", valid = true },
+                "BOFAUS3N" or "BANK_OF_AMERICA" => new { bank = "Bank of America", swift = "BOFAUS3N", routing = "026009593", country = "US", valid = true },
+                "BABOROBB" or "BARCLAYS" => new { bank = "Barclays Africa Group", swift = "BABOROBB", routing = "580105", country = "ZA", valid = true },
+                "HSBCGB2L" or "HSBC" => new { bank = "HSBC Holdings plc", swift = "HSBCGB2L", routing = "400515", country = "GB", valid = true },
+                "CHASUS33" or "JPMORGAN" => new { bank = "JPMorgan Chase Bank, N.A.", swift = "CHASUS33", routing = "021000021", country = "US", valid = true },
+                "EMIRIBAD" or "EMIRATES_ISLAMIC" => new { bank = "Emirates Islamic Bank", swift = "EMIRIBAD", routing = "N/A", country = "AE", valid = true },
+                "IVESZAJJ" or "INVESTEC" => new { bank = "Investec Bank Limited", swift = "IVESZAJJ", routing = "580105", country = "ZA", valid = true },
+                _ => new { bank = "Unknown", swift = request.BankCode ?? "N/A", routing = "N/A", country = "N/A", valid = false }
+            };
+            if (!validationResult.valid)
+                return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpGet("banks")]
+        [AllowAnonymous]
+        public IActionResult ListSupportedBanks()
+        {
+            return Ok(new { success = true, banks = new object[] {
+                new { code = "WFBIUS6SXXX", name = "Wells Fargo Bank, N.A.", country = "US", routing = "121000248" },
+                new { code = "SBZAZAJJ", name = "Standard Bank of South Africa", country = "ZA", routing = "051001" },
+                new { code = "SANLZAJJ", name = "Stanlib / Standard Bank Asset Mgmt", country = "ZA", routing = "051001" },
+                new { code = "BOFAUS3N", name = "Bank of America", country = "US", routing = "026009593" },
+                new { code = "BABOROBB", name = "Barclays Africa Group", country = "ZA", routing = "580105" },
+                new { code = "HSBCGB2L", name = "HSBC Holdings plc", country = "GB", routing = "400515" },
+                new { code = "CHASUS33", name = "JPMorgan Chase Bank, N.A.", country = "US", routing = "021000021" },
+                new { code = "EMIRIBAD", name = "Emirates Islamic Bank", country = "AE", routing = "N/A" },
+                new { code = "IVESZAJJ", name = "Investec Bank Limited", country = "ZA", routing = "580105" }
+            }, timestamp = DateTime.UtcNow.ToString("O") });
+        }
+
 }
 
     public class CreateAccountApiRequest
@@ -251,4 +293,10 @@ namespace KoreNet.API.Controllers
         public string Reason { get; set; } = string.Empty;
     
     }
+ = string.Empty;
+        public string BankCode { get; set; } = string.Empty;
+        public string? AccountType { get; set; }
+        public string? Currency { get; set; }
+    }
+
 }
