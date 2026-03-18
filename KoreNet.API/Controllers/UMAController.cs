@@ -530,8 +530,19 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UMA", timestamp = DateTime.UtcNow });
 
+        #endregion
+
+        #region Private Methods
+
+        private static string GenerateTraceId()
+        {
+            return $"API-UMA-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48).ToUpper();
         }
-public class UMAPaymentRequestDto
+
+        #endregion
+    }
+
+    public class UMAPaymentRequestDto
     {
         public string SenderUmaAddress { get; set; } = string.Empty;
         public string ReceiverUmaAddress { get; set; } = string.Empty;
