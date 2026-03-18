@@ -42,13 +42,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OnOffRamp", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
-    
-
-    public class RampRequest { public decimal Amount { get; set; } public string? FiatCurrency { get; set; } public string? CryptoAsset { get; set; } 
-    }
-public class RampRequest { public decimal Amount { get; set; } public string? FiatCurrency { get; set; } public string? CryptoAsset { get; set; }
-
-}
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -76,5 +69,7 @@ public class RampRequest { public decimal Amount { get; set; } public string? Fi
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OnOffRamp", timestamp = DateTime.UtcNow });
+    }
 
+    public class RampRequest { public decimal Amount { get; set; } public string? FiatCurrency { get; set; } public string? CryptoAsset { get; set; } }
 }

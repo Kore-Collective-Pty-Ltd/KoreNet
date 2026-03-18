@@ -94,6 +94,5 @@ namespace KoreNet.API.Controllers
 
     public class CitizenRegisterRequest { public string Name { get; set; } = string.Empty; public string? Email { get; set; } }
     public class ProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } }
-    public class VoteRequest { public string Vote { get; set; } = "YES"; 
-    }
+    public class VoteRequest { public string Vote { get; set; } = "YES"; }
 }
