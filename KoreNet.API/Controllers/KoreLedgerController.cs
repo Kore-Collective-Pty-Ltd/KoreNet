@@ -111,8 +111,8 @@ namespace KoreNet.API.Controllers
     public class LedgerEntryRequest { public string AccountId { get; set; } = string.Empty; public string? EntryType { get; set; } public decimal Amount { get; set; } public string? Currency { get; set; } }
     public class LedgerReconcileRequest { public string AccountId { get; set; } = string.Empty; public string? FromDate { get; set; } public string? ToDate { get; set; } }
     public class LedgerAnchorRequest { public string EntryId { get; set; } = string.Empty; }
-    public class LedgerVerifyRequest { public string EntryId { get; set; } = string.Empty; public string? ExpectedHash { get; set; } 
-    }
- = Array.Empty<string>(); }
+    public class LedgerVerifyRequest { public string EntryId { get; set; } = string.Empty; public string? ExpectedHash { get; set; } }
+
+    public class BulkAnchorRequest { public string[] EntryIds { get; set; } = Array.Empty<string>(); }
 
 }
