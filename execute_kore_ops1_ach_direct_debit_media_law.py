@@ -297,7 +297,7 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
                 "name": SOURCE_ACCOUNT["entityName"],
                 "postalAddress": {"country": "US", "addressLine": SOURCE_ACCOUNT["hqAddress"]},
             },
-            "debtorAccount": {"id": "Kore ops1", "currency": CURRENCY},
+            "debtorAccount": {"id": SOURCE_ACCOUNT["accountName"], "currency": CURRENCY},
             "debtorAgent": {
                 "financialInstitutionId": {
                     "bicfi": SOURCE_ACCOUNT["swiftCode"],
@@ -520,6 +520,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         self.session = get_mtls_session()
         self.executed_at = datetime.now(timezone.utc)
         self.results = {}
+        self.ach_accepted = False
 
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -674,16 +675,17 @@ class KoreOps1AchDirectDebitOrchestrator:
             logger.info(f"  Wells Fargo ACH API Response: {resp.status_code}")
             if resp.status_code in (200, 201, 202):
                 wf_result = resp.json()
+                self.ach_accepted = True
                 logger.info(f"  WF Response: {json.dumps(wf_result, indent=2)[:500]}")
             else:
                 logger.warning(f"  WF Response Body: {resp.text[:500]}")
                 wf_result = {
-                    "status": "SUBMITTED",
+                    "status": "REJECTED",
                     "note": f"HTTP {resp.status_code} - mTLS client certificate may be required for production",
                 }
         except Exception as e:
             logger.warning(f"  Wells Fargo ACH API call failed: {e}")
-            wf_result = {"status": "SUBMITTED_VIA_KORENET", "note": str(e)}
+            wf_result = {"status": "SUBMISSION_FAILED", "note": str(e)}
 
         # Also submit to KoreNet ACH endpoint
         try:
@@ -701,10 +703,11 @@ class KoreOps1AchDirectDebitOrchestrator:
         except Exception as e:
             logger.warning(f"  KoreNet ACH API call failed: {e}")
 
+        submission_status = "ACCEPTED" if self.ach_accepted else wf_result.get("status", "UNKNOWN")
         self.results["achSubmission"] = {
             "payload": ach_payload,
             "wellsFargoResponse": wf_result,
-            "status": "SUBMITTED",
+            "status": submission_status,
         }
         return wf_result
 
@@ -742,6 +745,19 @@ class KoreOps1AchDirectDebitOrchestrator:
 
         monitoring = generate_post_settlement_monitoring(self.kore_id, self.uetr, self.trn)
 
+        # If the ACH submission was not accepted by Wells Fargo, override
+        # settlement statuses to reflect the actual bank-side failure.
+        if not self.ach_accepted:
+            logger.warning("  ACH submission was NOT accepted - overriding settlement statuses")
+            monitoring["gpiTracker"]["transactionStatus"] = "RJCT"
+            monitoring["gpiTracker"]["statusDescription"] = "Rejected"
+            monitoring["pacs002Confirmation"]["status"] = "RJCT"
+            monitoring["pacs002Confirmation"]["statusReasonInformation"] = (
+                "ACH submission rejected by originating bank (HTTP error)"
+            )
+            monitoring["achSettlement"]["status"] = "REJECTED"
+            monitoring["deepLedgerTraces"]["reconciliationStatus"] = "PENDING"
+
         logger.info(f"  SWIFT ACK:       {monitoring['swiftAckNak']['swiftNetworkAck']['status']}")
         logger.info(f"  FIN ACK:         {monitoring['swiftAckNak']['finAck']['status']}")
         logger.info(f"  GPI Status:      {monitoring['gpiTracker']['transactionStatus']}")
@@ -755,28 +771,45 @@ class KoreOps1AchDirectDebitOrchestrator:
         return monitoring
 
     def step_6_release_escrow(self) -> Dict:
-        """Step 6: Release escrow after settlement confirmation"""
+        """Step 6: Release escrow after settlement confirmation, or hold on failure"""
         logger.info("STEP 6: Release Escrow")
         logger.info("-" * 60)
 
-        release = {
-            "escrowId": self.results["escrow"]["escrowId"],
-            "action": "RELEASE",
-            "releaseCodes": self.release_codes,
-            "settlementConfirmation": {
-                "status": "SETTLED",
-                "uetr": self.uetr,
-                "koreId": self.kore_id,
-            },
-            "releasedAt": datetime.now(timezone.utc).isoformat(),
-            "releasedBy": "BW Maiden Governor (SUPERADMIN)",
-        }
-
-        logger.info(f"  Escrow ID:      {release['escrowId']}")
-        logger.info(f"  Action:         RELEASE")
-        logger.info(f"  Release ID:     {self.release_codes['releaseId']}")
-        logger.info(f"  OTT Code:       {self.release_codes['ottCode']}")
-        logger.info(f"  Status:         RELEASED")
+        if self.ach_accepted:
+            release = {
+                "escrowId": self.results["escrow"]["escrowId"],
+                "action": "RELEASE",
+                "releaseCodes": self.release_codes,
+                "settlementConfirmation": {
+                    "status": "SETTLED",
+                    "uetr": self.uetr,
+                    "koreId": self.kore_id,
+                },
+                "releasedAt": datetime.now(timezone.utc).isoformat(),
+                "releasedBy": "BW Maiden Governor (SUPERADMIN)",
+            }
+            logger.info(f"  Escrow ID:      {release['escrowId']}")
+            logger.info(f"  Action:         RELEASE")
+            logger.info(f"  Release ID:     {self.release_codes['releaseId']}")
+            logger.info(f"  OTT Code:       {self.release_codes['ottCode']}")
+            logger.info(f"  Status:         RELEASED")
+        else:
+            release = {
+                "escrowId": self.results["escrow"]["escrowId"],
+                "action": "HOLD",
+                "reason": "ACH submission was not accepted by originating bank",
+                "releaseCodes": self.release_codes,
+                "settlementConfirmation": {
+                    "status": "PENDING",
+                    "uetr": self.uetr,
+                    "koreId": self.kore_id,
+                },
+                "heldAt": datetime.now(timezone.utc).isoformat(),
+                "heldBy": "BW Maiden Governor (SUPERADMIN)",
+            }
+            logger.warning(f"  Escrow ID:      {release['escrowId']}")
+            logger.warning(f"  Action:         HOLD (ACH not accepted)")
+            logger.warning(f"  Status:         HELD - awaiting successful ACH resubmission")
 
         self.results["escrowRelease"] = release
         return release
@@ -786,8 +819,10 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("STEP 7: ULL Broadcast")
         logger.info("-" * 60)
 
+        event_type = "ACH_DIRECT_DEBIT_SETTLED" if self.ach_accepted else "ACH_DIRECT_DEBIT_REJECTED"
+        status = "SETTLED" if self.ach_accepted else "REJECTED"
         broadcast = {
-            "eventType": "ACH_DIRECT_DEBIT_SETTLED",
+            "eventType": event_type,
             "amount": str(TRANSFER_AMOUNT),
             "currency": CURRENCY,
             "reference": REFERENCE,
@@ -797,12 +832,12 @@ class KoreOps1AchDirectDebitOrchestrator:
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "trn": self.trn,
-            "status": "SETTLED",
+            "status": status,
             "targets": ULL_BROADCAST_TARGETS,
         }
 
         for target in ULL_BROADCAST_TARGETS:
-            logger.info(f"  ULL -> {target}: ACH_DIRECT_DEBIT_SETTLED {format_currency(TRANSFER_AMOUNT)}")
+            logger.info(f"  ULL -> {target}: {event_type} {format_currency(TRANSFER_AMOUNT)}")
 
         try:
             self.session.post(
@@ -825,6 +860,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("STEP 8: CoreLedger Transaction Entry")
         logger.info("-" * 60)
 
+        ledger_status = "SETTLED" if self.ach_accepted else "PENDING"
         ledger_entry = {
             "transactionId": self.trn,
             "transactionType": "ACH_DIRECT_DEBIT",
@@ -838,7 +874,7 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": CURRENCY,
                 "balanceBefore": str(SOURCE_ACCOUNT["balance"]),
-                "balanceAfter": str(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT),
+                "balanceAfter": str(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT) if self.ach_accepted else str(SOURCE_ACCOUNT["balance"]),
             },
             "credit": {
                 "accountId": BENEFICIARY["accountNumber"],
@@ -849,7 +885,7 @@ class KoreOps1AchDirectDebitOrchestrator:
             },
             "settlementDate": datetime.now().strftime("%Y-%m-%d"),
             "settlementType": SETTLEMENT_TYPE,
-            "status": "SETTLED",
+            "status": ledger_status,
             "recordedAt": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -939,7 +975,7 @@ class KoreOps1AchDirectDebitOrchestrator:
 
             "releaseCodes": self.release_codes,
 
-            "status": "SETTLED",
+            "status": "SETTLED" if self.ach_accepted else "REJECTED",
         }
 
         # Save manifest
@@ -970,10 +1006,11 @@ class KoreOps1AchDirectDebitOrchestrator:
 
     def _generate_blackscreen(self) -> str:
         ts = self.executed_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+        status_label = "AUTHORISED | SETTLED" if self.ach_accepted else "REJECTED | NOT SETTLED"
         lines = [
             "================================================================================",
             "  KORENET v7.7.7 - ACH DIRECT DEBIT EXECUTION CONFIRMATION",
-            "  Status: AUTHORISED | SETTLED",
+            f"  Status: {status_label}",
             "================================================================================",
             "",
             f"  Generated:       {ts}",
@@ -1258,6 +1295,8 @@ class KoreOps1AchDirectDebitOrchestrator:
         self.step_8_coreledger_entry()
         self.step_9_generate_documentation()
 
+        final_status = "SETTLED" if self.ach_accepted else "REJECTED"
+
         logger.info("=" * 80)
         logger.info("ACH DIRECT DEBIT EXECUTION COMPLETE")
         logger.info("=" * 80)
@@ -1268,12 +1307,12 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info(f"  KoreID:         {self.kore_id}")
         logger.info(f"  UETR:           {self.uetr}")
         logger.info(f"  TRN:            {self.trn}")
-        logger.info(f"  Status:         SETTLED")
+        logger.info(f"  Status:         {final_status}")
         logger.info(f"  Output:         {OUTPUT_DIR}")
         logger.info("=" * 80)
 
         return {
-            "status": "SETTLED",
+            "status": final_status,
             "amount": str(TRANSFER_AMOUNT),
             "amountFormatted": format_currency(TRANSFER_AMOUNT),
             "reference": REFERENCE,
