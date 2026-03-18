@@ -438,7 +438,26 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Bond", timestamp = DateTime.UtcNow });
 
-        }
- = "NCD"; public string Issuer { get; set; } = string.Empty; public decimal FaceValue { get; set; } public string? Currency { get; set; } public string? CountryCode { get; set; } public string? MaturityDate { get; set; } public decimal InterestRate { get; set; } } public string? Currency { get; set; } public decimal InterestRate { get; set; } public int MaturityYears { get; set; } = 1; public string Issuer { get; set; } = string.Empty; }
+    }
+
+    public class ISINRegistrationRequest
+    {
+        public string InstrumentType { get; set; } = "NCD";
+        public string Issuer { get; set; } = string.Empty;
+        public decimal FaceValue { get; set; }
+        public string? Currency { get; set; }
+        public string? CountryCode { get; set; }
+        public string? MaturityDate { get; set; }
+        public decimal InterestRate { get; set; }
+    }
+
+    public class NCDIssueRequest
+    {
+        public decimal FaceValue { get; set; }
+        public string? Currency { get; set; }
+        public decimal InterestRate { get; set; }
+        public int MaturityYears { get; set; } = 1;
+        public string Issuer { get; set; } = string.Empty;
+    }
 
 }

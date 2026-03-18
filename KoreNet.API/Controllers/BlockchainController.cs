@@ -528,8 +528,28 @@ namespace KoreNet.API.Controllers
     {
         public double Amount { get; set; }
         public string ToAddress { get; set; }
-    
     }
- = string.Empty; public string? Asset { get; set; } } = string.Empty; public string TargetChain { get; set; } = string.Empty; public decimal Amount { get; set; } public string Asset { get; set; } = "USDT"; public string Destination { get; set; } = string.Empty; } = string.Empty; public decimal GiveAmount { get; set; } public string ReceiveAsset { get; set; } = string.Empty; }
+
+    public class BlockchainAddressValidationRequest
+    {
+        public string Address { get; set; } = string.Empty;
+        public string? Asset { get; set; }
+    }
+
+    public class BlockchainBridgeRequest
+    {
+        public string SourceChain { get; set; } = string.Empty;
+        public string TargetChain { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Asset { get; set; } = "USDT";
+        public string Destination { get; set; } = string.Empty;
+    }
+
+    public class AtomicSwapControllerRequest
+    {
+        public string GiveAsset { get; set; } = string.Empty;
+        public decimal GiveAmount { get; set; }
+        public string ReceiveAsset { get; set; } = string.Empty;
+    }
 
 }
