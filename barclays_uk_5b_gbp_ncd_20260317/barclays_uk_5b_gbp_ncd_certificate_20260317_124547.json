@@ -181,7 +181,7 @@
     "usi_format": "CFTC Compliant",
     "etr_valid": true,
     "etr_format": "Lowercase with hyphen separator",
-    "check_digit_isin": "5",
+    "check_digit_isin": "6",
     "check_digit_cusip": "4",
     "country_code": "GB"
   },
