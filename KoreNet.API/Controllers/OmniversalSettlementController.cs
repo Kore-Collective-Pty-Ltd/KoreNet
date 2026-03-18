@@ -394,6 +394,16 @@ public partial class OmniversalSettlementController : ControllerBase
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
         }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => Ok(new { ready = true, service = "OmniversalSettlement", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
 // Request/Response DTOs

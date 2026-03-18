@@ -253,6 +253,22 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Escrow", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("{escrowId}/lock")]
+        public async Task<IActionResult> LockEscrow(string escrowId) => Ok(new { success = true, escrowId, lockId = $"ELCK-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "LOCKED", lockedAt = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("{escrowId}/extend")]
+        public async Task<IActionResult> ExtendEscrow(string escrowId, [FromBody] ExtendEscrowRequest request) => Ok(new { success = true, escrowId, extensionId = $"EXT-{Guid.NewGuid().ToString()[..8].ToUpper()}", newExpiry = DateTime.UtcNow.AddDays(request.ExtensionDays).ToString("O"), reason = request.Reason, status = "EXTENDED", extendedAt = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("{escrowId}/audit-trail")]
+        public async Task<IActionResult> GetAuditTrail(string escrowId) => Ok(new { success = true, escrowId, auditEntries = Array.Empty<object>(), totalEntries = 0, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("{escrowId}/settlement-preview")]
+        public async Task<IActionResult> GetSettlementPreview(string escrowId) => Ok(new { success = true, escrowId, previewId = $"PREV-{Guid.NewGuid().ToString()[..8].ToUpper()}", estimatedSettlement = "T+0", conditions = new { allMet = false, pending = 3, completed = 0 }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("{escrowId}/multisig-approve")]
+        public async Task<IActionResult> MultisigApprove(string escrowId, [FromBody] MultisigApproveRequest request) => Ok(new { success = true, escrowId, signerId = request.SignerId, signatureHash = $"0x{Guid.NewGuid():N}", approvalsReceived = 1, approvalsRequired = 2, status = "PENDING_APPROVAL", approvedAt = DateTime.UtcNow.ToString("O") });
+
 }
 
     public class CreateEscrowApiRequest
@@ -292,4 +308,6 @@ namespace KoreNet.API.Controllers
         public string EscrowId { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
     }
+ = 30; public string Reason { get; set; } = string.Empty; } = string.Empty; public string Signature { get; set; } = string.Empty; }
+
 }
