@@ -102,6 +102,14 @@ namespace KoreRouter.Module.Services
                 "FEDWIRE" => PaymentChannel.FEDWIRE,
                 "SEPA" => PaymentChannel.SEPA,
                 "BLOCKCHAIN" => PaymentChannel.Crypto,
+                "ACH" => PaymentChannel.ACH,
+                "CHIPS" => PaymentChannel.CHIPS,
+                "RTGS" => PaymentChannel.RTGS,
+                "PASA" => PaymentChannel.PASA,
+                "FASTER_PAYMENTS" => PaymentChannel.FASTER_PAYMENTS,
+                "TARGET2" => PaymentChannel.TARGET2,
+                "INTERNAL" => PaymentChannel.INTERNAL,
+                "RTP" => PaymentChannel.RTP,
                 _ => PaymentChannel.RTP
             };
         }
@@ -198,6 +206,46 @@ namespace KoreRouter.Module.Services
             if (request.PreferredRails.Contains("SEPA") || request.PreferredRails.Count == 0)
             {
                 routes.Add(await CreateSepaRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("ACH") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateAchRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("RTGS") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateRtgsRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("PASA") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreatePasaRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("CHIPS") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateChipsRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("FASTER_PAYMENTS") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateFasterPaymentsRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("TARGET2") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateTarget2RouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("RTP") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateRtpRouteAsync(request));
+            }
+
+            if (request.PreferredRails.Contains("INTERNAL") || request.PreferredRails.Count == 0)
+            {
+                routes.Add(await CreateInternalRouteAsync(request));
             }
 
             return routes.Where(r => r.Available).ToList();
@@ -369,6 +417,254 @@ namespace KoreRouter.Module.Services
             };
         }
 
+        private async Task<OptimalRouteCandidate> CreateAchRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "ACH", "ACH_NETWORK");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "ACH",
+                Provider = "ACH Clearing Network",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 86400, // T+1 typical
+                Available = request.SourceCurrency == "USD" && request.TargetCurrency == "USD",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "ACH",
+                        Provider = "ACH Clearing Network",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 86400,
+                        Description = "ACH clearing network batch settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateRtgsRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "RTGS", "SARB");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "RTGS",
+                Provider = "South African Reserve Bank",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 60, // Real-time
+                Available = request.SourceCurrency == "ZAR" && request.TargetCurrency == "ZAR",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "RTGS",
+                        Provider = "South African Reserve Bank",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 60,
+                        Description = "SARB RTGS real-time gross settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreatePasaRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "PASA", "PASA");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "PASA",
+                Provider = "Payments Association of South Africa",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 3600, // Same-day
+                Available = request.SourceCurrency == "ZAR" && request.TargetCurrency == "ZAR",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "PASA",
+                        Provider = "Payments Association of South Africa",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 3600,
+                        Description = "PASA universal settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateChipsRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "CHIPS", "CHIPS");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "CHIPS",
+                Provider = "Clearing House Interbank Payments System",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 600,
+                Available = request.SourceCurrency == "USD" && request.TargetCurrency == "USD",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "CHIPS",
+                        Provider = "Clearing House Interbank Payments System",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 600,
+                        Description = "CHIPS netting and settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateFasterPaymentsRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "FASTER_PAYMENTS", "UK_FPS");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "FASTER_PAYMENTS",
+                Provider = "UK Faster Payments Service",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 10, // Near real-time
+                Available = request.SourceCurrency == "GBP" && request.TargetCurrency == "GBP",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "FASTER_PAYMENTS",
+                        Provider = "UK Faster Payments Service",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 10,
+                        Description = "UK Faster Payments instant settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateTarget2RouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "TARGET2", "ECB_TARGET2");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "TARGET2",
+                Provider = "European Central Bank TARGET2",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 120,
+                Available = request.SourceCurrency == "EUR" && request.TargetCurrency == "EUR",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "TARGET2",
+                        Provider = "European Central Bank TARGET2",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 120,
+                        Description = "TARGET2 Euro RTGS settlement"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateRtpRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "RTP", "TCH_RTP");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "RTP",
+                Provider = "The Clearing House RTP",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 15, // Near real-time
+                Available = request.SourceCurrency == "USD" && request.TargetCurrency == "USD",
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "RTP",
+                        Provider = "The Clearing House RTP",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 15,
+                        Description = "RTP real-time payment network"
+                    }
+                }
+            };
+        }
+
+        private async Task<OptimalRouteCandidate> CreateInternalRouteAsync(RouteRequest request)
+        {
+            var fixedFee = await CalculateFixedFeeAsync(request.Amount, "INTERNAL", "KORENET_INTERNAL");
+            var liquidityCost = await CalculateLiquidityCostAsync(request.Amount, request.SourceCurrency);
+            var regulatoryCost = await CalculateRegulatoryCostAsync(request.Amount, request.SourceCurrency);
+
+            return new OptimalRouteCandidate
+            {
+                RailType = "INTERNAL",
+                Provider = "KoreNet Internal Ledger",
+                FixedFee = fixedFee,
+                LiquidityCost = liquidityCost,
+                RegulatoryCost = regulatoryCost,
+                TotalCost = fixedFee + liquidityCost + regulatoryCost,
+                EstimatedTimeSeconds = 1, // Instant internal transfer
+                Available = request.SourceCurrency == request.TargetCurrency,
+                Steps = new List<RouteStep>
+                {
+                    new RouteStep
+                    {
+                        KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        RailType = "INTERNAL",
+                        Provider = "KoreNet Internal Ledger",
+                        Cost = fixedFee + liquidityCost + regulatoryCost,
+                        TimeSeconds = 1,
+                        Description = "KoreNet internal ledger transfer"
+                    }
+                }
+            };
+        }
+
         private async Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
         {
             _logger.LogInformation("Calculating fixed fee for {RailType} via {Provider}", railType, provider);
@@ -386,6 +682,14 @@ namespace KoreRouter.Module.Services
                 "SWIFT" => 35.0,
                 "SEPA" => 0.20,
                 "BLOCKCHAIN" => 0.001,
+                "ACH" => 0.50,
+                "RTGS" => 50.0,
+                "PASA" => 5.0,
+                "CHIPS" => 15.0,
+                "FASTER_PAYMENTS" => 0.10,
+                "TARGET2" => 0.80,
+                "RTP" => 0.25,
+                "INTERNAL" => 0.0,
                 _ => 10.0
             };
         }
