@@ -80,6 +80,16 @@ data:
         "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16"],
         "AllowedIPs": ["52.183.72.253", "197.184.78.168", "10.224.0.0/16", "10.0.0.0/16"]
       },
+      "BridgeClusters": [
+        "akskoreneet",
+        "akskoreneet-eastus2",
+        "akskoreneet-southafricanorth",
+        "akskorenet-spaincentral",
+        "akskorenet-italynorth",
+        "akskorenet-newzealandnorth",
+        "akskorenet-indonesiacentral",
+        "akskorenet-chilecentral"
+      ],
       "LickAuth": {
         "Enabled": true,
         "EnableUniversalLick": true,
