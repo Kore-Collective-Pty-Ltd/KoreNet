@@ -231,14 +231,19 @@ INTERNATIONAL_BANKS = {
         # Accounts
         "treasury_account": "WFC-KC-TREASURY-USD-001",
         "treasury_balance": Decimal("25000000000"),  # 25B USD
-        "operational_account": "WFC-OPS-KC-001",
+        "operational_account": "1301599765",
         "operational_balance": Decimal("1500000000"),  # 1.5B USD
+        "institutional_account": "1560706447",
+        "institutional_balance": Decimal("10000000000"),  # 10B USD
+        "ops1_account": "WFC-KC-OPS1",
+        "ops1_balance": Decimal("10000000000"),  # 10B USD
         "ssi_account": "WFC-SSI-KC-001",
         "ssi_number": "SSI-WFBI-KORE-COLLECTIVE-2026",
         # Vault
         "vault_id": "WFC-SOVEREIGN-VAULT-USD",
         "vault_name": "Wells Fargo Sovereign Perpetual Vault - Kore Collective",
         "vault_type": "SOVEREIGN_PERPETUAL",
+        "institutional_vault_id": "WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD",
         "vault_reserve_eur": Decimal("1800000000000"),
         "vault_reserve_usd": Decimal("2000000000000"),  # 2T USD
         "vault_reserve_btc": Decimal("2200"),
@@ -305,10 +310,13 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
+    lick_key = os.getenv("LICK_HMAC_SECRET", "")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    if lick_key:
+        signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    else:
+        signature = hashlib.sha256(message.encode()).hexdigest()
     return signature, str(timestamp)
 
 
@@ -817,8 +825,50 @@ class InternationalBankKYCPackGenerator:
         elements.append(self.make_table(ops_data))
         elements.append(Spacer(1, 10))
 
+        # Institutional Account (Wells Fargo specific)
+        if self.bank.get("institutional_account"):
+            elements.append(Spacer(1, 10))
+            elements.append(Paragraph("5.1 INSTITUTIONAL ACCOUNT", self.header_style))
+            inst_data = [
+                ["Field", "Details"],
+                ["Account Number", self.bank["institutional_account"]],
+                ["Account Name", f"{ENTITY['legal_name']} Institutional"],
+                ["Account Type", "Institutional"],
+                ["Bank", self.bank["bank_name"]],
+                ["SWIFT", self.bank["swift_code"]],
+                ["ABA Routing", self.bank["branch_code"]],
+                ["Currency", self.bank["currency"]],
+                ["Current Balance", fmt_amount(self.bank["institutional_balance"], self.bank["currency"])],
+                ["Linked Vault", self.bank.get("institutional_vault_id", "N/A")],
+                ["Account Status", "ACTIVE"],
+                ["Fund Visibility", "VISIBLE"],
+                ["Spendability", "CONFIRMED - 100% SPENDABLE"],
+            ]
+            elements.append(self.make_table(inst_data))
+
+        # Ops1 Account (Wells Fargo specific)
+        if self.bank.get("ops1_account"):
+            elements.append(Spacer(1, 10))
+            elements.append(Paragraph("5.2 OPS1 OPERATIONAL ACCOUNT", self.header_style))
+            ops1_data = [
+                ["Field", "Details"],
+                ["Account Number", self.bank["ops1_account"]],
+                ["Account Name", "Kore ops1"],
+                ["Account Type", "Operational"],
+                ["Bank", self.bank["bank_name"]],
+                ["SWIFT", self.bank["swift_code"]],
+                ["ABA Routing", self.bank["branch_code"]],
+                ["Currency", self.bank["currency"]],
+                ["Current Balance", fmt_amount(self.bank["ops1_balance"], self.bank["currency"])],
+                ["Linked Treasury", self.bank["treasury_account"]],
+                ["Account Status", "ACTIVE"],
+            ]
+            elements.append(self.make_table(ops1_data))
+
         # SSI Account
-        elements.append(Paragraph("5.1 SSI (Standing Settlement Instructions)", self.header_style))
+        ssi_section_num = "5.3" if self.bank.get("institutional_account") else "5.1"
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph(f"{ssi_section_num} SSI (Standing Settlement Instructions)", self.header_style))
         ssi_data = [
             ["Field", "Details"],
             ["SSI Number", self.bank.get("ssi_number", "N/A")],
