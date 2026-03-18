@@ -58,7 +58,7 @@
       "branch_code": "121000248",
       "treasury_account": "WFC-KC-TREASURY-USD-001",
       "treasury_balance": "25000000000",
-      "operational_account": "WFC-OPS-KC-001",
+      "operational_account": "1301599765",
       "operational_balance": "1500000000",
       "vault_id": "WFC-SOVEREIGN-VAULT-USD",
       "vault_reserve_eur": "1800000000000",
