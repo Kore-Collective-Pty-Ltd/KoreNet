@@ -110,11 +110,11 @@ RATING:                 A1/A/A+ (Moody's/S&P/Fitch)
                               HOLDER DETAILS
 --------------------------------------------------------------------------------
 
-HOLDER:                 Blackstone AuK Investments Limited
+HOLDER:                 Blackstone UK Investments Limited
 REGISTRATION:           OC301548
 JURISDICTION:           United Kingdom
 LEI:                    5493006WI0MV9FXLO130
-KORE ID:                KORE-BXAUK-37A46734-BEA6
+KORE ID:                KORE-BXUK-37A46734-BEA6
 
 ================================================================================
                     NEGOTIABLE CERTIFICATE OF DEPOSIT
@@ -132,7 +132,7 @@ FOR VALUE RECEIVED, Barclays Bank Plc, 1 Churchill Place, Canary Wharf, London
 E14 5HP, United Kingdom, a company duly incorporated and existing under the laws
 of England and Wales, with its registered office at such address as may be
 designated from time to time (the "Issuer"), hereby issues and irrevocably
-promises to pay to Blackstone AuK Investments Limited (the "Holder") or to the Bearer of this Negotiable
+promises to pay to Blackstone UK Investments Limited (the "Holder") or to the Bearer of this Negotiable
 Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of
 GBP 5,000,000,000 (Five Billion Pounds Sterling), in lawful currency of the
 United Kingdom, on the Maturity Date, subject to the terms and conditions set

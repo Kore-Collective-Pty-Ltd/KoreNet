@@ -74,11 +74,11 @@
                     HOLDER
 ================================================================================
 
-  ENTITY:           Blackstone AuK Investments Limited
+  ENTITY:           Blackstone UK Investments Limited
   REGISTRATION:     OC301548
   JURISDICTION:     United Kingdom
   LEI:              5493006WI0MV9FXLO130
-  KORE ID:          KORE-BXAUK-37A46734-BEA6
+  KORE ID:          KORE-BXUK-37A46734-BEA6
 
 ================================================================================
                     DEPOSITORY STATUS

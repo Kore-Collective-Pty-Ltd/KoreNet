@@ -33,11 +33,11 @@
     "vault_id": "BARC-SOVEREIGN-VAULT-UK-9639B12F"
   },
   "holder": {
-    "entity_name": "Blackstone AuK Investments Limited",
+    "entity_name": "Blackstone UK Investments Limited",
     "registration_number": "OC301548",
     "jurisdiction": "United Kingdom",
     "lei": "5493006WI0MV9FXLO130",
-    "kore_id": "KORE-BXAUK-37A46734-BEA6"
+    "kore_id": "KORE-BXUK-37A46734-BEA6"
   },
   "depository_registrations": {
     "clearstream": {
@@ -117,6 +117,6 @@
     "type": "OWNERSHIP_TRANSFER",
     "date": "2026-03-18T10:47:06.734099+00:00",
     "previous_holder": "Kore Collective Pty Ltd",
-    "new_holder": "Blackstone AuK Investments Limited"
+    "new_holder": "Blackstone UK Investments Limited"
   }
 }
