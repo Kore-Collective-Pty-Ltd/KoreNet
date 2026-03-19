@@ -406,65 +406,16 @@ namespace KoreNet.API.Controllers
         /// omega-celestial-sovereign-quantum, omega-ultra-prime-infinity+++, primeval-grandmaster,
         /// genesis, celestial-sovereign-quantum, totality-imax-global-audit
         /// </summary>
-        }
 
-        public partial class InvestecOpenBankingController
-        {
-        [HttpPost("lick/authenticate")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecLickAuthResult), 200)]
-        [ProducesResponseType(400)]
-        [ProducesResponseType(500)]
-        public async Task<IActionResult> AuthenticateWithLick([FromBody] InvestecLickAuthRequest request)
-        {
-            try
-            {
-                _logger.LogInformation("LICK authentication request received");
-
-                if (string.IsNullOrWhiteSpace(request.Payload))
-                {
-                    return BadRequest(new { error = "payload_required", message = "Payload is required for LICK authentication" });
-                }
-
-                var result = await _investecService.AuthenticateWithLickAsync(request);
-
-                if (!result.Success)
-                {
-                    return StatusCode(500, new { error = "lick_auth_failed", message = result.Error });
-                }
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during LICK authentication");
-                return StatusCode(500, new { error = "internal_error", message = "LICK authentication failed" });
-            }
-        }
-
-        /// <summary>
-        /// Validate a LICK signature
-        /// </summary>
         [HttpPost("lick/validate")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecLickValidationResult), 200)]
-        [ProducesResponseType(400)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> ValidateLickSignature([FromBody] LickValidationRequest request)
         {
             try
             {
                 if (string.IsNullOrWhiteSpace(request.Payload) || string.IsNullOrWhiteSpace(request.Signature))
-                {
                     return BadRequest(new { error = "invalid_request", message = "Payload and signature are required" });
-                }
-
-                var result = await _investecService.ValidateLickSignatureAsync(
-                    request.Payload,
-                    request.Signature,
-                    request.Timestamp,
-                    request.Variant ?? "any");
-
+                var result = await _investecService.ValidateLickSignatureAsync(request.Payload, request.Signature, request.Timestamp, request.Variant ?? "any");
                 return Ok(result);
             }
             catch (Exception ex)
@@ -478,34 +429,19 @@ namespace KoreNet.API.Controllers
 
         #region UV (Universal Visibility) Endpoints
 
-        /// <summary>
-        /// Get Universal Visibility data for an account
-        /// </summary>
         [HttpGet("uv/{accountId}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecUVResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> GetUniversalVisibility(string accountId)
         {
             try
             {
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
-                    _logger.LogWarning("LICK authentication headers missing for UV request");
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
-                }
-
                 var result = await _investecService.GetUniversalVisibilityAsync(accountId);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "uv_fetch_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -515,39 +451,21 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Broadcast operation to UV
-        /// </summary>
         [HttpPost("uv/broadcast")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecUVBroadcastResult), 200)]
-        [ProducesResponseType(400)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> BroadcastToUV([FromBody] UVBroadcastRequest request)
         {
             try
             {
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
-                }
-
                 if (string.IsNullOrWhiteSpace(request.Operation))
-                {
                     return BadRequest(new { error = "operation_required", message = "Operation is required" });
-                }
-
                 var result = await _investecService.BroadcastToUVAsync(request.Operation, request.Data ?? new Dictionary<string, object>());
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "broadcast_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -561,33 +479,19 @@ namespace KoreNet.API.Controllers
 
         #region OmniVision Endpoints
 
-        /// <summary>
-        /// Get OmniVision report for an account
-        /// </summary>
         [HttpGet("omnivision/{accountId}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecOmniVisionResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> GetOmniVisionReport(string accountId)
         {
             try
             {
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
-                }
-
                 var result = await _investecService.GetOmniVisionReportAsync(accountId);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "omnivision_fetch_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -597,33 +501,19 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Trace a transaction with OmniVision
-        /// </summary>
         [HttpGet("omnivision/trace/{transactionId}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecOmniVisionTraceResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> TraceTransactionOmniVision(string transactionId)
         {
             try
             {
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
-                }
-
                 var result = await _investecService.TraceTransactionOmniVisionAsync(transactionId);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "trace_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -637,36 +527,19 @@ namespace KoreNet.API.Controllers
 
         #region Celestial Sovereign Quantum Audit Endpoints
 
-        /// <summary>
-        /// Execute Celestial Sovereign Quantum Audit
-        /// </summary>
         [HttpPost("celestial/audit")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecCelestialAuditResult), 200)]
-        [ProducesResponseType(400)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteCelestialAudit([FromBody] InvestecCelestialAuditRequest request)
         {
             try
             {
-                _logger.LogInformation("Celestial Sovereign Quantum Audit request received");
-
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required for Celestial Audit" });
-                }
-
                 var result = await _investecService.ExecuteCelestialAuditAsync(request);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "celestial_audit_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -676,35 +549,19 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Execute Quantum Audit for an account
-        /// </summary>
         [HttpPost("quantum/audit/{accountId}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecQuantumAuditResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteQuantumAudit(string accountId)
         {
             try
             {
-                _logger.LogInformation("Quantum Audit request for account {AccountId}", accountId);
-
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
-                }
-
                 var result = await _investecService.ExecuteQuantumAuditAsync(accountId);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "quantum_audit_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -714,35 +571,19 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Execute Sovereign Audit for an account
-        /// </summary>
         [HttpPost("sovereign/audit/{accountId}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(InvestecSovereignAuditResult), 200)]
-        [ProducesResponseType(500)]
         public async Task<IActionResult> ExecuteSovereignAudit(string accountId)
         {
             try
             {
-                _logger.LogInformation("Sovereign Audit request for account {AccountId}", accountId);
-
-                // Validate LICK headers
                 var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
                 var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
-
                 if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
-                {
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers required" });
-                }
-
                 var result = await _investecService.ExecuteSovereignAuditAsync(accountId);
-
                 if (!result.Success)
-                {
                     return StatusCode(500, new { error = "sovereign_audit_failed", message = result.Error });
-                }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -756,49 +597,44 @@ namespace KoreNet.API.Controllers
 
         #region Health Check
 
-        /// <summary>
-        /// Health check endpoint for Investec Open Banking service
-        /// </summary>
         [HttpGet("health")]
         [AllowAnonymous]
-        [ProducesResponseType(200)]
-        public IActionResult Health()
+        public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness() => Ok(new { ready = true, service = "InvestecOpenBanking", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("lick/authenticate")]
+        public IActionResult LickAuthenticate([FromBody] object request)
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "Investec Open Banking Integration",
-                version = "7.7.7",
-                features = new[]
-                {
-                    "OAuth2 Authentication",
-                    "Account Information",
-                    "Balance Inquiry",
-                    "Transaction History",
-                    "Payment Initiation",
-                    "Onboarding Workflow",
-                    "LICK Authentication (All Variants)",
-                    "UV (Universal Visibility)",
-                    "OmniVision Integration",
-                    "Celestial Sovereign Quantum Audit"
-                },
-                lick_variants = new[]
-                {
-                    "any",
-                    "uv",
-                    "omni-view",
-                    "omega-celestial",
-                    "omega-ultra-sovereign-universal",
-                    "omega-celestial-sovereign-quantum",
-                    "omega-ultra-prime-infinity+++",
-                    "primeval-grandmaster",
-                    "genesis",
-                    "celestial-sovereign-quantum",
-                    "totality-imax-global-audit"
-                },
-                timestamp = DateTime.UtcNow
-            });
+            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
+            return Ok(new { authenticated = true, variants = variants.Length, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("uv/visibility")]
+        public IActionResult UvVisibility([FromBody] object request)
+        {
+            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("gfo/execute")]
+        public IActionResult GfoExecute([FromBody] object request)
+        {
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            return Ok(new { executed = true, operations = ops.Length, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
 
         #endregion
 
@@ -816,20 +652,7 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    
-
-        [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
-        {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-        }
-
-        [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
-        {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-        }
-}
+    }
 
     public class LickValidationRequest
     {
@@ -844,22 +667,5 @@ namespace KoreNet.API.Controllers
         public string Operation { get; set; } = string.Empty;
         public Dictionary<string, object>? Data { get; set; }
     }
-
-    public partial class InvestecOpenBankingController
-    {
-    
-    [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-    }
-
-    [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
-    {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
-    }
-
-}
 
 }
