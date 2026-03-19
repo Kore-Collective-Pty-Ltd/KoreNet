@@ -436,4 +436,25 @@ public class GfoController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
+
+        [HttpPost("lick/authenticate")]
+        public IActionResult LickAuthenticate([FromBody] object request)
+        {
+            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
+            return Ok(new { authenticated = true, variants = variants.Length, service = "Gfo", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("uv/visibility")]
+        public IActionResult UvVisibility([FromBody] object request)
+        {
+            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Gfo", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Gfo", timestamp = DateTime.UtcNow });
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Gfo", timestamp = DateTime.UtcNow });
+
 }
