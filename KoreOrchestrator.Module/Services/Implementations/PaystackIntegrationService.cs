@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Payments;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Services;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
 

@@ -144,4 +144,10 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
             return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
         }
     }
+
+    public async Task<KoreGuardResponse> DetectThreatAsync(KoreGuardRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

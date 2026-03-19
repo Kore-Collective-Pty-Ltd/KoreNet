@@ -138,4 +138,10 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
             return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
         }
     }
+
+    public async Task<KorePulseResponse> GetHealthMetricsAsync(KorePulseRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
