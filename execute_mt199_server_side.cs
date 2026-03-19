@@ -8,9 +8,9 @@ using Fabric.Data.Entities;
 // Server-side MT199 execution script
 // Run this directly in the KoreNet pod to bypass HTTP/LICK authentication
 
-public string OperationId { get; set; } = string.Empty;
+var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 var messageId = "MT199-20251125-081400";
-public string OperationId { get; set; } = string.Empty;
+var uetr = Guid.NewGuid().ToString();
 
 var mt199Data = new
 {

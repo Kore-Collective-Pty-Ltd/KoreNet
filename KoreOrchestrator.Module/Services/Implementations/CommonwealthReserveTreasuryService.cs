@@ -52,8 +52,8 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> CreateTreasuryAccountAsync(CreateCommonwealthTreasuryRequest request, CancellationToken ct = default)
     {
-        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+        var operationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+        var treasuryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
             "Creating Commonwealth Reserve Treasury for {Organization} with {Amount} {Currency}",
@@ -206,7 +206,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> InitializeCreditLineAsync(InitializeCreditLineRequest request, CancellationToken ct = default)
     {
-        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+        var operationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
             "Initializing {Amount} {Currency} credit line for treasury {TreasuryId}",
