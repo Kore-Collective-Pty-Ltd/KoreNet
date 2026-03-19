@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Services;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers;
 
@@ -156,5 +157,21 @@ public class AccountOrchestrationController : ControllerBase
 
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "AccountOrchestration",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
 }

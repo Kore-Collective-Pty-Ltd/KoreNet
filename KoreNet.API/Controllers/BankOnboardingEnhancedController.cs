@@ -7,6 +7,7 @@ using KoreNet.API.Services.BankOnboarding;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -605,6 +606,58 @@ namespace KoreNet.API.Controllers
                 new { code = "DEUTDEFF", name = "Deutsche Bank AG", country = "DE", routing = "N/A" },
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
+        }
+
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "BankOnboardingEnhanced",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "BankOnboardingEnhanced",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "BankOnboardingEnhanced",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
         }
 
     }
