@@ -77,7 +77,7 @@ public record LiquidityPoolManagementRequest
 {
     public string PoolId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
-    public string PoolId { get; init; } = string.Empty;
+    public string RequestId { get; init; } = string.Empty;
     public string Operation { get; init; } = string.Empty;
     public decimal Amount { get; init; }
     public string Currency { get; init; } = "USD";
