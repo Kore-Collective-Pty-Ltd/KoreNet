@@ -320,7 +320,7 @@ def _build_transaction(data: dict) -> dict:
         data.get("coreledgerEntry", {}).get("settlementDate", "")
         or data.get("transfer", {}).get("value_date", "")
         or data.get("transfer_details", {}).get("value_date", "")
-        or timestamp[:10] if timestamp else ""
+        or (timestamp[:10] if timestamp else "")
     )
 
     # SWIFT messages
