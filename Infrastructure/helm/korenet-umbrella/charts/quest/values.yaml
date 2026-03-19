@@ -25,6 +25,8 @@ securityContext:
     type: RuntimeDefault
 service:
   type: ClusterIP
+  port: 8080
+  targetPort: 8080
   http:
     port: 8080
     targetPort: 8080
