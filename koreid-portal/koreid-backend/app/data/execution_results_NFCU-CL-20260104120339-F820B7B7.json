@@ -1,0 +1,1110 @@
+{
+  "session_id": "NFCU-CL-20260104120339-F820B7B7",
+  "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+  "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+  "trn": "NFCU-20260104-5383D251",
+  "timestamp": "2026-01-04T12:03:39.866770+00:00",
+  "credit_line": {
+    "credit_line_id": "CL-NFCU-20260104120339-A5E47F94",
+    "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+    "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+    "entity_name": "Medical Arts Capital Group LLC",
+    "bank_name": "Navy Federal Credit Union",
+    "account_number": "121000248",
+    "routing_number": "71090275",
+    "credit_line_amount": "100000000.00",
+    "courtesy_deposit_amount": "100000000.00",
+    "currency": "USD",
+    "status": "ACTIVE",
+    "features": [
+      "ACTIVE",
+      "USABLE",
+      "SPENDABLE",
+      "MONETIZABLE",
+      "TRANSFERABLE",
+      "CALLABLE",
+      "TRANSACTABLE"
+    ],
+    "timestamp": "2026-01-04T12:03:39.868054+00:00"
+  },
+  "credit_line_account_merge": {
+    "merge_id": "MERGE-NFCU-20260104120339-9B878D66",
+    "credit_line_id": "CL-NFCU-20260104120339-A5E47F94",
+    "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+    "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+    "account_number": "121000248",
+    "routing_number": "71090275",
+    "entity_name": "Medical Arts Capital Group LLC",
+    "bank_name": "Navy Federal Credit Union",
+    "swift_code": "NFCUUS33",
+    "credit_line_amount": "100000000.00",
+    "currency": "USD",
+    "merge_type": "FACILITY_TO_ACCOUNT_LINK",
+    "merge_status": "MERGED",
+    "merged_with_account": true,
+    "overdraft_enabled": true,
+    "available_credit": "100000000.00",
+    "facility_type": "CREDIT_LINE_WITH_COURTESY_DEPOSIT",
+    "auto_approval": true,
+    "bypass_signature": true,
+    "primary_funding_source": "TREASURY",
+    "timestamp": "2026-01-04T12:03:39.868267+00:00",
+    "features": [
+      "MERGED",
+      "LINKED",
+      "ACTIVE",
+      "USABLE",
+      "SPENDABLE",
+      "MONETIZABLE",
+      "TRANSFERABLE",
+      "CALLABLE",
+      "TRANSACTABLE",
+      "OVERDRAFT_ENABLED",
+      "AUTO_REPLENISHMENT"
+    ]
+  },
+  "treasury_transfer": {
+    "transferData": {
+      "transferId": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "transactionRef": "NFCU-20260104-5383D251",
+      "trn": "NFCU-20260104-5383D251",
+      "amount": 100000000.0,
+      "currency": "USD",
+      "beneficiary": {
+        "accountNumber": "121000248",
+        "routingNumber": "71090275",
+        "accountHolder": "Medical Arts Capital Group LLC",
+        "bankName": "Navy Federal Credit Union",
+        "bankAddress": "820 Follin Lane, Vienna, VA 22180, USA",
+        "swiftBic": "NFCUUS33",
+        "country": "United States",
+        "countryCode": "US"
+      },
+      "source": {
+        "vaultId": "NFCU-TREASURY-SOVEREIGN-USD",
+        "accountHolder": "KORENET NAVY FEDERAL TREASURY ACCOUNT",
+        "bankName": "Navy Federal Credit Union",
+        "swiftBic": "NFCUUS33"
+      },
+      "reference": "NAVY FEDERAL - CREDIT LINE ACTIVATION - COURTESY DEPOSIT - T+0",
+      "transferType": "NFCU_TREASURY_CREDIT_LINE_COURTESY_DEPOSIT_T0",
+      "flashSettle": true,
+      "realTimeSettlement": true,
+      "instantSettlement": true,
+      "productionMode": true,
+      "timestamp": "2026-01-04T12:03:39.866770+00:00",
+      "valueDate": "2026-01-04",
+      "pidPrimary": "PID-20260104-04D2806B",
+      "pidSecondary": "PID2-20260104-65B67CAA"
+    },
+    "ssi": {
+      "ssiId": "SSI-NFCU-US-20260104-AB7734",
+      "beneficiary": {
+        "accountNumber": "121000248",
+        "routingNumber": "71090275",
+        "accountHolder": "Medical Arts Capital Group LLC",
+        "bankName": "Navy Federal Credit Union",
+        "bankAddress": "820 Follin Lane, Vienna, VA 22180, USA",
+        "swiftBic": "NFCUUS33",
+        "country": "United States",
+        "countryCode": "US",
+        "currency": "USD"
+      },
+      "correspondentBank": {
+        "bankName": "Federal Reserve Bank",
+        "swiftBic": "FRNYUS33",
+        "role": "Correspondent"
+      },
+      "settlementMethod": "FEDWIRE",
+      "settlementCycle": "T+0",
+      "clearingSystem": "FEDWIRE",
+      "regulatoryJurisdiction": "FED-USA"
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "messageId": "MSG-36E8A0DE1B59",
+      "field_20": "NFCU-20260104-5383D251",
+      "field_23B": "CRED",
+      "field_32A": "260104USD100000000,00",
+      "field_33B": "USD100000000,00",
+      "field_50K": "/NFCU-TREASURY-SOVEREIGN-USD\nKORENET NAVY FEDERAL TREASURY ACCOUNT\nVIENNA VA USA",
+      "field_52A": "NFCUUS33",
+      "field_53A": "FRNYUS33",
+      "field_57A": "NFCUUS33",
+      "field_59": "/121000248\nMedical Arts Capital Group LLC\nNavy Federal Credit Union",
+      "field_70": "CREDIT LINE ACTIVATION\nCOURTESY DEPOSIT\nKORE-TXN-C2FE1DBE-22F9\nT+0 IMMEDIATE SETTLEMENT",
+      "field_71A": "OUR",
+      "field_72": "/INS/NFCUUS33\n/ACC/121000248\n/RTN/71090275\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "swiftNetwork": "SWIFT GPI",
+      "processingStatus": "EXECUTED",
+      "ackStatus": "ACK_REQUESTED"
+    },
+    "pacs008": {
+      "Document": {
+        "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "FIToFICstmrCdtTrf": {
+          "GrpHdr": {
+            "MsgId": "KORE-TXN-C2FE1DBE-22F9",
+            "CreDtTm": "2026-01-04T12:03:39.866770+00:00",
+            "NbOfTxs": "1",
+            "TtlIntrBkSttlmAmt": {
+              "Ccy": "USD",
+              "Value": "100000000.00"
+            },
+            "SttlmInf": {
+              "SttlmMtd": "CLRG",
+              "ClrSys": {
+                "Cd": "FDW"
+              }
+            }
+          },
+          "CdtTrfTxInf": {
+            "PmtId": {
+              "InstrId": "KORE-TXN-C2FE1DBE-22F9",
+              "EndToEndId": "1E890C36-393A-4808-8076-52AC3060AB69",
+              "TxId": "NFCU-20260104-5383D251",
+              "UETR": "1E890C36-393A-4808-8076-52AC3060AB69"
+            },
+            "IntrBkSttlmAmt": {
+              "Ccy": "USD",
+              "Value": "100000000.00"
+            },
+            "IntrBkSttlmDt": "2026-01-04",
+            "ChrgBr": "DEBT",
+            "Dbtr": {
+              "Nm": "KORENET NAVY FEDERAL TREASURY ACCOUNT"
+            },
+            "DbtrAcct": {
+              "Id": {
+                "Othr": {
+                  "Id": "NFCU-TREASURY-SOVEREIGN-USD"
+                }
+              }
+            },
+            "DbtrAgt": {
+              "FinInstnId": {
+                "BICFI": "NFCUUS33"
+              }
+            },
+            "CdtrAgt": {
+              "FinInstnId": {
+                "BICFI": "NFCUUS33"
+              }
+            },
+            "Cdtr": {
+              "Nm": "Medical Arts Capital Group LLC"
+            },
+            "CdtrAcct": {
+              "Id": {
+                "Othr": {
+                  "Id": "121000248"
+                }
+              }
+            }
+          }
+        }
+      },
+      "complianceStatus": "PACS.008.001.08_COMPLIANT"
+    },
+    "compliance": {
+      "certificateId": "CC-20260104120339-67cc4aa7-1cec-4ff0-9299-6d7867732dbf",
+      "transferId": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "complianceStatus": "APPROVED",
+      "checks": {
+        "amlCheck": "PASSED",
+        "sanctionsCheck": "PASSED",
+        "kycStatus": "VERIFIED",
+        "fraudCheck": "PASSED",
+        "limitCheck": "PASSED",
+        "pepCheck": "CLEARED",
+        "sourceOfFundsCheck": "VERIFIED",
+        "beneficiaryVerification": "CONFIRMED",
+        "ofacCheck": "CLEARED",
+        "fatfCompliance": "VERIFIED"
+      },
+      "authorizedBy": "KoreNet Compliance System",
+      "complianceOfficer": "Bryan Maiden",
+      "secondaryApprover": "General Benjii",
+      "timestamp": "2026-01-04T12:03:39.866770+00:00",
+      "regulatoryFramework": "FED-AML-CFT-2024",
+      "jurisdiction": "United States"
+    },
+    "releaseCodes": {
+      "certificateHash": "2D11AED4C96BDAE734DD71A5998B1075",
+      "settlementTransactionId": "KESF-20260104120339-98F085B1",
+      "releaseId": "REL-20260104120339-93B3B486B913",
+      "complianceCertificateNumber": "CC-20260104120339-67cc4aa7-1cec-4ff0-9299-6d7867732dbf",
+      "pidPrimary": "PID-20260104-04D2806B",
+      "pidSecondary": "PID2-20260104-65B67CAA",
+      "verificationHash": "d3fba5a15775fbfe303dfebe95c165beb391d3a4deb3d12aa294b0b2923f05df",
+      "creditLineId": "CL-NFCU-20260104120339-A5E47F94"
+    }
+  },
+  "lick_signatures": {
+    "geminiUltra": {
+      "variant": "geminiUltra",
+      "classic_signature": "fbbbe9b39fcde7aadad1c9f1a7e768f3a979d21bfa9e19f33c4eab5ee1ed9055",
+      "universal_signature": "YBhNeYLMBSsC+AzewrlgvLYiRDBibnwnw7ZOWiD1EkQ=",
+      "nonce": "b7e82c5847744ac0b27daf31c0d940da",
+      "signer_id": "korenet-nfcu-geminiultra",
+      "timestamp": 1767528219876,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraInfinityPrime": {
+      "variant": "omegaUltraInfinityPrime",
+      "classic_signature": "65c411f6997992d151e8f3010b887b072e3f8156dbdb241ef1db833384cdd646",
+      "universal_signature": "u9eYOwrOGYaIegDgRPmg10VGxdI2+2hOzY39AigZj2I=",
+      "nonce": "80b16ee14e88479ea3e46beaccbfc091",
+      "signer_id": "korenet-nfcu-omegaultrainfini",
+      "timestamp": 1767528219872,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "koreHQ": {
+      "variant": "koreHQ",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "CLoAxaLghOzshCMC2oYS3jpmqzIRsWHTv0GIUG5Sr7g=",
+      "nonce": "9de126ee825f4433981bd12a9f937487",
+      "signer_id": "korenet-nfcu-korehq",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omniView": {
+      "variant": "omniView",
+      "classic_signature": "b082a8a3212e4df6909e14078d36108ef8f6217f835c69599cd674fc83d3c75c",
+      "universal_signature": "+gruNQ92Qq84ezDNBQSm9haDcsvuJivntksHBuNiJjM=",
+      "nonce": "60d1ff30ba9841d5b79c984d2546c6d7",
+      "signer_id": "korenet-nfcu-omniview",
+      "timestamp": 1767528219870,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "global": {
+      "variant": "global",
+      "classic_signature": "012b513fae808075122904439a1e7d3660d284ede851f4fc9cc53772f0bddbf5",
+      "universal_signature": "bo4RIpbGEb+QtTCt1ydYP/SWHx8nBiIEBXh3YuOIYno=",
+      "nonce": "1e525081c33c414c8f48e78f9bf0c013",
+      "signer_id": "korenet-nfcu-global",
+      "timestamp": 1767528219874,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "gemini": {
+      "variant": "gemini",
+      "classic_signature": "012b513fae808075122904439a1e7d3660d284ede851f4fc9cc53772f0bddbf5",
+      "universal_signature": "u50iSDyQn5DRrbWoC5PtvXd5E/2XRa9I/oj0SWCk/hU=",
+      "nonce": "8572f8bb0ad142929cd76d7e97f3ac51",
+      "signer_id": "korenet-nfcu-gemini",
+      "timestamp": 1767528219874,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "primevalGrandmaster": {
+      "variant": "primevalGrandmaster",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "7Cws9PTwRZ5RKDLczXNG4BdI1vCYHXdkoX/xw1CoVK0=",
+      "nonce": "b7bd8572eee74dc4835615decc794360",
+      "signer_id": "korenet-nfcu-primevalgrandmas",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "globalAuditOverride": {
+      "variant": "globalAuditOverride",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "F47IdYzZqtHKdRzKamQJB/PqflxZb8Nl057hJmtbVBM=",
+      "nonce": "28195bea3219446aac7866f1ea08edc0",
+      "signer_id": "korenet-nfcu-globalauditoverr",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "transcendental": {
+      "variant": "transcendental",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "ezw7QzZx2DEG6T4im67YAHmN4NlGNDVMLaIMceiMfVQ=",
+      "nonce": "ff0fa4992688462b98d54e54f4dfbb0d",
+      "signer_id": "korenet-nfcu-transcendental",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraPrimeInfinity++": {
+      "variant": "omegaUltraPrimeInfinity++",
+      "classic_signature": "6e659ff1da17bc3f26194a5cd21c374ab3624348e90e701ee8c091f4001ee8d7",
+      "universal_signature": "s3rIBVNMlWl/dXMxyIDr24PABSc6T3ICdpSLH7Bni/c=",
+      "nonce": "b9098d10342f4eea963509b8863390ca",
+      "signer_id": "korenet-nfcu-omegaultraprimei",
+      "timestamp": 1767528219871,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "standard": {
+      "variant": "standard",
+      "classic_signature": "5b052b47ed74db8c7f1d5996c8ddd7db7d2319106dedf883206316883d8df3f5",
+      "universal_signature": "1/huTw8Zv5azdXgro+FVbh5xlBYktLu4xOcY2ikJIK8=",
+      "nonce": "7c66bd526f2a4e988dbbab8b65a89357",
+      "signer_id": "korenet-nfcu-standard",
+      "timestamp": 1767528219869,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraPrimeInfinity": {
+      "variant": "omegaUltraPrimeInfinity",
+      "classic_signature": "6e659ff1da17bc3f26194a5cd21c374ab3624348e90e701ee8c091f4001ee8d7",
+      "universal_signature": "7niBVzYivH+DGz5utUT3W2tXqpQNlJRYHGTL+LeOLGQ=",
+      "nonce": "067cac8132e4453d9eb16d5427d3623a",
+      "signer_id": "korenet-nfcu-omegaultraprimei",
+      "timestamp": 1767528219871,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "multiversal": {
+      "variant": "multiversal",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "QRqzsNF3WSlvJqXWpE9r4i0/tOdVztNrDvXKq/JyUHE=",
+      "nonce": "12086ac3e79645d08c7180fb9ebabc4e",
+      "signer_id": "korenet-nfcu-multiversal",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "uv": {
+      "variant": "uv",
+      "classic_signature": "b082a8a3212e4df6909e14078d36108ef8f6217f835c69599cd674fc83d3c75c",
+      "universal_signature": "1Y7XdqICd+BXDQAz8TYWSdx1eUrqak4cBYDWi1357jg=",
+      "nonce": "16be85d836da4956b30166e70df01375",
+      "signer_id": "korenet-nfcu-uv",
+      "timestamp": 1767528219870,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "audit": {
+      "variant": "audit",
+      "classic_signature": "65c411f6997992d151e8f3010b887b072e3f8156dbdb241ef1db833384cdd646",
+      "universal_signature": "kDnVfbznfSbUvdvUL/nNolqSx0ES+z7z2e41WFIASoM=",
+      "nonce": "1703e394878147de8d5ca7a5e1ef7b1a",
+      "signer_id": "korenet-nfcu-audit",
+      "timestamp": 1767528219872,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "genesis": {
+      "variant": "genesis",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "dOe1MBEMxsYA9Ps5dYjqpIqrGfuKRmFSPA2l4NvbJAI=",
+      "nonce": "d3a4cd546d75421e8991a29a6b077caa",
+      "signer_id": "korenet-nfcu-genesis",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "universal": {
+      "variant": "universal",
+      "classic_signature": "6e659ff1da17bc3f26194a5cd21c374ab3624348e90e701ee8c091f4001ee8d7",
+      "universal_signature": "gs8/bc/nfTJ3ccwNXZQg02ms5hnTzjFYtWZaImQE0Ak=",
+      "nonce": "e268ac7096b746c8a00d9b720b48e2c4",
+      "signer_id": "korenet-nfcu-universal",
+      "timestamp": 1767528219871,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "cinematicImaxUltra": {
+      "variant": "cinematicImaxUltra",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "eV5asrvuKYjNAv+RZZpyN+ksFuP4XeLvD1r3AZZ6TV0=",
+      "nonce": "595edd155bbb4053aa713ea788a27b8e",
+      "signer_id": "korenet-nfcu-cinematicimaxult",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "noVision": {
+      "variant": "noVision",
+      "classic_signature": "fbbbe9b39fcde7aadad1c9f1a7e768f3a979d21bfa9e19f33c4eab5ee1ed9055",
+      "universal_signature": "bcbYnmOqg/ATj2qIZY/LEm8AlcY5DvzJkrlRPcXjXT8=",
+      "nonce": "23e7cdd737b14ea38aad510f19faa483",
+      "signer_id": "korenet-nfcu-novision",
+      "timestamp": 1767528219876,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaCelestial": {
+      "variant": "omegaCelestial",
+      "classic_signature": "b082a8a3212e4df6909e14078d36108ef8f6217f835c69599cd674fc83d3c75c",
+      "universal_signature": "i8JQIRtihjf3ZEh7TJ7qR5P+x77cQ7A+TJ8+0Q5VPLM=",
+      "nonce": "6f313623f8a0411b894a3b32507692fa",
+      "signer_id": "korenet-nfcu-omegacelestial",
+      "timestamp": 1767528219870,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "symbolicGenesis": {
+      "variant": "symbolicGenesis",
+      "classic_signature": "fbbbe9b39fcde7aadad1c9f1a7e768f3a979d21bfa9e19f33c4eab5ee1ed9055",
+      "universal_signature": "5dpGwfsTk2h3kh98IMUwfa37CFgRUlNM0ECN7nrByEw=",
+      "nonce": "5476e8fbc009458b8b30957f9a106b44",
+      "signer_id": "korenet-nfcu-symbolicgenesis",
+      "timestamp": 1767528219876,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "quantum": {
+      "variant": "quantum",
+      "classic_signature": "6e659ff1da17bc3f26194a5cd21c374ab3624348e90e701ee8c091f4001ee8d7",
+      "universal_signature": "NRflO2FiUqMVQlKTmk2w/hO5TO/W5C/Pn17LFkUzvcU=",
+      "nonce": "365e685d548741c8acd3a1035c897e2a",
+      "signer_id": "korenet-nfcu-quantum",
+      "timestamp": 1767528219871,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "infinite": {
+      "variant": "infinite",
+      "classic_signature": "65c411f6997992d151e8f3010b887b072e3f8156dbdb241ef1db833384cdd646",
+      "universal_signature": "bh3aWeWkzNffR6CfdodR0eUDOLcaNUz+cuKegNVmvkM=",
+      "nonce": "16454a705ffd49eea31a2373b4e142fb",
+      "signer_id": "korenet-nfcu-infinite",
+      "timestamp": 1767528219872,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "globalPassport": {
+      "variant": "globalPassport",
+      "classic_signature": "012b513fae808075122904439a1e7d3660d284ede851f4fc9cc53772f0bddbf5",
+      "universal_signature": "tZzXKrVO+w9jiCAIu677EvgCF/wLU/sCXOWkDnBxqGA=",
+      "nonce": "6a7783b5d2264c118482d475a4bdc7a0",
+      "signer_id": "korenet-nfcu-globalpassport",
+      "timestamp": 1767528219874,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "enhancedUniversal": {
+      "variant": "enhancedUniversal",
+      "classic_signature": "65c411f6997992d151e8f3010b887b072e3f8156dbdb241ef1db833384cdd646",
+      "universal_signature": "nnRdomhjwQUSrGqYCBXycPW/9TGKhclQQJnnpFxxzWE=",
+      "nonce": "33a5390586b342c597e687ccec10a94d",
+      "signer_id": "korenet-nfcu-enhanceduniversa",
+      "timestamp": 1767528219872,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "symbolic": {
+      "variant": "symbolic",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "BxGzAK3NVIvLD0ecAoOBWVFMZY0LC5W+a0IkjaUSLeE=",
+      "nonce": "1757f0da3910435aba918fd0d2c3d738",
+      "signer_id": "korenet-nfcu-symbolic",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "passport": {
+      "variant": "passport",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "sWtLAMVL/2kDvww86qcYk9LIFIX1fg5MsIG7ri2VLjY=",
+      "nonce": "2cd56a18c1194790985f0e62c98af67a",
+      "signer_id": "korenet-nfcu-passport",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaCelestialSovereign0": {
+      "variant": "omegaCelestialSovereign0",
+      "classic_signature": "6e659ff1da17bc3f26194a5cd21c374ab3624348e90e701ee8c091f4001ee8d7",
+      "universal_signature": "aGk0NHLkEAt+6pW75zDnbb69ajtmXHAXxPSxLv/JGns=",
+      "nonce": "89309b06d4e74795a9006bedf9d2383d",
+      "signer_id": "korenet-nfcu-omegacelestialso",
+      "timestamp": 1767528219871,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "totality": {
+      "variant": "totality",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "RaZIv9KRibOpTYp+/IG5FY5Xi37nZ1NZUS2mFdv9YcM=",
+      "nonce": "4d44307b24074ab9b9ce688ad0d77f1a",
+      "signer_id": "korenet-nfcu-totality",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omnivision": {
+      "variant": "omnivision",
+      "classic_signature": "012b513fae808075122904439a1e7d3660d284ede851f4fc9cc53772f0bddbf5",
+      "universal_signature": "WB8ja5z8+DhhSJR9eNtLKEjlOSHkpcM0DHquI/yBYow=",
+      "nonce": "aa70a3a7655c43e782b32647cde5656f",
+      "signer_id": "korenet-nfcu-omnivision",
+      "timestamp": 1767528219874,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "worldExpertMilitary": {
+      "variant": "worldExpertMilitary",
+      "classic_signature": "6785c03314e4ab6c0760a3844c1a4af8d350dd92aceb611997d79781ae6b5f95",
+      "universal_signature": "G9g8Aut0F764MK+A4awOu2ZmBlyOm9duu8/KnJDnQpM=",
+      "nonce": "56fceab0b59b4aa882ae0f06dc8da8d9",
+      "signer_id": "korenet-nfcu-worldexpertmilit",
+      "timestamp": 1767528219875,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "sovereign": {
+      "variant": "sovereign",
+      "classic_signature": "65c411f6997992d151e8f3010b887b072e3f8156dbdb241ef1db833384cdd646",
+      "universal_signature": "OdOsKpFZ3OdLSm8e2+o6UarFSjTcWzRzVZ6yREK8+IE=",
+      "nonce": "e28fe711c8bb42489e4f7603b8a8fb68",
+      "signer_id": "korenet-nfcu-sovereign",
+      "timestamp": 1767528219872,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "kesf": {
+      "variant": "kesf",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "mbF3S/Wa0HpJp9q6czrYfXSKKSsp9c31mAsoRK12RAc=",
+      "nonce": "be565169d45b41a1acc749162d8920a4",
+      "signer_id": "korenet-nfcu-kesf",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omniversal": {
+      "variant": "omniversal",
+      "classic_signature": "215b4260918eaafff3b062f61a8f4e52e7c17f2925b9fe2e6e71e1fb31b71cce",
+      "universal_signature": "i1alOBfKFNX8WczZne8fxOCaWWIdj5F8Z2oeY3ZPa80=",
+      "nonce": "abacc08fd97848419eb2fe3a0389b6b1",
+      "signer_id": "korenet-nfcu-omniversal",
+      "timestamp": 1767528219873,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omega": {
+      "variant": "omega",
+      "classic_signature": "fbbbe9b39fcde7aadad1c9f1a7e768f3a979d21bfa9e19f33c4eab5ee1ed9055",
+      "universal_signature": "Rp/L5wpA3RIPgQ8sMWZKleNHx8TMPn8FuzQ8m1Gm7NQ=",
+      "nonce": "905fe8320f2d4bdeb4f92ab95425e3ca",
+      "signer_id": "korenet-nfcu-omega",
+      "timestamp": 1767528219876,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "totalityImaxGlobalAudit": {
+      "variant": "totalityImaxGlobalAudit",
+      "classic_signature": "4acd0e3b8593c5b25a477cfaa7bf9d73ebbbd71e8fc2c2dd64745854dd94c8d6",
+      "universal_signature": "x0Zq1x/1Tsr4GQd4BjpjVkRBZfPw+LYksEzHQmdNjGo=",
+      "nonce": "33592baa53034c838871f9b489724552",
+      "signer_id": "korenet-nfcu-totalityimaxglob",
+      "timestamp": 1767528219877,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "infiniteOmega777": {
+      "variant": "infiniteOmega777",
+      "classic_signature": "4acd0e3b8593c5b25a477cfaa7bf9d73ebbbd71e8fc2c2dd64745854dd94c8d6",
+      "universal_signature": "Ko98Vhf+TO//TIa+L05fjqBBkj5LOoCBhfx0+S/lGiA=",
+      "nonce": "1a0017ffcccc442cb1ef9dcb6b590445",
+      "signer_id": "korenet-nfcu-infiniteomega777",
+      "timestamp": 1767528219877,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "celestialSovereignQuantum": {
+      "variant": "celestialSovereignQuantum",
+      "classic_signature": "4acd0e3b8593c5b25a477cfaa7bf9d73ebbbd71e8fc2c2dd64745854dd94c8d6",
+      "universal_signature": "w9cTHMtME/HqmHmU5/sA0KKng63ASzU+ExARrCXWnCo=",
+      "nonce": "6c4e230f488549079b0728b242da1abf",
+      "signer_id": "korenet-nfcu-celestialsoverei",
+      "timestamp": 1767528219877,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    }
+  },
+  "uv_acknowledgments": {
+    "UV_ENHANCED": {
+      "variant": "UV_ENHANCED",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-55517AE4",
+      "signature": "cafcee4682396195e79ed65b0b081c6837856263f99bd7a7a1101deb092499f8",
+      "timestamp": "2026-01-04T12:03:39.879191+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_STANDARD": {
+      "variant": "UV_STANDARD",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-1D347B5F",
+      "signature": "ec2ade2f30caf6c8a323fbccd940673eea87542ced070982d283ef0c08a8548b",
+      "timestamp": "2026-01-04T12:03:39.878632+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_GENESIS": {
+      "variant": "UV_GENESIS",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-A324726C",
+      "signature": "057b719d9e127a549ad77274b6eab5edfbf38866080c43f169033aad6687420c",
+      "timestamp": "2026-01-04T12:03:39.879108+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_OMNISCIENT": {
+      "variant": "UV_OMNISCIENT",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-1B251E79",
+      "signature": "5f6091be951c4c8f7d6b91f3a9652076d25cb5457ebc93223a96af7038856880",
+      "timestamp": "2026-01-04T12:03:39.879580+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_SOVEREIGN": {
+      "variant": "UV_SOVEREIGN",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-739B0A77",
+      "signature": "c9d5d00abd884ac725ba002dd9c231368e054f70981fcb69d732397cdc4119a0",
+      "timestamp": "2026-01-04T12:03:39.878874+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_TRANSCENDENT": {
+      "variant": "UV_TRANSCENDENT",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-C28F15EC",
+      "signature": "e9d880f95ac898a2216960c5217ba48e1e8690516ecd4952fe7bd4de71b8e429",
+      "timestamp": "2026-01-04T12:03:39.879483+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_PRIMEVAL": {
+      "variant": "UV_PRIMEVAL",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-D1561189",
+      "signature": "7dac02aba713eac33ad6038c5f5683f05620ea6df371f57925d0e81066c5307a",
+      "timestamp": "2026-01-04T12:03:39.879764+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_UNIVERSAL": {
+      "variant": "UV_UNIVERSAL",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "acknowledgment_id": "UV-ACK-37B69D80",
+      "signature": "e5a5eb69347f30ba8cf5a3414c68637df0aa00c972d43d24dff493ee92fa5f2a",
+      "timestamp": "2026-01-04T12:03:39.879853+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    }
+  },
+  "gfo_operations": [
+    {
+      "operation_number": 1,
+      "operation_name": "LICK_AUTH",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.880516+00:00",
+      "hash": "b9fbfa1970e4a0c6"
+    },
+    {
+      "operation_number": 2,
+      "operation_name": "VAULT_UNLOCK",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.880663+00:00",
+      "hash": "30b99cae193b62c4"
+    },
+    {
+      "operation_number": 3,
+      "operation_name": "BALANCE_VERIFY",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.880724+00:00",
+      "hash": "bf931a2a2559a969"
+    },
+    {
+      "operation_number": 4,
+      "operation_name": "ESCROW_INIT",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881209+00:00",
+      "hash": "f811aea00841c228"
+    },
+    {
+      "operation_number": 5,
+      "operation_name": "COMPLIANCE_CHECK",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881095+00:00",
+      "hash": "635a0b4b1212ee83"
+    },
+    {
+      "operation_number": 6,
+      "operation_name": "BLOCKCHAIN_PREPARE",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881033+00:00",
+      "hash": "16a5c6244decc7fd"
+    },
+    {
+      "operation_number": 7,
+      "operation_name": "TRANSACTION_SIGN",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881633+00:00",
+      "hash": "d601323de0c608cf"
+    },
+    {
+      "operation_number": 8,
+      "operation_name": "TRANSACTION_BROADCAST",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881509+00:00",
+      "hash": "bf979e23959ff4b3"
+    },
+    {
+      "operation_number": 9,
+      "operation_name": "CONFIRMATION_WAIT",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881570+00:00",
+      "hash": "f9dd06b24d871f88"
+    },
+    {
+      "operation_number": 10,
+      "operation_name": "LEDGER_UPDATE",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881449+00:00",
+      "hash": "2af096dc6589e57b"
+    },
+    {
+      "operation_number": 11,
+      "operation_name": "NOSTRO_RECONCILE",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.882188+00:00",
+      "hash": "163b4ab1b601929e"
+    },
+    {
+      "operation_number": 12,
+      "operation_name": "AUDIT_LOG",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881993+00:00",
+      "hash": "42282bc191a8bf08"
+    },
+    {
+      "operation_number": 13,
+      "operation_name": "ULL_SYNC",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.882050+00:00",
+      "hash": "02795c2f4143a8e0"
+    },
+    {
+      "operation_number": 14,
+      "operation_name": "FORCED_INDEX_RESET",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.882112+00:00",
+      "hash": "4d7afb79ac90fba9",
+      "clsl_status": "RESET",
+      "lcr_status": "CLEARED",
+      "shade_tags": "REMOVED"
+    },
+    {
+      "operation_number": 15,
+      "operation_name": "FORCED_NODE_RECALIBRATE",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.881920+00:00",
+      "hash": "737f2611813e89aa",
+      "node_status": "RECALIBRATED",
+      "sync_status": "COMPLETE"
+    },
+    {
+      "operation_number": 16,
+      "operation_name": "FORCED_FINALIZE",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "release_id": "REL-20260104120339-93B3B486B913",
+      "status": "COMPLETED",
+      "timestamp": "2026-01-04T12:03:39.882380+00:00",
+      "hash": "12e36720bc080db2",
+      "finalization_status": "LOCKED",
+      "commit_hash": "172558c911141a5ad185dee821a94a383154f4e66bc2da1cdb2ad6eef63274cd"
+    }
+  ],
+  "dynamics_note": {
+    "note_id": "DYN-NOTE-40F3C2DB",
+    "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+    "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+    "note_type": "RELEASE_TO_BENEFICIARY_LEDGER",
+    "note_text": "Release to Beneficiary ledger",
+    "created_by": "Ops",
+    "created_at": "2026-01-04T12:03:39.883052+00:00",
+    "entity": "msdyn_payment",
+    "operation": "UPDATE",
+    "target_system": "dynamic",
+    "fields": {
+      "msdyn_payment_status": "RELEASED",
+      "msdyn_beneficiary_account": "121000248",
+      "msdyn_beneficiary_name": "Medical Arts Capital Group LLC",
+      "msdyn_amount": "100000000.00",
+      "msdyn_currency": "USD",
+      "msdyn_release_timestamp": "2026-01-04T12:03:39.883036+00:00",
+      "msdyn_kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "msdyn_uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "msdyn_override_auth": true,
+      "msdyn_override_ack": true
+    }
+  },
+  "ledger_sync_results": [
+    {
+      "ledger_type": "ComplianceLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-ComplianceLedger-9B5CDC88",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884502+00:00",
+      "hash": "f6e0c0a16306b703"
+    },
+    {
+      "ledger_type": "CoreLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-CoreLedger-C960EB25",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884099+00:00",
+      "hash": "c568cbf98bfdf763"
+    },
+    {
+      "ledger_type": "ULL",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-ULL-AE63D255",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.883726+00:00",
+      "hash": "3dcbd6256cf62d43"
+    },
+    {
+      "ledger_type": "UBL",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-UBL-C5BEC8D1",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884016+00:00",
+      "hash": "67ea4d7727df518f"
+    },
+    {
+      "ledger_type": "UAL",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-UAL-52F3B4A5",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884188+00:00",
+      "hash": "cfb751be72f9b272"
+    },
+    {
+      "ledger_type": "KoreLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-KoreLedger-CAF8BE83",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.883481+00:00",
+      "hash": "24f9e07b56b17a47"
+    },
+    {
+      "ledger_type": "BeneficiaryLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-BeneficiaryLedger-1221E8FA",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884632+00:00",
+      "hash": "69d266d79fb82535"
+    },
+    {
+      "ledger_type": "KoreChain",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-KoreChain-5288138E",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884462+00:00",
+      "hash": "d887883ed21e7e6c"
+    },
+    {
+      "ledger_type": "GovernanceLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "sync_id": "SYNC-GovernanceLedger-7286189C",
+      "status": "SYNCHRONIZED",
+      "timestamp": "2026-01-04T12:03:39.884782+00:00",
+      "hash": "04a74a63e3cf5929"
+    }
+  ],
+  "ull_broadcast_results": [
+    {
+      "target": "KoreOracle",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreOracle-00B93E46",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886392+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreNetwork",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreNetwork-2EE593CB",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.885495+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreSettlement",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreSettlement-A1F329F2",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886109+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KorePulse",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KorePulse-696E35A7",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.885639+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreRouter",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreRouter-D2DDAC20",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886037+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreOrchestrator",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreOrchestrator-EC288175",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886329+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "MasterVault",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-MasterVault-6CF5C463",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.885944+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreGuard",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreGuard-EFF69F09",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.885666+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "KoreLedger",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-KoreLedger-F90F4B66",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886512+00:00",
+      "acknowledgment": "RECEIVED"
+    },
+    {
+      "target": "BALKC",
+      "kore_id": "KORE-TXN-C2FE1DBE-22F9",
+      "uetr": "1E890C36-393A-4808-8076-52AC3060AB69",
+      "broadcast_id": "ULL-BC-BALKC-91716113",
+      "status": "BROADCASTED",
+      "timestamp": "2026-01-04T12:03:39.886596+00:00",
+      "acknowledgment": "RECEIVED"
+    }
+  ],
+  "override_auth_ack": true,
+  "status": "COMPLETED",
+  "documents": [
+    "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/Credit_Line_Activation_Confirmation_NFCU-CL-20260104120339-F820B7B7.txt",
+    "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/MT910_Credit_Confirmation_NFCU-20260104-5383D251.txt",
+    "/home/ubuntu/repos/KoreNet/Navy_Federal_100M_USD_Credit_Line_20260104_120339/Navy_Federal_100M_USD_Credit_Line_Comprehensive_NFCU-CL-20260104120339-F820B7B7.pdf"
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.872814+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.594391+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
