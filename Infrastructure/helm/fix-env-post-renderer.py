@@ -83,24 +83,34 @@ def fix_env_block(lines):
                 if parsed and 'name' in parsed:
                     env_name = parsed['name']
                     if 'valueFrom' in parsed:
-                        # Handle valueFrom (secretKeyRef, etc.)
+                        # Handle valueFrom (secretKeyRef, configMapKeyRef)
                         vf = parse_go_map(parsed['valueFrom'])
-                        if vf and 'secretKeyRef' in vf:
-                            skr = parse_go_map(vf['secretKeyRef'])
-                            if skr:
-                                output.append(f"{indent}- name: {env_name}\n")
-                                output.append(f"{indent}  valueFrom:\n")
-                                output.append(f"{indent}    secretKeyRef:\n")
-                                for k, v in skr.items():
-                                    output.append(f"{indent}      {k}: {v}\n")
+                        if vf:
+                            handled = False
+                            for ref_type in ('secretKeyRef', 'configMapKeyRef'):
+                                if ref_type in vf:
+                                    ref_dict = parse_go_map(vf[ref_type])
+                                    if ref_dict:
+                                        output.append(f"{indent}- name: {env_name}\n")
+                                        output.append(f"{indent}  valueFrom:\n")
+                                        output.append(f"{indent}    {ref_type}:\n")
+                                        for k, v in ref_dict.items():
+                                            output.append(f"{indent}      {k}: {v}\n")
+                                        handled = True
+                                        break
+                            if handled:
                                 i += 2
                                 continue
+                        # valueFrom present but could not be parsed — fall through
+                        # to emit the original lines unchanged
                     elif 'value' in parsed:
                         env_value = parsed['value']
                         output.append(f"{indent}- name: {env_name}\n")
                         output.append(f'{indent}  value: "{env_value}"\n')
                         i += 2
                         continue
+                    # name present but no value/valueFrom handled — fall through
+                    # to emit the original lines unchanged
         output.append(line)
         i += 1
     return output
