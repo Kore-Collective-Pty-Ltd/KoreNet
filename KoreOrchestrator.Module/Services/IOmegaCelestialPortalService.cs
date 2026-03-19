@@ -56,7 +56,7 @@ public interface IOmegaCelestialPortalService
     
     // ULL (Universal Liquidity Ledger) Integration
     Task<ULLStatus> GetULLStatusAsync();
-    Task<ULLBroadcastResult> BroadcastToULLAsync(ULLBroadcastRequest request);
+    Task<PortalULLBroadcastResult> BroadcastToULLAsync(PortalULLBroadcastRequest request);
     
     // Blockchain Integration
     Task<BlockchainNetworkStatus> GetBlockchainNetworkStatusAsync();
@@ -438,14 +438,14 @@ public sealed record ULLStatus(
     Dictionary<string, object> ULLMetrics
 );
 
-public sealed record ULLBroadcastRequest(
+public sealed record PortalULLBroadcastRequest(
     string BroadcastType,
     string OperationId,
     IEnumerable<string> TargetSystems,
     Dictionary<string, object> BroadcastData
 );
 
-public sealed record ULLBroadcastResult(
+public sealed record PortalULLBroadcastResult(
     string BroadcastId,
     string Status,
     int NodesReached,

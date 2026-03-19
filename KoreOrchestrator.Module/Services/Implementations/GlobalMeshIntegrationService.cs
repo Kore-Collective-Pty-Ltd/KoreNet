@@ -50,4 +50,10 @@ public class GlobalMeshIntegrationService : FabricIntegrationBase, IGlobalMeshIn
 
         return response;
     }
+
+    public async Task<GlobalMeshResponse> GetGlobalStatusAsync(GlobalMeshRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
