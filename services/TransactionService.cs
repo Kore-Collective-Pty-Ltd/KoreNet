@@ -71,13 +71,9 @@ namespace KoreNet.Services
             _lickSigner = lickSigner;
         }
 
-        public Task<Transaction> GetTransactionById(string transactionId)
+        public async Task<Transaction> GetTransactionById(string transactionId)
         {
-            // PRODUCTION: Trace ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             await _auditTrail.LogAsync("TransactionRetrieved", new
             {
@@ -105,7 +101,7 @@ namespace KoreNet.Services
 
         public async Task<TransactionVisibility> GetTransactionVisibilityAsync(string transactionId)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Getting visibility for transaction {TransactionId}, TraceId: {TraceId}", transactionId, traceId);
 
             var visibility = await _ullService.GetTransactionVisibilityAsync(transactionId);
@@ -133,7 +129,7 @@ namespace KoreNet.Services
 
         public async Task<bool> UpdateTransactionStateAsync(string transactionId, APOState newState)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Updating transaction {TransactionId} to state {NewState}, TraceId: {TraceId}", 
                 transactionId, newState, traceId);
 
@@ -184,7 +180,7 @@ namespace KoreNet.Services
 
         public async Task RollbackFromDbCommonAccount(string transactionId)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Rolling back transaction {TransactionId} from DB Common Account, TraceId: {TraceId}", 
                 transactionId, traceId);
             
@@ -213,8 +209,8 @@ namespace KoreNet.Services
 
         public async Task<string> TransferToBofATreasury(decimal amount, string currency, string description, string lickSignature)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transferId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             _logger.LogInformation("Transferring {Amount} {Currency} to BofA Treasury Account. Transfer ID: {TransferId}, TraceId: {TraceId}", 
                 amount, currency, transferId, traceId);
@@ -269,7 +265,7 @@ namespace KoreNet.Services
 
         public async Task<Fund> GetFundById(string fundId)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Retrieving fund {FundId}, TraceId: {TraceId}", fundId, traceId);
             
             var fund = await _dbContext.GetFundAsync(fundId);
@@ -286,7 +282,7 @@ namespace KoreNet.Services
 
         public async Task UpdateFundStatus(string fundId, FundStatus status)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Updating fund {FundId} status to {Status}, TraceId: {TraceId}", fundId, status, traceId);
             
             await _dbContext.UpdateFundStatusAsync(fundId, status);
@@ -302,8 +298,8 @@ namespace KoreNet.Services
 
         public async Task<string> TransferFunds(string sourceAccount, string destinationAccount, decimal amount, string description)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transferId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             _logger.LogInformation("Transferring {Amount} from {Source} to {Destination}. Transfer ID: {TransferId}, TraceId: {TraceId}", 
                 amount, sourceAccount, destinationAccount, transferId, traceId);
@@ -342,7 +338,7 @@ namespace KoreNet.Services
 
         public async Task RollbackTransaction(string transactionId)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var traceId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Rolling back transaction {TransactionId}, TraceId: {TraceId}", transactionId, traceId);
             
             await _dbContext.RollbackTransactionAsync(transactionId);
