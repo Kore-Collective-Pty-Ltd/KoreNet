@@ -187,15 +187,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Monitoring", timestamp = DateTime.UtcNow });
 
-    }
-
-    public class MetricRecordRequest
-    {
-        public string TenantId { get; set; } = string.Empty;
-        public string ServiceName { get; set; } = string.Empty;
-        public string MetricName { get; set; } = string.Empty;
-        public decimal Value { get; set; }
-        public object? Labels { get; set; }
 
         [HttpGet("health")]
         [AllowAnonymous]
@@ -210,22 +201,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+    }
 
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "Monitoring",
-                version = "7.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
+    public class MetricRecordRequest
+    {
+        public string TenantId { get; set; } = string.Empty;
+        public string ServiceName { get; set; } = string.Empty;
+        public string MetricName { get; set; } = string.Empty;
+        public decimal Value { get; set; }
+        public object? Labels { get; set; }
 
     }
 }

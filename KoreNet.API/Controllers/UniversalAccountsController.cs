@@ -1353,24 +1353,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UniversalAccounts", timestamp = DateTime.UtcNow });
 
-    }
-
-    /// <summary>
-    /// View model for vault-backed account data
-    /// </summary>
-    public class VaultAccountView
-    {
-        public string AccountId { get; set; } = string.Empty;
-        public string AccountNumber { get; set; } = string.Empty;
-        public string AccountName { get; set; } = string.Empty;
-        public string AccountType { get; set; } = string.Empty;
-        public double Balance { get; set; }
-        public string Currency { get; set; } = "USD";
-        public string Status { get; set; } = "ACTIVE";
-        public string Owner { get; set; } = string.Empty;
-        public DateTime DateOpened { get; set; }
-        public string[] IssuedCards { get; set; } = Array.Empty<string>();
-        public string[] PairedWallets { get; set; } = Array.Empty<string>();
 
         [HttpGet("health")]
         [AllowAnonymous]
@@ -1422,6 +1404,25 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+    }
+
+    /// <summary>
+    /// View model for vault-backed account data
+    /// </summary>
+    public class VaultAccountView
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string AccountName { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty;
+        public double Balance { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string Status { get; set; } = "ACTIVE";
+        public string Owner { get; set; } = string.Empty;
+        public DateTime DateOpened { get; set; }
+        public string[] IssuedCards { get; set; } = Array.Empty<string>();
+        public string[] PairedWallets { get; set; } = Array.Empty<string>();
 
     }
 }
