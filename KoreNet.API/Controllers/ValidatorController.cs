@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using System.Security.Cryptography;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -376,7 +377,6 @@ namespace KoreNet.API.Controllers
                     var amountInWei = (long)(request.Amount * 1000000);
 
                     using var httpClient = new System.Net.Http.HttpClient();
-using KoreNet.API.Models;
                     var transactionData = new
                     {
                         jsonrpc = "2.0",
@@ -490,27 +490,6 @@ using KoreNet.API.Models;
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Validator", timestamp = DateTime.UtcNow });
         }
-}
-
-    public class TestTransactionRequest
-    {
-        public string Network { get; set; } = string.Empty;
-        public string ToAddress { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string FromVaultId { get; set; } = string.Empty;
-    }
-
-    public class ValidatorTransferRequest
-    {
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string ToAddress { get; set; } = string.Empty;
-        public string Blockchain { get; set; } = string.Empty;
-        public string TransferType { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string FromVaultId { get; set; } = string.Empty;
-    
 
         [HttpGet("readiness")]
         [AllowAnonymous]
@@ -532,7 +511,6 @@ using KoreNet.API.Models;
             });
         }
 
-
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -548,6 +526,25 @@ using KoreNet.API.Models;
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+}
 
+    public class TestTransactionRequest
+    {
+        public string Network { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string FromVaultId { get; set; } = string.Empty;
+    }
+
+    public class ValidatorTransferRequest
+    {
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public string Blockchain { get; set; } = string.Empty;
+        public string TransferType { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string FromVaultId { get; set; } = string.Empty;
     }
 }
