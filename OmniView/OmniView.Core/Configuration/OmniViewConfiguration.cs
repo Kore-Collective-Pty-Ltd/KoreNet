@@ -22,11 +22,7 @@ namespace OmniView.Core.Configuration
     public class JobMetadata
     {
         public string JobName { get; set; } = "OmniViewUniversalVisibility";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        public string JobId { get; set; } = string.Empty;
     }
 
     public class DateRangeConfig
@@ -355,6 +351,21 @@ namespace OmniView.Core.Configuration
         public LickUniversalConfig LickUniversal { get; set; } = new();
         public KrptTriggerConfig KrptTrigger { get; set; } = new();
         public UvEngineConfig UvEngine { get; set; } = new();
+        public AnchorEndpointConfig? UllAnchor { get; set; }
+        public BlockchainAnchorConfig? BlockchainAnchor { get; set; }
+    }
+
+    public class AnchorEndpointConfig
+    {
+        public string Endpoint { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
+    }
+
+    public class BlockchainAnchorConfig
+    {
+        public string Endpoint { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
+        public string Network { get; set; } = "Ethereum";
     }
 
     public class LickSovereignConfig
