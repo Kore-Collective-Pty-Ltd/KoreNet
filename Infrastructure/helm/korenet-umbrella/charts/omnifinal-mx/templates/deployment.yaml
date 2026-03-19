@@ -32,10 +32,7 @@ spec:
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
           env:
-            {{- range $key, $value := .Values.env }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
-            {{- end }}
+            {{- toYaml .Values.env | nindent 12 }}
             - name: LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
