@@ -133,4 +133,10 @@ public class WatchdogIntegrationService : FabricIntegrationBase, IWatchdogIntegr
             return new WatchdogResponse { Status = "ERROR", Alerts = new List<string>() };
         }
     }
+
+    public async Task<WatchdogResponse> TriggerAlertAsync(WatchdogRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
