@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from datetime import datetime, timezone
 
-app = FastAPI(title="KoreID Transaction Portal API", version="1.0.0")
+app = FastAPI(title="KoreID Transaction Portal API", version="7.7.7")
 
 # Serve frontend static files if dist directory exists
 FRONTEND_DIR = Path(__file__).parent.parent.parent / "koreid-frontend" / "dist"
@@ -180,7 +180,7 @@ class ActionRequest(BaseModel):
 
 @app.get("/healthz")
 async def healthz():
-    return {"status": "ok", "service": "KoreID Transaction Portal", "version": "1.0.0"}
+    return {"status": "ok", "service": "KoreID Transaction Portal", "version": "7.7.7"}
 
 @app.post("/api/lookup")
 async def lookup_transaction(req: KoreIdLookup, authorization: Optional[str] = Header(None), x_admin_token: Optional[str] = Header(None)):
