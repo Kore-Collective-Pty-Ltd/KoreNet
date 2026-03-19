@@ -138,4 +138,22 @@ public class GovernanceIntegrationService : FabricIntegrationBase, IGovernanceIn
             return new GovernanceResponse { ProposalId = request.ProposalId, Status = "ERROR" };
         }
     }
+
+    public async Task<GovernanceResponse> SubmitProposalAsync(GovernanceRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<GovernanceResponse> VoteOnProposalAsync(GovernanceRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<GovernanceResponse> ExecuteProposalAsync(GovernanceRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
