@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -195,5 +196,36 @@ namespace KoreNet.API.Controllers
         public string MetricName { get; set; } = string.Empty;
         public decimal Value { get; set; }
         public object? Labels { get; set; }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "Monitoring",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "Monitoring",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 }
