@@ -56,11 +56,7 @@ public abstract class FabricIntegrationBase
     /// </summary>
     protected async Task<bool> PublishEventAsync<T>(string eventType, T payload, CancellationToken ct = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var correlationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var correlationId = Guid.NewGuid().ToString("N");
         
         // Try Azure Service Bus first
         if (_serviceBusClient != null)

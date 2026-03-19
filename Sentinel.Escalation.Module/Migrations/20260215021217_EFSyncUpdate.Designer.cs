@@ -23,7 +23,7 @@ namespace Sentinel.Escalation.Module.Migrations
                 .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Sentinel.Escalation.Module.Data.Entities.SentinelCaseEntity", b =>
                 {

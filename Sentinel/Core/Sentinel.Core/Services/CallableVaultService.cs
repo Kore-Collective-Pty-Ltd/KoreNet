@@ -572,11 +572,7 @@ issued by Kore Collective SA to {bond.Beneficiary}.
     {
         await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd");
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return $"KORE{timestamp}{random}";
     }
 }
