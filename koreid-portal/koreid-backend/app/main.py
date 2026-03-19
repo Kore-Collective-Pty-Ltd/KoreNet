@@ -213,6 +213,8 @@ async def download_document(filename: str):
 
 @app.post("/api/auth/login")
 async def superadmin_login(req: SuperAdminLogin):
+    if not SUPERADMIN_TOKEN:
+        raise HTTPException(status_code=401, detail="Authentication not configured")
     if req.token == SUPERADMIN_TOKEN:
         return {"authenticated": True, "role": "SUPERADMIN", "token": req.token}
     raise HTTPException(status_code=401, detail="Invalid credentials")
