@@ -139,22 +139,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreRouter", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class RoutePaymentRequest
-    {
-        public string SourceCountry { get; set; } = "ZA";
-        public string DestinationCountry { get; set; } = "US";
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = "USD";
-        public string? PreferredRail { get; set; }
-    }
-
-    public class OptimizeRouteRequest
-    {
-        public string Corridor { get; set; } = string.Empty;
-        public string CurrentRoute { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
     
 
         [HttpGet("readiness")]
@@ -193,6 +178,23 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class RoutePaymentRequest
+    {
+        public string SourceCountry { get; set; } = "ZA";
+        public string DestinationCountry { get; set; } = "US";
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string? PreferredRail { get; set; }
+    }
+
+    public class OptimizeRouteRequest
+    {
+        public string Corridor { get; set; } = string.Empty;
+        public string CurrentRoute { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
 
     }
 }

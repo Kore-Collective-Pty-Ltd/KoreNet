@@ -651,31 +651,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
         }
-}
 
-    #region Request Models
-
-    public class UALEscrowReleaseRequest
-    {
-        public List<string> SignerIds { get; set; } = new();
-    }
-
-    public class UALReconcileRequest
-    {
-        public string EntityId { get; set; } = string.Empty;
-        public UALEntityType EntityType { get; set; }
-    }
-
-    public class UALBatchReconcileRequest
-    {
-        public List<string> EntityIds { get; set; } = new();
-        public UALEntityType EntityType { get; set; }
-    }
-
-    public class UALBroadcastRequest
-    {
-        public string EntityId { get; set; } = string.Empty;
-        public UALEntityType EntityType { get; set; }
     
 
         [HttpGet("readiness")]
@@ -714,6 +690,32 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    #region Request Models
+
+    public class UALEscrowReleaseRequest
+    {
+        public List<string> SignerIds { get; set; } = new();
+    }
+
+    public class UALReconcileRequest
+    {
+        public string EntityId { get; set; } = string.Empty;
+        public UALEntityType EntityType { get; set; }
+    }
+
+    public class UALBatchReconcileRequest
+    {
+        public List<string> EntityIds { get; set; } = new();
+        public UALEntityType EntityType { get; set; }
+    }
+
+    public class UALBroadcastRequest
+    {
+        public string EntityId { get; set; } = string.Empty;
+        public UALEntityType EntityType { get; set; }
 
     }
 #endregion
