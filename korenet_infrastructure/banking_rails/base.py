@@ -39,9 +39,33 @@ class BankingRailType(Enum):
     SWIFT_MT103 = "SWIFT_MT103"                # SWIFT MT103 single customer credit
     SWIFT_PACS008 = "SWIFT_PACS008"            # ISO 20022 pacs.008
 
+    # United States
+    ACH = "ACH"                                # Automated Clearing House (US domestic)
+    FEDWIRE = "FEDWIRE"                        # Fedwire Funds Service (US RTGS)
+    CHIPS = "CHIPS"                            # Clearing House Interbank Payments (US large-value)
+
+    # Europe
+    SEPA_SCT = "SEPA_SCT"                      # SEPA Credit Transfer (EU/EEA)
+    SEPA_INST = "SEPA_INST"                    # SEPA Instant Credit Transfer
+    TARGET2 = "TARGET2"                        # Trans-European RTGS
+
+    # United Kingdom
+    BACS = "BACS"                              # Bankers' Automated Clearing Services (UK)
+    CHAPS = "CHAPS"                            # Clearing House Automated Payment System (UK RTGS)
+    FPS = "FPS"                                # Faster Payments Service (UK real-time)
+
+    # Middle East
+    UAEFTS = "UAEFTS"                          # UAE Funds Transfer System
+    IPP = "IPP"                                # UAE Instant Payment Platform
+
     # Crypto
     USDT_TRC20 = "USDT_TRC20"                 # USDT on Tron
     USDT_ERC20 = "USDT_ERC20"                 # USDT on Ethereum
+    USDC_ERC20 = "USDC_ERC20"                 # USDC on Ethereum
+    BTC_ONCHAIN = "BTC_ONCHAIN"               # Bitcoin on-chain
+    ETH_ONCHAIN = "ETH_ONCHAIN"               # Ethereum on-chain
+    BNB_BSC = "BNB_BSC"                        # BNB on Binance Smart Chain
+    SOL_ONCHAIN = "SOL_ONCHAIN"               # Solana on-chain
 
     @property
     def is_domestic_sa(self) -> bool:
@@ -55,10 +79,53 @@ class BankingRailType(Enum):
         )
 
     @property
+    def is_domestic_us(self) -> bool:
+        return self in (
+            BankingRailType.ACH,
+            BankingRailType.FEDWIRE,
+            BankingRailType.CHIPS,
+        )
+
+    @property
+    def is_domestic_uk(self) -> bool:
+        return self in (
+            BankingRailType.BACS,
+            BankingRailType.CHAPS,
+            BankingRailType.FPS,
+        )
+
+    @property
+    def is_domestic_eu(self) -> bool:
+        return self in (
+            BankingRailType.SEPA_SCT,
+            BankingRailType.SEPA_INST,
+            BankingRailType.TARGET2,
+        )
+
+    @property
+    def is_crypto(self) -> bool:
+        return self in (
+            BankingRailType.USDT_TRC20,
+            BankingRailType.USDT_ERC20,
+            BankingRailType.USDC_ERC20,
+            BankingRailType.BTC_ONCHAIN,
+            BankingRailType.ETH_ONCHAIN,
+            BankingRailType.BNB_BSC,
+            BankingRailType.SOL_ONCHAIN,
+        )
+
+    @property
     def is_realtime(self) -> bool:
         return self in (
             BankingRailType.PAYSHAP,
             BankingRailType.SAMOS_RTGS,
+            BankingRailType.FEDWIRE,
+            BankingRailType.CHAPS,
+            BankingRailType.FPS,
+            BankingRailType.SEPA_INST,
+            BankingRailType.TARGET2,
+            BankingRailType.UAEFTS,
+            BankingRailType.IPP,
         )
 
     @property
@@ -74,8 +141,24 @@ class BankingRailType(Enum):
             BankingRailType.SWIFT_GPI: "T+0 to T+2",
             BankingRailType.SWIFT_MT103: "T+1 to T+3",
             BankingRailType.SWIFT_PACS008: "T+0 to T+1",
+            BankingRailType.ACH: "T+1 to T+2",
+            BankingRailType.FEDWIRE: "T+0 (real-time)",
+            BankingRailType.CHIPS: "T+0 (same-day)",
+            BankingRailType.SEPA_SCT: "T+1",
+            BankingRailType.SEPA_INST: "T+0 (instant)",
+            BankingRailType.TARGET2: "T+0 (real-time)",
+            BankingRailType.BACS: "T+3",
+            BankingRailType.CHAPS: "T+0 (real-time)",
+            BankingRailType.FPS: "T+0 (instant)",
+            BankingRailType.UAEFTS: "T+0 (real-time)",
+            BankingRailType.IPP: "T+0 (instant)",
             BankingRailType.USDT_TRC20: "T+0 (blockchain)",
             BankingRailType.USDT_ERC20: "T+0 (blockchain)",
+            BankingRailType.USDC_ERC20: "T+0 (blockchain)",
+            BankingRailType.BTC_ONCHAIN: "T+0 (blockchain, ~10min)",
+            BankingRailType.ETH_ONCHAIN: "T+0 (blockchain, ~12s)",
+            BankingRailType.BNB_BSC: "T+0 (blockchain, ~3s)",
+            BankingRailType.SOL_ONCHAIN: "T+0 (blockchain, ~0.4s)",
         }
         return cycles.get(self, "UNKNOWN")
 
