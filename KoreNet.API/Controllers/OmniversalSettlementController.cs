@@ -12,6 +12,7 @@ using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers;
 
@@ -482,6 +483,20 @@ public class SettlementExecutionRequest
     public string SourceVault { get; set; } = string.Empty;
     public string DestinationVault { get; set; } = string.Empty;
     public Dictionary<string, object>? Metadata { get; set; 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OmniversalSettlement",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 }
 }
