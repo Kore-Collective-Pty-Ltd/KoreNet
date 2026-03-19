@@ -221,34 +221,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalRestrictionRevocation", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class GlobalRestrictionRevocationApiRequest
-    {
-        [Required]
-        public string Actor { get; set; } = string.Empty;
-        public string? ActorRole { get; set; }
-        [Required]
-        public string RevocationReason { get; set; } = string.Empty;
-        public string? Authorization { get; set; }
-        public string? BankCode { get; set; }
-        public bool ForceRevocation { get; set; }
-        public bool BypassGbccValidation { get; set; }
-        public bool AnchorOnBlockchain { get; set; } = true;
-        public bool GenerateDocumentation { get; set; } = true;
-        public bool IncludeNotarization { get; set; } = true;
-        public int ParallelConcurrency { get; set; } = 50;
-        public List<string>? TargetEntityIds { get; set; }
-        public List<string>? TargetRestrictionTypes { get; set; }
-    }
-
-    public class BlanketRevocationApiRequest
-    {
-        [Required]
-        public string Actor { get; set; } = string.Empty;
-        public string? ActorRole { get; set; }
-        public string? RevocationReason { get; set; }
-        public string? Authorization { get; set; }
     
 
         [HttpGet("readiness")]
@@ -287,6 +260,35 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class GlobalRestrictionRevocationApiRequest
+    {
+        [Required]
+        public string Actor { get; set; } = string.Empty;
+        public string? ActorRole { get; set; }
+        [Required]
+        public string RevocationReason { get; set; } = string.Empty;
+        public string? Authorization { get; set; }
+        public string? BankCode { get; set; }
+        public bool ForceRevocation { get; set; }
+        public bool BypassGbccValidation { get; set; }
+        public bool AnchorOnBlockchain { get; set; } = true;
+        public bool GenerateDocumentation { get; set; } = true;
+        public bool IncludeNotarization { get; set; } = true;
+        public int ParallelConcurrency { get; set; } = 50;
+        public List<string>? TargetEntityIds { get; set; }
+        public List<string>? TargetRestrictionTypes { get; set; }
+    }
+
+    public class BlanketRevocationApiRequest
+    {
+        [Required]
+        public string Actor { get; set; } = string.Empty;
+        public string? ActorRole { get; set; }
+        public string? RevocationReason { get; set; }
+        public string? Authorization { get; set; }
 
     }
 }

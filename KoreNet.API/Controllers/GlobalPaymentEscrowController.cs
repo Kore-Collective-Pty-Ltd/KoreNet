@@ -181,25 +181,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalPaymentEscrow", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class GlobalPaymentEscrowApiRequest
-    {
-        public string? SourceAccount { get; set; }
-        public string? DestinationAccount { get; set; }
-        [Required]
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; }
-        public string? Purpose { get; set; }
-        public List<string>? AuthorizedSigners { get; set; }
-    }
-
-    public class PaymentEscrowULLBroadcastApiRequest
-    {
-        [Required]
-        public string PaymentId { get; set; } = string.Empty;
-        [Required]
-        public string EscrowId { get; set; } = string.Empty;
     
 
         [HttpGet("readiness")]
@@ -238,6 +220,26 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class GlobalPaymentEscrowApiRequest
+    {
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
+        [Required]
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? Purpose { get; set; }
+        public List<string>? AuthorizedSigners { get; set; }
+    }
+
+    public class PaymentEscrowULLBroadcastApiRequest
+    {
+        [Required]
+        public string PaymentId { get; set; } = string.Empty;
+        [Required]
+        public string EscrowId { get; set; } = string.Empty;
 
     }
 }

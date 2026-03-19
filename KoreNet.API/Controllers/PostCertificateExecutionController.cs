@@ -522,9 +522,6 @@ namespace KoreNet.API.Controllers
                 .Replace("\t", " ")
                 .Replace("\"", "'");
         }
-    
-    [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "PostCertificateExecution", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "PostCertificateExecution", checks = new[] { "database", "cache", "messaging" } });
