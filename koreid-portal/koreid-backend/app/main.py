@@ -60,10 +60,14 @@ def _extract_ids(data: dict) -> tuple[str, str, str]:
     tr = data.get("transfer", {})
     if tr.get("kore_id"):
         return tr["kore_id"], tr.get("uetr", ""), tr.get("trn", "")
-    # Format E: koreid (lowercase) at top level (e.g. corne_kotze force credit)
+    # Format E: transferData.koreId (e.g. Access Bank)
+    trd = data.get("transferData", {})
+    if trd.get("koreId"):
+        return trd["koreId"], trd.get("uetr", ""), trd.get("trn", "")
+    # Format F: koreid (lowercase) at top level (e.g. corne_kotze force credit)
     if data.get("koreid"):
         return data["koreid"], data.get("uetr", ""), data.get("transaction_ref", data.get("trn", ""))
-    # Format F: only uetr at top level
+    # Format G: only uetr at top level
     if data.get("uetr"):
         return "", data["uetr"], data.get("transaction_ref", "")
     return "", "", ""
@@ -94,8 +98,8 @@ def _extract_amount_and_currency(data: dict) -> tuple[str, str]:
         return str(td["amount"]), td.get("currency", "USD")
     # Format D: credit_line (e.g. Navy Federal)
     credit_line = data.get("credit_line", {})
-    if credit_line.get("amount"):
-        return str(credit_line["amount"]), credit_line.get("currency", "USD")
+    if credit_line.get("credit_line_amount") or credit_line.get("amount"):
+        return str(credit_line.get("credit_line_amount", credit_line.get("amount"))), credit_line.get("currency", "USD")
     # Format E: top-level amount (e.g. corne_kotze)
     if data.get("amount"):
         return str(data["amount"]), data.get("currency", "USD")
@@ -221,8 +225,11 @@ def _extract_status(data: dict) -> str:
     cl = data.get("coreledgerEntry", {})
     if cl.get("status"):
         return cl["status"]
-    if data.get("final_status"):
-        return data["final_status"]
+    final_status = data.get("final_status")
+    if final_status:
+        if isinstance(final_status, dict):
+            return final_status.get("overall", final_status.get("status", "COMPLETED"))
+        return final_status
     if data.get("status"):
         return data["status"]
     # Check steps for final status
@@ -237,9 +244,13 @@ def _extract_status(data: dict) -> str:
 def _extract_escrow(data: dict) -> dict:
     """Extract escrow info."""
     escrow = data.get("escrowRelease", data.get("escrow", {}))
+    if not escrow:
+        return {"escrowId": "", "status": "N/A", "releasedAt": "", "releasedBy": ""}
+    raw_status = escrow.get("status", escrow.get("action", ""))
+    status = raw_status if raw_status else "RELEASED"
     return {
         "escrowId": escrow.get("escrowId", escrow.get("escrow_id", "")),
-        "status": "RELEASED" if escrow else "N/A",
+        "status": status,
         "releasedAt": escrow.get("releasedAt", escrow.get("released_at", "")),
         "releasedBy": escrow.get("releasedBy", escrow.get("released_by", "")),
     }
@@ -391,7 +402,7 @@ def _build_transaction(data: dict) -> dict:
             "wellsFargoResponse": wf_resp,
             "postSettlement": post,
             "auditTrail": _extract_audit_trail(data),
-            "superadminActions": SUPERADMIN_ACTIONS,
+            "superadminActions": [dict(a) for a in SUPERADMIN_ACTIONS],
         },
     }
     return tx
