@@ -161,6 +161,7 @@ namespace KoreNet.API.Controllers
             // Generate confirmation hash
             var hashInput = $"{operationId}|{result.TotalRestrictionsImported}|{result.CompletedAt:O}";
             using var sha256 = SHA256.Create();
+using KoreNet.API.Models;
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashInput));
             result.ConfirmationHash = Convert.ToHexString(hashBytes);
 
@@ -490,6 +491,20 @@ namespace KoreNet.API.Controllers
         public List<string> AllSources { get; set; } = new();
         public Dictionary<string, string> SourceDetails { get; set; } = new();
     
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "GlobalRestrictionImport",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 #endregion
 }
