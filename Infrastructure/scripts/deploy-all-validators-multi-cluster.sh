@@ -1,31 +1,64 @@
 #!/bin/bash
 set -e
 
-# Cluster distribution plan for all blockchain validators:
-# Each network gets 12 validators distributed across 5 regions
-# Distribution: eastus(4), westeurope(3), eastus2(2), southafricanorth(2), westus(1)
+# Deploy validators for all blockchain networks across many AKS clusters.
+#
+# Goal:
+#   - Keep 12 validator pods per network (as before)
+#   - Spread those 12 pods across different clusters per network so that the
+#     overall validator fleet is distributed across all clusters.
+#
+# This script assumes the AKS clusters already exist.
 
 NETWORKS=("Bitcoin" "Ethereum" "Polygon" "BSC" "Arbitrum" "Avalanche" "Tron")
-CLUSTERS=("eastus:4" "westeurope:3" "eastus2:2" "southafricanorth:2" "westus:1")
 
-echo "Deploying validators for all blockchain networks across 5 clusters..."
+# cluster_name:context
+CLUSTERS=(
+  "akskoreneet:eastus"
+  "akskoreneet-eastus2:eastus2"
+  "akskoreneet-westeurope:westeurope"
+  "akskoreneet-southafricanorth:southafricanorth"
+  "akskoreneet-westus:westus"
+  "akskoreneet-spaincentral:spaincentral"
+  "akskoreneet-italynorth:italynorth"
+  "akskoreneet-newzealandnorth:newzealandnorth"
+  "akskoreneet-indonesiacentral:indonesiacentral"
+  "akskoreneet-chilecentral:chilecentral"
+  "akskoreneet-canadacentral:canadacentral"
+  "akskoreneet-japaneast:japaneast"
+  "akskoreneet-koreacentral:koreacentral"
+  "akskoreneet-uksouth:uksouth"
+  "akskoreneet-francecentral:francecentral"
+  "akskoreneet-germanywestcentral:germanywestcentral"
+  "akskoreneet-norwayeast:norwayeast"
+  "akskoreneet-swedencentral:swedencentral"
+  "akskoreneet-australiaeast:australiaeast"
+  "akskoreneet-centralindia:centralindia"
+  "akskoreneet-southeastasia:southeastasia"
+  "akskoreneet-brazilsouth:brazilsouth"
+  "akskoreneet-uaenorth:uaenorth"
+  "akskoreneet-qatarcentral:qatarcentral"
+  "akskoreneet-mexicocentral:mexicocentral"
+)
+
+PRIMARY_CLUSTER_NAME="akskoreneet"
+PRIMARY_CONTEXT="eastus"
 
 # Function to deploy validators for a specific network
 deploy_network_validators() {
     local network=$1
-    local cluster=$2
+    local cluster_name=$2
     local context=$3
     local replicas=$4
-    
-    local network_lower=$(echo "$network" | tr '[:upper:]' '[:lower:]')
-    
-    echo "Deploying $replicas $network validators to $cluster..."
-    
-    # Create namespace if not exists
-    kubectl --context=$context create namespace korenet-validators --dry-run=client -o yaml | kubectl --context=$context apply -f - 2>/dev/null || true
-    
-    # Deploy validators
-    cat <<YAML | kubectl --context=$context apply -f -
+
+    local network_lower
+    network_lower=$(echo "$network" | tr '[:upper:]' '[:lower:]')
+
+    echo "Deploying $replicas $network validators to $cluster_name ($context)..."
+
+    kubectl --context="$context" create namespace korenet-validators --dry-run=client -o yaml | kubectl --context="$context" apply -f - 2>/dev/null || true
+
+    cat <<YAML | kubectl --context="$context" apply -f -
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -56,50 +89,75 @@ spec:
           value: "Production"
         resources:
           requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
             memory: "2Gi"
             cpu: "1000m"
-          limits:
-            memory: "4Gi"
-            cpu: "2000m"
 YAML
 }
 
-# Get credentials for all clusters
-echo "Getting cluster credentials..."
-az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing --context eastus 2>/dev/null
-az aks get-credentials --resource-group korenetprod --name akskoreneet-westeurope --overwrite-existing --context westeurope 2>/dev/null
-az aks get-credentials --resource-group korenetprod --name akskoreneet-eastus2 --overwrite-existing --context eastus2 2>/dev/null
-az aks get-credentials --resource-group korenetprod --name akskoreneet-southafricanorth --overwrite-existing --context southafricanorth 2>/dev/null
-az aks get-credentials --resource-group korenetprod --name akskoreneet-westus --overwrite-existing --context westus 2>/dev/null
+select_clusters_for_network() {
+    local network_index=$1
+    local desired=$2
 
-# Deploy each network to all clusters
-for network in "${NETWORKS[@]}"; do
+    local cluster_count=${#CLUSTERS[@]}
+
+    # Always include primary
+    echo "$PRIMARY_CLUSTER_NAME:$PRIMARY_CONTEXT"
+
+    # Fill remaining slots by walking the cluster list with an offset.
+    # Using a step helps distribute selections across networks.
+    local step=7
+    local start=$(( (network_index * 5) % cluster_count ))
+
+    local selected=1
+    local attempts=0
+    while [ $selected -lt $desired ] && [ $attempts -lt $((cluster_count * 2)) ]; do
+        local idx=$(( (start + (attempts * step)) % cluster_count ))
+        local entry=${CLUSTERS[$idx]}
+
+        if [ "$entry" != "$PRIMARY_CLUSTER_NAME:$PRIMARY_CONTEXT" ]; then
+            echo "$entry"
+            selected=$((selected + 1))
+        fi
+
+        attempts=$((attempts + 1))
+    done
+}
+
+# Get credentials for all clusters (safe no-op if a cluster doesn't exist)
+echo "Getting cluster credentials..."
+for entry in "${CLUSTERS[@]}"; do
+    IFS=':' read -r cluster_name context <<< "$entry"
+    az aks get-credentials --resource-group korenetprod --name "$cluster_name" --overwrite-existing --context "$context" 2>/dev/null || true
+done
+
+TOTAL_VALIDATORS=0
+for i in "${!NETWORKS[@]}"; do
+    network="${NETWORKS[$i]}"
+
     echo ""
     echo "=== Deploying $network validators ==="
-    
-    # eastus: 4 replicas
-    deploy_network_validators "$network" "eastus" "eastus" 4
-    
-    # westeurope: 3 replicas
-    deploy_network_validators "$network" "westeurope" "westeurope" 3
-    
-    # eastus2: 2 replicas
-    deploy_network_validators "$network" "eastus2" "eastus2" 2
-    
-    # southafricanorth: 2 replicas
-    deploy_network_validators "$network" "southafricanorth" "southafricanorth" 2
-    
-    # westus: 1 replica
-    deploy_network_validators "$network" "westus" "westus" 1
-    
-    echo "✓ $network validators deployed across all regions (12 total)"
+
+    NETWORK_TOTAL=0
+
+    mapfile -t selected_clusters < <(select_clusters_for_network "$i" 12)
+
+    for entry in "${selected_clusters[@]}"; do
+        IFS=':' read -r cluster_name context <<< "$entry"
+        deploy_network_validators "$network" "$cluster_name" "$context" 1
+        NETWORK_TOTAL=$((NETWORK_TOTAL + 1))
+    done
+
+    echo "✓ $network validators deployed ($NETWORK_TOTAL total)"
+    TOTAL_VALIDATORS=$((TOTAL_VALIDATORS + NETWORK_TOTAL))
 done
 
 echo ""
 echo "=== DEPLOYMENT SUMMARY ==="
 echo "Networks deployed: ${#NETWORKS[@]}"
-echo "Total validators per network: 12"
-echo "Total validators across all networks: $((${#NETWORKS[@]} * 12))"
-echo "Regions: 5 (eastus, westeurope, eastus2, southafricanorth, westus)"
+echo "Clusters listed: ${#CLUSTERS[@]}"
+echo "Total validator pods across all networks: $TOTAL_VALIDATORS"
 echo ""
 echo "✓ All blockchain validators deployed successfully!"
