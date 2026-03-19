@@ -23,11 +23,7 @@ public class GenesisGatewayService : IGenesisGatewayService
         _logger.LogInformation("Initializing Genesis Gateway for requester: {RequesterId}, type: {GenesisType}", 
             request.RequesterId, request.GenesisType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new GenesisGatewayResult(true, generatedId, "Operation completed successfully");
     }
 
@@ -44,11 +40,7 @@ public class GenesisGatewayService : IGenesisGatewayService
             return new GenesisGatewayResult(false, request.GenesisId, $"Transaction authorization failed: {authResult.Message}");
         }
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new GenesisGatewayResult(true, generatedId, "Operation completed successfully");
     }
 
@@ -75,11 +67,7 @@ public class GenesisGatewayService : IGenesisGatewayService
             return new AuthorizationResult(false, "", $"Insufficient signatures: {signatures.Length}/{threshold}");
         }
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new AuthorizationResult(true, generatedId, "Operation completed successfully");
     }
 
@@ -126,11 +114,7 @@ public class GenesisRoutingService : IGenesisRoutingService
         _logger.LogInformation("Routing Genesis request: {GenesisId} from {Source} to {Target}",
             request.GenesisId, request.SourceRegion, request.TargetRegion);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new RoutingResult(true, generatedId, Array.Empty<string>(), "Operation completed successfully");
     }
 
@@ -138,11 +122,7 @@ public class GenesisRoutingService : IGenesisRoutingService
     {
         _logger.LogInformation("Determining optimal path: {Source} -> {Target}", sourceRegion, targetRegion);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new RoutingResult(true, generatedId, Array.Empty<string>(), "Operation completed successfully");
     }
 

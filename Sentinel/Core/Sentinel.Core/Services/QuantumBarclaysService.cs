@@ -118,11 +118,7 @@ public class QuantumBarclaysService : IQuantumBarclaysService
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             return $"QT-{DateTime.UtcNow:yyyyMMdd}-{transferId:N}"[..16].ToUpper();
         }
         catch (Exception ex)
@@ -249,11 +245,7 @@ KOREID: {4}
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             _logger.LogInformation("SEPA forced transfer completed: {TransferId}", transferId);
             return transferId;
@@ -277,11 +269,7 @@ KOREID: {4}
                 {
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return $"SEPA-PAIR-{DateTime.UtcNow:yyyyMMdd}-{pairingGuid.ToString("N")[..8].ToUpper()}";
     }
 

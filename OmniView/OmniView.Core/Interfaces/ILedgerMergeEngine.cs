@@ -65,11 +65,7 @@ namespace OmniView.Core.Interfaces
 
         public class MergeResult
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string MergeId { get; set; } = string.Empty;
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
