@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+using KoreOrchestrator.Module.Models;
 
 namespace KoreOrchestrator.Module.Services;
 
