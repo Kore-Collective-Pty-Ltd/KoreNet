@@ -130,7 +130,18 @@ data:
         "akskoreneet-brazilsouth",
         "akskoreneet-uaenorth",
         "akskoreneet-qatarcentral",
-        "akskoreneet-mexicocentral"
+        "akskoreneet-mexicocentral",
+        "akskorenet-australiasoutheast",
+        "akskorenet-canadaeast",
+        "akskorenet-japanwest",
+        "akskorenet-ukwest",
+        "akskorenet-westcentralus",
+        "akskorenet-koreasouth",
+        "akskorenet-austriaeast",
+        "akskorenet-denmarkeast",
+        "akskorenet-malaysiawest",
+        "akskorenet-belgiumcentral",
+        "akskorenet-australiacentral"
       ],
       "LickAuth": {
         "Enabled": true,
