@@ -653,20 +653,7 @@ namespace KoreNet.API.Controllers
         }
 
         #endregion
-    }
 
-    public class LickValidationRequest
-    {
-        public string Payload { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-        public string? Variant { get; set; }
-    }
-
-    public class UVBroadcastRequest
-    {
-        public string Operation { get; set; } = string.Empty;
-        public Dictionary<string, object>? Data { get; set; }
 
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
@@ -697,6 +684,7 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "InvestecOpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+
         [HttpGet("banks")]
         [AllowAnonymous]
         public IActionResult ListSupportedBanks()
@@ -719,6 +707,21 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" },
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
+
+    }
+
+    public class LickValidationRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string? Variant { get; set; }
+    }
+
+    public class UVBroadcastRequest
+    {
+        public string Operation { get; set; } = string.Empty;
+        public Dictionary<string, object>? Data { get; set; }
 
     }
 

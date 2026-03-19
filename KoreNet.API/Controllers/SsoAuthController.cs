@@ -290,11 +290,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SsoAuth", timestamp = DateTime.UtcNow });
 
-        }
-public class ValidateTokenRequest
-    {
-        public string AzureToken { get; set; } = "";
-
 
         [HttpGet("readiness")]
         [AllowAnonymous]
@@ -332,6 +327,11 @@ public class ValidateTokenRequest
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+        }
+public class ValidateTokenRequest
+    {
+        public string AzureToken { get; set; } = "";
 
 }
 
