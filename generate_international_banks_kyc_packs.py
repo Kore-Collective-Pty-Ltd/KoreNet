@@ -406,6 +406,8 @@ class BlackscreenGenerator:
         # Currency-specific reserves
         if bank_cfg['currency'] == 'IDR':
             draw.text((20, y), f"  Reserve IDR:     {fmt_amount(bank_cfg.get('vault_reserve_idr', 0), 'IDR')}", fill=self.green, font=self.font_medium); y += 18
+        elif bank_cfg['currency'] == 'EUR':
+            draw.text((20, y), f"  Reserve USD:     {fmt_amount(bank_cfg.get('vault_reserve_usd', 0), 'USD')}", fill=self.green, font=self.font_medium); y += 18
         elif bank_cfg['currency'] == 'USD':
             draw.text((20, y), f"  Reserve USD:     {fmt_amount(bank_cfg.get('vault_reserve_usd', 0), 'USD')}", fill=self.green, font=self.font_medium); y += 18
         elif bank_cfg['currency'] == 'ZAR':
@@ -858,6 +860,8 @@ class InternationalBankKYCPackGenerator:
         # Add currency-specific reserves
         if self.bank['currency'] == 'IDR':
             vault_data.append(["Reserve IDR", fmt_amount(self.bank.get("vault_reserve_idr", 0), "IDR")])
+        elif self.bank['currency'] == 'EUR':
+            vault_data.append(["Reserve USD", fmt_amount(self.bank.get("vault_reserve_usd", 0), "USD")])
         elif self.bank['currency'] == 'USD':
             vault_data.append(["Reserve USD", fmt_amount(self.bank.get("vault_reserve_usd", 0), "USD")])
         elif self.bank['currency'] == 'ZAR':
