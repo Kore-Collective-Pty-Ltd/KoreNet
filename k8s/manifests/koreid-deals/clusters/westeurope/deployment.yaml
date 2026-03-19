@@ -40,7 +40,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: koreid-deals
-          image: korenetsacr.azurecr.io/korenet/koreid-deals:7.7.7
+          image: korenetsacr.azurecr.io/korenet/koreid-deals:latest
           imagePullPolicy: Always
           ports:
             - name: http
