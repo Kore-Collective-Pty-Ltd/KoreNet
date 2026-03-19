@@ -71,7 +71,7 @@ PAYMENT_CONFIG = {
         "country": "South Africa",
         "currency": "ZAR",
     },
-    "amount": 100000.00,
+    "amount": 35000.00,
     "currency": "ZAR",
     "settlement_type": "T+0",
     "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
