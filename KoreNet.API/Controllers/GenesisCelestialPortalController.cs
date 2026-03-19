@@ -726,6 +726,20 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GenesisCelestialPortal", timestamp = DateTime.UtcNow });
 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "GenesisCelestialPortal",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 
     #region Request/Response Models
@@ -961,19 +975,6 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "GenesisCelestialPortal",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
     }
 #endregion

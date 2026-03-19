@@ -191,21 +191,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("bank-status")]
         public async Task<IActionResult> GetBankSyncStatus() => Ok(new { success = true, banks = new object[] { new { bank = "Wells Fargo", swift = "WFBIUS6SXXX", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Standard Bank", swift = "SBZAZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") }, new { bank = "Stanlib", swift = "SANLZAJJ", syncStatus = "IN_SYNC", lastSync = DateTime.UtcNow.ToString("O") } }, timestamp = DateTime.UtcNow.ToString("O") });
 
-}
 
-    public class GlobalBankLedgerSyncApiRequest
-    {
-        public string? KoreId { get; set; }
-        public string? Uetr { get; set; }
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; }
-    }
-
-    public class BankSyncApiRequest
-    {
-        public string? KoreId { get; set; }
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; }
     
 
         [HttpPost("validate-global")]
@@ -236,6 +222,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
+
 
         [HttpGet("banks")]
         [AllowAnonymous]
@@ -297,6 +284,22 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class GlobalBankLedgerSyncApiRequest
+    {
+        public string? KoreId { get; set; }
+        public string? Uetr { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+    }
+
+    public class BankSyncApiRequest
+    {
+        public string? KoreId { get; set; }
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
 
     }
 
