@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -960,6 +961,20 @@ namespace KoreNet.API.Controllers
         public bool Success { get; set; }
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "GenesisCelestialPortal",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 #endregion
 }

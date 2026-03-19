@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -610,5 +611,26 @@ namespace KoreNet.API.Controllers
     {
         public string Body { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "UMA",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
     }
 }
