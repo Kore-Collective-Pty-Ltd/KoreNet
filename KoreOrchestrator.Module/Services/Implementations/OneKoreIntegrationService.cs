@@ -136,4 +136,16 @@ public class OneKoreIntegrationService : FabricIntegrationBase, IOneKoreIntegrat
             return new OneKoreResponse { Status = "ERROR", LinkedAccounts = new List<string>() };
         }
     }
+
+    public async Task<OneKoreResponse> UnifyAccountsAsync(OneKoreRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<OneKoreResponse> SyncDataAsync(OneKoreRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

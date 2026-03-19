@@ -340,4 +340,18 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
         RandomNumberGenerator.Fill(randomBytes);
         return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(randomBytes).ToUpperInvariant().Substring(0, 12)}";
     }
+
+    public async Task<ComplianceResponse> GenerateComplianceReportAsync(ComplianceRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+}
+
+public class ComplianceCheckResult
+{
+    public string CheckType { get; set; } = string.Empty;
+    public bool Passed { get; set; }
+    public int RiskScore { get; set; }
+    public string Details { get; set; } = string.Empty;
 }
