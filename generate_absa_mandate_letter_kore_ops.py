@@ -161,36 +161,50 @@ BENEFICIARIES = [BENEFICIARY_1, BENEFICIARY_2]
 # AUTHORIZED SIGNATORIES
 # =============================================================================
 
-AUTHORIZED_SIGNATORIES = [
+AUTHORIZED_SIGNATORIES_TEMPLATE = [
     {
         "name": "BW Maiden",
         "full_name": "Bryan Wayne Maiden",
         "title": "Governor",
         "organization": "Kore Collective Pty Ltd",
-        "signature_id": f"SIG-BWM-{uuid.uuid4().hex[:8].upper()}",
+        "signature_id_prefix": "SIG-BWM",
     },
     {
         "name": "Kore Society Sovereign DAO Cooperative",
         "full_name": "Kore Society Sovereign DAO Cooperative",
         "title": "Sovereign Authority",
         "organization": "Kore Society",
-        "signature_id": f"SIG-KSDAO-{uuid.uuid4().hex[:8].upper()}",
+        "signature_id_prefix": "SIG-KSDAO",
     },
     {
         "name": "General Benjii",
         "full_name": "General Benjii",
         "title": "Chief Operations Officer",
         "organization": "Kore Collective Pty Ltd",
-        "signature_id": f"SIG-GBJ-{uuid.uuid4().hex[:8].upper()}",
+        "signature_id_prefix": "SIG-GBJ",
     },
     {
         "name": "Notary Public",
         "full_name": "Notary Public",
         "title": "Legal Notary",
         "organization": "KoreNet Legal Services",
-        "signature_id": f"SIG-NOTARY-{uuid.uuid4().hex[:8].upper()}",
+        "signature_id_prefix": "SIG-NOTARY",
     },
 ]
+
+
+def get_authorized_signatories() -> List[Dict[str, str]]:
+    """Generate authorized signatories with unique signature IDs per call"""
+    return [
+        {
+            "name": sig["name"],
+            "full_name": sig["full_name"],
+            "title": sig["title"],
+            "organization": sig["organization"],
+            "signature_id": f"{sig['signature_id_prefix']}-{uuid.uuid4().hex[:8].upper()}",
+        }
+        for sig in AUTHORIZED_SIGNATORIES_TEMPLATE
+    ]
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
@@ -219,7 +233,6 @@ OUTPUT_DIR = os.path.join(
     "mandate_letters",
     "absa_kore_ops",
 )
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 # =============================================================================
@@ -257,42 +270,46 @@ def generate_blockchain_hash() -> str:
 def amount_to_words(amount: float, currency: str = "ZAR") -> str:
     """Convert amount to words"""
     currency_name = "South African Rand" if currency == "ZAR" else currency
-    if amount == 5_000_000:
-        return f"Five Million {currency_name} Only"
-    elif amount == 24_000_000:
-        return f"Twenty Four Million {currency_name} Only"
-    elif amount == 29_000_000:
-        return f"Twenty Nine Million {currency_name} Only"
-    elif amount >= 1_000_000:
-        millions = int(amount // 1_000_000)
-        ones = [
-            "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-            "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-            "Seventeen", "Eighteen", "Nineteen",
-        ]
-        tens = [
-            "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
-        ]
 
-        def _number_to_words(n: int) -> str:
-            if n == 0:
-                return ""
-            if n < 20:
-                return ones[n]
-            if n < 100:
-                return (tens[n // 10] + " " + ones[n % 10]).strip()
-            if n < 1000:
-                rest = _number_to_words(n % 100)
-                return ones[n // 100] + " Hundred" + (" " + rest if rest else "")
+    ones = [
+        "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+        "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+        "Seventeen", "Eighteen", "Nineteen",
+    ]
+    tens = [
+        "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+    ]
+
+    def _number_to_words(n: int) -> str:
+        if n == 0:
+            return ""
+        if n < 20:
+            return ones[n]
+        if n < 100:
+            return (tens[n // 10] + " " + ones[n % 10]).strip()
+        if n < 1000:
+            rest = _number_to_words(n % 100)
+            return ones[n // 100] + " Hundred" + (" " + rest if rest else "")
+        if n < 1_000_000:
             rest = _number_to_words(n % 1000)
             return _number_to_words(n // 1000) + " Thousand" + (" " + rest if rest else "")
+        if n < 1_000_000_000:
+            rest = _number_to_words(n % 1_000_000)
+            return _number_to_words(n // 1_000_000) + " Million" + (" " + rest if rest else "")
+        rest = _number_to_words(n % 1_000_000_000)
+        return _number_to_words(n // 1_000_000_000) + " Billion" + (" " + rest if rest else "")
 
-        result = _number_to_words(millions) + " Million"
-        remainder = int(amount % 1_000_000)
-        if remainder > 0:
-            result += " " + _number_to_words(remainder)
-        return f"{result} {currency_name} Only"
-    return f"{currency} {amount:,.2f}"
+    # Split into whole and cents
+    whole = int(amount)
+    cents = round((amount - whole) * 100)
+
+    if whole == 0:
+        return f"Zero {currency_name} Only"
+
+    result = _number_to_words(whole)
+    if cents > 0:
+        result += " and " + _number_to_words(cents) + " Cents"
+    return f"{result} {currency_name} Only"
 
 
 # =============================================================================
@@ -414,18 +431,18 @@ def add_letterhead(story: List, styles: Dict):
     story.append(Spacer(1, 0.3 * inch))
 
 
-def add_signature_block(story: List, styles: Dict):
+def add_signature_block(story: List, styles: Dict, signatories: List[Dict[str, str]]):
     """Add four-signatory signature block"""
     story.append(Spacer(1, 0.3 * inch))
     story.append(Paragraph("AUTHORIZED SIGNATURES", styles["subheading"]))
     story.append(Spacer(1, 0.2 * inch))
 
     sig_data = []
-    for i in range(0, len(AUTHORIZED_SIGNATORIES), 2):
+    for i in range(0, len(signatories), 2):
         row = []
         for j in range(2):
-            if i + j < len(AUTHORIZED_SIGNATORIES):
-                sig = AUTHORIZED_SIGNATORIES[i + j]
+            if i + j < len(signatories):
+                sig = signatories[i + j]
                 sig_text = f"""
                 <b>{sig['name']}</b><br/>
                 {sig['title']}<br/>
@@ -531,11 +548,14 @@ def generate_mandate_letter(
 ) -> Dict[str, Any]:
     """Generate a mandate letter to a bank officer with account details and payment instructions"""
 
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     officer_name = officer["name"]
     account_id = source_account["accountId"]
     account_number = source_account["accountNumber"]
 
     total_amount = sum(b["amount"] for b in beneficiaries)
+    signatories = get_authorized_signatories()
 
     print(f"\n{'=' * 80}")
     print(f"GENERATING: Mandate Letter")
@@ -1035,7 +1055,7 @@ def generate_mandate_letter(
     """
     story.append(Paragraph(auth_text, s["body"]))
 
-    add_signature_block(story, s)
+    add_signature_block(story, s, signatories)
     add_blockchain_anchoring(story, s, "Mandate Letter with Payment Instructions", kore_id)
     add_compliance_footer(story, s)
 
@@ -1073,6 +1093,7 @@ def generate_mandate_letter(
 
 def main():
     """Main execution function"""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
     total_amount = sum(b["amount"] for b in BENEFICIARIES)
 
     print("\n" + "=" * 80)
@@ -1136,7 +1157,7 @@ def main():
             "uvModes": UV_MODES,
             "omniVisionVariants": OMNIVISION_VARIANTS,
         },
-        "authorizedSignatories": [sig["name"] for sig in AUTHORIZED_SIGNATORIES],
+        "authorizedSignatories": [sig["name"] for sig in AUTHORIZED_SIGNATORIES_TEMPLATE],
     }
 
     summary_file = os.path.join(
