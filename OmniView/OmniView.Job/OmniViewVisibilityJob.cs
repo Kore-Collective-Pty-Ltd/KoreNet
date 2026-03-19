@@ -51,11 +51,7 @@ namespace OmniView.Job
                     CancellationToken ct = default)
                 {
                     _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                    var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
                     var startedAt = DateTime.UtcNow;
 
                     _status = new JobStatus

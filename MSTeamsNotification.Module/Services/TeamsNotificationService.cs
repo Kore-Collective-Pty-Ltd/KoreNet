@@ -98,11 +98,7 @@ public class TeamsNotificationService : ITeamsNotificationService
     {
         _logger.LogInformation("Registering channel {Name}", registration.Name);
         
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-        var idBytes = new byte[16];
-        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-        var channelId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant()[..12]}";
+        var channelId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         var channel = new NotificationChannel(
             channelId,
             registration.Name,
