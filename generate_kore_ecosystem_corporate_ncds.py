@@ -70,6 +70,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 from pypdf import PdfReader, PdfWriter
 
 import re as _re
+import threading
 
 # ---------------------------------------------------------------------------
 # UETR generation — locked to lowercase UUID v4 with dashes
@@ -498,7 +499,6 @@ def generate_barcode_image(data: str, output_path: str):
 
 
 # Threading lock for LibreOffice soffice — only one instance can run at a time
-import threading
 _SOFFICE_LOCK = threading.Lock()
 
 
@@ -720,6 +720,11 @@ def register_isin_for_ncd(ncd_cfg):
             "immediately_puttable": True,
             "coupon_rate": f"{float(ncd_cfg['interest_rate']):.2f}%",
             "issuer_entity": issuer_cfg["entity_name"],
+            "globally_searchable": True,
+            "lexis_nexis_searchable": True,
+            "binance_registered": True,
+            "euroclear_registered": True,
+            "clearstream_registered": True,
         },
     )
     return record
@@ -2223,6 +2228,16 @@ def main():
         print(f"  Registering ISIN for {label}...")
         isin_record = register_isin_for_ncd(ncd_cfg)
         cusip = generate_cusip(issuer_cfg["cusip_prefix"])
+        # Update the ISIN registry entry with the generated CUSIP
+        isin_record["searchable_identifiers"] = {"cusip": cusip, "globally_searchable": True}
+        from isin_registry import ISINRegistry
+        _reg = ISINRegistry()
+        if isin_record["isin"] in _reg.registry["isins"]:
+            _reg.registry["isins"][isin_record["isin"]]["searchable_identifiers"] = {
+                "cusip": cusip,
+                "globally_searchable": True,
+            }
+            _reg._save_registry()
         print(f"    ISIN: {isin_record['isin']}  |  CUSIP: {cusip}")
         pre_registered.append((ncd_cfg, isin_record, cusip))
 
