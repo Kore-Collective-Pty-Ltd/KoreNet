@@ -47,11 +47,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             var timelockExpiry = DateTime.UtcNow.AddSeconds(request.TimelockSeconds);
 
             // Create HTLC on source chain via KoreChain
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -105,11 +101,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Participating in swap {SwapId} on chain {Chain}", swapId, chain);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-PART-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -155,11 +147,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Redeeming swap {SwapId}", swapId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-REDEEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -205,11 +193,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Refunding swap {SwapId}", swapId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-REFUND-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -307,11 +291,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         {
             _logger.LogInformation("Completing cross-chain swap {SwapId}", swapId);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-XCOMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{swapId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -361,11 +341,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             var htlcId = GenerateHTLCId(request.Chain);
             var timelockExpiry = DateTime.UtcNow.AddSeconds(request.TimelockSeconds);
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-HTLC-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -416,11 +392,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             _logger.LogInformation("Claiming HTLC {HTLCId}", htlcId);
 
             var chain = ExtractChainFromHTLCId(htlcId);
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-CLAIM-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
@@ -463,11 +435,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
             _logger.LogInformation("Refunding HTLC {HTLCId}", htlcId);
 
             var chain = ExtractChainFromHTLCId(htlcId);
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var pid = $"PID-HTLCREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{htlcId[^8..]}";
 
             var artifacts = new List<(string Type, string Uri, string Hash)>
