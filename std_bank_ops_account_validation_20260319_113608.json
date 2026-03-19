@@ -1,0 +1,61 @@
+{
+  "timestamp": "2026-03-19T09:35:51.120Z",
+  "account_id": "KORE-OPS-1-STD",
+  "account_number": "000411071",
+  "account_type": "OPERATIONAL",
+  "bank": "Standard Bank of South Africa",
+  "valid": true,
+  "checks": {
+    "configuration": {
+      "status": "PASS",
+      "details": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_number": "000411071",
+        "branch_code": "051001",
+        "swift_bic": "SBZAZAJJ",
+        "currency": "ZAR"
+      }
+    },
+    "account_type": {
+      "status": "PASS",
+      "message": "Account type is OPERATIONAL - suitable for debits"
+    },
+    "mtls": {
+      "status": "PASS",
+      "message": "mTLS certificates configured",
+      "details": {
+        "enabled": true,
+        "cert_exists": true,
+        "key_exists": true,
+        "ca_exists": true
+      }
+    },
+    "lick_auth": {
+      "status": "PASS",
+      "message": "LICK HMAC key available (32 bytes)",
+      "key_length": 32
+    },
+    "api_connectivity": {
+      "status": "WARNING",
+      "message": "SSL/TLS error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /health (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1056)')))",
+      "endpoint": "https://api.korenet.cloud/health"
+    },
+    "vault": {
+      "status": "INFO",
+      "vault_id": "STD-OPS-1-VAULT",
+      "message": "Vault ID configured: STD-OPS-1-VAULT"
+    },
+    "payment_rails": {
+      "status": "PASS",
+      "payment_rail": "PASA_EFT_SAMEDAY",
+      "settlement_rail": "SARB_SAMOS_RTGS",
+      "settlement_type": "T+0"
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "API SSL/TLS issue: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /health (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1056)')))"
+  ],
+  "status": "PASS_WITH_WARNINGS",
+  "message": "Validation passed with 1 warning(s)"
+}
