@@ -138,12 +138,11 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
                 options.IncludeXmlComments(xmlPath);
             }
 
-            options.OperationFilter<SwaggerDefaultValues>();
-            options.OperationFilter<SwaggerExamplesFilter>();
-            
-            options.DocumentFilter<SwaggerTagDescriptionsFilter>();
-            
-            options.SchemaFilter<SwaggerSchemaExamplesFilter>();
+            // TODO: Re-enable after migrating filter classes to OpenApi v2 API
+            // options.OperationFilter<SwaggerDefaultValues>();
+            // options.OperationFilter<SwaggerExamplesFilter>();
+            // options.DocumentFilter<SwaggerTagDescriptionsFilter>();
+            // options.SchemaFilter<SwaggerSchemaExamplesFilter>();
 
             options.EnableAnnotations();
 
@@ -168,8 +167,10 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
     }
 }
 
-/// <summary>
-/// </summary>
+// TODO: These Swagger filter classes use types from Microsoft.OpenApi.Models which was
+// removed in Microsoft.OpenApi 2.0.0 (used by Swashbuckle.AspNetCore 10.1.4).
+// They need to be migrated to the OpenApi v2 API surface before re-enabling.
+#if OPENAPI_V1_COMPAT
 public class SwaggerDefaultValues : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
@@ -193,8 +194,6 @@ public class SwaggerDefaultValues : IOperationFilter
     }
 }
 
-/// <summary>
-/// </summary>
 public class SwaggerExamplesFilter : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
@@ -231,8 +230,6 @@ public class SwaggerExamplesFilter : IOperationFilter
     }
 }
 
-/// <summary>
-/// </summary>
 public class SwaggerTagDescriptionsFilter : IDocumentFilter
 {
     public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
@@ -251,11 +248,10 @@ public class SwaggerTagDescriptionsFilter : IDocumentFilter
     }
 }
 
-/// <summary>
-/// </summary>
 public class SwaggerSchemaExamplesFilter : ISchemaFilter
 {
     public void Apply(OpenApiSchema schema, SchemaFilterContext context)
     {
     }
 }
+#endif
