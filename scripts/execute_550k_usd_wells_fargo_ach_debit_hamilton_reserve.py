@@ -26,7 +26,7 @@ import uuid
 import time
 import logging
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional, Tuple, List
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -746,7 +746,7 @@ def generate_jwt_token() -> str:
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(year=datetime.now(timezone.utc).year + 1),
+        "exp": datetime.now(timezone.utc) + timedelta(days=365),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
@@ -1359,7 +1359,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info("=" * 100)
 
     return ACHDebitPaymentResult(
-        success=len(errors) == 0 or api_status in ["PROCESSING", "INITIATED", "COMPLETED"],
+        success=len(errors) == 0 or api_status in ["PROCESSING", "COMPLETED"],
         transaction_id=transaction_id,
         kore_id=kore_id,
         uetr=uetr,
