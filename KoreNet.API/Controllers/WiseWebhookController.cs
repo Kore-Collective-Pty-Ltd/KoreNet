@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Messaging;
 using System.Text.Json;
@@ -50,7 +51,6 @@ namespace KoreNet.API.Controllers
 
             string payload;
             using (var reader = new StreamReader(Request.Body, leaveOpen: true))
-using KoreNet.API.Models;
             {
                 payload = await reader.ReadToEndAsync();
                 Request.Body.Position = 0; // Reset for potential re-reads
@@ -201,20 +201,6 @@ using KoreNet.API.Models;
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WiseWebhook", timestamp = DateTime.UtcNow });
     }
-
-
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "WiseWebhook",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
 
 
         [HttpGet("readiness")]

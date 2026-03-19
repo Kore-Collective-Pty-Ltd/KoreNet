@@ -126,14 +126,6 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "BankBridge", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
-}
-
-    public class BankNotificationRequest
-    {
-        public string TransactionId { get; set; }
-        public string NotificationType { get; set; }
-        public string Message { get; set; }
-
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
         {
@@ -186,5 +178,12 @@ namespace KoreNet.API.Controllers
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
+}
+
+    public class BankNotificationRequest
+    {
+        public string TransactionId { get; set; }
+        public string NotificationType { get; set; }
+        public string Message { get; set; }
     }
 }
