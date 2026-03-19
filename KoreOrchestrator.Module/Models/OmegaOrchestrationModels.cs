@@ -217,28 +217,6 @@ public class AIServiceDetail
     public string? ErrorMessage { get; set; }
 }
 
-public class PersonaIntegrationResult
-{
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public int TotalPersonas { get; set; }
-    public int IntegratedPersonas { get; set; }
-    public int FailedPersonas { get; set; }
-    public TimeSpan Duration { get; set; }
-    public List<PersonaIntegrationDetail> Details { get; set; } = new();
-    public List<string> Errors { get; set; } = new();
-}
-
-public class PersonaIntegrationDetail
-{
-    public string PersonaName { get; set; } = string.Empty;
-    public string PersonaType { get; set; } = string.Empty;
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public List<string> Capabilities { get; set; } = new();
-    public string? ErrorMessage { get; set; }
-}
-
 public class PortalIntegrationResult
 {
     public bool Success { get; set; }
@@ -337,21 +315,6 @@ public class QuantumIntegrationResult
     public bool QuantumSignatureVerificationEnabled { get; set; }
     public bool QuantumMeshNetworkEnabled { get; set; }
     public string EntanglementState { get; set; } = string.Empty;
-    public TimeSpan Duration { get; set; }
-    public List<string> Errors { get; set; } = new();
-}
-
-public class SentinelIntegrationResult
-{
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public bool LiveMonitorEnabled { get; set; }
-    public bool AlertSystemEnabled { get; set; }
-    public bool RecoverySystemEnabled { get; set; }
-    public bool SniffSniffEnabled { get; set; }
-    public bool HummingbirdEnabled { get; set; }
-    public bool InspectorGadgetEnabled { get; set; }
-    public int ActiveAlerts { get; set; }
     public TimeSpan Duration { get; set; }
     public List<string> Errors { get; set; } = new();
 }

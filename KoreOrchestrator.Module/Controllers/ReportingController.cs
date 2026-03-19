@@ -317,12 +317,3 @@ public class ReportingController : ControllerBase
         return csv.ToString();
     }
 }
-
-public class ReportRequest
-{
-    public string ReportType { get; set; } = string.Empty;
-    public DateTime PeriodStart { get; set; }
-    public DateTime PeriodEnd { get; set; }
-    public List<string>? ModuleFilter { get; set; }
-    public Dictionary<string, object>? Parameters { get; set; }
-}
