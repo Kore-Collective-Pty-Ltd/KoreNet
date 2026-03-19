@@ -728,13 +728,9 @@ namespace OmniView.Core.Services
                         "ULL anchor endpoint must be configured in production. " +
                         "Configure ULL_ANCHOR_ENDPOINT and ULL_ANCHOR_API_KEY environment variables.");
                 }
-                // PRODUCTION: ID generation requires real KoreID service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                var mockRid = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 _logger.LogWarning("ULL anchor not configured, using mock RID (non-production only)");
-                return (true, rid);
+                return (true, mockRid);
             }
 
             try
@@ -762,12 +758,8 @@ namespace OmniView.Core.Services
                 {
                     var content = await response.Content.ReadAsStringAsync(ct);
                     var anchorResponse = JsonSerializer.Deserialize<JsonElement>(content);
-                    // PRODUCTION: ID generation requires real KoreID service integration
-                    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-                    return (true, rid);
+                    var ullRid = anchorResponse.TryGetProperty("rid", out var ridProp) ? ridProp.GetString() : $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}";
+                    return (true, ullRid);
                 }
                 else
                 {
