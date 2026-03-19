@@ -129,13 +129,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreOracle", timestamp = DateTime.UtcNow });
 
-    }
 
-    public class DataFeedSubscription
-    {
-        public string FeedType { get; set; } = "fx";
-        public string[] Pairs { get; set; } = Array.Empty<string>();
-        public int IntervalMs { get; set; } = 1000;
     
 
         [HttpGet("readiness")]
@@ -174,6 +168,14 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+    }
+
+    public class DataFeedSubscription
+    {
+        public string FeedType { get; set; } = "fx";
+        public string[] Pairs { get; set; } = Array.Empty<string>();
+        public int IntervalMs { get; set; } = 1000;
 
     }
 }

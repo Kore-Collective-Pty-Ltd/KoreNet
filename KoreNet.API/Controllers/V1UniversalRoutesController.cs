@@ -1501,25 +1501,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
 
-    }
-
-    /// <summary>
-    /// Request model for V1 ACH/SWIFT/FEDWIRE transfers
-    /// </summary>
-    public class V1AchTransferRequest
-    {
-        public decimal Amount { get; set; }
-        public string? Currency { get; set; } = "USD";
-        public string? SourceAccount { get; set; }
-        public string? SourceRoutingNumber { get; set; }
-        public string? SourceSwift { get; set; }
-        public string? BeneficiaryName { get; set; }
-        public string? BeneficiaryAccount { get; set; }
-        public string? BeneficiaryRoutingNumber { get; set; }
-        public string? BeneficiarySwift { get; set; }
-        public string? Reference { get; set; }
-        public string? PaymentRail { get; set; }
-        public string? SettlementMode { get; set; } = "T+0";
 
         [HttpGet("health")]
         [AllowAnonymous]
@@ -1571,6 +1552,26 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+    }
+
+    /// <summary>
+    /// Request model for V1 ACH/SWIFT/FEDWIRE transfers
+    /// </summary>
+    public class V1AchTransferRequest
+    {
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; } = "USD";
+        public string? SourceAccount { get; set; }
+        public string? SourceRoutingNumber { get; set; }
+        public string? SourceSwift { get; set; }
+        public string? BeneficiaryName { get; set; }
+        public string? BeneficiaryAccount { get; set; }
+        public string? BeneficiaryRoutingNumber { get; set; }
+        public string? BeneficiarySwift { get; set; }
+        public string? Reference { get; set; }
+        public string? PaymentRail { get; set; }
+        public string? SettlementMode { get; set; } = "T+0";
 
     }
 }
