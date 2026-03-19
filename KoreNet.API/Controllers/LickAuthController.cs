@@ -770,34 +770,7 @@ namespace KoreNet.API.Controllers
         var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "supreme", ct);
         return Ok(new { variant = "supreme", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class LickAuthRequest
-    {
-        public string SignerId { get; set; } = string.Empty;
-        public string Variant { get; set; } = "standard";
-        public string? UvMode { get; set; }
-        public string? Payload { get; set; }
-        public string? Signature { get; set; }
-    }
-
-    public class LickSignatureValidation
-    {
-        public string SignerId { get; set; } = string.Empty;
-        public string Payload { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-    }
-
-    public class LickKeyRotationRequest
-    {
-        public string KeyDomain { get; set; } = string.Empty;
-    }
-
-    public class MultiVariantAuthRequest
-    {
-        public string[] Variants { get; set; } = Array.Empty<string>();
-        public string SignerId { get; set; } = string.Empty;
     
 
         [HttpGet("readiness")]
@@ -836,6 +809,35 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class LickAuthRequest
+    {
+        public string SignerId { get; set; } = string.Empty;
+        public string Variant { get; set; } = "standard";
+        public string? UvMode { get; set; }
+        public string? Payload { get; set; }
+        public string? Signature { get; set; }
+    }
+
+    public class LickSignatureValidation
+    {
+        public string SignerId { get; set; } = string.Empty;
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+    public class LickKeyRotationRequest
+    {
+        public string KeyDomain { get; set; } = string.Empty;
+    }
+
+    public class MultiVariantAuthRequest
+    {
+        public string[] Variants { get; set; } = Array.Empty<string>();
+        public string SignerId { get; set; } = string.Empty;
 
     }
 }

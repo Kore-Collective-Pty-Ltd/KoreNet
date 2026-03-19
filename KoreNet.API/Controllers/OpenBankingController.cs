@@ -530,13 +530,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "OpenBanking", timestamp = DateTime.UtcNow });
 
-    }
-
-    public class OpenBankingSyncRequest
-    {
-        public string BankSwift { get; set; } = string.Empty;
-        public string Region { get; set; } = "global";
-        public bool IncludeBalances { get; set; } = false;
 
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
@@ -567,6 +560,7 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+
         [HttpGet("banks")]
         [AllowAnonymous]
         public IActionResult ListSupportedBanks()
@@ -589,6 +583,14 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" },
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
+
+    }
+
+    public class OpenBankingSyncRequest
+    {
+        public string BankSwift { get; set; } = string.Empty;
+        public string Region { get; set; } = "global";
+        public bool IncludeBalances { get; set; } = false;
 
     }
 }

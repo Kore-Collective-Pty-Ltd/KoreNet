@@ -204,26 +204,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LickApi", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class LickVerifyRequest
-    {
-        [JsonPropertyName("transaction_id")]
-        public string TransactionId { get; set; }
-        [JsonPropertyName("signature")]
-        public string Signature { get; set; }
-        [JsonPropertyName("variant")]
-        public string Variant { get; set; }
-    }
-
-    public class LickGenerateRequest
-    {
-        [JsonPropertyName("transaction_id")]
-        public string TransactionId { get; set; }
-        [JsonPropertyName("variant")]
-        public string Variant { get; set; }
-        [JsonPropertyName("metadata")]
-        public object Metadata { get; set; }
     
 
         [HttpGet("health")]
@@ -276,6 +257,27 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class LickVerifyRequest
+    {
+        [JsonPropertyName("transaction_id")]
+        public string TransactionId { get; set; }
+        [JsonPropertyName("signature")]
+        public string Signature { get; set; }
+        [JsonPropertyName("variant")]
+        public string Variant { get; set; }
+    }
+
+    public class LickGenerateRequest
+    {
+        [JsonPropertyName("transaction_id")]
+        public string TransactionId { get; set; }
+        [JsonPropertyName("variant")]
+        public string Variant { get; set; }
+        [JsonPropertyName("metadata")]
+        public object Metadata { get; set; }
 
     }
 }
