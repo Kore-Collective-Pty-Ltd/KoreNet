@@ -189,15 +189,6 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "HSBCIntegration", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
-}
-
-    public class EnableEBankingRequest
-    {
-        public string CardId { get; set; }
-        public string CardholderName { get; set; }
-        public List<string> Services { get; set; }
-        public bool BiometricEnabled { get; set; }
-        public bool TwoFactorAuth { get; set; }
 
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
@@ -228,6 +219,7 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+
         [HttpGet("banks")]
         [AllowAnonymous]
         public IActionResult ListSupportedBanks()
@@ -250,6 +242,16 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
+
+}
+
+    public class EnableEBankingRequest
+    {
+        public string CardId { get; set; }
+        public string CardholderName { get; set; }
+        public List<string> Services { get; set; }
+        public bool BiometricEnabled { get; set; }
+        public bool TwoFactorAuth { get; set; }
 
     }
 
