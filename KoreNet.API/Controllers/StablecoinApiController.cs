@@ -173,35 +173,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "StablecoinApi", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class StablecoinMintRequest
-    {
-        public decimal Amount { get; set; }
-        public string? StablecoinType { get; set; }
-        public string ToAddress { get; set; } = string.Empty;
-    }
-
-    public class StablecoinBurnRequest
-    {
-        public decimal Amount { get; set; }
-        public string? StablecoinType { get; set; }
-        public string FromAddress { get; set; } = string.Empty;
-    }
-
-    public class StablecoinTransferRequest
-    {
-        public string FromAddress { get; set; } = string.Empty;
-        public string ToAddress { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string? StablecoinType { get; set; }
-    }
-
-    public class StablecoinRedeemRequest
-    {
-        public decimal Amount { get; set; }
-        public string? StablecoinType { get; set; }
-        public string ToAccount { get; set; } = string.Empty;
     
 
         [HttpGet("readiness")]
@@ -240,6 +212,36 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class StablecoinMintRequest
+    {
+        public decimal Amount { get; set; }
+        public string? StablecoinType { get; set; }
+        public string ToAddress { get; set; } = string.Empty;
+    }
+
+    public class StablecoinBurnRequest
+    {
+        public decimal Amount { get; set; }
+        public string? StablecoinType { get; set; }
+        public string FromAddress { get; set; } = string.Empty;
+    }
+
+    public class StablecoinTransferRequest
+    {
+        public string FromAddress { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? StablecoinType { get; set; }
+    }
+
+    public class StablecoinRedeemRequest
+    {
+        public decimal Amount { get; set; }
+        public string? StablecoinType { get; set; }
+        public string ToAccount { get; set; } = string.Empty;
 
     }
 }

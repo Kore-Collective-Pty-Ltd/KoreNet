@@ -186,23 +186,7 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "FlashLoan", timestamp = DateTime.UtcNow });
         }
-}
 
-    public class FlashLoanInitRequest
-    {
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = "KUSD";
-        public string BorrowerAddress { get; set; } = string.Empty;
-        public string CallbackContract { get; set; } = string.Empty;
-        public int BlockDeadline { get; set; } = 1;
-    }
-
-    public class FlashLoanValidationRequest
-    {
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = "KUSD";
-        public string BorrowerAddress { get; set; } = string.Empty;
-        public string CallbackContract { get; set; } = string.Empty;
     
 
         [HttpGet("readiness")]
@@ -241,6 +225,24 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+}
+
+    public class FlashLoanInitRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "KUSD";
+        public string BorrowerAddress { get; set; } = string.Empty;
+        public string CallbackContract { get; set; } = string.Empty;
+        public int BlockDeadline { get; set; } = 1;
+    }
+
+    public class FlashLoanValidationRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "KUSD";
+        public string BorrowerAddress { get; set; } = string.Empty;
+        public string CallbackContract { get; set; } = string.Empty;
 
     }
 }
