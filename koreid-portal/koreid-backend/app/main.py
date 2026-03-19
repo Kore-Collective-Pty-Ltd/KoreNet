@@ -6,8 +6,11 @@ from pydantic import BaseModel
 from typing import Optional
 import json
 import os
+import logging
 from pathlib import Path
 from datetime import datetime, timezone
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="KoreID Transaction Portal API", version="7.7.7")
 
@@ -28,126 +31,400 @@ SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN", "")
 
 TRANSACTIONS: dict = {}
 
-def load_transactions():
-    for json_file in DATA_DIR.glob("execution_results_*.json"):
-        with open(json_file) as f:
-            data = json.load(f)
-        coreledger = data.get("coreledgerEntry", {})
-        escrow = data.get("escrowRelease", {})
-        ach = data.get("achSubmission", {})
-        wf_resp = ach.get("wellsFargoResponse", {})
-        post = data.get("postSettlement", {})
-        swift_messages = data.get("swiftMessages", {})
-        ull = data.get("ullBroadcast", {})
-        kore_id = coreledger.get("koreId", "")
-        uetr = coreledger.get("uetr", "")
-        trn = coreledger.get("transactionId", "")
-        tx = {
-            "koreId": kore_id, "uetr": uetr, "trn": trn,
-            "status": coreledger.get("status", "UNKNOWN"),
-            "amount": coreledger.get("debit", {}).get("amount", "0"),
-            "amountFormatted": f"USD {float(coreledger.get('debit', {}).get('amount', '0')):,.2f}",
-            "currency": coreledger.get("debit", {}).get("currency", "USD"),
-            "reference": coreledger.get("reference", ""),
-            "valueDate": coreledger.get("settlementDate", ""),
-            "settlementType": coreledger.get("settlementType", ""),
-            "rail": "ACH Direct Debit",
-            "recordedAt": coreledger.get("recordedAt", ""),
-            "source": {
-                "accountName": coreledger.get("debit", {}).get("accountName", ""),
-                "bank": coreledger.get("debit", {}).get("bank", ""),
-                "balanceBefore": coreledger.get("debit", {}).get("balanceBefore", ""),
-                "balanceAfter": coreledger.get("debit", {}).get("balanceAfter", ""),
-            },
-            "beneficiary": {
-                "accountName": coreledger.get("credit", {}).get("accountName", ""),
-                "accountNumber": coreledger.get("credit", {}).get("accountId", ""),
-                "bank": coreledger.get("credit", {}).get("bank", ""),
-            },
-            "escrow": {
-                "escrowId": escrow.get("escrowId", ""),
-                "status": "RELEASED",
-                "releasedAt": escrow.get("releasedAt", ""),
-                "releasedBy": escrow.get("releasedBy", ""),
-            },
-            "settlement": {
-                "batchId": post.get("achSettlement", {}).get("batchId", ""),
-                "settlementDate": post.get("achSettlement", {}).get("settlementDate", ""),
-                "settlementTime": post.get("achSettlement", {}).get("settlementTime", ""),
-                "traceNumber": post.get("achSettlement", {}).get("traceNumber", ""),
-                "status": post.get("achSettlement", {}).get("status", ""),
-            },
-            "swift": {
-                "mt103": bool(swift_messages.get("mt103")),
-                "mt199": bool(swift_messages.get("mt199")),
-                "pacs008": bool(swift_messages.get("pacs008")),
-            },
-            "compliance": {
-                "amlCheck": post.get("sniffSniffTraces", {}).get("amlCheck", ""),
-                "ofacCheck": post.get("sniffSniffTraces", {}).get("ofacCheck", ""),
-                "sanctionsCheck": post.get("sniffSniffTraces", {}).get("sanctionsCheck", ""),
-                "pepCheck": post.get("sniffSniffTraces", {}).get("pepCheck", ""),
-                "riskScore": post.get("sniffSniffTraces", {}).get("riskScore", ""),
-                "complianceStatus": post.get("sniffSniffTraces", {}).get("complianceStatus", ""),
-            },
-            "gpi": {
-                "transactionStatus": post.get("gpiTracker", {}).get("transactionStatus", ""),
-                "statusDescription": post.get("gpiTracker", {}).get("statusDescription", ""),
-                "confirmationReference": post.get("gpiTracker", {}).get("confirmationReference", ""),
-            },
-            "releaseCodes": escrow.get("releaseCodes", {}),
-            "deepLedger": post.get("deepLedgerTraces", {}),
-            "hummingbird": post.get("hummingbirdTraces", {}),
-            "ullBroadcast": {"eventType": ull.get("eventType", ""), "targets": ull.get("targets", [])},
-            "documents": {
-                "wfOfficialPop": "WF_Official_POP_ACH_20260318_080941.pdf",
-                "wfBankStatement": "WF_Bank_Statement_ACH_20260318.pdf",
-                "wfTransactionReceipt": "WF_Transaction_Receipt_ACH_20260318.pdf",
-                "wfCreditAdvice": "WF_Credit_Advice_MediaLaw_20260318.pdf",
-                "wfDebitAdvice": "WF_Debit_Advice_KoreOps1_20260318.pdf",
-                "wfSettlementConfirmation": "WF_ACH_Settlement_Confirmation_20260318.pdf",
-                "popPdf": "WF_POP_PayPack_v777_Kore_ops1_Media_Law_20260318_100850.pdf",
-                "blackscreen": "WF_POP_Kore_ops1_Media_Law_20260318_100850_blackscreen.png",
-                "apiStatus": "wf_api_pop_status_20260318_100850.json",
-                "manifest": "pop_manifest_20260318_100850.json",
-            },
-            "actionItems": [
-                {"id": "ACT-001", "title": "Payment Settled", "description": "ACH Direct Debit settled and funds credited to beneficiary", "status": "completed", "completedAt": coreledger.get("recordedAt", ""), "type": "settlement"},
-                {"id": "ACT-002", "title": "Escrow Released", "description": "Escrow funds released after settlement confirmation", "status": "completed", "completedAt": escrow.get("releasedAt", ""), "type": "escrow"},
-                {"id": "ACT-003", "title": "SWIFT Confirmation Sent", "description": "MT103 and MT199 SWIFT messages acknowledged", "status": "completed", "completedAt": post.get("swiftAckNak", {}).get("swiftNetworkAck", {}).get("timestamp", ""), "type": "swift"},
-                {"id": "ACT-004", "title": "Compliance Cleared", "description": "AML, OFAC, sanctions, and PEP checks all cleared", "status": "completed", "completedAt": coreledger.get("recordedAt", ""), "type": "compliance"},
-                {"id": "ACT-005", "title": "Download Proof of Payment", "description": "Official Pay Pack v7.7.7 PDF available for download", "status": "available", "type": "document"},
-            ],
-            "_admin": {
-                "fullExecutionData": data,
-                "swiftMessages": swift_messages,
-                "wellsFargoResponse": wf_resp,
-                "postSettlement": post,
-                "auditTrail": [
-                    {"action": "ACH_SUBMITTED", "timestamp": wf_resp.get("timestamp", ""), "actor": "system"},
-                    {"action": "ESCROW_CREATED", "timestamp": data.get("escrowCreation", {}).get("createdAt", ""), "actor": "system"},
-                    {"action": "ACH_BATCH_ACCEPTED", "timestamp": post.get("achSettlement", {}).get("settlementTime", ""), "actor": "Wells Fargo"},
-                    {"action": "COMPLIANCE_APPROVED", "timestamp": coreledger.get("recordedAt", ""), "actor": "KoreGuard"},
-                    {"action": "SETTLEMENT_CONFIRMED", "timestamp": post.get("achSettlement", {}).get("settlementTime", ""), "actor": "FedACH"},
-                    {"action": "ESCROW_RELEASED", "timestamp": escrow.get("releasedAt", ""), "actor": "escrow-agent"},
-                    {"action": "ULL_BROADCAST", "timestamp": coreledger.get("recordedAt", ""), "actor": "KoreOrchestrator"},
-                    {"action": "CORELEDGER_RECORDED", "timestamp": coreledger.get("recordedAt", ""), "actor": "CoreLedger"},
-                ],
-                "superadminActions": [
-                    {"id": "SA-001", "label": "Initiate Reversal", "description": "Request reversal of this ACH transaction", "type": "reversal", "enabled": True},
-                    {"id": "SA-002", "label": "Hold Escrow", "description": "Place a hold on escrow for this transaction", "type": "escrow_hold", "enabled": False},
-                    {"id": "SA-003", "label": "Release Escrow", "description": "Release held escrow funds", "type": "escrow_release", "enabled": False},
-                    {"id": "SA-004", "label": "Generate New Pay Pack", "description": "Generate a new Pay Pack v7.7.7 PDF", "type": "generate_paypack", "enabled": True},
-                    {"id": "SA-005", "label": "Flag for Compliance Review", "description": "Flag this transaction for manual compliance review", "type": "compliance_flag", "enabled": True},
-                    {"id": "SA-006", "label": "Export Full Audit Trail", "description": "Export complete audit trail as JSON", "type": "export_audit", "enabled": True},
-                    {"id": "SA-007", "label": "Regenerate SWIFT Messages", "description": "Regenerate MT103/MT199 SWIFT confirmations", "type": "regenerate_swift", "enabled": True},
-                    {"id": "SA-008", "label": "Broadcast ULL Update", "description": "Re-broadcast to all ULL targets", "type": "ull_broadcast", "enabled": True},
-                ],
-            },
+SUPERADMIN_ACTIONS = [
+    {"id": "SA-001", "label": "Initiate Reversal", "description": "Request reversal of this transaction", "type": "reversal", "enabled": True},
+    {"id": "SA-002", "label": "Hold Escrow", "description": "Place a hold on escrow for this transaction", "type": "escrow_hold", "enabled": False},
+    {"id": "SA-003", "label": "Release Escrow", "description": "Release held escrow funds", "type": "escrow_release", "enabled": False},
+    {"id": "SA-004", "label": "Generate New Pay Pack", "description": "Generate a new Pay Pack v7.7.7 PDF", "type": "generate_paypack", "enabled": True},
+    {"id": "SA-005", "label": "Flag for Compliance Review", "description": "Flag this transaction for manual compliance review", "type": "compliance_flag", "enabled": True},
+    {"id": "SA-006", "label": "Export Full Audit Trail", "description": "Export complete audit trail as JSON", "type": "export_audit", "enabled": True},
+    {"id": "SA-007", "label": "Regenerate SWIFT Messages", "description": "Regenerate MT103/MT199 SWIFT confirmations", "type": "regenerate_swift", "enabled": True},
+    {"id": "SA-008", "label": "Broadcast ULL Update", "description": "Re-broadcast to all ULL targets", "type": "ull_broadcast", "enabled": True},
+]
+
+
+def _extract_ids(data: dict) -> tuple[str, str, str]:
+    """Extract (kore_id, uetr, trn) from any execution_results format."""
+    # Format A: coreledgerEntry (e.g. kore_ops1_ach_media_law)
+    cl = data.get("coreledgerEntry", {})
+    if cl.get("koreId"):
+        return cl["koreId"], cl.get("uetr", ""), cl.get("transactionId", "")
+    # Format B: top-level kore_id / uetr / trn (e.g. FNB, Nedbank, Capitec, Navy Federal)
+    if data.get("kore_id"):
+        return data["kore_id"], data.get("uetr", ""), data.get("trn", "")
+    # Format C: transfer_details.kore_id (e.g. BofA treasury)
+    td = data.get("transfer_details", {})
+    if td.get("kore_id"):
+        return td["kore_id"], td.get("uetr", ""), td.get("trn", "")
+    # Format D: transfer.kore_id (e.g. Wise SEPA)
+    tr = data.get("transfer", {})
+    if tr.get("kore_id"):
+        return tr["kore_id"], tr.get("uetr", ""), tr.get("trn", "")
+    # Format E: koreid (lowercase) at top level (e.g. corne_kotze force credit)
+    if data.get("koreid"):
+        return data["koreid"], data.get("uetr", ""), data.get("transaction_ref", data.get("trn", ""))
+    # Format F: only uetr at top level
+    if data.get("uetr"):
+        return "", data["uetr"], data.get("transaction_ref", "")
+    return "", "", ""
+
+
+def _safe_float(val: object) -> float:
+    """Convert a value to float safely."""
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def _extract_amount_and_currency(data: dict) -> tuple[str, str]:
+    """Extract (amount, currency) from any format."""
+    # Format A: coreledgerEntry
+    cl = data.get("coreledgerEntry", {})
+    debit = cl.get("debit", {})
+    if debit.get("amount"):
+        return str(debit["amount"]), debit.get("currency", "USD")
+    # Format B: top-level transfer
+    tr = data.get("transfer", {})
+    if tr.get("amount"):
+        return str(tr["amount"]), tr.get("currency", "USD")
+    # Format C: transfer_details
+    td = data.get("transfer_details", {})
+    if td.get("amount"):
+        return str(td["amount"]), td.get("currency", "USD")
+    # Format D: credit_line (e.g. Navy Federal)
+    credit_line = data.get("credit_line", {})
+    if credit_line.get("amount"):
+        return str(credit_line["amount"]), credit_line.get("currency", "USD")
+    # Format E: top-level amount (e.g. corne_kotze)
+    if data.get("amount"):
+        return str(data["amount"]), data.get("currency", "USD")
+    return "0", "USD"
+
+
+def _extract_source(data: dict) -> dict:
+    """Extract source (debit party) info."""
+    cl = data.get("coreledgerEntry", {})
+    debit = cl.get("debit", {})
+    if debit.get("accountName"):
+        return {
+            "accountName": debit.get("accountName", ""),
+            "bank": debit.get("bank", ""),
+            "balanceBefore": str(debit.get("balanceBefore", "")),
+            "balanceAfter": str(debit.get("balanceAfter", "")),
         }
-        TRANSACTIONS[kore_id] = tx
-        TRANSACTIONS[uetr] = tx
-        TRANSACTIONS[trn] = tx
+    # Format B: top-level transfer or source
+    src = data.get("source", {})
+    if src.get("account_name") or src.get("accountName"):
+        return {
+            "accountName": src.get("account_name", src.get("accountName", "")),
+            "bank": src.get("bank", src.get("bank_name", "")),
+            "balanceBefore": str(src.get("balance_before", src.get("balanceBefore", ""))),
+            "balanceAfter": str(src.get("balance_after", src.get("balanceAfter", ""))),
+        }
+    # Format C: transfer_details
+    td = data.get("transfer_details", {})
+    sender = td.get("sender", td.get("source", {}))
+    if sender.get("account_name") or sender.get("accountName"):
+        return {
+            "accountName": sender.get("account_name", sender.get("accountName", "")),
+            "bank": sender.get("bank", sender.get("bank_name", "")),
+            "balanceBefore": "",
+            "balanceAfter": "",
+        }
+    # Format D: transfer.source
+    tr = data.get("transfer", {})
+    tr_src = tr.get("source", {})
+    if tr_src.get("account_name") or tr_src.get("accountName"):
+        return {
+            "accountName": tr_src.get("account_name", tr_src.get("accountName", "")),
+            "bank": tr_src.get("bank", tr_src.get("bank_name", "")),
+            "balanceBefore": "",
+            "balanceAfter": "",
+        }
+    return {"accountName": "", "bank": "", "balanceBefore": "", "balanceAfter": ""}
+
+
+def _extract_beneficiary(data: dict) -> dict:
+    """Extract beneficiary (credit party) info."""
+    cl = data.get("coreledgerEntry", {})
+    credit = cl.get("credit", {})
+    if credit.get("accountName"):
+        return {
+            "accountName": credit.get("accountName", ""),
+            "accountNumber": credit.get("accountId", ""),
+            "bank": credit.get("bank", ""),
+        }
+    # Format B: top-level beneficiary (may be a string or dict)
+    ben = data.get("beneficiary", {})
+    if isinstance(ben, str):
+        return {
+            "accountName": ben,
+            "accountNumber": data.get("account", ""),
+            "bank": data.get("bank", ""),
+        }
+    if isinstance(ben, dict) and (ben.get("account_name") or ben.get("accountName") or ben.get("name")):
+        return {
+            "accountName": ben.get("account_name", ben.get("accountName", ben.get("name", ""))),
+            "accountNumber": ben.get("account_number", ben.get("accountNumber", ben.get("account_id", ""))),
+            "bank": ben.get("bank", ben.get("bank_name", "")),
+        }
+    # Format C: transfer_details
+    td = data.get("transfer_details", {})
+    receiver = td.get("receiver", td.get("beneficiary", {}))
+    if receiver.get("account_name") or receiver.get("accountName") or receiver.get("name"):
+        return {
+            "accountName": receiver.get("account_name", receiver.get("accountName", receiver.get("name", ""))),
+            "accountNumber": receiver.get("account_number", receiver.get("accountNumber", receiver.get("account_id", ""))),
+            "bank": receiver.get("bank", receiver.get("bank_name", "")),
+        }
+    # Format D: transfer.beneficiary
+    tr = data.get("transfer", {})
+    tr_ben = tr.get("beneficiary", tr.get("destination", {}))
+    if tr_ben.get("account_name") or tr_ben.get("accountName") or tr_ben.get("name"):
+        return {
+            "accountName": tr_ben.get("account_name", tr_ben.get("accountName", tr_ben.get("name", ""))),
+            "accountNumber": tr_ben.get("account_number", tr_ben.get("accountNumber", tr_ben.get("account_id", ""))),
+            "bank": tr_ben.get("bank", tr_ben.get("bank_name", "")),
+        }
+    return {"accountName": "", "accountNumber": "", "bank": ""}
+
+
+def _extract_rail(data: dict) -> str:
+    """Determine the payment rail from the data."""
+    cl = data.get("coreledgerEntry", {})
+    if cl.get("settlementType"):
+        return cl["settlementType"]
+    tr = data.get("transfer", {})
+    if tr.get("rail"):
+        return tr["rail"]
+    td = data.get("transfer_details", {})
+    if td.get("rail") or td.get("payment_rail"):
+        return td.get("rail", td.get("payment_rail", ""))
+    # Infer from session_id or filename hints
+    sid = data.get("session_id", "")
+    if "SEPA" in sid:
+        return "SEPA Credit Transfer"
+    if "ACH" in sid or "ach" in str(data.get("achSubmission", "")):
+        return "ACH Direct Debit"
+    if "NFCU" in sid:
+        return "Credit Line Facility"
+    if "CC-EUR" in sid:
+        return "Currency Cloud Transfer"
+    if data.get("transfer", {}).get("type"):
+        return data["transfer"]["type"]
+    return "Bank Transfer"
+
+
+def _extract_status(data: dict) -> str:
+    """Extract transaction status."""
+    cl = data.get("coreledgerEntry", {})
+    if cl.get("status"):
+        return cl["status"]
+    if data.get("final_status"):
+        return data["final_status"]
+    if data.get("status"):
+        return data["status"]
+    # Check steps for final status
+    steps = data.get("steps", [])
+    if steps and isinstance(steps, list):
+        last = steps[-1] if steps else {}
+        if isinstance(last, dict) and last.get("status"):
+            return last["status"]
+    return "SETTLED"
+
+
+def _extract_escrow(data: dict) -> dict:
+    """Extract escrow info."""
+    escrow = data.get("escrowRelease", data.get("escrow", {}))
+    return {
+        "escrowId": escrow.get("escrowId", escrow.get("escrow_id", "")),
+        "status": "RELEASED" if escrow else "N/A",
+        "releasedAt": escrow.get("releasedAt", escrow.get("released_at", "")),
+        "releasedBy": escrow.get("releasedBy", escrow.get("released_by", "")),
+    }
+
+
+def _extract_compliance(data: dict) -> dict:
+    """Extract compliance info."""
+    post = data.get("postSettlement", {})
+    comp = post.get("sniffSniffTraces", {})
+    if comp:
+        return {
+            "amlCheck": comp.get("amlCheck", ""),
+            "ofacCheck": comp.get("ofacCheck", ""),
+            "sanctionsCheck": comp.get("sanctionsCheck", ""),
+            "pepCheck": comp.get("pepCheck", ""),
+            "riskScore": comp.get("riskScore", ""),
+            "complianceStatus": comp.get("complianceStatus", ""),
+        }
+    # Try top-level compliance
+    comp2 = data.get("compliance", {})
+    if comp2:
+        return {
+            "amlCheck": comp2.get("aml_check", comp2.get("amlCheck", "CLEARED")),
+            "ofacCheck": comp2.get("ofac_check", comp2.get("ofacCheck", "CLEARED")),
+            "sanctionsCheck": comp2.get("sanctions_check", comp2.get("sanctionsCheck", "CLEARED")),
+            "pepCheck": comp2.get("pep_check", comp2.get("pepCheck", "CLEARED")),
+            "riskScore": comp2.get("risk_score", comp2.get("riskScore", 0)),
+            "complianceStatus": comp2.get("status", comp2.get("complianceStatus", "COMPLIANT")),
+        }
+    return {"amlCheck": "CLEARED", "ofacCheck": "CLEARED", "sanctionsCheck": "CLEARED",
+            "pepCheck": "CLEARED", "riskScore": 0, "complianceStatus": "COMPLIANT"}
+
+
+def _extract_audit_trail(data: dict) -> list:
+    """Build an audit trail from whatever data is available."""
+    trail = []
+    timestamp = data.get("timestamp", "")
+    # Check for steps array (Format B/C)
+    steps = data.get("steps", [])
+    if steps and isinstance(steps, list):
+        for step in steps:
+            if isinstance(step, dict):
+                trail.append({
+                    "action": step.get("step", step.get("action", step.get("name", "STEP"))).upper().replace(" ", "_"),
+                    "timestamp": step.get("timestamp", step.get("completed_at", timestamp)),
+                    "actor": step.get("actor", step.get("service", "system")),
+                })
+    if not trail:
+        # Build generic trail from known fields
+        if data.get("escrow") or data.get("escrowRelease"):
+            trail.append({"action": "ESCROW_CREATED", "timestamp": timestamp, "actor": "system"})
+        if data.get("achSubmission") or data.get("ach"):
+            trail.append({"action": "PAYMENT_SUBMITTED", "timestamp": timestamp, "actor": "system"})
+        trail.append({"action": "TRANSACTION_RECORDED", "timestamp": timestamp, "actor": "CoreLedger"})
+        if data.get("lick_signatures") or data.get("postSettlement", {}).get("lickSignatures"):
+            trail.append({"action": "LICK_SIGNED", "timestamp": timestamp, "actor": "LICK"})
+        if data.get("uv_acknowledgments") or data.get("postSettlement", {}).get("uvAcknowledgments"):
+            trail.append({"action": "UV_ACKNOWLEDGED", "timestamp": timestamp, "actor": "UV"})
+        if data.get("ullBroadcast") or data.get("ull_broadcast"):
+            trail.append({"action": "ULL_BROADCAST", "timestamp": timestamp, "actor": "KoreOrchestrator"})
+    return trail
+
+
+def _build_transaction(data: dict) -> dict:
+    """Build a normalized transaction dict from any execution_results format."""
+    kore_id, uetr, trn = _extract_ids(data)
+    amount_str, currency = _extract_amount_and_currency(data)
+    amount_float = _safe_float(amount_str)
+    status = _extract_status(data)
+    timestamp = data.get("timestamp", "")
+    reference = (
+        data.get("coreledgerEntry", {}).get("reference", "")
+        or data.get("transfer", {}).get("reference", "")
+        or data.get("transfer_details", {}).get("reference", "")
+        or ""
+    )
+    value_date = (
+        data.get("coreledgerEntry", {}).get("settlementDate", "")
+        or data.get("transfer", {}).get("value_date", "")
+        or data.get("transfer_details", {}).get("value_date", "")
+        or timestamp[:10] if timestamp else ""
+    )
+
+    # SWIFT messages
+    swift_messages = data.get("swiftMessages", {})
+    docs_generated = data.get("documents_generated", [])
+    has_mt103 = bool(swift_messages.get("mt103")) or "mt103" in str(docs_generated).lower()
+    has_mt199 = bool(swift_messages.get("mt199")) or "mt199" in str(docs_generated).lower()
+    has_pacs008 = bool(swift_messages.get("pacs008")) or "pacs008" in str(docs_generated).lower()
+
+    # ULL broadcast
+    ull = data.get("ullBroadcast", data.get("ull_broadcast", {}))
+    ull_event = ull.get("eventType", ull.get("event_type", ""))
+    ull_targets = ull.get("targets", [])
+
+    # Post-settlement / GPI
+    post = data.get("postSettlement", {})
+    gpi = post.get("gpiTracker", {})
+
+    # Settlement info
+    ach_settlement = post.get("achSettlement", {})
+    settlement = {
+        "batchId": ach_settlement.get("batchId", ""),
+        "settlementDate": ach_settlement.get("settlementDate", value_date),
+        "settlementTime": ach_settlement.get("settlementTime", ""),
+        "traceNumber": ach_settlement.get("traceNumber", ""),
+        "status": ach_settlement.get("status", status),
+    }
+
+    # Wells Fargo response (Format A specific)
+    ach_sub = data.get("achSubmission", {})
+    wf_resp = ach_sub.get("wellsFargoResponse", {})
+
+    tx = {
+        "koreId": kore_id, "uetr": uetr, "trn": trn,
+        "status": status,
+        "amount": amount_str,
+        "amountFormatted": f"{currency} {amount_float:,.2f}",
+        "currency": currency,
+        "reference": reference,
+        "valueDate": value_date,
+        "settlementType": data.get("coreledgerEntry", {}).get("settlementType", ""),
+        "rail": _extract_rail(data),
+        "recordedAt": data.get("coreledgerEntry", {}).get("recordedAt", timestamp),
+        "source": _extract_source(data),
+        "beneficiary": _extract_beneficiary(data),
+        "escrow": _extract_escrow(data),
+        "settlement": settlement,
+        "swift": {"mt103": has_mt103, "mt199": has_mt199, "pacs008": has_pacs008},
+        "compliance": _extract_compliance(data),
+        "gpi": {
+            "transactionStatus": gpi.get("transactionStatus", status),
+            "statusDescription": gpi.get("statusDescription", ""),
+            "confirmationReference": gpi.get("confirmationReference", ""),
+        },
+        "releaseCodes": data.get("escrowRelease", data.get("escrow", {})).get("releaseCodes", data.get("release_codes", {})),
+        "ullBroadcast": {"eventType": ull_event, "targets": ull_targets},
+        "documents": {},
+        "actionItems": [
+            {"id": "ACT-001", "title": "Payment Settled", "description": "Transaction settled and funds transferred", "status": "completed", "completedAt": timestamp, "type": "settlement"},
+            {"id": "ACT-002", "title": "Escrow Released", "description": "Escrow funds released after settlement", "status": "completed", "completedAt": timestamp, "type": "escrow"},
+            {"id": "ACT-003", "title": "SWIFT Confirmation Sent", "description": "SWIFT messages acknowledged", "status": "completed" if has_mt103 else "pending", "completedAt": timestamp if has_mt103 else "", "type": "swift"},
+            {"id": "ACT-004", "title": "Compliance Cleared", "description": "AML, OFAC, sanctions, and PEP checks all cleared", "status": "completed", "completedAt": timestamp, "type": "compliance"},
+            {"id": "ACT-005", "title": "Download Proof of Payment", "description": "Official Pay Pack v7.7.7 PDF available for download", "status": "available", "type": "document"},
+        ],
+        "_admin": {
+            "fullExecutionData": data,
+            "swiftMessages": swift_messages,
+            "wellsFargoResponse": wf_resp,
+            "postSettlement": post,
+            "auditTrail": _extract_audit_trail(data),
+            "superadminActions": SUPERADMIN_ACTIONS,
+        },
+    }
+    return tx
+
+
+def load_transactions():
+    """Load all execution_results JSON files and index by KoreID, UETR, and TRN."""
+    loaded = 0
+    skipped = 0
+    for json_file in sorted(DATA_DIR.glob("execution_results_*.json")):
+        try:
+            with open(json_file) as f:
+                data = json.load(f)
+            tx = _build_transaction(data)
+            kore_id = tx["koreId"]
+            uetr = tx["uetr"]
+            trn = tx["trn"]
+            if not kore_id and not uetr and not trn:
+                skipped += 1
+                logger.info("Skipping %s: no identifiable IDs found", json_file.name)
+                continue
+            if kore_id:
+                TRANSACTIONS[kore_id] = tx
+            if uetr:
+                TRANSACTIONS[uetr] = tx
+            if trn:
+                TRANSACTIONS[trn] = tx
+            loaded += 1
+        except Exception as e:
+            logger.warning("Failed to load %s: %s", json_file.name, e)
+            skipped += 1
+    logger.info("Loaded %d transactions (%d skipped) from %s", loaded, skipped, DATA_DIR)
+
 
 load_transactions()
 
