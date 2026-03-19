@@ -2207,7 +2207,7 @@ def _process_single_ncd(ncd_cfg, output_base, isin_record, cusip):
 def main():
     print("\n" + "=" * 80)
     print("KORE ECOSYSTEM CORPORATE NCD COMPREHENSIVE PACK GENERATOR")
-    print("'Final NCD' Default Template — Production Grade — Parallel 4")
+    print("'Final NCD' Default Template — Production Grade — Parallel 20")
     print("4 Corporate NCDs: korechain.io | Kore Conx | KoreLynx | Kore.ai")
     print("=" * 80)
 
@@ -2244,7 +2244,7 @@ def main():
     # ── Phase 2: Generate all documents in parallel ───────────────────
     print(f"\n[Phase 2] Launching parallel document generation for {len(NCD_CONFIGS)} NCDs...")
     all_manifests = []
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=20) as executor:
         futures = {
             executor.submit(_process_single_ncd, ncd_cfg, output_base, isin_rec, cusip_val): ncd_cfg["label"]
             for ncd_cfg, isin_rec, cusip_val in pre_registered
