@@ -526,9 +526,6 @@ namespace KoreNet.API.Controllers
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "PostCertificateExecution", checks = new[] { "database", "cache", "messaging" } });
 
-    [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "PostCertificateExecution", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
-
 
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
