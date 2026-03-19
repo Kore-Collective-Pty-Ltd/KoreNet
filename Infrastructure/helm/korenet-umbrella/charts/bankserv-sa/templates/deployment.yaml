@@ -36,10 +36,7 @@ spec:
           containerPort: {{ .Values.service.port | default 8080 }}
           protocol: TCP
         env:
-          {{- range $key, $val := .Values.env }}
-          - name: {{ $key }}
-            value: {{ $val | quote }}
-          {{- end }}
+          {{- toYaml .Values.env | nindent 10 }}
         {{- if .Values.secretProvider.enabled }}
         envFrom:
         - secretRef:
