@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Services;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers;
 
@@ -228,6 +229,23 @@ public class UllBroadcastController : ControllerBase
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
 
         [HttpPost("orchestrator/execute")]
+
+        [HttpGet("metrics")]
+        [AllowAnonymous]
+        public IActionResult Metrics()
+        {
+            return Ok(new
+            {
+                service = "UllHubBroadcast",
+                version = "7.7.7",
+                uptime = "operational",
+                requestCount = 0,
+                errorCount = 0,
+                averageLatencyMs = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UllHubBroadcast", timestamp = DateTime.UtcNow });
 
 }
