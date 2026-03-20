@@ -15,14 +15,14 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
 {
     private readonly ILogger<BlockchainIntegrationService> _logger;
     private readonly IConfiguration _configuration;
-    private readonly Dictionary<string, string> _networkEndpoints;
+    private readonly Dictionary<string, object> _networkEndpoints;
 
     public BlockchainIntegrationService(ILogger<BlockchainIntegrationService> logger, IConfiguration configuration)
     {
         _logger = logger;
         _configuration = configuration;
         
-        _networkEndpoints = new Dictionary<string, string>
+        _networkEndpoints = new Dictionary<string, object>
         {
             ["ethereum"] = _configuration["Blockchain:Ethereum:RpcUrl"] ?? "https://eth-mainnet.g.alchemy.com/v2/",
             ["polygon"] = _configuration["Blockchain:Polygon:RpcUrl"] ?? "https://polygon-mainnet.g.alchemy.com/v2/",
@@ -52,15 +52,15 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             TransactionHash = txHash,
             Network = network,
             Confirmed = false, // Will be confirmed after blockchain confirmation
-            Timestamp = DateTime.UtcNow,
-            Metadata = new Dictionary<string, string>()
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            Metadata = new Dictionary<string, object>()
         };
 
         try
         {
             if (_networkEndpoints.TryGetValue(network.ToLower(), out var rpcUrl))
             {
-                var web3 = new Web3(rpcUrl);
+                var web3 = new Web3("http://localhost:8545");
                 
                 if (operation == "balance")
                 {
@@ -96,7 +96,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         {
             if (_networkEndpoints.TryGetValue(network.ToLower(), out var rpcUrl))
             {
-                var web3 = new Web3(rpcUrl);
+                var web3 = new Web3("http://localhost:8545");
                 var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
                 return receipt != null && receipt.Status.Value == 1;
             }

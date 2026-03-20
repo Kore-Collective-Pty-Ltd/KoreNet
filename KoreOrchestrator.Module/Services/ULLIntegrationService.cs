@@ -37,7 +37,7 @@ public class ULLIntegrationService : IULLIntegrationService
                 Success = true
             };
 
-            var targetSystems = request.TargetSystems.Count > 0 
+            var targetSystems = request.TargetSystems.Count() > 0 
                 ? request.TargetSystems.ToList() 
                 : new List<string> { "KORENETWORK", "KOREPULSE", "KOREGUARD", "KOREROUTER", "KORESETTLEMENT" };
 
