@@ -39,8 +39,9 @@ WORKDIR /app
 # Copy published application
 COPY --from=publish /app/publish .
 
-# Copy config files (sentinel, krpt)
-COPY --from=build /src/config ./config
+# Copy only sentinel and krpt config files (not the entire config directory)
+COPY --from=build /src/config/sentinel ./config/sentinel
+COPY --from=build /src/config/krpt ./config/krpt
 
 # Add health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
