@@ -657,5 +657,65 @@ namespace KoreNet.API.Services
                 );
             }
         }
+
+        public async Task<bool> ValidateAccountAsync(string accountNumber, string routingNumber)
+        {
+            try
+            {
+                _logger.LogInformation("[WF-ACH] Validating account: {RoutingNumber}", routingNumber);
+
+                var apiKey = await GetApiKeyAsync();
+                var requestMessage = new HttpRequestMessage(HttpMethod.Get,
+                    $"{_baseUrl}/ach/v2/accounts/validate?accountNumber={accountNumber}&routingNumber={routingNumber}");
+                requestMessage.Headers.Add("Gateway-API-Key", apiKey);
+                requestMessage.Headers.Add("X-Request-ID", Guid.NewGuid().ToString());
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                var response = await _httpClient.SendAsync(requestMessage);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[WF-ACH] Account validation failed");
+                return false;
+            }
+        }
+
+        public async Task<bool> ReturnPaymentAsync(string paymentId, string returnReasonCode)
+        {
+            try
+            {
+                _logger.LogInformation("[WF-ACH] Returning payment: {PaymentId}, Reason: {ReasonCode}", paymentId, returnReasonCode);
+
+                var apiKey = await GetApiKeyAsync();
+                var payload = new { paymentId, returnReasonCode };
+                var json = JsonSerializer.Serialize(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var requestMessage = new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/ach/v2/payments/{paymentId}/return")
+                {
+                    Content = content
+                };
+                requestMessage.Headers.Add("Gateway-API-Key", apiKey);
+                requestMessage.Headers.Add("X-Request-ID", Guid.NewGuid().ToString());
+                requestMessage.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                var response = await _httpClient.SendAsync(requestMessage);
+
+                await _auditTrail.LogAsync("WellsFargoAchPaymentReturned", new
+                {
+                    paymentId,
+                    returnReasonCode,
+                    success = response.IsSuccessStatusCode
+                });
+
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[WF-ACH] Payment return failed for {PaymentId}", paymentId);
+                return false;
+            }
+        }
     }
 }
