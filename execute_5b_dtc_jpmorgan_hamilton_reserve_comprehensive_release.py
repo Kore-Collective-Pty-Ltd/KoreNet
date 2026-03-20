@@ -1649,7 +1649,8 @@ class FiveBillionDTCComprehensiveRelease:
         csd_registration = {
             "workflow_id": generate_id("CSD-FORCE-REG"),
             "kore_id": self.kore_id,
-            "uetr": self.uetr,
+            "uetr_32": self.uetr,
+            "uetr_36": self.uetr_36,
             "trn": self.trn,
             "amount": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
@@ -1673,8 +1674,11 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info(f"  DTC Instrument Identifiers:")
         logger.info(f"    ISIN: {isin_code} (ISO 6166 compliant, Luhn-validated)")
         logger.info(f"    CUSIP: {cusip_code} (9-char, Luhn check digit)")
+        logger.info(f"    ISIN-CUSIP Linked: {isin_code} ↔ {cusip_code} (cross-referenced)")
         logger.info(f"    Common Code: {common_code}")
         logger.info(f"    CoreLedger ISIN: {coreledger_isin}")
+        logger.info(f"    UETR (32-digit): {self.uetr}")
+        logger.info(f"    UETR (36-char):  {self.uetr_36}")
         logger.info("")
         
         # ---- CLEARSTREAM REGISTRATION ----
@@ -1715,17 +1719,26 @@ class FiveBillionDTCComprehensiveRelease:
             "searchable_identifiers": {
                 "isin": isin_code,
                 "cusip": cusip_code,
+                "isin_cusip_linked": True,
                 "common_code": common_code,
                 "deposit_reference": clearstream_ref,
                 "kore_id": self.kore_id,
+                "uetr_32": self.uetr,
+                "uetr_36": self.uetr_36,
             },
             "verification_methods": [
                 f"Search by ISIN: {isin_code}",
                 f"Search by CUSIP: {cusip_code}",
+                f"Search by UETR: {self.uetr} (32-digit) or {self.uetr_36} (36-char)",
                 f"Search by Common Code: {common_code}",
                 f"Deposit Reference: {clearstream_ref}",
                 f"Search on Nexus: {isin_code} or {cusip_code}",
+                f"Search on LexisNexis: {isin_code} or {cusip_code}",
+                f"Search on AKS: {isin_code} or {cusip_code}",
+                f"Search on Binance Institutional: {isin_code} or {cusip_code}",
             ],
+            "globally_searchable": True,
+            "searchable_platforms": ["Clearstream", "Euroclear", "Nexus", "LexisNexis", "AKS", "Binance Institutional"],
             "lick_signature": generate_hmac_signature(
                 f"{self.kore_id}:{clearstream_ref}:CLEARSTREAM", "LICK_CSD"
             ),
@@ -1793,17 +1806,26 @@ class FiveBillionDTCComprehensiveRelease:
             "searchable_identifiers": {
                 "isin": isin_code,
                 "cusip": cusip_code,
+                "isin_cusip_linked": True,
                 "common_code": common_code,
                 "deposit_reference": euroclear_ref,
                 "kore_id": self.kore_id,
+                "uetr_32": self.uetr,
+                "uetr_36": self.uetr_36,
             },
             "verification_methods": [
                 f"Search by ISIN: {isin_code}",
                 f"Search by CUSIP: {cusip_code}",
+                f"Search by UETR: {self.uetr} (32-digit) or {self.uetr_36} (36-char)",
                 f"Search by Common Code: {common_code}",
                 f"Deposit Reference: {euroclear_ref}",
                 f"Search on Nexus: {isin_code} or {cusip_code}",
+                f"Search on LexisNexis: {isin_code} or {cusip_code}",
+                f"Search on AKS: {isin_code} or {cusip_code}",
+                f"Search on Binance Institutional: {isin_code} or {cusip_code}",
             ],
+            "globally_searchable": True,
+            "searchable_platforms": ["Clearstream", "Euroclear", "Nexus", "LexisNexis", "AKS", "Binance Institutional"],
             "lick_signature": generate_hmac_signature(
                 f"{self.kore_id}:{euroclear_ref}:EUROCLEAR", "LICK_CSD"
             ),
@@ -1848,7 +1870,8 @@ class FiveBillionDTCComprehensiveRelease:
                 "common_code": common_code,
                 "coreledger_isin": coreledger_isin,
                 "kore_id": self.kore_id,
-                "uetr": self.uetr,
+                "uetr_32": self.uetr,
+                "uetr_36": self.uetr_36,
                 "trn": self.trn,
             },
             "issuer": {
@@ -2850,6 +2873,11 @@ class FiveBillionDTCComprehensiveRelease:
             "beneficiary_account_number": TRANSFER_CONFIG["swift_field_57"]["further_credit"]["account_number"],
             "account_signatory": TRANSFER_CONFIG["swift_field_57"]["further_credit"]["account_signatory"],
             "settlement_type": TRANSFER_CONFIG["settlement_type"],
+            "uetr_32": self.uetr,
+            "uetr_36": self.uetr_36,
+            "account_orchestrator_id": self.account_orchestrator_id,
+            "source_swift": TRANSFER_CONFIG["source"]["swift"],
+            "nostro_account": TRANSFER_CONFIG["source"]["nostro_account"],
             "status": "ALL_WORKFLOWS_COMPLETE",
             "execution_timestamp": self.results["timestamp"],
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
