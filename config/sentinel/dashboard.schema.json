@@ -1,98 +1,30 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Sentinel Dashboard Configuration",
   "version": "1.0",
-  "dashboard": {
-    "entities": {
-      "TransactionCase": {
-        "keys": ["kore_id"],
-        "fields": {
-          "kore_id": "string",
-          "correlation_id": "string",
-          "uetr": "string|null",
-          "bank": "string",
-          "channel": "string",
-          "amount": "number",
-          "currency": "string",
-          "value_date": "date",
-          "posted_at": "datetime",
-          "ledger_hash": "string",
-          "ack_status": "enum(ACK_RECEIVED,ACK_MISSING,ACK_PARTIAL,ACK_REJECTED)",
-          "ack_types_seen": "string[]",
-          "tier": "integer",
-          "tier_entered_at": "datetime",
-          "sla_deadline_at": "datetime",
-          "materiality": "enum(LOW,MEDIUM,HIGH)",
-          "risk_flags": "string[]",
-          "next_action": "string",
-          "owner": "string",
-          "last_contact_at": "datetime|null",
-          "last_response_classification": "enum(CONFIRMED_DELAY,COMPLIANCE_REVIEW,UNEXPLAINED_NON_RESPONSE,WRITTEN_REFUSAL,null)",
-          "evidence_pack_uris": "string[]",
-          "audit_hash_manifest_uri": "string|null"
-        }
-      },
-      "EscalationEvent": {
-        "keys": ["event_id"],
-        "fields": {
-          "event_id": "string",
-          "kore_id": "string",
-          "timestamp": "datetime",
-          "tier": "integer",
-          "action": "string",
-          "outcome": "string",
-          "artifact_uri": "string|null",
-          "hash": "string|null"
-        }
-      }
+  "views": {
+    "OpsCockpit": {
+      "name": "OpsCockpit",
+      "description": "Operations team daily monitoring view",
+      "columns": ["kore_id", "bank", "channel", "ack_types_seen", "tier", "sla_deadline_at", "last_response_classification", "next_action"],
+      "allowedRoles": ["ops", "admin"],
+      "exportOnly": false,
+      "allowedExportFormats": ["csv", "json"]
     },
-    "views": {
-      "BoardView": {
-        "description": "High-value cases for board-level visibility",
-        "filters": ["tier>=2", "materiality in (HIGH,MEDIUM)"],
-        "columns": [
-          "kore_id",
-          "bank",
-          "amount",
-          "currency",
-          "tier",
-          "ack_status",
-          "sla_deadline_at",
-          "risk_flags",
-          "next_action"
-        ]
-      },
-      "RegulatorView": {
-        "description": "Compliance view for regulatory reporting",
-        "filters": ["tier>=3"],
-        "columns": [
-          "kore_id",
-          "bank",
-          "channel",
-          "amount",
-          "currency",
-          "value_date",
-          "posted_at",
-          "tier",
-          "ack_status",
-          "evidence_pack_uris",
-          "audit_hash_manifest_uri"
-        ]
-      },
-      "OpsCockpit": {
-        "description": "Operations team daily monitoring view",
-        "filters": [],
-        "columns": [
-          "kore_id",
-          "bank",
-          "channel",
-          "ack_types_seen",
-          "tier",
-          "sla_deadline_at",
-          "last_response_classification",
-          "next_action"
-        ]
-      }
+    "BoardView": {
+      "name": "BoardView",
+      "description": "High-value cases for board-level visibility",
+      "columns": ["kore_id", "bank", "amount", "currency", "tier", "ack_status", "sla_deadline_at", "risk_flags", "next_action"],
+      "allowedRoles": ["board", "exec", "admin"],
+      "exportOnly": false,
+      "allowedExportFormats": ["csv", "json", "pdf"]
+    },
+    "RegulatorView": {
+      "name": "RegulatorView",
+      "description": "Compliance view for regulatory reporting",
+      "columns": ["kore_id", "bank", "channel", "amount", "currency", "value_date", "posted_at", "tier", "ack_status", "evidence_pack_uris", "audit_hash_manifest_uri"],
+      "allowedRoles": ["compliance", "admin"],
+      "exportOnly": true,
+      "allowedExportFormats": ["pdf"]
     }
   }
 }

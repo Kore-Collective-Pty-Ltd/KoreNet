@@ -2,71 +2,87 @@
 # 6-Tier Escalation Workflow Definition
 # Version: 1.0
 
-sentinel:
-  tiers:
-    - tier: 0
-      state: TIER_0_OBSERVATION
-      auto: true
-      on:
-        - "POSTED_INTERNAL && ACK_MISSING"
-      actions:
-        - START_ACK_TIMER
-        - CORRELATE_IDS
-        - PASSIVE_POLL_EXTERNAL
-      next_on_sla_breach: 1
+version: "1.0"
 
-    - tier: 1
-      state: TIER_1_TECH_NUDGE
-      auto: true
-      on:
-        - "SLA_BREACH && PREV_TIER==0"
-      actions:
-        - GENERATE_DOC:TECHNICAL_INQUIRY_PACK
-        - NOTIFY:OPS_LIGHT
-      next_on_no_response: 2
+tiers:
+  - tier: 0
+    name: "Observation"
+    state: TIER_0_OBSERVATION
+    description: "Initial observation of missing ACK"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH"
+    required_evidence: []
+    document_type: ""
+    document_mandatory: false
+    human_gate_required: false
 
-    - tier: 2
-      state: TIER_2_OPS_ESCALATION
-      auto: true
-      on:
-        - "NO_RESPONSE && PREV_TIER==1"
-      actions:
-        - GENERATE_DOC:OPS_EVIDENCE_PACK
-        - REQUEST_BLOCK_CLASSIFICATION
-      required_response:
-        one_of: ["CONFIRMED_DELAY","COMPLIANCE_REVIEW","UNEXPLAINED_NON_RESPONSE"]
-      next_on_silence: 3
+  - tier: 1
+    name: "Technical Nudge"
+    state: TIER_1_TECH_NUDGE
+    description: "Technical inquiry to counterparty"
+    auto_escalation:
+      enabled: true
+      trigger: "NO_RESPONSE"
+    required_evidence:
+      - "TECHNICAL_INQUIRY_PACK"
+    document_type: "TECHNICAL_INQUIRY_PACK"
+    document_mandatory: true
+    human_gate_required: false
 
-    - tier: 3
-      state: TIER_3_COMPLIANCE_NOTICE
-      auto: true
-      on:
-        - "SILENCE || UNEXPLAINED_NON_RESPONSE"
-      actions:
-        - GENERATE_DOC:COMPLIANCE_NOTICE
-        - LOG_FOR_AUDIT
-      next_on_silence: 4
+  - tier: 2
+    name: "Ops Escalation"
+    state: TIER_2_OPS_ESCALATION
+    description: "Operations team escalation with evidence pack"
+    auto_escalation:
+      enabled: true
+      trigger: "SILENCE"
+    required_evidence:
+      - "OPS_EVIDENCE_PACK"
+    document_type: "OPS_EVIDENCE_PACK"
+    document_mandatory: true
+    human_gate_required: false
 
-    - tier: 4
-      state: TIER_4_EXEC_NOTICE
-      auto: true
-      on:
-        - "PROLONGED_NON_RESPONSE || WRITTEN_REFUSAL"
-      actions:
-        - GENERATE_DOC:EXECUTIVE_BRIEF
-        - NOTIFY:EXEC_CHANNEL
-      next_on_denial_or_silence: 5
+  - tier: 3
+    name: "Compliance Notice"
+    state: TIER_3_COMPLIANCE_NOTICE
+    description: "Formal compliance notice"
+    auto_escalation:
+      enabled: true
+      trigger: "SILENCE_OR_NON_RESPONSE"
+    required_evidence:
+      - "COMPLIANCE_NOTICE"
+    document_type: "COMPLIANCE_NOTICE"
+    document_mandatory: true
+    human_gate_required: false
 
-    - tier: 5
-      state: TIER_5_REGULATORY_READY_DRAFT
-      auto: true
-      prep_only: true
-      on:
-        - "MATERIAL_OBSTRUCTION"
-      actions:
-        - GENERATE_DOC:REGULATORY_READINESS_PACK
-        - FREEZE_REPLAY_ACTIONS
-      human_gate:
-        required_for_state: READY_FOR_SUBMISSION
-        action: AUTHORIZE_REGULATORY_SUBMISSION
-        actor: bryan@korenet.cloud
+  - tier: 4
+    name: "Executive Notice"
+    state: TIER_4_EXEC_NOTICE
+    description: "Executive-level escalation"
+    auto_escalation:
+      enabled: true
+      trigger: "PROLONGED_NON_RESPONSE"
+    required_evidence:
+      - "EXECUTIVE_BRIEF"
+    document_type: "EXECUTIVE_BRIEF"
+    document_mandatory: true
+    human_gate_required: false
+
+  - tier: 5
+    name: "Regulatory Ready Draft"
+    state: TIER_5_REGULATORY_READY_DRAFT
+    description: "Regulatory readiness pack - requires human approval"
+    auto_escalation:
+      enabled: false
+      trigger: ""
+    required_evidence:
+      - "REGULATORY_READINESS_PACK"
+    document_type: "REGULATORY_READINESS_PACK"
+    document_mandatory: true
+    human_gate_required: true
+
+terminal_states:
+  - "CLOSED_ACK_RECEIVED"
+  - "CLOSED_MANUAL"
+  - "SUBMITTED_TO_REGULATOR"

@@ -2,22 +2,22 @@
 # PDF generation, letterhead, signature, and output settings
 # Version: 1.0
 
-sentinel:
-  documents:
-    engine: PdfComposer
-    letterhead:
-      required: true
-      uri: "blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf"
-    signature:
-      embed: true
-      signer_name: "Bryan Maiden"
-      signer_email: "bryan@korenet.cloud"
-      signature_uri: "blob://korenetsastorage/sentinel/signatures/bryan.png"
-    output:
-      base_path: "/artifacts/sentinel"
-      pdf_path: "escalations"
-      hash_path: "hashes"
-      naming:
-        pdf: "{tier}/{bank}/{kore_id}/{yyyyMMdd_HHmmss}_{doc_type}.pdf"
-        manifest: "{tier}/{bank}/{kore_id}/{yyyyMMdd_HHmmss}_HASH_MANIFEST.json"
-      hash_algorithm: "SHA256"
+version: "1.0"
+
+pdf_generation:
+  letterhead_path: "blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf"
+  signature:
+    enabled: true
+    signatory_name: "Bryan Maiden"
+    signatory_title: "CEO"
+    signature_image_path: "blob://korenetsastorage/sentinel/signatures/bryan.png"
+  rendering:
+    deterministic: true
+    font_family: "Arial"
+    font_size: 11
+
+hash_manifest:
+  algorithm: "SHA256"
+  include_input_payload_hash: true
+  include_template_id: true
+  include_timestamp: true
