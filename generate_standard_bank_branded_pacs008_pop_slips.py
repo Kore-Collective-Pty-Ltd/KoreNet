@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-Standard Bank / ABSA Uganda - Bank-Branded & Bank-Issued Documents via Bank API
+Standard Bank Uganda - Bank-Branded & Bank-Issued Documents via Bank API
 ================================================================================
 Generate complete bank-issued PDF document set for both payments:
 
   Payment 1: USD 50,000,000.00 -> Real Sunnex Limited (Standard Bank Uganda 9030018774606)
   Payment 2: USD 30,000,000.00 -> Joel Cox Advocate (ABSA Uganda 6009525287)
 
+Both payments sent FROM Standard Bank Uganda - all documents carry Standard Bank branding.
+
 Documents generated per payment:
-  1. Branded pacs.008 PDF (bank-issued, with Standard Bank / ABSA branding)
+  1. Branded pacs.008 PDF (bank-issued, Standard Bank branding)
   2. Proof of Payment (POP) PDF (bank-branded, bank-issued)
   3. Deposit Slip PDF (bank-branded, bank-issued)
   4. Black SWIFT Screen PDF (dark terminal-style)
 
-Total: 8 branded PDFs (4 per payment, issuing bank branding on each)
+Total: 8 Standard Bank branded PDFs (4 per payment)
 
 References execution from PR #3973 (merged).
 """
@@ -179,7 +181,7 @@ BENEFICIARY_2 = {
     "tx_id": P2_TX_ID,
     "input_ref": P2_INPUT_REF,
     "output_ref": P2_OUTPUT_REF,
-    "issuing_bank": ABSA_BANK,
+    "issuing_bank": SOURCE_BANK,
 }
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -1025,7 +1027,7 @@ def main():
     beneficiaries = [BENEFICIARY_1, BENEFICIARY_2]
 
     print("=" * 80)
-    print("STANDARD BANK / ABSA UGANDA - BANK-BRANDED DOCUMENT GENERATION")
+    print("STANDARD BANK UGANDA - BANK-BRANDED DOCUMENT GENERATION (ALL DOCS)")
     print("=" * 80)
     print(f"Payment 1: {BENEFICIARY_1['amount_formatted']} -> {BENEFICIARY_1['name']}")
     print(f"  Issuing Bank: {BENEFICIARY_1['issuing_bank']['display_name']}")
