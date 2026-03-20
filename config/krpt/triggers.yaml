@@ -2,151 +2,61 @@
 # Event-driven triggers for Sentinel escalation workflow
 # Version: 1.0
 
-krpt:
-  version: 1
-  namespace: "korenet.krpt"
+version: "1.0"
 
-  defaults:
-    audit: true
-    human_ack_required: true
-    human_ack:
-      mode: SINGLE_STEP
-      allowed_actors:
-        - bryan@korenet.cloud
-    throttles:
-      max_batch_size: 50
-      max_per_minute: 200
-    dry_run: false
+triggers:
+  - event: "LEDGER.POSTED"
+    action: "ENTER_TIER"
+    target_tier: 0
+    description: "Transaction posted internally starts observation"
+    constraints:
+      - "amount > 0"
+      - "ack_status == ACK_MISSING"
 
-  triggers:
-    # Trigger 1: Transaction posted internally starts observation
-    - name: tx_posted_internal_start_observation
-      when:
-        event: LEDGER.POSTED
-        source: KoreLedger
-        conditions:
-          - field: amount
-            op: ">"
-            value: 0
-          - field: ack_status
-            op: "=="
-            value: "ACK_MISSING"
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: ENTER_TIER
-          tier: 0
+  - event: "ACK.RECEIVED"
+    action: "CLOSE_CASE"
+    description: "ACK received closes the case"
+    constraints:
+      - "kore_id exists"
 
-    # Trigger 2: ACK received closes the case
-    - name: ack_received_close_case
-      when:
-        event: ACK.RECEIVED
-        source: ExternalAcks
-        conditions:
-          - field: kore_id
-            op: "exists"
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: CLOSE_CASE
+  - event: "TIMER.SLA_BREACH"
+    action: "ENTER_TIER"
+    target_tier: 1
+    description: "Tier 0 SLA breach escalates to Tier 1"
+    constraints:
+      - "current_tier == 0"
 
-    # Trigger 3: Tier 0 SLA breach escalates to Tier 1
-    - name: tier0_sla_breach_to_tier1
-      when:
-        event: TIMER.SLA_BREACH
-        source: Sentinel
-        conditions:
-          - field: current_tier
-            op: "=="
-            value: 0
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: ENTER_TIER
-          tier: 1
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 2
+    description: "Tier 1 no response escalates to Tier 2"
+    constraints:
+      - "current_tier == 1"
 
-    # Trigger 4: Tier 1 no response escalates to Tier 2
-    - name: tier1_no_response_to_tier2
-      when:
-        event: TIMER.NO_RESPONSE
-        source: Sentinel
-        conditions:
-          - field: current_tier
-            op: "=="
-            value: 1
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: ENTER_TIER
-          tier: 2
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 3
+    description: "Tier 2 silence escalates to Tier 3"
+    constraints:
+      - "current_tier == 2"
 
-    # Trigger 5: Tier 2 silence escalates to Tier 3
-    - name: tier2_silence_to_tier3
-      when:
-        event: TIMER.NO_RESPONSE
-        source: Sentinel
-        conditions:
-          - field: current_tier
-            op: "=="
-            value: 2
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: ENTER_TIER
-          tier: 3
+  - event: "TIMER.NO_RESPONSE"
+    action: "ENTER_TIER"
+    target_tier: 4
+    description: "Tier 3 silence escalates to Tier 4"
+    constraints:
+      - "current_tier == 3"
 
-    # Trigger 6: Tier 3 silence escalates to Tier 4
-    - name: tier3_silence_to_tier4
-      when:
-        event: TIMER.NO_RESPONSE
-        source: Sentinel
-        conditions:
-          - field: current_tier
-            op: "=="
-            value: 3
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: ENTER_TIER
-          tier: 4
+  - event: "CASE.STATE"
+    action: "PREP_TIER5_REGULATORY_PACK"
+    target_tier: 5
+    description: "Tier 4 denial or silence prepares for Tier 5"
+    constraints:
+      - "current_tier == 4"
 
-    # Trigger 7: Tier 4 denial or silence prepares for Tier 5 (requires human gate)
-    - name: tier4_denial_or_silence_to_tier5_prepgate
-      when:
-        event: CASE.STATE
-        source: Sentinel
-        conditions:
-          - field: current_tier
-            op: "=="
-            value: 4
-          - any:
-              - field: last_response_classification
-                op: "=="
-                value: "WRITTEN_REFUSAL"
-              - field: timer_event
-                op: "=="
-                value: "NO_RESPONSE"
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: PREP_TIER5_REGULATORY_PACK
-          tier: 5
-          requires_human_gate: true
-
-    # Trigger 8: Human ACK at Tier 5 marks ready for submission
-    - name: tier5_human_ack_to_ready_for_submission
-      when:
-        event: HUMAN_ACK
-        source: Sentinel
-        conditions:
-          - field: requested_action
-            op: "=="
-            value: "AUTHORIZE_REGULATORY_SUBMISSION"
-          - field: actor
-            op: "=="
-            value: "bryan@korenet.cloud"
-      then:
-        workflow: sentinel.escalation
-        input:
-          action: MARK_READY_FOR_SUBMISSION
-          tier: 5
+  - event: "HUMAN_ACK"
+    action: "MARK_READY_FOR_SUBMISSION"
+    target_tier: 5
+    description: "Human ACK at Tier 5 marks ready for submission"
+    constraints:
+      - "actor == bryan@korenet.cloud"
