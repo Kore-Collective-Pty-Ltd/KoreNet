@@ -151,7 +151,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
     {
         // Try nested format first
         var nested = _yamlDeserializer.Deserialize<SlaOverridesConfig>(yaml);
-        if (nested?.Sentinel?.SlaOverrides?.Default?.Tier0Hours > 0)
+        if (nested?.Sentinel?.SlaOverrides?.Banks?.Count > 0)
         {
             return nested;
         }
