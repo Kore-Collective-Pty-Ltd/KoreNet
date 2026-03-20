@@ -151,7 +151,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
     {
         // Try nested format first
         var nested = _yamlDeserializer.Deserialize<SlaOverridesConfig>(yaml);
-        if (nested?.Sentinel?.SlaOverrides?.Default?.Tier0Hours > 0)
+        if (nested?.Sentinel?.SlaOverrides?.Banks?.Count > 0)
         {
             return nested;
         }
@@ -248,7 +248,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
                     Mode = flat.Authority?.HumanGate?.Mode ?? "SINGLE_STEP",
                     RequiredActor = flat.Authority?.HumanGate?.RequiredActor ?? "bryan@korenet.cloud",
                     AllowedActors = flat.Authority?.HumanGate?.AllowedActors ?? new List<string> { "bryan@korenet.cloud" },
-                    AllowDelegation = flat.Authority?.HumanGate?.DelegationAllowed,
+                    AllowDelegation = flat.Authority?.HumanGate?.DelegationAllowed ?? false,
                     EnforceStrictIdentity = true
                 }
             },
