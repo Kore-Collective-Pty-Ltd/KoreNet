@@ -53,10 +53,12 @@ triggers:
     description: "Tier 4 denial or silence prepares for Tier 5"
     constraints:
       - "current_tier == 4"
+      - "last_response_classification == WRITTEN_REFUSAL || timer_event == NO_RESPONSE"
 
   - event: "HUMAN_ACK"
     action: "MARK_READY_FOR_SUBMISSION"
     target_tier: 5
     description: "Human ACK at Tier 5 marks ready for submission"
     constraints:
+      - "requested_action == AUTHORIZE_REGULATORY_SUBMISSION"
       - "actor == bryan@korenet.cloud"
