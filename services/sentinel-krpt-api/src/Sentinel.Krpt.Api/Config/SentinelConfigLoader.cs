@@ -248,7 +248,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
                     Mode = flat.Authority?.HumanGate?.Mode ?? "SINGLE_STEP",
                     RequiredActor = flat.Authority?.HumanGate?.RequiredActor ?? "bryan@korenet.cloud",
                     AllowedActors = flat.Authority?.HumanGate?.AllowedActors ?? new List<string> { "bryan@korenet.cloud" },
-                    AllowDelegation = flat.Authority?.HumanGate?.DelegationAllowed,
+                    AllowDelegation = flat.Authority?.HumanGate?.DelegationAllowed ?? false,
                     EnforceStrictIdentity = true
                 }
             },
