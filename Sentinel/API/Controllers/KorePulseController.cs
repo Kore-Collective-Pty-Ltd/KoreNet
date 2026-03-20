@@ -86,5 +86,8 @@ public class IngestRequest
 
 public class ReportRequest
 {
+    public string ReportType { get; set; } = "";
+    public DateTime? PeriodStart { get; set; }
+    public DateTime? PeriodEnd { get; set; }
     public string Criteria { get; set; } = string.Empty;
 }

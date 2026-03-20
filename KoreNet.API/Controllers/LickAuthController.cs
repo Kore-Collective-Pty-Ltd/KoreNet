@@ -704,70 +704,70 @@ namespace KoreNet.API.Controllers
         [HttpPost("validate/core")]
         public async Task<IActionResult> Validate_core([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "core", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "core", ct);
         return Ok(new { variant = "core", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/advanced")]
         public async Task<IActionResult> Validate_advanced([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "advanced", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "advanced", ct);
         return Ok(new { variant = "advanced", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/professional")]
         public async Task<IActionResult> Validate_professional([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "professional", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "professional", ct);
         return Ok(new { variant = "professional", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/enterprise")]
         public async Task<IActionResult> Validate_enterprise([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "enterprise", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "enterprise", ct);
         return Ok(new { variant = "enterprise", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/regulatory")]
         public async Task<IActionResult> Validate_regulatory([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "regulatory", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "regulatory", ct);
         return Ok(new { variant = "regulatory", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/forensic")]
         public async Task<IActionResult> Validate_forensic([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "forensic", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "forensic", ct);
         return Ok(new { variant = "forensic", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/omniversal")]
         public async Task<IActionResult> Validate_omniversal([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "omniversal", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "omniversal", ct);
         return Ok(new { variant = "omniversal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/universal")]
         public async Task<IActionResult> Validate_universal([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "universal", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "universal", ct);
         return Ok(new { variant = "universal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/master")]
         public async Task<IActionResult> Validate_master([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "master", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "master", ct);
         return Ok(new { variant = "master", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
         [HttpPost("validate/supreme")]
         public async Task<IActionResult> Validate_supreme([FromBody] object request, CancellationToken ct)
         {
-        var result = await _lickService.ValidateSignatureAsync(request?.ToString() ?? "", "", "supreme", ct);
+        var result = await _lickService.ValidateLickSignatureAsync(request?.ToString() ?? "", "", "supreme", ct);
         return Ok(new { variant = "supreme", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
