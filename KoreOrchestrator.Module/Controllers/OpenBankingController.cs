@@ -59,7 +59,7 @@ public class OpenBankingController : ControllerBase
                 CreditDebitIndicator = "Credit",
                 Type = "InterimAvailable",
                 DateTime = DateTime.UtcNow,
-//                Amount = new Amount { Value = "2450000000.00" }, Currency = "USD" 
+                Amount = new Amount { Value = "2450000000.00", Currency = "USD" }
             },
             new()
             {
@@ -67,7 +67,7 @@ public class OpenBankingController : ControllerBase
                 CreditDebitIndicator = "Credit",
                 Type = "InterimBooked",
                 DateTime = DateTime.UtcNow,
-//                Amount = new Amount { Value = "2450000000.00" }, Currency = "USD" 
+                Amount = new Amount { Value = "2450000000.00", Currency = "USD" }
             }
         };
 

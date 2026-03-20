@@ -60,7 +60,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         {
             if (_networkEndpoints.TryGetValue(network.ToLower(), out var rpcUrl))
             {
-                var web3 = new Web3("http://localhost:8545");
+                var web3 = new Web3(rpcUrl?.ToString());
                 
                 if (operation == "balance")
                 {
@@ -96,7 +96,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         {
             if (_networkEndpoints.TryGetValue(network.ToLower(), out var rpcUrl))
             {
-                var web3 = new Web3("http://localhost:8545");
+                var web3 = new Web3(rpcUrl?.ToString());
                 var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
                 return receipt != null && receipt.Status.Value == 1;
             }
