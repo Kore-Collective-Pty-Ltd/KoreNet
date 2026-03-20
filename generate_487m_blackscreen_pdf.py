@@ -411,7 +411,7 @@ def build_pdf():
     elements.append(hr())
     elements.append(Paragraph(f"<font color='{DIM_WHITE.hexval()}'>--- BEGIN SWIFT MT103 MESSAGE ---</font>", s_dim))
     for line in MT103_RAW.strip().split('\n'):
-        safe = line.replace('<', '&lt;').replace('>', '&gt;').replace('&', '&amp;')
+        safe = line.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         if line.startswith(':'):
             tag = safe.split(':')[1] if len(safe.split(':')) > 1 else ''
             elements.append(Paragraph(f"<font color='{CYAN.hexval()}'>{safe}</font>", s_body))
@@ -450,7 +450,7 @@ def build_pdf():
     elements.append(hr())
     elements.append(Paragraph(f"<font color='{DIM_WHITE.hexval()}'>--- BEGIN PACS.008 MESSAGE ---</font>", s_dim))
     for line in PACS_RAW.strip().split('\n'):
-        safe = line.replace('<', '&lt;').replace('>', '&gt;').replace('&', '&amp;')
+        safe = line.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         if '&lt;' in safe and '&gt;' in safe:
             elements.append(Paragraph(f"<font color='{CYAN.hexval()}'>{safe}</font>", s_body))
         else:
