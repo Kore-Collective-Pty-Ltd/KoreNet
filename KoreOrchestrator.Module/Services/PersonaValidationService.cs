@@ -66,9 +66,14 @@ public class PersonaValidationService : IPersonaValidationService
             {
                 var sentinelResult = await _sentinelPersonaService.ValidatePersonaAccessAsync(new { data = (request.KoreId, request.PersonaType, request.OperationType, request.Amount) }, ct);
 
-                // Note: ISentinelPersonaService.ValidatePersonaAccessAsync returns object.
-                // Until the interface is updated to return a typed result with IsAuthorized/Violations,
-                // we rely on local validation above. Sentinel integration is a no-op placeholder.
+                if (sentinelResult is PersonaValidationResponse sentinelResponse && !sentinelResponse.IsAuthorized)
+                {
+                    response.IsAuthorized = false;
+                    foreach (var violation in sentinelResponse.PolicyViolations)
+                    {
+                        response.PolicyViolations.Add($"Sentinel: {violation}");
+                    }
+                }
             }
             catch (Exception ex)
             {
