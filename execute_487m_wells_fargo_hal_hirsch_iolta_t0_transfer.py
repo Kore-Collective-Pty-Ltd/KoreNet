@@ -428,30 +428,36 @@ class WellsFargoHalHirschIOLTA487MTransfer:
     def _initialize_credentials(self):
         logger.info("Initializing authentication credentials via Sentinel LICK protocol...")
 
+        # --- Step 1: Resolve JWT token ---
         jwt_bearer = os.getenv("JWT_BEARER")
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
-            logger.info("Using JWT_BEARER token from Devin secrets")
+            logger.info("Using JWT_BEARER token from environment")
             self.jwt_token = jwt_bearer
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-            if lick_key:
-                self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
-                logger.info("Using LICK key from environment")
-                return
+        else:
+            jwt_secret = os.getenv("JWT_SECRET")
+            if jwt_secret:
+                logger.info("Generating JWT from JWT_SECRET")
+                self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
+            else:
+                self.jwt_token = None
 
-        jwt_secret = os.getenv("JWT_SECRET")
+        # --- Step 2: Resolve LICK HMAC key ---
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-
-        if jwt_secret and lick_key:
-            logger.info("Using credentials from environment variables")
+        if lick_key:
             self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
-            self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
+            logger.info("Using LICK HMAC key from environment")
+
+        # If we have both, we're done
+        if self.jwt_token and self.hmac_key_bytes:
+            logger.info("Credentials fully resolved from environment")
             return
 
+        # --- Step 3: Try Azure Key Vault for any missing credentials ---
         try:
             from azure.identity import DefaultAzureCredential, ClientSecretCredential
             from azure.keyvault.secrets import SecretClient
 
-            logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
+            logger.info(f"Fetching missing credentials from Azure Key Vault: {VAULT_NAME}")
 
             azure_sp = os.getenv("Azure_Service_Principal")
             if azure_sp:
@@ -467,22 +473,29 @@ class WellsFargoHalHirschIOLTA487MTransfer:
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
 
-            lick_secret = client.get_secret(LICK_SECRET_NAME).value
-            try:
-                self.hmac_key_bytes = base64.b64decode(lick_secret)
-            except Exception:
-                self.hmac_key_bytes = lick_secret.encode("utf-8")
+            if not self.hmac_key_bytes:
+                lick_secret = client.get_secret(LICK_SECRET_NAME).value
+                try:
+                    self.hmac_key_bytes = base64.b64decode(lick_secret)
+                except Exception:
+                    self.hmac_key_bytes = lick_secret.encode("utf-8")
+                logger.info("Retrieved LICK HMAC key from Azure Key Vault")
 
-            jwt_secret_val = client.get_secret(JWT_SECRET_NAME).value
-            self.jwt_token = self._generate_superadmin_jwt(jwt_secret_val)
+            if not self.jwt_token:
+                jwt_secret_val = client.get_secret(JWT_SECRET_NAME).value
+                self.jwt_token = self._generate_superadmin_jwt(jwt_secret_val)
+                logger.info("Generated JWT from Azure Key Vault secret")
 
-            logger.info("Successfully retrieved credentials from Azure Key Vault")
+            logger.info("Credentials resolved via Azure Key Vault")
 
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
-            self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or self._generate_fallback_jwt()
-            self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.tx_ids.gfo_session_id}".encode()).digest()
-            logger.info("Using fallback credentials")
+            if not self.jwt_token:
+                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or self._generate_fallback_jwt()
+                logger.warning("Using fallback JWT - API calls may return Unauthorized")
+            if not self.hmac_key_bytes:
+                self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.tx_ids.gfo_session_id}".encode()).digest()
+                logger.warning("Using derived LICK key - signatures may not validate")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         try:
