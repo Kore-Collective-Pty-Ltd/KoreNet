@@ -153,8 +153,8 @@ public class KIPWorkflowService : IKIPWorkflowService
         
         try
         {
-            var stageStatus = await Task.FromResult<object>(new { Status = "COMPLETE" });
-            return stageStatus != null && stageStatus != null;
+            var stageStatus = await _settlementOrchestrator.GetStageStatusAsync($"{koreId}:{uetr}:{stage}", ct);
+            return stageStatus != null;
         }
         catch (Exception ex)
         {
