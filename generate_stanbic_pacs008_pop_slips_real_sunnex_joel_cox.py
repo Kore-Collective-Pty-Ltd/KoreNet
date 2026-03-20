@@ -12,10 +12,7 @@ Documents are raw, no branding - as Standard Bank would provide them.
 References execution from PR #3973 (merged).
 """
 
-import json
 import os
-import uuid
-import hashlib
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -36,7 +33,7 @@ try:
         TableStyle,
         PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -273,7 +270,8 @@ def build_raw_pacs008_xml(beneficiary: Dict[str, Any]) -> str:
     # Debtor Account
     dbtr_acct = SubElement(cdt_trf, "DbtrAcct")
     dbtr_acct_id = SubElement(dbtr_acct, "Id")
-    SubElement(dbtr_acct_id, "Othr").text = SOURCE_ACCOUNT["number"]
+    dbtr_othr = SubElement(dbtr_acct_id, "Othr")
+    SubElement(dbtr_othr, "Id").text = SOURCE_ACCOUNT["number"]
     SubElement(dbtr_acct, "Ccy").text = SOURCE_ACCOUNT["currency"]
 
     # Debtor Agent
@@ -303,7 +301,8 @@ def build_raw_pacs008_xml(beneficiary: Dict[str, Any]) -> str:
     # Creditor Account
     cdtr_acct = SubElement(cdt_trf, "CdtrAcct")
     cdtr_acct_id = SubElement(cdtr_acct, "Id")
-    SubElement(cdtr_acct_id, "Othr").text = beneficiary["account"]
+    cdtr_othr = SubElement(cdtr_acct_id, "Othr")
+    SubElement(cdtr_othr, "Id").text = beneficiary["account"]
 
     # Purpose
     purp = SubElement(cdt_trf, "Purp")
