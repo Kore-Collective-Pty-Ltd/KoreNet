@@ -56725,3 +56725,113 @@ async def sa_topology_subledger_entries(bank_key: str = ""):
 async def sa_topology_ull_broadcasts():
     """List all ULL broadcasts."""
     return [b.to_dict() for b in _get_sa_topology().list_ull_broadcasts()]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FTP PROVISIONING & GLOBAL TOPOLOGY VALIDATION ENDPOINTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+from korenet_infrastructure.sovereign.topology_verification import (
+    TopologyVerificationEngine,
+    ValidationSettings,
+    GLOBAL_VALIDATION_SETTINGS,
+)
+from korenet_infrastructure.sovereign.ftp_provisioning import (
+    FTPProvisioningEngine,
+    FTPProvisioningSettings,
+)
+
+_global_verification_engine = TopologyVerificationEngine()
+_ftp_provisioning_engine = FTPProvisioningEngine()
+
+
+@app.get("/api/v1/validation/settings")
+async def get_validation_settings():
+    """Get current global validation settings."""
+    return _global_verification_engine.settings.to_dict()
+
+
+@app.post("/api/v1/validation/settings")
+async def update_validation_settings(payload: dict = {}):
+    """Update global validation settings."""
+    updated = _global_verification_engine.update_settings(**payload)
+    return updated.to_dict()
+
+
+@app.post("/api/v1/validation/run-global")
+async def run_global_topology_validation():
+    """Run validation on the topology globally across all 8 regions and 168 banks."""
+    return _global_verification_engine.run_global_validation()
+
+
+@app.get("/api/v1/validation/dashboard")
+async def get_validation_dashboard():
+    """Get global topology validation dashboard."""
+    return _global_verification_engine.get_dashboard()
+
+
+@app.get("/api/v1/validation/failures")
+async def get_validation_failures():
+    """Get list of all validation failures."""
+    return _global_verification_engine.get_failures()
+
+
+@app.get("/api/v1/ftp/settings")
+async def get_ftp_provisioning_settings():
+    """Get current FTP provisioning settings."""
+    return _ftp_provisioning_engine.settings.to_dict()
+
+
+@app.post("/api/v1/ftp/settings")
+async def update_ftp_provisioning_settings(payload: dict = {}):
+    """Update FTP provisioning settings."""
+    updated = _ftp_provisioning_engine.update_settings(**payload)
+    return updated.to_dict()
+
+
+@app.post("/api/v1/ftp/provision-region/{region_key}")
+async def ftp_provision_region(region_key: str):
+    """Provision FTP channels for a single region."""
+    return _ftp_provisioning_engine.provision_region(region_key)
+
+
+@app.post("/api/v1/ftp/provision-all")
+async def ftp_provision_all_regions():
+    """Provision FTP channels across all 8 global regions (permissive mode)."""
+    return _ftp_provisioning_engine.provision_all_regions()
+
+
+@app.post("/api/v1/ftp/provision-bridges")
+async def ftp_provision_cross_region_bridges():
+    """Provision cross-region FTP bridges between all region pairs."""
+    return _ftp_provisioning_engine.provision_cross_region_bridges()
+
+
+@app.post("/api/v1/ftp/run-full-provisioning")
+async def ftp_run_full_provisioning():
+    """Run full permissive FTP layer provisioning: all regions + cross-region bridges."""
+    return _ftp_provisioning_engine.run_full_ftp_provisioning()
+
+
+@app.get("/api/v1/ftp/dashboard")
+async def ftp_provisioning_dashboard():
+    """Get FTP provisioning dashboard."""
+    return _ftp_provisioning_engine.get_dashboard()
+
+
+@app.get("/api/v1/ftp/channels")
+async def ftp_list_channels(region: str = ""):
+    """List all FTP channels, optionally filtered by region."""
+    return _ftp_provisioning_engine.list_channels(region if region else None)
+
+
+@app.get("/api/v1/ftp/bridges")
+async def ftp_list_bridges():
+    """List all cross-region FTP bridges."""
+    return _ftp_provisioning_engine.list_bridges()
+
+
+@app.get("/api/v1/ftp/audit-log")
+async def ftp_audit_log():
+    """Get FTP provisioning audit log."""
+    return _ftp_provisioning_engine.get_audit_log()
