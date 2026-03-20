@@ -2,40 +2,31 @@
 # KoreNet Risk and Policy Triggering System
 # Version: 1.1 - Active Mode Enabled
 
-sentinel:
-  version: 1
-  mode: ACTIVE          # OBSERVER | ACTIVE | FORENSIC | AUTONOMOUS
-  environment: prod
-  operationalMode: Active  # Maps to SentinelMode enum: Observer=0, Active=1, Forensic=2, Autonomous=3
+version: "1"
+module: "sentinel-escalation"
+description: "KoreNet Sentinel Escalation Workflow"
 
-  authority:
-    human_gate:
-      mode: SINGLE_STEP
-      required_actor: bryan@korenet.cloud
-      allowed_actors: ["bryan@korenet.cloud"]
-      allow_delegation: false
-      enforce_strict_identity: true
+authority:
+  human_gate:
+    mode: SINGLE_STEP
+    required_actor: bryan@korenet.cloud
+    allowed_actors:
+      - bryan@korenet.cloud
+    delegation_allowed: false
 
-  invariants:
-    no_silent_failures: true
-    monotonic_escalation: true
-    tier5_is_prep_only: true
-    evidence_required_for_escalation: true
-    immutable_audit: true
+invariants:
+  monotonic_escalation: true
+  tier5_prep_only: true
+  evidence_required_for_escalation: true
+  sha256_hash_required: true
 
-  integration:
-    lick_validation_endpoint: "https://lick.korenet.cloud"
-    storage:
-      blob_container: "sentinel"
-      letterheads_path: "letterheads/"
-      signatures_path: "signatures/"
-      escalations_path: "escalations/"
-      hashes_path: "hashes/"
-      exports_path: "exports/"
-    bus:
-      namespace: "korenet"
-      topics:
-        commands: "sentinel.case.actions"
-        events: "sentinel.case.events"
-        notifications: "sentinel.notifications"
-        deadletter: "sentinel.deadletter.review"
+integration:
+  service_bus:
+    topic: "sentinel.case.actions"
+  storage:
+    artifact_container: "sentinel"
+    signed_url_expiry_minutes: 15
+
+audit:
+  log_config_hash_at_startup: true
+  emit_sev1_on_config_change: true
