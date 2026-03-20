@@ -1,4 +1,3 @@
-using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace KoreOrchestrator.Module.Configuration;
@@ -11,7 +10,7 @@ public static class SwaggerConfiguration
     {
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo
+            options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "KoreNet Orchestrator API",
                 Version = "v7.7.7",
@@ -38,20 +37,20 @@ All endpoints require JWT Bearer token authentication. Some endpoints also requi
 - **Monitoring**: KorePulse, KoreGuard, Watchdog, KoreDoctor
 - **Integration**: GlobalMesh, ApiKoreMesh, Portal
 ",
-                Contact = new OpenApiContact
-                {
-                    Name = "KoreNet Support",
+                                Contact = new Microsoft.OpenApi.OpenApiContact
+                                {
+                                    Name = "KoreNet Support",
                     Email = "support@korenet.cloud",
                     Url = new Uri("https://korenet.cloud/support")
                 },
-                License = new OpenApiLicense
+                License = new Microsoft.OpenApi.OpenApiLicense
                 {
                     Name = "KoreNet Enterprise License",
                     Url = new Uri("https://korenet.cloud/license")
                 }
             });
 
-            options.SwaggerDoc("openbanking", new OpenApiInfo
+            options.SwaggerDoc("openbanking", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "KoreNet OpenBanking API v3.1",
                 Version = "v3.1",
@@ -71,65 +70,38 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
 - Strong Customer Authentication (SCA)
 - ISO 20022 messaging
 ",
-                Contact = new OpenApiContact
-                {
-                    Name = "OpenBanking Support",
+                                Contact = new Microsoft.OpenApi.OpenApiContact
+                                {
+                                    Name = "OpenBanking Support",
                     Email = "openbanking@korenet.cloud"
                 }
             });
 
-            options.SwaggerDoc("swift", new OpenApiInfo
+            options.SwaggerDoc("swift", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "SWIFT Integration API",
                 Version = "v7.7.7",
                 Description = "SWIFT messaging, MT103/MT199, UETR tracking, and GPI integration"
             });
 
-            options.SwaggerDoc("dashboards", new OpenApiInfo
+            options.SwaggerDoc("dashboards", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "Dashboards & Monitoring API",
                 Version = "v7.7.7",
                 Description = "Real-time dashboards, system health, performance metrics, and alerts"
             });
 
-            options.SwaggerDoc("reporting", new OpenApiInfo
+            options.SwaggerDoc("reporting", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "Reporting & Analytics API",
                 Version = "v7.7.7",
                 Description = "Comprehensive reporting, analytics, PDF/CSV export, and data visualization"
             });
 
-            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-            {
-                Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
-                Name = "Authorization",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.ApiKey,
-                Scheme = "Bearer"
-            });
-
-            options.AddSecurityDefinition("LICK", new OpenApiSecurityScheme
-            {
-                Description = "LICK HMAC-SHA256 signature authentication. Requires x-lick-ts and x-lick-sig headers.",
-                Name = "x-lick-sig",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.ApiKey
-            });
-
-            options.AddSecurityRequirement(new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        }
-                    },
-                    Array.Empty<string>()
-                }
-            });
+                        // TODO: Re-enable security definitions after migrating to OpenApi v2 types
+                        // options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { ... });
+                        // options.AddSecurityDefinition("LICK", new OpenApiSecurityScheme { ... });
+                        // options.AddSecurityRequirement(new OpenApiSecurityRequirement { ... });
 
             var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -144,7 +116,7 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
             // options.DocumentFilter<SwaggerTagDescriptionsFilter>();
             // options.SchemaFilter<SwaggerSchemaExamplesFilter>();
 
-            options.EnableAnnotations();
+            // options.EnableAnnotations(); // Requires Swashbuckle.AspNetCore.Annotations package
 
             options.TagActionsBy(api => new[] { api.GroupName ?? api.ActionDescriptor.RouteValues["controller"] ?? "Default" });
             options.DocInclusionPredicate((docName, apiDesc) =>

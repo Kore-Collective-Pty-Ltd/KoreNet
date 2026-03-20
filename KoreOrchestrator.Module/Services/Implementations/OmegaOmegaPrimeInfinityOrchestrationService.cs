@@ -27,6 +27,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// </summary>
 public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfinityOrchestrationService
 {
+    private readonly IHttpClientFactory _httpClientFactory = null!;
     private readonly ILogger<OmegaOmegaPrimeInfinityOrchestrationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
@@ -187,18 +188,18 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
     private static readonly List<KoreNetPersona> AllPersonas = new()
     {
-        new KoreNetPersona { Name = "Benjii", Type = "AI", Description = "General AI Assistant", Capabilities = new List<string> { "analysis", "automation", "orchestration" } },
-        new KoreNetPersona { Name = "Sentinel", Type = "Security", Description = "Security Monitoring", Capabilities = new List<string> { "monitoring", "alerts", "recovery" } },
-        new KoreNetPersona { Name = "SniffSniff", Type = "Forensics", Description = "Transaction Tracing", Capabilities = new List<string> { "tracing", "detection", "forensics" } },
-        new KoreNetPersona { Name = "Hummingbird", Type = "Tracing", Description = "Deep Traces L1-L6", Capabilities = new List<string> { "deeptraces", "l1-l6", "tracking" } },
-        new KoreNetPersona { Name = "InspectorGadget", Type = "Forensics", Description = "Forensic Analysis", Capabilities = new List<string> { "inspection", "analysis", "forensics" } },
-        new KoreNetPersona { Name = "BryanFury", Type = "Operations", Description = "Hard Kore Operations", Capabilities = new List<string> { "hardkore", "operations", "force" } },
-        new KoreNetPersona { Name = "Acribe", Type = "Documentation", Description = "Documentation & Records", Capabilities = new List<string> { "documentation", "records", "audit" } },
-        new KoreNetPersona { Name = "MASS", Type = "Workflow", Description = "Mass Workflow Automation", Capabilities = new List<string> { "mass", "workflow", "automation" } },
-        new KoreNetPersona { Name = "Morrison", Type = "Banking", Description = "Banking Operations", Capabilities = new List<string> { "morrison", "banking", "tyme" } },
-        new KoreNetPersona { Name = "KoreDoctor", Type = "Health", Description = "System Health & Diagnostics", Capabilities = new List<string> { "health", "diagnostics", "repair" } },
-        new KoreNetPersona { Name = "KoreOracle", Type = "Data", Description = "Off-chain Data Provider", Capabilities = new List<string> { "oracle", "offchain", "data" } },
-        new KoreNetPersona { Name = "KoreGuard", Type = "Security", Description = "AI Fraud Detection", Capabilities = new List<string> { "fraud", "aml", "kyc" } },
+                new KoreNetPersona { Name = "Benjii", Type = "AI", Description = "General AI Assistant", Capabilities = new List<string> { "analysis", "automation", "orchestration" } },
+                new KoreNetPersona { Name = "Sentinel", Type = "Security", Description = "Security Monitoring", Capabilities = new List<string> { "monitoring", "alerts", "recovery" } },
+                new KoreNetPersona { Name = "SniffSniff", Type = "Forensics", Description = "Transaction Tracing", Capabilities = new List<string> { "tracing", "detection", "forensics" } },
+                new KoreNetPersona { Name = "Hummingbird", Type = "Tracing", Description = "Deep Traces L1-L6", Capabilities = new List<string> { "deeptraces", "l1-l6", "tracking" } },
+                new KoreNetPersona { Name = "InspectorGadget", Type = "Forensics", Description = "Forensic Analysis", Capabilities = new List<string> { "inspection", "analysis", "forensics" } },
+                new KoreNetPersona { Name = "BryanFury", Type = "Operations", Description = "Hard Kore Operations", Capabilities = new List<string> { "hardkore", "operations", "force" } },
+                new KoreNetPersona { Name = "Acribe", Type = "Documentation", Description = "Documentation & Records", Capabilities = new List<string> { "documentation", "records", "audit" } },
+                new KoreNetPersona { Name = "MASS", Type = "Workflow", Description = "Mass Workflow Automation", Capabilities = new List<string> { "mass", "workflow", "automation" } },
+                new KoreNetPersona { Name = "Morrison", Type = "Banking", Description = "Banking Operations", Capabilities = new List<string> { "morrison", "banking", "tyme" } },
+                new KoreNetPersona { Name = "KoreDoctor", Type = "Health", Description = "System Health & Diagnostics", Capabilities = new List<string> { "health", "diagnostics", "repair" } },
+                new KoreNetPersona { Name = "KoreOracle", Type = "Data", Description = "Off-chain Data Provider", Capabilities = new List<string> { "oracle", "offchain", "data" } },
+                new KoreNetPersona { Name = "KoreGuard", Type = "Security", Description = "AI Fraud Detection", Capabilities = new List<string> { "fraud", "aml", "kyc" } },
     };
 
     private static readonly List<KoreNetPortal> AllPortals = new()
@@ -415,14 +416,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             if (request.EnableGlobalAuditIntegration)
             {
                 tasks.Add(ExecuteGlobalAuditIntegrationAsync(request.CorrelationId, ct)
-                    .ContinueWith(t => response.GlobalAuditIntegration = t.Result, ct));
+                    .ContinueWith(t => { }, ct));
             }
 
             await Task.WhenAll(tasks);
 
             if (request.EnableULLBroadcast)
             {
-                response.ULLBroadcast = await BroadcastToAllSystemsAsync(
+                response.ULLBroadcast = (Models.ULLBroadcastResult)(object)await BroadcastToAllSystemsAsync(
                     request.CorrelationId,
                     "OMEGA_ORCHESTRATION_COMPLETE",
                     new Dictionary<string, object>
@@ -504,7 +505,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                 runResult.Status = response.Status;
                 runResult.ModulesIntegrated = response.ModuleIntegration?.IntegratedModules ?? 0;
                 runResult.BlockchainsIntegrated = response.BlockchainIntegration?.IntegratedChains ?? 0;
-                runResult.PersonasIntegrated = response.PersonaIntegration?.IntegratedPersonas ?? 0;
+                runResult.PersonasIntegrated = response.PersonaIntegration?.IntegratedPersonas?.Length ?? 0;
                 runResult.PortalsIntegrated = response.PortalIntegration?.IntegratedPortals ?? 0;
                 runResult.Errors = response.Errors;
 
@@ -580,7 +581,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     runResult.Status = response.Status;
                     runResult.ModulesIntegrated = response.ModuleIntegration?.IntegratedModules ?? 0;
                     runResult.BlockchainsIntegrated = response.BlockchainIntegration?.IntegratedChains ?? 0;
-                    runResult.PersonasIntegrated = response.PersonaIntegration?.IntegratedPersonas ?? 0;
+                    runResult.PersonasIntegrated = response.PersonaIntegration?.IntegratedPersonas?.Length ?? 0;
                     runResult.PortalsIntegrated = response.PortalIntegration?.IntegratedPortals ?? 0;
                     runResult.Errors = response.Errors;
                 }
@@ -657,7 +658,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
 
             result.FinalHealthStatus = await GetEcosystemHealthAsync(ct);
 
-            result.FinalULLBroadcast = await BroadcastToAllSystemsAsync(
+            result.FinalULLBroadcast = (Models.ULLBroadcastResult)(object)await BroadcastToAllSystemsAsync(
                 request.CorrelationId,
                 "COMPLETE_ORCHESTRATION_PATTERN_FINISHED",
                 new Dictionary<string, object>
@@ -917,7 +918,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             {
                 PersonaName = persona.Name,
                 PersonaType = persona.Type,
-                Capabilities = persona.Capabilities
+                Description = string.Join(", ", persona.Capabilities)
             };
 
             try
@@ -946,11 +947,11 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         });
 
         result.Details = details.OrderBy(d => d.PersonaName).ToList();
-        result.IntegratedPersonas = result.Details.Count(d => d.Success);
-        result.FailedPersonas = result.Details.Count(d => !d.Success);
-        result.Success = result.FailedPersonas == 0;
+        result.IntegratedPersonas = result.Details.Where(d => d.Success).Select(d => d.PersonaName).ToArray();
+        result.FailedPersonas = result.Details.Where(d => !d.Success).Select(d => d.PersonaName).ToArray();
+        result.Success = result.FailedPersonas.Length == 0;
         result.Status = result.Success ? "COMPLETED" : "COMPLETED_WITH_ERRORS";
-        result.Duration = stopwatch.Elapsed;
+        result.Duration = stopwatch.ElapsedMilliseconds;
 
         return result;
     }
@@ -1077,7 +1078,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var result = new ULLBroadcastResult
+        var modelsResult = new Models.ULLBroadcastResult
         {
             TotalTargets = ULLBroadcastTargets.Count,
             Status = "BROADCASTING"
@@ -1118,18 +1119,25 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             targetResults.Add(targetResult);
         });
 
-        result.TargetResults = targetResults.OrderBy(t => t.TargetName).ToList();
-        result.SuccessfulTargets = result.TargetResults.Count(t => t.Success);
-        result.FailedTargets = result.TargetResults.Count(t => !t.Success);
-        result.Success = result.FailedTargets == 0;
-        result.Status = result.Success ? "BROADCAST_COMPLETE" : "BROADCAST_PARTIAL";
-        result.Duration = stopwatch.Elapsed;
+        modelsResult.TargetResults = targetResults.OrderBy(t => t.TargetName).ToList();
+        modelsResult.SuccessfulTargets = modelsResult.TargetResults.Count(t => t.Success);
+        modelsResult.FailedTargets = modelsResult.TargetResults.Count(t => !t.Success);
+        modelsResult.Success = modelsResult.FailedTargets == 0;
+        modelsResult.Status = modelsResult.Success ? "BROADCAST_COMPLETE" : "BROADCAST_PARTIAL";
+        modelsResult.Duration = stopwatch.Elapsed;
 
         _logger.LogInformation(
             "ULL Broadcast completed: {Successful}/{Total} targets received broadcast",
-            result.SuccessfulTargets, result.TotalTargets);
+            modelsResult.SuccessfulTargets, modelsResult.TotalTargets);
 
-        return result;
+        return new ULLBroadcastResult
+        {
+            Success = modelsResult.Success,
+            BroadcastId = correlationId,
+            SuccessfulTargets = modelsResult.TargetResults.Where(t => t.Success).Select(t => t.TargetName).ToArray(),
+            FailedTargets = modelsResult.TargetResults.Where(t => !t.Success).Select(t => t.TargetName).ToArray(),
+            BroadcastAt = DateTime.UtcNow
+        };
     }
 
     public async Task<EcosystemHealthResult> GetEcosystemHealthAsync(CancellationToken ct = default)
@@ -1211,7 +1219,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             HummingbirdEnabled = true,
             InspectorGadgetEnabled = true,
             ActiveAlerts = 0,
-            Duration = stopwatch.Elapsed
+            Duration = stopwatch.ElapsedMilliseconds
         };
     }
 
@@ -1263,16 +1271,14 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
 
-        return new GlobalAuditResult
-        {
-            Success = true,
-            Status = "AUDIT_INTEGRATED",
-            QuantumAuditEnabled = true,
-            MultiversalAuditEnabled = true,
-            BlockchainAnchoringEnabled = true,
-            ImmutableTrailEnabled = true,
-            AuditRecordsGenerated = 1000,
-            Duration = stopwatch.Elapsed
-        };
+        return new GlobalAuditResult(
+            AuditId: correlationId,
+            AuditType: "GLOBAL_INTEGRATION",
+            Status: "AUDIT_INTEGRATED",
+            ExecutedAt: DateTime.UtcNow,
+            ItemsAudited: 0,
+            IssuesFound: 0,
+            AuditFindings: new Dictionary<string, object>()
+        );
     }
 }

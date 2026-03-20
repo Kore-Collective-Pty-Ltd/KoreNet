@@ -833,7 +833,7 @@ public class LedgerFinalityController : ControllerBase
 
             var replay = await _replaySettlementService.InitiateReplayAsync(
                 transactionId,
-                new Sentinel.LedgerFinality.Services.ReplayRequest
+                new global::Sentinel.LedgerFinality.Services.ReplayRequest
                 {
                     Mode = replayMode,
                     SettlementProof = request.SettlementProof ?? "API_INITIATED",

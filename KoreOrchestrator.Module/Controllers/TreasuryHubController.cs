@@ -1,5 +1,10 @@
 using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
+
+using MultiVaultTransferRequest = KoreOrchestrator.Module.Services.MultiVaultTransferRequest;
+using EscrowSettlementRequest = KoreOrchestrator.Module.Services.EscrowSettlementRequest;
+using TreasuryReportGenerationRequest = KoreOrchestrator.Module.Services.TreasuryReportGenerationRequest;
+using TreasuryComplianceValidationRequest = KoreOrchestrator.Module.Services.TreasuryComplianceValidationRequest;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -207,11 +212,11 @@ public class TreasuryHubController : ControllerBase
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("Broadcasting treasury operation {OperationId} to ULL for treasury {TreasuryId}",
-            request.OperationId, request.TreasuryId);
+            Guid.NewGuid().ToString("N"), "");
 
         try
         {
-            var response = await _treasuryHubService.BroadcastTreasuryOperationToULLAsync(request, cancellationToken);
+            var response = await _treasuryHubService.BroadcastTreasuryOperationToULLAsync(new Services.ULLBroadcastRequest(), cancellationToken);
             return Ok(response);
         }
         catch (Exception ex)

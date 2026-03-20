@@ -205,6 +205,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
 
         foreach (var (checkName, description) in checks)
         {
+            var passed = true;
             // PRODUCTION: Random data generation not allowed - requires real service integration
             _logger.LogError("PRODUCTION: Random data generation not allowed in production");
             throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
