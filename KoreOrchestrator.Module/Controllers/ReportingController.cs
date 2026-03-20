@@ -32,8 +32,8 @@ public class ReportingController : ControllerBase
         var report = new OrchestratorReport
         {
             ReportType = request.ReportType,
-            PeriodStart = request.PeriodStart,
-            PeriodEnd = request.PeriodEnd,
+            PeriodStart = request.PeriodStart ?? DateTime.MinValue,
+            PeriodEnd = request.PeriodEnd ?? DateTime.UtcNow,
             Summary = new ReportSummary
             {
                 TotalTransactions = 15847,

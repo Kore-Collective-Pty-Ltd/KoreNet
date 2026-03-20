@@ -428,8 +428,5 @@ public class MilitaryCommandRequest
 {
     public string CommandType { get; set; } = string.Empty;
     public string Priority { get; set; } = "Medium";
-    public Dictionary<string, object>? Parameters { get; set; 
-
-    }
-}
+    public Dictionary<string, object>? Parameters { get; set; }
 }

@@ -162,6 +162,7 @@ public class PostPaymentReportController : ControllerBase
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return $@"{{1:F01KORENETVAXXX0000000000}}
 {{2:O1031234{DateTime.UtcNow:yyMMdd}CHASUS33XXXX00000000001234{DateTime.UtcNow:yyMMdd}1234N}}
+    var koreId = request.KoreId ?? "";
 {{3:{{108:{uetr}}}}}
 {{4:
 :20:{pid}
@@ -174,7 +175,7 @@ KoreNet Primary Settlement Node
 :59:/701988997
 Hire One Vet
 :70:{pid}
-KoreID: {koreId}
+KoreID: {"unknown"}
 Escrow settlement - client funds deposit
 INTERNATIONAL
 :71A:OUR
@@ -185,6 +186,7 @@ INTERNATIONAL
     private string GeneratePACS008Message(string uetr, string pid)
     {
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var koreId = new { KoreId = "error" }.KoreId ?? "";
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
   <FIToFICstmrCdtTrf>

@@ -44,6 +44,9 @@ public enum ModuleCategory
 
 public class OmegaOrchestrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+
     public string KoreId { get; set; } = string.Empty;
     public OmegaTier Tier { get; set; } = OmegaTier.OmegaOmegaPrimeInfinity;
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
@@ -118,6 +121,8 @@ public class OmegaRunResult
 
 public class OmegaCompleteOrchestrationResult
 {
+    public string OrchestrationId { get; set; } = "";
+
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
@@ -335,6 +340,10 @@ public class EscrowSmartContractResult
 
 public class GlobalAuditResult
 {
+    public int TotalAuditEntries { get; set; }
+    public List<string> AuditEntries { get; set; } = new();
+    public string AuditSummary { get; set; } = "";
+    public bool AuditPassed { get; set; }
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
     public bool QuantumAuditEnabled { get; set; }
