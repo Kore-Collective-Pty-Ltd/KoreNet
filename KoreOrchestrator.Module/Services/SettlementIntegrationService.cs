@@ -65,7 +65,7 @@ public class SettlementIntegrationService : ISettlementIntegrationService
             response.Success = railResponse.Success;
             response.SettlementStatus = railResponse.Status;
             response.BankReference = railResponse.BankReference;
-            response.SettlementTimestamp = DateTime.UtcNow.ToString("O");
+            response.SettlementTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             response.Rail = settlementRail;
 
             if (railResponse.Success)

@@ -34,7 +34,7 @@ namespace KoreNet.API.Services.Idempotency
             var db = _redis.GetDatabase();
             var val = await db.StringGetAsync(BuildKey(scope, key));
             if (val.IsNullOrEmpty) return (false, null);
-            var obj = JsonSerializer.Deserialize<OrchestrationResult>(val!);
+            var obj = JsonSerializer.Deserialize<OrchestrationResult>((string)val!);
             return (obj != null, obj);
         }
 
