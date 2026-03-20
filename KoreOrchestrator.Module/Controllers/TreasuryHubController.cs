@@ -211,12 +211,19 @@ public class TreasuryHubController : ControllerBase
         [FromBody] ULLBroadcastRequest request,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Broadcasting treasury operation {OperationId} to ULL for treasury {TreasuryId}",
-            Guid.NewGuid().ToString("N"), "");
+        _logger.LogInformation("Broadcasting treasury operation to ULL");
 
         try
         {
-            var response = await _treasuryHubService.BroadcastTreasuryOperationToULLAsync(new Services.ULLBroadcastRequest(), cancellationToken);
+            var serviceRequest = new Services.ULLBroadcastRequest
+            {
+                OperationId = request.CorrelationId ?? Guid.NewGuid().ToString("N"),
+                TreasuryId = "",
+                CorrelationId = request.CorrelationId,
+                EventType = request.EventType,
+                EventData = request.EventData
+            };
+            var response = await _treasuryHubService.BroadcastTreasuryOperationToULLAsync(serviceRequest, cancellationToken);
             return Ok(response);
         }
         catch (Exception ex)
