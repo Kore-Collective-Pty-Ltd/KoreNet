@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using Common.Fabric.FinancialTruthEnforcement.Models;

@@ -36,7 +36,7 @@ using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -485,7 +485,7 @@ builder.Services.AddKoreOrchestratorServices();
 // reconciliation engine, parallel finality processor (parallel 30).
 // Azure PostgreSQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
-builder.Services.AddPaymentFinalityModule(builder.Configuration);
+// builder.Services.AddPaymentFinalityModule(builder.Configuration); // TODO: Re-enable after PaymentFinality.Module project reference is added
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
@@ -710,7 +710,6 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-
         Title = "KoreNet Bank Vault Registration API",
         Version = "v1",
         Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks."
@@ -739,18 +738,11 @@ builder.Services.AddSwaggerGen(c =>
         Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer"
     });
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    c.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
         {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            new string[] {}
+            new OpenApiSecuritySchemeReference("Bearer"),
+            new List<string>()
         }
     });
 

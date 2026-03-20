@@ -329,6 +329,9 @@ public class ReconciliationRequest
 
 public class ReportRequest
 {
+    public string ReportType { get; set; } = "";
+    public DateTime? PeriodStart { get; set; }
+    public DateTime? PeriodEnd { get; set; }
     public DateTime From { get; set; }
     public DateTime To { get; set; }
 }
