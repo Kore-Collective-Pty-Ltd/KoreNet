@@ -180,7 +180,7 @@ public abstract class FabricIntegrationBase
     /// <summary>
     /// Subscribe to event with failover: Azure Service Bus -> Redis -> gRPC
     /// </summary>
-    protected async Task<T?> SubscribeToEventAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct = default)
+    protected async Task<T> SubscribeToEventAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct = default)
     {
         // Try Azure Service Bus first
         if (_serviceBusClient != null)
@@ -216,7 +216,7 @@ public abstract class FabricIntegrationBase
         }
     }
 
-    private async Task<T?> SubscribeFromServiceBusAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
+    private async Task<T> SubscribeFromServiceBusAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
         if (_serviceBusClient == null)
             throw new InvalidOperationException("Azure Service Bus client not initialized"); // Production: operation guard
@@ -233,25 +233,25 @@ public abstract class FabricIntegrationBase
             var body = message.Body.ToString();
             var envelope = JsonSerializer.Deserialize<EventEnvelope<T>>(body);
             await receiver.CompleteMessageAsync(message, ct);
-            return envelope?.Payload;
+            return envelope != null ? envelope.Payload : default!;
         }
 
         return default;
     }
 
-    private async Task<T?> SubscribeFromRedisAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
+    private async Task<T> SubscribeFromRedisAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
         var subscriber = _redis.GetSubscriber();
         var channel = $"korenet:{_serviceName.ToLower()}:{eventType.ToLower()}";
 
-        var tcs = new TaskCompletionSource<T?>();
+        var tcs = new TaskCompletionSource<T>();
 
         await subscriber.SubscribeAsync(channel, (ch, message) =>
         {
             try
             {
                 var envelope = JsonSerializer.Deserialize<EventEnvelope<T>>(message.ToString());
-                tcs.TrySetResult(envelope?.Payload);
+                tcs.TrySetResult(envelope != null ? envelope.Payload : default!);
             }
             catch (Exception ex)
             {
@@ -271,7 +271,7 @@ public abstract class FabricIntegrationBase
         return result;
     }
 
-    private async Task<T?> SubscribeViaGrpcAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
+    private async Task<T> SubscribeViaGrpcAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
         try
         {
@@ -333,6 +333,6 @@ public abstract class FabricIntegrationBase
         public string EventType { get; set; } = string.Empty;
         public string ServiceName { get; set; } = string.Empty;
         public long Timestamp { get; set; }
-        public T? Payload { get; set; }
+        public T Payload { get; set; }
     }
 }

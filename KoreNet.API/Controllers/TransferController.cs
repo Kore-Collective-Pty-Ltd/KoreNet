@@ -6285,4 +6285,3 @@ namespace KoreNet.API.Controllers
         public bool ComplianceCheck { get; set; } = true;
         public bool MultiSigRequired { get; set; } = false;
     }
-}

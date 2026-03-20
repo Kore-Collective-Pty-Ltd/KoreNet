@@ -440,9 +440,5 @@ public class OmniversalExecutionResponse
     public bool SuperadminOverride { get; set; }
     public bool GovernanceOverride { get; set; }
     public bool QuantumOverride { get; set; }
-    public DateTime Timestamp { get; set; 
-
-    }
-
-    }
+    public DateTime Timestamp { get; set; }
 }

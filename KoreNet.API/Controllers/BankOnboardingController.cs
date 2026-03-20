@@ -1,3 +1,5 @@
+using KoreNet.API.Models;
+using Microsoft.AspNetCore.Authorization;
 using System;
 using System.IO;
 using System.Linq;
