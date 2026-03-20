@@ -496,8 +496,5 @@ public class SettlementExecutionRequest
     public string Currency { get; set; } = "USD";
     public string SourceVault { get; set; } = string.Empty;
     public string DestinationVault { get; set; } = string.Empty;
-    public Dictionary<string, object>? Metadata { get; set; 
-
-    }
-}
+    public Dictionary<string, object>? Metadata { get; set; }
 }

@@ -53,6 +53,8 @@ public record TreasuryAllocationRequest
 
 public record MultiVaultTransferRequest
 {
+    public string RequestId { get; set; } = "";
+
     public string TransferId { get; set; } = string.Empty;
     public string SourceTreasuryId { get; init; } = string.Empty;
     public VaultTransferInstruction[] TransferInstructions { get; init; } = Array.Empty<VaultTransferInstruction>();
@@ -89,6 +91,8 @@ public record LiquidityPoolManagementRequest
 
 public record EscrowSettlementRequest
 {
+    public string RequestId { get; set; } = "";
+
     public string SettlementId { get; set; } = string.Empty;
     public string EscrowId { get; init; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
@@ -119,6 +123,8 @@ public record ReserveOperationRequest
 
 public record TreasuryReportGenerationRequest
 {
+    public string RequestId { get; set; } = "";
+
     public string ReportId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string ReportType { get; init; } = "COMPREHENSIVE";
@@ -135,6 +141,8 @@ public record TreasuryReportGenerationRequest
 
 public record TreasuryComplianceValidationRequest
 {
+    public string RequestId { get; set; } = "";
+
     public string ComplianceId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string[] ComplianceChecks { get; init; } = new[] { "BASEL_III", "AML", "KYC", "SANCTIONS", "FATF" };
@@ -158,6 +166,14 @@ public record TreasurySyncRequest
 
 public record ULLBroadcastRequest
 {
+    public string KoreId { get; set; } = "";
+    public string EventType { get; set; } = "";
+    public Dictionary<string, object> EventData { get; set; } = new();
+    public string CorrelationId { get; set; } = "";
+    public string[] TargetSystems { get; set; } = Array.Empty<string>();
+    public long Timestamp { get; set; } = 0;
+    public string RequestId { get; set; } = "";
+
     public string BroadcastId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string OperationId { get; init; } = string.Empty;

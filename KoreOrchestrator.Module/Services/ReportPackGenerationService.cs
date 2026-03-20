@@ -86,14 +86,17 @@ public class ReportPackGenerationService : IReportPackGenerationService
                 response.IncludedSections.Add("Assurance & Anchors");
             }
 
-            var pdfBytes = await _kipReportService.GenerateComprehensivePDFAsync(
-                request.KoreId,
-                request.Uetr,
-                reportContent.ToString(),
-                request.LetterheadTemplate ?? "KORE_COLLECTIVE",
-                ct);
+            var pdfResult = await _kipReportService.GenerateComprehensivePDFAsync(new Common.Fabric.Services.KIPReportPackRequest
+            {
+                DealId = request.KoreId,
+                Amount = 0m,
+                Currency = "USD",
+                SourceAccount = request.KoreId,
+                DestinationAccount = "",
+                Purpose = request.ReportType
+            }, ct);
 
-            response.PdfBase64 = Convert.ToBase64String(pdfBytes);
+            response.PdfBase64 = pdfResult?.FilePath ?? "";
             response.PdfPath = $"/reports/{request.KoreId}_{request.Uetr}_comprehensive_pack.pdf";
 
             if (request.OutputFormat == "DOCX" || request.OutputFormat == "BOTH")
