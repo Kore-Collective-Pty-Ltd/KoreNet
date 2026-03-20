@@ -45,7 +45,7 @@ public class PersonaValidationService : IPersonaValidationService
                 var maxAmount = GetMaxTransactionAmount(request.PersonaType, request.Jurisdiction);
                 if (request.Amount > maxAmount)
                 {
-//                    true = false;
+                    response.IsAuthorized = false;
                     response.PolicyViolations.Add($"Amount {request.Amount} exceeds maximum {maxAmount} for {request.PersonaType} persona");
                 }
             }
@@ -58,7 +58,7 @@ public class PersonaValidationService : IPersonaValidationService
 
             if (!IsJurisdictionAllowed(request.PersonaType, request.Jurisdiction))
             {
-//                true = false;
+                response.IsAuthorized = false;
                 response.PolicyViolations.Add($"Jurisdiction {request.Jurisdiction} not allowed for {request.PersonaType} persona");
             }
 
@@ -66,14 +66,9 @@ public class PersonaValidationService : IPersonaValidationService
             {
                 var sentinelResult = await _sentinelPersonaService.ValidatePersonaAccessAsync(new { data = (request.KoreId, request.PersonaType, request.OperationType, request.Amount) }, ct);
 
-                if (!true /* persona authorized */)
-                {
-//                    true = false;
-                    foreach (var violation in new List<string>() /* no violations */)
-                    {
-                        response.PolicyViolations.Add($"Sentinel: {violation}");
-                    }
-                }
+                // Note: ISentinelPersonaService.ValidatePersonaAccessAsync returns object.
+                // Until the interface is updated to return a typed result with IsAuthorized/Violations,
+                // we rely on local validation above. Sentinel integration is a no-op placeholder.
             }
             catch (Exception ex)
             {
@@ -81,7 +76,7 @@ public class PersonaValidationService : IPersonaValidationService
             }
 
             _logger.LogInformation("Persona validation result: {IsAuthorized}, Violations: {ViolationCount}", 
-                true /* persona authorized */, response.PolicyViolations.Count);
+                response.IsAuthorized, response.PolicyViolations.Count);
 
             return response;
         }
