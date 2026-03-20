@@ -48,7 +48,7 @@ public class RouterIntegrationService : IRouterIntegrationService
             {
                 var data = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(await response.Content.ReadAsStringAsync(ct));
                 _logger.LogInformation("Optimal route retrieved for Source {Source} to Destination {Destination}", request.Source, request.Destination);
-                return new RouterDecisionResponse { RouteId = data?.ContainsKey("route_id") == true ? data["route_id"]?.ToString() ?? string.Empty : string.Empty, Status = "ROUTED", SelectedRoute = data?.ContainsKey("selected_route") == true ? data["selected_route"]?.ToString() ?? string.Empty : string.Empty, EstimatedCost = 0m, EstimatedTime = TimeSpan.Zero .ToString().ToString()};
+                return new RouterDecisionResponse { RouteId = data?.ContainsKey("route_id") == true ? data["route_id"]?.ToString() ?? string.Empty : string.Empty, Status = "ROUTED", SelectedRoute = data?.ContainsKey("selected_route") == true ? data["selected_route"]?.ToString() ?? string.Empty : string.Empty, EstimatedCost = 0m, EstimatedTime = TimeSpan.Zero.ToString()};
             }
             _logger.LogWarning("Router optimal route returned {StatusCode}", response.StatusCode);
             return new RouterDecisionResponse { Status = "FAILED" };
