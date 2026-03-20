@@ -88,7 +88,9 @@
       </Dbtr>
       <DbtrAcct>
         <Id>
-          <Othr>9030051001</Othr>
+          <Othr>
+            <Id>9030051001</Id>
+          </Othr>
         </Id>
         <Ccy>ZAR</Ccy>
       </DbtrAcct>
@@ -120,7 +122,9 @@
       </Cdtr>
       <CdtrAcct>
         <Id>
-          <Othr>6009525287</Othr>
+          <Othr>
+            <Id>6009525287</Id>
+          </Othr>
         </Id>
       </CdtrAcct>
       <Purp>
