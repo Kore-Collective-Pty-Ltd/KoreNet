@@ -30,7 +30,7 @@ RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 
 # Publish the application
 FROM build AS publish
-RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
 
 # Final runtime stage
 FROM base AS final
@@ -38,6 +38,9 @@ WORKDIR /app
 
 # Copy published application
 COPY --from=publish /app/publish .
+
+# Copy config files (sentinel, krpt)
+COPY --from=build /src/config ./config
 
 # Add health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
