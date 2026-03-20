@@ -2,29 +2,50 @@
 # References to external markdown template files
 # Version: 1.0
 
-sentinel:
-  templates:
-    tpl_ops_evidence_v1:
-      doc_type: OPS_EVIDENCE_PACK
-      title: "Operations Evidence Pack"
-      body_md: "templates/tier2_ops_evidence.md"
+version: "1.0"
 
-    tpl_compliance_notice_v1:
-      doc_type: COMPLIANCE_NOTICE
-      title: "Compliance Notice — Request for Written Position"
-      body_md: "templates/tier3_compliance_notice.md"
-
-    tpl_executive_brief_v1:
-      doc_type: EXECUTIVE_BRIEF
-      title: "Executive Brief — Unresolved Acknowledgement Gap"
-      body_md: "templates/tier4_executive_brief.md"
-
-    tpl_technical_inquiry_v1:
-      doc_type: TECHNICAL_INQUIRY_PACK
-      title: "Technical Inquiry — Processing Status"
-      body_md: "templates/tier1_tech_inquiry.md"
-
-    tpl_regulatory_pack_v1:
-      doc_type: REGULATORY_READINESS_PACK
-      title: "Regulatory Readiness Pack"
-      body_md: "templates/tier5_regulatory_pack.md"
+templates:
+  TECHNICAL_INQUIRY_PACK:
+    name: "Technical Inquiry Pack"
+    path: "templates/tier1_tech_inquiry.md"
+    description: "Technical inquiry for missing ACK"
+    required_fields:
+      - "kore_id"
+      - "bank"
+      - "amount"
+  OPS_EVIDENCE_PACK:
+    name: "Operations Evidence Pack"
+    path: "templates/tier2_ops_evidence.md"
+    description: "Operations evidence pack for escalation"
+    required_fields:
+      - "kore_id"
+      - "bank"
+      - "amount"
+      - "ack_status"
+  COMPLIANCE_NOTICE:
+    name: "Compliance Notice"
+    path: "templates/tier3_compliance_notice.md"
+    description: "Formal compliance notice"
+    required_fields:
+      - "kore_id"
+      - "bank"
+      - "amount"
+  EXECUTIVE_BRIEF:
+    name: "Executive Brief"
+    path: "templates/tier4_executive_brief.md"
+    description: "Executive-level escalation brief"
+    required_fields:
+      - "kore_id"
+      - "bank"
+      - "amount"
+      - "tier"
+  REGULATORY_READINESS_PACK:
+    name: "Regulatory Readiness Pack"
+    path: "templates/tier5_regulatory_pack.md"
+    description: "Regulatory readiness pack for submission"
+    required_fields:
+      - "kore_id"
+      - "bank"
+      - "amount"
+      - "tier"
+      - "evidence_pack_uris"
