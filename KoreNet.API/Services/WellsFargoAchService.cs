@@ -529,7 +529,7 @@ namespace KoreNet.API.Services
                     // Release escrow since ACH payment failed — prevent funds from being locked
                     try
                     {
-                        await _escrowEngineService.ReleaseEscrowAsync(new EscrowReleaseRequest
+                        await _escrowEngineService.ReleaseEscrowAsync(new global::Common.Fabric.Models.EscrowReleaseRequest
                         {
                             EscrowId = escrowResult.EscrowId,
                             Reason = $"ACH payment failed: {achResult.Error}"

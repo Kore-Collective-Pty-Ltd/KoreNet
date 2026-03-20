@@ -126,6 +126,8 @@ public class PaystackComplianceResult
 
 public class PaystackTransferRequest
 {
+    public Dictionary<string, string> Metadata { get; set; } = new();
+
     public string Recipient { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "NGN";

@@ -4,6 +4,8 @@ using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Microsoft.Extensions.Logging;
 
+using KoreOrchestrator.Module.Models;
+
 namespace KoreOrchestrator.Module.Services;
 
 public class OmniversalOrchestrationService : IOmniversalOrchestrationService

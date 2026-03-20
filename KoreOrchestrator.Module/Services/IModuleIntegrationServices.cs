@@ -106,6 +106,13 @@ public interface ITreasuryIntegrationService
     Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default);
     Task<TreasuryResponse> ReleaseFundsAsync(TreasuryRequest request, CancellationToken ct = default);
     Task<TreasuryResponse> GetBalanceAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> CheckBalanceAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> DebitAccountAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> RecordPaymentAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> RegisterVirtualAccountAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> ValidateTransactionLimitsAsync(TreasuryRequest request, CancellationToken ct = default);
+    Task<TreasuryResponse> GetTransactionDetailsAsync(string transactionId, CancellationToken ct = default);
+    Task<TreasuryResponse> GetTransactionsAsync(TreasuryRequest request, CancellationToken ct = default);
 }
 
 public interface IGovernanceIntegrationService
@@ -119,6 +126,9 @@ public interface IComplianceIntegrationService
 {
     Task<ComplianceResponse> ValidateComplianceAsync(ComplianceRequest request, CancellationToken ct = default);
     Task<ComplianceResponse> GenerateComplianceReportAsync(ComplianceRequest request, CancellationToken ct = default);
+    Task<ComplianceResponse> ValidateTransactionAsync(ComplianceRequest request, CancellationToken ct = default);
+    Task<ComplianceResponse> ValidateCustomerAsync(ComplianceRequest request, CancellationToken ct = default);
+    Task<ComplianceResponse> ValidateTransactionComplianceAsync(ComplianceRequest request, CancellationToken ct = default);
 }
 
 public interface IKoreNowIntegrationService
@@ -131,12 +141,19 @@ public interface IKorePulseIntegrationService
 {
     Task<KorePulseResponse> GetHealthMetricsAsync(KorePulseRequest request, CancellationToken ct = default);
     Task<KorePulseResponse> TriggerHealthCheckAsync(KorePulseRequest request, CancellationToken ct = default);
+    Task<KorePulseResponse> TrackPaymentAsync(object paymentInfo, CancellationToken ct = default);
+    Task<KorePulseResponse> UpdatePaymentStatusAsync(object statusInfo, CancellationToken ct = default);
+    Task<KorePulseResponse> GetPaymentMetricsAsync(string transactionId, CancellationToken ct = default);
 }
 
 public interface IKoreGuardIntegrationService
 {
     Task<KoreGuardResponse> ValidateSecurityAsync(KoreGuardRequest request, CancellationToken ct = default);
     Task<KoreGuardResponse> DetectThreatAsync(KoreGuardRequest request, CancellationToken ct = default);
+    Task<KoreGuardResponse> RegisterTransactionAsync(object transactionInfo, CancellationToken ct = default);
+    Task<KoreGuardResponse> UpdateTransactionStatusAsync(object statusInfo, CancellationToken ct = default);
+    Task<KoreGuardResponse> ReportSecurityIncidentAsync(object incident, CancellationToken ct = default);
+    Task<KoreGuardResponse> GetTransactionSecurityStatusAsync(string transactionId, CancellationToken ct = default);
 }
 
 public interface IWatchdogIntegrationService
@@ -161,4 +178,50 @@ public interface IGlobalMeshIntegrationService
 {
     Task<GlobalMeshResponse> SyncGlobalDataAsync(GlobalMeshRequest request, CancellationToken ct = default);
     Task<GlobalMeshResponse> GetGlobalStatusAsync(GlobalMeshRequest request, CancellationToken ct = default);
+}
+
+public interface ISentinelPersonaService
+{
+    Task<object> ValidatePersonaAccessAsync(object request, CancellationToken ct = default);
+}
+
+public interface IComprehensiveSettlementOrchestrator
+{
+    Task<object> GetStageStatusAsync(string stageId, CancellationToken ct = default);
+}
+
+public interface IDevinAIService
+{
+    Task<object> AnalyzeComplianceAsync(object request, CancellationToken ct = default);
+}
+
+
+public interface IKoreAIService
+{
+    Task<object> AnalyzeRiskAsync(object request, CancellationToken ct = default);
+}
+
+
+public interface INvidiaAIFoundryService
+{
+    Task<object> AnalyzeAdvancedAsync(object request, CancellationToken ct = default);
+}
+
+
+public interface IHummingbirdService
+{
+    Task<object> AnalyzeBehaviorAsync(object request, CancellationToken ct = default);
+}
+
+
+public interface ISniffSniffService
+{
+    Task<object> AnalyzePatternAsync(object request, CancellationToken ct = default);
+}
+
+
+public interface IEscrowSmartContractService
+{
+    Task<object> LockFundsAsync(object request, CancellationToken ct = default);
+    Task<object> ReleaseFundsAsync(object request, CancellationToken ct = default);
 }
