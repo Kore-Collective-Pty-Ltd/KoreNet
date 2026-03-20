@@ -49,8 +49,19 @@ KORE_GOLD = HexColor("#c9a227")
 # ============================================================================
 # LOAD MANIFEST
 # ============================================================================
-OUTPUT_DIR = sorted(Path(".").glob("Wells_Fargo_Hal_Hirsch_IOLTA_487M_*"))[-1]
-MANIFEST_FILE = sorted(OUTPUT_DIR.glob("manifest_*.json"))[-1]
+_output_dirs = sorted(Path(".").glob("Wells_Fargo_Hal_Hirsch_IOLTA_487M_*"))
+if not _output_dirs:
+    raise FileNotFoundError(
+        "No output directory matching 'Wells_Fargo_Hal_Hirsch_IOLTA_487M_*' found. "
+        "Run execute_487m_wells_fargo_hal_hirsch_iolta_t0_transfer.py first."
+    )
+OUTPUT_DIR = _output_dirs[-1]
+
+_manifest_files = sorted(OUTPUT_DIR.glob("manifest_*.json"))
+if not _manifest_files:
+    raise FileNotFoundError(f"No manifest_*.json found in {OUTPUT_DIR}")
+MANIFEST_FILE = _manifest_files[-1]
+
 MT103_FILE = OUTPUT_DIR / "mt103_message.txt"
 PACS_FILE = OUTPUT_DIR / "pacs008_message.xml"
 
@@ -217,12 +228,15 @@ def build_pdf():
         ['FIELD', 'VALUE'],
         ['Account Name', 'Bryan Maiden - Operational Account'],
         ['Account Number', 'KC-BM-OPS-001'],
-        ['Bank', 'KoreNet Treasury'],
-        ['SWIFT/BIC', 'KORENETVXXX'],
+        ['Bank', 'Wells Fargo Bank, N.A.'],
+        ['SWIFT/BIC', 'WFBIUS6S'],
+        ['ABA Routing', '121000248'],
+        ['ACH Routing', '121000248'],
+        ['Bank Address', '420 Montgomery Street, San Francisco, CA 94104, USA'],
         ['Currency', 'USD'],
         ['Account Type', 'Operational Treasury Account'],
         ['Owner/Signatory', 'Bryan Wayne Maiden'],
-        ['Country', 'United States'],
+        ['Country', 'US'],
         ['Organization', 'Kore Collective Pty Ltd (2020/118214/07)'],
     ]
     ot = Table(orig, colWidths=[2*inch, 5*inch])
@@ -264,7 +278,7 @@ def build_pdf():
         ['Entry ID', f'LE-{int(TIMESTAMP.timestamp())}-001-DEBIT'],
         ['Timestamp', TS_STR],
         ['Account', 'KC-BM-OPS-001 (Bryan Maiden - Operational Account)'],
-        ['Bank', 'KoreNet Treasury (KORENETVXXX)'],
+        ['Bank', 'Wells Fargo Bank, N.A. (WFBIUS6S)'],
         ['Entry Type', 'DEBIT'],
         ['Amount', '-$487,000,000.00 USD'],
         ['Running Balance', 'UPDATED'],
@@ -286,12 +300,12 @@ def build_pdf():
     # Debit visualization
     elements.append(Paragraph(f"<font color='{AMBER.hexval()}'>[DEBIT FLOW VISUALIZATION]</font>", s_subheader))
     flow_lines = [
-        f"<font color='{GREEN.hexval()}'>  KoreNet Treasury Vault (KC-BM-OPS-001)</font>",
+        f"<font color='{GREEN.hexval()}'>  Wells Fargo Bank, N.A. - Bryan Maiden Operational (KC-BM-OPS-001)</font>",
         f"<font color='{DIM_WHITE.hexval()}'>       |</font>",
         f"<font color='{AMBER.hexval()}'>       | DEBIT -$487,000,000.00 USD</font>",
         f"<font color='{DIM_WHITE.hexval()}'>       |</font>",
         f"<font color='{CYAN.hexval()}'>       v</font>",
-        f"<font color='{CYAN.hexval()}'>  Fedwire Funds Service (RTGS)</font>",
+        f"<font color='{CYAN.hexval()}'>  Fedwire Funds Service (RTGS) - Intra-bank / Book Transfer</font>",
         f"<font color='{DIM_WHITE.hexval()}'>       | IMAD: {TX['fedwire_imad']}</font>",
         f"<font color='{DIM_WHITE.hexval()}'>       | OMAD: {TX['fedwire_omad']}</font>",
         f"<font color='{DIM_WHITE.hexval()}'>       |</font>",
@@ -333,7 +347,7 @@ def build_pdf():
         ['UETR', TX['uetr']],
         ['Fedwire IMAD', TX['fedwire_imad']],
         ['Originator', 'Bryan Maiden - Operational Account (KC-BM-OPS-001)'],
-        ['Originator Bank', 'KoreNet Treasury (KORENETVXXX)'],
+        ['Originator Bank', 'Wells Fargo Bank, N.A. (WFBIUS6S)'],
         ['Posting Status', 'CREDITED & AVAILABLE'],
         ['IOLTA Segregation', 'CONFIRMED - Trust fund segregated'],
         ['Funds Available', 'YES - IMMEDIATELY SPENDABLE'],
@@ -355,8 +369,8 @@ def build_pdf():
     nostro = [
         ['RECONCILIATION', 'SENDER (DEBIT)', 'RECEIVER (CREDIT)', 'STATUS'],
         ['Account', 'KC-BM-OPS-001', '7470648796', 'MATCHED'],
-        ['Bank', 'KoreNet Treasury', 'Wells Fargo Bank, N.A.', 'MATCHED'],
-        ['SWIFT/BIC', 'KORENETVXXX', 'WFBIUS6S', 'MATCHED'],
+        ['Bank', 'Wells Fargo Bank, N.A.', 'Wells Fargo Bank, N.A.', 'MATCHED'],
+        ['SWIFT/BIC', 'WFBIUS6S', 'WFBIUS6S', 'MATCHED'],
         ['Amount', '-$487,000,000.00', '+$487,000,000.00', 'BALANCED'],
         ['Currency', 'USD', 'USD', 'MATCHED'],
         ['Value Date', TIMESTAMP.strftime('%Y-%m-%d'), TIMESTAMP.strftime('%Y-%m-%d'), 'MATCHED'],
@@ -429,7 +443,7 @@ def build_pdf():
         ['Field 23B', 'CRED (Credit Transfer)'],
         ['Field 32A (Amount)', f'{TIMESTAMP.strftime("%y%m%d")}USD487000000.00'],
         ['Field 50K (Ordering)', 'Kore Collective Pty Ltd'],
-        ['Field 52A (Ordering Bank)', 'KORENETVXXX'],
+        ['Field 52A (Ordering Bank)', 'WFBIUS6S (Wells Fargo)'],
         ['Field 57A (Account With)', 'WFBIUS6S (Wells Fargo)'],
         ['Field 59 (Beneficiary)', 'Hal Hirsch, Attorney IOLTA /7470648796'],
         ['Field 70 (Remittance)', f'487M USD IOLTA TRANSFER / {TX["kore_id"]}'],
@@ -648,7 +662,7 @@ def build_pdf():
     elements.append(Spacer(1, 4))
     ds = [
         ['HOP', 'NODE', 'ACTION', 'LATENCY', 'STATUS', 'DETAILS'],
-        ['1', 'KoreNet Treasury', 'DEBIT', '5ms', 'COMPLETED', f'Debit $487M from KC-BM-OPS-001'],
+        ['1', 'Wells Fargo (BM Ops)', 'DEBIT', '5ms', 'COMPLETED', f'Debit $487M from KC-BM-OPS-001'],
         ['2', 'Kore Orchestrator', 'ROUTE', '3ms', 'COMPLETED', 'Payment routed via Fedwire'],
         ['3', 'Kore Router', 'DISPATCH', '2ms', 'COMPLETED', 'MT103 dispatched to SWIFT'],
         ['4', 'SWIFT Network', 'RELAY', '45ms', 'COMPLETED', f'UETR: {TX["uetr"][:20]}...'],
@@ -683,7 +697,7 @@ def build_pdf():
     elements.append(Paragraph(f"<font color='{YELLOW.hexval()}'>[LEDGER TRACE]</font> DEEP LEVELS 3-5", s_header))
     ld = [
         ['LVL', 'LEDGER', 'ENTRY TYPE', 'AMOUNT (USD)', 'STATUS'],
-        ['L3', 'KoreNet Treasury GL', 'DEBIT', f'-$487,000,000.00', 'POSTED'],
+        ['L3', 'Wells Fargo BM Ops GL', 'DEBIT', f'-$487,000,000.00', 'POSTED'],
         ['L3', 'Fedwire Settlement', 'TRANSFER', f'$487,000,000.00', 'SETTLED'],
         ['L3', 'Wells Fargo GL', 'CREDIT', f'+$487,000,000.00', 'POSTED'],
         ['L4', 'Master Vault Ledger', 'SYNC', f'$487,000,000.00', 'SYNCED'],
@@ -767,7 +781,7 @@ def build_pdf():
         ['UETR', TX['uetr']],
         ['GPI Status', 'ACCC (Accepted - Credit Confirmed)'],
         ['Originator', 'Kore Collective Pty Ltd / Bryan Maiden'],
-        ['Originator Bank', 'KoreNet Treasury (KORENETVXXX)'],
+        ['Originator Bank', 'Wells Fargo Bank, N.A. (WFBIUS6S)'],
         ['Beneficiary', 'Hal Hirsch, Attorney IOLTA'],
         ['Beneficiary Bank', 'Wells Fargo Bank, N.A. (WFBIUS6S)'],
         ['Amount', '$487,000,000.00 USD'],
