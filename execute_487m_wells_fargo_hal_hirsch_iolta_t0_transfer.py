@@ -21,7 +21,7 @@ Comprehensive treasury transfer execution with:
 - Full release workflow with vault sync and pairing
 
 Transfer Details:
-- Source: Bryan Maiden Operational Account (KoreNet Treasury)
+- Source: Bryan Maiden Operational Account at Wells Fargo Bank, N.A.
 - Beneficiary: Hal Hirsch, Attorney IOLTA
 - Account: 7470648796
 - Bank: Wells Fargo Bank, N.A.
@@ -124,19 +124,22 @@ CEO_NAME = "Bryan Wayne Maiden"
 CEO_TITLE = "Chief Executive Officer / Governor"
 
 # =============================================================================
-# SOURCE ACCOUNT - BRYAN MAIDEN OPERATIONAL ACCOUNT
+# SOURCE ACCOUNT - BRYAN MAIDEN OPERATIONAL ACCOUNT AT WELLS FARGO
 # =============================================================================
 
 SOURCE_ACCOUNT = {
     "accountName": "Bryan Maiden - Operational Account",
     "accountNumber": "KC-BM-OPS-001",
-    "bankName": "KoreNet Treasury",
-    "swiftCode": "KORENETVXXX",
+    "bankName": "Wells Fargo Bank, N.A.",
+    "swiftCode": "WFBIUS6S",
+    "routingNumber": "121000248",
+    "achRoutingNumber": "121000248",
+    "bankAddress": "420 Montgomery Street, San Francisco, CA 94104, USA",
     "currency": "USD",
     "accountType": "Operational Treasury Account",
     "owner": "Bryan Wayne Maiden",
     "signatory": "Bryan Wayne Maiden",
-    "country": "United States",
+    "country": "US",
     "jurisdiction": "UNITED_STATES",
 }
 
@@ -575,9 +578,15 @@ class WellsFargoHalHirschIOLTA487MTransfer:
             else:
                 response = requests.request(method, url, headers=headers, json=data, timeout=30)
 
+            response_data = {}
+            if response.text and response.status_code < 500:
+                try:
+                    response_data = response.json()
+                except (ValueError, requests.exceptions.JSONDecodeError):
+                    response_data = {"message": response.text}
             return {
                 "status_code": response.status_code,
-                "data": response.json() if response.text and response.status_code < 500 else {},
+                "data": response_data,
                 "success": response.status_code in [200, 201, 202],
             }
         except requests.exceptions.RequestException as e:
@@ -1004,7 +1013,7 @@ ATTORNEY TRUST ACCOUNT (IOLTA)
             <Dbtr>
                 <Nm>{COMPANY_NAME}</Nm>
                 <PstlAdr>
-                    <Ctry>ZA</Ctry>
+                    <Ctry>{SOURCE_ACCOUNT['country']}</Ctry>
                     <AdrLine>{COMPANY_ADDRESS}</AdrLine>
                 </PstlAdr>
             </Dbtr>
