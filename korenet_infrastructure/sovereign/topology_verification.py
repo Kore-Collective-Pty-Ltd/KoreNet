@@ -117,8 +117,10 @@ class TopologyVerificationEngine:
 
     def update_settings(self, **kwargs: Any) -> ValidationSettings:
         """Update validation settings with new values."""
+        import dataclasses as _dc
+        allowed = {f.name for f in _dc.fields(self._settings)}
         for key, value in kwargs.items():
-            if hasattr(self._settings, key):
+            if key in allowed:
                 setattr(self._settings, key, value)
         return self._settings
 
