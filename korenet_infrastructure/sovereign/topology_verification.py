@@ -342,9 +342,21 @@ class TopologyVerificationEngine:
             region_result = self.verify_full_region(region_key, banks_data)
 
             if self._settings.enable_rail_check:
-                self.verify_region_rails(region_key, config["rails"])
+                rail_result = self.verify_region_rails(region_key, config["rails"])
+                if rail_result.status == "PASS":
+                    total_passed += 1
+                elif rail_result.status == "FAIL":
+                    total_failed += 1
+                else:
+                    total_warned += 1
             if self._settings.enable_regulator_check:
-                self.verify_region_regulators(region_key, config["regulators"])
+                reg_result = self.verify_region_regulators(region_key, config["regulators"])
+                if reg_result.status == "PASS":
+                    total_passed += 1
+                elif reg_result.status == "FAIL":
+                    total_failed += 1
+                else:
+                    total_warned += 1
 
             region_results[region_key] = region_result
             total_banks += region_result["banks_checked"]
