@@ -56752,9 +56752,9 @@ async def get_validation_settings():
 
 
 @app.post("/api/v1/validation/settings")
-async def update_validation_settings(**kwargs: Any):
+async def update_validation_settings(payload: dict = {}):
     """Update global validation settings."""
-    updated = _global_verification_engine.update_settings(**kwargs)
+    updated = _global_verification_engine.update_settings(**payload)
     return updated.to_dict()
 
 
@@ -56783,9 +56783,9 @@ async def get_ftp_provisioning_settings():
 
 
 @app.post("/api/v1/ftp/settings")
-async def update_ftp_provisioning_settings(**kwargs: Any):
+async def update_ftp_provisioning_settings(payload: dict = {}):
     """Update FTP provisioning settings."""
-    updated = _ftp_provisioning_engine.update_settings(**kwargs)
+    updated = _ftp_provisioning_engine.update_settings(**payload)
     return updated.to_dict()
 
 
