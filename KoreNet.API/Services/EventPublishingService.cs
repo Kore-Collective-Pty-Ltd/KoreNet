@@ -1,5 +1,7 @@
+using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -10,13 +12,53 @@ namespace KoreNet.API.Services
         Task<EventPublishResult> PublishWithFailoverAsync(string topic, string eventType, object payload);
     }
 
-    public class EventPublishingService : IEventPublishingService
+    /// <summary>
+    /// PRODUCTION ENFORCEMENT: All event publishing goes through Azure Service Bus.
+    /// No RabbitMQ, no in-cluster Redis pub/sub, no gRPC fallback.
+    /// Azure-managed Redis is used for cache only, not as an event transport.
+    /// </summary>
+    public class EventPublishingService : IEventPublishingService, IAsyncDisposable
     {
         private readonly ILogger<EventPublishingService> _logger;
+        private readonly ServiceBusClient? _client;
+        private ServiceBusSender? _sender;
+        private readonly string _connectionString;
 
         public EventPublishingService(ILogger<EventPublishingService> logger)
         {
             _logger = logger;
+
+            _connectionString = Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("MessageBus__ServiceBusConnectionString")
+                ?? string.Empty;
+
+            if (!string.IsNullOrEmpty(_connectionString))
+            {
+                try
+                {
+                    _client = new ServiceBusClient(_connectionString, new ServiceBusClientOptions
+                    {
+                        TransportType = ServiceBusTransportType.AmqpTcp,
+                        RetryOptions = new ServiceBusRetryOptions
+                        {
+                            Mode = ServiceBusRetryMode.Exponential,
+                            MaxRetries = 5,
+                            Delay = TimeSpan.FromSeconds(1),
+                            MaxDelay = TimeSpan.FromSeconds(30)
+                        }
+                    });
+                    _logger.LogInformation("EventPublishingService: Connected to Azure Service Bus");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "EventPublishingService: Failed to connect to Azure Service Bus");
+                    _client = null;
+                }
+            }
+            else
+            {
+                _logger.LogWarning("EventPublishingService: SERVICEBUS_CONNECTION_STRING not configured. Event publishing disabled.");
+            }
         }
 
         public async Task<EventPublishResult> PublishAsync(string topic, string eventType, object payload)
@@ -26,92 +68,70 @@ namespace KoreNet.API.Services
 
         public async Task<EventPublishResult> PublishWithFailoverAsync(string topic, string eventType, object payload)
         {
-            // Tier 1: RabbitMQ (primary)
-            try
+            if (_client == null)
             {
-                _logger.LogInformation("Publishing event {EventType} to {Topic} via RabbitMQ", eventType, topic);
-                var rabbitResult = await PublishViaRabbitMqAsync(topic, eventType, payload);
-                if (rabbitResult.Success) return rabbitResult;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "RabbitMQ publish failed for {EventType}, falling back to Redis", eventType);
-            }
-
-            // Tier 2: Redis (secondary failover)
-            try
-            {
-                _logger.LogInformation("Publishing event {EventType} to {Topic} via Redis", eventType, topic);
-                var redisResult = await PublishViaRedisAsync(topic, eventType, payload);
-                if (redisResult.Success) return redisResult;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Redis publish failed for {EventType}, falling back to gRPC", eventType);
-            }
-
-            // Tier 3: gRPC (final fallback)
-            try
-            {
-                _logger.LogInformation("Publishing event {EventType} to {Topic} via gRPC", eventType, topic);
-                return await PublishViaGrpcAsync(topic, eventType, payload);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "All event publishing tiers failed for {EventType} on {Topic}", eventType, topic);
+                _logger.LogWarning("EventPublishingService: Service Bus not connected, cannot publish {EventType} to {Topic}", eventType, topic);
                 return new EventPublishResult
                 {
                     Success = false,
-                    Tier = "NONE",
-                    ErrorMessage = $"All 3 tiers failed: {ex.Message}",
+                    Tier = "AzureServiceBus",
+                    ErrorMessage = "Service Bus connection not available",
+                    Timestamp = DateTime.UtcNow
+                };
+            }
+
+            try
+            {
+                var sender = _client.CreateSender(topic);
+
+                var messageBody = JsonSerializer.Serialize(new { eventType, payload, timestamp = DateTime.UtcNow });
+                var message = new ServiceBusMessage(messageBody)
+                {
+                    Subject = eventType,
+                    ContentType = "application/json",
+                    MessageId = Guid.NewGuid().ToString()
+                };
+
+                message.ApplicationProperties["EventType"] = eventType;
+                message.ApplicationProperties["Source"] = "KoreNet.API";
+                message.ApplicationProperties["Timestamp"] = DateTime.UtcNow.ToString("O");
+
+                await sender.SendMessageAsync(message);
+                await sender.DisposeAsync();
+
+                _logger.LogInformation("Event {EventType} published to Azure Service Bus topic {Topic}", eventType, topic);
+                return new EventPublishResult { Success = true, Tier = "AzureServiceBus", Timestamp = DateTime.UtcNow };
+            }
+            catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
+            {
+                _logger.LogWarning("EventPublishingService: Topic '{Topic}' not found in Azure Service Bus. Create it in Azure Portal.", topic);
+                return new EventPublishResult
+                {
+                    Success = false,
+                    Tier = "AzureServiceBus",
+                    ErrorMessage = $"Topic '{topic}' not found: {ex.Message}",
+                    Timestamp = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "EventPublishingService: Failed to publish {EventType} to {Topic} via Azure Service Bus", eventType, topic);
+                return new EventPublishResult
+                {
+                    Success = false,
+                    Tier = "AzureServiceBus",
+                    ErrorMessage = ex.Message,
                     Timestamp = DateTime.UtcNow
                 };
             }
         }
 
-        private async Task<EventPublishResult> PublishViaRabbitMqAsync(string topic, string eventType, object payload)
+        public async ValueTask DisposeAsync()
         {
-            var connectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING")
-                ?? "amqp://guest:guest@localhost:5672";
-
-            var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(connectionString) };
-            using var connection = factory.CreateConnection();
-            using var channel = connection.CreateModel();
-
-            channel.ExchangeDeclare(exchange: topic, type: "topic", durable: true, autoDelete: false, arguments: null);
-            var body = System.Text.Encoding.UTF8.GetBytes(
-                System.Text.Json.JsonSerializer.Serialize(new { eventType, payload, timestamp = DateTime.UtcNow }));
-            
-            channel.BasicPublish(exchange: topic, routingKey: eventType, mandatory: false, basicProperties: null, body: body);
-            
-            _logger.LogInformation("Event {EventType} published to RabbitMQ exchange {Topic}", eventType, topic);
-            return new EventPublishResult { Success = true, Tier = "RabbitMQ", Timestamp = DateTime.UtcNow };
-        }
-
-        private async Task<EventPublishResult> PublishViaRedisAsync(string topic, string eventType, object payload)
-        {
-            var connectionString = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
-                ?? "localhost:6379";
-
-            var redis = await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(connectionString);
-            var subscriber = redis.GetSubscriber();
-            var message = System.Text.Json.JsonSerializer.Serialize(new { eventType, payload, timestamp = DateTime.UtcNow });
-            
-            await subscriber.PublishAsync(new StackExchange.Redis.RedisChannel($"{topic}:{eventType}", StackExchange.Redis.RedisChannel.PatternMode.Literal), message);
-            
-            _logger.LogInformation("Event {EventType} published to Redis channel {Topic}", eventType, topic);
-            return new EventPublishResult { Success = true, Tier = "Redis", Timestamp = DateTime.UtcNow };
-        }
-
-        private async Task<EventPublishResult> PublishViaGrpcAsync(string topic, string eventType, object payload)
-        {
-            var grpcEndpoint = Environment.GetEnvironmentVariable("GRPC_EVENT_ENDPOINT")
-                ?? "https://localhost:5001";
-
-            using var channel = Grpc.Net.Client.GrpcChannel.ForAddress(grpcEndpoint);
-            _logger.LogInformation("Event {EventType} published to gRPC endpoint {Endpoint}", eventType, grpcEndpoint);
-            
-            return await Task.FromResult(new EventPublishResult { Success = true, Tier = "gRPC", Timestamp = DateTime.UtcNow });
+            if (_client != null)
+            {
+                await _client.DisposeAsync();
+            }
         }
     }
 
