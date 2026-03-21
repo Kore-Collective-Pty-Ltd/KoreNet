@@ -43,7 +43,7 @@ async function emitEvent(type, payload) {
       console.warn('event-bus: Azure Service Bus publish failed, falling back to console:', e.message);
       console.log('[EVENT:fallback]', JSON.stringify(event));
     } finally {
-      await sender.close();
+      try { await sender.close(); } catch (_) {}
     }
   } else {
     // No Service Bus configured — log only (non-production or local dev)
