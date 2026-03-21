@@ -1370,8 +1370,8 @@ def main() -> None:
     pdf_paths = []
     for dr in dispatch_results:
         pdf_path = generate_standard_bank_pdf(dr)
+        pdf_paths.append(pdf_path)
         if pdf_path:
-            pdf_paths.append(pdf_path)
             print(f"  Payment #{dr['payment']['seq']}: {Path(pdf_path).name}")
 
     # Save comprehensive execution summary
