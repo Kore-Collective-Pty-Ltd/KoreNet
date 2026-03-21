@@ -50,6 +50,14 @@ public class BankEscalationService : IBankEscalationService, IAsyncDisposable
                 return result;
             }
 
+            if (string.IsNullOrEmpty(payload.Bank))
+            {
+                _logger.LogWarning("Bank escalation skipped for KoreId {KoreId}: Bank code is empty", payload.KoreId);
+                result.Success = false;
+                result.Error = "Bank code is required for bank escalation (SessionId cannot be empty)";
+                return result;
+            }
+
             var message = BuildBankMessage(payload);
             await _sender.SendMessageAsync(message);
 
