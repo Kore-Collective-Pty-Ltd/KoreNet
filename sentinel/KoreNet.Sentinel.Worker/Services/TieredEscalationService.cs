@@ -679,10 +679,14 @@ public class TieredEscalationService : ITieredEscalationService
             EscalationTimestamp = DateTime.UtcNow
         };
 
+        // Tier 1: Teams + Email for internal ops, Bank channel for bank-specific routing,
+        // KORS for corridor monitoring visibility
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             if (channel.ChannelName.Equals("Teams", StringComparison.OrdinalIgnoreCase) ||
-                channel.ChannelName.Equals("Email", StringComparison.OrdinalIgnoreCase))
+                channel.ChannelName.Equals("Email", StringComparison.OrdinalIgnoreCase) ||
+                channel.ChannelName.Equals("Bank", StringComparison.OrdinalIgnoreCase) ||
+                channel.ChannelName.Equals("KORS", StringComparison.OrdinalIgnoreCase))
             {
                 await channel.SendEscalationAsync(payload);
             }
@@ -699,6 +703,7 @@ public class TieredEscalationService : ITieredEscalationService
             EscalationTimestamp = DateTime.UtcNow
         };
 
+        // Tier 2: All channels — full ops evidence broadcast including Bank, KORS, and GBCC
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
@@ -715,6 +720,8 @@ public class TieredEscalationService : ITieredEscalationService
             EscalationTimestamp = DateTime.UtcNow
         };
 
+        // Tier 3: All channels — compliance notice triggers GBCC per-bank automation
+        // and KORS corridor evaluation
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
@@ -731,6 +738,8 @@ public class TieredEscalationService : ITieredEscalationService
             EscalationTimestamp = DateTime.UtcNow
         };
 
+        // Tier 4: All channels — executive brief triggers GBCC regulator pack generation
+        // and KORS corridor block candidacy
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
