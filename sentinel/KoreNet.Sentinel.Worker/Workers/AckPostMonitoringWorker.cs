@@ -234,6 +234,15 @@ public class AckPostMonitoringWorker : BackgroundService
             transaction.Country,
             cancellationToken);
 
+        // Populate transaction context so downstream channels (Bank/KORS/GBCC) can route correctly.
+        // Bank is set from swiftBic inside CreateCaseAsync; overlay with friendly name if available.
+        if (!string.IsNullOrEmpty(transaction.Bank))
+        {
+            escalationCase.Bank = transaction.Bank;
+        }
+        escalationCase.Amount = transaction.Amount;
+        escalationCase.Currency = transaction.Currency;
+
         _logger.LogWarning(
             "ESCALATION CASE CREATED: {CaseId} for KoreId {KoreId}. " +
             "Tier 0 (OBSERVATION) entered. Actions: start_ack_timer, correlate_ids, passive_poll_external. " +
