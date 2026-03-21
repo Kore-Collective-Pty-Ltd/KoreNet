@@ -1,37 +1,56 @@
+/**
+ * PRODUCTION ENFORCEMENT: KoreNet Event Bus — Azure Service Bus only.
+ * No Redis pub/sub for eventing. No RabbitMQ. No in-cluster transports.
+ * Azure-managed Redis is used for cache only, not as an event transport.
+ */
 require('dotenv').config();
 
-let Redis;
-try { Redis = require('ioredis'); } catch (_) {}
+let ServiceBusClient;
+try { ({ ServiceBusClient } = require('@azure/service-bus')); } catch (_) {}
 
-function makeRedis() {
-  if (process.env.NO_REDIS === '1') return null;
-  const url = process.env.REDIS_URL || '';
-  if (!Redis || !url) return null;
-  // ioredis supports redis:// and rediss:// natively (TLS on rediss)
-  return new Redis(url, {
-    lazyConnect: true,
-    maxRetriesPerRequest: 2,
-  });
+let _sender = null;
+let _client = null;
+
+function getServiceBusSender(topicOrQueue) {
+  const connStr = process.env.SERVICEBUS_CONNECTION_STRING || '';
+  if (!ServiceBusClient || !connStr) return null;
+
+  if (!_client) {
+    _client = new ServiceBusClient(connStr);
+  }
+  return _client.createSender(topicOrQueue);
 }
-
-const pub = makeRedis();
 
 async function emitEvent(type, payload) {
   const event = { type, payload, ts: new Date().toISOString() };
-  // Publish to Redis (if configured)
-  if (pub) {
+  const topicName = process.env.SERVICEBUS_EVENTS_TOPIC || 'korenet-events';
+
+  // Publish to Azure Service Bus (primary and only transport)
+  const sender = getServiceBusSender(topicName);
+  if (sender) {
     try {
-      if (pub.status !== 'ready') await pub.connect();
-      await pub.publish(`events:${type}`, JSON.stringify(event));
+      await sender.sendMessages({
+        body: event,
+        subject: type,
+        contentType: 'application/json',
+        applicationProperties: {
+          EventType: type,
+          Source: 'korenet-node',
+          Timestamp: event.ts,
+          KoreId: (payload && payload.pid) || '',
+        },
+      });
+      await sender.close();
     } catch (e) {
-      console.warn('event-bus publish failed, falling back to console:', e.message);
+      console.warn('event-bus: Azure Service Bus publish failed, falling back to console:', e.message);
       console.log('[EVENT:fallback]', JSON.stringify(event));
     }
   } else {
+    // No Service Bus configured — log only (non-production or local dev)
     console.log('[EVENT:console]', JSON.stringify(event));
   }
 
-  // Also persist to DB if available
+  // Also persist to DB if available (Azure PostgreSQL)
   try {
     if (process.env.NO_DB === '1') return;
     const db = require('./db');
