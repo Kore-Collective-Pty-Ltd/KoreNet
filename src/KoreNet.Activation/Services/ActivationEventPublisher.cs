@@ -156,7 +156,10 @@ public class ActivationEventPublisher : IActivationEventPublisher, IDisposable
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to publish activation event {EventId} to Azure Service Bus", eventData.EventId);
-            _serviceBusAvailable = false;
+            // Null the sender so InitializeServiceBus() is called on next attempt,
+            // allowing recovery from transient errors. Do NOT set _serviceBusAvailable = false
+            // as that permanently disables publishing with no recovery path.
+            _serviceBusSender = null;
             return false;
         }
     }
