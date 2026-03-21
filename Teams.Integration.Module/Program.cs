@@ -24,8 +24,11 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 var keyVaultUrl = builder.Configuration["KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net";
+var keyVaultSuccessCount = 0;
+var keyVaultFailCount = 0;
 try
 {
+    Console.WriteLine($"Connecting to Key Vault: {keyVaultUrl}");
     var credential = new DefaultAzureCredential();
     var secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
     
@@ -51,17 +54,29 @@ try
         {
             var secret = await secretClient.GetSecretAsync(secretName);
             builder.Configuration[configKey] = secret.Value.Value;
+            keyVaultSuccessCount++;
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Warning: Could not fetch secret {secretName}: {ex.Message}");
+            keyVaultFailCount++;
+            Console.WriteLine($"WARNING: Could not fetch secret '{secretName}' -> '{configKey}': {ex.Message}");
         }
     }
+    Console.WriteLine($"Key Vault: {keyVaultSuccessCount}/{teamsSecrets.Count} secrets loaded, {keyVaultFailCount} failed");
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"Warning: Could not connect to Key Vault: {ex.Message}");
+    Console.WriteLine($"ERROR: Could not connect to Key Vault at {keyVaultUrl}: {ex.Message}");
+    Console.WriteLine("Teams integration will rely on environment variables for configuration.");
 }
+
+// Log startup config diagnostics
+var sbConnConfigured = !string.IsNullOrEmpty(builder.Configuration["Teams:ServiceBus:ConnectionString"]);
+var graphConfigured = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:TenantId"]);
+var storageConfigured = !string.IsNullOrEmpty(builder.Configuration["Teams:Storage:ConnectionString"]);
+Console.WriteLine($"Config check: ServiceBus={sbConnConfigured}, Graph={graphConfigured}, Storage={storageConfigured}");
+if (!sbConnConfigured)
+    Console.WriteLine("CRITICAL: Teams:ServiceBus:ConnectionString is not set. The TeamsIntegrationHostedService will NOT process events.");
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
