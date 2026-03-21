@@ -4,7 +4,7 @@ namespace KoreNet.Sentinel.Worker.Services;
 
 /// <summary>
 /// Interface for escalation channel services.
-/// Each channel (Teams, Email, CRM, ServiceBus) implements this interface.
+/// Each channel (Teams, Email, CRM, ServiceBus, Bank, KORS, GBCC) implements this interface.
 /// </summary>
 public interface IEscalationChannelService
 {
@@ -73,5 +73,29 @@ public interface ICrmEscalationService : IEscalationChannelService
 /// Service Bus message publishing escalation channel.
 /// </summary>
 public interface IServiceBusEscalationService : IEscalationChannelService
+{
+}
+
+/// <summary>
+/// Bank-specific escalation channel.
+/// Publishes per-bank escalation messages to Service Bus partitioned by bank code.
+/// </summary>
+public interface IBankEscalationService : IEscalationChannelService
+{
+}
+
+/// <summary>
+/// KORS (KoreNet Orchestration & Readiness System) escalation channel.
+/// Publishes escalation events for ops visibility and corridor health monitoring.
+/// </summary>
+public interface IKorsEscalationService : IEscalationChannelService
+{
+}
+
+/// <summary>
+/// GBCC (Global Bank Compliance & Control) escalation channel.
+/// Publishes escalation events for per-bank automation and compliance decisions.
+/// </summary>
+public interface IGbccEscalationService : IEscalationChannelService
 {
 }
