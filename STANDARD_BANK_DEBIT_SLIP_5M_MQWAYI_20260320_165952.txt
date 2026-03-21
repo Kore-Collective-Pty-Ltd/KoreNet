@@ -1,0 +1,47 @@
+
+================================================================================
+STANDARD BANK OF SOUTH AFRICA
+DEBIT TRANSACTION SLIP
+================================================================================
+
+SLIP NUMBER: STD-DEB-F8C09E9D6278
+DATE & TIME: 2026-03-20T14:59:52.465813+00:00
+
+ACCOUNT DEBITED:
+--------------------------------------------------------------------------------
+Account Holder:    Kore Collective Pty Ltd
+Account Number:    000411071
+Branch Code:       051001
+Account Type:      OPERATIONAL
+
+TRANSACTION DETAILS:
+--------------------------------------------------------------------------------
+Transaction Type:  OUTGOING EFT PAYMENT
+Amount Debited:    ZAR 5,000,000.00
+Beneficiary:       Mqwayi Holdings
+Beneficiary Acc:   63050183317
+Beneficiary Bank:  First National Bank
+Reference:         GoLive Autonomous Payment - 5M ZAR
+
+TRANSACTION IDENTIFIERS:
+--------------------------------------------------------------------------------
+Transaction ID:    KORE-TXN-5M-STD-MQWAYI-9A56625F
+Bank Reference:    STD-20260320-493B6302E96D
+UETR:             32ee3135-61ef-44d1-b7c3-0c7438f17581
+
+STATUS:
+--------------------------------------------------------------------------------
+Debit Status:      EXECUTED
+Settlement Type:   T+0 (Same Day Settlement)
+Processing Method: API ACH Debit
+
+AUTHORIZED BY:
+--------------------------------------------------------------------------------
+Authorization:     GoLive Autonomous Orchestrator
+Signature Method:  LICK HMAC-SHA256 + mTLS
+Timestamp:         2026-03-20T14:59:52.465813+00:00
+
+================================================================================
+STANDARD BANK OF SOUTH AFRICA LIMITED
+This is a computer-generated slip and does not require a signature
+================================================================================
