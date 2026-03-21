@@ -56,6 +56,14 @@ public class GbccEscalationService : IGbccEscalationService, IAsyncDisposable
                 return result;
             }
 
+            if (string.IsNullOrEmpty(payload.Bank))
+            {
+                _logger.LogWarning("GBCC escalation skipped for KoreId {KoreId}: Bank code is empty", payload.KoreId);
+                result.Success = false;
+                result.Error = "Bank code is required for GBCC escalation (SessionId cannot be empty)";
+                return result;
+            }
+
             var message = BuildGbccMessage(payload);
             await _sender.SendMessageAsync(message);
 
