@@ -21,7 +21,6 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<EventPublishingService> _logger;
         private readonly ServiceBusClient? _client;
-        private ServiceBusSender? _sender;
         private readonly string _connectionString;
 
         public EventPublishingService(ILogger<EventPublishingService> logger)
@@ -82,7 +81,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                var sender = _client.CreateSender(topic);
+                await using var sender = _client.CreateSender(topic);
 
                 var messageBody = JsonSerializer.Serialize(new { eventType, payload, timestamp = DateTime.UtcNow });
                 var message = new ServiceBusMessage(messageBody)
@@ -97,7 +96,6 @@ namespace KoreNet.API.Services
                 message.ApplicationProperties["Timestamp"] = DateTime.UtcNow.ToString("O");
 
                 await sender.SendMessageAsync(message);
-                await sender.DisposeAsync();
 
                 _logger.LogInformation("Event {EventType} published to Azure Service Bus topic {Topic}", eventType, topic);
                 return new EventPublishResult { Success = true, Tier = "AzureServiceBus", Timestamp = DateTime.UtcNow };
