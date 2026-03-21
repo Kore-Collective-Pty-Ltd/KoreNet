@@ -819,6 +819,74 @@ public class EscalationCase
     /// Audit hash chain.
     /// </summary>
     public string? AuditHash { get; set; }
+
+    // --- Transaction context fields for escalation channel routing ---
+
+    /// <summary>
+    /// Bank code or SWIFT BIC (e.g. "FNB", "CAPITEC", "ABSA").
+    /// Used by Bank/KORS/GBCC channels for per-bank routing and automation decisions.
+    /// </summary>
+    public string Bank { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Payment rail (e.g. "EFT", "RTC", "SWIFT").
+    /// </summary>
+    public string Rail { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Transfer identifier.
+    /// </summary>
+    public string? TransferId { get; set; }
+
+    /// <summary>
+    /// Beneficiary name.
+    /// </summary>
+    public string? BeneficiaryName { get; set; }
+
+    /// <summary>
+    /// Beneficiary account number.
+    /// </summary>
+    public string? BeneficiaryAccount { get; set; }
+
+    /// <summary>
+    /// Transaction amount.
+    /// </summary>
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Transaction currency (e.g. "ZAR", "USD").
+    /// </summary>
+    public string Currency { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Value date of the transaction.
+    /// </summary>
+    public DateOnly ValueDate { get; set; }
+
+    /// <summary>
+    /// SWIFT UETR (Unique End-to-End Transaction Reference).
+    /// </summary>
+    public string? Uetr { get; set; }
+
+    /// <summary>
+    /// EFT confirmation identifier.
+    /// </summary>
+    public string? EftConfirmationId { get; set; }
+
+    /// <summary>
+    /// Credit confirmation identifier.
+    /// </summary>
+    public string? CreditConfirmationId { get; set; }
+
+    /// <summary>
+    /// When the first credit was confirmed.
+    /// </summary>
+    public DateTime FirstCreditConfirmedAt { get; set; }
+
+    /// <summary>
+    /// Time elapsed since credit was confirmed.
+    /// </summary>
+    public TimeSpan TimeSinceCreditConfirmed { get; set; }
 }
 
 /// <summary>
