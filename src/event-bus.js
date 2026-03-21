@@ -8,7 +8,6 @@ require('dotenv').config();
 let ServiceBusClient;
 try { ({ ServiceBusClient } = require('@azure/service-bus')); } catch (_) {}
 
-let _sender = null;
 let _client = null;
 
 function getServiceBusSender(topicOrQueue) {
@@ -40,10 +39,11 @@ async function emitEvent(type, payload) {
           KoreId: (payload && payload.pid) || '',
         },
       });
-      await sender.close();
     } catch (e) {
       console.warn('event-bus: Azure Service Bus publish failed, falling back to console:', e.message);
       console.log('[EVENT:fallback]', JSON.stringify(event));
+    } finally {
+      await sender.close();
     }
   } else {
     // No Service Bus configured — log only (non-production or local dev)
