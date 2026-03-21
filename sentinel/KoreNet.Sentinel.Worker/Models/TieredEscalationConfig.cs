@@ -880,13 +880,15 @@ public class EscalationCase
 
     /// <summary>
     /// When the first credit was confirmed.
+    /// Null when no credit has been confirmed yet.
     /// </summary>
-    public DateTime FirstCreditConfirmedAt { get; set; }
+    public DateTime? FirstCreditConfirmedAt { get; set; }
 
     /// <summary>
     /// Time elapsed since credit was confirmed.
+    /// Null when no credit has been confirmed yet.
     /// </summary>
-    public TimeSpan TimeSinceCreditConfirmed { get; set; }
+    public TimeSpan? TimeSinceCreditConfirmed { get; set; }
 }
 
 /// <summary>

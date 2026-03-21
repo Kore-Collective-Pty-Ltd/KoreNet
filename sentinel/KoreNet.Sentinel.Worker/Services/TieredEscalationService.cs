@@ -687,8 +687,8 @@ public class TieredEscalationService : ITieredEscalationService
             Currency = escalationCase.Currency,
             ValueDate = escalationCase.ValueDate,
             EscalationLevel = escalationCase.CurrentTier,
-            FirstCreditConfirmedAt = escalationCase.FirstCreditConfirmedAt,
-            TimeSinceCreditConfirmed = escalationCase.TimeSinceCreditConfirmed,
+            FirstCreditConfirmedAt = escalationCase.FirstCreditConfirmedAt ?? DateTime.MinValue,
+            TimeSinceCreditConfirmed = escalationCase.TimeSinceCreditConfirmed ?? TimeSpan.Zero,
             Uetr = escalationCase.Uetr,
             EftConfirmationId = escalationCase.EftConfirmationId,
             CreditConfirmationId = escalationCase.CreditConfirmationId,
@@ -828,7 +828,8 @@ public class TieredEscalationService : ITieredEscalationService
             Status = CaseStatuses.OPEN,
             CreatedAt = DateTime.UtcNow,
             TierEnteredAt = DateTime.UtcNow,
-            NextEscalationAt = CalculateNextEscalationTime(effectiveSlaHours, effectivePolicies)
+            NextEscalationAt = CalculateNextEscalationTime(effectiveSlaHours, effectivePolicies),
+            Bank = swiftBic ?? string.Empty
         };
 
         lock (_lock)
