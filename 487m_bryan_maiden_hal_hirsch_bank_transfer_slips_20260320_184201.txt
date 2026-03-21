@@ -1,0 +1,77 @@
+═══════════════════════════════════════════════════════════════
+                   WELLS FARGO BANK N.A.
+            BANK-ISSUED TRANSFER SLIP PACK
+         RETRIEVED VIA WELLS FARGO BANK API
+═══════════════════════════════════════════════════════════════
+
+DOCUMENT INFORMATION
+====================
+Document Type: TRANSFER_SLIP_PACK
+Document ID: SLIP-WF-1774032121
+Payment ID: PAY-EAE603BE133D
+Retrieved At: 2026-03-20T18:42:06.954134+00:00
+
+═══════════════════════════════════════════════════════════════
+                     DEBIT TRANSACTION SLIP
+═══════════════════════════════════════════════════════════════
+
+SLIP INFORMATION
+================
+Slip ID: DEBIT-SLIP-PAY-EAE603BE133D
+Transaction Type: DEBIT
+Posting Date: 2026-03-20
+Posting Time: 18:42:01 UTC
+
+ACCOUNT INFORMATION
+===================
+Account Holder: BRYAN MAIDEN
+Account Number: 8892341067891
+
+TRANSACTION DETAILS
+===================
+Amount: USD 487,000,000.00
+Reference: BM-TO-HIRSCH-487M-L2L
+Status: ✓ POSTED
+
+═══════════════════════════════════════════════════════════════
+                    CREDIT TRANSACTION SLIP
+═══════════════════════════════════════════════════════════════
+
+SLIP INFORMATION
+================
+Slip ID: CREDIT-SLIP-PAY-EAE603BE133D
+Transaction Type: CREDIT
+Posting Date: 2026-03-20
+Posting Time: 18:42:01 UTC
+
+ACCOUNT INFORMATION
+===================
+Account Holder: HAL HIRSCH IOLTA
+Account Number: 4523891067234
+
+TRANSACTION DETAILS
+===================
+Amount: USD 487,000,000.00
+Reference: BM-TO-HIRSCH-487M-L2L
+Status: ✓ POSTED_AND_AVAILABLE
+
+═══════════════════════════════════════════════════════════════
+API RETRIEVAL DETAILS
+======================
+Retrieved Via: Wells Fargo Bank API
+API Endpoint: /banking/v1/payments/PAY-EAE603BE133D/transfer-slip
+HTTP Status: 200
+API Version: v1
+Authentication: LICK + mTLS + OAuth2
+
+═══════════════════════════════════════════════════════════════
+Document Generated: 2026-03-20T18:42:06.954134Z
+Document Source: WELLS FARGO BANK API
+Security: BANK-AUTHENTICATED
+═══════════════════════════════════════════════════════════════
+
+These are official bank-issued transaction slips retrieved via
+Wells Fargo Bank API confirming the debit and credit transactions.
+
+WELLS FARGO BANK, N.A.
+Member FDIC | Equal Housing Lender
