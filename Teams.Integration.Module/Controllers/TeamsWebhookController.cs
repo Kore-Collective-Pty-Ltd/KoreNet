@@ -261,13 +261,13 @@ public class TeamsWebhookController : ControllerBase
             {
                 cases = await _caseService.GetCasesByBankAsync(bank, state);
             }
-            else if (state == null)
-            {
-                cases = await _caseService.GetOpenCasesAsync();
-            }
             else
             {
                 cases = await _caseService.GetOpenCasesAsync();
+                if (state != null)
+                {
+                    cases = cases.Where(c => c.State == state.Value).ToList();
+                }
             }
             
             var pagedCases = cases.Skip(offset).Take(limit).ToList();
@@ -782,25 +782,15 @@ public class TeamsWebhookController : ControllerBase
         {
             "KoreNet Teams Integration Status",
             "================================",
-            $"Graph API:       {(graphConfigured ? "CONFIGURED" : "NOT CONFIGURED")} {(graphConfigured && graphHealthy ? "(connected)" : graphConfigured ? "(auth failed)" : "")}",
+            $"Graph API:       {(graphConfigured ? "CONFIGURED" : "NOT CONFIGURED")} {(graphConfigured && graphHealthy ? "(connected)" : graphConfigured && !graphTeamId ? "(team ID missing, health check skipped)" : graphConfigured ? "(health check failed)" : "")}",
             $"  Tenant ID:     {(string.IsNullOrEmpty(_options.Graph.TenantId) ? "MISSING" : "set")}",
             $"  Client ID:     {(string.IsNullOrEmpty(_options.Graph.ClientId) ? "MISSING" : "set")}",
             $"  Team ID:       {(string.IsNullOrEmpty(_options.Graph.TeamId) ? "MISSING" : "set")}",
-            $"  Auth Mode:     {(_options.Graph.UseCertificateAuth ? "Certificate" : "ClientSecret")}",
             "",
             $"Service Bus:     {(sbConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
-            $"  Events Topic:  {_options.ServiceBus.EventsTopic}",
-            $"  Subscription:  {_options.ServiceBus.Subscription}",
-            $"  Case Queue:    {_options.ServiceBus.CaseUpdatesQueue}",
-            "",
             $"Storage:         {(storageConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
             $"Card Security:   {(cardSecurityConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
-            "",
             $"Channel Routing: {(channelRoutingConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
-            $"  Ops Channel:   {(!string.IsNullOrEmpty(_options.ChannelRouting.OpsChannelId) ? "set" : "MISSING")}",
-            $"  Treasury:      {(!string.IsNullOrEmpty(_options.ChannelRouting.TreasuryChannelId) ? "set" : "MISSING")}",
-            $"  Compliance:    {(!string.IsNullOrEmpty(_options.ChannelRouting.ComplianceChannelId) ? "set" : "MISSING")}",
-            $"  Bank Escalations: {(!string.IsNullOrEmpty(_options.ChannelRouting.BankEscalationsChannelId) ? "set" : "MISSING")}",
             "",
             $"Integration:     {(_options.Enabled ? "ENABLED" : "DISABLED")}",
             $"Timestamp:       {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}"
@@ -818,38 +808,11 @@ public class TeamsWebhookController : ControllerBase
             message = statusText,
             configuration = new
             {
-                graphApi = new
-                {
-                    configured = graphConfigured,
-                    healthy = graphHealthy,
-                    tenantId = !string.IsNullOrEmpty(_options.Graph.TenantId),
-                    clientId = !string.IsNullOrEmpty(_options.Graph.ClientId),
-                    teamId = graphTeamId,
-                    authMode = _options.Graph.UseCertificateAuth ? "certificate" : "client_secret"
-                },
-                serviceBus = new
-                {
-                    configured = sbConfigured,
-                    eventsTopic = _options.ServiceBus.EventsTopic,
-                    subscription = _options.ServiceBus.Subscription,
-                    caseUpdatesQueue = _options.ServiceBus.CaseUpdatesQueue
-                },
-                storage = new
-                {
-                    configured = storageConfigured
-                },
-                cardSecurity = new
-                {
-                    configured = cardSecurityConfigured
-                },
-                channelRouting = new
-                {
-                    configured = channelRoutingConfigured,
-                    opsChannel = !string.IsNullOrEmpty(_options.ChannelRouting.OpsChannelId),
-                    treasuryChannel = !string.IsNullOrEmpty(_options.ChannelRouting.TreasuryChannelId),
-                    complianceChannel = !string.IsNullOrEmpty(_options.ChannelRouting.ComplianceChannelId),
-                    bankEscalationsChannel = !string.IsNullOrEmpty(_options.ChannelRouting.BankEscalationsChannelId)
-                },
+                graphApi = new { configured = graphConfigured, healthy = graphHealthy, teamId = graphTeamId },
+                serviceBus = new { configured = sbConfigured },
+                storage = new { configured = storageConfigured },
+                cardSecurity = new { configured = cardSecurityConfigured },
+                channelRouting = new { configured = channelRoutingConfigured },
                 enabled = _options.Enabled
             },
             correlationId
