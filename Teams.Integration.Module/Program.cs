@@ -170,17 +170,11 @@ app.MapGet("/health/config", () => Results.Ok(new
     timestamp = DateTime.UtcNow,
     keyVault = new
     {
-        url = keyVaultUrl,
+        connected = keyVaultSuccessCount > 0,
         secretsLoaded = keyVaultSuccessCount,
         secretsFailed = keyVaultFailCount
     },
-    serviceBus = new
-    {
-        configured = sbConnConfigured,
-        eventsTopic = builder.Configuration["Teams:ServiceBus:EventsTopic"] ?? "korenet-teams-events",
-        subscription = builder.Configuration["Teams:ServiceBus:Subscription"] ?? "teams-integration",
-        caseUpdatesQueue = builder.Configuration["Teams:ServiceBus:CaseUpdatesQueue"] ?? "teams-case-updates"
-    },
+    serviceBus = new { configured = sbConnConfigured },
     graphApi = new
     {
         configured = graphConfigured,
@@ -188,11 +182,8 @@ app.MapGet("/health/config", () => Results.Ok(new
         clientId = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:ClientId"]),
         teamId = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:TeamId"])
     },
-    storage = new
-    {
-        configured = storageConfigured
-    }
-}));
+    storage = new { configured = storageConfigured }
+})).RequireAuthorization();
 
 app.MapPost("/api/teams/test-message", async (HttpContext context, KoreNet.Shared.Teams.Interfaces.ITeamsClient teamsClient) =>
 {
