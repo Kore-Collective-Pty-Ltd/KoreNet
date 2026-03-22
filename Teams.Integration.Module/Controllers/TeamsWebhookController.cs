@@ -328,6 +328,7 @@ public class TeamsWebhookController : ControllerBase
             "ESCALATE" => await HandleEscalateCommand(command, conversationId, correlationId),
             "RELEASE" => await HandleReleaseCommand(command, conversationId, correlationId),
             "CASE" => await HandleCaseCommand(command, conversationId, correlationId),
+            "STATUS" => await HandleStatusCommand(conversationId, correlationId),
             "HELP" => await HandleHelpCommand(conversationId, correlationId),
             _ => Ok(new { status = "unknown_command", command = command.Name, correlationId })
         };
@@ -753,6 +754,108 @@ public class TeamsWebhookController : ControllerBase
         });
     }
 
+    private async Task<IActionResult> HandleStatusCommand(string? conversationId, Guid correlationId)
+    {
+        var graphConfigured = !string.IsNullOrEmpty(_options.Graph.TenantId) &&
+                              !string.IsNullOrEmpty(_options.Graph.ClientId);
+        var graphTeamId = !string.IsNullOrEmpty(_options.Graph.TeamId);
+        var sbConfigured = !string.IsNullOrEmpty(_options.ServiceBus.ConnectionString);
+        var storageConfigured = !string.IsNullOrEmpty(_options.Storage.ConnectionString);
+        var cardSecurityConfigured = !string.IsNullOrEmpty(_options.CardSecurity.HmacSecret);
+        var channelRoutingConfigured = !string.IsNullOrEmpty(_options.ChannelRouting.OpsChannelId);
+
+        // Test Graph API connectivity if configured
+        var graphHealthy = false;
+        if (graphConfigured && graphTeamId)
+        {
+            try
+            {
+                graphHealthy = await _teamsClient.IsHealthyAsync();
+            }
+            catch
+            {
+                graphHealthy = false;
+            }
+        }
+
+        var statusLines = new[]
+        {
+            "KoreNet Teams Integration Status",
+            "================================",
+            $"Graph API:       {(graphConfigured ? "CONFIGURED" : "NOT CONFIGURED")} {(graphConfigured && graphHealthy ? "(connected)" : graphConfigured ? "(auth failed)" : "")}",
+            $"  Tenant ID:     {(string.IsNullOrEmpty(_options.Graph.TenantId) ? "MISSING" : "set")}",
+            $"  Client ID:     {(string.IsNullOrEmpty(_options.Graph.ClientId) ? "MISSING" : "set")}",
+            $"  Team ID:       {(string.IsNullOrEmpty(_options.Graph.TeamId) ? "MISSING" : "set")}",
+            $"  Auth Mode:     {(_options.Graph.UseCertificateAuth ? "Certificate" : "ClientSecret")}",
+            "",
+            $"Service Bus:     {(sbConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
+            $"  Events Topic:  {_options.ServiceBus.EventsTopic}",
+            $"  Subscription:  {_options.ServiceBus.Subscription}",
+            $"  Case Queue:    {_options.ServiceBus.CaseUpdatesQueue}",
+            "",
+            $"Storage:         {(storageConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
+            $"Card Security:   {(cardSecurityConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
+            "",
+            $"Channel Routing: {(channelRoutingConfigured ? "CONFIGURED" : "NOT CONFIGURED")}",
+            $"  Ops Channel:   {(!string.IsNullOrEmpty(_options.ChannelRouting.OpsChannelId) ? "set" : "MISSING")}",
+            $"  Treasury:      {(!string.IsNullOrEmpty(_options.ChannelRouting.TreasuryChannelId) ? "set" : "MISSING")}",
+            $"  Compliance:    {(!string.IsNullOrEmpty(_options.ChannelRouting.ComplianceChannelId) ? "set" : "MISSING")}",
+            $"  Bank Escalations: {(!string.IsNullOrEmpty(_options.ChannelRouting.BankEscalationsChannelId) ? "set" : "MISSING")}",
+            "",
+            $"Integration:     {(_options.Enabled ? "ENABLED" : "DISABLED")}",
+            $"Timestamp:       {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}"
+        };
+
+        var statusText = string.Join("\n", statusLines);
+
+        _logger.LogInformation("Status command executed. Graph={GraphConfigured}, ServiceBus={SbConfigured}, Storage={StorageConfigured}, correlation: {CorrelationId}",
+            graphConfigured, sbConfigured, storageConfigured, correlationId);
+
+        return Ok(new
+        {
+            success = true,
+            command = "status",
+            message = statusText,
+            configuration = new
+            {
+                graphApi = new
+                {
+                    configured = graphConfigured,
+                    healthy = graphHealthy,
+                    tenantId = !string.IsNullOrEmpty(_options.Graph.TenantId),
+                    clientId = !string.IsNullOrEmpty(_options.Graph.ClientId),
+                    teamId = graphTeamId,
+                    authMode = _options.Graph.UseCertificateAuth ? "certificate" : "client_secret"
+                },
+                serviceBus = new
+                {
+                    configured = sbConfigured,
+                    eventsTopic = _options.ServiceBus.EventsTopic,
+                    subscription = _options.ServiceBus.Subscription,
+                    caseUpdatesQueue = _options.ServiceBus.CaseUpdatesQueue
+                },
+                storage = new
+                {
+                    configured = storageConfigured
+                },
+                cardSecurity = new
+                {
+                    configured = cardSecurityConfigured
+                },
+                channelRouting = new
+                {
+                    configured = channelRoutingConfigured,
+                    opsChannel = !string.IsNullOrEmpty(_options.ChannelRouting.OpsChannelId),
+                    treasuryChannel = !string.IsNullOrEmpty(_options.ChannelRouting.TreasuryChannelId),
+                    complianceChannel = !string.IsNullOrEmpty(_options.ChannelRouting.ComplianceChannelId),
+                    bankEscalationsChannel = !string.IsNullOrEmpty(_options.ChannelRouting.BankEscalationsChannelId)
+                },
+                enabled = _options.Enabled
+            },
+            correlationId
+        });
+    }
+
     private Task<IActionResult> HandleHelpCommand(string? conversationId, Guid correlationId)
     {
         var helpText = """
@@ -762,6 +865,7 @@ public class TeamsWebhookController : ControllerBase
             /escalate <caseId> <bank> - Escalate case to bank channel
             /release <caseId> - Initiate release workflow
             /case <caseId> - View case details
+            /status - Show Graph API, Service Bus, and integration config status
             /help - Show this help message
             """;
 
