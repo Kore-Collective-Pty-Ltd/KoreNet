@@ -181,7 +181,8 @@ public sealed class V16_GlobalTopologyVerificationVerifier : ISectionVerifier
             checks.Add(Chk(context, "account_topology_institution_link", "All account topology nodes linked to institution",
                 allLinkedToInstitution ? CheckResult.Pass : CheckResult.Fail,
                 "all linked", allLinkedToInstitution ? "all linked" : "unlinked nodes detected",
-                allLinkedToInstitution ? null : "Some account topology nodes are not linked to the institution"));
+                allLinkedToInstitution ? null : "Some account topology nodes are not linked to the institution",
+                allLinkedToInstitution ? null : FindingSeverity.Critical));
             if (allLinkedToInstitution) passed++; else failed++;
         }
 
