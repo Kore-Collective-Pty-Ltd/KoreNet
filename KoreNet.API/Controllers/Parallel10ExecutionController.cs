@@ -40,7 +40,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing treasury link batch: {Count} items, parallelism: {Parallelism}",
                     request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<BatchResult10Item>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
@@ -115,7 +115,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing vault pair batch: {Count} items, parallelism: {Parallelism}",
                     request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<BatchResult10Item>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
@@ -190,7 +190,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing transfer batch: {Count} items, parallelism: {Parallelism}",
                     request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<BatchResult10Item>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
@@ -267,7 +267,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing visibility sync batch: {Count} items, parallelism: {Parallelism}",
                     request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<BatchResult10Item>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
@@ -343,7 +343,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing full orchestration batch: {Count} workflows, parallelism: {Parallelism}",
                     request.Workflows?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<Orchestration10BatchResultItem>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
@@ -470,7 +470,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("[PARALLEL-10] Executing deployment batch: {Count} items, parallelism: {Parallelism}",
                     request.Items?.Count ?? 0, request.MaxParallelism ?? MaxParallelism);
 
-                var parallelism = Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism);
+                var parallelism = Math.Max(1, Math.Min(request.MaxParallelism ?? MaxParallelism, MaxParallelism));
                 var results = new ConcurrentBag<BatchResult10Item>();
                 var semaphore = new SemaphoreSlim(parallelism);
                 var startTime = DateTime.UtcNow;
