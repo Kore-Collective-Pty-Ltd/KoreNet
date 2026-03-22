@@ -87,8 +87,8 @@ public sealed class FNBOpenBankingOptions
 
     /// <summary>Resolved base URL based on environment</summary>
     public string BaseUrl => Environment.Equals("Production", StringComparison.OrdinalIgnoreCase)
-        ? "https://api.fnb.co.za/open-banking/v1"
-        : "https://sandbox-api.fnb.co.za/open-banking/v1";
+        ? "https://api.fnb.co.za/open-banking/v1/"
+        : "https://sandbox-api.fnb.co.za/open-banking/v1/";
 
     /// <summary>OAuth token endpoint based on environment</summary>
     public string TokenUrl => Environment.Equals("Production", StringComparison.OrdinalIgnoreCase)
@@ -489,8 +489,24 @@ public sealed class FNBIntegrationClient : IDisposable
 
             return response;
         }
-        catch (FNBIntegrationException)
+        catch (FNBIntegrationException ex)
         {
+            var latencyMs = (long)(DateTimeOffset.UtcNow - startTime).TotalMilliseconds;
+
+            await _auditLogger.LogAsync(new FNBAuditRecord
+            {
+                Stage = "ERROR",
+                Timestamp = DateTimeOffset.UtcNow,
+                ErrorCode = ex.ErrorCode,
+                ErrorMessage = ex.Message,
+                LatencyMs = latencyMs,
+                PaymentHash = paymentHash,
+                Amount = paymentRequest.Amount,
+                Currency = paymentRequest.Currency,
+                IdempotencyKey = paymentRequest.IdempotencyKey,
+                RequestId = requestId
+            }, cancellationToken);
+
             throw;
         }
         catch (HttpRequestException ex)
@@ -552,7 +568,7 @@ public sealed class FNBIntegrationClient : IDisposable
             accountHolderName = request.AccountHolderName
         };
 
-        var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/beneficiaries/verify")
+        var httpRequest = new HttpRequestMessage(HttpMethod.Post, "beneficiaries/verify")
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(payload, JsonOptions),
@@ -594,7 +610,7 @@ public sealed class FNBIntegrationClient : IDisposable
 
         var httpRequest = new HttpRequestMessage(
             HttpMethod.Get,
-            $"/accounts/{_options.CorporateAccountNumber}/balance");
+            $"accounts/{_options.CorporateAccountNumber}/balance");
 
         httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         httpRequest.Headers.Add("X-Request-ID", Guid.NewGuid().ToString("N"));
@@ -627,7 +643,7 @@ public sealed class FNBIntegrationClient : IDisposable
 
         var httpRequest = new HttpRequestMessage(
             HttpMethod.Get,
-            $"/payments/{transactionId}/status");
+            $"payments/{transactionId}/status");
 
         httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         httpRequest.Headers.Add("X-Request-ID", Guid.NewGuid().ToString("N"));
@@ -833,7 +849,7 @@ public sealed class FNBIntegrationClient : IDisposable
         string requestId,
         CancellationToken cancellationToken)
     {
-        var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/payments")
+        var httpRequest = new HttpRequestMessage(HttpMethod.Post, "payments")
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(paymentPayload, JsonOptions),
