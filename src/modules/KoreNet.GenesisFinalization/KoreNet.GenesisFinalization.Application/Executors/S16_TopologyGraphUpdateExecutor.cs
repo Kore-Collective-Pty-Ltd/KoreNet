@@ -8,7 +8,7 @@ namespace KoreNet.GenesisFinalization.Application.Executors;
 
 /// <summary>
 /// Section 16 — Global Topology Graph Update.
-/// Updates system graphs: Bank, Vault, Treasury, Corridor, Liquidity topology.
+/// Updates system graphs: Bank, Vault, Treasury, Corridor, Liquidity, Account topology.
 /// </summary>
 public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
 {
@@ -83,6 +83,15 @@ public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
                 context.TenantId, context.RunId,
                 TopologyGraphType.Liquidity, $"GLOBAL_{routeKey}", "LiquidityNode",
                 routeId, "GLOBAL_LIQUIDITY_TOPOLOGY", context.InstitutionId));
+        }
+
+        // Account topology — register all accounts in global account graph
+        foreach (var (accountKey, accountId) in context.AccountIds)
+        {
+            entries.Add(TopologyGraphEntry.Create(
+                context.TenantId, context.RunId,
+                TopologyGraphType.Account, $"GLOBAL_{accountKey}", "AccountNode",
+                accountId, "GLOBAL_ACCOUNT_TOPOLOGY", context.InstitutionId));
         }
 
         await _graphRepo.AddRangeAsync(entries, ct);
