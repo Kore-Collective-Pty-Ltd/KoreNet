@@ -30,6 +30,7 @@ public class TeamsWebhookController : ControllerBase
     private readonly IAdaptiveCardFactory _cardFactory;
     private readonly ICaseStateMachine _stateMachine;
     private readonly ILickSignatureVerifier _lickVerifier;
+    private readonly IAgentMemoryStore _memoryStore;
 
     public TeamsWebhookController(
         ILogger<TeamsWebhookController> logger,
@@ -43,7 +44,8 @@ public class TeamsWebhookController : ControllerBase
         ITeamsMessageComposer messageComposer,
         IAdaptiveCardFactory cardFactory,
         ICaseStateMachine stateMachine,
-        ILickSignatureVerifier lickVerifier)
+        ILickSignatureVerifier lickVerifier,
+        IAgentMemoryStore memoryStore)
     {
         _logger = logger;
         _options = options.Value;
@@ -57,6 +59,7 @@ public class TeamsWebhookController : ControllerBase
         _cardFactory = cardFactory;
         _stateMachine = stateMachine;
         _lickVerifier = lickVerifier;
+        _memoryStore = memoryStore;
     }
 
     /// <summary>
@@ -322,16 +325,80 @@ public class TeamsWebhookController : ControllerBase
             ? convId.GetString()
             : null;
 
-        return command.Name.ToUpperInvariant() switch
+        // Extract user identity from the activity
+        var userAadId = activity.TryGetProperty("from", out var from) &&
+                        from.TryGetProperty("aadObjectId", out var aadId)
+            ? aadId.GetString() ?? "unknown"
+            : "unknown";
+        var userDisplayName = activity.TryGetProperty("from", out _) &&
+                              from.TryGetProperty("name", out var nameEl)
+            ? nameEl.GetString() ?? "unknown"
+            : "unknown";
+
+        var result = command.Name.ToUpperInvariant() switch
         {
             "TRACE" => await HandleTraceCommand(command, conversationId, correlationId),
             "ESCALATE" => await HandleEscalateCommand(command, conversationId, correlationId),
             "RELEASE" => await HandleReleaseCommand(command, conversationId, correlationId),
             "CASE" => await HandleCaseCommand(command, conversationId, correlationId),
             "STATUS" => await HandleStatusCommand(conversationId, correlationId),
+            "RECALL" => await HandleRecallCommand(conversationId, correlationId),
+            "FORGET" => await HandleForgetCommand(conversationId, correlationId),
             "HELP" => await HandleHelpCommand(conversationId, correlationId),
             _ => Ok(new { status = "unknown_command", command = command.Name, correlationId })
         };
+
+        // Record command in conversation memory
+        if (conversationId != null)
+        {
+            var memoryEntry = new AgentMemoryEntry
+            {
+                Id = correlationId,
+                ConversationId = conversationId,
+                UserAadId = userAadId,
+                UserDisplayName = userDisplayName,
+                Command = command.Name.ToUpperInvariant(),
+                Args = command.Args,
+                Success = result is OkObjectResult,
+                Summary = $"/{command.Name} {string.Join(" ", command.Args)}".Trim(),
+                CorrelationId = correlationId,
+                Timestamp = DateTime.UtcNow
+            };
+
+            // Extract case/bank/koreId context from command args
+            ExtractContextFromCommand(command, memoryEntry);
+
+            await _memoryStore.RecordCommandAsync(memoryEntry);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Extracts case ID, bank, and koreId context from command arguments
+    /// to store in agent memory for contextual follow-up commands.
+    /// </summary>
+    private static void ExtractContextFromCommand(BotCommand command, AgentMemoryEntry entry)
+    {
+        var cmdName = command.Name.ToUpperInvariant();
+
+        switch (cmdName)
+        {
+            case "TRACE" when command.Args.Length > 0 && Guid.TryParse(command.Args[0], out var traceGuid):
+                entry.KoreId = traceGuid;
+                break;
+            case "CASE" when command.Args.Length > 0 && Guid.TryParse(command.Args[0], out var caseGuid):
+                entry.CaseId = caseGuid;
+                break;
+            case "RELEASE" when command.Args.Length > 0 && Guid.TryParse(command.Args[0], out var releaseGuid):
+                entry.CaseId = releaseGuid;
+                break;
+            case "ESCALATE" when command.Args.Length > 0 && Guid.TryParse(command.Args[0], out var escGuid):
+                entry.CaseId = escGuid;
+                if (command.Args.Length > 1)
+                    entry.Bank = command.Args[1].ToUpperInvariant();
+                break;
+        }
     }
 
     private async Task<IActionResult> HandleInvokeActivity(JsonElement activity, Guid correlationId)
@@ -856,6 +923,108 @@ public class TeamsWebhookController : ControllerBase
         });
     }
 
+    private async Task<IActionResult> HandleRecallCommand(string? conversationId, Guid correlationId)
+    {
+        if (string.IsNullOrEmpty(conversationId))
+        {
+            return Ok(new { success = true, command = "recall", message = "No conversation context available.", correlationId });
+        }
+
+        var memory = await _memoryStore.GetConversationMemoryAsync(conversationId);
+        if (memory == null || memory.Entries.Count == 0)
+        {
+            return Ok(new
+            {
+                success = true,
+                command = "recall",
+                message = "No conversation history found. Start using commands and I'll remember the context.",
+                correlationId
+            });
+        }
+
+        var recentEntries = memory.Entries.Take(10).ToList();
+
+        var recallLines = new List<string>
+        {
+            "Conversation Memory",
+            "==================",
+            $"Active Case:  {(memory.ActiveCaseId.HasValue ? memory.ActiveCaseId.Value.ToString() : "none")}",
+            $"Active Bank:  {memory.ActiveBank ?? "none"}",
+            $"Active KoreId: {(memory.ActiveKoreId.HasValue ? memory.ActiveKoreId.Value.ToString() : "none")}",
+            $"Commands Run: {memory.CommandCount}",
+            $"Session Start: {memory.CreatedAt:yyyy-MM-dd HH:mm:ss UTC}",
+            "",
+            "Recent Commands:"
+        };
+
+        foreach (var entry in recentEntries)
+        {
+            var status = entry.Success ? "OK" : "FAIL";
+            recallLines.Add($"  [{entry.Timestamp:HH:mm:ss}] {entry.Summary} ({status}) - {entry.UserDisplayName}");
+        }
+
+        if (memory.KnownUsers.Count > 0)
+        {
+            recallLines.Add("");
+            recallLines.Add("Users in Conversation:");
+            foreach (var user in memory.KnownUsers)
+            {
+                recallLines.Add($"  {user.Value}");
+            }
+        }
+
+        var recallText = string.Join("\n", recallLines);
+
+        return Ok(new
+        {
+            success = true,
+            command = "recall",
+            message = recallText,
+            memory = new
+            {
+                conversationId = memory.ConversationId,
+                activeCaseId = memory.ActiveCaseId,
+                activeBank = memory.ActiveBank,
+                activeKoreId = memory.ActiveKoreId,
+                commandCount = memory.CommandCount,
+                recentCommands = recentEntries.Select(e => new
+                {
+                    command = e.Command,
+                    args = e.Args,
+                    success = e.Success,
+                    caseId = e.CaseId,
+                    bank = e.Bank,
+                    user = e.UserDisplayName,
+                    timestamp = e.Timestamp
+                }),
+                createdAt = memory.CreatedAt,
+                lastActivityAt = memory.LastActivityAt
+            },
+            correlationId
+        });
+    }
+
+    private async Task<IActionResult> HandleForgetCommand(string? conversationId, Guid correlationId)
+    {
+        if (string.IsNullOrEmpty(conversationId))
+        {
+            return Ok(new { success = true, command = "forget", message = "No conversation context to clear.", correlationId });
+        }
+
+        await _memoryStore.ClearConversationMemoryAsync(conversationId);
+
+        _logger.LogInformation("Conversation memory cleared for {ConversationId}, correlation: {CorrelationId}",
+            conversationId, correlationId);
+
+        return Ok(new
+        {
+            success = true,
+            command = "forget",
+            message = "Conversation memory cleared. I've forgotten all previous context for this conversation.",
+            correlationId
+        });
+    }
+
     private Task<IActionResult> HandleHelpCommand(string? conversationId, Guid correlationId)
     {
         var helpText = """
@@ -866,7 +1035,12 @@ public class TeamsWebhookController : ControllerBase
             /release <caseId> - Initiate release workflow
             /case <caseId> - View case details
             /status - Show Graph API, Service Bus, and integration config status
+            /recall - Show conversation memory and recent command history
+            /forget - Clear conversation memory for this chat
             /help - Show this help message
+            
+            The bot remembers your recent commands and active case/bank context
+            within each conversation. Use /recall to see what's remembered.
             """;
 
         return Task.FromResult<IActionResult>(Ok(new
