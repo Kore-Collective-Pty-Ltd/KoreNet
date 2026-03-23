@@ -1,0 +1,128 @@
+{
+  "manifestVersion": "7.7.7",
+  "transferType": "ACH_DIRECT_DEBIT",
+  "generatedAt": "2026-03-23T17:57:41.164146+00:00Z",
+  "identifiers": {
+    "koreId": "23032602/01140001-840c-0a1b-03e8-00010dae0faf9",
+    "uetr": "144a652c-07a4-40ae-894b-6a2f5d6e386a",
+    "trn": "KOPS1-ACH-20260323-6BA315",
+    "msgId": "MSG-F26EA44175",
+    "escrowAddress": "0x44fe729beced347ac9d873c8c57533e1cde7d98b"
+  },
+  "transfer": {
+    "amount": "50000.00",
+    "amountFormatted": "USD 50,000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "settlementType": "T+0",
+    "rail": "ACH Direct Debit (Bank API)",
+    "crossBorder": true
+  },
+  "source": {
+    "accountName": "Bryan Maiden Operational Account",
+    "accountHolder": "Bryan Wayne Maiden",
+    "accountNumber": "1301599765",
+    "entity": "Kore Collective Pty Ltd",
+    "bank": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6SXXX",
+    "routing": "121000248",
+    "balanceBefore": "10000000000.00",
+    "balanceAfter": "9999950000.00"
+  },
+  "beneficiary": {
+    "accountName": "Guy Vandal",
+    "accountHolder": "Guy Vandal",
+    "accountNumber": "4523395",
+    "transitNumber": "08577",
+    "institutionNumber": "003",
+    "canadianRoutingNumber": "003-08577",
+    "bank": "Royal Bank of Canada",
+    "swift": "ROYCCAT2XXX",
+    "country": "CA",
+    "bankAddress": "Royal Bank Plaza, 200 Bay Street, Toronto, ON M5J 2J5, Canada"
+  },
+  "authentication": {
+    "lickVariants": [
+      "UNIVERSAL",
+      "SOVEREIGN",
+      "OMEGA_ULTRA",
+      "TREASURY",
+      "SETTLEMENT",
+      "ESCROW",
+      "VAULT",
+      "COMPLIANCE",
+      "AUDIT",
+      "GOVERNANCE",
+      "BLOCKCHAIN",
+      "SWIFT",
+      "CORRESPONDENT",
+      "NOSTRO",
+      "UETR",
+      "GPI",
+      "FINALIZE"
+    ],
+    "lickVariantCount": 17,
+    "uvModes": [
+      "TRACE_FULL",
+      "LEDGER_DEEP",
+      "SETTLEMENT_VERBOSE",
+      "COMPLIANCE_AUDIT",
+      "BLOCKCHAIN_ANCHOR",
+      "GPI_TRACK"
+    ],
+    "uvModeCount": 6,
+    "omnivisionModes": [
+      "FULL_SPECTRUM",
+      "DEEP_TRACE",
+      "LEDGER_VISIBILITY",
+      "CORRESPONDENT_TRACKING",
+      "SETTLEMENT_MONITORING",
+      "COMPLIANCE_OVERSIGHT"
+    ],
+    "omnivisionModeCount": 6,
+    "mTlsCertificate": "SUPERADMIN (entity-level)"
+  },
+  "authorizedSigners": [
+    {
+      "name": "Bryan Maiden",
+      "role": "SUPERADMIN",
+      "authority": "Governor / Primary Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "ADMIN",
+      "authority": "Security Approver"
+    },
+    {
+      "name": "Settlement Executor",
+      "role": "EXECUTOR",
+      "authority": "Settlement Executor"
+    },
+    {
+      "name": "Treasury",
+      "role": "APPROVER",
+      "authority": "Treasury Approver"
+    }
+  ],
+  "releaseCodes": {
+    "certificateHash": "fe9d9a12e34cc1e30791af71dc3e3d6e",
+    "settlementTxId": "KESF-20260323-2f188c58",
+    "releaseId": "REL-20260323175738-698fcd",
+    "complianceCertNo": "CC-20260323-996baf79",
+    "primaryPidCode": "PID-P-B9D8F870",
+    "secondaryPidCode": "PID-S-0F49D274",
+    "verificationHash": "8ba3453045bcc233b959154f8a61bcad",
+    "ottCode": "OTT-20260323175738-B0A5C8B6"
+  },
+  "outputFiles": {
+    "executionResults": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/execution_results_20260323_175738.json",
+    "mt103": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/MT103_KORE-TXN-KOPS1-ACH-20260323-6BA315_20260323_175738.fin",
+    "pacs008": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/PACS008_KOPS1-ACH-20260323-6BA315_20260323_175738.json",
+    "mt199": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/MT199_KOPS1-ACH-20260323-6BA315_20260323_175738.json",
+    "traces": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/Traces_20260323_175738.json",
+    "ledgerEntries": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/Ledger_Entries_20260323_175738.json",
+    "complianceCertificate": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/Compliance_Certificate_20260323_175738.json",
+    "pdf": "WF_Treasury_50K_USD_Guy_Vandal_RBC_ACH_20260323_175738/ACH_Direct_Debit_Guy_Vandal_RBC_50K_20260323_175738.pdf"
+  },
+  "status": "SETTLED"
+}
