@@ -6,7 +6,7 @@ namespace KoreNet.Correspondent.Infrastructure.Persistence;
 /// <summary>
 /// Design-time factory for EF Core migrations.
 /// </summary>
-public class DesignTimeCorrespondentDbContextFactory : IDesignTimeDbContextFactory<CorrespondentDbContext>
+public sealed class DesignTimeCorrespondentDbContextFactory : IDesignTimeDbContextFactory<CorrespondentDbContext>
 {
     public CorrespondentDbContext CreateDbContext(string[] args)
     {
