@@ -22,7 +22,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.MirrorStatement", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.MirrorStatement", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -66,7 +66,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("MirrorStatements");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.CanonicalTransaction", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.CanonicalTransaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -106,7 +106,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("CanonicalTransactions");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.DeltaLedger", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.DeltaLedger", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -141,7 +141,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("DeltaLedgers");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.Corridor", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.Corridor", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -180,7 +180,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("Corridors");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.CorridorScoreResult", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.CorridorScoreResult", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -217,7 +217,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("CorridorScoreResults");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.CorridorTelemetry", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.CorridorTelemetry", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -248,7 +248,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("CorridorTelemetries");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.CorridorTelemetryRollup", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.CorridorTelemetryRollup", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -291,7 +291,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("CorridorTelemetryRollups");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.ConnectorCertification", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.ConnectorCertification", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -332,7 +332,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("ConnectorCertifications");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.ConnectorExecutionState", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.ConnectorExecutionState", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -380,7 +380,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("ConnectorExecutionStates");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.AlieRouteResult", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.AlieRouteResult", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -415,7 +415,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("AlieRouteResults");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.ExecutionDecision", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.ExecutionDecision", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -454,7 +454,7 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("ExecutionDecisions");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.EvidencePack", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.EvidencePack", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -490,16 +490,16 @@ namespace KoreNet.Correspondent.Infrastructure.Migrations
                     b.ToTable("EvidencePacks");
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.CanonicalTransaction", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.CanonicalTransaction", b =>
                 {
-                    b.HasOne("KoreNet.Correspondent.Core.Entities.MirrorStatement", null)
+                    b.HasOne("KoreNet.Correspondent.Domain.Models.MirrorStatement", null)
                         .WithMany("Transactions")
                         .HasForeignKey("MirrorStatementId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("KoreNet.Correspondent.Core.Entities.MirrorStatement", b =>
+            modelBuilder.Entity("KoreNet.Correspondent.Domain.Models.MirrorStatement", b =>
                 {
                     b.Navigation("Transactions");
                 });
