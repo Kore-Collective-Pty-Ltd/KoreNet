@@ -695,6 +695,7 @@ class StandardBankTreasuryToJukrutiABSA:
             "status": "GOLIVE_INITIALIZED",
         }
         
+        self.results["orchestrator"] = orchestrator_payload
         self.results["golive_orchestrator"] = orchestrator_payload
         print(f"  Workflow ID: {orchestrator_payload['workflowId']}")
         print(f"  Workflow Type: {orchestrator_payload['workflowType']}")
@@ -882,7 +883,7 @@ class StandardBankTreasuryToJukrutiABSA:
             "uetr": self.uetr,
             "selectedRail": "SAMOS_RTGS",
             "routingPath": [
-                {"hop": 1, "entity": "Standard Bank Treasury", "type": "ORIGINATOR"},
+                {"hop": 1, "entity": SOURCE_ACCOUNT["accountName"], "type": "ORIGINATOR"},
                 {"hop": 2, "entity": "SARB SAMOS", "type": "CLEARING_HOUSE"},
                 {"hop": 3, "entity": "ABSA Bank", "type": "BENEFICIARY_BANK"},
                 {"hop": 4, "entity": "Jukruti Logistics", "type": "BENEFICIARY"},
@@ -1211,7 +1212,7 @@ class StandardBankTreasuryToJukrutiABSA:
                     "level": 5,
                     "status": "COMPLETED",
                     "hops": [
-                        {"hop": 1, "entity": "Standard Bank Treasury", "status": "DEBITED", "timestamp": datetime.now(timezone.utc).isoformat()},
+                        {"hop": 1, "entity": SOURCE_ACCOUNT["accountName"], "status": "DEBITED", "timestamp": datetime.now(timezone.utc).isoformat()},
                         {"hop": 2, "entity": "SARB SAMOS", "status": "CLEARED", "timestamp": datetime.now(timezone.utc).isoformat()},
                         {"hop": 3, "entity": "ABSA Bank", "status": "CREDITED", "timestamp": datetime.now(timezone.utc).isoformat()},
                         {"hop": 4, "entity": "Jukruti Logistics", "status": "CREDITED", "timestamp": datetime.now(timezone.utc).isoformat()},
