@@ -37,10 +37,6 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 from pathlib import Path
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
-from email import encoders
 
 try:
     import requests
@@ -86,9 +82,14 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET") or os.getenv("JWT_SECRET")
 LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN") or os.getenv("JWT_BEARER")
-MS_GRAPH_CLIENT_ID = os.getenv("MS_GRAPH_CLIENT_ID", "")
-MS_GRAPH_CLIENT_SECRET = os.getenv("MS_GRAPH_CLIENT_SECRET", "")
-MS_GRAPH_TENANT_ID = os.getenv("MS_GRAPH_TENANT_ID", "")
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+MS_GRAPH_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("MS_GRAPH_TENANT_ID", "") or os.getenv("AZURE_TENANT_ID", "")
+MS_GRAPH_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("MS_GRAPH_CLIENT_ID", "") or os.getenv("AZURE_CLIENT_ID", "")
+MS_GRAPH_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("MS_GRAPH_CLIENT_SECRET", "") or os.getenv("AZURE_CLIENT_SECRET", "")
 
 PRESERVED_ACCOUNTS = {
     "Vault_BOC_CBDC_Reserve": {"currency": "DCCNY", "min_balance": 700_000_000},
@@ -1713,34 +1714,17 @@ class EmailBuilder:
 
         subject = "Treasury Ops Reconciliation Completed - Receipts Attached"
 
-        eml_path = str(self.email_dir / "bank_notice.eml")
-        msg = MIMEMultipart()
-        msg["Subject"] = subject
-        msg["From"] = "ops@korenet.cloud"
-        msg["To"] = (
-            ", ".join(self.config.email_recipients)
-            if self.config.email_recipients else "treasury@bank.com"
-        )
-        msg.attach(MIMEText(body, "plain"))
-
-        with open(eml_path, "w") as f:
-            f.write(msg.as_string())
-
-        txt_path = str(self.email_dir / "bank_notice.txt")
-        with open(txt_path, "w") as f:
-            f.write(f"Subject: {subject}\n\n{body}")
-
-        return {"eml": eml_path, "txt": txt_path, "subject": subject, "body": body}
+        return {"subject": subject, "body": body}
 
     def send_email(self, summary: Dict[str, Any], attachment_path: Optional[str] = None) -> bool:
         if not self.config.send_email:
             logger.info("Email sending disabled")
             return False
 
-        self.build_draft(summary)
+        draft = self.build_draft(summary)
 
         if not MS_GRAPH_TENANT_ID or not MS_GRAPH_CLIENT_ID or not MS_GRAPH_CLIENT_SECRET:
-            logger.warning("MS Graph credentials not configured - email draft saved but not sent")
+            logger.warning("MS Graph credentials not configured - email not sent")
             return False
 
         if not REQUESTS_AVAILABLE:

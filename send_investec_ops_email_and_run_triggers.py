@@ -21,10 +21,14 @@ from datetime import datetime, timezone, timedelta
 # ============================================================================
 
 # Azure Service Principal from environment
-AZURE_SP = json.loads(os.environ.get("Azure_Service_Principal", "{}"))
-TENANT_ID = AZURE_SP.get("tenantId", "")
-CLIENT_ID = AZURE_SP.get("clientId", "")
-CLIENT_SECRET = AZURE_SP.get("clientSecret", "")
+_AZURE_SP_RAW = os.environ.get("Azure_Service_Principal", "{}")
+try:
+    AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    AZURE_SP = {}
+TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
 
 # Email configuration
 FROM_EMAIL = "ops@korenet.cloud"  # M365 mailbox as per user notes
@@ -82,7 +86,7 @@ def send_email_via_graph(access_token, subject, body_html, to_emails, cc_emails=
                 }
             }
         },
-        "saveToSentItems": "true"
+        "saveToSentItems": True
     }
     
     graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
@@ -409,19 +413,10 @@ def main():
             print(f"[!] Email send returned status {response.status_code}")
             print(f"    Response: {response.text}")
             email_status = f"FAILED ({response.status_code})"
-            
-            eml_file = f"/home/ubuntu/repos/KoreNet/investec_ops_email_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
-            with open(eml_file, 'w') as f:
-                f.write(body_html)
-            print(f"[+] Email saved locally: {eml_file}")
     else:
-        print("[!] Failed to obtain access token - saving email locally")
-        email_status = "SAVED_LOCALLY"
-        
-        eml_file = f"/home/ubuntu/repos/KoreNet/investec_ops_email_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
-        with open(eml_file, 'w') as f:
-            f.write(body_html)
-        print(f"[+] Email saved locally: {eml_file}")
+        print("[!] Failed to obtain access token")
+        print("[!] Ensure Azure_Service_Principal env var is configured")
+        email_status = "FAILED (no token)"
     
     print("\n[STEP 2] ACTIVATING KRPT TRIGGERS")
     print("-" * 50)
@@ -447,11 +442,7 @@ def main():
         "triggersFile": triggers_file
     }
     
-    result_file = f"/home/ubuntu/repos/KoreNet/investec_ops_execution_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(result_file, 'w') as f:
-        json.dump(result, f, indent=2)
-    
-    print(f"\nResult saved to: {result_file}")
+    print(f"\nExecution result: {json.dumps(result, indent=2)}")
 
 if __name__ == "__main__":
     main()
