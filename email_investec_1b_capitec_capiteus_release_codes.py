@@ -29,9 +29,8 @@ import uuid
 import hmac
 import hashlib
 import time
-import smtplib
 import requests
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from pathlib import Path
 from email.mime.text import MIMEText
@@ -762,8 +761,8 @@ Session: {self.session_id}
         now = datetime.now(timezone.utc)
         email_id = f"EMAIL-IVES-REL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
-        # Build MIME message
-        msg = MIMEMultipart("alternative")
+        # Build MIME message: multipart/mixed outer, multipart/alternative for text/html
+        msg = MIMEMultipart("mixed")
         msg["From"] = EMAIL_FROM
         msg["To"] = EMAIL_RECIPIENT
         msg["Subject"] = email_content["subject"]
@@ -775,13 +774,15 @@ Session: {self.session_id}
         msg["X-Priority"] = "1"
         msg["X-Mailer"] = "KoreNet Investec OpenBanking/v7.7.7"
 
-        # Attach text and HTML parts
+        # Nested alternative container for text/html body parts
+        msg_alternative = MIMEMultipart("alternative")
         text_part = MIMEText(email_content["text_body"], "plain")
         html_part = MIMEText(email_content["html_body"], "html")
-        msg.attach(text_part)
-        msg.attach(html_part)
+        msg_alternative.attach(text_part)
+        msg_alternative.attach(html_part)
+        msg.attach(msg_alternative)
 
-        # Attach the release codes as JSON
+        # Attach the release codes as JSON file
         release_json = json.dumps(self.release_data, indent=2, default=str)
         json_attachment = MIMEBase("application", "json")
         json_attachment.set_payload(release_json.encode("utf-8"))
