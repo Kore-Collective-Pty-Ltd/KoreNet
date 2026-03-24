@@ -227,7 +227,7 @@ def get_lick_headers(body_dict: Dict[str, Any]) -> Dict[str, str]:
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
-    message = (body_json + timestamp).encode("utf-8")
+    message = (body_json + "\n" + timestamp).encode("utf-8")
     secret_bytes = lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
 
