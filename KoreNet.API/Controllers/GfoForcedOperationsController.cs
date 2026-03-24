@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -812,7 +810,7 @@ namespace KoreNet.API.Controllers
         {
             var bytes = new byte[4];
             RandomNumberGenerator.Fill(bytes);
-            return $"FORC-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(bytes).ToUpper()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(bytes).ToUpper()}";
         }
 
         private static string ComputeHmac(string payload, string variant)
