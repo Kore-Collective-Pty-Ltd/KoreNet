@@ -215,7 +215,7 @@ def send_email_via_graph(
             "from": {"emailAddress": {"address": from_email}},
             "importance": "high",
         },
-        "saveToSentItems": "true",
+        "saveToSentItems": True,
     }
 
     # Attach files if provided
@@ -1221,7 +1221,7 @@ Session: {self.session_id}
         else:
             print(f"  Service Bus publish: FAILED — recording locally")
 
-        # Also publish per-topic signals for bank.signals and sentinel.enforcement
+        # Also publish per-topic signals for bank.signals and korenet.txn.trace
         for extra_topic_type in ["bank.signals", "korenet.txn.trace"]:
             signal_event = {
                 "sessionId": self.session_id,
