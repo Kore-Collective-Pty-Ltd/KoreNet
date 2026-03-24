@@ -22,10 +22,11 @@ VALIDITY:                Perpetual (No Expiry)
                             DEPOSITOR INFORMATION
 
 Entity Name:             Strategic Five Energy Pty Ltd
-Registration Number:     2020/118214/07
+Registration Number:     2014/169812/07
 Entity Type:             Proprietary Limited Company
 Jurisdiction:            Republic of South Africa
 Regulatory Status:       SARB Approved, FIC Compliant
+Custodial Capacity:      Custodian on behalf of Kore Collective Pty Ltd
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -40,7 +41,7 @@ Branch Address:          Durban, South Africa
 
 Account Number:          9500000763064458
 Account Type:            DEVELOPMENT_FINANCE
-Account Holder:          Strategic Five Energy Pty Ltd
+Account Holder:          Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 Account Status:          ACTIVE - VERIFIED
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -48,10 +49,10 @@ Account Status:          ACTIVE - VERIFIED
                           LEDGER DEPOSIT DETAILS
 
 Primary Currency:        ZAR (South African Rand)
-Deposit Amount:          R 1,000,000,000.00
-Amount in Words:         ONE BILLION SOUTH AFRICAN RAND
+Deposit Amount:          R 20,000,000,000.00
+Amount in Words:         TWENTY BILLION SOUTH AFRICAN RAND
 
-USD Equivalent:          $ 54,054,054.05
+USD Equivalent:          $ 1,081,081,081.08
 Exchange Rate:           1 USD = 18.50 ZAR (Indicative)
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -129,8 +130,9 @@ ULL Anchor:              ULL-SNAPSHOT-1763064458
 
                           CERTIFICATION STATEMENT
 
-This document certifies that Strategic Five Energy Pty Ltd (Registration: 2020/118214/07)
-maintains a ledger deposit of ONE BILLION SOUTH AFRICAN RAND (R 1,000,000,000.00)
+This document certifies that Strategic Five Energy Pty Ltd (Registration: 2014/169812/07),
+acting as Custodian on behalf of Kore Collective Pty Ltd (Registration: 2020/118214/07),
+maintains a ledger deposit of TWENTY BILLION SOUTH AFRICAN RAND (R 20,000,000,000.00)
 with Ithala Development Finance Corporation (SWIFT: ITHLZAJJ) in account number 9500000763064458.
 
 This deposit constitutes unencumbered, immediately available liquid reserves that
@@ -178,7 +180,7 @@ Verification Hotline:    +27 11 XXX XXXX (24/7 Corporate Banking)
                     DIGITALLY CERTIFIED AND NOTARIZED
 
 Issued by:               Ithala Development Finance Corporation
-On behalf of:            Strategic Five Energy Pty Ltd
+On behalf of:            Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 Date of Issue:           13 November 2025 at 20:07:38 UTC
 Place of Issue:          Durban, South Africa
 

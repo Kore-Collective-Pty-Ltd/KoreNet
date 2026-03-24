@@ -13,7 +13,7 @@
 
 DOCUMENT DATE:           13 November 2025
 ACCOUNT NUMBER:          9500000763064458
-ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd
+ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 BANK:                    Ithala Development Finance Corporation
 SWIFT CODE:              ITHLZAJJ
 
@@ -240,7 +240,7 @@ REPORT SUSPICIOUS ACTIVITY: fraud@ithl.co.za
                     END OF DEPOSIT INSTRUCTIONS
 
 This document provides comprehensive instructions for depositing funds to the
-ledger account maintained by Strategic Five Energy Pty Ltd with Ithala Development Finance Corporation.
+ledger account maintained by Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd) with Ithala Development Finance Corporation.
 
 For additional assistance, please contact Corporate Banking.
 
