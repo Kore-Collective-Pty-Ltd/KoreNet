@@ -7,13 +7,13 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
                     COLLATERAL USAGE GUIDE
-                    FOR Kore Collective Pty Ltd
+                    FOR Strategic Five Energy Pty Ltd
 
 ═══════════════════════════════════════════════════════════════════════════════
 
 DOCUMENT DATE:           13 November 2025
 ACCOUNT NUMBER:          9500000763064458
-ACCOUNT HOLDER:          Kore Collective Pty Ltd
+ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd
 BANK:                    Ithala Development Finance Corporation
 LEDGER BALANCE:          R 1,000,000,000.00
 
@@ -51,7 +51,7 @@ REQUIREMENTS:
   ✓ Board resolution authorizing pledge
   ✓ Legal opinion on authority to pledge
   ✓ Credit application and financial statements
-  ✓ Dual signatory authorization
+  ✓ Sole signatory authorization
 
 CONTACT:                 Corporate Lending Division
 Email:                   lending@ithl.co.za
@@ -333,12 +333,9 @@ LEGAL & DOCUMENTATION:
 
 All collateral pledges and facility applications must be authorized by:
 
-Primary Signatory:       Bryan Maiden (BW Maiden Governor)
-Secondary Signatory:     General Benjii
-Alternative Signatory:   Francis van Heerden
-Corporate Authority:     Kore Society Sovereign DAO Cooperative
+Sole Signatory:          Jonathan Gumbi
 
-SIGNATURE REQUIREMENT:   Dual signature (any 2 of above)
+SIGNATURE REQUIREMENT:   Sole signature (Jonathan Gumbi)
 BOARD RESOLUTION:        Required for facilities >R 100 million
 LEGAL OPINION:           Required for all collateral pledges
 
