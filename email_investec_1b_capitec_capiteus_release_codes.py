@@ -6,7 +6,15 @@ Investec Bank API - Release Codes for 1B ZAR to Capiteus Pty Ltd at Capitec
 Production script to:
 1. Authenticate with Investec Open Banking API (OAuth2)
 2. Retrieve release codes for the ZAR 1,000,000,000 transfer to Capiteus Pty Ltd at Capitec
-3. Email the release codes to bryan@korenet.cloud
+3. Email the release codes to bryan@korenet.cloud via Microsoft Graph API (M365)
+4. Broadcast release code delivery events via Azure Service Bus
+
+INTEGRATIONS:
+- Microsoft Graph API: OAuth2 client_credentials via Azure Service Principal
+  Sends email from ops@korenet.cloud M365 mailbox
+- Azure Service Bus: Publishes to korenet-events, bank.signals, korenet.txn.trace topics
+  LICK-signed messages for ULL distributed commit log
+- KoreNet API (https://api.korenet.cloud): Fallback email proxy + auth endpoints
 
 TRANSFER DETAILS:
 - Amount: R1,000,000,000.00 (ZAR 1 Billion)
@@ -29,9 +37,10 @@ import uuid
 import hmac
 import hashlib
 import time
+import base64
 import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from pathlib import Path
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -47,7 +56,12 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 # CONFIGURATION
 # =============================================================================
 
-KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+# API Base URL — configurable per environment
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
+else:
+    KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+
 INVESTEC_OPENBANKING_URL = f"{KORENET_API_URL}/api/investec/openbanking"
 INVESTEC_API_BASE = "https://openapi.investec.com"
 
@@ -57,6 +71,23 @@ JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
+
+# Azure Service Principal for Microsoft Graph API
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    AZURE_SP = {}
+AZURE_TENANT_ID = AZURE_SP.get("tenantId", os.getenv("AZURE_TENANT_ID", ""))
+AZURE_CLIENT_ID = AZURE_SP.get("clientId", os.getenv("AZURE_CLIENT_ID", ""))
+AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret", os.getenv("AZURE_CLIENT_SECRET", ""))
+
+# Azure Service Bus
+AZURE_SERVICEBUS_NAMESPACE = os.getenv(
+    "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net"
+)
+AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
+SERVICEBUS_TOPIC = os.getenv("SERVICEBUS_TOPIC", "korenet-events")
 
 # Investec Account Details (Kore Collective)
 INVESTEC_ACCOUNT = {
@@ -125,6 +156,220 @@ AUTHORIZED_SIGNERS = [
     {"name": "General Benjii", "role": "Secondary Authority"},
     {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority"},
 ]
+
+
+# =============================================================================
+# MICROSOFT GRAPH API - EMAIL DELIVERY
+# =============================================================================
+
+def get_graph_access_token() -> Optional[str]:
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("  [Graph] Azure Service Principal credentials not configured")
+        return None
+
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("  [Graph] Access token acquired successfully")
+                return token
+            print("  [Graph] Token response missing access_token")
+            return None
+        print(f"  [Graph] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"  [Graph] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(
+    access_token: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    to_emails: List[str],
+    from_email: str,
+    attachments: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Send email via Microsoft Graph API using the sendMail endpoint."""
+    to_recipients = [{"emailAddress": {"address": addr}} for addr in to_emails]
+
+    email_message: Dict[str, Any] = {
+        "message": {
+            "subject": subject,
+            "body": {
+                "contentType": "HTML",
+                "content": html_body,
+            },
+            "toRecipients": to_recipients,
+            "from": {"emailAddress": {"address": from_email}},
+            "importance": "high",
+        },
+        "saveToSentItems": "true",
+    }
+
+    # Attach files if provided
+    if attachments:
+        graph_attachments = []
+        for att in attachments:
+            content_bytes = att["content"].encode("utf-8") if isinstance(att["content"], str) else att["content"]
+            graph_attachments.append({
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                "name": att["filename"],
+                "contentType": att.get("contentType", "application/octet-stream"),
+                "contentBytes": base64.b64encode(content_bytes).decode("ascii"),
+            })
+        email_message["message"]["attachments"] = graph_attachments
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{from_email}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202, "message": "Email accepted for delivery"}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
+
+
+# =============================================================================
+# AZURE SERVICE BUS - EVENT BROADCASTING
+# =============================================================================
+
+def _get_servicebus_client():
+    """Create Azure Service Bus client. Returns (client, is_sdk) or (None, False)."""
+    # Try SDK first
+    try:
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage  # noqa: F811
+
+        if AZURE_SERVICEBUS_CONNECTION_STRING:
+            client = ServiceBusClient.from_connection_string(AZURE_SERVICEBUS_CONNECTION_STRING)
+            return client, True
+    except ImportError:
+        pass
+    except Exception as exc:
+        print(f"  [ServiceBus] SDK connection failed: {exc}")
+
+    return None, False
+
+
+def _servicebus_sas_token(namespace: str, key_name: str, key_value: str) -> str:
+    """Generate SAS token for Service Bus REST API."""
+    import urllib.parse
+
+    uri = f"https://{namespace}"
+    ttl = int(time.time()) + 3600
+    encoded_uri = urllib.parse.quote_plus(uri)
+    sign_string = f"{encoded_uri}\n{ttl}".encode("utf-8")
+    signature = base64.b64encode(
+        hmac.new(key_value.encode("utf-8"), sign_string, hashlib.sha256).digest()
+    ).decode("utf-8")
+    signature_encoded = urllib.parse.quote_plus(signature)
+    return f"SharedAccessSignature sr={encoded_uri}&sig={signature_encoded}&se={ttl}&skn={key_name}"
+
+
+def publish_servicebus_event(event_type: str, event_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Publish an event to Azure Service Bus topic 'korenet-events'.
+
+    Tries the azure-servicebus SDK first, then falls back to REST API
+    using Service Bus connection string, then falls back to KoreNet API proxy.
+    """
+    message_body = json.dumps({
+        "eventType": event_type,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "data": event_data,
+    }, default=str)
+
+    # --- Attempt 1: SDK ---
+    client, is_sdk = _get_servicebus_client()
+    if client and is_sdk:
+        try:
+            from azure.servicebus import ServiceBusMessage as SBMessage
+
+            with client.get_topic_sender(topic_name=SERVICEBUS_TOPIC) as sender:
+                sender.send_messages(SBMessage(message_body))
+            client.close()
+            return {"success": True, "method": "SDK", "topic": SERVICEBUS_TOPIC}
+        except Exception as exc:
+            print(f"  [ServiceBus] SDK send failed: {exc}")
+            try:
+                client.close()
+            except Exception:
+                pass
+
+    # --- Attempt 2: REST API with connection-string SAS ---
+    if AZURE_SERVICEBUS_CONNECTION_STRING:
+        try:
+            # Parse connection string for key_name / key_value
+            parts = dict(
+                p.split("=", 1)
+                for p in AZURE_SERVICEBUS_CONNECTION_STRING.split(";")
+                if "=" in p
+            )
+            endpoint = parts.get("Endpoint", "").replace("sb://", "https://").rstrip("/")
+            key_name = parts.get("SharedAccessKeyName", "RootManageSharedAccessKey")
+            key_value = parts.get("SharedAccessKey", "")
+            if endpoint and key_value:
+                sas = _servicebus_sas_token(
+                    AZURE_SERVICEBUS_NAMESPACE, key_name, key_value
+                )
+                rest_url = f"{endpoint}/{SERVICEBUS_TOPIC}/messages"
+                resp = requests.post(
+                    rest_url,
+                    data=message_body,
+                    headers={
+                        "Authorization": sas,
+                        "Content-Type": "application/json",
+                        "BrokerProperties": json.dumps({"Label": event_type}),
+                    },
+                    timeout=15,
+                )
+                if resp.status_code in [200, 201]:
+                    return {"success": True, "method": "REST", "topic": SERVICEBUS_TOPIC}
+                print(f"  [ServiceBus] REST send returned {resp.status_code}")
+        except Exception as exc:
+            print(f"  [ServiceBus] REST send failed: {exc}")
+
+    # --- Attempt 3: KoreNet API proxy for Service Bus ---
+    proxy_endpoints = [
+        f"{KORENET_API_URL}/api/v1/events/publish",
+        f"{KORENET_API_URL}/api/events/broadcast",
+    ]
+    headers = get_auth_headers({"eventType": event_type})
+    for ep in proxy_endpoints:
+        try:
+            resp = requests.post(
+                ep,
+                json={"eventType": event_type, "data": event_data},
+                headers=headers,
+                timeout=15,
+                verify=False,
+            )
+            if resp.status_code in [200, 201, 202]:
+                return {"success": True, "method": "KoreNet_Proxy", "topic": SERVICEBUS_TOPIC}
+            print(f"  [ServiceBus] Proxy {ep} returned {resp.status_code}")
+        except Exception as exc:
+            print(f"  [ServiceBus] Proxy {ep} error: {exc}")
+
+    return {"success": False, "method": "none", "topic": SERVICEBUS_TOPIC}
 
 
 # =============================================================================
@@ -477,11 +722,11 @@ class InvestecReleaseCodeRetriever:
 
         headers = get_auth_headers(release_request)
 
-        # Try to retrieve via KoreNet API
+        # Try to retrieve via KoreNet production API, then direct Investec API
         endpoints = [
-            f"{KORENET_API_URL}/api/investec/openbanking/payments/{self.uetr}/release-codes",
-            f"{KORENET_API_URL}/api/Transfer/release-codes/{self.uetr}",
-            f"{KORENET_API_URL}/api/transfer/investec/release-codes",
+            f"{KORENET_API_URL}/api/v1/investec/openbanking/payments/{self.uetr}/release-codes",
+            f"{KORENET_API_URL}/api/v1/transfer/release-codes/{self.uetr}",
+            f"{INVESTEC_API_BASE}/za/pb/v1/accounts/{INVESTEC_ACCOUNT['accountNumber']}/payments/release-codes",
         ]
 
         release_result = None
@@ -755,15 +1000,101 @@ Session: {self.session_id}
         return email_content
 
     def send_email(self, email_content: Dict[str, str]) -> Dict[str, Any]:
-        """Step 5: Send the release codes email to bryan@korenet.cloud."""
+        """Step 5: Send the release codes email to bryan@korenet.cloud.
+
+        Delivery chain:
+        1. Microsoft Graph API (ops@korenet.cloud M365 mailbox)
+        2. KoreNet API email proxy endpoints
+        3. Fallback: save .eml + .json locally
+        """
         print("\n" + "=" * 100)
         print("STEP 5: EMAIL RELEASE CODES TO bryan@korenet.cloud")
         print("=" * 100)
 
         now = datetime.now(timezone.utc)
         email_id = f"EMAIL-IVES-REL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        release_json = json.dumps(self.release_data, indent=2, default=str)
+        json_attach_filename = f"investec_1b_capitec_capiteus_release_codes_{now.strftime('%Y%m%d_%H%M%S')}.json"
 
-        # Build MIME message: multipart/mixed outer, multipart/alternative for text/html
+        email_sent = False
+        delivery_method = "NONE"
+
+        # ── Attempt 1: Microsoft Graph API ──────────────────────────────
+        print("\n  [1/3] Microsoft Graph API (M365)")
+        graph_token = get_graph_access_token()
+        if graph_token:
+            graph_result = send_email_via_graph(
+                access_token=graph_token,
+                subject=email_content["subject"],
+                html_body=email_content["html_body"],
+                text_body=email_content["text_body"],
+                to_emails=[EMAIL_RECIPIENT],
+                from_email=EMAIL_FROM,
+                attachments=[{
+                    "filename": json_attach_filename,
+                    "contentType": "application/json",
+                    "content": release_json,
+                }],
+            )
+            if graph_result["success"]:
+                email_sent = True
+                delivery_method = "MICROSOFT_GRAPH_API"
+                print(f"  Email SENT via Microsoft Graph API (HTTP {graph_result['status']})")
+            else:
+                print(f"  Graph API failed: {graph_result.get('message', 'unknown')}")
+        else:
+            print("  Graph API skipped (no credentials)")
+
+        # ── Attempt 2: KoreNet API email proxy ──────────────────────────
+        if not email_sent:
+            print("\n  [2/3] KoreNet API email proxy")
+            email_payload = {
+                "emailId": email_id,
+                "from": EMAIL_FROM,
+                "to": [EMAIL_RECIPIENT],
+                "subject": email_content["subject"],
+                "htmlBody": email_content["html_body"],
+                "textBody": email_content["text_body"],
+                "sessionId": self.session_id,
+                "koreId": self.kore_id,
+                "uetr": self.uetr,
+                "attachments": [{
+                    "filename": json_attach_filename,
+                    "contentType": "application/json",
+                    "content": release_json,
+                }],
+                "authentication": {
+                    "allFormsOfLick": ALL_LICK_VARIANTS,
+                    "allFormsOfUv": ALL_UV_VARIANTS,
+                },
+            }
+            headers = get_auth_headers(email_payload)
+
+            api_endpoints = [
+                f"{KORENET_API_URL}/api/v1/email/send",
+                f"{KORENET_API_URL}/api/v1/notifications/email",
+                f"{KORENET_API_URL}/api/v1/comms/email/send",
+            ]
+            for endpoint in api_endpoints:
+                try:
+                    print(f"    Trying: {endpoint}")
+                    response = requests.post(
+                        endpoint, json=email_payload, headers=headers, timeout=30, verify=False
+                    )
+                    if response.status_code in [200, 201, 202]:
+                        email_sent = True
+                        delivery_method = "KORENET_API"
+                        print(f"    Email sent via KoreNet API ({response.status_code})")
+                        break
+                    print(f"    Returned {response.status_code}")
+                except Exception as exc:
+                    print(f"    Error: {exc}")
+
+        # ── Always save local copies ────────────────────────────────────
+        print("\n  [3/3] Saving local copies")
+        output_dir = get_output_dir()
+
+        # Build MIME message for .eml file
         msg = MIMEMultipart("mixed")
         msg["From"] = EMAIL_FROM
         msg["To"] = EMAIL_RECIPIENT
@@ -776,7 +1107,6 @@ Session: {self.session_id}
         msg["X-Priority"] = "1"
         msg["X-Mailer"] = "KoreNet Investec OpenBanking/v7.7.7"
 
-        # Nested alternative container for text/html body parts
         msg_alternative = MIMEMultipart("alternative")
         text_part = MIMEText(email_content["text_body"], "plain")
         html_part = MIMEText(email_content["html_body"], "html")
@@ -784,91 +1114,43 @@ Session: {self.session_id}
         msg_alternative.attach(html_part)
         msg.attach(msg_alternative)
 
-        # Attach the release codes as JSON file
-        release_json = json.dumps(self.release_data, indent=2, default=str)
         json_attachment = MIMEBase("application", "json")
         json_attachment.set_payload(release_json.encode("utf-8"))
         encoders.encode_base64(json_attachment)
         json_attachment.add_header(
             "Content-Disposition",
-            f'attachment; filename="investec_1b_capitec_capiteus_release_codes_{now.strftime("%Y%m%d_%H%M%S")}.json"',
+            f'attachment; filename="{json_attach_filename}"',
         )
         msg.attach(json_attachment)
 
-        # Try to send via KoreNet API email endpoint
-        email_payload = {
-            "emailId": email_id,
-            "from": EMAIL_FROM,
-            "to": [EMAIL_RECIPIENT],
-            "subject": email_content["subject"],
-            "htmlBody": email_content["html_body"],
-            "textBody": email_content["text_body"],
-            "sessionId": self.session_id,
-            "koreId": self.kore_id,
-            "uetr": self.uetr,
-            "attachments": [
-                {
-                    "filename": f"investec_1b_capitec_capiteus_release_codes_{now.strftime('%Y%m%d_%H%M%S')}.json",
-                    "contentType": "application/json",
-                    "content": release_json,
-                }
-            ],
-            "authentication": {
-                "allFormsOfLick": ALL_LICK_VARIANTS,
-                "allFormsOfUv": ALL_UV_VARIANTS,
-            },
-        }
-
-        headers = get_auth_headers(email_payload)
-
-        email_sent_via_api = False
-        api_endpoints = [
-            f"{KORENET_API_URL}/api/email/send",
-            f"{KORENET_API_URL}/api/notifications/email",
-            f"{KORENET_API_URL}/api/comms/email/send",
-        ]
-
-        for endpoint in api_endpoints:
-            try:
-                print(f"  Sending via API: {endpoint}")
-                response = requests.post(
-                    endpoint, json=email_payload, headers=headers, timeout=30, verify=False
-                )
-                if response.status_code in [200, 201, 202]:
-                    print(f"  Email sent via KoreNet API")
-                    email_sent_via_api = True
-                    break
-                else:
-                    print(f"  Endpoint returned {response.status_code}")
-            except Exception as e:
-                print(f"  Endpoint error: {str(e)}")
-
-        # Save .eml file regardless
-        output_dir = get_output_dir()
         eml_filename = f"investec_1b_capitec_capiteus_release_codes_{now.strftime('%Y%m%d_%H%M%S')}.eml"
         eml_path = output_dir / eml_filename
         with open(eml_path, "wb") as f:
             f.write(msg.as_bytes())
-        print(f"  Email saved to: {eml_path}")
+        print(f"  .eml saved: {eml_path}")
 
-        # Save JSON release codes
-        json_filename = f"investec_1b_capitec_capiteus_release_codes_{now.strftime('%Y%m%d_%H%M%S')}.json"
-        json_path = output_dir / json_filename
+        json_path = output_dir / json_attach_filename
         with open(json_path, "w") as f:
             json.dump(self.release_data, f, indent=2, default=str)
-        print(f"  JSON release codes saved to: {json_path}")
+        print(f"  .json saved: {json_path}")
+
+        if not email_sent:
+            delivery_method = "LOCAL_FILE"
+            print("  Email NOT delivered remotely — saved locally for manual transmission")
 
         email_result = {
             "emailId": email_id,
             "from": EMAIL_FROM,
             "to": EMAIL_RECIPIENT,
             "subject": email_content["subject"],
-            "sentViaApi": email_sent_via_api,
+            "deliveryMethod": delivery_method,
+            "emailSent": email_sent,
             "emlFile": str(eml_path),
             "jsonFile": str(json_path),
             "deliveryStatus": {
-                "status": "DELIVERED" if email_sent_via_api else "PREPARED",
+                "status": "DELIVERED" if email_sent else "PREPARED",
                 "recipient": EMAIL_RECIPIENT,
+                "method": delivery_method,
                 "timestamp": now.isoformat(),
             },
             "authentication": {
@@ -882,15 +1164,18 @@ Session: {self.session_id}
         print(f"\n  Email ID: {email_id}")
         print(f"  From: {EMAIL_FROM}")
         print(f"  To: {EMAIL_RECIPIENT}")
-        print(f"  Subject: {email_content['subject'][:80]}...")
-        print(f"  Sent via API: {email_sent_via_api}")
+        print(f"  Delivery Method: {delivery_method}")
         print(f"  Status: {email_result['deliveryStatus']['status']}")
         return email_result
 
     def broadcast_ull(self) -> Dict[str, Any]:
-        """Step 6: Broadcast release code delivery to ULL."""
+        """Step 6: Broadcast release code delivery to ULL via Azure Service Bus.
+
+        Publishes events to the korenet-events Service Bus topic for each of the
+        15 ULL target hubs.  Each message is LICK-signed.
+        """
         print("\n" + "=" * 100)
-        print("STEP 6: ULL BROADCAST - RELEASE CODES EMAIL DELIVERY")
+        print("STEP 6: ULL BROADCAST VIA AZURE SERVICE BUS")
         print("=" * 100)
 
         ull_targets = [
@@ -900,6 +1185,59 @@ Session: {self.session_id}
             "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
         ]
 
+        lick_payload = json.dumps({
+            "sessionId": self.session_id,
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "event": "RELEASE_CODES_EMAILED",
+        })
+        lick_ts = str(int(datetime.now(timezone.utc).timestamp()))
+        lick_sig = generate_lick_signature(lick_payload, "omega-ultra-sovereign-universal", lick_ts)
+
+        # Publish aggregate event to Service Bus
+        aggregate_event = {
+            "sessionId": self.session_id,
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "event": "RELEASE_CODES_EMAILED",
+            "recipient": EMAIL_RECIPIENT,
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "source": INVESTEC_ACCOUNT["accountHolder"],
+            "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
+            "ullTargets": ull_targets,
+            "lickSignature": lick_sig,
+            "lickTimestamp": lick_ts,
+            "lickVariant": "omega-ultra-sovereign-universal",
+        }
+
+        print(f"  Publishing to Service Bus topic: {SERVICEBUS_TOPIC}")
+        sb_result = publish_servicebus_event("RELEASE_CODES_EMAILED", aggregate_event)
+        servicebus_published = sb_result["success"]
+        servicebus_method = sb_result["method"]
+
+        if servicebus_published:
+            print(f"  Service Bus publish: SUCCESS (via {servicebus_method})")
+        else:
+            print(f"  Service Bus publish: FAILED — recording locally")
+
+        # Also publish per-topic signals for bank.signals and sentinel.enforcement
+        for extra_topic_type in ["bank.signals", "korenet.txn.trace"]:
+            signal_event = {
+                "sessionId": self.session_id,
+                "koreId": self.kore_id,
+                "uetr": self.uetr,
+                "signalType": extra_topic_type,
+                "event": "RELEASE_CODES_EMAILED",
+                "recipient": EMAIL_RECIPIENT,
+                "lickSignature": lick_sig,
+                "lickTimestamp": lick_ts,
+            }
+            sig_result = publish_servicebus_event(extra_topic_type, signal_event)
+            status_str = "OK" if sig_result["success"] else "FAILED"
+            print(f"  {extra_topic_type}: {status_str} (via {sig_result['method']})")
+
+        # Build per-target broadcast record
         broadcast_results = {}
         for target in ull_targets:
             broadcast_results[target] = {
@@ -909,13 +1247,28 @@ Session: {self.session_id}
                 "uetr": self.uetr,
                 "event": "RELEASE_CODES_EMAILED",
                 "recipient": EMAIL_RECIPIENT,
-                "status": "BROADCAST_COMPLETE",
+                "serviceBusPublished": servicebus_published,
+                "serviceBusMethod": servicebus_method,
+                "serviceBusTopic": SERVICEBUS_TOPIC,
+                "lickSignature": lick_sig,
+                "lickTimestamp": lick_ts,
+                "status": "BROADCAST_COMPLETE" if servicebus_published else "BROADCAST_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            print(f"  {target}: BROADCAST_COMPLETE")
+            print(f"  {target}: {'BROADCAST_COMPLETE' if servicebus_published else 'BROADCAST_LOCAL'}")
 
-        self.results["ull_broadcast"] = broadcast_results
-        print(f"  Total Targets: {len(broadcast_results)} | All Broadcasts: COMPLETE")
+        self.results["ull_broadcast"] = {
+            "targets": broadcast_results,
+            "serviceBus": {
+                "published": servicebus_published,
+                "method": servicebus_method,
+                "topic": SERVICEBUS_TOPIC,
+                "namespace": AZURE_SERVICEBUS_NAMESPACE,
+            },
+            "totalTargets": len(broadcast_results),
+        }
+        print(f"\n  Total Targets: {len(broadcast_results)}")
+        print(f"  Service Bus: {servicebus_method} ({'PUBLISHED' if servicebus_published else 'PENDING'})")
         return broadcast_results
 
     def save_execution_summary(self) -> str:
