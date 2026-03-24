@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Send Investec Ops Email and Run KRPT Triggers
-==============================================
+----------------------------------------------
 Uses Microsoft Graph API via Azure Service Principal to send the ops email
 and registers KRPT triggers for SLA tracking.
 """
