@@ -3,7 +3,7 @@ ITHALA DEVELOPMENT FINANCE CORPORATION - 1 BILLION ZAR LEDGER PACKAGE
 ================================================================================
 
 This package contains comprehensive documentation for the 1 Billion ZAR ledger
-deposit maintained by Kore Collective Pty Ltd with Ithala Development Finance Corporation.
+deposit maintained by Strategic Five Energy Pty Ltd with Ithala Development Finance Corporation.
 
 PACKAGE CONTENTS:
 ================================================================================
@@ -36,7 +36,7 @@ PACKAGE CONTENTS:
 ACCOUNT DETAILS:
 ================================================================================
 
-Account Holder:          Kore Collective Pty Ltd
+Account Holder:          Strategic Five Energy Pty Ltd
 Registration:            2020/118214/07
 Bank:                    Ithala Development Finance Corporation
 SWIFT Code:              ITHLZAJJ
