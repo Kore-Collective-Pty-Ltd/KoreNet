@@ -16,11 +16,12 @@
   },
   "owner": {
     "name": "Strategic Five Energy Pty Ltd",
-    "registration": "2020/118214/07",
+    "registration": "2014/169812/07",
+    "custodial_capacity": "Custodian on behalf of Kore Collective Pty Ltd",
     "signatory": "Jonathan Gumbi"
   },
   "financial": {
-    "initial_deposit": "1,000,000,000 ZAR",
+    "initial_deposit": "20,000,000,000 ZAR",
     "credit_line": "20,000,000,000 ZAR",
     "limits": "UNLIMITED"
   },
@@ -78,7 +79,7 @@
       "operation": "Initial Deposit",
       "status": "SUCCESS",
       "details": {
-        "amount": "1,000,000,000 ZAR"
+        "amount": "20,000,000,000 ZAR"
       }
     },
     {
