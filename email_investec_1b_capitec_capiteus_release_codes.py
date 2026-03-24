@@ -283,6 +283,8 @@ def get_auth_headers(body_dict: Optional[Dict[str, Any]] = None) -> Dict[str, st
         try:
             token = generate_jwt_token()
         except Exception:
+            pass
+        if not token:
             try:
                 token = generate_jwt_token_manual()
             except Exception:
