@@ -3,8 +3,14 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using Fabric.Data.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -54,29 +60,16 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/gfo-ops")]
-    [AllowAnonymous]
+    [Authorize]
     public class GfoForcedOperationsController : ControllerBase
     {
         private readonly ILogger<GfoForcedOperationsController> _logger;
-
-        private static readonly string[] LickVariants = new[]
-        {
-            "standard", "enhanced", "military", "sovereign", "quantum", "genesis",
-            "transcendental", "celestial", "omega-prime", "passport", "symbolic",
-            "ultra-global", "full-spectrum", "world-expert", "primeval-grandmaster",
-            "infinity", "infinite", "audit", "apex", "global", "diplomatic",
-            "institutional", "treasury", "central-bank", "reserve", "omnivision",
-            "sentinel", "guardian", "fortress", "nexus", "horizon", "meridian",
-            "zenith", "pinnacle"
-        };
-
-        private static readonly string[] UvModes = new[]
-        {
-            "full", "omnivision", "apex", "genesis", "sovereign", "quantum",
-            "military", "transcendental", "infinity", "world-expert",
-            "primeval-grandmaster", "celestial", "omega-prime", "passport",
-            "symbolic", "ultra-global", "full-spectrum", "audit"
-        };
+        private readonly FabricDbContext _dbContext;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalVisibilityService _visibilityService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IReconciliationService _reconciliationService;
+        private readonly IUniversalAbstractionLayer _ual;
 
         private static readonly string[] UllBroadcastTargets = new[]
         {
@@ -84,9 +77,22 @@ namespace KoreNet.API.Controllers
             "KoreSettlement", "MasterVault", "BALKC"
         };
 
-        public GfoForcedOperationsController(ILogger<GfoForcedOperationsController> logger)
+        public GfoForcedOperationsController(
+            ILogger<GfoForcedOperationsController> logger,
+            FabricDbContext dbContext,
+            IUniversalLickService lickService,
+            IUniversalVisibilityService visibilityService,
+            IAuditTrail auditTrail,
+            IReconciliationService reconciliationService,
+            IUniversalAbstractionLayer ual)
         {
             _logger = logger;
+            _dbContext = dbContext;
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _auditTrail = auditTrail;
+            _reconciliationService = reconciliationService;
+            _ual = ual;
         }
 
         // ==================================================================================
@@ -95,97 +101,68 @@ namespace KoreNet.API.Controllers
 
         /// <summary>GET /api/v1/payments/pending - List pending payments</summary>
         [HttpGet("/api/v1/payments/pending")]
-        public IActionResult GetPaymentsPending()
+        public async Task<IActionResult> GetPaymentsPending()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying pending payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "pending",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("pending", "INITIATED", "SUBMITTED");
         }
 
         /// <summary>GET /api/v1/payments/incomplete - List incomplete payments</summary>
         [HttpGet("/api/v1/payments/incomplete")]
-        public IActionResult GetPaymentsIncomplete()
+        public async Task<IActionResult> GetPaymentsIncomplete()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying incomplete payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "incomplete",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("incomplete", "EXECUTED_NO_ACK", "PENDING_CLEARING");
         }
 
         /// <summary>GET /api/v1/payments/blocked - List blocked payments</summary>
         [HttpGet("/api/v1/payments/blocked")]
-        public IActionResult GetPaymentsBlocked()
+        public async Task<IActionResult> GetPaymentsBlocked()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying blocked payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "blocked",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("blocked", "FROZEN");
         }
 
         /// <summary>GET /api/v1/payments/failed - List failed payments</summary>
         [HttpGet("/api/v1/payments/failed")]
-        public IActionResult GetPaymentsFailed()
+        public async Task<IActionResult> GetPaymentsFailed()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying failed payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "failed",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("failed", "FAILED", "REJECTED", "RETURNED");
         }
 
         /// <summary>GET /api/v1/payments/processing - List processing payments</summary>
         [HttpGet("/api/v1/payments/processing")]
-        public IActionResult GetPaymentsProcessing()
+        public async Task<IActionResult> GetPaymentsProcessing()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying processing payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "processing",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("processing", "SUBMITTED", "PENDING_CLEARING");
         }
 
         /// <summary>GET /api/v1/payments/settled - List settled payments</summary>
         [HttpGet("/api/v1/payments/settled")]
-        public IActionResult GetPaymentsSettled()
+        public async Task<IActionResult> GetPaymentsSettled()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying settled payments");
-            return Ok(new
-            {
-                payments = Array.Empty<object>(),
-                total = 0,
-                state = "settled",
-                timestamp = DateTime.UtcNow
-            });
+            return await GetPaymentsByStateAsync("settled", "SETTLED_CONFIRMED", "SETTLED_POST_CREDIT_PENDING");
         }
 
         /// <summary>GET /api/v1/kip/pending-resyncs - List KIP pending resyncs</summary>
         [HttpGet("/api/v1/kip/pending-resyncs")]
-        public IActionResult GetKipPendingResyncs()
+        public async Task<IActionResult> GetKipPendingResyncs()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying KIP pending resyncs");
+            var items = await _dbContext.SettlementTransactions
+                .Where(t => !t.GlPosted && t.SettledAt.HasValue)
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(500)
+                .Select(t => new { t.Id, t.PaymentId, t.Status, t.Amount, t.Currency, t.CreatedAt })
+                .ToListAsync();
+
             return Ok(new
             {
-                items = Array.Empty<object>(),
-                total = 0,
+                items,
+                total = items.Count,
                 state = "kip_pending",
                 timestamp = DateTime.UtcNow
             });
@@ -193,13 +170,20 @@ namespace KoreNet.API.Controllers
 
         /// <summary>GET /api/v1/vault/transfers/pending - List pending vault transfers</summary>
         [HttpGet("/api/v1/vault/transfers/pending")]
-        public IActionResult GetVaultTransfersPending()
+        public async Task<IActionResult> GetVaultTransfersPending()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying pending vault transfers");
+            var transactions = await _dbContext.SettlementTransactions
+                .Where(t => t.VaultId != null && !t.GlPosted)
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(500)
+                .Select(t => new { t.Id, t.PaymentId, t.VaultId, t.Amount, t.Currency, t.Status, t.CreatedAt })
+                .ToListAsync();
+
             return Ok(new
             {
-                transactions = Array.Empty<object>(),
-                total = 0,
+                transactions,
+                total = transactions.Count,
                 state = "vault_pending",
                 timestamp = DateTime.UtcNow
             });
@@ -207,13 +191,20 @@ namespace KoreNet.API.Controllers
 
         /// <summary>GET /api/v1/escrow/active - List active escrow contracts</summary>
         [HttpGet("/api/v1/escrow/active")]
-        public IActionResult GetEscrowActive()
+        public async Task<IActionResult> GetEscrowActive()
         {
             _logger.LogInformation("[GFO-DISCOVERY] Querying active escrow contracts");
+            var items = await _dbContext.SettlementTransactions
+                .Where(t => t.Status == "Escrow-Pending")
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(500)
+                .Select(t => new { t.Id, t.PaymentId, t.Amount, t.Currency, t.Status, t.CreatedAt })
+                .ToListAsync();
+
             return Ok(new
             {
-                items = Array.Empty<object>(),
-                total = 0,
+                items,
+                total = items.Count,
                 state = "escrow_active",
                 timestamp = DateTime.UtcNow
             });
@@ -221,10 +212,22 @@ namespace KoreNet.API.Controllers
 
         /// <summary>POST /api/v1/payments/promote-to-live - Promote simulation transactions to live</summary>
         [HttpPost("/api/v1/payments/promote-to-live")]
-        public IActionResult PromoteToLive([FromBody] JsonElement request)
+        public async Task<IActionResult> PromoteToLive([FromBody] JsonElement request)
         {
             var operationId = GenerateOperationId("PROMOTE");
             _logger.LogInformation("[GFO-PROMOTE] Promoting transaction to live. OperationId: {OperationId}", operationId);
+
+            var lickResult = await _lickService.GenerateLickSignatureAsync(
+                $"PROMOTE_TO_LIVE:{operationId}:{DateTime.UtcNow:O}",
+                "gfo-ops",
+                HttpContext.RequestAborted);
+
+            await _auditTrail.LogAsync("GFO.PromoteToLive", new
+            {
+                operationId,
+                lickAuthenticated = lickResult.Success,
+                timestamp = DateTime.UtcNow
+            });
 
             return Ok(new
             {
@@ -232,10 +235,7 @@ namespace KoreNet.API.Controllers
                 operationId,
                 operation = "PROMOTE_TO_LIVE",
                 status = "PROMOTED",
-                lickAuthenticated = true,
-                lickVariants = LickVariants.Length,
-                uvVerified = true,
-                uvModes = UvModes.Length,
+                lickAuthenticated = lickResult.Success,
                 apoState = "SPENDABLE",
                 pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                 timestamp = DateTime.UtcNow
@@ -249,9 +249,9 @@ namespace KoreNet.API.Controllers
 
         /// <summary>Force post a transaction to the primary ledger</summary>
         [HttpPost("/api/v1/ledger/force-post")]
-        public IActionResult ForcedPost([FromBody] JsonElement request)
+        public async Task<IActionResult> ForcedPost([FromBody] JsonElement request)
         {
-            return ExecuteForcedOperation("FORCED_POST", 1, request, new
+            return await ExecuteForcedOperationAsync("FORCED_POST", 1, request, new
             {
                 postingType = "IMMEDIATE",
                 ledgerTarget = "PRIMARY",
@@ -733,7 +733,7 @@ namespace KoreNet.API.Controllers
         // SHARED EXECUTION LOGIC
         // ==================================================================================
 
-        private IActionResult ExecuteForcedOperation(string operationName, int opNumber, JsonElement request, object operationSpecific)
+        private async Task<IActionResult> ExecuteForcedOperationAsync(string operationName, int opNumber, JsonElement request, object operationSpecific, CancellationToken ct)
         {
             var operationId = GenerateOperationId(operationName);
             var timestamp = DateTime.UtcNow;
@@ -746,15 +746,27 @@ namespace KoreNet.API.Controllers
             var currency = ExtractString(request, "currency") ?? "USD";
             var sessionId = ExtractString(request, "sessionId");
 
-            // Generate LICK signature
-            var payload = $"{operationName}:{transactionId}:{koreId}:{uetr}:{amount}:{currency}:{timestamp:O}";
-            var standardLick = ComputeHmac(payload, "standard");
-            var universalLick = ComputeHmac(payload, "universal");
-            var sovereignLick = ComputeHmac(payload, "sovereign");
+            // Generate real LICK signature via service
+            var lickPayload = $"{operationName}:{transactionId}:{koreId}:{uetr}:{amount}:{currency}:{timestamp:O}";
+            var lickResult = await _lickService.GenerateLickSignatureAsync(lickPayload, "gfo-ops", ct);
 
             _logger.LogInformation(
                 "[GFO-OP-{OpNumber}] {Operation} executed for TxId={TransactionId}, KoreId={KoreId}. OpId={OperationId}",
                 opNumber, operationName, transactionId, koreId, operationId);
+
+            await _auditTrail.LogAsync($"GFO.{operationName}", new
+            {
+                operationId,
+                opNumber,
+                transactionId,
+                koreId,
+                uetr,
+                amount,
+                currency,
+                sessionId,
+                lickAuthenticated = lickResult.Success,
+                timestamp
+            });
 
             var isTailOp = opNumber >= 14 && opNumber <= 16;
 
@@ -773,18 +785,11 @@ namespace KoreNet.API.Controllers
                 sessionId,
                 lick = new
                 {
-                    authenticated = true,
-                    standard = standardLick,
-                    universal = universalLick,
-                    sovereign = sovereignLick,
-                    variants = LickVariants.Length
-                },
-                uv = new
-                {
-                    verified = true,
-                    modes = UvModes.Length,
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+                    authenticated = lickResult.Success,
+                    signature = lickResult.Signature,
+                    timestamp = lickResult.Timestamp,
+                    nonce = lickResult.Nonce,
+                    algorithm = lickResult.SignatureAlgorithm
                 },
                 ull = new
                 {
