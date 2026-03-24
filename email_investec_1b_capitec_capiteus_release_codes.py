@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Investec Bank API - Release Codes for 1B ZAR to Capiteus Pty Ltd at Capitec
-=============================================================================
+-----------------------------------------------------------------------------
 
 Production script to:
 1. Authenticate with Investec Open Banking API (OAuth2)
