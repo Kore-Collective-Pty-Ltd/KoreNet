@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Investec Bank API - Release Codes for 1B ZAR to Capiteus Pty Ltd at Capitec
-=============================================================================
+-----------------------------------------------------------------------------
 
 Production script to:
 1. Authenticate with Investec Open Banking API (OAuth2)
@@ -42,11 +42,6 @@ import requests
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 from pathlib import Path
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
-from email import encoders
-
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -78,9 +73,9 @@ try:
     AZURE_SP = json.loads(_AZURE_SP_RAW)
 except (json.JSONDecodeError, TypeError):
     AZURE_SP = {}
-AZURE_TENANT_ID = AZURE_SP.get("tenantId", os.getenv("AZURE_TENANT_ID", ""))
-AZURE_CLIENT_ID = AZURE_SP.get("clientId", os.getenv("AZURE_CLIENT_ID", ""))
-AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret", os.getenv("AZURE_CLIENT_SECRET", ""))
+AZURE_TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
 
 # Azure Service Bus
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
@@ -204,6 +199,7 @@ def send_email_via_graph(
     """Send email via Microsoft Graph API using the sendMail endpoint."""
     to_recipients = [{"emailAddress": {"address": addr}} for addr in to_emails]
 
+    # Use HTML as primary body; attach plain-text as inline .txt for non-HTML clients
     email_message: Dict[str, Any] = {
         "message": {
             "subject": subject,
@@ -218,18 +214,28 @@ def send_email_via_graph(
         "saveToSentItems": True,
     }
 
+    # Include plain-text body as attachment for email clients that don't render HTML
+    if text_body:
+        text_bytes = text_body.encode("utf-8")
+        email_message["message"].setdefault("attachments", []).append({
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "message_plaintext.txt",
+            "contentType": "text/plain",
+            "contentBytes": base64.b64encode(text_bytes).decode("ascii"),
+            "isInline": False,
+        })
+
     # Attach files if provided
     if attachments:
-        graph_attachments = []
+        att_list = email_message["message"].setdefault("attachments", [])
         for att in attachments:
             content_bytes = att["content"].encode("utf-8") if isinstance(att["content"], str) else att["content"]
-            graph_attachments.append({
+            att_list.append({
                 "@odata.type": "#microsoft.graph.fileAttachment",
                 "name": att["filename"],
                 "contentType": att.get("contentType", "application/octet-stream"),
                 "contentBytes": base64.b64encode(content_bytes).decode("ascii"),
             })
-        email_message["message"]["attachments"] = graph_attachments
 
     graph_url = f"https://graph.microsoft.com/v1.0/users/{from_email}/sendMail"
     headers = {
@@ -1002,10 +1008,7 @@ Session: {self.session_id}
     def send_email(self, email_content: Dict[str, str]) -> Dict[str, Any]:
         """Step 5: Send the release codes email to bryan@korenet.cloud.
 
-        Delivery chain:
-        1. Microsoft Graph API (ops@korenet.cloud M365 mailbox)
-        2. KoreNet API email proxy endpoints
-        3. Fallback: save .eml + .json locally
+        Delivery: Microsoft Graph API (ops@korenet.cloud M365 mailbox)
         """
         print("\n" + "=" * 100)
         print("STEP 5: EMAIL RELEASE CODES TO bryan@korenet.cloud")
@@ -1019,8 +1022,8 @@ Session: {self.session_id}
         email_sent = False
         delivery_method = "NONE"
 
-        # ── Attempt 1: Microsoft Graph API ──────────────────────────────
-        print("\n  [1/3] Microsoft Graph API (M365)")
+        # ── Microsoft Graph API ─────────────────────────────────────────
+        print("\n  [1/1] Microsoft Graph API (M365)")
         graph_token = get_graph_access_token()
         if graph_token:
             graph_result = send_email_via_graph(
@@ -1044,99 +1047,11 @@ Session: {self.session_id}
                 print(f"  Graph API failed: {graph_result.get('message', 'unknown')}")
         else:
             print("  Graph API skipped (no credentials)")
-
-        # ── Attempt 2: KoreNet API email proxy ──────────────────────────
-        if not email_sent:
-            print("\n  [2/3] KoreNet API email proxy")
-            email_payload = {
-                "emailId": email_id,
-                "from": EMAIL_FROM,
-                "to": [EMAIL_RECIPIENT],
-                "subject": email_content["subject"],
-                "htmlBody": email_content["html_body"],
-                "textBody": email_content["text_body"],
-                "sessionId": self.session_id,
-                "koreId": self.kore_id,
-                "uetr": self.uetr,
-                "attachments": [{
-                    "filename": json_attach_filename,
-                    "contentType": "application/json",
-                    "content": release_json,
-                }],
-                "authentication": {
-                    "allFormsOfLick": ALL_LICK_VARIANTS,
-                    "allFormsOfUv": ALL_UV_VARIANTS,
-                },
-            }
-            headers = get_auth_headers(email_payload)
-
-            api_endpoints = [
-                f"{KORENET_API_URL}/api/v1/email/send",
-                f"{KORENET_API_URL}/api/v1/notifications/email",
-                f"{KORENET_API_URL}/api/v1/comms/email/send",
-            ]
-            for endpoint in api_endpoints:
-                try:
-                    print(f"    Trying: {endpoint}")
-                    response = requests.post(
-                        endpoint, json=email_payload, headers=headers, timeout=30, verify=False
-                    )
-                    if response.status_code in [200, 201, 202]:
-                        email_sent = True
-                        delivery_method = "KORENET_API"
-                        print(f"    Email sent via KoreNet API ({response.status_code})")
-                        break
-                    print(f"    Returned {response.status_code}")
-                except Exception as exc:
-                    print(f"    Error: {exc}")
-
-        # ── Always save local copies ────────────────────────────────────
-        print("\n  [3/3] Saving local copies")
-        output_dir = get_output_dir()
-
-        # Build MIME message for .eml file
-        msg = MIMEMultipart("mixed")
-        msg["From"] = EMAIL_FROM
-        msg["To"] = EMAIL_RECIPIENT
-        msg["Subject"] = email_content["subject"]
-        msg["Message-ID"] = f"<{uuid.uuid4()}@korenet.cloud>"
-        msg["Date"] = now.strftime("%a, %d %b %Y %H:%M:%S +0000")
-        msg["X-KoreNet-Session"] = self.session_id
-        msg["X-KoreNet-KoreID"] = self.kore_id
-        msg["X-KoreNet-UETR"] = self.uetr
-        msg["X-Priority"] = "1"
-        msg["X-Mailer"] = "KoreNet Investec OpenBanking/v7.7.7"
-
-        msg_alternative = MIMEMultipart("alternative")
-        text_part = MIMEText(email_content["text_body"], "plain")
-        html_part = MIMEText(email_content["html_body"], "html")
-        msg_alternative.attach(text_part)
-        msg_alternative.attach(html_part)
-        msg.attach(msg_alternative)
-
-        json_attachment = MIMEBase("application", "json")
-        json_attachment.set_payload(release_json.encode("utf-8"))
-        encoders.encode_base64(json_attachment)
-        json_attachment.add_header(
-            "Content-Disposition",
-            f'attachment; filename="{json_attach_filename}"',
-        )
-        msg.attach(json_attachment)
-
-        eml_filename = f"investec_1b_capitec_capiteus_release_codes_{now.strftime('%Y%m%d_%H%M%S')}.eml"
-        eml_path = output_dir / eml_filename
-        with open(eml_path, "wb") as f:
-            f.write(msg.as_bytes())
-        print(f"  .eml saved: {eml_path}")
-
-        json_path = output_dir / json_attach_filename
-        with open(json_path, "w") as f:
-            json.dump(self.release_data, f, indent=2, default=str)
-        print(f"  .json saved: {json_path}")
+            print("  Ensure Azure_Service_Principal env var is configured")
 
         if not email_sent:
-            delivery_method = "LOCAL_FILE"
-            print("  Email NOT delivered remotely — saved locally for manual transmission")
+            delivery_method = "FAILED"
+            print("  Email NOT delivered — Graph API credentials required")
 
         email_result = {
             "emailId": email_id,
@@ -1145,10 +1060,8 @@ Session: {self.session_id}
             "subject": email_content["subject"],
             "deliveryMethod": delivery_method,
             "emailSent": email_sent,
-            "emlFile": str(eml_path),
-            "jsonFile": str(json_path),
             "deliveryStatus": {
-                "status": "DELIVERED" if email_sent else "PREPARED",
+                "status": "DELIVERED" if email_sent else "FAILED",
                 "recipient": EMAIL_RECIPIENT,
                 "method": delivery_method,
                 "timestamp": now.isoformat(),
@@ -1272,8 +1185,7 @@ Session: {self.session_id}
         return broadcast_results
 
     def save_execution_summary(self) -> str:
-        """Save the complete execution summary."""
-        output_dir = get_output_dir()
+        """Log the complete execution summary."""
         now = datetime.now(timezone.utc)
 
         summary = {
@@ -1291,12 +1203,8 @@ Session: {self.session_id}
             "status": "COMPLETED",
         }
 
-        summary_path = output_dir / f"execution_summary_{now.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(summary_path, "w") as f:
-            json.dump(summary, f, indent=2, default=str)
-
-        print(f"\n  Execution summary saved: {summary_path}")
-        return str(summary_path)
+        print(f"\n  Execution summary: {json.dumps(summary, indent=2, default=str)}")
+        return self.session_id
 
     def execute(self) -> Dict[str, Any]:
         """Execute the complete workflow."""
@@ -1324,8 +1232,8 @@ Session: {self.session_id}
         # Step 6: ULL Broadcast
         self.broadcast_ull()
 
-        # Save summary
-        summary_path = self.save_execution_summary()
+        # Log summary
+        self.save_execution_summary()
 
         print("\n" + "=" * 100)
         print("WORKFLOW COMPLETE")
@@ -1334,27 +1242,9 @@ Session: {self.session_id}
         print(f"KoreID: {self.kore_id}")
         print(f"UETR: {self.uetr}")
         print(f"Release codes emailed to: {EMAIL_RECIPIENT}")
-        print(f"Summary: {summary_path}")
-        print(f"Output Directory: {get_output_dir()}")
         print("=" * 100)
 
         return self.results
-
-
-# =============================================================================
-# OUTPUT DIRECTORY
-# =============================================================================
-
-OUTPUT_DIR: Optional[Path] = None
-
-
-def get_output_dir() -> Path:
-    global OUTPUT_DIR
-    if OUTPUT_DIR is None:
-        timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/investec_1b_capitec_capiteus_release_codes_{timestamp_str}")
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    return OUTPUT_DIR
 
 
 # =============================================================================
