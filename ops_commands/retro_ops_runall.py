@@ -1968,9 +1968,9 @@ class RetroOpsOrchestrator:
             logger.error(f"PDF generation failed: {e}")
 
         email_builder = EmailBuilder(self.config, run_dir)
-        email_paths = email_builder.build_draft(summary_dict)
-        summary_dict["artifact_paths"]["email_eml"] = email_paths.get("eml", "")
-        summary_dict["artifact_paths"]["email_txt"] = email_paths.get("txt", "")
+        email_draft = email_builder.build_draft(summary_dict)
+        summary_dict["artifact_paths"]["email_subject"] = email_draft.get("subject", "")
+        summary_dict["artifact_paths"]["email_body"] = email_draft.get("body", "")
 
         if self.config.send_email:
             email_builder.send_email(summary_dict, pdf_path)
