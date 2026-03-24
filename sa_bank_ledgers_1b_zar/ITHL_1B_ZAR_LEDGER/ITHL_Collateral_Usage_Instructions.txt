@@ -13,9 +13,9 @@
 
 DOCUMENT DATE:           13 November 2025
 ACCOUNT NUMBER:          9500000763064458
-ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd
+ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 BANK:                    Ithala Development Finance Corporation
-LEDGER BALANCE:          R 1,000,000,000.00
+LEDGER BALANCE:          R 20,000,000,000.00
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -23,7 +23,7 @@ LEDGER BALANCE:          R 1,000,000,000.00
 
 ═══════════════════════════════════════════════════════════════════════════════
 
-This 1 Billion ZAR ledger deposit can be utilized as collateral for various
+This 20 Billion ZAR ledger deposit can be utilized as collateral for various
 financial products and services. Below are the approved usage methods:
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -42,7 +42,7 @@ ELIGIBLE PRODUCTS:
   • Asset-based lending
 
 COLLATERAL VALUE:        Up to 95% LTV (Loan-to-Value)
-Maximum Facility:        R 950,000,000 (95% of R 1B)
+Maximum Facility:        R 19,000,000,000 (95% of R 20B)
 Interest Rate:           Prime - 2% to Prime + 1%
 Approval Time:           3-5 business days
 
@@ -73,7 +73,7 @@ ELIGIBLE PRODUCTS:
   • Documentary Collections
 
 COLLATERAL VALUE:        100% cash collateral
-Maximum Facility:        R 1,000,000,000
+Maximum Facility:        R 20,000,000,000
 Fees:                    0.25% - 1.5% per quarter
 Approval Time:           1-2 business days
 
@@ -104,7 +104,7 @@ ELIGIBLE PRODUCTS:
   • Cross-currency swaps
 
 COLLATERAL VALUE:        Initial margin + variation margin
-Maximum Exposure:        R 1,000,000,000 notional
+Maximum Exposure:        R 20,000,000,000 notional
 Margin Requirements:     5% - 20% (depending on product)
 Approval Time:           Same day
 
@@ -166,7 +166,7 @@ ELIGIBLE USES:
   • Central bank operations
 
 COLLATERAL VALUE:        100% settlement backing
-Maximum Daily Limit:     R 1,000,000,000
+Maximum Daily Limit:     R 20,000,000,000
 Settlement Window:       08:00 - 16:00 SAST
 Availability:            Immediate
 
@@ -197,7 +197,7 @@ ELIGIBLE PRODUCTS:
   • Treasury bond subscriptions
 
 COLLATERAL VALUE:        80% - 100% (depending on structure)
-Maximum Investment:      R 1,000,000,000
+Maximum Investment:      R 20,000,000,000
 Expected Returns:        Market-linked
 Approval Time:           5-10 business days
 
@@ -383,7 +383,7 @@ Legal Documentation:     legal@ithl.co.za
 
                     END OF COLLATERAL USAGE INSTRUCTIONS
 
-This document provides comprehensive guidance on utilizing the 1 Billion ZAR
+This document provides comprehensive guidance on utilizing the 20 Billion ZAR
 ledger deposit as collateral for various financial products and services.
 
 For personalized assistance, please contact Corporate Banking.
