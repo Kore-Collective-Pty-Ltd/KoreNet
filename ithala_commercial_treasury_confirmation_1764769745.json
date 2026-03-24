@@ -15,9 +15,9 @@
     "status": "ACTIVE"
   },
   "owner": {
-    "name": "Kore Collective Pty Ltd",
+    "name": "Strategic Five Energy Pty Ltd",
     "registration": "2020/118214/07",
-    "signatory": "Bryan Wayne Maiden"
+    "signatory": "Jonathan Gumbi"
   },
   "financial": {
     "initial_deposit": "1,000,000,000 ZAR",
@@ -48,7 +48,7 @@
     "multicurrency": true
   },
   "internet_banking": {
-    "profile": "bryankore",
+    "profile": "jonathangumbi",
     "enabled": true
   },
   "operations_log": [
@@ -115,7 +115,7 @@
       "operation": "Register Internet Banking",
       "status": "SUCCESS",
       "details": {
-        "profile": "bryankore"
+        "profile": "jonathangumbi"
       }
     },
     {
