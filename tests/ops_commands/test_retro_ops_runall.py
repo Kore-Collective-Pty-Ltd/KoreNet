@@ -516,14 +516,11 @@ class TestEmailBuilder(unittest.TestCase):
             result = builder.build_draft(summary_dict)
 
             self.assertIsInstance(result, dict)
-            self.assertIn("eml", result)
-            self.assertIn("txt", result)
-            self.assertTrue(os.path.exists(result["eml"]))
-            with open(result["txt"], "r") as f:
-                content = f.read()
-                self.assertIn("Treasury Ops Reconciliation Completed", content)
-                self.assertIn("Test Signatory", content)
-                self.assertIn("TEST-RUN-001", content)
+            self.assertIn("subject", result)
+            self.assertIn("body", result)
+            self.assertIn("Treasury Ops Reconciliation Completed", result["subject"])
+            self.assertIn("Test Signatory", result["body"])
+            self.assertIn("TEST-RUN-001", result["body"])
 
 
 class TestZIPBundler(unittest.TestCase):
