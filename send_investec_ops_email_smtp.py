@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Send Investec Ops Email via Microsoft Graph API
-================================================
+------------------------------------------------
 Uses Azure Service Principal for OAuth2 authentication.
 """
 
