@@ -409,10 +409,10 @@ class InvestecReleaseCodeRetriever:
 
         headers = get_auth_headers(auth_request)
 
-        # Try KoreNet proxy first
+        # Try KoreNet proxy first, then direct Investec API
         endpoints = [
             f"{INVESTEC_OPENBANKING_URL}/auth",
-            f"{KORENET_API_URL}/api/investec/openbanking/auth",
+            f"{INVESTEC_API_BASE}/identity/v2/oauth2/token",
         ]
 
         auth_result = None
