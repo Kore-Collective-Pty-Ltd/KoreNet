@@ -56,7 +56,7 @@ public interface ITeamsEscalationService : IEscalationChannelService
 }
 
 /// <summary>
-/// Email (SMTP/SendGrid) escalation channel.
+/// Email (Microsoft Graph API) escalation channel.
 /// </summary>
 public interface IEmailEscalationService : IEscalationChannelService
 {
