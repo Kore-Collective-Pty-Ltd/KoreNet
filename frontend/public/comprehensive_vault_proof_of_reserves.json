@@ -65,7 +65,7 @@
     {
       "vault_id": "ithala_bank_vault",
       "kore_id": "02072501/00112345-7108-0a1b-03e8-000f10fa45fe",
-      "name": "Ithala Bank Vault",
+      "name": "Strategic Five Energy Pty Ltd - Ithala Bank Vault",
       "amount": 125000000.0,
       "currency": "ZAR",
       "status": "operational",
@@ -329,7 +329,7 @@
     {
       "vault_id": "ithala_development_finance",
       "kore_id": "15072025/00000015-ba34-4e26-a051-2ef429cb0423",
-      "name": "Ithala Bank",
+      "name": "Strategic Five Energy Pty Ltd - Ithala Bank",
       "amount": 300000000.0,
       "currency": "ZAR",
       "status": "OPERATIONAL",
