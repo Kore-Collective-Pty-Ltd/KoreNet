@@ -21,7 +21,7 @@ VALIDITY:                Perpetual (No Expiry)
 
                             DEPOSITOR INFORMATION
 
-Entity Name:             Kore Collective Pty Ltd
+Entity Name:             Strategic Five Energy Pty Ltd
 Registration Number:     2020/118214/07
 Entity Type:             Proprietary Limited Company
 Jurisdiction:            Republic of South Africa
@@ -40,7 +40,7 @@ Branch Address:          Durban, South Africa
 
 Account Number:          9500000763064458
 Account Type:            DEVELOPMENT_FINANCE
-Account Holder:          Kore Collective Pty Ltd
+Account Holder:          Strategic Five Energy Pty Ltd
 Account Status:          ACTIVE - VERIFIED
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -118,9 +118,7 @@ Prudential Treatment:    Unencumbered, Immediately Available
 
 This ledger deposit is authorized by the following signatories:
 
-Primary Signatory:       Bryan Maiden (BW Maiden Governor)
-Secondary Signatory:     General Benjii
-Corporate Signatory:     Kore Society Sovereign DAO Cooperative
+Sole Signatory:          Jonathan Gumbi
 Notary Public:           Certified Notary - Republic of South Africa
 
 Digital Signature:       SHA-256: 4b4f52452d4c45444745522d4954484c2d31373633303634343538
@@ -131,7 +129,7 @@ ULL Anchor:              ULL-SNAPSHOT-1763064458
 
                           CERTIFICATION STATEMENT
 
-This document certifies that Kore Collective Pty Ltd (Registration: 2020/118214/07)
+This document certifies that Strategic Five Energy Pty Ltd (Registration: 2020/118214/07)
 maintains a ledger deposit of ONE BILLION SOUTH AFRICAN RAND (R 1,000,000,000.00)
 with Ithala Development Finance Corporation (SWIFT: ITHLZAJJ) in account number 9500000763064458.
 
@@ -180,7 +178,7 @@ Verification Hotline:    +27 11 XXX XXXX (24/7 Corporate Banking)
                     DIGITALLY CERTIFIED AND NOTARIZED
 
 Issued by:               Ithala Development Finance Corporation
-On behalf of:            Kore Collective Pty Ltd
+On behalf of:            Strategic Five Energy Pty Ltd
 Date of Issue:           13 November 2025 at 20:07:38 UTC
 Place of Issue:          Durban, South Africa
 
