@@ -227,16 +227,15 @@ def send_email_via_graph(
 
     # Attach files if provided
     if attachments:
-        graph_attachments = []
+        att_list = email_message["message"].setdefault("attachments", [])
         for att in attachments:
             content_bytes = att["content"].encode("utf-8") if isinstance(att["content"], str) else att["content"]
-            graph_attachments.append({
+            att_list.append({
                 "@odata.type": "#microsoft.graph.fileAttachment",
                 "name": att["filename"],
                 "contentType": att.get("contentType", "application/octet-stream"),
                 "contentBytes": base64.b64encode(content_bytes).decode("ascii"),
             })
-        email_message["message"]["attachments"] = graph_attachments
 
     graph_url = f"https://graph.microsoft.com/v1.0/users/{from_email}/sendMail"
     headers = {
