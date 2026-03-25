@@ -44,9 +44,9 @@ namespace KoreNet.API.Services
 
                 var accessToken = await GetAccessTokenAsync();
 
+                var idempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString("N");
 
-
-                
+                var initiatedBy = request.InitiatedBy ?? _configuration["FnbApi:ServicePrincipal"] ?? "KORENET_API";
 
                 var transferPayload = new
 
@@ -80,9 +80,11 @@ namespace KoreNet.API.Services
 
                     reference = request.Reference,
 
-                    initiated_by = "ADMIN_API_01",
+                    initiated_by = initiatedBy,
 
-                    transaction_date = DateTime.Now.ToString("yyyy-MM-dd")
+                    idempotency_key = idempotencyKey,
+
+                    transaction_date = DateTime.UtcNow.ToString("yyyy-MM-dd")
 
                 };
 
@@ -98,7 +100,9 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
 
-                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", idempotencyKey);
+
+                _httpClient.DefaultRequestHeaders.Add("X-Idempotency-Key", idempotencyKey);
 
 
 
@@ -122,7 +126,7 @@ namespace KoreNet.API.Services
 
                         Success = true,
 
-                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}" : $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{idempotencyKey}" : $"TX-{idempotencyKey}",
 
                         Message = "FNB vault to account transfer completed successfully"
 
@@ -172,6 +176,148 @@ namespace KoreNet.API.Services
 
 
 
+        public async Task<FnbTransferResult> TransferBetweenAccountsAsync(FnbAccountToAccountRequest request)
+
+        {
+
+            try
+
+            {
+
+                var accessToken = await GetAccessTokenAsync();
+
+                var idempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString("N");
+
+                var initiatedBy = request.InitiatedBy ?? _configuration["FnbApi:ServicePrincipal"] ?? "KORENET_API";
+
+                var transferPayload = new
+
+                {
+
+                    source = new
+
+                    {
+
+                        type = "ACCOUNT",
+
+                        id = request.SourceAccountId,
+
+                        currency = request.Currency
+
+                    },
+
+                    destination = new
+
+                    {
+
+                        type = "ACCOUNT",
+
+                        id = request.DestinationAccountId,
+
+                        currency = request.Currency
+
+                    },
+
+                    amount = request.Amount.ToString("F2"),
+
+                    reference = request.Reference,
+
+                    initiated_by = initiatedBy,
+
+                    idempotency_key = idempotencyKey,
+
+                    transaction_date = DateTime.UtcNow.ToString("yyyy-MM-dd")
+
+                };
+
+
+
+                var json = JsonSerializer.Serialize(transferPayload);
+
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+
+
+                _httpClient.DefaultRequestHeaders.Clear();
+
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", idempotencyKey);
+
+                _httpClient.DefaultRequestHeaders.Add("X-Idempotency-Key", idempotencyKey);
+
+
+
+                var response = await _httpClient.PostAsync("/v1/transfers/internal/account-to-account", content);
+
+
+
+                if (response.IsSuccessStatusCode)
+
+                {
+
+                    var responseContent = await response.Content.ReadAsStringAsync();
+
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+
+
+                    return new FnbTransferResult
+
+                    {
+
+                        Success = true,
+
+                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{idempotencyKey}" : $"TX-{idempotencyKey}",
+
+                        Message = "FNB account to account transfer completed successfully"
+
+                    };
+
+                }
+
+                else
+
+                {
+
+                    var errorContent = await response.Content.ReadAsStringAsync();
+
+                    return new FnbTransferResult
+
+                    {
+
+                        Success = false,
+
+                        Error = $"FNB API error ({response.StatusCode}): {errorContent}"
+
+                    };
+
+                }
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                _logger.LogError(ex, "Error during FNB account to account transfer");
+
+                return new FnbTransferResult
+
+                {
+
+                    Success = false,
+
+                    Error = ex.Message
+
+                };
+
+            }
+
+        }
+
+
+
         private async Task<string> GetAccessTokenAsync()
 
         {
@@ -197,6 +343,28 @@ namespace KoreNet.API.Services
             });
 
 
+
+            var tokenClient = new HttpClient();
+
+            tokenClient.BaseAddress = new Uri(_configuration["FnbApi:BaseUrl"] ?? "https://api.fnb.co.za");
+
+            var response = await tokenClient.PostAsync("/auth/oauth2/token", tokenRequest);
+
+            response.EnsureSuccessStatusCode();
+
+
+
+            var content = await response.Content.ReadAsStringAsync();
+
+            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
+
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("Failed to get access token");
+
+        }
+
+    }
+
+}
 
             var response = await _httpClient.PostAsync("/auth/oauth2/token", tokenRequest);
 

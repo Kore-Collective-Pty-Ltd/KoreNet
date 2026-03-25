@@ -37,7 +37,7 @@ public class ULLIntegrationService : IULLIntegrationService
                 Success = true
             };
 
-            var targetSystems = request.TargetSystems.Count > 0 
+            var targetSystems = request.TargetSystems.Count() > 0 
                 ? request.TargetSystems.ToList() 
                 : new List<string> { "KORENETWORK", "KOREPULSE", "KOREGUARD", "KOREROUTER", "KORESETTLEMENT" };
 
@@ -156,4 +156,25 @@ public class ULLIntegrationService : IULLIntegrationService
         public long BlockNumber { get; set; }
         public DateTime Timestamp { get; set; }
     }
+}
+
+public interface IConnectionFactory
+{
+    IConnection CreateConnection();
+}
+
+public interface IConnection : IDisposable
+{
+    IModel CreateModel();
+}
+
+public interface IModel : IDisposable
+{
+    void ExchangeDeclare(string exchange, string type, bool durable);
+    void BasicPublish(string exchange, string routingKey, object? basicProperties, byte[] body);
+}
+
+public static class ExchangeType
+{
+    public const string Fanout = "fanout";
 }

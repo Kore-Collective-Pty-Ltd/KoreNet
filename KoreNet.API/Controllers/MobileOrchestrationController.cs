@@ -148,10 +148,6 @@ public class MobileOrchestrationController : ControllerBase
         return Ok(response);
     }
 
-    
-    [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "MobileOrchestration", timestamp = DateTime.UtcNow, version = "7.7.7" });
-
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "MobileOrchestration", checks = new[] { "database", "cache", "messaging" } });
 

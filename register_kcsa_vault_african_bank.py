@@ -17,6 +17,13 @@ BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 def get_auth_token() -> Optional[str]:
     """Get authentication token for KoreNet API"""
     token = os.getenv("KORENET_PROD_TOKEN")
