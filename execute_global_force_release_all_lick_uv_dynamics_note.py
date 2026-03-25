@@ -122,6 +122,13 @@ PRESERVED_ESCROWS = [
 ]
 
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class LickVariant(Enum):
     """All LICK Authentication Variants"""
     STANDARD = "standard"

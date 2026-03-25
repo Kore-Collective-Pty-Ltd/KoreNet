@@ -30,11 +30,7 @@ public class PaymentProcessingService : IPaymentProcessingService
             _logger.LogInformation("Processing {Type} payment: {Amount} {Currency}",
                 request.PaymentType, request.Amount, request.Currency);
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             string? mt103 = null;
             if (request.PaymentType?.ToUpperInvariant() == "SWIFT")

@@ -18,6 +18,13 @@ from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class GlobalBlanketLiftWithMonitoring:
     def __init__(self):
         self.api_base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")

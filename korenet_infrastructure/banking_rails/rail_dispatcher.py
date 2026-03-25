@@ -14,6 +14,18 @@ Supported banks (South Africa):
 - Absa (ABSAZAJJ)
 - Nedbank (NEDSZAJJ)
 - Investec (IVESZAJJ)
+- Stanlib (SANLZAJJ) - Standard Bank Group asset management
+
+Supported banks (International):
+- Wells Fargo (WFBIUS6SXXX) - US
+- Bank of America (BOFAUS3NXXX) - US
+- JPMorgan Chase (CHASUS33XXX) - US
+- Citibank (CITIUS33XXX) - US
+- Barclays (BARCGB2LXXX) - UK
+- HSBC (HSBCGB2LXXX) - UK
+- Emirates Islamic (MEBLAEADXXX) - UAE
+- Deutsche Bank (DEUTDEFFXXX) - DE
+- ABN AMRO (ABNANL2AXXX) - NL
 """
 
 import copy
@@ -31,8 +43,11 @@ from .base import (
     SlipCapture,
 )
 from .capitec_connector import CapitecConnector
+from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
+from .stanlib_connector import StanlibConnector
 from .standard_bank_connector import StandardBankConnector
+from .wells_fargo_connector import WellsFargoConnector
 
 # Lazy import to avoid circular dependency
 _SWIFTConnector = None
@@ -83,6 +98,12 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Investec Bank",
         "branch": "580105",
         "connector": "SARailConnector",
+        "status": "INTEGRATION_READY",
+    },
+    "SANLZAJJ": {
+        "name": "Stanlib Asset Management",
+        "branch": "051001",
+        "connector": "StanlibConnector",
         "status": "INTEGRATION_READY",
     },
 }
@@ -187,6 +208,44 @@ class RailDispatcher:
                 "status": connector.connectivity_status,
             }
 
+        # Initialize Stanlib
+        stanlib_connector = StanlibConnector(rail_type=BankingRailType.SAMOS_RTGS)
+        stanlib_connected = stanlib_connector.connect(credentials)
+        self._connectors["SANLZAJJ"] = stanlib_connector
+        results["SANLZAJJ"] = {
+            "bank": "Stanlib Asset Management",
+            "connected": stanlib_connected,
+            "status": stanlib_connector.connectivity_status,
+        }
+
+        # Initialize Wells Fargo (US)
+        wf_connector = WellsFargoConnector(rail_type=BankingRailType.FEDWIRE)
+        wf_connected = wf_connector.connect(credentials)
+        self._connectors["WFBIUS6SXXX"] = wf_connector
+        results["WFBIUS6SXXX"] = {
+            "bank": "Wells Fargo Bank",
+            "connected": wf_connected,
+            "status": wf_connector.connectivity_status,
+        }
+
+        # Initialize international banks
+        for intl_bic, intl_info in INTERNATIONAL_BANK_REGISTRY.items():
+            intl_connector = InternationalConnector(
+                bank_name=intl_info["name"],
+                bic=intl_bic,
+                country=intl_info["country"],
+                currency=intl_info["currency"],
+                rail_type=BankingRailType.SWIFT_GPI,
+            )
+            intl_connected = intl_connector.connect(credentials)
+            self._connectors[intl_bic] = intl_connector
+            results[intl_bic] = {
+                "bank": intl_info["name"],
+                "connected": intl_connected,
+                "status": intl_connector.connectivity_status,
+                "country": intl_info["country"],
+            }
+
         # Initialize shared SWIFT connector
         SWIFTConnectorCls = _get_swift_connector_class()
         self._swift_connector = SWIFTConnectorCls()
@@ -228,8 +287,14 @@ class RailDispatcher:
                 error_message="Call initialize() before dispatching payments",
             )
 
-        # Find sender connector
+        # Find sender connector (try exact match, then 8-char prefix)
         sender_bic = request.sender_bic
+        if sender_bic not in self._connectors and len(sender_bic) >= 8:
+            prefix = sender_bic[:8]
+            for reg_bic in self._connectors:
+                if reg_bic.startswith(prefix):
+                    sender_bic = reg_bic
+                    break
         if sender_bic not in self._connectors:
             return PaymentResponse(
                 kore_id=request.kore_id,

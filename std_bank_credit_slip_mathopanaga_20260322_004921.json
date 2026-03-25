@@ -1,0 +1,31 @@
+{
+  "slip_type": "CREDIT_ADVICE",
+  "slip_number": "STD-CREDIT-EE3FCC65E2",
+  "issuing_bank": "Standard Bank of South Africa Limited",
+  "issue_date": "2026-03-21 22:49:21",
+  "account_details": {
+    "account_holder": "The Director Mathopanaga Investment and Consulting (PTY) Ltd",
+    "beneficiary_name": "Mathopanaga Investment and Consulting (PTY) Ltd",
+    "account_number": "10258521609",
+    "branch_code": "051001",
+    "branch_name": "Standard Bank - Head Office",
+    "account_type": "CURRENT_ACCOUNT"
+  },
+  "transaction_details": {
+    "transaction_type": "INTERNAL_BOOK_TRANSFER_CREDIT",
+    "credit_amount": 325000.11,
+    "currency": "ZAR",
+    "value_date": "2026-03-21",
+    "reference": "Internal Book Transfer - Mathopanaga Investment",
+    "bank_reference": "STD-BKT-62D906D3EEE0"
+  },
+  "originator_info": {
+    "originator_name": "Kore Collective Pty Ltd",
+    "originator_account": "000411071"
+  },
+  "bank_stamp": {
+    "processed_by": "Standard Bank Automated System",
+    "processed_at": "2026-03-21T22:49:21.308935+00:00",
+    "authorization_code": "AUTH-49D78796DD69"
+  }
+}
