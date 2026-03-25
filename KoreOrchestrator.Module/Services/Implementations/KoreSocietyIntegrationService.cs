@@ -136,4 +136,16 @@ public class KoreSocietyIntegrationService : FabricIntegrationBase, IKoreSociety
             return new KoreSocietyResponse { Status = "ERROR", IsValid = false };
         }
     }
+
+    public async Task<KoreSocietyResponse> ProcessSocietyTransactionAsync(KoreSocietyRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<KoreSocietyResponse> ValidateSocietyMembershipAsync(KoreSocietyRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

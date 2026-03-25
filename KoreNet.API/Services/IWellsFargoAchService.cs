@@ -10,5 +10,7 @@ namespace KoreNet.API.Services
         Task<WellsFargoAchBatchResult> SubmitBatchPaymentAsync(WellsFargoAchBatchRequest request);
         Task<WellsFargoVaultToAccountResult> TransferVaultToAccountAsync(WellsFargoVaultToAccountRequest request);
         Task HandleWebhookAsync(WellsFargoAchWebhookPayload payload);
+        Task<bool> ValidateAccountAsync(string accountNumber, string routingNumber);
+        Task<bool> ReturnPaymentAsync(string paymentId, string returnReasonCode);
     }
 }

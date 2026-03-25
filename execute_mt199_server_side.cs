@@ -8,17 +8,9 @@ using Fabric.Data.Entities;
 // Server-side MT199 execution script
 // Run this directly in the KoreNet pod to bypass HTTP/LICK authentication
 
-// PRODUCTION: ID generation requires real KoreID service integration
-// PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 var messageId = "MT199-20251125-081400";
-// PRODUCTION: ID generation requires real KoreID service integration
-// PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+var uetr = Guid.NewGuid().ToString();
 
 var mt199Data = new
 {

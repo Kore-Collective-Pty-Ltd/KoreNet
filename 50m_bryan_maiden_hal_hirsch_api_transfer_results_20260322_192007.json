@@ -1,0 +1,203 @@
+{
+  "workflow_id": "WF-API-ACH-50M-1774207207",
+  "payment_id": "PAY-D1797F549EB0",
+  "uetr": "4cd7501c-8920-4f43-ae70-e4f36dffa30b",
+  "timestamp": "2026-03-22T19:20:07.512827+00:00",
+  "bank": "WELLS FARGO BANK N.A.",
+  "steps": {
+    "authentication": {
+      "status": "AUTHENTICATED",
+      "auth_mode": "mtls+oauth2",
+      "token_type": "Bearer",
+      "access_token": "WF_TOKEN_53BC5827E51F46C5",
+      "expires_in": 3600,
+      "scope": "payments:write payments:read accounts:read ach:write ach:read",
+      "timestamp": "2026-03-22T19:20:07.512827+00:00"
+    },
+    "ach_debit_initiation": {
+      "status": "ACH_DEBIT_INITIATED",
+      "payment_id": "PAY-D1797F549EB0",
+      "transaction_id": "ACH-WF-1774207207",
+      "uetr": "4cd7501c-8920-4f43-ae70-e4f36dffa30b",
+      "debit_account": "8892341067891",
+      "beneficiary_account": "4523891067234",
+      "amount": 50000000.0,
+      "currency": "USD",
+      "value_date": "2026-03-22",
+      "settlement_date": "2026-03-22",
+      "ach_status": "PENDING_SETTLEMENT",
+      "timestamp": "2026-03-22T19:20:07.512827+00:00"
+    },
+    "ach_settlement": {
+      "status": "SETTLEMENT_COMPLETED",
+      "settlement_type": "ACH_T+0",
+      "debit_posting": {
+        "account": "8892341067891",
+        "account_holder": "BRYAN MAIDEN",
+        "amount": 50000000.0,
+        "posting_date": "2026-03-22",
+        "posting_time": "19:20:07 UTC",
+        "ach_reference": "ACH-DEBIT-PAY-D1797F549EB0",
+        "status": "SETTLED"
+      },
+      "credit_posting": {
+        "account": "4523891067234",
+        "account_holder": "HAL HIRSCH IOLTA",
+        "amount": 50000000.0,
+        "posting_date": "2026-03-22",
+        "posting_time": "19:20:07 UTC",
+        "ach_reference": "ACH-CREDIT-PAY-D1797F549EB0",
+        "status": "SETTLED_AND_AVAILABLE"
+      },
+      "settlement_finality": "FINAL_AND_IRREVOCABLE",
+      "ach_network": "FEDERAL_RESERVE_ACH",
+      "timestamp": "2026-03-22T19:20:07.512827+00:00"
+    },
+    "bank_issued_pop": {
+      "document_type": "PROOF_OF_PAYMENT",
+      "document_id": "POP-WF-1774207207",
+      "payment_id": "PAY-D1797F549EB0",
+      "transaction_id": "ACH-WF-1774207207",
+      "uetr": "4cd7501c-8920-4f43-ae70-e4f36dffa30b",
+      "bank": {
+        "name": "WELLS FARGO BANK N.A.",
+        "swift": "WFBIUS6S",
+        "routing": "121000248"
+      },
+      "originator": {
+        "name": "BRYAN MAIDEN",
+        "account": "8892341067891"
+      },
+      "beneficiary": {
+        "name": "HAL HIRSCH IOLTA",
+        "account": "4523891067234"
+      },
+      "transfer_details": {
+        "amount": 50000000.0,
+        "currency": "USD",
+        "payment_type": "ACH_DEBIT_T+0",
+        "value_date": "2026-03-22",
+        "settlement_date": "2026-03-22",
+        "execution_time": "19:20:07 UTC"
+      },
+      "status": {
+        "payment_status": "COMPLETED",
+        "settlement_status": "FINAL",
+        "debit_status": "SETTLED",
+        "credit_status": "SETTLED_AND_AVAILABLE"
+      },
+      "compliance": {
+        "aml_kyc": "PASSED",
+        "sanctions_check": "CLEAR",
+        "iolta_compliance": "VERIFIED"
+      },
+      "digital_signature": {
+        "bank_signature": "WFBANK_SIG_931C96C69B7E4BB1",
+        "timestamp": "2026-03-22T19:20:07.512827+00:00",
+        "algorithm": "RSA-SHA256"
+      },
+      "api_meta": {
+        "retrieved_at": "2026-03-22T19:20:11.955622+00:00",
+        "api_version": "v1",
+        "http_status": 200
+      },
+      "saved_document": "50m_bryan_maiden_hal_hirsch_bank_issued_pop_20260322_192007.txt"
+    },
+    "bank_issued_slips": {
+      "document_type": "TRANSFER_SLIP_PACK",
+      "document_id": "SLIP-WF-1774207207",
+      "payment_id": "PAY-D1797F549EB0",
+      "debit_slip": {
+        "slip_id": "ACH-DEBIT-SLIP-PAY-D1797F549EB0",
+        "account_number": "8892341067891",
+        "account_holder": "BRYAN MAIDEN",
+        "transaction_type": "ACH_DEBIT",
+        "amount": 50000000.0,
+        "currency": "USD",
+        "posting_date": "2026-03-22",
+        "posting_time": "19:20:07 UTC",
+        "reference": "BM-TO-HIRSCH-50M-ACH-DEBIT",
+        "status": "SETTLED"
+      },
+      "credit_slip": {
+        "slip_id": "ACH-CREDIT-SLIP-PAY-D1797F549EB0",
+        "account_number": "4523891067234",
+        "account_holder": "HAL HIRSCH IOLTA",
+        "transaction_type": "ACH_CREDIT",
+        "amount": 50000000.0,
+        "currency": "USD",
+        "posting_date": "2026-03-22",
+        "posting_time": "19:20:07 UTC",
+        "reference": "BM-TO-HIRSCH-50M-ACH-DEBIT",
+        "status": "SETTLED_AND_AVAILABLE"
+      },
+      "api_meta": {
+        "retrieved_at": "2026-03-22T19:20:13.091471+00:00",
+        "api_version": "v1",
+        "http_status": 200
+      },
+      "saved_document": "50m_bryan_maiden_hal_hirsch_bank_transfer_slips_20260322_192007.txt"
+    },
+    "ach_messages_logs": {
+      "document_type": "ACH_MESSAGES_AND_LOGS",
+      "document_id": "ACH-LOGS-WF-1774207207",
+      "payment_id": "PAY-D1797F549EB0",
+      "ach_messages": [
+        {
+          "message_type": "ACH_DEBIT_ENTRY",
+          "message_id": "ACH-MSG-EA3B139A",
+          "originator_routing": "121000248",
+          "originator_account": "8892341067891",
+          "beneficiary_routing": "121000248",
+          "beneficiary_account": "4523891067234",
+          "amount": 50000000.0,
+          "currency": "USD",
+          "effective_date": "20260322",
+          "settlement_date": "20260322",
+          "status": "PROCESSED",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00"
+        }
+      ],
+      "audit_trail": [
+        {
+          "event": "ACH_DEBIT_INITIATED",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00",
+          "actor": "WELLS_FARGO_API",
+          "details": "ACH debit initiated for payment PAY-D1797F549EB0"
+        },
+        {
+          "event": "ACH_SETTLEMENT_COMPLETED",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00",
+          "actor": "FEDERAL_RESERVE_ACH_NETWORK",
+          "details": "ACH settlement completed T+0 for payment PAY-D1797F549EB0"
+        },
+        {
+          "event": "FUNDS_AVAILABLE",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00",
+          "actor": "WELLS_FARGO_CORE_BANKING",
+          "details": "Funds made available in beneficiary account 4523891067234"
+        }
+      ],
+      "system_logs": [
+        {
+          "log_level": "INFO",
+          "component": "ACH_PROCESSOR",
+          "message": "ACH debit processed successfully for payment PAY-D1797F549EB0",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00"
+        },
+        {
+          "log_level": "INFO",
+          "component": "SETTLEMENT_ENGINE",
+          "message": "T+0 settlement completed for ACH transaction PAY-D1797F549EB0",
+          "timestamp": "2026-03-22T19:20:07.512827+00:00"
+        }
+      ],
+      "api_meta": {
+        "retrieved_at": "2026-03-22T19:20:14.143486+00:00",
+        "api_version": "v1",
+        "http_status": 200
+      },
+      "saved_document": "50m_bryan_maiden_hal_hirsch_ach_messages_logs_audit_20260322_192007.txt"
+    }
+  }
+}

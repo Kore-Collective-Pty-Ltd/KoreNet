@@ -45,11 +45,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastLiquidityEventAsync(LiquidityEvent liquidityEvent, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Broadcasting liquidity event {BroadcastId}: {EventType} for {AccountId}",
                 broadcastId, liquidityEvent.EventType, liquidityEvent.AccountId);
 
@@ -121,11 +117,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastToAllNodesAsync(ULLMessage message, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Broadcasting message {BroadcastId} to all ULL nodes", broadcastId);
 
             try
@@ -174,11 +166,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLSyncResult> SyncWithULLAsync(string nodeId, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Syncing node {NodeId} with ULL, sync ID {SyncId}", nodeId, syncId);
 
             try
@@ -291,11 +279,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLNodeResult> RegisterNodeAsync(ULLNodeRegistration registration, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Registering ULL node {NodeId}", nodeId);
 
             try

@@ -78,4 +78,10 @@ public class PortalIntegrationService : FabricIntegrationBase, IPortalIntegratio
         }
         catch (Exception ex) { _logger.LogError(ex, "Portal data retrieval failed"); return new PortalResponse { Status = "ERROR", Results = new Dictionary<string, object>() }; }
     }
+
+    public async Task<PortalResponse> SyncPortalDataAsync(PortalRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

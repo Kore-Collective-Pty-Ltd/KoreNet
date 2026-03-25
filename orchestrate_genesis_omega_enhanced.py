@@ -54,6 +54,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger("KoreNet.EnhancedGenesisOrchestrator")
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_URL = os.getenv("KORENET_FABRIC_URL", "https://fabric.korenet.cloud")
 PRODUCTION_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION") == "PRODUCTION"

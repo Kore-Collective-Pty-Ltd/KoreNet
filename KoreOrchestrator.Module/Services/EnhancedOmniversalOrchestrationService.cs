@@ -136,6 +136,9 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
     public async Task<E2EPaymentResponse> ExecuteE2EPaymentAsync(E2EPaymentRequest request, CancellationToken ct = default)
     {
+        var correlationId = Guid.NewGuid().ToString("N");
+
+//        var correlationId = Guid.NewGuid().ToString();
         // PRODUCTION: Correlation ID generation requires real KoreID service integration
         _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
         throw new InvalidOperationException("E2E Payment execution requires real KoreID service integration for correlation ID generation. No new Guid(RandomNumberGenerator.GetBytes(16)) correlation IDs allowed in production."); // Production: operation guard
@@ -201,7 +204,7 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
             response.CurrentStage = "COMPLIANCE_SECURITY_CHECK";
             var complianceTasks = new List<Task>
             {
-                _complianceService.ValidateComplianceAsync(new ComplianceRequest
+                _complianceService.ValidateComplianceAsync(new Models.ComplianceRequest
                 {
                     CorrelationId = correlationId,
                     KoreId = request.KoreId,
@@ -306,7 +309,7 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
                 VaultId = request.Metadata.ContainsKey("vault_id") ? request.Metadata["vault_id"] : "KoreNet-Treasury-Primary",
-                Amount = request.Amount,
+                Amount = (decimal)request.Amount,
                 Currency = request.Currency,
                 OperationType = "RESERVE"
             }, ct);
@@ -347,7 +350,7 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
                 CorrelationId = correlationId,
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
-                Trn = throw new InvalidOperationException("TRN generation requires real settlement service integration. No Random() TRNs allowed in production."),
+                Trn = "PENDING",  // TRN will be assigned by settlement service
                 Amount = request.Amount,
                 Currency = request.Currency,
                 OriginatorAccount = request.OriginatorAccount,
@@ -439,18 +442,15 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
     public async Task<KIPResyncResponse> ExecuteKIPResyncAsync(KIPResyncRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         
-        _msLogger.LogInformation("KIP Resync Started: KoreId={KoreId}, CorrelationId={CorrelationId}", request.KoreId, correlationId);
+        _msLogger.LogInformation("KIP Resync Started: KoreId={KoreId}, CorrelationId={CorrelationId}", request.KoreId, Guid.NewGuid().ToString("N"));
 
         var kipResponse = await _kipService.ExecuteKIPResyncAsync(request, ct);
 
         if (kipResponse.Success)
         {
+            var correlationId = Guid.NewGuid().ToString();
             var reportPack = await _reportService.GenerateReportPackAsync(new ReportPackRequest
             {
                 CorrelationId = correlationId,

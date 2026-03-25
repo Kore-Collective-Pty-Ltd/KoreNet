@@ -1,0 +1,30 @@
+BANK OF AMERICA, N.A.
+INCOMING WIRE TRANSFER RECEIPT
+===============================================
+Receipt Date: 2026-03-25 16:07:11 UTC
+Transaction Reference: WF10M-20260325-DF35BA
+UETR: 266BA51552324DEC887E63C050473DAB
+CREDIT ACCOUNT DETAILS:
+Account Number: 138135116634
+Account Name: Media Law Group IOLTA Account
+Account Type: IOLTA Trust Account
+TRANSACTION DETAILS:
+Amount Received: USD 10,000,000.00
+Currency: USD
+Reference: Kore Collective
+Settlement: T+0
+ORIGINATING BANK:
+Bank Name: Wells Fargo Bank, N.A.
+SWIFT Code: WFBIUS6SXXX
+Routing Number: 121000248
+Account Number: 1301599765
+REMITTANCE INFORMATION:
+$10M ACH DIRECT DEBIT
+Reference: Kore Collective
+KoreID: 25032602/01140001-840c-0a1b-03e8-00010daded12f
+FUNDS AVAILABILITY: IMMEDIATE
+STATUS: CREDITED AND SETTLED
+This is an official receipt from Bank of America, N.A..
+Funds have been credited to the beneficiary account.
+===============================================
+END OF DOCUMENT

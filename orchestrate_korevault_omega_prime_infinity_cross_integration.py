@@ -98,6 +98,13 @@ EDITION = "Omega-Omega-Prime-Infinity+++"
 TIER = "Celestial Sovereign Quantum Primeval Grandmaster World Expert Military Ultra Prime Infinity+++ IMAX Totality"
 
 # API Endpoints
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/api")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
