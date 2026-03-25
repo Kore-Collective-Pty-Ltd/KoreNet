@@ -82,7 +82,7 @@
     },
     "euroclear": {
       "depository": "Euroclear Bank SA/NV",
-      "depository_code": "MABORBEBBRU",
+      "depository_code": "MGTCBEBEECL",
       "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
       "reference": "EUR-TBILL-001-USD-KORE-KN3TBIL",
       "registration_status": "REGISTERED",
