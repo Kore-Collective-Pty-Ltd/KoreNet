@@ -75,7 +75,6 @@ from reportlab.platypus import (
     PageBreak,
     HRFlowable,
     KeepTogether,
-    Image,
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
@@ -237,8 +236,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR - 36 chars, no hyphens, continuous alphanumeric"""
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Generate UETR (Unique End-to-End Transaction Reference) - UUID v4 format"""
+    return str(uuid.uuid4()).upper()
 
 
 def generate_trn(prefix: str = "PAY") -> str:
@@ -267,7 +266,9 @@ def generate_release_code() -> Dict[str, str]:
 
 
 def amount_in_words(amount: float) -> str:
-    return "One Billion South African Rand Only"
+    if amount == 1_000_000_000:
+        return "One Billion South African Rand Only"
+    return f"{amount:,.2f} South African Rand Only"
 
 
 def format_currency(amount: float, currency: str = "ZAR") -> str:
@@ -1814,7 +1815,7 @@ class StandardBankTreasuryToIbuthoDefenseLocalBook:
                 f.write(self.results.get("mt103", {}).get("rawMessage", ""))
             print(f"  MT103 raw text saved: {mt103_path}")
 
-            # Save PACS.008 XML
+            # Save PACS.008 MX JSON
             pacs008_path = os.path.join(OUTPUT_DIR, f"PACS008_MX_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
             with open(pacs008_path, "w") as f:
                 json.dump(self.results.get("pacs008", {}), f, indent=2, default=str)
