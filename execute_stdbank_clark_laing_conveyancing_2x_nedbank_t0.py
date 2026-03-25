@@ -721,7 +721,7 @@ def main():
             sender_bic=SOURCE_BANK["swift"],
             sender_routing=SOURCE_BANK["branch_code"],
             sender_account=SOURCE_ACCOUNT["number"],
-            sender_nostro="INVESTEC-NOSTRO-MARJORIE-20B",
+            sender_nostro="STDBANK-NOSTRO-OPS-ZAR",
             beneficiary_name=BENEFICIARY["name"],
             beneficiary_bank=BENEFICIARY["bank"],
             beneficiary_bic=BENEFICIARY["swift"],
@@ -814,7 +814,7 @@ def main():
         "pipeline": "GoLive Autonomous Orchestrator (7-phase)",
         "settlement_type": "T+0 RTGS Domestic EFT (ZA-ZA)",
         "clearing_rail": "SAMOS_RTGS",
-        "status": "ALL_COMPLETED",
+        "status": None,  # derived below from actual execution results
         "autonomous_executions": [],
         "txt_documents": all_txt_files,
     }
@@ -844,6 +844,9 @@ def main():
             "artifacts": execution.artifacts,
         })
 
+    all_ok = all(e.status.value == "COMPLETED" for e in executions)
+    summary["status"] = "ALL_COMPLETED" if all_ok else "PARTIAL_FAILURE"
+
     summary_path = OUTPUT_DIR / f"execution_summary_{TIMESTAMP_STR}.json"
     with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
@@ -861,9 +864,15 @@ def main():
             print(f"    {phase_name}: {phase_result.status.value}")
 
     print("\n" + "=" * 78)
-    print("  ALL PAYMENTS EXECUTED SUCCESSFULLY")
-    print("  GoLive Autonomous Orchestrator: 7/7 phases COMPLETED per payment")
-    print("  Raw Bank-Issued TXT Docs: 4 per payment (8 total)")
+    if all_ok:
+        print("  ALL PAYMENTS EXECUTED SUCCESSFULLY")
+        print("  GoLive Autonomous Orchestrator: 7/7 phases COMPLETED per payment")
+        print("  Raw Bank-Issued TXT Docs: 4 per payment (8 total)")
+    else:
+        failed = [e for e in executions if e.status.value != "COMPLETED"]
+        print(f"  WARNING: {len(failed)} of {len(executions)} payments did not complete successfully")
+        for e in failed:
+            print(f"    {e.execution_id}: {e.status.value}")
     print("=" * 78)
 
     return summary
