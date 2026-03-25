@@ -20,11 +20,7 @@ public interface ITreasuryHubOrchestrationService
 
 public record TreasuryHubOrchestrationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
     public string SourceVaultId { get; init; } = string.Empty;
@@ -42,11 +38,7 @@ public record TreasuryHubOrchestrationRequest
 
 public record TreasuryAllocationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string DestinationVaultId { get; init; } = string.Empty;
     public decimal Amount { get; init; }
@@ -61,11 +53,9 @@ public record TreasuryAllocationRequest
 
 public record MultiVaultTransferRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = "";
+
+    public string TransferId { get; set; } = string.Empty;
     public string SourceTreasuryId { get; init; } = string.Empty;
     public VaultTransferInstruction[] TransferInstructions { get; init; } = Array.Empty<VaultTransferInstruction>();
     public string[] AuthorizedSigners { get; init; } = Array.Empty<string>();
@@ -87,13 +77,9 @@ public record VaultTransferInstruction
 
 public record LiquidityPoolManagementRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string PoolId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
-    public string PoolId { get; init; } = string.Empty;
+    public string RequestId { get; init; } = string.Empty;
     public string Operation { get; init; } = string.Empty;
     public decimal Amount { get; init; }
     public string Currency { get; init; } = "USD";
@@ -105,11 +91,9 @@ public record LiquidityPoolManagementRequest
 
 public record EscrowSettlementRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = "";
+
+    public string SettlementId { get; set; } = string.Empty;
     public string EscrowId { get; init; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string SettlementType { get; init; } = "RELEASE";
@@ -125,11 +109,7 @@ public record EscrowSettlementRequest
 
 public record ReserveOperationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string ReserveType { get; init; } = string.Empty;
     public string Operation { get; init; } = string.Empty;
@@ -143,11 +123,9 @@ public record ReserveOperationRequest
 
 public record TreasuryReportGenerationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = "";
+
+    public string ReportId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string ReportType { get; init; } = "COMPREHENSIVE";
     public DateTime StartDate { get; init; } = DateTime.UtcNow.AddDays(-30);
@@ -163,11 +141,9 @@ public record TreasuryReportGenerationRequest
 
 public record TreasuryComplianceValidationRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = "";
+
+    public string ComplianceId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string[] ComplianceChecks { get; init; } = new[] { "BASEL_III", "AML", "KYC", "SANCTIONS", "FATF" };
     public bool ValidateReserveRatios { get; init; } = true;
@@ -177,11 +153,7 @@ public record TreasuryComplianceValidationRequest
 
 public record TreasurySyncRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string RequestId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string MasterVaultId { get; init; } = "KV-MASTER";
     public bool SyncBalances { get; init; } = true;
@@ -194,11 +166,15 @@ public record TreasurySyncRequest
 
 public record ULLBroadcastRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string KoreId { get; set; } = "";
+    public string EventType { get; set; } = "";
+    public Dictionary<string, object> EventData { get; set; } = new();
+    public string CorrelationId { get; set; } = "";
+    public string[] TargetSystems { get; set; } = Array.Empty<string>();
+    public long Timestamp { get; set; } = 0;
+    public string RequestId { get; set; } = "";
+
+    public string BroadcastId { get; set; } = string.Empty;
     public string TreasuryId { get; init; } = string.Empty;
     public string OperationId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
@@ -227,11 +203,7 @@ public record TreasuryHubOrchestrationResponse
 
 public record TreasuryOperationAuditTrail
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
-    // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+    public string AuditId { get; set; } = string.Empty;
     public string OperationId { get; init; } = string.Empty;
     public string OperationType { get; init; } = string.Empty;
     public string InitiatedBy { get; init; } = string.Empty;

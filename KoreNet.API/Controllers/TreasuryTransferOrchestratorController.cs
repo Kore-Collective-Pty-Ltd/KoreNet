@@ -434,9 +434,6 @@ namespace KoreNet.API.Controllers
                 Timestamp = DateTime.UtcNow
             });
         }
-    
-    [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "TreasuryTransferOrchestrator", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryTransferOrchestrator", checks = new[] { "database", "cache", "messaging" } });

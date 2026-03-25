@@ -52,4 +52,10 @@ public class ITTIntegrationService : FabricIntegrationBase, IITTIntegrationServi
 
         return response;
     }
+
+    public async Task<ITTResponse> ValidateITTComplianceAsync(ITTRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
