@@ -79,13 +79,11 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
             switch (fileName)
             {
                 case "sentinel.core.yaml":
-                    var coreWrapper = _yamlDeserializer.Deserialize<SentinelCoreWrapper>(yaml);
-                    if (coreWrapper?.Sentinel != null)
-                        merged.Core = MapSentinelCore(coreWrapper.Sentinel);
+                    merged.Core = LoadSentinelCore(yaml);
                     break;
 
                 case "escalation_policy.yaml":
-                    merged.EscalationPolicy = _yamlDeserializer.Deserialize<EscalationPolicyConfig>(yaml) ?? new();
+                    merged.EscalationPolicy = LoadEscalationPolicy(yaml);
                     break;
 
                 case "documents.yaml":
@@ -97,7 +95,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
                     break;
 
                 case "sla_overrides.yaml":
-                    merged.SlaOverrides = _yamlDeserializer.Deserialize<SlaOverridesConfig>(yaml) ?? new();
+                    merged.SlaOverrides = LoadSlaOverrides(yaml);
                     break;
             }
         }
@@ -107,7 +105,7 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         {
             _logger.LogDebug("Loading KRPT triggers from: {Path}", krptPath);
             var krptYaml = File.ReadAllText(krptPath);
-            merged.KrptTriggers = _yamlDeserializer.Deserialize<KrptTriggersConfig>(krptYaml) ?? new();
+            merged.KrptTriggers = LoadKrptTriggers(krptYaml);
         }
 
         Validate(merged);
@@ -119,7 +117,67 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
         return merged;
     }
 
-    private SentinelCoreConfig MapSentinelCore(SentinelCoreYaml yaml)
+    private SentinelCoreConfig LoadSentinelCore(string yaml)
+    {
+        // Try nested format first (sentinel: wrapper key)
+        var coreWrapper = _yamlDeserializer.Deserialize<SentinelCoreWrapper>(yaml);
+        if (coreWrapper?.Sentinel != null)
+        {
+            return MapNestedSentinelCore(coreWrapper.Sentinel);
+        }
+
+        // Flat format: properties at root level
+        _logger.LogDebug("sentinel.core.yaml uses flat format, applying compatibility mapping");
+        var flat = _yamlDeserializer.Deserialize<FlatSentinelCoreConfig>(yaml);
+        return MapFlatSentinelCore(flat);
+    }
+
+    private EscalationPolicyConfig LoadEscalationPolicy(string yaml)
+    {
+        // Try nested format first
+        var nested = _yamlDeserializer.Deserialize<EscalationPolicyConfig>(yaml);
+        if (nested?.Sentinel?.Tiers?.Count > 0)
+        {
+            return nested;
+        }
+
+        // Flat format: tiers at root level
+        _logger.LogDebug("escalation_policy.yaml uses flat format, applying compatibility mapping");
+        var flat = _yamlDeserializer.Deserialize<FlatEscalationPolicyConfig>(yaml);
+        return MapFlatEscalationPolicy(flat);
+    }
+
+    private SlaOverridesConfig LoadSlaOverrides(string yaml)
+    {
+        // Try nested format first
+        var nested = _yamlDeserializer.Deserialize<SlaOverridesConfig>(yaml);
+        if (nested?.Sentinel?.SlaOverrides?.Banks?.Count > 0)
+        {
+            return nested;
+        }
+
+        // Flat format: default and banks at root level
+        _logger.LogDebug("sla_overrides.yaml uses flat format, applying compatibility mapping");
+        var flat = _yamlDeserializer.Deserialize<FlatSlaOverridesConfig>(yaml);
+        return MapFlatSlaOverrides(flat);
+    }
+
+    private KrptTriggersConfig LoadKrptTriggers(string yaml)
+    {
+        // Try nested format first
+        var nested = _yamlDeserializer.Deserialize<KrptTriggersConfig>(yaml);
+        if (nested?.Krpt?.Triggers?.Count > 0)
+        {
+            return nested;
+        }
+
+        // Flat format: triggers at root level
+        _logger.LogDebug("triggers.yaml uses flat format, applying compatibility mapping");
+        var flat = _yamlDeserializer.Deserialize<FlatKrptTriggersConfig>(yaml);
+        return MapFlatKrptTriggers(flat);
+    }
+
+    private SentinelCoreConfig MapNestedSentinelCore(SentinelCoreYaml yaml)
     {
         return new SentinelCoreConfig
         {
@@ -170,6 +228,231 @@ public sealed class SentinelConfigLoader : ISentinelConfigLoader
                 }
             }
         };
+    }
+
+    // ========== Flat format mapping methods ==========
+
+    private SentinelCoreConfig MapFlatSentinelCore(FlatSentinelCoreConfig? flat)
+    {
+        if (flat == null) return new SentinelCoreConfig();
+
+        return new SentinelCoreConfig
+        {
+            Version = int.TryParse(flat.Version, out var v) ? v : 1,
+            Mode = "LIVE",
+            Environment = "prod",
+            Authority = new AuthorityConfig
+            {
+                HumanGate = new HumanGateConfig
+                {
+                    Mode = flat.Authority?.HumanGate?.Mode ?? "SINGLE_STEP",
+                    RequiredActor = flat.Authority?.HumanGate?.RequiredActor ?? "bryan@korenet.cloud",
+                    AllowedActors = flat.Authority?.HumanGate?.AllowedActors ?? new List<string> { "bryan@korenet.cloud" },
+                    AllowDelegation = flat.Authority?.HumanGate?.DelegationAllowed ?? false,
+                    EnforceStrictIdentity = true
+                }
+            },
+            Invariants = new InvariantsConfig
+            {
+                NoSilentFailures = true,
+                MonotonicEscalation = flat.Invariants?.MonotonicEscalation ?? true,
+                Tier5IsPrepOnly = flat.Invariants?.Tier5PrepOnly ?? true,
+                EvidenceRequiredForEscalation = flat.Invariants?.EvidenceRequiredForEscalation ?? true,
+                ImmutableAudit = true
+            },
+            Integration = new IntegrationConfig
+            {
+                LickValidationEndpoint = "https://lick.korenet.cloud",
+                Storage = new StorageConfig
+                {
+                    BlobContainer = flat.Integration?.Storage?.ArtifactContainer ?? "sentinel",
+                    LetterheadsPath = "letterheads/",
+                    SignaturesPath = "signatures/",
+                    EscalationsPath = "escalations/",
+                    HashesPath = "hashes/",
+                    ExportsPath = "exports/"
+                },
+                Bus = new BusConfig
+                {
+                    Namespace = "korenet",
+                    Topics = new BusTopicsConfig
+                    {
+                        Commands = flat.Integration?.ServiceBus?.Topic ?? "sentinel.case.actions",
+                        Events = "sentinel.case.events",
+                        Notifications = "sentinel.notifications",
+                        Deadletter = "sentinel.deadletter.review"
+                    }
+                }
+            }
+        };
+    }
+
+    private EscalationPolicyConfig MapFlatEscalationPolicy(FlatEscalationPolicyConfig? flat)
+    {
+        if (flat == null) return new EscalationPolicyConfig();
+
+        var tiers = flat.Tiers.Select(ft => new TierConfig
+        {
+            Tier = ft.Tier,
+            State = ft.State,
+            Auto = ft.AutoEscalation?.Enabled ?? true,
+            PrepOnly = ft.HumanGateRequired && ft.Tier == 5,
+            On = new List<string>(),
+            Actions = ft.DocumentMandatory && !string.IsNullOrEmpty(ft.DocumentType)
+                ? new List<string> { $"GENERATE_DOC:{ft.DocumentType}" }
+                : new List<string>(),
+            NextOnSlaBreach = ft.AutoEscalation?.Trigger == "SLA_BREACH" ? ft.Tier + 1 : null,
+            NextOnNoResponse = ft.AutoEscalation?.Trigger == "NO_RESPONSE" ? ft.Tier + 1 : null,
+            NextOnSilence = ft.AutoEscalation?.Trigger is "SILENCE" or "SILENCE_OR_NON_RESPONSE" ? ft.Tier + 1 : null,
+            NextOnDenialOrSilence = ft.AutoEscalation?.Trigger == "PROLONGED_NON_RESPONSE" ? ft.Tier + 1 : null,
+            HumanGate = ft.HumanGateRequired ? new TierHumanGateConfig
+            {
+                RequiredForState = "READY_FOR_SUBMISSION",
+                Action = "AUTHORIZE_REGULATORY_SUBMISSION",
+                Actor = "bryan@korenet.cloud"
+            } : null
+        }).ToList();
+
+        return new EscalationPolicyConfig
+        {
+            Sentinel = new SentinelTiersConfig
+            {
+                Tiers = tiers
+            }
+        };
+    }
+
+    private SlaOverridesConfig MapFlatSlaOverrides(FlatSlaOverridesConfig? flat)
+    {
+        if (flat == null) return new SlaOverridesConfig();
+
+        var banks = new Dictionary<string, BankSlaConfig>();
+        foreach (var bank in flat.Banks)
+        {
+            var name = bank.BankName ?? bank.SwiftBic ?? bank.SwiftBicPrefix ?? "Unknown";
+            banks[name] = new BankSlaConfig
+            {
+                Match = new BankMatchConfig
+                {
+                    SwiftBic = bank.SwiftBic != null ? new List<string> { bank.SwiftBic } : null,
+                    SwiftBicPrefix = bank.SwiftBicPrefix != null ? new List<string> { bank.SwiftBicPrefix } : null
+                },
+                Sla = new BankSlaTimersConfig
+                {
+                    Tier0Hours = bank.Tier0Hours,
+                    Tier1Hours = bank.Tier1Hours,
+                    Tier2Hours = bank.Tier2Hours,
+                    Tier3Hours = bank.Tier3Hours,
+                    Tier4Hours = bank.Tier4Hours
+                }
+            };
+        }
+
+        return new SlaOverridesConfig
+        {
+            Sentinel = new SentinelSlaConfig
+            {
+                SlaOverrides = new SlaOverridesDefinition
+                {
+                    Default = new DefaultSlaConfig
+                    {
+                        Tier0Hours = flat.Default.Tier0Hours,
+                        Tier1Hours = flat.Default.Tier1Hours,
+                        Tier2Hours = flat.Default.Tier2Hours,
+                        Tier3Hours = flat.Default.Tier3Hours,
+                        Tier4Hours = flat.Default.Tier4Hours
+                    },
+                    Banks = banks
+                }
+            }
+        };
+    }
+
+    private KrptTriggersConfig MapFlatKrptTriggers(FlatKrptTriggersConfig? flat)
+    {
+        if (flat == null) return new KrptTriggersConfig();
+
+        var triggers = flat.Triggers.Select((ft, i) => new KrptTriggerConfig
+        {
+            Name = $"trigger_{i + 1}_{ft.Event.ToLowerInvariant().Replace(".", "_")}",
+            When = new KrptWhenConfig
+            {
+                Event = ft.Event,
+                Source = "sentinel",
+                Conditions = ParseConstraints(ft.Constraints)
+            },
+            Then = new KrptThenConfig
+            {
+                Workflow = "sentinel-escalation",
+                Input = new KrptInputConfig
+                {
+                    Action = ft.Action,
+                    Tier = ft.TargetTier,
+                    RequiresHumanGate = ft.Action == "MARK_READY_FOR_SUBMISSION" ? true : null
+                }
+            }
+        }).ToList();
+
+        return new KrptTriggersConfig
+        {
+            Krpt = new KrptConfig
+            {
+                Version = int.TryParse(flat.Version, out var v) ? v : 1,
+                Triggers = triggers
+            }
+        };
+    }
+
+    private static List<KrptConditionConfig> ParseConstraints(List<string> constraints)
+    {
+        var conditions = new List<KrptConditionConfig>();
+        foreach (var constraint in constraints)
+        {
+            if (constraint.Contains("||"))
+            {
+                var orParts = constraint.Split("||").Select(p => p.Trim()).ToList();
+                var anyConditions = orParts
+                    .Select(ParseSingleConstraint)
+                    .Where(c => c != null)
+                    .ToList();
+                conditions.Add(new KrptConditionConfig { Any = anyConditions! });
+            }
+            else
+            {
+                var condition = ParseSingleConstraint(constraint);
+                if (condition != null)
+                    conditions.Add(condition);
+            }
+        }
+        return conditions;
+    }
+
+    private static KrptConditionConfig? ParseSingleConstraint(string constraint)
+    {
+        var trimmed = constraint.Trim();
+
+        if (trimmed.EndsWith(" exists"))
+        {
+            var field = trimmed[..^" exists".Length].Trim();
+            return new KrptConditionConfig { Field = field, Op = "exists" };
+        }
+
+        var operators = new[] { "==", "!=", ">=", "<=", ">", "<" };
+        foreach (var op in operators)
+        {
+            var idx = trimmed.IndexOf(op, StringComparison.Ordinal);
+            if (idx > 0)
+            {
+                return new KrptConditionConfig
+                {
+                    Field = trimmed[..idx].Trim(),
+                    Op = op,
+                    Value = trimmed[(idx + op.Length)..].Trim()
+                };
+            }
+        }
+
+        return null;
     }
 
     public void Validate(MergedSentinelConfig config)
@@ -322,4 +605,130 @@ internal sealed class BusTopicsYaml
     public string Events { get; set; } = "sentinel.case.events";
     public string Notifications { get; set; } = "sentinel.notifications";
     public string Deadletter { get; set; } = "sentinel.deadletter.review";
+}
+
+// ========== Flat format YAML models ==========
+
+internal sealed class FlatSentinelCoreConfig
+{
+    public string Version { get; set; } = string.Empty;
+    public string Module { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public FlatAuthorityConfig? Authority { get; set; }
+    public FlatInvariantsConfig? Invariants { get; set; }
+    public FlatIntegrationConfig? Integration { get; set; }
+    public FlatAuditConfig? Audit { get; set; }
+}
+
+internal sealed class FlatAuthorityConfig
+{
+    public FlatHumanGateConfig? HumanGate { get; set; }
+}
+
+internal sealed class FlatHumanGateConfig
+{
+    public string Mode { get; set; } = "SINGLE_STEP";
+    public string RequiredActor { get; set; } = "bryan@korenet.cloud";
+    public List<string> AllowedActors { get; set; } = new();
+    public bool DelegationAllowed { get; set; } = false;
+}
+
+internal sealed class FlatInvariantsConfig
+{
+    public bool MonotonicEscalation { get; set; } = true;
+    public bool Tier5PrepOnly { get; set; } = true;
+    public bool EvidenceRequiredForEscalation { get; set; } = true;
+    public bool Sha256HashRequired { get; set; } = true;
+}
+
+internal sealed class FlatIntegrationConfig
+{
+    public FlatServiceBusConfig? ServiceBus { get; set; }
+    public FlatStorageConfig? Storage { get; set; }
+}
+
+internal sealed class FlatServiceBusConfig
+{
+    public string Topic { get; set; } = string.Empty;
+}
+
+internal sealed class FlatStorageConfig
+{
+    public string ArtifactContainer { get; set; } = string.Empty;
+    public int SignedUrlExpiryMinutes { get; set; } = 15;
+}
+
+internal sealed class FlatAuditConfig
+{
+    public bool LogConfigHashAtStartup { get; set; } = true;
+    public bool EmitSev1OnConfigChange { get; set; } = true;
+}
+
+internal sealed class FlatEscalationPolicyConfig
+{
+    public string Version { get; set; } = string.Empty;
+    public List<FlatTierConfig> Tiers { get; set; } = new();
+    public List<string> TerminalStates { get; set; } = new();
+}
+
+internal sealed class FlatTierConfig
+{
+    public int Tier { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string State { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public FlatAutoEscalationConfig? AutoEscalation { get; set; }
+    public List<string> RequiredEvidence { get; set; } = new();
+    public string? DocumentType { get; set; }
+    public bool DocumentMandatory { get; set; }
+    public bool HumanGateRequired { get; set; }
+}
+
+internal sealed class FlatAutoEscalationConfig
+{
+    public bool Enabled { get; set; }
+    public string Trigger { get; set; } = string.Empty;
+}
+
+internal sealed class FlatSlaOverridesConfig
+{
+    public string Version { get; set; } = string.Empty;
+    public FlatDefaultSlaConfig Default { get; set; } = new();
+    public List<FlatBankSlaConfig> Banks { get; set; } = new();
+}
+
+internal sealed class FlatDefaultSlaConfig
+{
+    public int Tier0Hours { get; set; } = 24;
+    public int Tier1Hours { get; set; } = 48;
+    public int Tier2Hours { get; set; } = 72;
+    public int Tier3Hours { get; set; } = 120;
+    public int Tier4Hours { get; set; } = 168;
+}
+
+internal sealed class FlatBankSlaConfig
+{
+    public string? SwiftBic { get; set; }
+    public string? SwiftBicPrefix { get; set; }
+    public string? BankName { get; set; }
+    public int Tier0Hours { get; set; } = 24;
+    public int Tier1Hours { get; set; } = 48;
+    public int Tier2Hours { get; set; } = 72;
+    public int Tier3Hours { get; set; } = 120;
+    public int Tier4Hours { get; set; } = 168;
+}
+
+internal sealed class FlatKrptTriggersConfig
+{
+    public string Version { get; set; } = string.Empty;
+    public List<FlatKrptTriggerConfig> Triggers { get; set; } = new();
+}
+
+internal sealed class FlatKrptTriggerConfig
+{
+    public string Event { get; set; } = string.Empty;
+    public string Action { get; set; } = string.Empty;
+    public int? TargetTier { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public List<string> Constraints { get; set; } = new();
 }

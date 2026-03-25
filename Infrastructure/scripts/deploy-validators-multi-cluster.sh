@@ -1,30 +1,59 @@
 #!/bin/bash
 set -e
 
-# Cluster distribution plan:
-# eastus (main): 4 Bitcoin, 4 Ethereum (reduced from 6 each)
-# westeurope: 3 Bitcoin, 3 Ethereum
-# eastus2: 2 Bitcoin, 2 Ethereum
-# southafricanorth: 2 Bitcoin, 2 Ethereum
-# westus: 1 Bitcoin, 1 Ethereum
-# Total: 12 Bitcoin, 12 Ethereum
+# Deploy BTC + ETH validators across many AKS clusters.
+#
+# Goal:
+#   - Keep 12 Bitcoin + 12 Ethereum validator pods total
+#   - Spread them across as many clusters as possible
 
-echo "Deploying validators across multiple clusters..."
+CLUSTERS=(
+  "akskoreneet:eastus"
+  "akskoreneet-eastus2:eastus2"
+  "akskoreneet-westeurope:westeurope"
+  "akskoreneet-southafricanorth:southafricanorth"
+  "akskoreneet-westus:westus"
+  "akskoreneet-spaincentral:spaincentral"
+  "akskoreneet-italynorth:italynorth"
+  "akskoreneet-newzealandnorth:newzealandnorth"
+  "akskoreneet-indonesiacentral:indonesiacentral"
+  "akskoreneet-chilecentral:chilecentral"
+  "akskoreneet-canadacentral:canadacentral"
+  "akskoreneet-japaneast:japaneast"
+  "akskoreneet-koreacentral:koreacentral"
+  "akskoreneet-uksouth:uksouth"
+  "akskoreneet-francecentral:francecentral"
+  "akskoreneet-germanywestcentral:germanywestcentral"
+  "akskoreneet-norwayeast:norwayeast"
+  "akskoreneet-swedencentral:swedencentral"
+  "akskoreneet-australiaeast:australiaeast"
+  "akskoreneet-centralindia:centralindia"
+  "akskoreneet-southeastasia:southeastasia"
+  "akskoreneet-brazilsouth:brazilsouth"
+  "akskoreneet-uaenorth:uaenorth"
+  "akskoreneet-qatarcentral:qatarcentral"
+  "akskoreneet-mexicocentral:mexicocentral"
+)
+
+echo "Deploying validators across ${#CLUSTERS[@]} clusters..."
 
 # Function to deploy validators
 deploy_validators() {
-    local cluster=$1
+    local cluster_name=$1
     local context=$2
     local btc_replicas=$3
     local eth_replicas=$4
-    
-    echo "Deploying to $cluster: $btc_replicas Bitcoin, $eth_replicas Ethereum validators"
-    
-    # Create namespace if not exists
-    kubectl --context=$context create namespace korenet-validators --dry-run=client -o yaml | kubectl --context=$context apply -f -
-    
-    # Deploy Bitcoin validators
-    cat <<YAML | kubectl --context=$context apply -f -
+
+    if [ "$btc_replicas" -le 0 ] && [ "$eth_replicas" -le 0 ]; then
+        return 0
+    fi
+
+    echo "Deploying to $cluster_name ($context): BTC=$btc_replicas ETH=$eth_replicas"
+
+    kubectl --context="$context" create namespace korenet-validators --dry-run=client -o yaml | kubectl --context="$context" apply -f - 2>/dev/null || true
+
+    if [ "$btc_replicas" -gt 0 ]; then
+        cat <<YAML | kubectl --context="$context" apply -f -
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -44,6 +73,7 @@ spec:
       containers:
       - name: validator
         image: korenetsacr.azurecr.io/korechain.validators:7.7.7
+        imagePullPolicy: Always
         env:
         - name: CHAIN_TYPE
           value: "Bitcoin"
@@ -51,15 +81,16 @@ spec:
           value: "Production"
         resources:
           requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
             memory: "2Gi"
             cpu: "1000m"
-          limits:
-            memory: "4Gi"
-            cpu: "2000m"
 YAML
-    
-    # Deploy Ethereum validators
-    cat <<YAML | kubectl --context=$context apply -f -
+    fi
+
+    if [ "$eth_replicas" -gt 0 ]; then
+        cat <<YAML | kubectl --context="$context" apply -f -
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -79,6 +110,7 @@ spec:
       containers:
       - name: validator
         image: korenetsacr.azurecr.io/korechain.validators:7.7.7
+        imagePullPolicy: Always
         env:
         - name: CHAIN_TYPE
           value: "Ethereum"
@@ -86,30 +118,46 @@ spec:
           value: "Production"
         resources:
           requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
             memory: "2Gi"
             cpu: "1000m"
-          limits:
-            memory: "4Gi"
-            cpu: "2000m"
 YAML
-    
-    echo "✓ Deployed to $cluster"
+    fi
+
+    echo "✓ Deployed to $cluster_name"
 }
 
 # Get credentials for all clusters
 echo "Getting cluster credentials..."
-az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing --context eastus
-az aks get-credentials --resource-group korenetprod --name akskoreneet-westeurope --overwrite-existing --context westeurope
-az aks get-credentials --resource-group korenetprod --name akskoreneet-eastus2 --overwrite-existing --context eastus2
-az aks get-credentials --resource-group korenetprod --name akskoreneet-southafricanorth --overwrite-existing --context southafricanorth
-az aks get-credentials --resource-group korenetprod --name akskoreneet-westus --overwrite-existing --context westus
+for entry in "${CLUSTERS[@]}"; do
+    IFS=':' read -r cluster_name context <<< "$entry"
+    az aks get-credentials --resource-group korenetprod --name "$cluster_name" --overwrite-existing --context "$context" 2>/dev/null || true
+done
 
-# Deploy to each cluster
-deploy_validators "eastus" "eastus" 4 4
-deploy_validators "westeurope" "westeurope" 3 3
-deploy_validators "eastus2" "eastus2" 2 2
-deploy_validators "southafricanorth" "southafricanorth" 2 2
-deploy_validators "westus" "westus" 1 1
+# Strategy: 12 clusters get 1 BTC + 1 ETH (12 total of each). Remaining clusters get 0.
+BTC_LEFT=12
+ETH_LEFT=12
+
+for entry in "${CLUSTERS[@]}"; do
+    IFS=':' read -r cluster_name context <<< "$entry"
+
+    btc=0
+    eth=0
+
+    if [ $BTC_LEFT -gt 0 ]; then
+        btc=1
+        BTC_LEFT=$((BTC_LEFT - 1))
+    fi
+
+    if [ $ETH_LEFT -gt 0 ]; then
+        eth=1
+        ETH_LEFT=$((ETH_LEFT - 1))
+    fi
+
+    deploy_validators "$cluster_name" "$context" "$btc" "$eth"
+done
 
 echo "✓ All validators deployed!"
-echo "Total: 12 Bitcoin validators, 12 Ethereum validators across 5 regions"
+echo "Total: 12 Bitcoin validators, 12 Ethereum validators"

@@ -239,11 +239,7 @@ public class KoreConXService : IKoreConXService
             _logger.LogWarning("Executing KoreSafe Emergency Override - Type: {OverrideType}, Asset: {AssetId}", 
                 request.OverrideType, request.AssetId);
             
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             

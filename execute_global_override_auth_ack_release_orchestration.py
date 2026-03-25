@@ -98,6 +98,13 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 # =============================================================================
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
 SETTLEMENT_API_URL = os.getenv("SETTLEMENT_API_URL", "https://settlement.korenet.cloud")

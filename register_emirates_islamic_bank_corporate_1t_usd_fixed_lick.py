@@ -55,6 +55,13 @@ logger = logging.getLogger(__name__)
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE_LICK_HMAC_KEY"  # Fixed: underscore not hyphen
 JWT_SECRET_NAME = "jwt-secret"
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # LICK HMAC Key (from environment variable or Azure Key Vault)
@@ -195,7 +202,7 @@ class EmiratesIslamicBankRegistration:
                 secret_value = client.get_secret("JWT-API-KEY").value
                 logger.info(f"✓ Successfully retrieved JWT secret from Azure Key Vault (JWT-API-KEY)")
                 return secret_value
-            except:
+            except Exception:
                 secret_value = client.get_secret(JWT_SECRET_NAME).value
                 logger.info(f"✓ Successfully retrieved JWT secret from Azure Key Vault ({JWT_SECRET_NAME})")
                 return secret_value

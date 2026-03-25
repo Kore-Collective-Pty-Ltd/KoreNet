@@ -5,6 +5,7 @@ namespace OmniView.Core.Models
 {
     public class TransactionUnified
     {
+        public string TransactionId { get; set; } = string.Empty;
         public string? Uetr { get; set; }
         public string? Trn { get; set; }
         public string? KoreId { get; set; }

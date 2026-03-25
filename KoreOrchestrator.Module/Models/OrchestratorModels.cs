@@ -134,6 +134,8 @@ public class PersonaResponse
 
 public class BlockchainTransactionResult
 {
+    public long Timestamp { get; set; } = 0;
+
     public string TransactionHash { get; set; } = string.Empty;
     public string Network { get; set; } = string.Empty;
     public string ContractAddress { get; set; } = string.Empty;
@@ -168,6 +170,10 @@ public class CrossLevelIntegration
 
 public class AIEnhancementResult
 {
+    public bool Success { get; set; } = false;
+    public string Message { get; set; } = "";
+    public Dictionary<string, object> EnhancedData { get; set; } = new();
+
     public string Model { get; set; } = string.Empty;
     public string Provider { get; set; } = string.Empty;
     public bool NVIDIAAccelerated { get; set; }
@@ -179,6 +185,11 @@ public class AIEnhancementResult
 
 public class MonitoringMetrics
 {
+    public double AverageLatencyMs { get; set; } = 0;
+    public int ErrorCount { get; set; } = 0;
+    public int RequestCount { get; set; } = 0;
+    public string Status { get; set; } = "";
+
     public string ServiceName { get; set; } = string.Empty;
     public Dictionary<string, double> Metrics { get; set; } = new();
     public string Health { get; set; } = "Healthy";

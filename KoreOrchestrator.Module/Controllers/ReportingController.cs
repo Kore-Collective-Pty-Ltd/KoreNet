@@ -32,8 +32,8 @@ public class ReportingController : ControllerBase
         var report = new OrchestratorReport
         {
             ReportType = request.ReportType,
-            PeriodStart = request.PeriodStart,
-            PeriodEnd = request.PeriodEnd,
+            PeriodStart = request.PeriodStart ?? DateTime.MinValue,
+            PeriodEnd = request.PeriodEnd ?? DateTime.UtcNow,
             Summary = new ReportSummary
             {
                 TotalTransactions = 15847,
@@ -316,13 +316,4 @@ public class ReportingController : ControllerBase
         csv.AppendLine($"Average Latency,342ms,{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         return csv.ToString();
     }
-}
-
-public class ReportRequest
-{
-    public string ReportType { get; set; } = string.Empty;
-    public DateTime PeriodStart { get; set; }
-    public DateTime PeriodEnd { get; set; }
-    public List<string>? ModuleFilter { get; set; }
-    public Dictionary<string, object>? Parameters { get; set; }
 }
