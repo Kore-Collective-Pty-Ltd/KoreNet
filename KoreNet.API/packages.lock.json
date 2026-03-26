@@ -348,7 +348,7 @@
       },
       "Serilog.AspNetCore": {
         "type": "Direct",
-        "requested": "[9.*, )",
+        "requested": "[9.0.0, )",
         "resolved": "9.0.0",
         "contentHash": "JslDajPlBsn3Pww1554flJFTqROvK9zz9jONNQgn0D8Lx2Trw8L0A8/n6zEQK1DAZWXrJwiVLw8cnTR3YFuYsg==",
         "dependencies": {
