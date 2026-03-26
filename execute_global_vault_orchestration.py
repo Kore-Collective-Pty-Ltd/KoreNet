@@ -62,6 +62,13 @@ except ImportError:
 
 # Configuration
 LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-2024")
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 # LICK Authentication Variants

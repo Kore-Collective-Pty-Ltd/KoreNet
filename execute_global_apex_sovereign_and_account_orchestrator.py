@@ -91,6 +91,13 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 # =============================================================================
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 OMNIVIEW_URL = os.getenv("OMNIVIEW_URL", "https://omniview.korenet.cloud")

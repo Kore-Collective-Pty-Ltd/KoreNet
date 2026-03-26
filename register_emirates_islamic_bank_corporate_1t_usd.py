@@ -55,6 +55,13 @@ logger = logging.getLogger(__name__)
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "jwt-secret"
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # Emirates Islamic Bank Configuration
@@ -215,7 +222,7 @@ class EmiratesIslamicBankRegistration:
         try:
             body_obj = json.loads(body)
             canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
-        except:
+        except Exception:
             canonical = body.strip()
 
         message = f"{canonical}\n{timestamp}"

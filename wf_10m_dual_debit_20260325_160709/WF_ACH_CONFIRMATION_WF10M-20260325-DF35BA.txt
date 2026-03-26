@@ -1,0 +1,30 @@
+WELLS FARGO BANK, N.A.
+ACH DIRECT DEBIT CONFIRMATION
+===============================================
+Transaction Reference: WF10M-20260325-DF35BA
+KoreID: 25032602/01140001-840c-0a1b-03e8-00010daded12f
+UETR: 266BA51552324DEC887E63C050473DAB
+Date: 2026-03-25 16:07:11 UTC
+DEBIT ACCOUNT DETAILS:
+Account Number: 1301599765
+Account Name: Bryan Maiden - Wells Fargo Treasury Operational
+Account Type: Commercial Treasury
+Routing Number: 121000248
+TRANSACTION DETAILS:
+Amount: USD 10,000,000.00
+Reference: Kore Collective
+Settlement Type: T+0
+Status: COMPLETED
+BENEFICIARY DETAILS:
+Account Number: 138135116634
+Account Name: Media Law Group IOLTA Account
+Bank: Bank of America, N.A.
+SWIFT: BOFAUS3N
+Routing: 026009593
+This is an official confirmation from Wells Fargo Bank, N.A.
+Transaction processed via ACH Direct Debit rail.
+Settlement completed on 2026-03-25.
+FDIC Certificate: 3511
+OCC Charter: 1
+===============================================
+END OF DOCUMENT

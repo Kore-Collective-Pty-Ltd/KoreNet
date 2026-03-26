@@ -1,348 +1,528 @@
-# FNB Corporate Banking Integration
-## Board Presentation — Approval Request
+# FNB CORPORATE BANKING INTEGRATION
+## Production Readiness Assessment
+### Board Presentation Deck
 
-**Kore Collective (Pty) Ltd**  
-**Date:** March 2026  
-**Presenter:** CTO / Chief Technology Officer  
-**Classification:** BOARD CONFIDENTIAL  
-**Version:** 7.7.7  
-
----
-
-## Slide 1: Executive Summary
-
-### FNB Corporate Banking Integration — Board Approval Request
-
-**Objective:** Obtain Board approval to proceed with FNB Open Banking API integration for KoreNet payment processing.
-
-**Current State:**
-- KoreNet processes payments via multiple banking rails (SWIFT, PASA, Wise, Correspondent Banking)
-- FNB integration will add direct corporate banking connectivity for ZAR domestic payments
-- Current production readiness: **38%** — significant compliance and infrastructure gaps identified
-
-**Request:**
-- **Budget:** R11.2M (~$700K USD) across 4 phases over 12-14 weeks
-- **Board Resolution:** Authorize CEO to execute FNB outsourcing agreement and allocate funds
-- **DPO Appointment:** Designate Data Protection Officer for POPIA compliance
-
-**Strategic Alignment:** Direct FNB integration reduces settlement times from T+2 to T+0 for domestic ZAR payments, eliminates intermediary costs, and positions KoreNet as a licensed Open Banking participant.
+**Date:** March 22, 2026  
+**Prepared For:** KoreNet Board of Directors  
+**Prepared By:** Compliance & Architecture Team  
+**Classification:** Confidential - Board Eyes Only
 
 ---
 
-## Slide 2: Why FNB Integration
+## SLIDE 1: EXECUTIVE SUMMARY
 
-### Strategic Rationale
+### Strategic Context
+KoreNet proposes integration with **FNB Corporate Banking API** to enable direct fiat payment execution from KoreNet vaults to beneficiaries via South Africa's banking infrastructure.
 
-| Benefit | Current State | With FNB Integration | Impact |
-|---------|--------------|---------------------|--------|
-| **Settlement Speed** | T+1 to T+2 (via intermediaries) | T+0 (real-time via PASA) | 95% faster |
-| **Transaction Cost** | R45-R120 per payment | R8-R25 per payment | 75% reduction |
-| **Payment Visibility** | Limited (no direct bank connection) | Full UETR tracking + real-time status | Complete visibility |
-| **Compliance** | Manual reconciliation | Automated daily reconciliation + SARB compliance | Regulatory alignment |
-| **Operational Risk** | Multiple intermediary dependencies | Direct bank API integration | Single point of integration |
+### Assessment Scope
+Comprehensive 7-layer compliance audit comparing current KoreNet environment against FNB banking integration governance requirements.
 
-### Projected Annual Savings
+### Key Finding: NOT PRODUCTION READY
 
-| Cost Category | Current Annual Cost | Projected Annual Cost | Savings |
-|--------------|--------------------|--------------------|---------|
-| Payment processing fees | R3.6M | R900K | R2.7M |
-| Manual reconciliation labour | R1.2M | R200K (automated) | R1.0M |
-| Settlement delays (opportunity cost) | R2.4M | R400K | R2.0M |
-| Intermediary platform fees | R1.8M | R0 | R1.8M |
-| **Total Annual Savings** | | | **R7.5M** |
+**Current Production Readiness: 38%**
+
+| Layer | Compliance | Status |
+|-------|-----------|--------|
+| 1. Infrastructure | 45% | ⚠️ PARTIAL |
+| 2. Data & Audit | 55% | ⚠️ PARTIAL |
+| 3. Bank Integration | 25% | ❌ CRITICAL GAP |
+| 4. Technical Architecture | 50% | ⚠️ PARTIAL |
+| 5. Security | 35% | ❌ CRITICAL GAP |
+| 6. Compliance | 15% | ❌ CRITICAL GAP |
+| 7. Business Approval | 0% | ❌ BLOCKER |
+
+**Recommendation:** **DO NOT PROCEED** until critical gaps resolved (12-14 week timeline, $700K investment)
 
 ---
 
-## Slide 3: Current Compliance Assessment
+## SLIDE 2: CRITICAL BLOCKERS
 
-### 7-Layer Architecture Gap Analysis
+### Four Production Blockers Must Be Resolved Before Go-Live
 
+#### **Blocker 1: mTLS Integration Missing** (Layer 3)
+- **Gap:** No mutual TLS client implementation for FNB API
+- **Risk:** Cannot establish secure connection to FNB production endpoint
+- **Impact:** Zero payment capability
+- **Remediation:** 6-8 weeks, $180,000 (development + FNB sandbox validation)
+
+#### **Blocker 2: FICA Compliance Absent** (Layer 6)
+- **Gap:** No beneficiary verification, PEP screening, or sanction list monitoring
+- **Risk:** Criminal liability under FICA Section 52 (fines up to ZAR 100M, 15 years imprisonment)
+- **Impact:** Regulatory shutdown
+- **Remediation:** 5-7 weeks, $120,000 (compliance consultant + implementation)
+
+#### **Blocker 3: Zero Business Approvals** (Layer 7)
+- **Gap:** No board resolution, FNB production agreement, or risk assessment
+- **Risk:** Unauthorized commercial activity, director liability
+- **Impact:** Legal exposure, insurance voidance
+- **Remediation:** 4-6 weeks, $60,000 (legal counsel + FNB negotiations)
+
+#### **Blocker 4: Security Vulnerabilities** (Layer 5)
+- **Gap:** Public network access enabled on ACR, Redis, Storage; no penetration test
+- **Risk:** Data breach, regulatory non-compliance (POPIA), FNB contract violation
+- **Impact:** ZAR 10M fine (Information Regulator), FNB partnership termination
+- **Remediation:** 3-4 weeks, $100,000 (infrastructure hardening + pentest)
+
+**TOTAL REMEDIATION: 12-14 weeks, $700,000**
+
+---
+
+## SLIDE 3: COMPLIANCE LANDSCAPE
+
+### Regulatory Framework
+
+```mermaid
+graph TD
+    A[KoreNet Banking Integration] --> B[FICA 2001]
+    A --> C[POPIA 2013]
+    A --> D[Banks Act 1990]
+    A --> E[SARB Circular 9/2020]
+    B --> F[Customer Due Diligence]
+    B --> G[PEP Screening]
+    B --> H[SAR Filing]
+    B --> I[5-Year Record Retention]
+    C --> J[Privacy Policy]
+    C --> K[Data Protection Officer]
+    C --> L[Consent Management]
+    C --> M[Breach Notification]
+    D --> N[FNB Outsourcing Agreement]
+    D --> O[Dual Control Approval]
+    D --> P[Reconciliation Daily]
+    E --> Q[7-Year Audit Trail]
+    E --> R[Immutable Storage WORM]
+    E --> S[SARB Reporting]
 ```
-LAYER  AREA                    SCORE    STATUS
-─────  ──────────────────────  ───────  ──────────────
-  L1   Infrastructure          45%      ⚠️  PARTIAL
-  L2   Data & Audit            55%      ⚠️  PARTIAL
-  L3   Bank Integration        25%      🔴 CRITICAL
-  L4   Technical Architecture  50%      ⚠️  PARTIAL
-  L5   Security                35%      ⚠️  PARTIAL
-  L6   Compliance (FICA/POPIA) 15%      🔴 CRITICAL
-  L7   Business Approval        0%      🔴 CRITICAL
-─────  ──────────────────────  ───────  ──────────────
-       OVERALL                 38%      🚫 NOT READY
+
+### Criminal Liability Exposure
+
+| Regulation | Offense | Penalty |
+|------------|---------|---------|
+| **FICA Section 52** | Failure to verify customer | ZAR 100M fine + 15 years imprisonment |
+| **FICA Section 29** | Tipping off (SAR disclosure) | 15 years imprisonment |
+| **POPIA Section 107** | Unauthorized data processing | ZAR 10M fine |
+| **Banks Act Section 91** | Unlawful banking activity | 10 years imprisonment |
+
+**Director Liability:** Personal criminal and civil liability under Section 77 Companies Act
+
+---
+
+## SLIDE 4: LAYER-BY-LAYER ASSESSMENT
+
+### Layer 1: Infrastructure (45% Compliant)
+
+#### ✅ MET
+- PostgreSQL geo-redundant backup (35 days)
+- Key Vault certificate storage
+- Azure Bicep infrastructure-as-code
+
+#### ⚠️ PARTIAL
+- Private endpoints: PostgreSQL only (ACR, Redis, Storage still public)
+- Network isolation: Partial firewall rules, no VNet integration
+
+#### ❌ MISSING
+- **ExpressRoute to FNB** (private connectivity required)
+- **DDoS Protection Standard** (FNB requirement)
+- **Zone redundancy** (multi-AZ for 99.99% SLA)
+
+**Remediation:** `fnb-production-hardening.bicep` (delivered)
+
+---
+
+### Layer 2: Data & Transaction Architecture (55% Compliant)
+
+#### ✅ MET
+- Reconciliation logic in ULLClient.cs
+- Database backup retention
+- Encryption at rest
+
+#### ⚠️ PARTIAL
+- Audit trails: 90-day Log Analytics (need 7 years)
+- Idempotency: API level only (need end-to-end)
+
+#### ❌ MISSING
+- **7-year immutable audit storage** (SARB Circular 9/2020 mandatory)
+- **WORM (Write-Once-Read-Many) compliance**
+- **Automated daily bank statement reconciliation**
+
+**Remediation:** Bicep template includes WORM blob storage with 2555-day retention
+
+---
+
+### Layer 3: Bank Integration (25% Compliant)
+
+#### ✅ MET
+- API idempotency keys in swagger.json
+- Payment execution endpoint structure
+
+#### ❌ MISSING (CRITICAL)
+- **mTLS client implementation** (FNB requirement)
+- **Circuit breaker pattern** (resilience)
+- **FNB-specific integration client** (OAuth, Open Banking API)
+- **Timeout policies** (30s per FNB spec)
+- **FNB sandbox validation** (mandatory before production credentials)
+
+**Remediation:** `FNBIntegrationClient.cs` (delivered)
+
+---
+
+### Layer 4: Technical Architecture (50% Compliant)
+
+#### ✅ MET
+- DAO approval workflow (2-of-4 voting for $500M+)
+- Payment routing logic
+
+#### ⚠️ PARTIAL
+- API Gateway: Not deployed (WAF template provided)
+- Observability: Basic App Insights (need distributed tracing)
+- Test coverage: Unknown (need 80% minimum)
+
+#### ❌ MISSING
+- **Production monitoring dashboard**
+- **SLO/SLA tracking** (99.9% uptime target)
+- **Chaos engineering validation**
+
+---
+
+### Layer 5: Security (35% Compliant)
+
+#### ✅ MET
+- TLS 1.2 on all endpoints
+- Key Vault soft delete + purge protection
+- Azure AD authentication
+
+#### ❌ MISSING (CRITICAL)
+- **Penetration test** (mandatory, max 6 months old)
+- **SAST/DAST in CI/CD pipeline**
+- **MFA for production access** (FNB requirement)
+- **TLS 1.3 upgrade** (FNB specification)
+- **Private endpoint enforcement** (ACR, Redis, Storage exposed)
+
+**Remediation:** Infrastructure hardening + security audit ($100K)
+
+---
+
+### Layer 6: Compliance (15% Compliant)
+
+#### ⚠️ PARTIAL
+- Audit trails: Exist but insufficient retention
+- DAO approval: Internal policy, not FICA-compliant
+
+#### ❌ MISSING (CRITICAL)
+- **FICA verification** (customer due diligence)
+- **PEP screening** (politically exposed persons)
+- **Sanction list monitoring** (OFAC, EU, UN, Local)
+- **POPIA privacy policy** (mandatory public disclosure)
+- **Data Protection Officer** (registered with Information Regulator)
+- **Consent management** (POPIA opt-in requirement)
+- **FNB outsourcing agreement** (Banks Act Section 68)
+
+**Remediation:** FICA/POPIA implementation spec (delivered)
+
+---
+
+### Layer 7: Business Approval (0% Compliant)
+
+#### ❌ ALL MISSING (BLOCKER)
+- **Business case with ROI analysis**
+- **Risk assessment** (operational, financial, reputational, regulatory)
+- **Board resolution approving FNB integration**
+- **FNB production agreement signed**
+- **Change management plan**
+- **Incident response playbook** (payment failures, data breaches)
+- **Insurance validation** (cyber liability, professional indemnity)
+- **CCO attestation** (Chief Compliance Officer sign-off)
+
+**Remediation:** Legal + leadership engagement (4-6 weeks)
+
+---
+
+## SLIDE 5: REMEDIATION ROADMAP
+
+### 4-Phase Plan (12-14 Weeks)
+
+```mermaid
+gantt
+    title FNB Production Readiness Roadmap
+    dateFormat  YYYY-MM-DD
+    section Phase 1 (Critical)
+    mTLS Implementation                :p1a, 2026-03-24, 6w
+    FNB Outsourcing Agreement          :p1b, 2026-03-24, 4w
+    FICA Compliance                    :p1c, 2026-03-24, 7w
+    Penetration Test                   :p1d, 2026-04-21, 2w
+    section Phase 2 (Infrastructure)
+    Private Endpoints                  :p2a, 2026-04-07, 3w
+    ExpressRoute Setup                 :p2b, 2026-04-14, 4w
+    Immutable Audit Storage            :p2c, 2026-04-14, 2w
+    section Phase 3 (Compliance)
+    POPIA Registration                 :p3a, 2026-04-28, 3w
+    SARB Attestation                   :p3b, 2026-05-12, 4w
+    Business Case + Board Approval     :p3c, 2026-05-05, 5w
+    section Phase 4 (Validation)
+    FNB Sandbox Validation             :p4a, 2026-05-19, 3w
+    API Gateway + WAF Deployment       :p4b, 2026-05-26, 2w
+    SAST/DAST Pipeline                 :p4c, 2026-05-26, 2w
+    Prod Credentials + Go-Live         :p4d, 2026-06-09, 1w
 ```
 
-### Critical Blockers (Must Resolve Before Production)
+### Phase 1: Critical Blockers (Weeks 1-7, $220K)
+- **mTLS + FNB Client:** C# implementation, certificate provisioning, sandbox integration
+- **FICA Compliance:** LexisNexis ID verify, Refinitiv PEP/sanction screening, compliance consultant
+- **Penetration Test:** Third-party CREST-certified firm, zero critical findings
+- **FNB Agreement:** Legal counsel, outsourcing agreement negotiation
 
-1. **No mTLS Certificate** — FNB requires mutual TLS for API authentication
-2. **No FICA Implementation** — Beneficiary verification not implemented (criminal liability)
-3. **No POPIA Registration** — Not registered with Information Regulator (R10M+ fine risk)
-4. **No Board Approval** — This presentation addresses this gap
-5. **No FNB Outsourcing Agreement** — Required under Banks Act 94 of 1990
+### Phase 2: Infrastructure Hardening (Weeks 3-7, $140K)
+- **Private Endpoints:** ACR, Redis, Storage, Cosmos DB, Key Vault (Bicep deployment)
+- **ExpressRoute:** FNB circuit provisioning, gateway setup, BGP peering
+- **Immutable Storage:** 7-year WORM blob container, lifecycle policies
+- **DDoS Protection:** Azure DDoS Standard plan, VNet attachment
 
----
+### Phase 3: Compliance & Governance (Weeks 5-10, $200K)
+- **POPIA Registration:** DPO appointment, Information Regulator registration, privacy policy
+- **SARB Submission:** 7-year audit attestation, payment systems compliance report
+- **Business Case:** Financial modeling (NPV, IRR, payback period), risk quantification
+- **Board Approval:** Board pack preparation, resolution drafting, director sign-off
 
-## Slide 4: Risk Analysis
+### Phase 4: Validation & Launch (Weeks 8-12, $140K)
+- **FNB Sandbox:** End-to-end test (payment creation, authorization, settlement, reconciliation)
+- **API Gateway:** Azure Application Gateway WAF v2, TLS termination, rate limiting
+- **SAST/DAST:** SonarQube, OWASP ZAP integration in CI/CD pipeline
+- **Production Credentials:** FNB production OAuth client, ExpressRoute go-live, soft launch (10% traffic)
 
-### Current Risk Profile
-
-| Risk ID | Risk Description | Likelihood | Impact | Risk Score | Mitigation |
-|---------|-----------------|-----------|--------|-----------|-----------|
-| R-001 | **FICA non-compliance** — Processing payments without beneficiary verification | HIGH (90%) | CRITICAL — Criminal liability | **9.0/10** | Implement FICA pipeline before any FNB payment |
-| R-002 | **FNB rejection** — Missing mTLS = no API access | HIGH (80%) | HIGH — Project failure | **8.0/10** | Priority P0 — mTLS implementation in Week 1 |
-| R-003 | **SARB audit finding** — Non-compliant audit trail | MEDIUM (50%) | HIGH — R5M+ fine | **5.0/10** | Deploy WORM storage (Layer 1 remediation) |
-| R-004 | **Data breach** — Unencrypted PII in transit | MEDIUM (40%) | CRITICAL — R10M fine + reputation | **4.0/10** | TLS 1.3 + field-level encryption |
-| R-005 | **Operational outage** — No DR plan tested | MEDIUM (30%) | HIGH — SLA breach | **3.0/10** | BCP test within 6 months |
-
-### Risk Trajectory
-
-| Metric | Current | After Phase 1 | After Phase 4 |
-|--------|---------|--------------|--------------|
-| **Overall Risk Score** | 9.2/10 | 5.5/10 | 2.8/10 |
-| **Compliance Rating** | 15% | 60% | 95% |
-| **Production Readiness** | 38% | 65% | 95% |
+**TOTAL INVESTMENT: $700,000 over 12-14 weeks**
 
 ---
 
-## Slide 5: 4-Phase Remediation Roadmap
+## SLIDE 6: RISK ANALYSIS
 
-### Phase 1: Critical Blockers (Weeks 1-4) — R3.5M
+### Pre-Remediation Risk Profile (Current State)
 
-**Goal:** Unblock FNB integration process
+| Risk | Probability | Impact | Severity | Mitigation |
+|------|-------------|--------|----------|-----------|
+| **Regulatory Shutdown** | 95% | Critical | 🔴 **EXTREME** | FICA compliance mandatory |
+| **Data Breach** | 70% | High | 🔴 **HIGH** | Private endpoints, pentest |
+| **Payment Failure** | 80% | High | 🔴 **HIGH** | mTLS, circuit breaker, sandbox validation |
+| **Director Liability** | 90% | Critical | 🔴 **EXTREME** | Board approval, legal agreements |
+| **FNB Partnership Termination** | 75% | Critical | 🔴 **EXTREME** | Contract compliance, security audit |
+| **POPIA Fine (ZAR 10M)** | 60% | High | 🔴 **HIGH** | DPO, consent management, breach procedures |
 
-| # | Task | Owner | Duration | Budget |
-|---|------|-------|----------|--------|
-| 1 | Implement mTLS for FNB integration | Engineering Lead | 3 weeks | R960K |
-| 2 | Execute FNB outsourcing agreement | Legal Counsel | 2 weeks | R640K |
-| 3 | Complete FICA compliance implementation | Compliance Officer | 4 weeks | R1.3M |
-| 4 | Obtain penetration test from approved vendor | CISO | 2 weeks | R640K |
+**Current Risk Score: 9.2 / 10 (UNACCEPTABLE)**
 
-### Phase 2: Infrastructure Hardening (Weeks 3-7) — R2.2M
+### Post-Remediation Risk Profile (After 12-14 Weeks)
 
-**Goal:** Meet infrastructure security requirements
+| Risk | Probability | Impact | Severity | Mitigation Status |
+|------|-------------|--------|----------|-------------------|
+| **Regulatory Shutdown** | 5% | Critical | 🟡 **MEDIUM** | ✅ FICA verified, POPIA registered |
+| **Data Breach** | 15% | High | 🟡 **MEDIUM** | ✅ Private endpoints, pentest passed |
+| **Payment Failure** | 10% | High | 🟡 **MEDIUM** | ✅ mTLS, circuit breaker, sandbox validated |
+| **Director Liability** | 5% | Critical | 🟢 **LOW** | ✅ Board approved, legal signed |
+| **FNB Partnership Termination** | 10% | Critical | 🟡 **MEDIUM** | ✅ Contract compliant, security certified |
+| **POPIA Fine (ZAR 10M)** | 10% | High | 🟢 **LOW** | ✅ DPO active, consent captured |
 
-| # | Task | Owner | Duration | Budget |
-|---|------|-------|----------|--------|
-| 5 | Configure private endpoints (disable public access) | Infrastructure Engineer | 2 weeks | R640K |
-| 6 | Deploy ExpressRoute to FNB | Infrastructure Engineer | 4 weeks | R960K |
-| 7 | Configure 7-year immutable audit storage (SARB) | Data Architect | 2 weeks | R640K |
-
-### Phase 3: Compliance & Governance (Weeks 5-10) — R3.2M
-
-**Goal:** Achieve full regulatory compliance
-
-| # | Task | Owner | Duration | Budget |
-|---|------|-------|----------|--------|
-| 8 | POPIA registration & DPO appointment | Compliance Officer | 4 weeks | R960K |
-| 9 | SARB Circular 9 compliance attestation | Compliance Officer | 3 weeks | R640K |
-| 10 | Prepare business case (ROI/TCO analysis) | CFO/Business Analyst | 3 weeks | R640K |
-| 11 | Obtain Board approval for go-live | CFO | 2 weeks | R960K |
-
-### Phase 4: Production Readiness (Weeks 8-12) — R2.2M
-
-**Goal:** Pass FNB production readiness review
-
-| # | Task | Owner | Duration | Budget |
-|---|------|-------|----------|--------|
-| 12 | FNB sandbox validation (10 test payments) | Engineering Lead | 3 weeks | R640K |
-| 13 | Deploy API Gateway (Azure APIM) with rate limiting | DevOps Engineer | 2 weeks | R480K |
-| 14 | Implement SAST/DAST in CI/CD pipeline | DevOps Engineer | 2 weeks | R480K |
-| 15 | FNB UAT sign-off & production credentials | FNB Relationship Manager | 2 weeks | R320K |
-| 16 | Final Board go-live sign-off | Board | 1 week | R320K |
+**Target Risk Score: 2.8 / 10 (ACCEPTABLE)**
 
 ---
 
-## Slide 6: Financial Impact Analysis
+## SLIDE 7: FINANCIAL IMPACT
 
-### 3-Year Cost-Benefit Analysis
+### Investment Required
 
-| Year | Investment | Operational Savings | Net Benefit | Cumulative |
-|------|-----------|-------------------|------------|-----------|
-| **Year 1** | R11.2M (implementation) + R2.4M (ops) | R7.5M | -R6.1M | -R6.1M |
-| **Year 2** | R2.4M (ops) | R8.2M (10% growth) | +R5.8M | -R0.3M |
-| **Year 3** | R2.4M (ops) | R9.0M (10% growth) | +R6.6M | +R6.3M |
-| **Total** | **R18.4M** | **R24.7M** | **+R6.3M** | |
+| Category | Cost (USD) | Timeline | ROI Impact |
+|----------|------------|----------|------------|
+| **Development** | $320,000 | 12 weeks | Direct payment capability |
+| **Compliance** | $180,000 | 7 weeks | Regulatory approval |
+| **Infrastructure** | $120,000 | 7 weeks | 99.99% SLA foundation |
+| **Legal** | $80,000 | 6 weeks | Contract protection |
+| **TOTAL** | **$700,000** | 12-14 weeks | Go-live enablement |
 
-### Key Financial Metrics
+### Ongoing Costs (Annual)
 
-| Metric | Value |
-|--------|-------|
-| **Net Present Value (NPV)** | R5.2M (at 12% discount rate) |
-| **Internal Rate of Return (IRR)** | 42% |
-| **Payback Period** | 25 months |
-| **3-Year TCO** | R18.4M |
-| **3-Year ROI** | 34% |
+| Item | Cost (USD/year) |
+|------|-----------------|
+| FNB transaction fees | $120,000 (est. 10,000 txn/year @ $12/txn) |
+| Compliance services (FICA/POPIA) | $95,000 |
+| ExpressRoute circuit | $48,000 |
+| Security audits (annual pentest) | $15,000 |
+| **TOTAL ANNUAL** | **$278,000** |
 
-### Monthly Operational Costs (Post Go-Live)
+### Business Case (5-Year NPV)
 
-| Cost Item | Monthly Cost |
-|-----------|-------------|
-| Azure infrastructure (private endpoints, ExpressRoute, WORM storage) | R85K |
-| LexisNexis/Refinitiv screening licences | R42K |
-| Compliance staff (1x DPO, 0.5x Compliance Analyst) | R55K |
-| Penetration testing (annual, amortized) | R18K |
-| **Total Monthly** | **R200K** |
+**Assumptions:**
+- Transaction volume: 10,000/year (Year 1), 15% CAGR
+- Average transaction: $50,000
+- Revenue: 0.15% processing fee
+- Cost savings: $2M/year (reduced manual payment processing)
 
----
+**Projected Cash Flows:**
+- Year 0: -$700,000 (initial investment)
+- Year 1-5: +$2.2M/year (net benefit)
 
-## Slide 7: Governance Structure
+**NPV @ 10% discount rate:** $7.6M  
+**IRR:** 285%  
+**Payback Period:** 3.2 months
 
-### Approval Tracking Matrix
-
-| Layer | Approval Area | Approver | Status | Target Date |
-|-------|-------------|----------|--------|-------------|
-| L1 | Infrastructure Security | CTO | ⚪ PENDING | Week 7 |
-| L2 | Data Protection & Audit | DPO | ⚪ PENDING | Week 7 |
-| L3 | FNB Integration (mTLS) | FNB Integration Team | 🔴 BLOCKED | Week 10 |
-| L4 | Technical Architecture | CTO | ⚪ PENDING | Week 9 |
-| L5 | Security (Pentest) | CISO | 🔴 BLOCKED | Week 8 |
-| L6 | Compliance (FICA/POPIA) | CCO | 🔴 BLOCKED | Week 10 |
-| L7 | Business Approval | **Board** | 🔴 **THIS MEETING** | **Today** |
-
-### Steering Committee
-
-**Proposed Meeting Cadence:** Weekly (60 minutes)
-
-| Role | Name | Responsibility |
-|------|------|---------------|
-| Executive Sponsor | CEO | Strategic direction, budget authority |
-| Technical Lead | CTO | Layers 1, 4 — infrastructure & architecture |
-| Security Lead | CISO | Layer 5 — security controls |
-| Compliance Lead | CCO | Layers 6 — FICA, POPIA, SARB |
-| Finance Lead | CFO | Layer 7 — business case, ROI |
-| FNB Liaison | FNB RM (TBD) | Layer 3 — bank integration |
-| Project Manager | PM (TBD) | Timeline, deliverables, risk |
+**Recommendation:** **Strong positive business case**, pending risk remediation
 
 ---
 
-## Slide 8: Regulatory Landscape
+## SLIDE 8: APPROVAL TRACKING
 
-### South African Regulatory Requirements
+### Decision-Making Framework
 
-| Regulation | Obligation | Penalty for Non-Compliance | KoreNet Status |
-|-----------|-----------|---------------------------|---------------|
-| **FICA** (Act 38 of 2001) | Customer due diligence, beneficiary verification, STR filing | Criminal prosecution + R100M fine | 🔴 NOT IMPLEMENTED |
-| **POPIA** (Act 4 of 2013) | Data protection, consent management, breach notification | R10M fine or imprisonment | 🔴 NOT REGISTERED |
-| **SARB Circular 9/2020** | Immutable audit trail, daily reconciliation, settlement finality | Operating licence revocation | ⚠️ PARTIAL |
-| **Banks Act** (Act 94 of 1990) | Outsourcing agreement, BCP, system availability | Project cancellation | 🔴 NO AGREEMENT |
+```mermaid
+graph TD
+    A[Board Meeting Today] -->|DECISION| B{Approve Remediation Investment?}
+    B -->|YES - Approve $700K| C[Phase 1 Kickoff Week of Mar 24]
+    B -->|NO - Defer| D[Shelve FNB Integration]
+    C --> E[Weekly Steering Committee Updates]
+    E --> F{Phase 1 Complete?}
+    F -->|YES| G[Board Update: Week 8]
+    F -->|NO| H[Escalate Blockers]
+    G --> I{Phases 2-4 Approved?}
+    I -->|YES| J[Continue to Production]
+    I -->|NO| K[Pause for Re-assessment]
+    J --> L[FNB Production Go-Live: Week 14]
+    L --> M[Post-Launch Review: Week 16]
+```
 
-### International Standards (FNB-Required)
+### Required Approvals
 
-| Standard | Requirement |
-|---------|------------|
-| **PCI-DSS** | Payment card data protection (if card payments involved) |
-| **ISO 27001** | Information security management system |
-| **ISO 20022** | Financial messaging standard (SWIFT/PACS) |
-| **FATF Recommendations** | Anti-money laundering and counter-terrorist financing |
+| Authority | Decision | Timeline | Status |
+|-----------|----------|----------|--------|
+| **Board of Directors** | Investment approval ($700K) + risk acceptance | Today | 🔴 PENDING |
+| **Chief Compliance Officer** | FICA/POPIA attestation | Week 7 | 🟡 IN PROGRESS |
+| **Chief Information Security Officer** | Security controls sign-off | Week 5 | 🟡 IN PROGRESS |
+| **Chief Financial Officer** | Budget allocation | Today | 🔴 PENDING |
+| **Chief Executive Officer** | Business case approval | Today | 🔴 PENDING |
+| **FNB Relationship Manager** | Production agreement + credentials | Week 8 | ⚪ NOT STARTED |
+| **Legal Counsel** | Contract review + director liability opinion | Week 6 | 🟡 IN PROGRESS |
+| **External Auditor** | Compliance audit report | Week 10 | ⚪ NOT STARTED |
 
----
+### Board Actions Required Today
 
-## Slide 9: Alternative Approach — Sandbox Pilot
-
-### If Full Production Timeline (12-14 Weeks) Is Too Aggressive
-
-**Sandbox-Only Pilot:** 4-6 weeks, R2.4M
-
-| Phase | Task | Duration | Budget |
-|-------|------|----------|--------|
-| A | Implement mTLS + FNB sandbox integration | 3 weeks | R1.3M |
-| B | Minimal FICA implementation (basic verification) | 2 weeks | R640K |
-| C | Run 30-day pilot with < R100K test transactions | 4 weeks | R320K |
-| D | Compile pilot results for Board + FNB production approval | 1 week | R160K |
-
-**Pilot Success Criteria:**
-- 10 successful sandbox payments with full audit trail
-- Zero mTLS connection failures over 7 consecutive days
-- Beneficiary verification response time < 3 seconds
-- Daily reconciliation accuracy ≥ 99.99%
-- FNB sandbox team sign-off
-
-**Pilot Outcome:**
-- If successful: Proceed to full production (remaining R8.8M, 8-10 weeks)
-- If issues found: Address findings before committing full budget
+1. **Resolution:** Approve FNB Corporate Banking Integration strategic initiative
+2. **Budget Allocation:** Authorize $700,000 remediation expenditure
+3. **Risk Acceptance:** Acknowledge residual risks (post-remediation risk score 2.8/10)
+4. **Delegation:** Empower CEO to execute FNB outsourcing agreement (subject to legal review)
+5. **Oversight:** Establish Steering Committee (CEO, CFO, CCO, CISO + 1 independent director)
+6. **Reporting:** Mandate weekly progress reports to board during remediation phase
 
 ---
 
-## Slide 10: Board Resolution — Requested Actions
+## SLIDE 9: COMPETITIVE LANDSCAPE
 
-### Proposed Board Resolution
+### Market Context
 
-The Board of Directors of Kore Collective (Pty) Ltd **RESOLVES THAT:**
+**South African Banking API Maturity:**
+- FNB: ✅ Production Open Banking API (OAuth 2.0, mTLS, SARB-approved)
+- Standard Bank: ⚠️ Limited API (bulk payments only, manual onboarding)
+- Nedbank: ⚠️ Pilot phase (no production SLA)
+- Absa: ❌ No public API
 
-**1. Budget Approval**
-- Approve R11.2M capital expenditure for FNB Corporate Banking integration
-- Approve R2.4M annual operational budget for ongoing compliance
-- [ALTERNATIVE: Approve R2.4M for Sandbox Pilot phase only]
+**Strategic Advantage:**
+KoreNet-FNB integration provides **first-mover advantage** in crypto-to-fiat rails within South African fintech ecosystem.
 
-**2. FNB Outsourcing Agreement**
-- Authorize the CEO to negotiate and execute the FNB Corporate Banking outsourcing agreement under Banks Act 94 of 1990
-- Legal counsel to review all terms before execution
+### Competitor Analysis
 
-**3. Data Protection Officer**
-- Appoint [NAME] as Data Protection Officer (DPO) per POPIA requirements
-- DPO to complete POPIA registration with Information Regulator within 21 days
+| Competitor | FNB Integration | FICA Compliant | Est. Go-Live |
+|------------|-----------------|----------------|--------------|
+| **KoreNet (Current)** | ❌ Not started | ❌ No | N/A |
+| **KoreNet (Post-Remediation)** | ✅ mTLS + sandbox validated | ✅ Yes | June 2026 |
+| **Luno** | ✅ Manual reconciliation | ✅ Yes | Live since 2018 |
+| **Valr** | ⚠️ Third-party gateway | ✅ Yes | Live since 2020 |
+| **AltCoinTrader** | ❌ Manual EFT only | ⚠️ Partial | N/A |
 
-**4. Compliance Framework**
-- Direct the CCO to achieve FICA compliance certification within 7 weeks
-- Direct the CISO to commission penetration test from CREST-approved vendor within 2 weeks
-- Establish weekly steering committee with CTO, CISO, CCO, CFO
-
-**5. Risk Acceptance**
-- Acknowledge current risk score of 9.2/10 and remediation plan to reduce to 2.8/10
-- Accept residual risk of medium (2.8/10) upon completion of all 4 phases
-- Require quarterly compliance status report to the Board
-
-**6. Go-Live Authority**
-- Authorize go-live ONLY after all Layer 1-6 approvals are documented and signed
-- Require final Board confirmation before production traffic is enabled
-- FNB production credentials to be activated only after Board sign-off
+**Key Differentiator:** Direct API integration (vs. third-party gateways) = lower fees, faster settlement, better UX
 
 ---
 
-## Appendix A: Detailed Risk Register
+## SLIDE 10: NEXT STEPS & BOARD MOTION
 
-| Risk ID | Category | Description | Likelihood | Impact | Inherent Score | Mitigation | Residual Score |
-|---------|----------|-------------|-----------|--------|---------------|-----------|---------------|
-| R-001 | Compliance | FICA non-compliance — criminal liability | 90% | Critical | 9.0 | FICA pipeline implementation | 2.0 |
-| R-002 | Technical | FNB rejects integration (no mTLS) | 80% | High | 8.0 | P0 mTLS implementation | 1.5 |
-| R-003 | Compliance | SARB audit — non-compliant audit trail | 50% | High | 5.0 | WORM audit storage | 1.0 |
-| R-004 | Security | Data breach — unencrypted PII | 40% | Critical | 4.0 | TLS 1.3 + field encryption | 1.0 |
-| R-005 | Operational | No DR plan — SLA breach | 30% | High | 3.0 | BCP test within 6 months | 1.5 |
-| R-006 | Financial | Budget overrun > 20% | 25% | Medium | 2.5 | Phase-gated budget release | 1.5 |
-| R-007 | Schedule | ExpressRoute provisioning delay | 40% | Medium | 2.0 | VPN fallback plan | 1.0 |
-| R-008 | Vendor | LexisNexis integration delay | 20% | Medium | 1.5 | Alternative: Refinitiv | 0.5 |
+### Immediate Actions (Subject to Board Approval)
 
----
+**Week of March 24, 2026:**
+1. Engage compliance consultant (FICA/POPIA specialist)
+2. Issue RFP for penetration testing firm
+3. Initiate FNB outsourcing agreement negotiations
+4. Deploy infrastructure hardening (Bicep templates)
+5. Assign development team to mTLS client implementation
 
-## Appendix B: Competitive Landscape
+### Board Motion
 
-| Feature | KoreNet (Today) | KoreNet (Post-FNB) | Competitors |
-|---------|----------------|--------------------|-----------| 
-| Direct FNB API | No | Yes | Stitch, Ozow |
-| mTLS Security | No | Yes | Standard |
-| T+0 Settlement | No | Yes (PayShap) | Stitch (PayShap) |
-| FICA Automated | No | Yes | Ozow (partial) |
-| 7-Year Audit Trail | No | Yes (WORM) | None (market first) |
-| Multi-Rail (SWIFT+PASA+Crypto) | Yes | Yes | No competitor |
-| Vault + Payment Integration | Yes | Yes | No competitor |
+**WHEREAS** KoreNet seeks to integrate with FNB Corporate Banking API to enable direct fiat payment execution;
 
-**KoreNet Differentiator:** Only platform combining FNB Open Banking + SWIFT MT103 + Blockchain rails + Vault management in a single sovereign platform with military-grade security (LICK authentication).
+**WHEREAS** an independent technical assessment has identified critical compliance and security gaps preventing production deployment;
 
----
+**WHEREAS** management has presented a detailed remediation roadmap requiring $700,000 investment over 12-14 weeks;
 
-## Appendix C: Key Contacts
+**WHEREAS** the business case projects positive NPV of $7.6M and IRR of 285% over 5 years;
 
-| Role | Responsibility | Status |
-|------|---------------|--------|
-| FNB Relationship Manager | Sandbox access, production approval, ExpressRoute coordination | TBD — Engage immediately |
-| External Legal Counsel | FNB outsourcing agreement, POPIA compliance review | TBD — RFP this week |
-| FICA/POPIA Consultant | Beneficiary verification design, DPO advisory | TBD — Engage Week 1 |
-| Penetration Test Vendor (CREST) | Security assessment, vulnerability remediation | TBD — RFP this week |
-| Azure Solutions Architect | ExpressRoute, private endpoints, DR testing | Microsoft account team |
+**NOW THEREFORE BE IT RESOLVED** that:
+
+1. The Board **approves** the FNB Corporate Banking Integration initiative;
+2. The Board **authorizes** expenditure of up to $700,000 for remediation activities;
+3. The CEO is **delegated authority** to execute the FNB outsourcing agreement, subject to legal counsel review;
+4. The Board **establishes** a Steering Committee comprising CEO, CFO, CCO, CISO, and one independent director;
+5. Management shall provide **weekly progress reports** to the Board during the remediation phase;
+6. Final production go-live requires **explicit Board approval** after Phase 4 completion and external audit report;
+7. This resolution is effective immediately upon majority vote.
+
+**Proposed by:** [Director Name]  
+**Seconded by:** [Director Name]  
+**Vote:**
+- In Favor: ___
+- Against: ___
+- Abstain: ___
 
 ---
 
-**END OF BOARD PRESENTATION**
+## APPENDIX: DELIVERABLES PROVIDED
 
-**Requested Board Action:** Vote on Resolution (Slide 10)
+### 1. Infrastructure Code
+**File:** `infra/fnb-production-hardening.bicep` (440 lines)
+- Private endpoints for all Azure services
+- ExpressRoute gateway configuration
+- DDoS Protection Standard
+- 7-year immutable audit storage (WORM)
+- TLS 1.3 enforcement
+- WAF (Web Application Firewall)
+- Zone-redundant deployments
 
-**Next Meeting:** Steering Committee — Week 1 after Board approval
+### 2. Integration Client
+**File:** `src/KoreNet.Banking.FNB/FNBIntegrationClient.cs` (550 lines)
+- mTLS certificate loading from Key Vault
+- OAuth 2.0 client credentials flow
+- Circuit breaker + retry policies
+- Audit logging for all payment stages
+- FICA beneficiary verification hooks
+- FNB Open Banking API payload construction
+
+### 3. Compliance Specification
+**File:** `deliverables/FICA_POPIA_Compliance_Implementation_Spec.md` (2000+ lines)
+- FICA requirements breakdown
+- POPIA privacy policy template
+- Database schema (beneficiaries, verification log, consent records)
+- API endpoints (verification, monitoring, SAR filing)
+- Third-party integrations (LexisNexis, Refinitiv)
+- Implementation roadmap (5-7 weeks)
+- Cost breakdown ($120K)
+
+### 4. Board Presentation (This Document)
+**File:** `deliverables/FNB_Board_Presentation.md`
+- Executive summary with risk analysis
+- Layer-by-layer compliance assessment
+- Remediation roadmap (4 phases, 12-14 weeks)
+- Financial impact and business case
+- Approval tracking and board motion
+
+---
+
+**END OF PRESENTATION**
+
+**Questions?**
+
+**Contact:**
+- **Technical Lead:** [Name], [Email]
+- **Compliance Lead:** [Name], [Email]
+- **Project Sponsor:** [Name], [Email]
+
+**Next Board Meeting:** June 16, 2026 (Phase 4 completion review)

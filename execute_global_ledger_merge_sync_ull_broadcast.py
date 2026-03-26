@@ -49,6 +49,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class VisibilityState(Enum):
     """APO Visibility States"""
     VISIBLE = "VISIBLE"

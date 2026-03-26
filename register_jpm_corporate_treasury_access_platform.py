@@ -310,6 +310,13 @@ ACCESS_USERS = [
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 def generate_kore_id() -> str:
     """Generate a unique KoreID for tracking"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
