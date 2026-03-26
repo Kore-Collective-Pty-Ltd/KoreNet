@@ -35,6 +35,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Production Configuration
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
@@ -204,7 +211,7 @@ class AccessVaultBankRegistration:
             if response.status_code in [200, 201, 204]:
                 try:
                     return response.json()
-                except:
+                except Exception:
                     return {"success": True}
             else:
                 print(f"[API] {endpoint}: {response.status_code}")

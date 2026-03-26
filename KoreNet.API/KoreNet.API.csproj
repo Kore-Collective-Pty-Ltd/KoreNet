@@ -103,6 +103,7 @@
     <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
+    <ProjectReference Include="../KoreNet.Teams/KoreNet.Teams.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

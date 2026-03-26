@@ -10,6 +10,15 @@ APO State: SPENDABLE (Final Visibility Complete)
 
 import os
 import sys
+
+# Ensure tools directory is in path
+script_dir = os.path.dirname(os.path.abspath(__file__))
+tools_path = os.path.join(script_dir, "tools")
+if os.path.exists(tools_path) and tools_path not in sys.path:
+    sys.path.insert(0, tools_path)
+
+import os
+import sys
 import json
 import hmac
 import hashlib
@@ -20,6 +29,13 @@ from datetime import datetime
 from requests.exceptions import RequestException
 
 # API Configuration - Production mode
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 # Fallback to localhost for development

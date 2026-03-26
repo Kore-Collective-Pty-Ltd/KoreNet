@@ -1,0 +1,53 @@
+================================================================================
+BANK-ISSUED DOCUMENT - WELLS FARGO BANK N.A.
+RETRIEVED VIA WELLS FARGO BANK API
+================================================================================
+
+DOCUMENT METADATA
+--------------------------------------------------------------------------------
+Document Type: STATEMENT_EXTRACT
+Document ID: WF-STMT-PS-3A09BB69614F
+Payment ID: PS-3A09BB69614F
+Retrieved At: 2026-03-23T11:21:29.315127+00:00
+Bank Name: WELLS FARGO BANK N.A.
+Bank SWIFT: WFBIUS6SXXX
+Source: Bank API
+API Endpoint: https://api.wellsfargo.com
+Format: Raw Text (Unbranded)
+Verifiable: YES
+
+================================================================================
+DOCUMENT DATA
+================================================================================
+
+statementId: WF-STMT-PS-3A09BB69614F
+accountNumber: ****XXXXX-XXXX-XXXX-**OPS
+accountName: Wells Fargo Treasury Operational Account
+statementDate: 2026-03-23
+transactionDate: 2026-03-23
+description: ACH DEBIT - Delta Energis LLC
+reference: PS-3A09BB69614F
+debitAmount: 50000.0
+currency: USD
+balanceAfter: Available upon request
+beneficiary: Delta Energis LLC / Bank of America
+paymentMethod: ACH Direct Debit
+status: POSTED
+
+
+================================================================================
+VERIFICATION INFORMATION
+================================================================================
+This document was retrieved directly from Wells Fargo Bank's
+official API and contains unaltered bank-issued data.
+
+Retrieved Via: Wells Fargo Bank API
+API Base URL: https://api.wellsfargo.com
+Document Hash: 2a93fc0fcb9c3901
+Retrieval Timestamp: 2026-03-23T11:21:29.315127+00:00
+
+Verification URL: https://verify.wellsfargo.com/PS-3A09BB69614F
+
+================================================================================
+END OF BANK-ISSUED DOCUMENT
+================================================================================
