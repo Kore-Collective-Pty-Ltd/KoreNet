@@ -27,6 +27,13 @@ from reportlab.pdfgen import canvas
 import hashlib
 import uuid
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 SOHAR_VAULT_ID = "oman_sohar_islamic_banking"
 SOHAR_BANK_NAME = "Sohar International Bank"
@@ -101,7 +108,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
         try:
             response_data = response.json()
             print(f"Response: {json.dumps(response_data, indent=2)}")
-        except:
+        except Exception:
             print(f"Response Text: {response.text}")
             response_data = {"raw_response": response.text}
 

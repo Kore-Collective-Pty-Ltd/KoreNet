@@ -26,6 +26,13 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class LICKAuthenticator:
     """Universal LICK HMAC-SHA256 authentication with multi-variant support"""
     

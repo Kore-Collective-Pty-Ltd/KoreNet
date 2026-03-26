@@ -174,18 +174,361 @@ public enum AlertSeverity
     Emergency = 4
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// BANK MESSAGING EVENTS — Azure Service Bus events for all bank operations
+// ═══════════════════════════════════════════════════════════════════════════
+
+public class BankMessageEvent : KoreNetEvent
+{
+    public BankMessageEvent()
+    {
+        Topic = KoreNetTopics.BankMessages;
+        EventType = "BankMessage";
+    }
+
+    [JsonPropertyName("messageId")]
+    public string MessageId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+
+    [JsonPropertyName("bankProfile")]
+    public string BankProfile { get; set; } = string.Empty;
+
+    [JsonPropertyName("messageType")]
+    public string MessageType { get; set; } = string.Empty; // MT103, MT202, ISO20022, etc.
+
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = string.Empty; // Inbound, Outbound
+
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = string.Empty;
+
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+}
+
+public class BankTransactionEvent : KoreNetEvent
+{
+    public BankTransactionEvent()
+    {
+        Topic = KoreNetTopics.BankTransactions;
+        EventType = "BankTransaction";
+    }
+
+    [JsonPropertyName("transactionId")]
+    public string TransactionId { get; set; } = string.Empty;
+
+    [JsonPropertyName("bankProfile")]
+    public string BankProfile { get; set; } = string.Empty;
+
+    [JsonPropertyName("accountNumber")]
+    public string? AccountNumber { get; set; }
+
+    [JsonPropertyName("transactionType")]
+    public string TransactionType { get; set; } = string.Empty;
+
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = "USD";
+
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = string.Empty;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TEAMS INTEGRATION EVENTS — Microsoft Teams notifications and alerts
+// ═══════════════════════════════════════════════════════════════════════════
+
+public class TeamsNotificationEvent : KoreNetEvent
+{
+    public TeamsNotificationEvent()
+    {
+        Topic = KoreNetTopics.TeamsNotifications;
+        EventType = "TeamsNotification";
+    }
+
+    [JsonPropertyName("notificationId")]
+    public string NotificationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+
+    [JsonPropertyName("channel")]
+    public string? Channel { get; set; }
+
+    [JsonPropertyName("priority")]
+    public string Priority { get; set; } = "Normal"; // Low, Normal, High, Urgent
+
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = string.Empty;
+
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = string.Empty;
+
+    [JsonPropertyName("actionUrl")]
+    public string? ActionUrl { get; set; }
+}
+
+public class TeamsEscalationEvent : KoreNetEvent
+{
+    public TeamsEscalationEvent()
+    {
+        Topic = KoreNetTopics.TeamsEscalations;
+        EventType = "TeamsEscalation";
+    }
+
+    [JsonPropertyName("escalationId")]
+    public string EscalationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+
+    [JsonPropertyName("severity")]
+    public AlertSeverity Severity { get; set; } = AlertSeverity.Warning;
+
+    [JsonPropertyName("category")]
+    public string Category { get; set; } = string.Empty;
+
+    [JsonPropertyName("assignedTo")]
+    public string? AssignedTo { get; set; }
+
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = string.Empty;
+
+    [JsonPropertyName("requiresAcknowledgment")]
+    public bool RequiresAcknowledgment { get; set; } = false;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AGENT SYNCHRONIZATION EVENTS — Multi-agent orchestration and coordination
+// ═══════════════════════════════════════════════════════════════════════════
+
+public class AgentSyncEvent : KoreNetEvent
+{
+    public AgentSyncEvent()
+    {
+        Topic = KoreNetTopics.AgentSync;
+        EventType = "AgentSync";
+    }
+
+    [JsonPropertyName("agentId")]
+    public string AgentId { get; set; } = string.Empty;
+
+    [JsonPropertyName("agentType")]
+    public string AgentType { get; set; } = string.Empty; // Sentinel, Validator, Processor, etc.
+
+    [JsonPropertyName("syncType")]
+    public string SyncType { get; set; } = string.Empty; // State, Config, Data
+
+    [JsonPropertyName("syncStatus")]
+    public string SyncStatus { get; set; } = string.Empty; // Pending, InProgress, Completed, Failed
+
+    [JsonPropertyName("lastSyncTime")]
+    public DateTimeOffset? LastSyncTime { get; set; }
+}
+
+public class AgentRegistrationEvent : KoreNetEvent
+{
+    public AgentRegistrationEvent()
+    {
+        Topic = KoreNetTopics.AgentRegistration;
+        EventType = "AgentRegistration";
+    }
+
+    [JsonPropertyName("agentId")]
+    public string AgentId { get; set; } = string.Empty;
+
+    [JsonPropertyName("agentName")]
+    public string AgentName { get; set; } = string.Empty;
+
+    [JsonPropertyName("specialization")]
+    public string? Specialization { get; set; }
+
+    [JsonPropertyName("capabilities")]
+    public List<string> Capabilities { get; set; } = new();
+
+    [JsonPropertyName("registrationStatus")]
+    public string RegistrationStatus { get; set; } = "Pending";
+}
+
+public class AgentHeartbeatEvent : KoreNetEvent
+{
+    public AgentHeartbeatEvent()
+    {
+        Topic = KoreNetTopics.AgentHeartbeat;
+        EventType = "AgentHeartbeat";
+    }
+
+    [JsonPropertyName("agentId")]
+    public string AgentId { get; set; } = string.Empty;
+
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = "Healthy"; // Healthy, Degraded, Unhealthy
+
+    [JsonPropertyName("uptime")]
+    public long UptimeSeconds { get; set; }
+
+    [JsonPropertyName("activeTaskCount")]
+    public int ActiveTaskCount { get; set; }
+
+    [JsonPropertyName("metrics")]
+    public Dictionary<string, object> Metrics { get; set; } = new();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UNIVERSAL LEDGER SYNC EVENTS — UBL, ULL, UAL, UTL synchronization
+// ═══════════════════════════════════════════════════════════════════════════
+
+public class UniversalLedgerSyncEvent : KoreNetEvent
+{
+    public UniversalLedgerSyncEvent(string ledgerType)
+    {
+        EventType = $"{ledgerType}Sync";
+        Topic = ledgerType.ToLower() + \"-sync\";
+    }
+
+    [JsonPropertyName("ledgerType")]
+    public string LedgerType { get; set; } = string.Empty; // UBL, ULL, UAL, UTL
+
+    [JsonPropertyName("syncId")]
+    public string SyncId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+
+    [JsonPropertyName("entityId")]
+    public string? EntityId { get; set; }
+
+    [JsonPropertyName("syncOperation")]
+    public string SyncOperation { get; set; } = string.Empty; // Create, Update, Delete, Merge
+
+    [JsonPropertyName("syncStatus")]
+    public string SyncStatus { get; set; } = string.Empty; // Pending, Syncing, Completed, Failed
+
+    [JsonPropertyName("recordCount")]
+    public int RecordCount { get; set; }
+
+    [JsonPropertyName("syncStartTime")]
+    public DateTimeOffset? SyncStartTime { get; set; }
+
+    [JsonPropertyName("syncEndTime")]
+    public DateTimeOffset? SyncEndTime { get; set; }
+}
+
+public class UBLSyncEvent : UniversalLedgerSyncEvent
+{
+    public UBLSyncEvent() : base("UBL")
+    {
+        Topic = KoreNetTopics.UBLSync;
+        LedgerType = "UBL";
+    }
+}
+
+public class ULLSyncEvent : UniversalLedgerSyncEvent
+{
+    public ULLSyncEvent() : base("ULL")
+    {
+        Topic = KoreNetTopics.ULLSync;
+        LedgerType = "ULL";
+    }
+}
+
+public class UALSyncEvent : UniversalLedgerSyncEvent
+{
+    public UALSyncEvent() : base("UAL")
+    {
+        Topic = KoreNetTopics.UALSync;
+        LedgerType = "UAL";
+    }
+}
+
+public class UTLSyncEvent : UniversalLedgerSyncEvent
+{
+    public UTLSyncEvent() : base("UTL")
+    {
+        Topic = KoreNetTopics.UTLSync;
+        LedgerType = "UTL";
+    }
+}
+
 public static class KoreNetTopics
 {
+    // Core Event Topics
     public const string LedgerEvents = "ledger-events";
     public const string SentinelAlerts = "sentinel-alerts";
     public const string ArtifactGenerated = "artifact-generated";
     public const string ForensicEvents = "forensic-events";
+    
+    // Bank Messaging Topics
+    public const string BankMessages = "bank-messages";
+    public const string BankTransactions = "bank-transactions";
+    public const string BankSettlements = "bank-settlements";
+    public const string BankCompliance = "bank-compliance";
+    public const string BankReconciliation = "bank-reconciliation";
+    
+    // Teams Integration Topics
+    public const string TeamsNotifications = "teams-notifications";
+    public const string TeamsAlerts = "teams-alerts";
+    public const string TeamsWorkflowEvents = "teams-workflow-events";
+    public const string TeamsEscalations = "teams-escalations";
+    
+    // Agent Synchronization Topics
+    public const string AgentSync = "agent-sync";
+    public const string AgentRegistration = "agent-registration";
+    public const string AgentHeartbeat = "agent-heartbeat";
+    public const string AgentCoordination = "agent-coordination";
+    public const string AgentResults = "agent-results";
+    
+    // Universal Ledger Synchronization Topics
+    public const string UBLSync = "ubl-sync"; // Universal Banking Ledger
+    public const string ULLSync = "ull-sync"; // Universal Liquidity Ledger
+    public const string UALSync = "ual-sync"; // Universal Abstraction Layer
+    public const string UTLSync = "utl-sync"; // Universal Transaction Ledger
+    public const string LedgerSync = "ledger-sync"; // General ledger sync
+    
+    // Operations Topics
+    public const string VaultEvents = "vault-events";
+    public const string TreasuryEvents = "treasury-events";
+    public const string ComplianceEvents = "compliance-events";
+    public const string SettlementEvents = "settlement-events";
+    public const string GovernanceEvents = "governance-events";
+    public const string AuditEvents = "audit-events";
 
     public static readonly string[] AllTopics = new[]
     {
+        // Core
         LedgerEvents,
         SentinelAlerts,
         ArtifactGenerated,
-        ForensicEvents
+        ForensicEvents,
+        
+        // Bank Messaging
+        BankMessages,
+        BankTransactions,
+        BankSettlements,
+        BankCompliance,
+        BankReconciliation,
+        
+        // Teams Integration
+        TeamsNotifications,
+        TeamsAlerts,
+        TeamsWorkflowEvents,
+        TeamsEscalations,
+        
+        // Agent Synchronization
+        AgentSync,
+        AgentRegistration,
+        AgentHeartbeat,
+        AgentCoordination,
+        AgentResults,
+        
+        // Universal Ledger Sync
+        UBLSync,
+        ULLSync,
+        UALSync,
+        UTLSync,
+        LedgerSync,
+        
+        // Operations
+        VaultEvents,
+        TreasuryEvents,
+        ComplianceEvents,
+        SettlementEvents,
+        GovernanceEvents,
+        AuditEvents
     };
 }

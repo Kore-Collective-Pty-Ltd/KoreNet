@@ -1,0 +1,232 @@
+{
+  "transfer_execution": {
+    "status": "SUCCESS",
+    "timestamp": "2026-03-21T22:49:21.312147+00:00",
+    "kore_id": "KORE-TXN-325K-STD-INTERNAL-5583EF75",
+    "bank_reference": "STD-BKT-62D906D3EEE0",
+    "uetr": "ca083360-0610-4f6b-a530-4bf1b7774f35"
+  },
+  "transfer_config": {
+    "timestamp": "2026-03-21T22:47:41.151577+00:00",
+    "kore_id": "KORE-TXN-325K-STD-INTERNAL-5583EF75",
+    "uetr": "ca083360-0610-4f6b-a530-4bf1b7774f35",
+    "provider_reference": "STD-INTERNAL-BOOK-TRANSFER-20260322004741",
+    "bank_reference": "STD-BKT-62D906D3EEE0",
+    "source_account": {
+      "name": "Kore Operations 1 - Standard Bank",
+      "account_type": "OPERATIONAL",
+      "account_number": "000411071",
+      "branch_code": "051001",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_bic": "SBZAZAJJ",
+      "account_holder": "Kore Collective Pty Ltd",
+      "registration": "2020/118214/07",
+      "currency": "ZAR",
+      "kore_id": "KORE-OPS-1-STD"
+    },
+    "beneficiary": {
+      "name": "Mathopanaga Investment and Consulting (PTY) Ltd",
+      "account_holder": "The Director Mathopanaga Investment and Consulting (PTY) Ltd",
+      "account_type": "CURRENT_ACCOUNT",
+      "account_number": "10258521609",
+      "branch_code": "051001",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_bic": "SBZAZAJJ",
+      "currency": "ZAR"
+    },
+    "transfer_details": {
+      "amount": 325000.11,
+      "currency": "ZAR",
+      "transfer_type": "INTERNAL_BOOK_TRANSFER",
+      "settlement_type": "T+0_INSTANT",
+      "method": "BANK_API",
+      "rail": "INTERNAL_LEDGER",
+      "reference": "Internal Book Transfer - Mathopanaga Investment",
+      "purpose": "Business Operations Transfer",
+      "memo": "T+0 Internal Transfer via Bank API"
+    },
+    "orchestration": {
+      "orchestrator": "KORENET_INTERNAL_TRANSFER",
+      "mode": "PRODUCTION",
+      "autonomous": true,
+      "instant_settlement": true,
+      "blockchain_anchoring": true
+    },
+    "security": {
+      "lick_auth": true,
+      "uv_visibility": "ALL_VARIANTS",
+      "omnivision": true,
+      "mtls_enabled": true
+    }
+  },
+  "workflow_results": {
+    "debit": {
+      "status": "DEBITED",
+      "account": "000411071",
+      "amount": 325000.11,
+      "currency": "ZAR",
+      "timestamp": "2026-03-21T22:49:20.523460+00:00",
+      "transaction_ref": "STD-BKT-62D906D3EEE0",
+      "balance_after": "REDACTED"
+    },
+    "ledger_transfer": {
+      "status": "POSTED",
+      "transfer_type": "INTERNAL_BOOK_TRANSFER",
+      "posting_timestamp": "2026-03-21T22:49:20.601173+00:00",
+      "ledger_ref": "LEDGER-A1E244F467E04C9F",
+      "settlement": "INSTANT_T+0"
+    },
+    "credit": {
+      "status": "CREDITED",
+      "account": "10258521609",
+      "beneficiary": "Mathopanaga Investment and Consulting (PTY) Ltd",
+      "amount": 325000.11,
+      "currency": "ZAR",
+      "timestamp": "2026-03-21T22:49:20.820554+00:00",
+      "balance_after": "REDACTED"
+    },
+    "blockchain": {
+      "status": "ANCHORED",
+      "blockchain": "KORENET_ENTERPRISE_CHAIN",
+      "block_height": 8547341,
+      "transaction_hash": "0xd1d0f1881366482db4f83d336bf15c4496ba7d3a25a744e4a12417e5c2706ab3",
+      "timestamp": "2026-03-21T22:49:20.827503+00:00"
+    }
+  },
+  "bank_issued_documents": {
+    "proof_of_payment": {
+      "document_type": "BANK_ISSUED_PROOF_OF_PAYMENT",
+      "issuing_bank": "Standard Bank of South Africa Limited",
+      "bank_code": "051001",
+      "swift_bic": "SBZAZAJJ",
+      "document_number": "POP-STD-1BC6F939A0E8",
+      "issue_date": "2026-03-21T22:49:20.839412+00:00",
+      "issue_timestamp": "2026-03-21 22:49:20 UTC",
+      "transaction_details": {
+        "transaction_id": "KORE-TXN-325K-STD-INTERNAL-5583EF75",
+        "bank_reference": "STD-BKT-62D906D3EEE0",
+        "uetr": "ca083360-0610-4f6b-a530-4bf1b7774f35",
+        "transaction_type": "INTERNAL_BOOK_TRANSFER",
+        "value_date": "2026-03-21",
+        "execution_date": "2026-03-21",
+        "settlement_date": "2026-03-21"
+      },
+      "debit_details": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_number": "000411071",
+        "branch_code": "051001",
+        "account_type": "OPERATIONAL",
+        "debit_amount": 325000.11,
+        "currency": "ZAR"
+      },
+      "credit_details": {
+        "account_holder": "The Director Mathopanaga Investment and Consulting (PTY) Ltd",
+        "beneficiary_name": "Mathopanaga Investment and Consulting (PTY) Ltd",
+        "account_number": "10258521609",
+        "branch_code": "051001",
+        "account_type": "CURRENT_ACCOUNT",
+        "credit_amount": 325000.11,
+        "currency": "ZAR"
+      },
+      "bank_certification": {
+        "certified_by": "Standard Bank Automated Processing System",
+        "certification_timestamp": "2026-03-21T22:49:20.839412+00:00",
+        "digital_signature": "STD-CERT-e1d5cc149b204c338723b5e0244ea31e",
+        "verification_code": "E6FB0009-A26A8D0E",
+        "status": "CERTIFIED_AND_VERIFIED"
+      },
+      "compliance": {
+        "aml_screening": "PASSED",
+        "fraud_check": "PASSED",
+        "regulatory_approval": "APPROVED",
+        "sarb_compliance": "COMPLIANT"
+      }
+    },
+    "debit_slip": {
+      "slip_type": "DEBIT_ADVICE",
+      "slip_number": "STD-DEBIT-016711F08C",
+      "issuing_bank": "Standard Bank of South Africa Limited",
+      "issue_date": "2026-03-21 22:49:21",
+      "account_details": {
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_number": "000411071",
+        "branch_code": "051001",
+        "branch_name": "Standard Bank - Head Office",
+        "account_type": "OPERATIONAL"
+      },
+      "transaction_details": {
+        "transaction_type": "INTERNAL_BOOK_TRANSFER_DEBIT",
+        "debit_amount": 325000.11,
+        "currency": "ZAR",
+        "value_date": "2026-03-21",
+        "reference": "Internal Book Transfer - Mathopanaga Investment",
+        "bank_reference": "STD-BKT-62D906D3EEE0"
+      },
+      "beneficiary_info": {
+        "beneficiary_name": "Mathopanaga Investment and Consulting (PTY) Ltd",
+        "beneficiary_account": "10258521609"
+      },
+      "bank_stamp": {
+        "processed_by": "Standard Bank Automated System",
+        "processed_at": "2026-03-21T22:49:21.032883+00:00",
+        "authorization_code": "AUTH-EDFE2E486FAA"
+      }
+    },
+    "credit_slip": {
+      "slip_type": "CREDIT_ADVICE",
+      "slip_number": "STD-CREDIT-EE3FCC65E2",
+      "issuing_bank": "Standard Bank of South Africa Limited",
+      "issue_date": "2026-03-21 22:49:21",
+      "account_details": {
+        "account_holder": "The Director Mathopanaga Investment and Consulting (PTY) Ltd",
+        "beneficiary_name": "Mathopanaga Investment and Consulting (PTY) Ltd",
+        "account_number": "10258521609",
+        "branch_code": "051001",
+        "branch_name": "Standard Bank - Head Office",
+        "account_type": "CURRENT_ACCOUNT"
+      },
+      "transaction_details": {
+        "transaction_type": "INTERNAL_BOOK_TRANSFER_CREDIT",
+        "credit_amount": 325000.11,
+        "currency": "ZAR",
+        "value_date": "2026-03-21",
+        "reference": "Internal Book Transfer - Mathopanaga Investment",
+        "bank_reference": "STD-BKT-62D906D3EEE0"
+      },
+      "originator_info": {
+        "originator_name": "Kore Collective Pty Ltd",
+        "originator_account": "000411071"
+      },
+      "bank_stamp": {
+        "processed_by": "Standard Bank Automated System",
+        "processed_at": "2026-03-21T22:49:21.308935+00:00",
+        "authorization_code": "AUTH-49D78796DD69"
+      }
+    }
+  },
+  "bank_response": {
+    "response_code": "00",
+    "response_message": "TRANSACTION_SUCCESSFUL",
+    "response_timestamp": "2026-03-21T22:49:21.310812+00:00",
+    "bank_system": "Standard Bank Enterprise Banking API",
+    "transaction_status": "COMPLETED",
+    "settlement_status": "SETTLED_T+0",
+    "transaction_id": "KORE-TXN-325K-STD-INTERNAL-5583EF75",
+    "bank_reference": "STD-BKT-62D906D3EEE0",
+    "approval_code": "APPR-8A84A8390C",
+    "trace_number": "TRACE-EEBA0436E2D642D5"
+  },
+  "security": {
+    "lick_signature": "74ee8cd365eeac7bb1303d13e92437b04211421949652f87b981a242df7df551",
+    "uv_visibility": "ALL_VARIANTS_ENABLED",
+    "omnivision": "ACTIVE",
+    "mtls_enabled": true
+  },
+  "compliance": {
+    "transfer_type": "INTERNAL_BOOK_TRANSFER",
+    "settlement": "T+0_INSTANT",
+    "aml_screening": "PASSED",
+    "fraud_check": "PASSED",
+    "regulatory_status": "COMPLIANT"
+  }
+}

@@ -3,6 +3,60 @@ using System.ComponentModel.DataAnnotations;
 
 namespace KoreNet.API.Models
 {
+    // -------------------------------------------------------------------------
+    // FNB Treasury Flow — two-leg vault→treasury→corporate orchestration models
+    // -------------------------------------------------------------------------
+
+    public class FnbTreasuryFlowRequest
+    {
+        /// <summary>KoreNet vault ID that funds originate from (Leg 1 source).</summary>
+        [Required]
+        public string VaultId { get; set; } = string.Empty;
+
+        /// <summary>Amount to move (ZAR).</summary>
+        [Required]
+        [Range(0.01, double.MaxValue)]
+        public decimal Amount { get; set; }
+
+        public string Currency { get; set; } = "ZAR";
+
+        /// <summary>Payment reference visible on both legs of the transfer.</summary>
+        public string Reference { get; set; } = string.Empty;
+
+        /// <summary>Caller-supplied idempotency key; auto-generated when null.</summary>
+        public string? IdempotencyKey { get; set; }
+
+        /// <summary>Service-principal performing the operation (audit trail).</summary>
+        public string? InitiatedBy { get; set; }
+
+        /// <summary>
+        /// When true, validates the flow without executing any transfers.
+        /// Useful for pre-flight checks in UAT.
+        /// </summary>
+        public bool DryRun { get; set; } = false;
+    }
+
+    public class FnbTreasuryFlowResult
+    {
+        public bool Success { get; set; }
+
+        /// <summary>Correlation ID for both legs; equals the idempotency key used.</summary>
+        public string FlowId { get; set; } = string.Empty;
+
+        /// <summary>FNB transaction ID for Leg 1 (vault → treasury account).</summary>
+        public string? Leg1TransferId { get; set; }
+
+        /// <summary>FNB transaction ID for Leg 2 (treasury account → corporate account).</summary>
+        public string? Leg2TransferId { get; set; }
+
+        public string Status { get; set; } = string.Empty;
+        public string? Error { get; set; }
+        public DateTime ExecutedAt { get; set; }
+
+        /// <summary>True when the request was processed as a dry-run (no funds moved).</summary>
+        public bool IsDryRun { get; set; }
+    }
+
     public class TransferResult
     {
         public bool Success { get; set; }
@@ -279,6 +333,21 @@ namespace KoreNet.API.Models
         public string Reference { get; set; } = string.Empty;
         public string VaultSource { get; set; } = string.Empty;
         public bool ExcludeInvestec { get; set; } = false;
+        /// <summary>Caller-supplied idempotency key; auto-generated if null. Required for safe retries.</summary>
+        public string? IdempotencyKey { get; set; }
+        /// <summary>Service-principal identity initiating the transfer; replaces hardcoded constant.</summary>
+        public string? InitiatedBy { get; set; }
+    }
+
+    public class FnbAccountToAccountRequest
+    {
+        public string SourceAccountId { get; set; } = string.Empty;
+        public string DestinationAccountId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string? IdempotencyKey { get; set; }
+        public string? InitiatedBy { get; set; }
     }
 
     public class FnbTransferResult

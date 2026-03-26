@@ -30,7 +30,7 @@ public class PaymentProcessingService : IPaymentProcessingService
             _logger.LogInformation("Processing {Type} payment: {Amount} {Currency}",
                 request.PaymentType, request.Amount, request.Currency);
             
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
             string? mt103 = null;
             if (request.PaymentType?.ToUpperInvariant() == "SWIFT")

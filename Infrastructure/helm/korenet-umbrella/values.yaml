@@ -330,8 +330,6 @@ korevaultdao:
   enabled: true
 sentinelcli:
   enabled: true
-morrison:
-  enabled: false
 lick:
   enabled: true
 licksovereign:
@@ -449,6 +447,28 @@ sentinel:
     enabled: true
   krptApi:
     enabled: true
+  slaTimerIntervalSeconds: 60
+  outboxDispatcherIntervalSeconds: 30
+  maxEventsPerBatch: 100
+  maxRetryAttempts: 3
+  retryDelayMs: 1000
+  enableSlaTimer: true
+  enableOutboxDispatcher: true
+  enforcement:
+    postedNotSpendableNoHold:
+      mode: "OBSERVE"
+      slaMinutes: 30
+      escalationTargets: "TREASURY,OPS"
+      serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
+    destinationNotCredited:
+      mode: "OBSERVE"
+      slaMinutes: 60
+      escalationTargets: "OPS,TREASURY"
+      serviceBusTopic: "sentinel.enforcement.destination-not-credited"
+      autoGenerateEvidencePack: true
+      auditLogRequired: true
 
 # Sentinel KRPT API - Escalation workflow and trigger ingestion
 sentinel-krpt-api:
@@ -1435,32 +1455,6 @@ fabricGrpc:
   endpoint: "http://fabric-data.default.svc.cluster.local:50051"
   timeoutSeconds: 30
   useTls: false
-
-# Sentinel Configuration
-sentinel:
-  enabled: true
-  slaTimerIntervalSeconds: 60
-  outboxDispatcherIntervalSeconds: 30
-  maxEventsPerBatch: 100
-  maxRetryAttempts: 3
-  retryDelayMs: 1000
-  enableSlaTimer: true
-  enableOutboxDispatcher: true
-  enforcement:
-    postedNotSpendableNoHold:
-      mode: "OBSERVE"
-      slaMinutes: 30
-      escalationTargets: "TREASURY,OPS"
-      serviceBusTopic: "sentinel.enforcement.posted-not-spendable"
-      autoGenerateEvidencePack: true
-      auditLogRequired: true
-    destinationNotCredited:
-      mode: "OBSERVE"
-      slaMinutes: 60
-      escalationTargets: "OPS,TREASURY"
-      serviceBusTopic: "sentinel.enforcement.destination-not-credited"
-      autoGenerateEvidencePack: true
-      auditLogRequired: true
 
 # KMA (Kore Money Access) - Universal Money Address System for KoreNet
 # Similar to UMA.me - Money visibility, infinity/treasury pulls, crypto conversion

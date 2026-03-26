@@ -25,6 +25,13 @@ ACCOUNT_TYPE = "Elite Corporate"
 AUTHORIZED_SIGNERS = ["Craig Ard", "Spartan Global Inc"]
 JURISDICTION = "Barclays"
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 def get_azure_credentials():
     """Get Azure credentials from environment"""
     try:
