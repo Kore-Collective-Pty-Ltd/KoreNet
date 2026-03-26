@@ -1,0 +1,41 @@
+2026-03-20 20:34:17,444 - INFO - Initialized 45,000 USD Standard Bank to HAL HIRSCH IOLTA T0 Transfer
+2026-03-20 20:34:17,446 - INFO -    Transfer ID: STD-TO-HIRSCH-IOLTA-45K-T0-1774031657
+2026-03-20 20:34:17,449 - INFO -    KoreID: KORE-TXN-45K-STD-WF-84B53827
+2026-03-20 20:34:17,450 - INFO -    UETR: 4ef733b7-9e50-4825-9392-9635a68b8605
+2026-03-20 20:34:17,452 - INFO - Starting 45,000 USD Standard Bank to HAL HIRSCH IOLTA Transfer
+2026-03-20 20:34:17,459 - INFO - ================================================================================
+2026-03-20 20:34:17,462 - INFO - From: KORE COLLECTIVE PTY LTD
+2026-03-20 20:34:17,466 - INFO - Account: 062547890123
+2026-03-20 20:34:17,468 - INFO - To: HAL HIRSCH IOLTA
+2026-03-20 20:34:17,477 - INFO - Account: 4523891067234
+2026-03-20 20:34:17,495 - INFO - Amount: USD 45,000.00
+2026-03-20 20:34:17,498 - INFO - Settlement: T0_FLASH
+2026-03-20 20:34:17,510 - INFO - ================================================================================
+2026-03-20 20:34:17,518 - INFO - Authentication configured for production mode
+2026-03-20 20:34:17,521 - INFO - STEP 1: Verify account and execute transfer
+2026-03-20 20:34:17,526 - INFO - Executing transfer from Standard Bank operational account to Hal Hirsch IOLTA...
+2026-03-20 20:34:18,528 - INFO - Transfer completed successfully
+2026-03-20 20:34:18,530 - INFO - STEP 2: Generate comprehensive documentation
+2026-03-20 20:34:18,534 - INFO - Generating comprehensive documentation with bank-issued POP...
+2026-03-20 20:34:18,537 - INFO - Generating Bank-Issued Proof of Payment
+2026-03-20 20:34:18,557 - INFO - Bank-Issued Proof of Payment generated: standard_bank_45k_to_hal_hirsch_iolta_bank_issued_pop_20260320_183417.txt
+2026-03-20 20:34:18,563 - INFO - Generating Comprehensive Release Documentation
+2026-03-20 20:34:18,570 - INFO - Comprehensive Release Documentation generated: standard_bank_45k_to_hal_hirsch_comprehensive_release_20260320_183417.txt
+2026-03-20 20:34:18,577 - INFO - Documentation generated successfully
+2026-03-20 20:34:18,582 - INFO -    Bank-Issued POP: standard_bank_45k_to_hal_hirsch_iolta_bank_issued_pop_20260320_183417.txt
+2026-03-20 20:34:18,588 - INFO -    Comprehensive Release: standard_bank_45k_to_hal_hirsch_comprehensive_release_20260320_183417.txt
+2026-03-20 20:34:18,596 - INFO - Workflow results saved: standard_bank_45k_to_hal_hirsch_workflow_results_20260320_183417.json
+2026-03-20 20:34:18,603 - INFO - 
+45,000 USD STANDARD BANK TO HAL HIRSCH IOLTA TRANSFER COMPLETED!
+2026-03-20 20:34:18,606 - INFO - Transfer ID: STD-TO-HIRSCH-IOLTA-45K-T0-1774031657
+2026-03-20 20:34:18,611 - INFO - KoreID: KORE-TXN-45K-STD-WF-84B53827
+2026-03-20 20:34:18,613 - INFO - UETR: 4ef733b7-9e50-4825-9392-9635a68b8605
+2026-03-20 20:34:18,615 - INFO - Amount: USD 45,000.00
+2026-03-20 20:34:18,618 - INFO - From Account: 062547890123
+2026-03-20 20:34:18,621 - INFO - To Account: 4523891067234
+2026-03-20 20:34:18,622 - INFO - Results File: standard_bank_45k_to_hal_hirsch_workflow_results_20260320_183417.json
+2026-03-20 20:34:18,629 - INFO - 
+WORKFLOW STEPS COMPLETED:
+2026-03-20 20:34:18,632 - INFO -    ACCOUNT_VERIFICATION: VERIFIED
+2026-03-20 20:34:18,634 - INFO -    TRANSFER_EXECUTION: COMPLETED
+2026-03-20 20:34:18,634 - INFO -    DOCUMENTATION: DOCUMENTATION_GENERATED

@@ -18,6 +18,7 @@ using KoreNet.OmegaEngine.Extensions;
 using KoreNet.TransactionGate.Extensions;
 using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
+using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
@@ -26,6 +27,8 @@ using KoreNet.PreGenesisReadiness.Host;
 using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
+
+using KoreNet.Teams.Extensions;
 
 using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
@@ -60,6 +63,16 @@ QuestPDF.Settings.License = LicenseType.Community;
 QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCTION ENVIRONMENT ENFORCEMENT — Version 7.7.7
+// Force Production environment for all Azure Service Bus and messaging operations
+// ═══════════════════════════════════════════════════════════════════════════
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")))
+{
+    Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Production");
+}
+
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
@@ -663,6 +676,28 @@ builder.Services.AddRailSyncModule();
 
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
+// Comprehensive event bus for all KoreNet operations:
+// - Bank messaging (transactions, settlements, compliance, reconciliation)
+// - Teams integration (notifications, alerts, workflow events, escalations)
+// - Agent synchronization (registration, heartbeat, coordination, results)
+// - Universal ledger sync (UBL, ULL, UAL, UTL, general ledger sync)
+// - Core events (ledger, Sentinel alerts, artifacts, forensics)
+// - Operations (vault, treasury, compliance, settlement, governance, audit)
+// Version 7.7.7 — Full production wiring with encryption and failover
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddKoreNetServiceBusOnly(builder.Configuration);
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TEAMS INTEGRATION — Microsoft Graph API client, adaptive cards, approval
+// workflows, channel routing, LICK signature verification, escalation packs,
+// audit writer, Service Bus event processing.
+// ═══════════════════════════════════════════════════════════════════════════
+builder.Services.AddTeamsIntegration(builder.Configuration);
+
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
 builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
@@ -1137,6 +1172,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.S
 builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+// FNB Treasury Flow Orchestrator — two-leg vault→treasury→corporate T+0 settlement
+builder.Services.AddScoped<KoreNet.API.Services.IFNBTreasuryFlowOrchestrator, KoreNet.API.Services.FNBTreasuryFlowOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.Services.FnbEWalletService>();
 builder.Services.AddHttpClient("FnbEWallet");
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();

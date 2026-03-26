@@ -21,6 +21,13 @@ ACCOUNT_TYPE = "Elite Corporate"
 AUTHORIZED_SIGNERS = ["Craig Ard", "Spartan Global Inc"]
 JURISDICTION = "Barclays"
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 def get_key_vault_secret_via_cli(secret_name):
     """Retrieve secret from Azure Key Vault using az CLI"""
     try:
