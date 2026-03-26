@@ -970,9 +970,9 @@ def register_with_exchange(exchange: str, bond_id: str, bond_amount: float) -> D
     contract_data = f"{exchange}_KORE_BOND_{bond_id}_{bond_amount}"
     contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
     contract_address = "0x" + contract_hash[:40].lower()
-    tx_data = f"{exchange}_TX_{bond_id}_{bond_amount}_{datetime.utcnow().timestamp()}"
+    tx_data = f"{exchange}_TX_{bond_id}_{bond_amount}_{datetime.now(timezone.utc).timestamp()}"
     tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
-    proof_data = f"{exchange}:{bond_id}:{bond_amount}:{int(datetime.utcnow().timestamp())}"
+    proof_data = f"{exchange}:{bond_id}:{bond_amount}:{int(datetime.now(timezone.utc).timestamp())}"
     immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
 
     return {
