@@ -1,0 +1,23 @@
+{
+  "member_code": "CS-A5141E127E4E",
+  "entity_id": "MORRISON_BANK",
+  "entity_name": "Morrison Bank Universal Banking Institution",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "CS-CASH-867B80849AD6",
+  "securities_account": "CS-SEC-639D13880CB8",
+  "authorized_activities": [
+    "Eurobond settlement",
+    "International fund processing",
+    "Securities lending",
+    "Collateral management",
+    "Investment fund services",
+    "Corporate actions",
+    "Tax services",
+    "Custody services"
+  ],
+  "issuing_authority": "Clearstream Banking S.A.",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CLEARSTREAM-HMAC-92E48C0B338649860B8D9FB30A219D623618895427827C17769E596B8A41ABB4",
+  "participant_id": "CS-FAC5551431"
+}

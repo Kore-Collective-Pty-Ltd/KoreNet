@@ -1,0 +1,30 @@
+{
+  "bin_number": "448725",
+  "network": "Visa",
+  "issuer_name": "KoreOne Universal Banking Card Services",
+  "issuer_ica": "ICA-448725",
+  "card_type": "Credit",
+  "product_category": "Classic",
+  "bin_range_start": "4487250000",
+  "bin_range_end": "4487259999",
+  "country_code": "ZA",
+  "currency_code": "ZAR",
+  "authorized_services": [
+    "Contactless payments (EMV)",
+    "Online transactions (CNP)",
+    "ATM withdrawals",
+    "International acceptance",
+    "Verified by Visa",
+    "Visa Debit",
+    "Commercial card programs",
+    "Visa Rewards",
+    "Visa Token Service (VTS)",
+    "3D Secure 2.0"
+  ],
+  "issuing_authority": "Visa Inc. Global BIN Registry",
+  "regulatory_framework": "ISO/IEC 7812, Visa Core Rules and Product Regulations",
+  "issuance_date": "2026-03-27T13:26:46.029699+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "VISA-BIN-HMAC-97273C8995F013E361CD5C5EB7941A5D24CA52B6970D9C40A7ED0FE3D03FF5C0",
+  "network_reference": "VISA/BIN/2026/EFFF94F709DC"
+}

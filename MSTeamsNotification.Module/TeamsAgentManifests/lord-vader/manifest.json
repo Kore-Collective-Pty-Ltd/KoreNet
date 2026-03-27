@@ -85,6 +85,26 @@
       ]
     }
   ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "treasury-dashboard",
+      "name": "Treasury",
+      "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
+    "resource": "api://teams-bot.korenet.cloud/2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"
+  },
   "permissions": [
     "identity",
     "messageTeamMembers"
@@ -93,6 +113,8 @@
     "teams-bot.korenet.cloud",
     "api.korenet.cloud",
     "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
     "korenet.cloud"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "asn": 400009,
+  "entity_id": "BARCLAYS_SERVER",
+  "entity_name": "Barclays Bank Server",
+  "entity_legal_name": "Barclays Bank PLC Banking Infrastructure",
+  "entity_type": "INTERNATIONAL_BANK_SERVER",
+  "location": "London, United Kingdom",
+  "country_code": "GB",
+  "ipv4_range": "185.74.0.0/18",
+  "ipv6_range": "2a0e:1bc1::/29",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-893B65190DBEE3D4BFB74DC5603642C34F4A1C35753FE272E16D9F91FEE9D5AB",
+  "iana_reference": "IANA/ASN/2026/37DEF5E4B71F",
+  "afrinic_reference": "AFRINIC/ASN/2026/BC0C831476DB"
+}

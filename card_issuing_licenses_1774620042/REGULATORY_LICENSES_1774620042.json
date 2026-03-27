@@ -1,0 +1,137 @@
+{
+  "licenses": [
+    {
+      "type": "PAYMENT_INSTITUTION",
+      "name": "Electronic Money Institution (EMI) License",
+      "authority": "Financial Conduct Authority (FCA) - United Kingdom",
+      "license_number": "EMI-FCA-2026-KO891C",
+      "jurisdiction": "United Kingdom / European Economic Area",
+      "description": "Authorizes KoreOne to issue electronic money and provide payment services",
+      "authorized_activities": [
+        "Issuing electronic money",
+        "Providing payment services",
+        "Acquiring payment transactions",
+        "Money remittance",
+        "Payment account services"
+      ],
+      "geographic_scope": "UK and EEA passporting",
+      "regulatory_framework": "Electronic Money Regulations 2011, Payment Services Regulations 2017",
+      "capital_requirements": "\u20ac350,000 initial capital + additional based on volume",
+      "safeguarding": "Customer funds safeguarded in segregated accounts",
+      "valid_from": "2026-01-15",
+      "valid_until": "Ongoing (subject to annual review)",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "compliance_contact": "compliance@koreone.global"
+      },
+      "issuance_timestamp": "2026-03-27T14:00:42.643693+00:00",
+      "status": "ACTIVE",
+      "compliance_status": "FULLY_COMPLIANT"
+    },
+    {
+      "type": "PAYMENT_INSTITUTION",
+      "name": "Payment Institution License",
+      "authority": "European Central Bank (ECB) / National Competent Authority",
+      "license_number": "PI-ECB-2026-KOREONE-447",
+      "jurisdiction": "European Union",
+      "description": "EU Payment Institution authorization for payment services",
+      "authorized_activities": [
+        "Payment processing",
+        "Card issuing services",
+        "Merchant acquiring",
+        "Payment initiation services",
+        "Account information services"
+      ],
+      "geographic_scope": "European Union",
+      "regulatory_framework": "PSD2 (Payment Services Directive 2)",
+      "compliance_requirements": [
+        "Strong Customer Authentication (SCA)",
+        "Open Banking APIs",
+        "Capital adequacy requirements",
+        "Regular reporting to NCA"
+      ],
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "compliance_contact": "compliance@koreone.global"
+      },
+      "issuance_timestamp": "2026-03-27T14:00:42.645728+00:00",
+      "status": "ACTIVE",
+      "compliance_status": "FULLY_COMPLIANT"
+    },
+    {
+      "type": "FINANCIAL_SERVICES",
+      "name": "South African Financial Services Provider License",
+      "authority": "Financial Sector Conduct Authority (FSCA) - South Africa",
+      "license_number": "FSP-FSCA-2026-48972",
+      "jurisdiction": "South Africa",
+      "description": "License to provide financial services including card issuance in South Africa",
+      "authorized_activities": [
+        "Payment card issuance",
+        "Electronic payment services",
+        "Foreign exchange services",
+        "Payment processing"
+      ],
+      "regulatory_framework": "Financial Advisory and Intermediary Services Act (FAIS)",
+      "compliance_requirements": [
+        "FICA compliance (Financial Intelligence Centre Act)",
+        "POPIA compliance (Protection of Personal Information Act)",
+        "Regular FSCA reporting",
+        "Consumer protection standards"
+      ],
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "compliance_contact": "compliance@koreone.global"
+      },
+      "issuance_timestamp": "2026-03-27T14:00:42.647723+00:00",
+      "status": "ACTIVE",
+      "compliance_status": "FULLY_COMPLIANT"
+    },
+    {
+      "type": "CARD_MANUFACTURING",
+      "name": "Secure Card Manufacturing License",
+      "authority": "Payment Card Industry Security Standards Council",
+      "license_number": "SCM-PCI-2026-KO-7821",
+      "jurisdiction": "Global",
+      "description": "Authorization to manufacture and personalize secure payment cards",
+      "authorized_activities": [
+        "EMV chip card manufacturing",
+        "Card personalization",
+        "Secure printing",
+        "PIN generation and mailer production",
+        "Key injection (EMV keys)"
+      ],
+      "security_standards": [
+        "PCI Card Production Physical Security Requirements",
+        "PCI PIN Security Requirements",
+        "EMVCo Type Approval"
+      ],
+      "facility_requirements": [
+        "Class III secure facility",
+        "24/7 surveillance",
+        "Dual control procedures",
+        "Audit trails for all production"
+      ],
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "compliance_contact": "compliance@koreone.global"
+      },
+      "issuance_timestamp": "2026-03-27T14:00:42.649727+00:00",
+      "status": "ACTIVE",
+      "compliance_status": "FULLY_COMPLIANT"
+    }
+  ],
+  "issuance_timestamp": "2026-03-27T14:00:42.652249+00:00",
+  "total_licenses": 4
+}

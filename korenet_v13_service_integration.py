@@ -5,7 +5,11 @@ Connects v13.0 features with existing v12.0 services
 """
 
 import asyncio
+import glob
 import json
+import os
+import uuid
+from datetime import datetime, timedelta
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
@@ -13,6 +17,111 @@ from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 app = Flask(__name__)
 CORS(app)
 bank_registry = KoreNetV13GlobalBankRegistry()
+
+WORKSPACE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ─── Local data scanner ───────────────────────────────────────────────────────
+
+def _scan_local_payments(limit: int = 200) -> list:
+    """Scan workspace JSON files for payment/transaction data to serve locally."""
+    transactions = []
+    seen_ids: set = set()
+
+    skip_fragments = [
+        "node_modules", "obj", "bin", "packages.lock", "project.assets",
+        "appsettings", "launchSettings", "staticwebassets", "apphost",
+        "__azurite",
+    ]
+
+    for fpath in glob.glob(os.path.join(WORKSPACE_DIR, "**", "*.json"), recursive=True):
+        if any(s in fpath for s in skip_fragments):
+            continue
+        try:
+            with open(fpath, "r", encoding="utf-8", errors="ignore") as fh:
+                data = json.load(fh)
+        except Exception:
+            continue
+
+        items = data if isinstance(data, list) else (
+            data.get("payments") or data.get("transactions") or data.get("transfers") or [data]
+        )
+
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            # Require a numeric amount > 0
+            raw_amount = (
+                item.get("amount") or item.get("Amount") or
+                item.get("value") or item.get("Value") or 0
+            )
+            try:
+                amount = float(raw_amount)
+            except (TypeError, ValueError):
+                continue
+            if amount <= 0:
+                continue
+
+            tx_id = (
+                item.get("transaction_id") or item.get("transactionId") or
+                item.get("transfer_id") or item.get("transferId") or
+                item.get("kore_id") or item.get("koreId") or
+                item.get("id") or item.get("Id")
+            )
+            if not tx_id:
+                tx_id = str(uuid.uuid4())
+
+            if tx_id in seen_ids:
+                continue
+            seen_ids.add(tx_id)
+
+            ben = item.get("beneficiary") or {}
+            if not isinstance(ben, dict):
+                ben = {}
+
+            transactions.append({
+                "id": tx_id,
+                "transaction_id": tx_id,
+                "kore_id": item.get("kore_id") or item.get("koreId") or f"KORE-{tx_id[:8].upper()}",
+                "payment_id": item.get("payment_id") or item.get("paymentId"),
+                "amount": amount,
+                "currency": item.get("currency") or item.get("Currency") or "USD",
+                "status": item.get("status") or "posted",
+                "settled": item.get("settled", True),
+                "gl_posted": item.get("gl_posted", True),
+                "bank_visible": True,
+                "uetr": item.get("uetr") or item.get("UETR") or str(uuid.uuid4()),
+                "trn": item.get("trn") or item.get("TRN"),
+                "vault_id": item.get("vault_id") or item.get("vaultId"),
+                "receiving_bank_code": item.get("receiving_bank_code") or item.get("swift_code"),
+                "receiving_bank_name": item.get("receiving_bank_name") or item.get("bank"),
+                "created_at": item.get("created_at") or item.get("timestamp") or datetime.utcnow().isoformat(),
+                "settled_at": item.get("settled_at"),
+                "posted_at": item.get("posted_at") or item.get("timestamp"),
+                "beneficiary_account": (
+                    ben.get("account") or ben.get("accountNumber") or
+                    item.get("beneficiary_account") or item.get("account_number")
+                ),
+                "beneficiary_name": (
+                    ben.get("name") or item.get("beneficiary_name") or item.get("recipient")
+                ),
+                "metadata": {"source_file": os.path.basename(fpath)},
+            })
+
+            if len(transactions) >= limit:
+                return transactions
+
+    return transactions
+
+
+_LOCAL_TRANSACTIONS: list | None = None
+
+
+def _get_local_transactions() -> list:
+    """Cache-once local transaction scan."""
+    global _LOCAL_TRANSACTIONS
+    if _LOCAL_TRANSACTIONS is None:
+        _LOCAL_TRANSACTIONS = _scan_local_payments(200)
+    return _LOCAL_TRANSACTIONS
 
 
 @app.route("/api/v13/banks", methods=["GET"])

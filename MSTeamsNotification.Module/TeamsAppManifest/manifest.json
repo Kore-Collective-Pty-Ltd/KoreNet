@@ -77,6 +77,54 @@
       ]
     }
   ],
+  "staticTabs": [
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps Dashboard",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "treasury-dashboard",
+      "name": "Treasury",
+      "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "unified-dashboard",
+      "name": "Unified Hub",
+      "contentUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "monitoring-dashboard",
+      "name": "Monitoring",
+      "contentUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/teams-tab-config.html?tab=payments",
+      "canUpdateConfiguration": true,
+      "scopes": ["team", "groupChat"]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+    "resource": "api://teams-bot.korenet.cloud/ec240c51-f030-4c33-8691-55d7a9dffb0b"
+  },
   "permissions": [
     "identity",
     "messageTeamMembers"
@@ -85,6 +133,8 @@
     "teams-bot.korenet.cloud",
     "api.korenet.cloud",
     "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
     "korenet.cloud"
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "bic_code": "KOREZAMIXXX",
+  "entity_id": "KORENET_PRIMARY_SERVER",
+  "entity_name": "KoreNet Primary Banking Server",
+  "institution_code": "KORE",
+  "country_code": "ZA",
+  "location_code": "MI",
+  "branch_code": "XXX",
+  "full_bic_11": "KOREZAMIXXX",
+  "full_bic_8": "KOREZAMI",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-C8B8A707288CEB7E35176373CB73A54187E5F0E47D225C51C0FB16525A41726F",
+  "swift_reference": "SWIFT/BIC/2026/1F76EE8CD425",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

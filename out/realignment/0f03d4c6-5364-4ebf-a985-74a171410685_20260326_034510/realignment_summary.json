@@ -1,0 +1,27 @@
+{
+  "batch_id": "0f03d4c6-5364-4ebf-a985-74a171410685",
+  "execution_timestamp": "2026-03-26T03:45:10.348122",
+  "mode": "dry_run",
+  "parameters": {
+    "time_window_hours": 24,
+    "target_banks": null,
+    "include_all_sources": true,
+    "run_lineage_reconstruction": true,
+    "run_compliance_gates": true,
+    "run_customer_visibility_update": true,
+    "run_ull_broadcast": true,
+    "dry_run": true,
+    "batch_id": null,
+    "max_workers": 5,
+    "output_dir": "out/realignment"
+  },
+  "statistics": {
+    "total_ingested": 0,
+    "total_merged": 0,
+    "total_corrected": 0,
+    "total_visibility_updated": 0,
+    "total_ull_broadcast": 0,
+    "total_errors": 0
+  },
+  "errors": []
+}
