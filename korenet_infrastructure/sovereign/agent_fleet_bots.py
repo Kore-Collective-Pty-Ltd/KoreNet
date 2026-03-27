@@ -141,7 +141,7 @@ def _build_copilot_studio_agent_definitions() -> List[tuple]:
     definitions: List[tuple] = []
     seen_types = set()
 
-    for agent_name, agent_type, _role, _caps in AGENT_DEFINITIONS:
+    for agent_name, agent_type, role, _caps in AGENT_DEFINITIONS:
         if agent_type in seen_types:
             raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
         seen_types.add(agent_type)
@@ -149,7 +149,7 @@ def _build_copilot_studio_agent_definitions() -> List[tuple]:
             f"KoreNet {agent_name}",
             agent_type,
             "COPILOT_STUDIO",
-            f"Copilot Studio agent for {agent_name}",
+            f"Copilot Studio agent for {agent_name} ({role})",
         ))
 
     return definitions
@@ -185,8 +185,14 @@ class AgentFleetManager:
             )
             self.bots[bot.bot_id] = bot
 
-        # Create agents and wire to Copilot Studio agents
         bot_list = list(self.bots.values())
+        if not bot_list:
+            raise ValueError(
+                "No Copilot Studio agent definitions available for fleet wiring. "
+                "Ensure AGENT_DEFINITIONS is configured and BOT_DEFINITIONS generation succeeded."
+            )
+
+        # Create agents and wire to Copilot Studio agents
         for i, (name, agent_type, role, caps) in enumerate(AGENT_DEFINITIONS):
             # Find matching Copilot Studio agent
             matching_bot = None
@@ -195,7 +201,7 @@ class AgentFleetManager:
                     matching_bot = bot
                     break
             if not matching_bot:
-                matching_bot = bot_list[i % len(bot_list)]
+                raise ValueError(f"No Copilot Studio agent mapping found for agent type: {agent_type}")
 
             all_nations = [iso2 for iso2, _ in [
                 ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
