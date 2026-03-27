@@ -1,0 +1,24 @@
+{
+  "agency_code": "ANNA-ZA-EC5DE999",
+  "entity_id": "KORECHAIN",
+  "entity_name": "KoreChain DLT Banking Infrastructure",
+  "country_code": "ZA",
+  "isin_prefix": "ZA",
+  "number_range_start": 1000000000,
+  "number_range_end": 1999999999,
+  "authorized_activities": [
+    "ISIN code generation",
+    "Security identifier allocation",
+    "CFI code assignment",
+    "FISN generation",
+    "Identifier maintenance",
+    "Database management",
+    "Regulatory reporting",
+    "Cross-border coordination"
+  ],
+  "issuing_authority": "Association of National Numbering Agencies",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "ISIN-HMAC-AA3AD2AB2D58A218A0EB7DD34491392CD57EA97680CB4C2D06088DACCDDB86AE",
+  "anna_member_id": "ANNA-ZA-46D68E4D"
+}

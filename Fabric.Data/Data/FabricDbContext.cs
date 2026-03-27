@@ -294,6 +294,13 @@ namespace Fabric.Data.Data
         public DbSet<ZeroTrustPolicyEntity> ZeroTrustPolicies { get; set; }
         public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
         public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
+        
+        // Production Credential Registry - Regulatory licenses, SWIFT BICs, AP Numbers, Card BINs (Version 7.7.7)
+        public DbSet<CredentialRegistry> CredentialRegistries { get; set; }
+        public DbSet<SwiftBicConfiguration> SwiftBicConfigurations { get; set; }
+        public DbSet<CardNetworkBin> CardNetworkBins { get; set; }
+        public DbSet<EntityCredentialMap> EntityCredentialMaps { get; set; }
+        
         public DbSet<RiskAssessmentEntity> RiskAssessments { get; set; }
         public DbSet<ThreatDefenseEventEntity> ThreatDefenseEvents { get; set; }
         public DbSet<CompliancePolicyEntity> CompliancePolicies { get; set; }

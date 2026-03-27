@@ -1,0 +1,24 @@
+{
+  "agency_code": "ANNA-ZA-C523DC47",
+  "entity_id": "ROYAL_SIKHOMO_BANK",
+  "entity_name": "Royal Sikhomo Bank of Africa",
+  "country_code": "ZA",
+  "isin_prefix": "ZA",
+  "number_range_start": 1000000000,
+  "number_range_end": 1999999999,
+  "authorized_activities": [
+    "ISIN code generation",
+    "Security identifier allocation",
+    "CFI code assignment",
+    "FISN generation",
+    "Identifier maintenance",
+    "Database management",
+    "Regulatory reporting",
+    "Cross-border coordination"
+  ],
+  "issuing_authority": "Association of National Numbering Agencies",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "ISIN-HMAC-1886E33214CC51F0A2F8A3D5D666D269D85DBC287087B479D89B1E40E04C7F69",
+  "anna_member_id": "ANNA-ZA-E14B322C"
+}
