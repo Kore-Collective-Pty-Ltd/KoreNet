@@ -1396,6 +1396,22 @@ builder.Services.AddHostedService<KoreNet.API.Services.BicDirectoryPopulationSer
 // ═══════════════════════════════════════════════════════════════════════════════
 builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncService>();
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// Credential Registry — IHostedService that on startup:
+// 1. Loads all production regulatory credentials from JSON files:
+//    - Master entity credentials (Treasury, SEC, CIB, ISIN, Euroclear, Clearstream, Clearing, Sovereignty)
+//    - Infrastructure credentials (SWIFT BIC codes, AP Numbers)
+//    - Card credentials (Card network BINs, Processor licenses)
+// 2. Persists credentials to PostgreSQL (CredentialRegistry, SwiftBicConfiguration, CardNetworkBin)
+// 3. Populates in-memory caches for fast runtime lookups
+// 4. Configures entity-to-credential mappings (KORENATION, KORE_COLLECTIVE, KORECHAIN, KOREONE)
+// 5. Provides public API for credential retrieval, BIC lookups, BIN lookups
+// Production credentials from: master_credentials_*, infrastructure_credentials_*, card_credentials_*
+// ═══════════════════════════════════════════════════════════════════════════════
+builder.Services.AddHostedService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICredentialRegistryService>(provider =>
+    provider.GetRequiredService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>());
+
 AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
 
 // PRODUCTION ENFORCEMENT: FabricData gRPC endpoint must be explicitly configured

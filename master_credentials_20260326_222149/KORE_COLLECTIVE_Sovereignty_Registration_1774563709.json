@@ -1,0 +1,33 @@
+{
+  "registration_id": "UN-SOV-KORE_COLLECTIVE-2026-1C1315AC",
+  "entity_id": "KORE_COLLECTIVE",
+  "entity_name": "Kore Collective Universal Banking Institution",
+  "sovereignty_type": "FINANCIAL_SOVEREIGNTY",
+  "recognized_jurisdictions": [
+    "United Nations Member States",
+    "European Union",
+    "African Union",
+    "SADC Member States",
+    "Commonwealth Nations",
+    "G20 Countries",
+    "Basel Committee Member Jurisdictions",
+    "IOSCO Member Jurisdictions"
+  ],
+  "sovereign_rights": [
+    "Currency issuance rights",
+    "Monetary policy authority",
+    "Banking regulation authority",
+    "Cross-border payment authority",
+    "Securities market regulation",
+    "International treaty participation",
+    "Diplomatic financial immunity",
+    "Sovereign debt issuance",
+    "Central bank operations",
+    "Reserve asset management"
+  ],
+  "issuing_authority": "United Nations Sovereign Entity Registry",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "RECOGNIZED",
+  "hmac_signature": "SOVEREIGNTY-HMAC-F68B35841E98B2B69BCC6A257F29AC9A7F9ECBDB5E49C12982DCBFB8CA968B47",
+  "un_reference": "UN/SOVEREIGNTY/2026/8D5D5A8E4ACB"
+}

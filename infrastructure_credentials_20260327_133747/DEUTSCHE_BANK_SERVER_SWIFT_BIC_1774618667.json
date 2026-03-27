@@ -1,0 +1,26 @@
+{
+  "bic_code": "DEUTDEFRXXX",
+  "entity_id": "DEUTSCHE_BANK_SERVER",
+  "entity_name": "Deutsche Bank Server",
+  "institution_code": "DEUT",
+  "country_code": "DE",
+  "location_code": "FR",
+  "branch_code": "XXX",
+  "full_bic_11": "DEUTDEFRXXX",
+  "full_bic_8": "DEUTDEFR",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-233561977BB3C0DEB48CBE586A8F0A642E19057AD89C3D27993E1F751D5D0EB6",
+  "swift_reference": "SWIFT/BIC/2026/3AAEF656AF57",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}
