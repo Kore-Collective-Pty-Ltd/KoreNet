@@ -249,7 +249,6 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> AnalyzeTransactionPatternsAsync(Protos.TransactionAnalysisRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var patterns = new List<string>();
 
@@ -269,7 +268,6 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> IdentifyRiskFactorsAsync(Protos.TransactionAnalysisRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var riskFactors = new List<string>();
 
@@ -299,7 +297,6 @@ namespace KoreGuard.Module.Services
         private async Task<List<ModelTypes.AnomalyAlert>> DetectTransactionAnomaliesAsync(List<ModelTypes.TransactionData> transactions, string userId)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var anomalies = new List<ModelTypes.AnomalyAlert>();
 
@@ -349,7 +346,6 @@ namespace KoreGuard.Module.Services
         private async Task<List<ModelTypes.ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ModelTypes.ThreatIntelligenceRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var threats = new List<ModelTypes.ThreatIndicator>();
 
@@ -420,7 +416,6 @@ namespace KoreGuard.Module.Services
             try
             {
                 // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
                 _logger.LogInformation("AI fraud detection models initialized");
             }
             catch (Exception ex)
@@ -432,14 +427,12 @@ namespace KoreGuard.Module.Services
         private async Task<double> RetrainModelAsync(string modelType, List<ModelTypes.TrainingData> trainingData)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return 0.05;
         }
 
         private async Task<double> GetCountryRiskScoreAsync(string countryCode)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var highRiskCountries = new[] { "AF", "IR", "KP", "SY" };
             return highRiskCountries.Contains(countryCode) ? 0.8 : 0.1;
@@ -448,28 +441,24 @@ namespace KoreGuard.Module.Services
         private async Task<double> GetAccountAgeScoreAsync(string userId)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return 0.1;
         }
 
         private async Task<double> CalculateTransactionVelocityAsync(string userId)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return 0.2;
         }
 
         private async Task<double> CalculateAmountDeviationAsync(string userId, double amount)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return amount > 100000 ? 0.4 : 0.1;
         }
 
         private async Task<bool> IsHighRiskCountryAsync(string countryCode)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             var highRiskCountries = new[] { "AF", "IR", "KP", "SY", "MM" };
             return highRiskCountries.Contains(countryCode);
         }
@@ -477,14 +466,12 @@ namespace KoreGuard.Module.Services
         private async Task<bool> IsNewAccountAsync(string userId)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return false;
         }
 
         private async Task<bool> IsKnownMaliciousIpAsync(string ipAddress)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             var maliciousIps = new[] { "192.168.1.100", "10.0.0.50" };
             return maliciousIps.Contains(ipAddress);
         }
@@ -543,7 +530,6 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> LoadRegulatoryFramework(string jurisdiction, string framework)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var rules = new List<string>();
 
@@ -573,7 +559,6 @@ namespace KoreGuard.Module.Services
             RegulatoryAdaptationRequest request, List<string> complianceRules)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var adaptedRules = new List<string>();
             var complianceChecks = new List<string>();
@@ -599,7 +584,6 @@ namespace KoreGuard.Module.Services
         private async Task<bool> ValidateZeroKnowledgeCompliance(RegulatoryAdaptationRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
             var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
@@ -610,7 +594,6 @@ namespace KoreGuard.Module.Services
         private async Task<string> ResolveLegalArbitrage(RegulatoryAdaptationRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var arbitrageResolution = request.Jurisdiction switch
             {
@@ -625,14 +608,12 @@ namespace KoreGuard.Module.Services
         private async Task<bool> ValidateSanctionsCompliance(RegulatoryAdaptationRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return !request.EntityIdentifiers.Any(id => id.Contains("SANCTIONED"));
         }
 
         private async Task<RegulatorySandboxTestResult> ValidateRegulatorySandboxAsync(RegulatoryAdaptationRequest request)
         {
             // PRODUCTION: Real AI fraud detection operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var testResults = new Dictionary<string, object>();
 

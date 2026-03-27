@@ -36,7 +36,7 @@ public class EconomicFinalityService : IEconomicFinalityService
 
     public async Task<EconomicFinalityGate> CreateFinalityGateAsync(string transactionId, List<FinalityCondition> conditions, CancellationToken ct = default)
     {
-        var gateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var gateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{GateId}] Creating finality gate for transaction {TransactionId} with {ConditionCount} conditions",
             gateId, transactionId, conditions.Count);
 
@@ -133,7 +133,7 @@ public class EconomicFinalityService : IEconomicFinalityService
 
     public async Task<FinalityProof> GenerateFinalityProofAsync(string transactionId, CancellationToken ct = default)
     {
-        var proofId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var proofId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{ProofId}] Generating finality proof for transaction {TransactionId}", proofId, transactionId);
 
         var proof = new FinalityProof

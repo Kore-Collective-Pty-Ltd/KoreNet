@@ -646,7 +646,7 @@ public class ActivationService : IActivationService
     private string GenerateActivationId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"ACT-{timestamp}-{random}";
     }
 

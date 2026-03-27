@@ -150,7 +150,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
         {
             var result = new SentinelApprovalResult
             {
-                ApprovalId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ApprovalId = Guid.NewGuid().ToString(),
                 RequestedAt = DateTime.UtcNow,
                 Status = ApprovalStatus.PENDING
             };
@@ -201,7 +201,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
         {
             var result = new KillSwitchResult
             {
-                KillSwitchId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                KillSwitchId = Guid.NewGuid().ToString(),
                 TriggeredAt = DateTime.UtcNow,
                 Scope = request.Scope,
                 ScopeId = request.ScopeId
@@ -467,7 +467,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
 
     public class CardOperationContext
     {
-        public string OperationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        public string OperationId { get; set; } = Guid.NewGuid().ToString();
         public string ExternalCardId { get; set; } = string.Empty;
         public CardOperationType OperationType { get; set; }
         public decimal TransactionAmount { get; set; }
@@ -548,7 +548,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
 
     public class SentinelApprovalRequest
     {
-        public string RequestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        public string RequestId { get; set; } = Guid.NewGuid().ToString();
         public CardOperationContext Context { get; set; } = new();
         public bool AutoApproveIfEligible { get; set; }
         public bool IsTechnicalNudge { get; set; }

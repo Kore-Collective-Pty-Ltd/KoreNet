@@ -889,7 +889,7 @@ namespace KMA.Module.Services
             // Record activity
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "infinity_pull",
                 Description = $"Infinity Pull: {amount:N2} {currency} from {infinityAccountId}",
                 Amount = amount,
@@ -920,7 +920,7 @@ namespace KMA.Module.Services
         {
             var holdingVault = new Models.HoldingVault
             {
-                HoldingVaultId = $"HOLD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                HoldingVaultId = $"HOLD-{Guid.NewGuid():N}".Substring(0, 20),
                 KmaAddress = kmaAddress,
                 KoreId = koreId,
                 Balance = amount,
@@ -937,7 +937,7 @@ namespace KMA.Module.Services
             // Record activity
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "holding_vault_created",
                 Description = $"Created holding vault: {amount:N2} {currency} from {sourceType}",
                 Amount = amount,
@@ -989,7 +989,7 @@ namespace KMA.Module.Services
             // Record activity
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "holding_vault_release",
                 Description = $"Released {amount:N2} {vault.Currency} from holding vault {holdingVaultId}",
                 Amount = amount,
@@ -1009,7 +1009,7 @@ namespace KMA.Module.Services
         {
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "payment_to_linked",
                 Description = $"Payment to {linkedAccountType}: {amount:N2} {currency}",
                 Amount = amount,
@@ -1035,7 +1035,7 @@ namespace KMA.Module.Services
             // Record activity
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "treasury_pull",
                 Description = $"Treasury Pull: {amount:N2} {currency} from {treasuryId}",
                 Amount = amount,
@@ -1057,7 +1057,7 @@ namespace KMA.Module.Services
         {
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "conversion",
                 Description = $"Converted {fromAmount:N2} {fromCurrency} to {toAmount:N6} {toCurrency}",
                 Amount = fromAmount,
@@ -1073,7 +1073,7 @@ namespace KMA.Module.Services
         /// </summary>
         public static void RecordLinkAccount(string accountType, string accountName, string provider, string currency, string koreId)
         {
-            var accountId = $"{accountType.ToUpper()}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
+            var accountId = $"{accountType.ToUpper()}-{Guid.NewGuid():N}".Substring(0, 20);
             
             LinkedAccounts.Add(new LinkedAccount
             {
@@ -1090,7 +1090,7 @@ namespace KMA.Module.Services
             
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20),
+                ActivityId = $"ACT-{Guid.NewGuid():N}".Substring(0, 20),
                 Type = "link_account",
                 Description = $"Linked {accountType}: {accountName} ({provider})",
                 Amount = 0,
@@ -1164,7 +1164,7 @@ namespace KMA.Module.Services
             InitializedUsers.Add(koreId);
             
             // Create KoreSafe Wallet
-            var walletId = $"KORESAFE-WALLET-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+            var walletId = $"KORESAFE-WALLET-{Guid.NewGuid():N}"[..24];
             LinkedAccounts.Add(new LinkedAccount
             {
                 AccountId = walletId,
@@ -1179,7 +1179,7 @@ namespace KMA.Module.Services
             });
             
             // Create KoreSafe Vault
-            var vaultId = $"KORESAFE-VAULT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+            var vaultId = $"KORESAFE-VAULT-{Guid.NewGuid():N}"[..24];
             LinkedAccounts.Add(new LinkedAccount
             {
                 AccountId = vaultId,
@@ -1196,7 +1196,7 @@ namespace KMA.Module.Services
             // Record initialization activity
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20],
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
                 Type = "kma_initialized",
                 Description = "KMA account initialized with KoreSafe Wallet and Vault",
                 Amount = 0,
@@ -1300,7 +1300,7 @@ namespace KMA.Module.Services
         /// </summary>
         public static void RecordLinkAccountWithBalance(string accountType, string accountName, string provider, string currency, string koreId, decimal initialBalance)
         {
-            var accountId = $"{accountType.ToUpper()}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20];
+            var accountId = $"{accountType.ToUpper()}-{Guid.NewGuid():N}"[..20];
             
             LinkedAccounts.Add(new LinkedAccount
             {
@@ -1317,7 +1317,7 @@ namespace KMA.Module.Services
             
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20],
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
                 Type = "link_account",
                 Description = $"Linked {accountType}: {accountName} ({provider}) - Balance: {initialBalance:N2} {currency}",
                 Amount = initialBalance,
@@ -1333,7 +1333,7 @@ namespace KMA.Module.Services
         /// </summary>
         public static void RecordLinkBond(string bondName, string bondType, string issuer, string currency, decimal faceValue, string koreId)
         {
-            var bondId = $"BOND-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20];
+            var bondId = $"BOND-{Guid.NewGuid():N}"[..20];
             
             LinkedAccounts.Add(new LinkedAccount
             {
@@ -1350,7 +1350,7 @@ namespace KMA.Module.Services
             
             RecentActivities.Insert(0, new RecentActivity
             {
-                ActivityId = $"ACT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20],
+                ActivityId = $"ACT-{Guid.NewGuid():N}"[..20],
                 Type = "link_bond",
                 Description = $"Linked {bondType} bond: {bondName} ({issuer}) - Face Value: {faceValue:N2} {currency}",
                 Amount = faceValue,

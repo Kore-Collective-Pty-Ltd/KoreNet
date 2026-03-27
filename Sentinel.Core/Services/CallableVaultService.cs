@@ -32,7 +32,7 @@ public class CallableVaultService : ICallableVaultService
     public async Task<CallableVault> CreateCallableVaultAsync(VIPVaultCreationRequest request)
     {
         var bondId = $"BOND-{DateTime.UtcNow.Ticks}";
-        var vaultId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var vaultId = Guid.NewGuid();
 
         var callableVault = new CallableVault
         {
@@ -116,8 +116,8 @@ public class CallableVaultService : ICallableVaultService
 
     public async Task<VaultLedger> GenerateVaultLedgerAsync(decimal amount, string purpose)
     {
-        var ledgerId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
-        var vaultId = $"VAULT-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+        var ledgerId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
+        var vaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8]}";
         
         var ledger = new VaultLedger
         {

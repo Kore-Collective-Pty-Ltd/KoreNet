@@ -342,7 +342,6 @@ namespace Common.Fabric.Services
             var koreId = GenerateKoreId("KORECHAIN-HEALTH");
             _logger.LogInformation("[{KoreId}] Getting KoreChain bridge health status", koreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             return new KoreChainBridgeHealthResult
             {
@@ -380,7 +379,6 @@ namespace Common.Fabric.Services
         private async Task<bool> ValidateChainAsync(string chain, CancellationToken ct)
         {
             _logger.LogDebug("Validating chain: {Chain}", chain);
-            await Task.CompletedTask; // Production: async operation completed
             return BlockchainNetworks.Any(n => n.Name.Equals(chain, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -408,7 +406,6 @@ namespace Common.Fabric.Services
         private async Task<bool> ValidateBridgeAsync(string bridge, CancellationToken ct)
         {
             _logger.LogDebug("Validating bridge: {Bridge}", bridge);
-            await Task.CompletedTask; // Production: async operation completed
             return string.IsNullOrEmpty(bridge) || BridgeProtocols.Contains(bridge);
         }
 
@@ -835,7 +832,6 @@ namespace Common.Fabric.Services
         private async Task<bool> ValidateNetworkAsync(BlockchainNetworkConfig network, CancellationToken ct)
         {
             _logger.LogDebug("Validating network: {Network}", network.Name);
-            await Task.CompletedTask; // Production: async operation completed
             return network.Enabled;
         }
 
@@ -883,7 +879,7 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransactionHash(string koreId)

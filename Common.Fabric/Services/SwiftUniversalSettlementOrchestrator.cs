@@ -294,7 +294,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 {
                     ["koreId"] = koreId,
                     ["rail"] = request.PreferredRail,
-                    ["uetr"] = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ["uetr"] = request.UETR ?? Guid.NewGuid().ToString(),
                     ["settlementType"] = "SWIFT_UNIVERSAL"
                 }
             }, ct);
@@ -321,7 +321,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             result.Success = settlementResult.Success;
             result.SettlementId = settlementResult.SettlementId;
             result.TransactionHash = settlementResult.TransactionHash;
-            result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            result.UETR = request.UETR ?? Guid.NewGuid().ToString();
             result.SettledAmount = settlementResult.SettledAmount;
             result.SettledCurrency = settlementResult.SettledCurrency;
             result.SettledAt = settlementResult.SettledAt;
@@ -774,7 +774,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<GlobalSettlementRailState> OrchestrateRailAsync(GlobalSettlementRail rail, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new GlobalSettlementRailState
         {
             RailId = rail.Id,
@@ -790,7 +789,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<CrossBorderCorridorState> OrchestrateCorridorAsync(CrossBorderCorridor corridor, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new CrossBorderCorridorState
         {
             CorridorId = corridor.Id,
@@ -805,7 +803,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<SwiftComplianceFrameworkState> OrchestrateComplianceFrameworkAsync(SwiftComplianceFramework framework, string transactionId, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new SwiftComplianceFrameworkState
         {
             FrameworkId = framework.Id,
@@ -819,7 +816,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<SwiftBlockchainBridgeState> OrchestrateBridgeAsync(SwiftBlockchainBridge bridge, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new SwiftBlockchainBridgeState
         {
             BridgeId = bridge.Id,
@@ -834,7 +830,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<SwiftSecurityLayerState> OrchestrateSecurityLayerAsync(SwiftSecurityLayer layer, string transactionId, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new SwiftSecurityLayerState
         {
             LayerId = layer.Id,
@@ -849,7 +844,6 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private async Task<SwiftAIMLModelState> OrchestrateAIMLModelAsync(SwiftAIMLModel model, string transactionId, string koreId, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new SwiftAIMLModelState
         {
             ModelId = model.Id,
@@ -1328,7 +1322,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private string GenerateKoreId(string prefix)
     {
-        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
     }
 
     private string GenerateQuantumSignature(string koreId)

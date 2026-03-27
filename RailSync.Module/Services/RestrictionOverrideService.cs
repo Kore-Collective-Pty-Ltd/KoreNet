@@ -231,7 +231,7 @@ namespace RailSync.Module.Services
 
                 var auditRecord = new OverrideAuditRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     Action = "OVERRIDE",
                     RestrictionType = context.RestrictionType,
@@ -476,7 +476,7 @@ namespace RailSync.Module.Services
 
                 var auditRecord = new OverrideAuditRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     Action = "AUTO_APPROVE",
                     RestrictionType = RestrictionType.SOFT_LOCK,
@@ -575,7 +575,7 @@ namespace RailSync.Module.Services
 
                 var escalationRecord = new EscalationRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     EscalationLevel = context.EscalationLevel,
                     EscalationReason = context.EscalationReason,
@@ -587,7 +587,7 @@ namespace RailSync.Module.Services
 
                 var auditRecord = new OverrideAuditRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     Action = "ESCALATE",
                     OverriddenBy = context.EscalatedBy ?? "SYSTEM",

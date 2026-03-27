@@ -184,7 +184,7 @@ namespace Common.Fabric.Services
                     escrowSignatures.Add(sig);
                 }
 
-                var releaseCode = $"ESC-REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var releaseCode = $"ESC-REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
                 var releasePayload = new
                 {
                     escrowId = request.EscrowId,
@@ -386,7 +386,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
 
-                var broadcastId = $"ULL-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var broadcastId = $"ULL-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
                 
                 var targets = new[] 
                 { 
@@ -450,7 +450,7 @@ namespace Common.Fabric.Services
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/settlement/validate", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); _logger.LogInformation("Settlement {SettlementId} compliance validated", request.SettlementId); return new ComplianceValidationResult { IsCompliant = true, ProofHash = $"COMP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" }; }
+                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); _logger.LogInformation("Settlement {SettlementId} compliance validated", request.SettlementId); return new ComplianceValidationResult { IsCompliant = true, ProofHash = $"COMP-{Guid.NewGuid():N}" }; }
                 _logger.LogWarning("Settlement compliance validation returned {StatusCode}", response.StatusCode);
                 return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { $"Compliance check returned {response.StatusCode}" } };
             }
@@ -492,7 +492,7 @@ namespace Common.Fabric.Services
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/settlement/transaction/execute", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(responseContent); _logger.LogInformation("Settlement transaction executed for {SettlementId}", request.SettlementId); return new TransactionResult { Success = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}") ?? $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" }; }
+                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(responseContent); _logger.LogInformation("Settlement transaction executed for {SettlementId}", request.SettlementId); return new TransactionResult { Success = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{Guid.NewGuid():N}") ?? $"0x{Guid.NewGuid():N}" }; }
                 _logger.LogWarning("Settlement transaction returned {StatusCode}", response.StatusCode);
                 return new TransactionResult { Success = false, ErrorMessage = $"Settlement transaction returned {response.StatusCode}" };
             }
@@ -541,7 +541,7 @@ namespace Common.Fabric.Services
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/settlement/status", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent); _logger.LogInformation("ULL settlement status retrieved for {SettlementId}", settlementId); return new ULLSettlementStatus { SettlementId = settlementId, Status = result?.GetValueOrDefault("status", "CONFIRMED")?.ToString() ?? "CONFIRMED", IsConfirmed = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}")?.ToString() ?? $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}" }; }
+                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent); _logger.LogInformation("ULL settlement status retrieved for {SettlementId}", settlementId); return new ULLSettlementStatus { SettlementId = settlementId, Status = result?.GetValueOrDefault("status", "CONFIRMED")?.ToString() ?? "CONFIRMED", IsConfirmed = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{Guid.NewGuid():N}")?.ToString() ?? $"0x{Guid.NewGuid():N}" }; }
                 _logger.LogWarning("ULL settlement status returned {StatusCode}", response.StatusCode);
                 return new ULLSettlementStatus { SettlementId = settlementId, Status = "UNKNOWN", IsConfirmed = false };
             }
@@ -668,7 +668,7 @@ namespace Common.Fabric.Services
                 }
 
                 // PRODUCTION: Real SWIFT transfer required
-                var transactionHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var transactionHash = $"0x{Guid.NewGuid():N}";
 
                 var transferPayload = new
                 {

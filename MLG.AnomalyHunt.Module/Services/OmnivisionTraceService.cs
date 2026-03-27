@@ -41,14 +41,14 @@ namespace MLG.AnomalyHunt.Module.Evidence
             var trace = new OmnivisionTrace
             {
                 TraceId = $"OMNI-{pack.PackId}-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                ChainId = $"CHAIN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                ChainId = $"CHAIN-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = DateTime.UtcNow,
                 Events = new List<OmnivisionEvent>()
             };
 
             var genesisEvent = new OmnivisionEvent
             {
-                EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                EventId = $"EVT-{Guid.NewGuid():N}".Substring(0, 32),
                 EventType = "GENESIS",
                 Timestamp = DateTime.UtcNow,
                 EventData = new Dictionary<string, object>
@@ -69,7 +69,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
 
                 var artifactEvent = new OmnivisionEvent
                 {
-                    EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                    EventId = $"EVT-{Guid.NewGuid():N}".Substring(0, 32),
                     EventType = "ARTIFACT_ADDED",
                     Timestamp = DateTime.UtcNow,
                     ArtifactId = artifact.ArtifactId,
@@ -91,7 +91,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
             {
                 var signatureEvent = new OmnivisionEvent
                 {
-                    EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                    EventId = $"EVT-{Guid.NewGuid():N}".Substring(0, 32),
                     EventType = "LICK_SIGNATURE_APPLIED",
                     Timestamp = DateTime.UtcNow,
                     EventData = new Dictionary<string, object>
@@ -111,7 +111,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
             {
                 var verificationEvent = new OmnivisionEvent
                 {
-                    EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                    EventId = $"EVT-{Guid.NewGuid():N}".Substring(0, 32),
                     EventType = "UV_VERIFICATION_COMPLETED",
                     Timestamp = DateTime.UtcNow,
                     EventData = new Dictionary<string, object>
@@ -129,7 +129,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
 
             var sealEvent = new OmnivisionEvent
             {
-                EventId = $"EVT-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                EventId = $"EVT-{Guid.NewGuid():N}".Substring(0, 32),
                 EventType = "CHAIN_SEALED",
                 Timestamp = DateTime.UtcNow,
                 EventData = new Dictionary<string, object>

@@ -9,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class SovereignTreasury
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Sovereign Treasury";
     public string Code { get; set; } = "KNST";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -45,7 +45,7 @@ public class SovereignTreasury
 /// </summary>
 public class Budget
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TreasuryId { get; set; }
     public string BudgetCode { get; set; } = string.Empty;
     public string BudgetName { get; set; } = string.Empty;
@@ -85,7 +85,7 @@ public class Budget
 /// </summary>
 public class BudgetLineItem
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid BudgetId { get; set; }
     public string LineItemCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -101,7 +101,7 @@ public class BudgetLineItem
 /// </summary>
 public class BudgetTransfer
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SourceBudgetId { get; set; }
     public Guid DestinationBudgetId { get; set; }
     public decimal Amount { get; set; }
@@ -118,7 +118,7 @@ public class BudgetTransfer
 /// </summary>
 public class SovereignGuarantee
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TreasuryId { get; set; }
     public string GuaranteeNumber { get; set; } = string.Empty;
     
@@ -166,7 +166,7 @@ public class SovereignGuarantee
 /// </summary>
 public class GuaranteeEvent
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid GuaranteeId { get; set; }
     public string EventType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -181,7 +181,7 @@ public class GuaranteeEvent
 /// </summary>
 public class ReserveAllocation
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TreasuryId { get; set; }
     public string AllocationCode { get; set; } = string.Empty;
     
@@ -218,7 +218,7 @@ public class ReserveAllocation
 /// </summary>
 public class TreasuryTransaction
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TreasuryId { get; set; }
     public Guid? BudgetId { get; set; }
     public string TransactionReference { get; set; } = string.Empty;

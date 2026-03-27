@@ -72,11 +72,11 @@ namespace PaymentFinality.Module.Services
                 ?? throw new KeyNotFoundException($"Payment {koreId} not found");
 
             var now = DateTime.UtcNow;
-            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var correlationId = Guid.NewGuid();
 
             var record = new ReconciliationRecordEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
                 CorrelationId = correlationId,
@@ -135,7 +135,7 @@ namespace PaymentFinality.Module.Services
             {
                 record.Status = ReconciliationStatus.MISMATCHED;
                 record.ExceptionCreated = true;
-                record.ExceptionId = new Guid(RandomNumberGenerator.GetBytes(16));
+                record.ExceptionId = Guid.NewGuid();
                 record.ExceptionAgingStart = now;
                 record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
 
@@ -200,10 +200,10 @@ namespace PaymentFinality.Module.Services
 
             var record = new ReconciliationRecordEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                CorrelationId = Guid.NewGuid(),
                 ReconciliationType = ReconciliationTypes.NOSTRO_GL,
                 Currency = payment.Currency,
                 Status = ReconciliationStatus.IN_PROGRESS,
@@ -237,7 +237,7 @@ namespace PaymentFinality.Module.Services
             else
             {
                 record.ExceptionCreated = true;
-                record.ExceptionId = new Guid(RandomNumberGenerator.GetBytes(16));
+                record.ExceptionId = Guid.NewGuid();
                 record.ExceptionType = ReconciliationExceptionTypes.NOSTRO_GL_BREAK;
                 record.ExceptionAgingStart = now;
                 record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
@@ -263,10 +263,10 @@ namespace PaymentFinality.Module.Services
 
             var record = new ReconciliationRecordEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                CorrelationId = Guid.NewGuid(),
                 ReconciliationType = ReconciliationTypes.GL_SUBLEDGER,
                 Currency = payment.Currency,
                 Status = ReconciliationStatus.IN_PROGRESS,
@@ -298,7 +298,7 @@ namespace PaymentFinality.Module.Services
             else
             {
                 record.ExceptionCreated = true;
-                record.ExceptionId = new Guid(RandomNumberGenerator.GetBytes(16));
+                record.ExceptionId = Guid.NewGuid();
                 record.ExceptionType = ReconciliationExceptionTypes.GL_SUBLEDGER_BREAK;
                 record.ExceptionAgingStart = now;
                 record.ExceptionSlaDeadline = now.AddHours(DefaultBreakSlaHours);
