@@ -37,7 +37,7 @@ public class GLPostingService : IGLPostingService
 
     public async Task<GLPosting> CreatePostingAsync(string transactionId, List<GLEntry> entries, CancellationToken ct = default)
     {
-        var postingId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var postingId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{PostingId}] Creating GL posting for transaction {TransactionId} with {EntryCount} entries",
             postingId, transactionId, entries.Count);
 
@@ -151,7 +151,7 @@ public class GLPostingService : IGLPostingService
 
         var reversalEntries = originalPosting.Entries.Select(e => new GLEntry
         {
-            EntryId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant(),
+            EntryId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant(),
             AccountCode = e.AccountCode,
             AccountName = e.AccountName,
             LedgerType = e.LedgerType,

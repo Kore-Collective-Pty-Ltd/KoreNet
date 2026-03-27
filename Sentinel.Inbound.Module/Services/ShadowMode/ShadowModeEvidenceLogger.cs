@@ -139,7 +139,7 @@ public class ShadowModeEvidenceLogger : IShadowModeEvidenceLogger
 
         var evidencePack = new ShadowModeEvidencePack
         {
-            PackId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            PackId = Guid.NewGuid().ToString(),
             IncidentId = incidentId,
             GeneratedAtUtc = now,
             ShadowModeActivatedAtUtc = config.ActivatedAtUtc,

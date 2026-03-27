@@ -63,7 +63,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("events")]
     public async Task<IActionResult> ProcessEvent([FromBody] KoreNetEventDto eventDto)
     {
-        var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing Teams event {EventType} for KoreId {KoreId}, correlation {CorrelationId}",
             eventDto.EventType, eventDto.KoreId, correlationId);
 
@@ -123,7 +123,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("bot/messages")]
     public async Task<IActionResult> ProcessBotMessage([FromBody] TeamsBotMessageDto message)
     {
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
         _logger.LogInformation("Processing bot message from {Actor}, correlation {CorrelationId}",
             message.ActorDisplayName, correlationId);
 
@@ -159,7 +159,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("actions/approve")]
     public async Task<IActionResult> ApproveAction([FromBody] TeamsApprovalActionDto action)
     {
-        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing approval for case {CaseId}, approval {ApprovalId}, correlation {CorrelationId}",
             action.CaseId, action.ApprovalId, correlationId);
 
@@ -271,7 +271,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("actions/reject")]
     public async Task<IActionResult> RejectAction([FromBody] TeamsApprovalActionDto action)
     {
-        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing rejection for case {CaseId}, approval {ApprovalId}, correlation {CorrelationId}",
             action.CaseId, action.ApprovalId, correlationId);
 
@@ -356,7 +356,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("actions/execute")]
     public async Task<IActionResult> ExecuteAction([FromBody] TeamsExecuteActionDto action)
     {
-        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing execution for case {CaseId}, correlation {CorrelationId}",
             action.CaseId, correlationId);
 
@@ -593,7 +593,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("commands/trace")]
     public async Task<IActionResult> TraceCommand([FromBody] TeamsTraceCommandDto command)
     {
-        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing trace command for case {CaseId}, correlation {CorrelationId}",
             command.CaseId, correlationId);
 
@@ -688,7 +688,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("commands/escalate")]
     public async Task<IActionResult> EscalateCommand([FromBody] TeamsEscalateCommandDto command)
     {
-        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing escalate command for case {CaseId} to bank {Bank}, correlation {CorrelationId}",
             command.CaseId, command.BankTarget, correlationId);
 
@@ -782,7 +782,7 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("commands/release")]
     public async Task<IActionResult> ReleaseCommand([FromBody] TeamsReleaseCommandDto command)
     {
-        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing release command for case {CaseId}, correlation {CorrelationId}",
             command.CaseId, correlationId);
 
@@ -962,7 +962,7 @@ public class TeamsIntegrationController : ControllerBase
 
         var traceCommand = new TeamsTraceCommandDto
         {
-            CaseId = new Guid(RandomNumberGenerator.GetBytes(16)), // Would be looked up in production
+            CaseId = Guid.NewGuid(), // Would be looked up in production
             KoreId = koreId,
             Uetr = uetr,
             Trn = trn,
@@ -988,7 +988,7 @@ public class TeamsIntegrationController : ControllerBase
 
         var escalateCommand = new TeamsEscalateCommandDto
         {
-            CaseId = new Guid(RandomNumberGenerator.GetBytes(16)), // Would be looked up in production
+            CaseId = Guid.NewGuid(), // Would be looked up in production
             KoreId = Guid.TryParse(identifier, out var parsedGuid) ? parsedGuid : null,
             Trn = Guid.TryParse(identifier, out _) ? null : identifier,
             BankTarget = bank,
@@ -1012,7 +1012,7 @@ public class TeamsIntegrationController : ControllerBase
 
         var releaseCommand = new TeamsReleaseCommandDto
         {
-            CaseId = new Guid(RandomNumberGenerator.GetBytes(16)), // Would be looked up in production
+            CaseId = Guid.NewGuid(), // Would be looked up in production
             KoreId = Guid.TryParse(identifier, out var parsedGuid) ? parsedGuid : null,
             Trn = Guid.TryParse(identifier, out _) ? null : identifier,
             ActorAadId = message.ActorAadId,

@@ -271,7 +271,7 @@ namespace Common.Fabric.Services
         {
             var result = new CanonicalDefinitionResult
             {
-                DefinitionId = $"SOV-DEF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                DefinitionId = $"SOV-DEF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 DefinedAt = DateTime.UtcNow
             };
 
@@ -331,7 +331,7 @@ namespace Common.Fabric.Services
         {
             var result = new CanonicalDefinitionsResult
             {
-                QueryId = $"SOV-DEFS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-DEFS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow
             };
 
@@ -373,7 +373,7 @@ namespace Common.Fabric.Services
         {
             var result = new TruthQueryResult
             {
-                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow,
                 QueryType = "IS_SETTLED",
                 TransactionId = transactionId
@@ -428,7 +428,7 @@ namespace Common.Fabric.Services
         {
             var result = new TruthQueryResult
             {
-                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow,
                 QueryType = "FUND_OWNERSHIP",
                 TransactionId = fundId
@@ -479,7 +479,7 @@ namespace Common.Fabric.Services
         {
             var result = new TruthQueryResult
             {
-                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow,
                 QueryType = "WHERE_STALLED",
                 TransactionId = transactionId
@@ -545,7 +545,7 @@ namespace Common.Fabric.Services
         {
             var result = new TruthQueryResult
             {
-                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-TRUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow,
                 QueryType = "WHO_RESPONSIBLE",
                 TransactionId = transactionId
@@ -598,7 +598,7 @@ namespace Common.Fabric.Services
         {
             var result = new AuthoritativeStateResult
             {
-                QueryId = $"SOV-AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"SOV-AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow,
                 TransactionId = transactionId
             };
@@ -658,7 +658,7 @@ namespace Common.Fabric.Services
         {
             var result = new DisputeResolutionResult
             {
-                ResolutionId = $"SOV-DISP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ResolutionId = $"SOV-DISP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 ResolvedAt = DateTime.UtcNow,
                 DisputeId = request.DisputeId
             };
@@ -737,7 +737,7 @@ namespace Common.Fabric.Services
         {
             var result = new RuleValidationResult
             {
-                ValidationId = $"SOV-RULE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"SOV-RULE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 ValidatedAt = DateTime.UtcNow,
                 RuleId = rule.RuleId
             };
@@ -836,7 +836,7 @@ namespace Common.Fabric.Services
         {
             var result = new RuleEvolutionResult
             {
-                EvolutionId = $"SOV-EVOL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EvolutionId = $"SOV-EVOL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 EvolvedAt = DateTime.UtcNow
             };
 
@@ -909,7 +909,7 @@ namespace Common.Fabric.Services
         {
             var result = new DomainAuthorityStatusResult
             {
-                StatusId = $"SOV-STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                StatusId = $"SOV-STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow
             };
 
@@ -962,7 +962,7 @@ namespace Common.Fabric.Services
         {
             var result = new SovereignDomainAssertionResult
             {
-                AssertionId = $"SOV-ASSERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                AssertionId = $"SOV-ASSERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 AssertedAt = DateTime.UtcNow,
                 TransactionId = request.TransactionId
             };

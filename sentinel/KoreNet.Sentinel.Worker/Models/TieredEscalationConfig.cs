@@ -829,7 +829,7 @@ public class EscalationAuditEntry
     /// <summary>
     /// Unique entry identifier.
     /// </summary>
-    public string EntryId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string EntryId { get; set; } = Guid.NewGuid().ToString();
 
     /// <summary>
     /// Case identifier.
@@ -912,7 +912,7 @@ public class HumanGateAuthorizationRequest
     /// <summary>
     /// Request identifier.
     /// </summary>
-    public string RequestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string RequestId { get; set; } = Guid.NewGuid().ToString();
 
     /// <summary>
     /// Case identifier.
@@ -1986,7 +1986,7 @@ public class EscalationEventEntity
     /// <summary>
     /// Unique event identifier (primary key).
     /// </summary>
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string EventId { get; set; } = Guid.NewGuid().ToString();
 
     /// <summary>
     /// KoreNet transaction identifier.

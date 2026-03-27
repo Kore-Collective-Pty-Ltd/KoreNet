@@ -351,7 +351,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var operationId = string.IsNullOrEmpty(request.OperationId)
-                ? $"GRR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32]
+                ? $"GRR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32]
                 : request.OperationId;
 
             _logger.LogInformation(
@@ -553,7 +553,7 @@ namespace Common.Fabric.Services
         {
             var batchResult = new BatchRestrictionRemovalResult
             {
-                BatchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..36],
+                BatchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36],
                 StartedAt = DateTime.UtcNow,
                 TotalEntities = entityIds.Count,
                 EntityResults = new Dictionary<string, GlobalRestrictionRemovalResult>()
@@ -640,7 +640,7 @@ namespace Common.Fabric.Services
 
                 var auditRecord = new RestrictionRemovalAuditRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     Action = "REMOVE_SPECIFIC_TYPE",
                     RestrictionType = restrictionType,
@@ -780,7 +780,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new GlobalActiveRestriction
                             {
-                                Id = Guid.TryParse(sarb.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(sarb.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = sarb.EntityId ?? "UNKNOWN",
                                 Type = MapSarbRestrictionType(sarb.RestrictionType),
                                 Reason = sarb.Reason ?? "SARB regulatory restriction",
@@ -833,7 +833,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new GlobalActiveRestriction
                             {
-                                Id = Guid.TryParse(ofac.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(ofac.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = ofac.EntityId ?? "UNKNOWN",
                                 Type = MapRegulatoryRestrictionType(ofac.RestrictionType, "OFAC"),
                                 Reason = ofac.Reason ?? "OFAC sanctions restriction",
@@ -887,7 +887,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new GlobalActiveRestriction
                             {
-                                Id = Guid.TryParse(ecb.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(ecb.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = ecb.EntityId ?? "UNKNOWN",
                                 Type = MapRegulatoryRestrictionType(ecb.RestrictionType, "ECB"),
                                 Reason = ecb.Reason ?? "ECB regulatory restriction",
@@ -940,7 +940,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new GlobalActiveRestriction
                             {
-                                Id = Guid.TryParse(fed.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(fed.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = fed.EntityId ?? "UNKNOWN",
                                 Type = MapRegulatoryRestrictionType(fed.RestrictionType, "FED"),
                                 Reason = fed.Reason ?? "Federal Reserve restriction",
@@ -1020,7 +1020,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new GlobalActiveRestriction
                             {
-                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = bank.EntityId ?? bank.AccountId ?? "UNKNOWN",
                                 Type = MapBankRestrictionType(bank.RestrictionType),
                                 Reason = bank.Reason ?? $"{bankCode} bank restriction",
@@ -1236,7 +1236,7 @@ namespace Common.Fabric.Services
                     {
                         targetRestrictions.Add(new GlobalActiveRestriction
                         {
-                            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                            Id = Guid.NewGuid(),
                             EntityId = entityId,
                             Type = restrictionType,
                             Reason = "System-identified restriction",
@@ -1333,7 +1333,7 @@ namespace Common.Fabric.Services
 
                 var auditRecord = new RestrictionRemovalAuditRecord
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EntityId = entityId,
                     Action = "GLOBAL_REMOVAL",
                     RemovedCount = result.RemovedRestrictions.Count,

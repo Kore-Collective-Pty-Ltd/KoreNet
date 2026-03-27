@@ -371,7 +371,7 @@ namespace KMA.Module.Services
 
                 // Execute based on source type
                 string transactionHash = string.Empty;
-                string uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                string uetr = Guid.NewGuid().ToString();
                 decimal fee = CalculateFee(request.Amount, request.Currency, request.PreferredSettlementMethod);
 
                 if (sourceType == "Infinity" && usedInfinityPull)
@@ -900,18 +900,18 @@ namespace KMA.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
         }
 
         private string GenerateTransferId()
         {
-            return $"KMA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..36].ToUpper();
+            return $"KMA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36].ToUpper();
         }
 
         private string GenerateKoreId(string typeCode)
         {
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper();
+            var guid = Guid.NewGuid().ToString("N").ToUpper();
             return $"{date}{typeCode}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
         }
 

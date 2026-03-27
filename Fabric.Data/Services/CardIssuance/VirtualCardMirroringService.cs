@@ -93,7 +93,7 @@ namespace Fabric.Data.Services.CardIssuance
                 return new CreateVirtualCardResult { Success = false, Error = "Virtual card creation blocked by Sentinel" };
             }
 
-            var mirrorGroupId = physicalCard.MirrorGroupId ?? new Guid(RandomNumberGenerator.GetBytes(16));
+            var mirrorGroupId = physicalCard.MirrorGroupId ?? Guid.NewGuid();
 
             if (!physicalCard.MirrorGroupId.HasValue)
             {

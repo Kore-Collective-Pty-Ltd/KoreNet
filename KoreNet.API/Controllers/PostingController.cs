@@ -59,7 +59,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate ledger entry ID
-                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate posting hash for audit trail
                 var postingData = $"{ledgerEntryId}|{request.VaultId}|{request.EntryType}|{request.Amount}|{request.Currency}|{DateTime.UtcNow:O}";
@@ -94,7 +94,6 @@ namespace KoreNet.API.Controllers
                     "POSTING_APPLY: Created ledger entry {LedgerEntryId} for vault {VaultId}, new balance: {NewBalance}",
                     ledgerEntryId, request.VaultId, newBalance);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -117,7 +116,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_HISTORY: Retrieving history for vault {VaultId}", vaultId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_GET_ENTRY: Retrieving ledger entry {LedgerEntryId}", ledgerEntryId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,

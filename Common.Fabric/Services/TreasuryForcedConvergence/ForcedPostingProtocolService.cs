@@ -202,7 +202,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var fppRecord = _fppRecordsByKoreId.GetOrAdd(request.KoreId, _ => new FppRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         KoreId = request.KoreId,
                         Uetr = stateRecord.Uetr,
                         BankSwift = stateRecord.BankSwift,
@@ -338,7 +338,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _fppRecordsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -348,7 +347,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var query = _fppRecordsByKoreId.Values
                 .Where(r => r.Status != FppStatus.RESOLVED && r.Status != FppStatus.FAILED);
@@ -445,7 +443,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var withdrawalInstruction = new WithdrawalInstruction
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     KoreId = koreId,
                     Amount = fppRecord.Amount,
                     Currency = fppRecord.Currency,
@@ -544,7 +542,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var rerouteInstruction = new RerouteInstruction
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     KoreId = koreId,
                     Amount = fppRecord.Amount,
                     Currency = fppRecord.Currency,
@@ -650,7 +648,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                 var legalNotice = new LegalNotice
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     KoreId = koreId,
                     Uetr = stateRecord.Uetr,
                     BankSwift = stateRecord.BankSwift,

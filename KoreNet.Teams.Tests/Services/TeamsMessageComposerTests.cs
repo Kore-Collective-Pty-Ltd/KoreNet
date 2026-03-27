@@ -67,7 +67,7 @@ public class TeamsMessageComposerTests
     public void ComposeRootMessage_IncludesKoreId()
     {
         var eventDto = CreateTestEvent();
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var koreId = Guid.NewGuid();
         eventDto.KoreId = koreId;
         var caseDto = CreateTestCase();
 
@@ -80,7 +80,7 @@ public class TeamsMessageComposerTests
     public void ComposeRootMessage_IncludesUetr()
     {
         var eventDto = CreateTestEvent();
-        var uetr = new Guid(RandomNumberGenerator.GetBytes(16));
+        var uetr = Guid.NewGuid();
         eventDto.Uetr = uetr;
         var caseDto = CreateTestCase();
 
@@ -179,7 +179,7 @@ public class TeamsMessageComposerTests
             "executor-name",
             true,
             "Release",
-            new Guid(RandomNumberGenerator.GetBytes(16)));
+            Guid.NewGuid());
 
         Assert.Contains("executor-name", message);
     }
@@ -191,13 +191,13 @@ public class TeamsMessageComposerTests
             "executor-name",
             true,
             "Release",
-            new Guid(RandomNumberGenerator.GetBytes(16)));
+            Guid.NewGuid());
 
         var messageRejected = _composer.ComposeExecutionMessage(
             "executor-name",
             false,
             "Release",
-            new Guid(RandomNumberGenerator.GetBytes(16)));
+            Guid.NewGuid());
 
         Assert.Contains("Verified", messageVerified);
         Assert.Contains("Rejected", messageRejected);
@@ -233,9 +233,9 @@ public class TeamsMessageComposerTests
         {
             EventType = "PAYMENT.LIMBO_DETECTED",
             Severity = severity,
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
-            KoreId = new Guid(RandomNumberGenerator.GetBytes(16)),
-            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrelationId = Guid.NewGuid(),
+            KoreId = Guid.NewGuid(),
+            Uetr = Guid.NewGuid(),
             Trn = "TRN123456",
             Bank = "FNB",
             Amount = 100000m,
@@ -250,9 +250,9 @@ public class TeamsMessageComposerTests
     {
         return new TeamsCaseDto
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
-            KoreId = new Guid(RandomNumberGenerator.GetBytes(16)),
-            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
+            KoreId = Guid.NewGuid(),
+            Uetr = Guid.NewGuid(),
             Trn = "TRN123456",
             Bank = "FNB",
             Severity = TeamsSeverity.Warn,

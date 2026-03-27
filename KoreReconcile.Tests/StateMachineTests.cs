@@ -24,7 +24,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.NEW,
                 EventType = ReconcileEvents.ACK_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -43,7 +43,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.ACK_RECEIVED,
                 EventType = ReconcileEvents.DEBIT_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -61,7 +61,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.ACK_RECEIVED,
                 EventType = ReconcileEvents.TIMEOUT_BREACHED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -81,7 +81,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.DEBIT_CONFIRMED,
                 EventType = ReconcileEvents.MISMATCH_DETECTED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -100,7 +100,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.NEW,
                 EventType = ReconcileEvents.DUPLICATE_SUSPECTED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -118,7 +118,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.BENEFICIARY_INBOUND_VISIBLE,
                 EventType = ReconcileEvents.CREDIT_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -137,7 +137,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.SETTLED_FINAL,
                 EventType = ReconcileEvents.ACK_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -154,7 +154,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.HOLD_SENDER_NOSTRO_NOT_DEBITED,
                 EventType = ReconcileEvents.MANUAL_OVERRIDE,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 OperatorId = "OPERATOR_001",
                 OperatorReason = "Manual resolution confirmed",
                 Timestamp = DateTime.UtcNow
@@ -197,7 +197,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.CORRESPONDENT_IN_FLIGHT,
                 EventType = ReconcileEvents.TIMEOUT_BREACHED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -217,7 +217,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.DEBIT_CONFIRMED,
                 EventType = ReconcileEvents.GPI_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 
@@ -235,7 +235,7 @@ namespace KoreReconcile.Tests
                 TransactionId = 1,
                 CurrentState = ReconcileStates.CORRESPONDENT_IN_FLIGHT,
                 EventType = ReconcileEvents.INBOUND_OBSERVED,
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                CorrelationId = Guid.NewGuid().ToString("N"),
                 Timestamp = DateTime.UtcNow
             };
 

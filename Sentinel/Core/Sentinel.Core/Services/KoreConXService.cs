@@ -200,7 +200,6 @@ public class KoreConXService : IKoreConXService
             
             var startTime = DateTime.UtcNow;
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var activeNodes = _globalLightNodes.Count(n => n.IsActive);
             var syncedRegions = _globalLightNodes
@@ -241,7 +240,6 @@ public class KoreConXService : IKoreConXService
             
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var result = new KoreSafeOverrideResult
             {
@@ -337,7 +335,6 @@ public class KoreConXService : IKoreConXService
         {
             _logger.LogInformation("Validating quantum proof for ledger entry {LedgerEntryId}", ledgerEntryId);
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var result = new QuantumProofValidationResult
             {
@@ -378,7 +375,6 @@ public class KoreConXService : IKoreConXService
         {
             _logger.LogInformation("Validating compliance frameworks for transaction {TransactionId}", transactionId);
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var result = new KoreConXComplianceValidationResult
             {
@@ -433,37 +429,31 @@ public class KoreConXService : IKoreConXService
             }
         }
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Initialized {NodeCount} representative global light nodes", _globalLightNodes.Count);
     }
 
     private async Task InitializeTruthLayerAsync()
     {
         _logger.LogInformation("Initializing Truth Layer with Zero-Knowledge Proof validation");
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
     }
 
     private async Task InitializeDefraudSniffAIAsync()
     {
         _logger.LogInformation("Initializing Defraud-Sniff AI Layer with advanced pattern recognition");
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
     }
 
     private async Task<bool> ValidateZeroKnowledgeProofAsync(string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(transactionId);
     }
 
     private async Task<bool> ValidateImmutableHashAsync(string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(transactionId);
     }
 
     private async Task<bool> ValidateQuantumSignatureAsync(string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return !string.IsNullOrEmpty(transactionId);
     }
 }
