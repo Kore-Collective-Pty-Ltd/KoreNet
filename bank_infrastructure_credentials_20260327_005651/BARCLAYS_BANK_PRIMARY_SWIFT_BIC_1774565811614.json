@@ -1,0 +1,16 @@
+{
+  "bic_code": "BARCGBLOXXX",
+  "entity_id": "BARCLAYS_BANK_PRIMARY",
+  "entity_name": "Barclays Bank PLC",
+  "institution_code": "BARC",
+  "country_code": "GB",
+  "location_code": "LO",
+  "branch_code": "XXX",
+  "server_location": "London, United Kingdom",
+  "lei": "213800LBQA1Y9L22JB70",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "iso_standard": "ISO 9362:2022",
+  "issuance_date": "2026-03-26T22:56:51.615921+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-C7BF97FC70C217FD76FE41233022B0A667078CB71A59EF0A3DF4C21FBCD771E7"
+}

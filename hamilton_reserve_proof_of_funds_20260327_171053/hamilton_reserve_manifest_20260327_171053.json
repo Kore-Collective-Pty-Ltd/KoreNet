@@ -1,0 +1,58 @@
+{
+  "document_type": "PROOF_OF_FUNDS",
+  "document_id": "HAMILTON-POF-20260327-4807078905C0",
+  "vault": {
+    "vault_id": "hamilton-reserve-spartan-sovereign-uv-omega-prime",
+    "vault_name": "Hamilton Reserve Sovereign Perpetual Vault",
+    "owner": "Spartan Global",
+    "custodian": "Craig Ard",
+    "bank_name": "Hamilton Reserve Bank",
+    "swift_primary": "HAMRKNSK",
+    "swift_secondary": "HAMRUS33",
+    "jurisdiction": "St. Kitts and Nevis",
+    "bank_address": "Bank Street, Basseterre, St. Kitts",
+    "account_number": "EUR:GB29NWBK60161331926819",
+    "usd_holdings": 50000000000.0,
+    "eur_holdings": 500000000.0,
+    "vault_type": "Sovereign Perpetual Vault",
+    "status": "ACTIVE",
+    "creation_date": "2025-11-19",
+    "clearstream_registered": true,
+    "euroclear_registered": true,
+    "blockchain_integrated": true,
+    "ull_enabled": true,
+    "omnivision_uv": true
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "authority": "SOVEREIGN"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Operations Director",
+      "authority": "OPERATIONS"
+    },
+    {
+      "name": "Craig Ard",
+      "title": "Vault Custodian",
+      "authority": "CUSTODIAN"
+    },
+    {
+      "name": "Kore Society DAO",
+      "title": "DAO Cooperative",
+      "authority": "DAO"
+    }
+  ],
+  "verification": {
+    "hash": "34374015fd7455b4f198a6e0ec0201f4f8bf7fc8d87b0beafcc874750c14e9fe",
+    "timestamp": "2026-03-27T17:10:53.967473+00:00",
+    "method": "OMNIVISION_UV_LICK_BLACKSCREEN"
+  },
+  "outputs": {
+    "blackscreen_png": "hamilton_reserve_blackscreen_proof_20260327_171053.png",
+    "proof_pdf": "HAMILTON_RESERVE_PROOF_OF_FUNDS_ENHANCED_20260327_171053.pdf"
+  },
+  "generation_timestamp": "2026-03-27T17:10:53.967473+00:00"
+}

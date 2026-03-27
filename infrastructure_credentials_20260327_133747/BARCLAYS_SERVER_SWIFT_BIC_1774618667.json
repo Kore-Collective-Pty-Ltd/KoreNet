@@ -1,0 +1,26 @@
+{
+  "bic_code": "BARCGBLOXXX",
+  "entity_id": "BARCLAYS_SERVER",
+  "entity_name": "Barclays Bank Server",
+  "institution_code": "BARC",
+  "country_code": "GB",
+  "location_code": "LO",
+  "branch_code": "XXX",
+  "full_bic_11": "BARCGBLOXXX",
+  "full_bic_8": "BARCGBLO",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-E63C4579364C6827189F05815FC7CF3ABA20B384C0AA1C3073965461030F51F4",
+  "swift_reference": "SWIFT/BIC/2026/88EDB2706D8E",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

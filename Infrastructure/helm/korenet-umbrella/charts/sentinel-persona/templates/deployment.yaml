@@ -4,8 +4,6 @@ metadata:
   name: {{ include "sentinel-persona.fullname" . }}
   labels:
     {{- include "sentinel-persona.labels" . | nindent 4 }}
-    orchestration: military
-    category: {{ .Values.category | default "general" }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
@@ -15,8 +13,6 @@ spec:
     metadata:
       labels:
         {{- include "sentinel-persona.selectorLabels" . | nindent 8 }}
-        orchestration: military
-        personas: enabled
     spec:
       containers:
       - name: {{ .Chart.Name }}
@@ -24,24 +20,12 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
-          containerPort: 8080
+          containerPort: 80
           protocol: TCP
         - name: grpc
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+        {{- toYaml .Values.env | nindent 8 }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: 5
-          periodSeconds: 5
