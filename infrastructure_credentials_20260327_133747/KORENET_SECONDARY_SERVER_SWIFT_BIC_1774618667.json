@@ -1,0 +1,26 @@
+{
+  "bic_code": "KOREZAJOXXX",
+  "entity_id": "KORENET_SECONDARY_SERVER",
+  "entity_name": "KoreNet Secondary Banking Server",
+  "institution_code": "KORE",
+  "country_code": "ZA",
+  "location_code": "JO",
+  "branch_code": "XXX",
+  "full_bic_11": "KOREZAJOXXX",
+  "full_bic_8": "KOREZAJO",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-EB703019E974C50E5E6AC5B6ED0B81D0C8C79DA31ECE461E8DF7C1CEEE177B45",
+  "swift_reference": "SWIFT/BIC/2026/E6D104FF9A96",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

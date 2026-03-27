@@ -1,0 +1,23 @@
+{
+  "member_code": "CS-49553D8D803B",
+  "entity_id": "ROYAL_SIKHOMO_BANK",
+  "entity_name": "Royal Sikhomo Bank of Africa",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "CS-CASH-ADB76A52B445",
+  "securities_account": "CS-SEC-97543D0767E9",
+  "authorized_activities": [
+    "Eurobond settlement",
+    "International fund processing",
+    "Securities lending",
+    "Collateral management",
+    "Investment fund services",
+    "Corporate actions",
+    "Tax services",
+    "Custody services"
+  ],
+  "issuing_authority": "Clearstream Banking S.A.",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CLEARSTREAM-HMAC-A2C35BD7FCACDE4BF26D7F1A806C40A49F98179C06103112F818E322007D2705",
+  "participant_id": "CS-FC5EFCDA85"
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "8.0.0",
+  "id": "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Tart",
+    "full": "The Tart - Data Intelligence & Analytics Specialist"
+  },
+  "description": {
+    "short": "Data intelligence, analytics, and insight generation for KoreNet operations",
+    "full": "Sharp, fast, and to the point. The Tart delivers data intelligence, real-time analytics, and sharp operational insights across the KoreNet platform. Specialises in extracting actionable intelligence from payment flows, transaction patterns, and operational telemetry."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#C0392B",
+  "bots": [
+    {
+      "botId": "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "analyze",
+              "description": "Analyze data patterns and trends"
+            },
+            {
+              "title": "insight",
+              "description": "Generate operational insights"
+            },
+            {
+              "title": "report",
+              "description": "Generate intelligence report"
+            },
+            {
+              "title": "trend",
+              "description": "Identify payment and transaction trends"
+            },
+            {
+              "title": "status",
+              "description": "Get analytics status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+    "resource": "api://teams-bot.korenet.cloud/a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "korenet.cloud"
+  ]
+}

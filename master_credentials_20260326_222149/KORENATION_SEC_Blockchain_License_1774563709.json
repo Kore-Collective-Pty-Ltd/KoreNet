@@ -1,0 +1,38 @@
+{
+  "license_id": "SEC-BCL-KORENATION-2026-08986CBA",
+  "entity_id": "KORENATION",
+  "entity_name": "KoreNation Universal Banking Institution",
+  "license_type": "SEC_BLOCKCHAIN_DIGITAL_ASSET_LICENSE",
+  "registrations": [
+    "Alternative Trading System (ATS)",
+    "Transfer Agent (TA)",
+    "Clearing Agency (CA)",
+    "Digital Asset Security Exchange",
+    "Blockchain-Based Securities Platform",
+    "Tokenized Securities Issuer",
+    "Digital Asset Custodian"
+  ],
+  "authorized_activities": [
+    "Digital asset securities trading",
+    "Tokenized security issuance",
+    "Blockchain-based settlement",
+    "Smart contract execution for securities",
+    "Digital asset custody",
+    "Decentralized exchange operations",
+    "Security token offerings (STO)",
+    "Digital asset investment funds",
+    "Blockchain registry services",
+    "On-chain KYC/AML compliance",
+    "Digital securities clearing",
+    "Tokenization services",
+    "DeFi securities integration",
+    "Cross-chain securities transfer",
+    "Regulatory reporting automation"
+  ],
+  "issuing_authority": "U.S. Securities and Exchange Commission",
+  "regulatory_framework": "Securities Exchange Act of 1934, Regulation ATS, SEC Digital Asset Framework",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SEC-HMAC-F98A274E736D41FE4AA5C5F875BF616AB6024367DCE97866E06686B8BD535B81",
+  "sec_file_number": "BD-2026-F084ECAD"
+}

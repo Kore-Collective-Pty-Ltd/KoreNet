@@ -10,7 +10,19 @@
         "~/.copilot/skills": true,
         "~/.agents/skills": true,
         "~/.claude/skills": true,
-        "~/.vscode/extensions/synapsevscode.synapse-1.21.0/copilot/skills": true
+        "~/.vscode/extensions/synapsevscode.synapse-1.22.0/copilot/skills": true
     },
-    "python-envs.defaultEnvManager": "ms-python.python:venv"
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "chat.agent.maxRequests": 100000,
+    "chat.agentsControl.enabled": false,
+    "chat.tools.terminal.autoReplyToPrompts": true,
+    "chat.mcp.discovery.enabled": {
+        "claude-desktop": true,
+        "cursor-global": true,
+        "cursor-workspace": true
+    },
+    "chat.mcp.gallery.enabled": true,
+    "chat.mcp.assisted.nuget.enabled": true,
+    "chat.includeReferencedInstructions": true,
+    "chat.allowAnonymousAccess": true
 }

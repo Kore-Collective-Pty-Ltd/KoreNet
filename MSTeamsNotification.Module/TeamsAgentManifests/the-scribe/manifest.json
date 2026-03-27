@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "8.0.0",
+  "id": "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Scribe",
+    "full": "The Scribe - Documentation, Audit Trails & Record Management"
+  },
+  "description": {
+    "short": "Documentation, audit trails, record management, and compliance logging",
+    "full": "The keeper of records and master of documentation. The Scribe maintains immutable audit trails, generates compliance documentation, manages evidence packs, and ensures every transaction and operational event is properly recorded for regulatory and legal purposes."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2E4057",
+  "bots": [
+    {
+      "botId": "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "record",
+              "description": "Create or retrieve audit record"
+            },
+            {
+              "title": "audit",
+              "description": "Generate audit trail report"
+            },
+            {
+              "title": "document",
+              "description": "Generate compliance document"
+            },
+            {
+              "title": "evidence",
+              "description": "Compile evidence pack for case"
+            },
+            {
+              "title": "log",
+              "description": "View operational logs"
+            },
+            {
+              "title": "status",
+              "description": "Get record management status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+    "resource": "api://teams-bot.korenet.cloud/b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "korenet.cloud"
+  ]
+}
