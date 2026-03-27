@@ -295,22 +295,20 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             string requestId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
-            return _requests.TryGetValue(requestId, out var request) ? request : null;
+            return await Task.FromResult(_requests.TryGetValue(requestId, out var request) ? request : null);
         }
 
         public async Task<List<ForceAckPolicyRequest>> GetPendingRequestsForApproverAsync(
             string approverId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
-
-            return _requests.Values
+            var results = _requests.Values
                 .Where(r => r.Status == ForceAckPolicyStatus.PENDING &&
                            r.RequiredApprovers.Contains(approverId) &&
                            !r.Approvals.Any(a => a.Approver == approverId))
                 .OrderBy(r => r.RequestedAt)
                 .ToList();
+            return await Task.FromResult(results);
         }
 
         public async Task<bool> MarkRequestExecutedAsync(
