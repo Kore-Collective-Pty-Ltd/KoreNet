@@ -143,7 +143,7 @@ def _build_copilot_studio_agent_definitions() -> List[tuple]:
 
     for agent_name, agent_type, _role, _caps in AGENT_DEFINITIONS:
         if agent_type in seen_types:
-            continue
+            raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
         seen_types.add(agent_type)
         definitions.append((
             f"KoreNet {agent_name}",
