@@ -234,7 +234,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             SentinelEnforcementRequest request,
             CancellationToken ct = default)
         {
-            var actionId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var actionId = Guid.NewGuid();
             var result = new SentinelEnforcementResult
             {
                 ActionId = actionId,
@@ -376,7 +376,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _actionsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -386,7 +385,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_actionsByBank.TryGetValue(bankSwift, out var koreIds))
             {
@@ -405,7 +403,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return _actionsByKoreId.Values
                 .Where(r => r.ActionStatus == "INITIATED" || r.ActionStatus == "EXECUTED" || r.ActionStatus == "PENDING_HUMAN_GATE")
@@ -611,7 +608,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Issuing posting demand for KoreId {KoreId}",
                     request.KoreId);
 
-                var demandReference = $"KORE-DEMAND-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var demandReference = $"KORE-DEMAND-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var demandNotice = new PostingDemandNotice
                 {
@@ -702,7 +699,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Preparing withdrawal for KoreId {KoreId}",
                     request.KoreId);
 
-                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var withdrawalInstruction = new SentinelWithdrawalInstruction
                 {
@@ -794,7 +791,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Escalating to treasury for KoreId {KoreId}",
                     request.KoreId);
 
-                var escalationReference = $"KORE-TREAS-ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var escalationReference = $"KORE-TREAS-ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var escalationNotice = new TreasuryEscalationNotice
                 {
@@ -886,7 +883,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "SENTINEL_ENFORCEMENT: Preparing regulator brief for KoreId {KoreId}",
                     request.KoreId);
 
-                var briefReference = $"KORE-REG-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var briefReference = $"KORE-REG-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var regulatorBrief = new RegulatorBriefDocument
                 {
@@ -1026,7 +1023,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new SentinelBatchResult
             {
-                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BatchId = Guid.NewGuid(),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<SentinelEnforcementResult>()
@@ -1318,7 +1315,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             SentinelEnforcementRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var data = new RuleEvaluationData
             {
@@ -1474,7 +1470,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     break;
 
                 case "FORENSIC_PACK":
-                    result.Reference = $"FORENSIC-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                    result.Reference = $"FORENSIC-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
                     break;
 
                 case "REGULATOR_BRIEF":
@@ -1491,7 +1487,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     break;
 
                 default:
-                    result.Reference = $"ACTION-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                    result.Reference = $"ACTION-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
                     break;
             }
 

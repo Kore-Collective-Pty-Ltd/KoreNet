@@ -156,7 +156,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalUetrSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 Uetr = normalizedUetr,
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
@@ -250,7 +250,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalUetrSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 Uetr = normalizedUetr,
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
@@ -375,7 +375,6 @@ namespace Common.Fabric.SettlementTruth
                 }
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -629,7 +628,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -649,7 +647,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsActivated = true;
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 

@@ -140,7 +140,6 @@ namespace KoreNet.API.Controllers
 
         private async Task<CreditLineActivationCertificate?> GenerateActivationCertificateAsync(string activationId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             
             var certificate = new CreditLineActivationCertificate
             {

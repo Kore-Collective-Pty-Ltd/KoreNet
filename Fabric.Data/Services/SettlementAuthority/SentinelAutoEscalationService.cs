@@ -64,7 +64,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<EscalationResult> CreateEscalationAsync(EscalationInput input, CancellationToken ct = default)
         {
-            var operationId = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("SENTINEL_V7.7.7: Creating escalation - EventId={EventId}, Trigger={Trigger}", input.EventId, input.Trigger);
 
             try
@@ -72,8 +72,8 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var tierInfo = TierConfig[0];
                 var escalation = new SettlementAuthoritySentinelEscalationEntity
                 {
-                    EscalationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                    EventId = input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    EscalationId = Guid.NewGuid().ToString(),
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
                     KoreId = input.KoreId ?? _koreIdService.GenerateSettlementKoreId(),
                     UETR = input.UETR,
                     BankName = input.BankName ?? "UNKNOWN",
@@ -278,7 +278,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<EscalationResult> TriggerEscalationAsync(EscalationTriggerInput input, CancellationToken ct = default)
         {
-            return await TriggerEscalationAsync(input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), input.TriggerType ?? input.EscalationType ?? "MANUAL", ct);
+            return await TriggerEscalationAsync(input.EventId ?? Guid.NewGuid().ToString(), input.TriggerType ?? input.EscalationType ?? "MANUAL", ct);
         }
 
         public async Task<EscalationResult> ProcessEventForEscalationAsync(string eventId, CancellationToken ct = default)

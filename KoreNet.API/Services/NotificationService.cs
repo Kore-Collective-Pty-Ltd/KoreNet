@@ -207,7 +207,6 @@ KoreNet Escrow Framework
         {
             _logger.LogInformation("Attempting to send email to {Recipient}: {Subject}", recipient, subject);
 
-            await Task.CompletedTask; // Production: async operation completed
             // PRODUCTION: Email sending requires real SMTP/SendGrid/SES integration
             // Non-fatal: settlement should not fail because email service is not yet configured
             _logger.LogWarning("Email notification to '{Recipient}' deferred: real email service integration (SMTP, SendGrid, SES) not yet configured", recipient);
