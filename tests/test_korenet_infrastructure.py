@@ -77387,6 +77387,7 @@ class TestAgentFleetManager:
         assert result["status"] == "INITIALIZED"
         assert result["all_agents_wired"] is True
         assert result["all_autonomous"] is True
+        assert result["bots_deployed"] == result["agents_deployed"]
 
     def test_fleet_marketing_agent(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -77403,6 +77404,7 @@ class TestAgentFleetManager:
         bot = fleet.get_marketing_bot()
         assert bot is not None
         assert bot["bot_type"] == "MARKETING"
+        assert bot["platform"] == "COPILOT_STUDIO"
 
     def test_fleet_create_campaign(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -146800,6 +146802,7 @@ class TestAgentFleetManager:
         assert result["status"] == "INITIALIZED"
         assert result["all_agents_wired"] is True
         assert result["all_autonomous"] is True
+        assert result["bots_deployed"] == result["agents_deployed"]
 
     def test_fleet_marketing_agent(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -146816,6 +146819,7 @@ class TestAgentFleetManager:
         bot = fleet.get_marketing_bot()
         assert bot is not None
         assert bot["bot_type"] == "MARKETING"
+        assert bot["platform"] == "COPILOT_STUDIO"
 
     def test_fleet_create_campaign(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
