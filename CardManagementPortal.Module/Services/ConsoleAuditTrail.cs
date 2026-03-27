@@ -26,28 +26,28 @@ namespace CardManagementPortal.Module.Services
             };
 
             _logger.LogInformation("AUDIT: {Action} - {Data}", action, JsonSerializer.Serialize(data));
-            return Task.CompletedTask; // Production: async operation completed
+            return Task.CompletedTask;
         }
 
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
             _logger.LogWarning("SECURITY: {EventType} User={UserId} Details={Details}", 
                 eventType, userId, JsonSerializer.Serialize(details));
-            return Task.CompletedTask; // Production: async operation completed
+            return Task.CompletedTask;
         }
 
         public Task LogVaultOperationAsync(string vaultId, string operation, object details)
         {
             _logger.LogInformation("VAULT: {VaultId} Operation={Operation} Details={Details}", 
                 vaultId, operation, JsonSerializer.Serialize(details));
-            return Task.CompletedTask; // Production: async operation completed
+            return Task.CompletedTask;
         }
 
         public Task LogComplianceEventAsync(string complianceType, object data)
         {
             _logger.LogInformation("COMPLIANCE: {ComplianceType} Data={Data}", 
                 complianceType, JsonSerializer.Serialize(data));
-            return Task.CompletedTask; // Production: async operation completed
+            return Task.CompletedTask;
         }
     }
 }
