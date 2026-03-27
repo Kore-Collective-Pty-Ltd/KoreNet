@@ -317,7 +317,6 @@ public static class Fabric
     {
         public async Task<HealthCheckResponse> HealthCheckAsync(Empty request)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new HealthCheckResponse { IsHealthy = true };
         }
     }

@@ -41,7 +41,7 @@ namespace Common.Fabric.Services
             var now = DateTime.UtcNow;
             var datePrefix = now.ToString("ddMMyy");
             var typeCode = GenerateHexSegmentInternal(rng, 2);
-            var uuid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("D").ToLowerInvariant();
+            var uuid = Guid.NewGuid().ToString("D").ToLowerInvariant();
             
             var koreId = $"{datePrefix}{typeCode}/{uuid}";
             

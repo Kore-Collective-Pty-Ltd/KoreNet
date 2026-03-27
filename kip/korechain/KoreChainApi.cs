@@ -199,7 +199,6 @@ namespace KorePay.KoreChain.Services
                 ValidatePCIDSSRequirements(auditEvent);
             }
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<ComplianceReport> GenerateReportAsync(ComplianceFramework framework, IEnumerable<AuditEvent> events)
@@ -537,7 +536,6 @@ namespace KorePay.KoreChain.Services
             });
 
             report.IsCompliant = report.Controls.All(c => c.IsCompliant);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task GeneratePCIDSSReport(ComplianceReport report, IEnumerable<AuditEvent> events)
@@ -588,7 +586,6 @@ namespace KorePay.KoreChain.Services
             });
 
             report.IsCompliant = report.Controls.All(c => c.IsCompliant);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task GenerateISO27001Report(ComplianceReport report, IEnumerable<AuditEvent> events)

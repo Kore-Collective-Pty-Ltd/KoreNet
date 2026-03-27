@@ -344,7 +344,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new AfricanBankRailsSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,

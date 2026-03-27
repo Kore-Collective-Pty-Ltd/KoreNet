@@ -163,7 +163,7 @@ public class GenesisAnchorService : IGenesisAnchorService
 
             await _repository.InsertAuditLogAsync(new GenesisAuditLogEntry
             {
-                AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40],
+                AuditId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
                 EpochId = epochId,
                 OperationType = "SEAL",
                 OperatorId = request.CreatedBy,
@@ -414,7 +414,7 @@ public class GenesisAnchorService : IGenesisAnchorService
     private static string GenerateEpochId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"EPOCH-{timestamp}-{random}";
     }
 

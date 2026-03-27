@@ -128,7 +128,7 @@ public class TieredEscalationService : ITieredEscalationService
 
     public Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, CancellationToken ct = default)
     {
-        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32);
+        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
         var tier0 = _config.Tiers.FirstOrDefault(t => t.Tier == 0);
 
         var escalationCase = new EscalationCase
@@ -797,7 +797,7 @@ public class TieredEscalationService : ITieredEscalationService
     /// </summary>
     public Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, string? swiftBic, string? country = null, CancellationToken ct = default)
     {
-        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32);
+        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
         var tier0 = _config.Tiers.FirstOrDefault(t => t.Tier == 0);
 
         // Get bank-specific SLA if available

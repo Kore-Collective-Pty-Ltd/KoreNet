@@ -131,7 +131,7 @@ public sealed class SentinelDashboardService
 
         return new ExportResponseDto
         {
-            ExportId = $"EXP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            ExportId = $"EXP-{Guid.NewGuid():N}",
             ViewName = viewName,
             Format = format,
             Uri = signedUri,

@@ -680,7 +680,7 @@ namespace KMA.Module.Services
             try
             {
                 // Execute blockchain escrow orchestration
-                var escrowId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var escrowId = Guid.NewGuid().ToString();
                 var contractHash = GenerateContractHash(escrowId);
 
                 result.Success = true;
@@ -792,8 +792,8 @@ namespace KMA.Module.Services
 
             try
             {
-                var lockId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
-                var blockId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var lockId = Guid.NewGuid().ToString();
+                var blockId = Guid.NewGuid().ToString();
 
                 result.Success = true;
                 result.OperationResult = new
@@ -1057,67 +1057,67 @@ namespace KMA.Module.Services
         private async Task<object> ExecuteOmegaTransferAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", transferId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", transferId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaInfinityPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", pullId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", pullId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaTreasuryPullAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", pullId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", pullId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaCryptoConversionAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", conversionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", conversionId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaBlockchainBridgeAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", bridgeId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", bridgeId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaEscrowReleaseAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "RELEASED", escrowId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "RELEASED", escrowId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaSmartContractAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "EXECUTED", contractId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "EXECUTED", contractId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaCrossChainSwapAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", swapId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "COMPLETED", swapId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaQuantumSettlementAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "SETTLED", settlementId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "SETTLED", settlementId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteOmegaOmniversalSyncAsync(Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "SYNCED", syncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString() };
+            return new { status = "SYNCED", syncId = Guid.NewGuid().ToString() };
         }
 
         private async Task<object> ExecuteGenericOmegaOperationAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
         {
             await Task.Delay(1, ct);
-            return new { status = "COMPLETED", operationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), operation };
+            return new { status = "COMPLETED", operationId = Guid.NewGuid().ToString(), operation };
         }
 
         private List<string> GetModuleCapabilities(string module)
@@ -1145,7 +1145,7 @@ namespace KMA.Module.Services
 
         private string GenerateOmegaTraceId(string prefix)
         {
-            return $"OMEGA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+            return $"OMEGA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         }
 
         private string GenerateQuantumSignature(string traceId)
@@ -1193,18 +1193,18 @@ namespace KMA.Module.Services
         private string GenerateKoreId(string entityType)
         {
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Replace("-", "").ToUpper();
+            var guid = Guid.NewGuid().ToString().Replace("-", "").ToUpper();
             return $"{date}{entityType}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
         }
 
         private string GeneratePassportId()
         {
-            return $"GP-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMdd}";
+            return $"GP-{Guid.NewGuid().ToString()[..8].ToUpper()}-{DateTime.UtcNow:yyyyMMdd}";
         }
 
         private string GenerateAnchorHash()
         {
-            var data = $"ANCHOR-{DateTime.UtcNow.Ticks}-{new Guid(RandomNumberGenerator.GetBytes(16))}";
+            var data = $"ANCHOR-{DateTime.UtcNow.Ticks}-{Guid.NewGuid()}";
             var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data));
             return $"0x{BitConverter.ToString(hash).Replace("-", "").ToLower()}";
         }

@@ -89,8 +89,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
         TreasuryCryptoIntentRequest request,
         CancellationToken cancellationToken = default)
     {
-        var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-        var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+        var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
         _logger.LogInformation(
             "Creating Treasury Crypto Payment Intent: {CorrelationId}, Amount: {Amount} USD, Destination: {Wallet}",
@@ -133,7 +133,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
             var intent = new PaymentIntentState
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 CorrelationId = correlationId,
                 KoreId = koreId,
                 IdempotencyKey = request.IdempotencyKey,
@@ -245,7 +245,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
             var approval = new ApprovalState
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 ApproverKoreId = request.ApproverKoreId,
                 ApproverName = request.ApproverName,
                 Signature = request.Signature,
@@ -586,12 +586,12 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Initiating Fedwire transfer for {CorrelationId}", correlationId);
 
-        var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-        var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+        var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
         var fedwire = new FedwireState
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             FedwireId = fedwireId,
             IMAD = imad,
             Amount = intent.AmountUsd,
@@ -627,7 +627,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         await Task.Delay(100, cancellationToken);
 
-        var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+        var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
         fedwire.OMAD = omad;
         fedwire.Status = "ACKNOWLEDGED";
         fedwire.AckAt = DateTime.UtcNow;
@@ -677,11 +677,11 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Crediting liquidity pool for {CorrelationId}", correlationId);
 
-        var creditId = $"LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+        var creditId = $"LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
         var credit = new LiquidityCreditState
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             CreditId = creditId,
             AmountUsd = intent.AmountUsd,
             Status = "CREDITED",
@@ -708,8 +708,8 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Executing market buy for {CorrelationId}", correlationId);
 
-        var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-        var externalOrderId = $"BYBIT-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var externalOrderId = $"BYBIT-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
 
         var avgPrice = 1.0001m;
         var filledAmount = intent.AmountUsd / avgPrice;
@@ -717,7 +717,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         var order = new MarketOrderState
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             OrderId = orderId,
             ExternalOrderId = externalOrderId,
             Asset = intent.TargetAsset,
@@ -757,16 +757,16 @@ public class TreasuryCryptoService : ITreasuryCryptoService
     {
         _logger.LogInformation("Executing withdrawal for {CorrelationId}", correlationId);
 
-        var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-        var externalWithdrawalId = $"BYBIT-WD-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
-        var txId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToLower();
+        var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+        var externalWithdrawalId = $"BYBIT-WD-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
+        var txId = Guid.NewGuid().ToString("N").ToLower();
 
         var withdrawalFee = 1.0m;
         var withdrawalAmount = orderResult.FilledAmount - withdrawalFee;
 
         var withdrawal = new WithdrawalState
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WithdrawalId = withdrawalId,
             ExternalWithdrawalId = externalWithdrawalId,
             Asset = intent.TargetAsset,
@@ -822,7 +822,7 @@ public class TreasuryCryptoService : ITreasuryCryptoService
 
         var transition = new StateTransitionState
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             FromState = fromState,
             ToState = toState,
             Trigger = trigger,

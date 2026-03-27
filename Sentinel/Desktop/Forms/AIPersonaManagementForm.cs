@@ -659,7 +659,6 @@ namespace SentinelDesktop.Forms
                 for (int i = 0; i <= 100; i += 20)
                 {
                     AddTrainingLog($"📊 Training progress: {i}%");
-                    await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
                 }
                 
                 AddTrainingLog($"✅ Training completed for module: {moduleName}");

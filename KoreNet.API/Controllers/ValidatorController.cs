@@ -148,7 +148,7 @@ namespace KoreNet.API.Controllers
 
                     // TEST TRANSACTION: Generate test hash only in non-production
                     // This endpoint is explicitly blocked in production (see check above)
-                    var testHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                    var testHash = $"0x{Guid.NewGuid():N}";
 
                     return Ok(new
                     {
