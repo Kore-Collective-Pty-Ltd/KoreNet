@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Hamilton Reserve Sovereign Perpetual Vault Creation for Spartan Global
-Owner: Spartan Global | Custodian: Craig Ard
+Owner: Blackstone UK Investments Limited | Signatory: Zaheer Sheikh
 Comprehensive blockchain integration with ULL, escrow smart contracts, STP, and all functionality
 Includes 50B USD transfer from Spartan JP Morgan vault
 """
@@ -24,6 +24,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image as RLImage,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -49,8 +50,8 @@ class HamiltonReserveSpartanVaultCreator:
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
         self.vault_data = {
-            "owner": "Spartan Global",
-            "custodian": "Craig Ard",
+            "owner": "Blackstone UK Investments Limited",
+            "custodian": "Zaheer Sheikh",
             "vault_type": "Sovereign Perpetual Vault",
             "bank": "Hamilton Reserve",
             "swift_code": "HAMRUS33",  # Hamilton Reserve SWIFT code
@@ -169,7 +170,7 @@ class HamiltonReserveSpartanVaultCreator:
             "contract_type": "Multisig Escrow with on-chain anchor",
             "platform": "KoreNet Escrow Framework",
             "settlement_policy": "T+0 subject to bank confirmation",
-            "required_signers": ["BW Maiden Governor", "Craig Ard"],
+            "required_signers": ["BW Maiden Governor", "Zaheer Sheikh"],
             "release_conditions": [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
@@ -272,7 +273,7 @@ class HamiltonReserveSpartanVaultCreator:
             "toVaultId": self.vault_data["vault_id"],
             "amount": self.transfer_data["amount"],
             "currency": "USD",
-            "signers": ["craig-ard"],
+            "signers": ["zaheer-sheikh"],
             "autoApprove": True,
             "bypassSignatures": True,
             "uetr": self.transfer_data["uetr"],
@@ -367,7 +368,7 @@ class HamiltonReserveSpartanVaultCreator:
 
         account_data = {
             "account_number": self.vault_data["account_number"],
-            "account_name": f"Spartan Global Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
+            "account_name": f"Blackstone UK Investments Limited Sovereign Perpetual Vault - {self.vault_data['vault_id']}",
             "bank_name": "Hamilton Reserve",
             "swift_code": self.vault_data["swift_code"],
             "local_bank_id": self.vault_data["local_bank_id"],
@@ -413,14 +414,18 @@ class HamiltonReserveSpartanVaultCreator:
 
         lines = [
             ("HAMILTON RESERVE SOVEREIGN PERPETUAL VAULT", font_large, green_color),
-            ("SPARTAN GLOBAL - 50B USD TRANSFER", font_large, green_color),
+            (
+                "BLACKSTONE UK INVESTMENTS LIMITED - 50B USD TRANSFER",
+                font_large,
+                green_color,
+            ),
             ("", font_small, green_color),
             ("=" * 80, font_small, green_color),
             ("VAULT DETAILS", font_medium, green_color),
             ("=" * 80, font_small, green_color),
             (f"Vault ID: {self.vault_data['vault_id']}", font_small, green_color),
             (f"Owner: {self.vault_data['owner']}", font_small, green_color),
-            (f"Custodian: {self.vault_data['custodian']}", font_small, green_color),
+            (f"Signatory: {self.vault_data['custodian']}", font_small, green_color),
             (
                 f"Account Number: {self.vault_data['account_number']}",
                 font_small,
@@ -509,6 +514,43 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info(f"✅ Blackscreen PNG generated: {filename}")
         return filename
 
+    def generate_blackscreen_pof_enhanced_hires_pdf(self, blackscreen_file):
+        """Generate blackscreen Proof of Funds (POF) enhanced hires PDF in print format."""
+        logger.info("Generating blackscreen POF enhanced hires PDF in print format...")
+
+        filename = f"Hamilton_Reserve_Blackscreen_POF_Enhanced_Hires_Print_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
+        )
+        story = []
+
+        story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
+        story.append(
+            Paragraph("PROOF OF FUNDS (POF) - ENHANCED HIRES", self.styles["KoreSubtitle"])
+        )
+        story.append(Paragraph("Print Format: A4", self.styles["KoreBody"]))
+        story.append(Spacer(1, 12))
+
+        pof_text = f"""This document confirms available funds in the Hamilton Reserve Sovereign Perpetual Vault.
+        Vault Owner: {self.vault_data['owner']}
+        Signatory: {self.vault_data['custodian']}
+        Vault ID: {self.vault_data['vault_id']}
+        Account Number: {self.vault_data['account_number']}
+        Local Bank ID: {self.vault_data['local_bank_id']}
+        Available Funds: ${self.vault_data['usd_amount']:,.2f} USD
+        Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}"""
+        story.append(Paragraph(pof_text, self.styles["KoreBody"]))
+        story.append(Spacer(1, 12))
+
+        if blackscreen_file and os.path.exists(blackscreen_file):
+            story.append(Paragraph("BLACKSCREEN EVIDENCE", self.styles["KoreHeader"]))
+            story.append(RLImage(blackscreen_file, width=170 * mm, height=95 * mm))
+            story.append(Spacer(1, 12))
+
+        doc.build(story)
+        logger.info(f"✅ Blackscreen POF enhanced hires PDF generated: {filename}")
+        return filename
+
     def generate_vault_certificate_pdf(self):
         """Generate comprehensive vault certificate with blockchain integration"""
         logger.info("Generating vault certificate...")
@@ -531,7 +573,7 @@ class HamiltonReserveSpartanVaultCreator:
         )
         story.append(
             Paragraph(
-                "Spartan Global - Hamilton Reserve",
+                "Blackstone UK Investments Limited - Hamilton Reserve",
                 self.styles["KoreSubtitle"],
             )
         )
@@ -541,7 +583,7 @@ class HamiltonReserveSpartanVaultCreator:
             Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["KoreHeader"])
         )
 
-        cert_text = f"""This is to certify that Spartan Global has successfully established and registered
+        cert_text = f"""This is to certify that Blackstone UK Investments Limited has successfully established and registered
         a Sovereign Perpetual Vault with Hamilton Reserve, with comprehensive holdings of
         Fifty Billion United States Dollars (USD 50,000,000,000.00) transferred from the Spartan JP Morgan vault.
 
@@ -562,8 +604,8 @@ class HamiltonReserveSpartanVaultCreator:
             ["Field", "Value"],
             ["Vault ID", self.vault_data["vault_id"]],
             ["Vault Type", "Sovereign Perpetual Vault"],
-            ["Owner", "Spartan Global"],
-            ["Custodian", "Craig Ard"],
+            ["Owner", self.vault_data["owner"]],
+            ["Signatory", self.vault_data["custodian"]],
             ["Bank", "Hamilton Reserve"],
             ["SWIFT Code", self.vault_data["swift_code"]],
             ["Account Number", self.vault_data["account_number"]],
@@ -706,8 +748,8 @@ class HamiltonReserveSpartanVaultCreator:
                 "DIGITALLY SIGNED",
             ],
             [
-                "Craig Ard",
-                "Custodian",
+                "Zaheer Sheikh",
+                "Signatory",
                 datetime.now().strftime("%Y-%m-%d"),
                 "AUTHORIZED",
             ],
@@ -764,7 +806,7 @@ class HamiltonReserveSpartanVaultCreator:
         """Execute complete vault creation, transfer, and documentation workflow"""
         logger.info("=" * 80)
         logger.info("HAMILTON RESERVE SOVEREIGN PERPETUAL VAULT CREATION")
-        logger.info("Spartan Global - Custodian: Craig Ard")
+        logger.info("Blackstone UK Investments Limited - Signatory: Zaheer Sheikh")
         logger.info("=" * 80)
 
         logger.info("\n📦 STEP 1: Creating Hamilton Reserve Vault...")
@@ -786,7 +828,12 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info("\n🖥️ STEP 5: Generating Blackscreen PNG for Transfer...")
         blackscreen_file = self.generate_blackscreen_png_transfer()
 
-        logger.info("\n📜 STEP 6: Generating Comprehensive Vault Certificate...")
+        logger.info(
+            "\n📄 STEP 6: Generating Blackscreen POF Enhanced Hires PDF (Print Format)..."
+        )
+        pof_pdf_file = self.generate_blackscreen_pof_enhanced_hires_pdf(blackscreen_file)
+
+        logger.info("\n📜 STEP 7: Generating Comprehensive Vault Certificate...")
         vault_cert_file = self.generate_vault_certificate_pdf()
 
         logger.info("\n" + "=" * 80)
@@ -822,6 +869,7 @@ class HamiltonReserveSpartanVaultCreator:
             "documents": {
                 "vault_certificate": vault_cert_file,
                 "blackscreen_png": blackscreen_file,
+                "blackscreen_pof_enhanced_hires_pdf": pof_pdf_file,
             },
             "creation_timestamp": datetime.now().isoformat(),
         }
@@ -830,10 +878,11 @@ class HamiltonReserveSpartanVaultCreator:
         logger.info(f"💳 Account Number: {summary['account_number']}")
         logger.info(f"🏦 Local Bank ID: {summary['local_bank_id']}")
         logger.info(f"👤 Owner: {summary['owner']}")
-        logger.info(f"🔐 Custodian: {summary['custodian']}")
+        logger.info(f"🔐 Signatory: {summary['custodian']}")
         logger.info(f"💰 USD Holdings: ${summary['usd_holdings']:,.2f}")
         logger.info(f"📄 Vault Certificate: {vault_cert_file}")
         logger.info(f"🖼️ Blackscreen PNG: {blackscreen_file}")
+        logger.info(f"🧾 Blackscreen POF Enhanced Hires PDF: {pof_pdf_file}")
         logger.info(f"🔗 Blockchain: PRODUCTION MODE - LIVE")
         logger.info(f"📡 ULL: ENABLED - Broadcasting to all systems")
         logger.info(
