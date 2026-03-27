@@ -65,7 +65,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
             if (string.IsNullOrEmpty(request.Uetr))
             {
-                _logger.LogError("PRODUCTION: ProcessPaymentAsync requires UETR to be provided - no new Guid(RandomNumberGenerator.GetBytes(16)) UETR generation allowed");
+                _logger.LogError("PRODUCTION: ProcessPaymentAsync requires UETR to be provided - no Guid.NewGuid() UETR generation allowed");
                 return new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId };
             }
             var uetr = request.Uetr;

@@ -24,7 +24,7 @@ public enum LiquidityType { Real, Synthetic, Contingent, Committed, Uncommitted 
 
 public class InternalCapitalMarketState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -68,7 +68,7 @@ public class InternalCapitalTransfer
 
 public class DynamicCreditState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -111,7 +111,7 @@ public class CreditDrawdown
 
 public class CollateralOptimizationState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -166,7 +166,7 @@ public class CollateralPledge
 
 public class NettingEngineState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -207,7 +207,7 @@ public class NettingResult
 
 public class SyntheticLiquidityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -238,7 +238,7 @@ public class SyntheticLiquiditySource
 
 public class ProgrammableBalanceSheetState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -258,7 +258,7 @@ public class ProgrammableBalanceSheetState
 
 public class BalanceSheetAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Severity { get; set; } = string.Empty;

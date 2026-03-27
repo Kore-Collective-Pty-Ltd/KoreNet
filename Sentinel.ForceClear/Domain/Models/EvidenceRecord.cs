@@ -13,7 +13,7 @@ namespace Sentinel.ForceClear.Domain.Models;
 public class EvidenceRecord
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string Id { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("decisionId")]
     public string DecisionId { get; set; } = string.Empty;
@@ -109,7 +109,7 @@ public class EvidenceRecord
 public class MerkleRootRecord
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string Id { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("periodStart")]
     public DateTime PeriodStart { get; set; }
@@ -194,7 +194,7 @@ public static class MerkleTreeBuilder
 public class EvidencePackage
 {
     [JsonPropertyName("packageId")]
-    public string PackageId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string PackageId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("decisionId")]
     public string DecisionId { get; set; } = string.Empty;

@@ -108,7 +108,6 @@ public class SentinelComplianceController : ControllerBase
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return Ok(new
             {

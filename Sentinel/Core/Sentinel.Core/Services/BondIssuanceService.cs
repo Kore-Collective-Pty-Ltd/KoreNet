@@ -33,7 +33,6 @@ public class BondIssuanceService : IBondIssuanceService
                 throw new InvalidOperationException("Bond issuance validation failed"); // Production: operation guard
             }
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Bond issued successfully: {BondId}", bondId);
@@ -48,7 +47,6 @@ public class BondIssuanceService : IBondIssuanceService
 
     public async Task<List<Bond>> GetIssuedBonds()
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new List<Bond>
         {
             new() { Id = Guid.Empty, Type = "issued", Value = 1000000, IsActive = true, MaturityDate = DateTime.UtcNow.AddYears(5) },
@@ -59,7 +57,6 @@ public class BondIssuanceService : IBondIssuanceService
 
     public async Task<bool> ValidateBondIssuance(BondIssuanceRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return request.Value > 0 && !string.IsNullOrEmpty(request.BondType) && request.MaturityDate > DateTime.UtcNow;
     }
 }

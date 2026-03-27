@@ -74,7 +74,7 @@ public enum ClearanceAction
 public class Decision
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string Id { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("eventId")]
     public string EventId { get; set; } = string.Empty;
@@ -160,7 +160,7 @@ public class Decision
 public class RefusalRecord
 {
     [JsonPropertyName("refusalId")]
-    public string RefusalId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string RefusalId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("decisionMaker")]
     public string DecisionMaker { get; set; } = string.Empty;
@@ -190,7 +190,7 @@ public class RefusalRecord
 public class FundEvent
 {
     [JsonPropertyName("eventId")]
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string EventId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("bankName")]
     public string BankName { get; set; } = string.Empty;
@@ -271,7 +271,7 @@ public class FundEvent
 public class LedgerSignal
 {
     [JsonPropertyName("signalId")]
-    public string SignalId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string SignalId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("bankName")]
     public string BankName { get; set; } = string.Empty;
@@ -313,7 +313,7 @@ public class LedgerSignal
 public class ClearanceCommand
 {
     [JsonPropertyName("commandId")]
-    public string CommandId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string CommandId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("decisionId")]
     public string DecisionId { get; set; } = string.Empty;

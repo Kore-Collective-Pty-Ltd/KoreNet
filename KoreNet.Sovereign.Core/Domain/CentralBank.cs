@@ -9,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class CentralBank
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Central Bank";
     public string Code { get; set; } = "KNCB";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -42,7 +42,7 @@ public class CentralBank
 /// </summary>
 public class License
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public string LicenseNumber { get; set; } = string.Empty;
     
@@ -86,7 +86,7 @@ public class License
 /// </summary>
 public class LicenseCondition
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid LicenseId { get; set; }
     public string ConditionCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -102,7 +102,7 @@ public class LicenseCondition
 /// </summary>
 public class LicenseReview
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid LicenseId { get; set; }
     public string ReviewType { get; set; } = string.Empty;
     public DateTime ReviewDateUtc { get; set; }
@@ -119,7 +119,7 @@ public class LicenseReview
 /// </summary>
 public class SupervisoryAction
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public Guid? LicenseId { get; set; }
     public string ActionNumber { get; set; } = string.Empty;
@@ -156,7 +156,7 @@ public class SupervisoryAction
 /// </summary>
 public class SupervisoryFinding
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SupervisoryActionId { get; set; }
     public string FindingCode { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
@@ -174,7 +174,7 @@ public class SupervisoryFinding
 /// </summary>
 public class ResolutionAction
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public Guid LicenseId { get; set; }
     public string ActionNumber { get; set; } = string.Empty;
@@ -212,7 +212,7 @@ public class ResolutionAction
 /// </summary>
 public class ResolutionMilestone
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ResolutionActionId { get; set; }
     public string MilestoneName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -227,7 +227,7 @@ public class ResolutionMilestone
 /// </summary>
 public class AffectedCreditor
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ResolutionActionId { get; set; }
     public string CreditorId { get; set; } = string.Empty;
     public string CreditorName { get; set; } = string.Empty;
@@ -245,7 +245,7 @@ public class AffectedCreditor
 /// </summary>
 public class MonetaryPolicyDecision
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public string DecisionNumber { get; set; } = string.Empty;
     
@@ -276,7 +276,7 @@ public class MonetaryPolicyDecision
 /// </summary>
 public class LenderOfLastResortFacility
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public Guid LicenseId { get; set; }
     public string FacilityNumber { get; set; } = string.Empty;
@@ -317,7 +317,7 @@ public class LenderOfLastResortFacility
 /// </summary>
 public class LolrDrawdown
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid FacilityId { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "EUR";
@@ -331,7 +331,7 @@ public class LolrDrawdown
 /// </summary>
 public class LolrRepayment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid FacilityId { get; set; }
     public decimal PrincipalAmount { get; set; }
     public decimal InterestAmount { get; set; }
@@ -346,7 +346,7 @@ public class LolrRepayment
 /// </summary>
 public class CapitalRule
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CentralBankId { get; set; }
     public string RuleCode { get; set; } = string.Empty;
     public string RuleName { get; set; } = string.Empty;

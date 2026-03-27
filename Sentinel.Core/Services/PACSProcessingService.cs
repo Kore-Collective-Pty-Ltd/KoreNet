@@ -34,7 +34,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.008 Customer Credit Transfer message");
             
-            var transactionId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var transactionId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var transferDetails = ParsePACS008Message(messageContent);
             
             var transferResult = await _barclaysService.ExecuteSecureTransfer(new SecureTransferRequest
@@ -65,7 +65,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             _logger.LogInformation("Processing PACS.002 Payment Status Report message");
             
-            var reportId = $"PACS002-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var reportId = $"PACS002-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var statusDetails = ParsePACS002Message(messageContent);
             
             await _auditLogService.LogAsync("PACS002_PROCESSED", 
@@ -89,7 +89,7 @@ public class PACSProcessingService : IPACSProcessingService
             _logger.LogInformation("Executing PACS transfer for amount {Amount} {Currency}", 
                 request.Amount, request.Currency);
 
-            var transactionId = $"PACS-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var transactionId = $"PACS-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var transferResult = await _barclaysService.ExecuteSecureTransfer(new SecureTransferRequest
             {
                 PairingId = Guid.Empty,
@@ -122,7 +122,6 @@ public class PACSProcessingService : IPACSProcessingService
 
     public async Task<string> GeneratePACSStatusReport(string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10"">

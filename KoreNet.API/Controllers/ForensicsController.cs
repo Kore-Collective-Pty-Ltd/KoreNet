@@ -75,7 +75,6 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("FORENSICS_GET: Generated evidence bundle {BundleId} for transaction {TransactionId}", bundleId, transactionId);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -100,7 +99,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("FORENSICS_CREATE: Creating evidence bundle for transaction {TransactionId}", request.TransactionId);
 
-                var bundleId = $"BUNDLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+                var bundleId = $"BUNDLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var bundleHash = ComputeSha256Hash($"{bundleId}|{request.TransactionId}|{DateTime.UtcNow:O}");
 
                 var result = new
@@ -122,7 +121,6 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("FORENSICS_CREATE: Created evidence bundle {BundleId}", bundleId);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -145,7 +143,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_LIST: Listing bundles (transactionId={TransactionId}, limit={Limit})", transactionId, limit);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -165,7 +162,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading PDF for bundle {BundleId}", bundleId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             var content = GenerateEvidencePdf(bundleId);
             return File(content, "application/pdf", $"{bundleId}.pdf");
@@ -180,7 +176,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading JSON for bundle {BundleId}", bundleId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             var content = GenerateEvidenceJson(bundleId);
             return File(content, "application/json", $"{bundleId}.json");

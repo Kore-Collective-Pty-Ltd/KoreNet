@@ -197,7 +197,6 @@ public class EmergencyPaymentService : IEmergencyPaymentService
 
     private async Task<bool> ValidateEmergencySignature(string approver, string signature, EmergencyPaymentRequest payment)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(signature) || signature.Length < 10)
         {

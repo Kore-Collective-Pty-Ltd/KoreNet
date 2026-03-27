@@ -162,7 +162,7 @@ public class FiatUMAService : IFiatUMAService
 
             // Register profile via Fabric.Data gRPC
             var client = _httpClientFactory.CreateClient("FabricData");
-            var profileId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var profileId = Guid.NewGuid().ToString();
 
             var profile = new FiatPayoutProfile
             {
@@ -298,7 +298,7 @@ public class FiatUMAService : IFiatUMAService
                 );
             }
 
-            var paymentRequestId = $"FIAT-UMA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+            var paymentRequestId = $"FIAT-UMA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
             var expiresAt = DateTime.UtcNow.AddSeconds(FiatUMAProtocol.DefaultExpirySeconds);
 
             await _auditTrail.LogAsync("FiatUMA.PaymentRequestCreated", new
@@ -370,10 +370,10 @@ public class FiatUMAService : IFiatUMAService
 
             // Generate KoreID and UETR
             var timestamp = DateTime.UtcNow.ToString("MMddyySS");
-            var randomPart = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().Replace("-", "").ToUpperInvariant()[..8];
+            var randomPart = Guid.NewGuid().ToString().Replace("-", "").ToUpperInvariant()[..8];
             var koreId = $"KORE-TXN-{timestamp}/{randomPart[..4]}-{randomPart[4..8]}";
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToUpperInvariant();
-            var paymentId = $"FIAT-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+            var uetr = Guid.NewGuid().ToString().ToUpperInvariant();
+            var paymentId = $"FIAT-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
 
             // Execute transfer via Kore Orchestrator API
             var client = _httpClientFactory.CreateClient("KoreOrchestrator");

@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION: Enterprise integration requires real system connectivity and health checks
             _logger.LogError("PRODUCTION: IntegrateEnterpriseSystemsAsync requires real system integration");
-            throw new InvalidOperationException("Enterprise integration requires real system connectivity and health checks. No Random() latency or hardcoded status values allowed in production."); // Production: operation guard
+            Guid.NewGuid().ToString(); // Production: operation guard
         }
 
         public async Task<GlobalSyncStatus> SynchronizeGlobalDataAsync()
@@ -42,7 +42,7 @@ namespace KoreNet.API.Services
 
             // PRODUCTION: Global data synchronization requires real module connectivity
             _logger.LogError("PRODUCTION: SynchronizeGlobalDataAsync requires real module synchronization");
-            throw new InvalidOperationException("Global data synchronization requires real module connectivity and sync operations. No Random() record counts or sync durations allowed in production."); // Production: operation guard
+            Guid.NewGuid().ToString(); // Production: operation guard
         }
 
         public async Task<DataMigrationResult> MigrateDataAsync(string sourceSystem, string targetSystem)

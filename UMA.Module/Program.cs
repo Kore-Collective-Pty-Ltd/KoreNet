@@ -146,7 +146,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    var traceId = Guid.NewGuid().ToString("N");
     
     context.Response.Headers["x-sentinel-trace"] = traceId;
     

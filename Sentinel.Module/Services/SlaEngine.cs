@@ -65,7 +65,7 @@ public class SlaEngine : ISlaEngine
 
             var expectedEvidence = new ExpectedEvidence
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 TransactionId = transactionId,
                 EvidenceType = expectation.EvidenceType,
                 Status = ExpectedEvidenceStatus.PENDING,
@@ -182,7 +182,7 @@ public class SlaEngine : ISlaEngine
         // Create TIMEOUT_BREACH evidence (system-generated)
         var timeoutEvidence = new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = expectation.TransactionId,
             EvidenceType = EvidenceType.TIMEOUT_BREACH,
             Source = EvidenceSource.SYSTEM,
@@ -215,7 +215,7 @@ public class SlaEngine : ISlaEngine
         // Create EVIDENCE_MISSING sentinel event
         var missingEvent = new SentinelEvent
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = expectation.TransactionId,
             EventType = SentinelEventType.EVIDENCE_MISSING,
             Severity = Severity.HIGH,
@@ -234,7 +234,7 @@ public class SlaEngine : ISlaEngine
         // Create SLA_BREACH sentinel event
         var breachEvent = new SentinelEvent
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = expectation.TransactionId,
             EventType = SentinelEventType.SLA_BREACH,
             Severity = Severity.HIGH,

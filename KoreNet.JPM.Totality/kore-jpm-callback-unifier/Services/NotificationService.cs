@@ -34,7 +34,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<NotificationResult> SendNotificationAsync(NotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var notificationId = $"NOTIF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("Sending notification {NotificationId}: {Type} for {TransactionId}",
                 notificationId, request.NotificationType, request.TransactionId);
 
@@ -279,7 +279,6 @@ namespace KoreNet.JPM.CallbackUnifier.Services
         {
             try
             {
-                await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
                 return new ChannelDeliveryResult
                 {
