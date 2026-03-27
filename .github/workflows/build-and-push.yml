@@ -209,244 +209,27 @@ jobs:
           SERVICE=${{ matrix.service }}
           VERSION=${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}
 
-          # Map service names to module directories
-          # All *.Module services need repo root as build context to access Common.Fabric
-          case $SERVICE in
-            "korenet-api")
-              DOCKERFILE_PATH="KoreNet.API/Dockerfile"
-              ;;
-            "fabric-data")
-              DOCKERFILE_PATH="Fabric.Data/Dockerfile"
-              ;;
-            "azureeventgrid-integration")
-              DOCKERFILE_PATH="AzureEventGrid.Integration.Module/Dockerfile"
-              ;;
-            "bitcoinservice"|"bitcoin-service")
-              DOCKERFILE_PATH="BitcoinService.Module/Dockerfile"
-              ;;
-            "blockchainmonitor")
-              DOCKERFILE_PATH="BlockchainMonitor.Module/Dockerfile"
-              ;;
-            "cardprocessor")
-              DOCKERFILE_PATH="CardProcessor.Module/Dockerfile"
-              ;;
-            "cardtokenvault")
-              DOCKERFILE_PATH="CardTokenVault.Module/Dockerfile"
-              ;;
-            "cryptohostservice"|"cryptohost-service")
-              DOCKERFILE_PATH="CryptoHostService.Module/Dockerfile"
-              ;;
-            "devinai-integration")
-              DOCKERFILE_PATH="DevinAI.Integration.Module/Dockerfile"
-              ;;
-            "enterprise-orchestration")
-              DOCKERFILE_PATH="Enterprise.Orchestration.Module/Dockerfile"
-              ;;
-            "escrow")
-              DOCKERFILE_PATH="Escrow.Module/Dockerfile"
-              ;;
-            "fx")
-              DOCKERFILE_PATH="FX.Module/Dockerfile"
-              ;;
-            "hummingbird")
-              DOCKERFILE_PATH="Hummingbird.Module/Dockerfile"
-              ;;
-            "kcsa")
-              DOCKERFILE_PATH="KCSA.Module/Dockerfile"
-              ;;
-            "koreai-integration")
-              DOCKERFILE_PATH="KoreAI.Integration.Module/Dockerfile"
-              ;;
-            "korebridge-module"|"korebridge")
-              DOCKERFILE_PATH="KoreBridge.Module/Dockerfile"
-              ;;
-            "koredoctor-module"|"koredoctor")
-              DOCKERFILE_PATH="KoreDoctor.Module/Dockerfile"
-              ;;
-            "koreguard")
-              DOCKERFILE_PATH="KoreGuard.Module/Dockerfile"
-              ;;
-            "koreid-module"|"koreid")
-              DOCKERFILE_PATH="KoreID.Module/Dockerfile"
-              ;;
-            "koreledger-module"|"koreledger")
-              DOCKERFILE_PATH="KoreLedger.Module/Dockerfile"
-              ;;
-            "koremesh")
-              DOCKERFILE_PATH="KoreMesh.Module/Dockerfile"
-              ;;
-            "korenation-module")
-              DOCKERFILE_PATH="KoreNation.Module/Dockerfile"
-              ;;
-            "koreoracle-module"|"koreoracle")
-              DOCKERFILE_PATH="KoreOracle.Module/Dockerfile"
-              ;;
-            "korepay-module")
-              DOCKERFILE_PATH="KorePay.Module/Dockerfile"
-              ;;
-            "korepulse-module"|"korepulse")
-              DOCKERFILE_PATH="KorePulse.Module/Dockerfile"
-              ;;
-            "korerouter-module"|"korerouter")
-              DOCKERFILE_PATH="KoreRouter.Module/Dockerfile"
-              ;;
-            "koresettlement"|"settlement-authority")
-              DOCKERFILE_PATH="KoreSettlement.Module/Dockerfile"
-              ;;
-            "gbcc")
-              DOCKERFILE_PATH="GBCC.PerBankAutomation.Module/Dockerfile"
-              ;;
-            "kors-golive")
-              DOCKERFILE_PATH="KORS.GoLive.Module/Dockerfile"
-              ;;
-            "koretunnel-module"|"koretunnel")
-              DOCKERFILE_PATH="KoreTunnel.Module/Dockerfile"
-              ;;
-            "korevalues-module"|"korevalues")
-              DOCKERFILE_PATH="KoreValues.Module/Dockerfile"
-              ;;
-            "korevault-module")
-              DOCKERFILE_PATH="KoreVault.Module/Dockerfile"
-              ;;
-            "korevaultdao-module"|"korevaultdao")
-              DOCKERFILE_PATH="KoreVaultDAO.Module/Dockerfile"
-              ;;
-            "lick-module"|"lick")
-              DOCKERFILE_PATH="LICK.Module/Dockerfile"
-              ;;
-            "liquiditycard")
-              DOCKERFILE_PATH="LiquidityCard.Module/Dockerfile"
-              ;;
-            "microsoftfabric-integration")
-              DOCKERFILE_PATH="MicrosoftFabric.Integration.Module/Dockerfile"
-              ;;
-            "morrison")
-              DOCKERFILE_PATH="Morrison.Module/Dockerfile"
-              ;;
-            "nvidiaaifoundry-integration")
-              DOCKERFILE_PATH="NvidiaAIFoundry.Integration.Module/Dockerfile"
-              ;;
-            "onofframp")
-              DOCKERFILE_PATH="OnOffRamp.Module/Dockerfile"
-              ;;
-            "paymentreconciliation")
-              DOCKERFILE_PATH="PaymentReconciliation.Module/Dockerfile"
-              ;;
-            "sentinel-persona")
-              DOCKERFILE_PATH="Sentinel.Persona.Module/Dockerfile"
-              ;;
-            "sentinel")
-              DOCKERFILE_PATH="Sentinel.Module/Dockerfile"
-              ;;
-            "signalr-integration")
-              DOCKERFILE_PATH="SignalR.Integration.Module/Dockerfile"
-              ;;
-            "sniffsniff")
-              DOCKERFILE_PATH="SniffSniff.Module/Dockerfile"
-              ;;
-            "stablecoin-module"|"stablecoin")
-              DOCKERFILE_PATH="Stablecoin.Module/Dockerfile"
-              ;;
-            "tokenization")
-              DOCKERFILE_PATH="Tokenization.Module/Dockerfile"
-              ;;
-            "treasury-module"|"treasury")
-              DOCKERFILE_PATH="Treasury.Module/Dockerfile"
-              ;;
-            "ucc")
-              DOCKERFILE_PATH="UCC.Module/Dockerfile"
-              ;;
-            "ufg")
-              DOCKERFILE_PATH="UFG.Module/Dockerfile"
-              ;;
-            "ull")
-              DOCKERFILE_PATH="ULL.Module/Dockerfile"
-              ;;
-            "stripehook")
-              DOCKERFILE_PATH="KoreNet.StripeWebhook/Dockerfile"
-              ;;
-            "cardportal"|"cardmanagementportal")
-              DOCKERFILE_PATH="CardManagementPortal.Module/Dockerfile"
-              ;;
-            "kma")
-              DOCKERFILE_PATH="KMA.Module/Dockerfile"
-              ;;
-            "mesh")
-              DOCKERFILE_PATH="GlobalMesh.Dashboard/Dockerfile"
-              ;;
-            "teams-integration")
-              DOCKERFILE_PATH="Teams.Integration.Module/Dockerfile"
-              ;;
-            "international-receptors")
-              DOCKERFILE_PATH="InternationalReceptors.Module/Dockerfile"
-              ;;
-            # Services with Dockerfiles in charts/ directories
-            "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korehq"|"korenow"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"unify")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Monitor modules
-            "grafana-dashboard"|"prometheus"|"autoheal-monitoring")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Blockchain bridges
-            "bridge-eth-btc"|"bridge-tron-eth"|"bridge-bsc-polygon"|"ethereum-node"|"balkc-ledger")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Vaults
-            "physical-storage-network"|"shadow-balancing")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            "treasury-dashboard-build")
-              DOCKERFILE_PATH="treasury-dashboard-build/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Services
-            "korenet-api-client")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            "morrison")
-              DOCKERFILE_PATH="Morrison.Module/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Jobs
-            "migration-runner"|"workflow-job"|"deploy-job")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Dashboards
-            "africa-dashboard"|"spot-commodity-exchange"|"gold-tourism"|"sustainable-gold")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - ClientFacing
-            "vale"|"fux-token"|"help-token"|"afri-token"|"nomfc-community"|"afri-commodity-nexus")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Security
-            "satellite-verification"|"diamond-certification"|"form-43-101"|"skr-issuance"|"iot-rfid-tracking")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Environmental
-            "carbon-credits"|"energy-credits"|"green-bonds"|"bullion-backed-carbon"|"community-projects-tax")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Playbook v7.7.7 - Tokenization
-            "gfv-tokens")
-              DOCKERFILE_PATH="charts/$SERVICE/Dockerfile"
-              ;;
-            # Services without Dockerfiles - skip gracefully  
-            "korevault")
-              echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
-              exit 0
-              ;;
-            *)
-              echo "Skipping Docker build for $SERVICE (no Dockerfile mapping found)"
-              exit 0
-              ;;
-          esac
+          # Dynamically look up Dockerfile path and image name from modules.json
+          DOCKERFILE_PATH=$(jq -r ".[] | select(.name==\"$SERVICE\") | .dockerfile" modules.json 2>/dev/null || echo "")
+          IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"$SERVICE\") | .image" modules.json 2>/dev/null || echo "")
 
-          # Build from repo root with explicit Dockerfile path
-          IMAGE_NAME=${{ env.REGISTRY }}/korenet/$SERVICE:$VERSION
+          if [[ -z "$DOCKERFILE_PATH" || "$DOCKERFILE_PATH" == "null" ]]; then
+            echo "Skipping Docker build for $SERVICE (no entry found in modules.json)"
+            exit 0
+          fi
+
+          # Use image path from modules.json if available, otherwise fall back to default pattern
+          if [[ -n "$IMAGE_FROM_MODULES" && "$IMAGE_FROM_MODULES" != "null" ]]; then
+            IMAGE_NAME="${IMAGE_FROM_MODULES}:${VERSION}"
+          else
+            IMAGE_NAME="${{ env.REGISTRY }}/korenet/${SERVICE}:${VERSION}"
+          fi
+
+          # Build from repo root with explicit Dockerfile path (all modules use repo root as build context)
           if [[ -f "$DOCKERFILE_PATH" ]]; then
             echo "Building Docker image $IMAGE_NAME from repo root using Dockerfile at $DOCKERFILE_PATH"
-            docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME .
-            docker push $IMAGE_NAME
+            docker build -f "$DOCKERFILE_PATH" -t "$IMAGE_NAME" .
+            docker push "$IMAGE_NAME"
           else
             echo "Skipping Docker build for $SERVICE (Dockerfile not found at $DOCKERFILE_PATH)"
           fi
