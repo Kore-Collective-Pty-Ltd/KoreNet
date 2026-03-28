@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinRhodiumValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinRhodium",
-                   configuration["KoreChain:Validators:BitcoinRhodium:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinRhodium:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinRhodium:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinRhodium:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinRhodium:PrivateKey"])
         {
         }

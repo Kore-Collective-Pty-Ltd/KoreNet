@@ -2583,7 +2583,7 @@ namespace Common.Fabric.Genesis
                     result.WebhookPath = config.WebhookPath;
                     // PRODUCTION ENFORCEMENT: Webhook URL must use production host - no localhost allowed
                     var webhookHost = Environment.GetEnvironmentVariable("WEBHOOK_HOST") 
-                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: WEBHOOK_HOST environment variable must be configured for webhook URLs. No localhost allowed."); // Production: operation guard
+                        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: WEBHOOK_HOST environment variable must be configured for webhook URLs."); // Production: operation guard
                     result.WebhookUrl = $"https://{webhookHost}:{config.WebhookPort}{config.WebhookPath}";
                 }
 

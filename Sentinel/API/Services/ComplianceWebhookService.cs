@@ -36,7 +36,7 @@ public class ComplianceWebhookService
         // PRODUCTION ENFORCEMENT: Webhook signing secret must be configured - no default allowed
         _webhookSecret = configuration["Compliance:WebhookSigningSecret"] 
             ?? Environment.GetEnvironmentVariable("WEBHOOK_SIGNING_SECRET") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Compliance:WebhookSigningSecret or WEBHOOK_SIGNING_SECRET must be configured. No default secret allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Compliance:WebhookSigningSecret or WEBHOOK_SIGNING_SECRET must be configured."); // Production: operation guard
     }
 
     public bool VerifyWebhookSignature(string payload, string signature)
