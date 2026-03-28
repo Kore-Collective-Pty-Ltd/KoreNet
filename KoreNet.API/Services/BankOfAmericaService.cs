@@ -257,8 +257,6 @@ namespace KoreNet.API.Services
                     request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: Message ID generation requires real SWIFT message service integration
-                Guid.NewGuid().ToString(); // Production: operation guard
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
@@ -385,8 +383,6 @@ namespace KoreNet.API.Services
                     request.AccountType, request.Amount, request.Currency);
 
                 var operationKoreId = _koreIdService.GenerateEntityKoreId();
-                // PRODUCTION: Message ID generation requires real SWIFT message service integration
-                Guid.NewGuid().ToString(); // Production: operation guard
 
                 // Retrieve BofA account details
                 var accountDetails = await GetBofAAccountDetailsAsync(request.AccountType);
