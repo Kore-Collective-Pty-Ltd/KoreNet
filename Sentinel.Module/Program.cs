@@ -5,6 +5,8 @@ using Sentinel.Module.Grpc;
 using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
 using Sentinel.Module.Workers;
+using KoreNet.Common.Extensions;
+using KoreNet.Common.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +45,9 @@ builder.Services.AddGrpcReflection();
 
 // Add Application Insights
 builder.Services.AddApplicationInsightsTelemetry();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
 // Add DbContext - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
