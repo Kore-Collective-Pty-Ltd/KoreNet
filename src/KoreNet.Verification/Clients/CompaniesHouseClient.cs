@@ -58,7 +58,7 @@ public class CompaniesHouseClient
             }
 
             var json = await response.Content.ReadAsStringAsync(ct);
-            var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
 
             var record = new CompanyRegistrationRecord
@@ -119,7 +119,7 @@ public class CompaniesHouseClient
             }
 
             var json = await response.Content.ReadAsStringAsync(ct);
-            var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(json);
 
             if (doc.RootElement.TryGetProperty("items", out var items))
             {
@@ -163,7 +163,7 @@ public class CompaniesHouseClient
                 return directors;
 
             var json = await response.Content.ReadAsStringAsync(ct);
-            var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(json);
 
             if (doc.RootElement.TryGetProperty("items", out var items))
             {
