@@ -1345,7 +1345,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         return await Task.FromResult(new TreasuryHubHealthResponse
         {
             IsHealthy = serviceStatuses.Values.All(s => s.IsHealthy),
-            Version = "77777.7.7",
+            Version = "77.7.7",
             Status = "OPERATIONAL",
             ServiceStatuses = serviceStatuses,
             PerformanceMetrics = new Dictionary<string, double>

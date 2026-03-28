@@ -218,7 +218,7 @@ def generate_koresafe_comparison():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Competitive Analysis &amp; Feature Matrix", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 10.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -239,7 +239,7 @@ def generate_koresafe_comparison():
 
     products_data = [
         ["Product", "Vendor", "Category", "Primary Market"],
-        ["KoreSafe 10.7.7", "Kore Collective", "Quantum-Protected Security Module", "Institutional Fintech"],
+        ["KoreSafe 77.7.7", "Kore Collective", "Quantum-Protected Security Module", "Institutional Fintech"],
         ["Fireblocks MPC", "Fireblocks", "MPC-based Custody Platform", "Institutional Crypto Custody"],
         ["BitGo Enterprise", "BitGo (acquired by Galaxy)", "Multi-Sig Custody", "Enterprise Crypto Custody"],
         ["Ledger Enterprise", "Ledger", "HSM-based Key Management", "Enterprise Key Management"],

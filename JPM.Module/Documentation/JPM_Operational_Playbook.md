@@ -4,7 +4,7 @@
 
 ---
 
-**Document Version:** 77777.7.7  
+**Document Version:** 77.7.7  
 **Classification:** OPERATIONAL - INTERNAL USE  
 **Prepared by:** Kore Collective Pty Ltd (Reg: 2020/118214/07)  
 **Date:** December 2024
@@ -524,7 +524,7 @@ kubectl scale deployment jpm -n korenet --replicas=5
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 77777.7.7 | Dec 2024 | Kore Collective | Initial release |
+| 77.7.7 | Dec 2024 | Kore Collective | Initial release |
 
 ---
 
