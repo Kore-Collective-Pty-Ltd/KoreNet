@@ -133,7 +133,7 @@ public class EntityVerificationService : IEntityVerificationService
             try
             {
                 var json = await File.ReadAllTextAsync(jsonFile, ct);
-                var doc = JsonDocument.Parse(json);
+                using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
                 var entity = new EntityToVerify
