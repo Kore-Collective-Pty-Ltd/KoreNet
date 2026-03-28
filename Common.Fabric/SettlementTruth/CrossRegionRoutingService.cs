@@ -297,7 +297,6 @@ namespace Common.Fabric.SettlementTruth
                 result.ExpectedLatencyMs = 200;
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -544,7 +543,6 @@ namespace Common.Fabric.SettlementTruth
                 links.Add(linkHealth);
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return links;
         }
 

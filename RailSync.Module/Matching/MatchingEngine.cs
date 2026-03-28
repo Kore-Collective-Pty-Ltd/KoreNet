@@ -595,7 +595,7 @@ namespace RailSync.Module.Matching
             var now = DateTime.UtcNow;
             var link = new ArtifactLinkEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentId = paymentId,
                 ExternalEventId = externalEventId,
                 MatchStrength = MatchStrengthLevel.MANUAL,

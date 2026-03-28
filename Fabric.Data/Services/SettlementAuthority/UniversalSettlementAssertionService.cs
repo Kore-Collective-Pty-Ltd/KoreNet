@@ -48,12 +48,12 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<SettlementAssertionResult> GenerateSettlementAssertionAsync(SettlementAssertionRequest request, CancellationToken ct = default)
         {
-            var operationId = $"USA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"USA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("USA_V7.7.7: Generating settlement assertion - EventId={EventId}, Amount={Amount}", request.EventId, request.Amount);
 
             try
             {
-                var assertionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var assertionId = Guid.NewGuid().ToString();
                 var koreId = _koreIdService.GenerateSettlementKoreId();
 
                 var assertion = new SettlementAuthorityPostingAssertionEntity
@@ -82,7 +82,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var settlementCertificate = new
                 {
-                    certificateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    certificateId = Guid.NewGuid().ToString(),
                     assertionId,
                     eventId = request.EventId,
                     amount = request.Amount,
@@ -93,9 +93,9 @@ namespace Fabric.Data.Services.SettlementAuthority
                     jurisdiction = request.Jurisdiction ?? "ZA"
                 };
 
-                assertion.PostingDemandJson = JsonSerializer.Serialize(new { demandId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", demandedAt = DateTime.UtcNow, authority = "KORENET_DPE" });
-                assertion.SyntheticMt910Json = JsonSerializer.Serialize(new { mt910Id = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", generatedAt = DateTime.UtcNow, messageType = "MT910_SYNTHETIC" });
-                assertion.TreasuryBookingInstructionJson = JsonSerializer.Serialize(new { instructionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", issuedAt = DateTime.UtcNow, bookingType = "TREASURY_CREDIT" });
+                assertion.PostingDemandJson = JsonSerializer.Serialize(new { demandId = Guid.NewGuid().ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", demandedAt = DateTime.UtcNow, authority = "KORENET_DPE" });
+                assertion.SyntheticMt910Json = JsonSerializer.Serialize(new { mt910Id = Guid.NewGuid().ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", generatedAt = DateTime.UtcNow, messageType = "MT910_SYNTHETIC" });
+                assertion.TreasuryBookingInstructionJson = JsonSerializer.Serialize(new { instructionId = Guid.NewGuid().ToString(), eventId = request.EventId, amount = request.Amount, currency = request.Currency ?? "ZAR", issuedAt = DateTime.UtcNow, bookingType = "TREASURY_CREDIT" });
                 assertion.AssertionHash = ComputeAssertionHash(assertion);
                 assertion.LickSignature = await GenerateLickSignatureAsync(assertion, ct);
 
@@ -129,7 +129,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WithdrawalReadyResult> GenerateWithdrawalReadyConfirmationAsync(string eventId, CancellationToken ct = default)
         {
-            var operationId = $"USA-WRC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"USA-WRC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             try
             {
                 var assertion = await _dbContext.SettlementAuthorityPostingAssertions.FirstOrDefaultAsync(a => a.EventId == eventId, ct);
@@ -140,7 +140,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 assertion.UpdatedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
 
-                var confirmation = new { confirmationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), assertionId = assertion.AssertionId, eventId, amount = assertion.Amount, currency = assertion.Currency, confirmedAt = DateTime.UtcNow, authority = "KORENET_USA" };
+                var confirmation = new { confirmationId = Guid.NewGuid().ToString(), assertionId = assertion.AssertionId, eventId, amount = assertion.Amount, currency = assertion.Currency, confirmedAt = DateTime.UtcNow, authority = "KORENET_USA" };
 
                 await _auditTrail.LogAsync("USA_WithdrawalReady", new { operationId, assertionId = assertion.AssertionId, eventId, timestamp = DateTime.UtcNow });
 
@@ -151,13 +151,13 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<TreasuryBookingResult> GenerateTreasuryBookingInstructionAsync(string eventId, CancellationToken ct = default)
         {
-            var operationId = $"USA-TBI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"USA-TBI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             try
             {
                 var assertion = await _dbContext.SettlementAuthorityPostingAssertions.FirstOrDefaultAsync(a => a.EventId == eventId, ct);
                 if (assertion == null) return new TreasuryBookingResult { OperationId = operationId, Success = false, Error = $"No assertion found for event: {eventId}" };
 
-                var instruction = new { instructionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), assertionId = assertion.AssertionId, eventId, amount = assertion.Amount, currency = assertion.Currency, beneficiaryLedger = assertion.BeneficiaryLedger, treasuryLedger = assertion.TreasuryLedger, issuedAt = DateTime.UtcNow, bookingType = "TREASURY_CREDIT", authority = "KORENET_USA" };
+                var instruction = new { instructionId = Guid.NewGuid().ToString(), assertionId = assertion.AssertionId, eventId, amount = assertion.Amount, currency = assertion.Currency, beneficiaryLedger = assertion.BeneficiaryLedger, treasuryLedger = assertion.TreasuryLedger, issuedAt = DateTime.UtcNow, bookingType = "TREASURY_CREDIT", authority = "KORENET_USA" };
 
                 assertion.TreasuryBookingInstructionJson = JsonSerializer.Serialize(instruction);
                 assertion.UpdatedAt = DateTime.UtcNow;

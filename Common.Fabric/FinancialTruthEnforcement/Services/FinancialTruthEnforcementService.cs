@@ -59,7 +59,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
     public async Task<FinancialTruthState> AssessFinancialTruthAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting financial truth assessment", stateId);
 
         var state = new FinancialTruthState
@@ -109,7 +109,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
     public async Task<bool> EnforceFinancialTruthAsync(string transactionId, CancellationToken ct = default)
     {
-        var enforcementId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var enforcementId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{EnforcementId}] Enforcing financial truth for transaction {TransactionId}", enforcementId, transactionId);
 
         try
@@ -303,7 +303,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
     {
         var violation = new TruthViolation
         {
-            ViolationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+            ViolationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
             ViolationType = violationType,
             Description = description,
             AffectedEntity = transactionId,

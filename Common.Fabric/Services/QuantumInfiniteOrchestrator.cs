@@ -130,7 +130,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<QuantumStateResult> AggregateQuantumStateAsync(CancellationToken ct = default)
         {
-            var koreId = $"QUANTUM-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var koreId = $"QUANTUM-STATE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("[{KoreId}] Starting quantum state aggregation across {Count} dimensions with parallel {Concurrency} concurrency",
                 koreId, QuantumDimensions.Length, PARALLEL_CONCURRENCY);
 
@@ -242,7 +242,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AtomicSwapOrchestrationResult> OrchestrateAtomicSwapsAsync(CancellationToken ct = default)
         {
-            var koreId = $"ATOMIC-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var koreId = $"ATOMIC-SWAP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("[{KoreId}] Starting atomic swap orchestration across {Count} networks with parallel {Concurrency} concurrency",
                 koreId, CrossChainNetworks.Length, PARALLEL_CONCURRENCY);
 
@@ -434,7 +434,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<AiMlPredictionResult> ExecuteAiMlPredictionsAsync(CancellationToken ct = default)
         {
-            var koreId = $"AIML-PREDICT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var koreId = $"AIML-PREDICT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("[{KoreId}] Starting AI/ML predictions across {Count} models with parallel {Concurrency} concurrency",
                 koreId, AiMlModels.Length, PARALLEL_CONCURRENCY);
 
@@ -482,7 +482,6 @@ namespace Common.Fabric.Services
                 request.Headers.Add("X-KoreID", koreId);
                 request.Headers.Add("X-Model-Type", model.ModelType);
 
-                await Task.CompletedTask; // Production: async operation completed
 
                 var latency = (DateTime.UtcNow - startTime).TotalMilliseconds;
                 var confidence = model.BaseAccuracy * 0.9;
@@ -548,7 +547,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<GrandmasterExecutionResult> ExecuteGrandmasterOperationsAsync(GrandmasterRequest request, CancellationToken ct = default)
         {
-            var koreId = request.KoreId ?? $"GRANDMASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var koreId = request.KoreId ?? $"GRANDMASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("[{KoreId}] Starting grandmaster operations execution with parallel {Concurrency} concurrency",
                 koreId, PARALLEL_CONCURRENCY);
 
@@ -601,7 +600,6 @@ namespace Common.Fabric.Services
                 httpRequest.Headers.Add("X-Operation-Priority", operation.Priority.ToString());
                 httpRequest.Headers.Add("X-Expert-Level", request.ExpertLevel ?? "GRANDMASTER");
 
-                await Task.CompletedTask; // Production: async operation completed
 
                 var executionTime = (DateTime.UtcNow - startTime).TotalMilliseconds;
 
@@ -664,7 +662,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<GenesisPhase7Result> ExecuteGenesisPhase7Async(CancellationToken ct = default)
         {
-            var koreId = $"GENESIS-PHASE7-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var koreId = $"GENESIS-PHASE7-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             _logger.LogInformation("[{KoreId}] Starting Genesis Phase 7 execution with parallel {Concurrency} concurrency",
                 koreId, PARALLEL_CONCURRENCY);
 
@@ -707,21 +705,18 @@ namespace Common.Fabric.Services
             // Step 5: Synchronize Quantum Entanglement
             stepResults.Add(await ExecuteGenesisStepAsync(5, "Synchronize Quantum Entanglement", async () =>
             {
-                await Task.CompletedTask; // Production: async operation completed
                 return new { entangled_pairs = 0, synchronization_fidelity = 0.95 };
             }, ct));
 
             // Step 6: Deploy Atomic Swap Channels
             stepResults.Add(await ExecuteGenesisStepAsync(6, "Deploy Atomic Swap Channels", async () =>
             {
-                await Task.CompletedTask; // Production: async operation completed
                 return new { channels_deployed = 0, total_capacity = 0.0 };
             }, ct));
 
             // Step 7: Activate AI/ML Real-Time Processing
             stepResults.Add(await ExecuteGenesisStepAsync(7, "Activate AI/ML Real-Time Processing", async () =>
             {
-                await Task.CompletedTask; // Production: async operation completed
                 return new { processing_rate_tps = 0, latency_ms = 0.0 };
             }, ct));
 

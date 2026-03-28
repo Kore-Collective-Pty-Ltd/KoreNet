@@ -76,6 +76,91 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
+static bool IsMissingOrPlaceholder(string? value)
+{
+    if (string.IsNullOrWhiteSpace(value)) return true;
+    var trimmed = value.Trim();
+    return trimmed.StartsWith("${", StringComparison.Ordinal) ||
+           trimmed.StartsWith("#{", StringComparison.Ordinal) ||
+           trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
+}
+
+var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
+if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
+{
+    var contentRoot = builder.Environment.ContentRootPath;
+    var localConfigPath = Path.Combine(contentRoot, "config");
+    var repoRootConfigPath = Path.GetFullPath(Path.Combine(contentRoot, "..", "config"));
+    var resolvedConfigPath = Directory.Exists(localConfigPath)
+        ? localConfigPath
+        : repoRootConfigPath;
+
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Sentinel:ConfigBasePath"] = resolvedConfigPath
+    });
+}
+
+var resolvedBlobConnectionString =
+    builder.Configuration["Azure:Storage:ConnectionString"] ??
+    builder.Configuration["Azure:Blob:ConnectionString"] ??
+    builder.Configuration.GetConnectionString("AzureBlob") ??
+    Environment.GetEnvironmentVariable("Azure__Storage__ConnectionString") ??
+    Environment.GetEnvironmentVariable("Azure__Blob__ConnectionString") ??
+    Environment.GetEnvironmentVariable("ConnectionStrings__AzureBlob");
+
+if (!IsMissingOrPlaceholder(resolvedBlobConnectionString))
+{
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Azure:Storage:ConnectionString"] = resolvedBlobConnectionString,
+        ["ConnectionStrings:AzureBlob"] = resolvedBlobConnectionString
+    });
+}
+
+if (!string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.Configure<HostOptions>(options =>
+    {
+        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+    });
+}
+
+if (string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+{
+    var serviceBusConnectionString =
+        builder.Configuration.GetConnectionString("ServiceBus") ??
+        builder.Configuration["ConnectionStrings:ServiceBus"] ??
+        builder.Configuration["Messaging:ServiceBus:ConnectionString"] ??
+        builder.Configuration["AzureServiceBus:ConnectionString"] ??
+        builder.Configuration["MessageBus:ConnectionString"] ??
+        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus") ??
+        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString") ??
+        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") ??
+        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
+
+    if (IsMissingOrPlaceholder(serviceBusConnectionString))
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] Azure Service Bus connection string is required for event bus functionality. " +
+            "Set one of: ConnectionStrings:ServiceBus, Messaging:ServiceBus:ConnectionString, AzureServiceBus:ConnectionString, " +
+            "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
+    }
+
+    var graphTenantId = builder.Configuration["MicrosoftGraph:TenantId"] ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+    var graphClientId = builder.Configuration["MicrosoftGraph:ClientId"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+    var graphClientSecret = builder.Configuration["MicrosoftGraph:ClientSecret"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+
+    if (IsMissingOrPlaceholder(graphTenantId) ||
+        IsMissingOrPlaceholder(graphClientId) ||
+        IsMissingOrPlaceholder(graphClientSecret))
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] Microsoft Graph credentials are required for production email functionality. " +
+            "Set MicrosoftGraph:TenantId/ClientId/ClientSecret or AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET.");
+    }
+}
+
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
         .AddService("korenet-orchestration", serviceVersion: "7.7.7"))
@@ -233,12 +318,17 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
     ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration["PostgreSQL:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING")
+    ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
 {
     koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb");
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb")
+        ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
+        ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING");
 }
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {

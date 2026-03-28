@@ -450,17 +450,17 @@ namespace Common.Fabric.Services
 
         private static string GeneratePostId()
         {
-            return $"TBP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"TBP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private static string GenerateBatchId()
         {
-            return $"TBP-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"TBP-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private static string GenerateDynamicsCaseId()
         {
-            return $"DYN-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"DYN-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
     }
 

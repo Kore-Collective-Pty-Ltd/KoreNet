@@ -93,7 +93,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var operationId = string.IsNullOrEmpty(request.OperationId)
-                ? $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32]
+                ? $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32]
                 : request.OperationId;
 
             var idempotencyKey = string.IsNullOrEmpty(request.IdempotencyKey)
@@ -527,7 +527,7 @@ namespace Common.Fabric.Services
                 "Amount: {Amount} {Currency}, Actor: {Actor}",
                 vaultId, vaultType, amount, currency, forceContext.Actor);
 
-            var transactionKoreId = $"GFR-TX-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var transactionKoreId = $"GFR-TX-{Guid.NewGuid():N}";
             var transactionData = new VaultTransactionData
             {
                 TransactionKoreId = transactionKoreId,
@@ -562,7 +562,7 @@ namespace Common.Fabric.Services
         {
             var syncResult = new GlobalForceMasterVaultSyncResult
             {
-                SyncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32],
+                SyncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
                 SyncedAt = DateTime.UtcNow
             };
 
@@ -599,7 +599,7 @@ namespace Common.Fabric.Services
         {
             var broadcastResult = new GlobalForceUllBroadcastResult
             {
-                BroadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32],
+                BroadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32],
                 TargetSystems = DefaultUllTargets,
                 SystemResults = new Dictionary<string, bool>(),
                 BroadcastedAt = DateTime.UtcNow

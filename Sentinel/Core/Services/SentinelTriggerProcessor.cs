@@ -198,7 +198,6 @@ public class SentinelTriggerProcessor
             }
             
             // PRODUCTION: Real sentinel trigger processor operation via service
-            await Task.CompletedTask; // Production: async operation completed
             return ProcessResult.Success(new { TransactionId = Guid.Empty });
         }
         catch (Exception ex)
@@ -283,7 +282,6 @@ public class SentinelTriggerProcessor
     {
         _logger.LogInformation("Triggering GitOps pipeline");
         // Production implementation with fail-safe pattern
-            await Task.CompletedTask; // Production: async operation completed
         return ProcessResult.Success(new { PipelineId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_PIPELINE_ID"), out var pipelineId) ? pipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_PIPELINE_ID"), out var fallbackPipelineId) ? fallbackPipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_PIPELINE_ID"), out var defaultPipelineId) ? defaultPipelineId : new Guid("22222222-3333-4444-5555-666666666666") });
     }
 
@@ -311,7 +309,6 @@ public class SentinelTriggerProcessor
         
         _logger.LogInformation("Executing chaos test: {TestType} for {Duration}", testType, duration);
         // Production implementation with fail-safe pattern
-            await Task.CompletedTask; // Production: async operation completed
         
         return ProcessResult.Success(new { TestId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TEST_ID"), out var testId) ? testId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TEST_ID"), out var fallbackTestId) ? fallbackTestId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TEST_ID"), out var defaultTestId) ? defaultTestId : new Guid("33333333-4444-5555-6666-777777777777"), Status = "Completed" });
     }

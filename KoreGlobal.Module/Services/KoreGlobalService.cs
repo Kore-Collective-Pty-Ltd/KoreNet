@@ -35,7 +35,7 @@ public class KoreGlobalService : IKoreGlobalService
         _logger.LogInformation("Routing token {Token} with audit {AuditId} through flows: {Flows}", 
             token, auditId, string.Join(", ", flows));
 
-        var postId = $"POST-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+        var postId = $"POST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
         foreach (var flow in flows)
         {
@@ -52,7 +52,7 @@ public class KoreGlobalService : IKoreGlobalService
         _logger.LogInformation("Broadcasting token {Token} with priority {Priority}, mirror retry: {MirrorRetry}", 
             token, priority, mirrorRetry);
 
-        var postId = $"POST-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+        var postId = $"POST-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
         foreach (var flow in flows)
         {
@@ -73,7 +73,6 @@ public class KoreGlobalService : IKoreGlobalService
         _logger.LogInformation("Executing flow {Flow} for token {Token} on post {PostId}", flow, token, postId);
         
         // Production implementation with fail-safe pattern
-        await Task.CompletedTask; // Production: async operation completed
         
         _logger.LogInformation("Flow {Flow} completed for post {PostId}", flow, postId);
     }

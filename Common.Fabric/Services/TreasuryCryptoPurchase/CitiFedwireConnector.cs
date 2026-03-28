@@ -245,7 +245,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 // Generate OMAD (Output Message Accountability Data) for tracking
                 var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
-                var sequence = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 6).ToUpperInvariant();
+                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
                 var omad = $"{datePrefix}021000021{sequence}"; // Receiver ABA + sequence
 
                 await _auditTrail.LogAsync("CitiFedwire.DirectBankAck", new
@@ -350,7 +350,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 // Generate OMAD if not already present
                 var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
-                var sequence = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 6).ToUpperInvariant();
+                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
                 var omad = $"{datePrefix}021000021{sequence}"; // Receiver ABA + sequence
 
                 await _auditTrail.LogAsync("CitiFedwire.DirectBankSettlement", new
@@ -536,7 +536,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 // Format: YYYYMMDD + Source ABA (8 digits) + Sequence (6 digits)
                 var datePrefix = DateTime.UtcNow.ToString("yyyyMMdd");
                 var sourceAba = request.SenderABA.PadLeft(8, '0').Substring(0, 8);
-                var sequence = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 6).ToUpperInvariant();
+                var sequence = Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
                 var imad = $"{datePrefix}{sourceAba}{sequence}";
 
                 // Generate Fed Reference for the transaction
