@@ -42,7 +42,7 @@ public class CompanyRegistrationService : ICompanyRegistrationService
         {
             result.Status = VerificationStatus.Failed;
             result.ErrorMessage = $"'{registrationNumber}' is not a valid CIPC registration number format. " +
-                                  "Expected format: YYYY/NNNNNN/NN (e.g., 2020/118214/07)";
+                                  "Expected formats: YYYY/NNNNNN/NN (e.g., 2020/118214/07) or Knnnnnnnnn (e.g., K2020118214)";
             return result;
         }
 
@@ -192,13 +192,19 @@ public class CompanyRegistrationService : ICompanyRegistrationService
         }
 
         // Auto-detect from format
-        // CIPC format: YYYY/NNNNNN/NN
+        // CIPC slash format: YYYY/NNNNNN/NN
         if (System.Text.RegularExpressions.Regex.IsMatch(registrationNumber, @"^\d{4}/\d{5,6}/\d{2}$"))
+            return RegistryJurisdiction.SouthAfrica_CIPC;
+
+        // CIPC K-format: Knnnnnnnnn (e.g., K2020118214)
+        if (System.Text.RegularExpressions.Regex.IsMatch(registrationNumber, @"^K\d{10}$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             return RegistryJurisdiction.SouthAfrica_CIPC;
 
         // Companies House format: 8 digits or 2 letters + 6 digits
         if (System.Text.RegularExpressions.Regex.IsMatch(registrationNumber, @"^\d{8}$") ||
-            System.Text.RegularExpressions.Regex.IsMatch(registrationNumber, @"^[A-Z]{2}\d{6}$"))
+            System.Text.RegularExpressions.Regex.IsMatch(registrationNumber, @"^[A-Z]{2}\d{6}$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             return RegistryJurisdiction.UnitedKingdom_CompaniesHouse;
 
         return RegistryJurisdiction.Unknown;
