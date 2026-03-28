@@ -63,9 +63,9 @@ public class EntityVerificationService : IEntityVerificationService
         // Compute summary
         report.TotalChecks = report.RegistryChecks.Count;
         report.PassedChecks = report.RegistryChecks.Count(c =>
-            c.Status == VerificationStatus.Verified);
+            c.Status == VerificationStatus.Verified || c.Status == VerificationStatus.PartiallyVerified);
         report.FailedChecks = report.RegistryChecks.Count(c =>
-            c.Status == VerificationStatus.Failed || c.Status == VerificationStatus.NotFound);
+            c.Status == VerificationStatus.Failed || c.Status == VerificationStatus.NotFound || c.Status == VerificationStatus.Error);
         report.PendingChecks = report.RegistryChecks.Count(c =>
             c.Status == VerificationStatus.Pending);
 
