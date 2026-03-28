@@ -226,7 +226,7 @@ namespace Common.Fabric.Security
                 ct.ThrowIfCancellationRequested();
                 
                 var timestamp = DateTime.UtcNow;
-                var sealId = $"SEAL-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".ToUpperInvariant();
+                var sealId = $"SEAL-{Guid.NewGuid():N}".ToUpperInvariant();
                 
                 var dataToHash = $"{koreId}|{traceId}|{timestamp:O}|{sealId}";
                 var hashBytes = SHA512.HashData(Encoding.UTF8.GetBytes(dataToHash));

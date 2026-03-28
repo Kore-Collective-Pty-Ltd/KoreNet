@@ -3,8 +3,8 @@ using KoreNet.Posting.Events;
 namespace KoreNet.Posting.Services;
 
 /// <summary>
-/// Event publisher interface for posting events
-/// Implements three-tier failover: Azure Service Bus -> Redis -> RabbitMQ (legacy)
+/// Event publisher interface for posting events.
+/// PRODUCTION ENFORCEMENT: Azure Service Bus is the sole event transport on KoreNet.
 /// </summary>
 public interface IPostingEventPublisher
 {

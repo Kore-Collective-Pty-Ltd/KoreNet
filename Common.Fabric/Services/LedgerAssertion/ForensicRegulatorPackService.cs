@@ -135,7 +135,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct = default)
         {
-            var packId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var packId = Guid.NewGuid();
             var result = new ForensicPackGenerationResult
             {
                 PackId = packId,
@@ -415,7 +415,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "FORENSIC_PACK_GENERATOR: Generating bank briefing for KoreId {KoreId}",
                     request.KoreId);
 
-                var briefingReference = $"KORE-BANK-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var briefingReference = $"KORE-BANK-BRIEF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var bankBriefing = new BankBriefingContent
                 {
@@ -505,7 +505,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     "FORENSIC_PACK_GENERATOR: Generating executive summary for KoreId {KoreId}",
                     request.KoreId);
 
-                var summaryReference = $"KORE-EXEC-SUM-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var summaryReference = $"KORE-EXEC-SUM-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var executiveSummary = new ExecutiveSummaryContent
                 {
@@ -566,7 +566,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _packsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -576,7 +575,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_packsByBank.TryGetValue(bankSwift, out var koreIds))
             {
@@ -596,7 +594,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_packsByRegulator.TryGetValue(targetRegulator, out var koreIds))
             {
@@ -713,7 +710,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var submissionReference = $"KORE-REG-SUB-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var submissionReference = $"KORE-REG-SUB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 packRecord.PackStatus = "SUBMITTED";
                 packRecord.SubmittedAt = DateTime.UtcNow;
@@ -791,7 +788,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var consolidatedReference = $"KORE-CONSOL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var consolidatedReference = $"KORE-CONSOL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var consolidatedPack = new ConsolidatedPackContent
                 {
@@ -847,7 +844,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new ForensicPackBatchResult
             {
-                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BatchId = Guid.NewGuid(),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<ForensicPackGenerationResult>()
@@ -996,7 +993,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var summary = new StringBuilder();
             summary.AppendLine("EXECUTIVE SUMMARY");
@@ -1028,7 +1024,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var timeline = new List<TimelineEvent>
             {
@@ -1076,7 +1071,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new SuppressionEvidence
             {
@@ -1109,7 +1103,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new BankObligations
             {
@@ -1160,7 +1153,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new LegalAnnex
             {
@@ -1250,7 +1242,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             ForensicPackRecord packRecord,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var contentHash = ComputeContentHash(packRecord);
             var anchorHash = ComputeAnchorHash(packRecord.PackReference, contentHash);
@@ -1260,7 +1251,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 Hash = anchorHash,
                 Timestamp = DateTime.UtcNow,
                 Network = "KoreChain",
-                TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")
+                TransactionId = Guid.NewGuid().ToString("N")
             };
         }
 

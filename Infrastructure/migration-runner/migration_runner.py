@@ -13,8 +13,8 @@ import json
 import subprocess
 import hashlib
 import time
+from shutil import which
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import List, Dict, Any, Optional
 import logging
 import threading
@@ -68,7 +68,7 @@ except ImportError:
     logging.warning("requests not available, Teams notifications disabled")
 
 POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING", "")
-SCRIPTS_DIR = "/app/korenet"
+SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
 # Azure Service Bus configuration (replaces RabbitMQ)
 AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
@@ -86,6 +86,10 @@ METRICS_PORT = int(os.getenv("METRICS_PORT", "9090"))
 HEALTH_PORT = int(os.getenv("HEALTH_PORT", "8080"))
 ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
+ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
+EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
+EF_MIGRATION_ID = "efcore-fabricdbcontext"
+EF_MIGRATION_SCRIPT_NAME = "efcore-fabricdbcontext"
 
 if PROMETHEUS_AVAILABLE:
     migration_counter = Counter(
@@ -520,6 +524,144 @@ def execute_sql_script(
     return result
 
 
+def execute_ef_migrations(
+    conn_parts: Dict[str, str], dry_run: bool = False
+) -> Dict[str, Any]:
+    """Apply EF Core migrations for Fabric.Data"""
+    result = {"Success": False, "Execution": "", "Errors": None}
+
+    ef_project = os.path.join(SCRIPTS_DIR, "Fabric.Data", "Fabric.Data.csproj")
+
+    if not os.path.isfile(ef_project):
+        result["Errors"] = f"EF project not found: {ef_project}"
+        return result
+
+    conn = (
+        f"Host={conn_parts.get('host', 'localhost')};"
+        f"Port={conn_parts.get('port', '5432')};"
+        f"Database={conn_parts.get('database', 'korenet')};"
+        f"Username={conn_parts.get('username', 'korenetuser')};"
+        f"Password={conn_parts.get('password', '')}"
+    )
+
+    if dry_run:
+        result["Success"] = True
+        result["Execution"] = "DRY RUN: Would execute 'dotnet ef database update'"
+        return result
+
+    try:
+        if which("dotnet") is None:
+            result["Errors"] = "dotnet CLI not found in PATH"
+            return result
+
+        env = os.environ.copy()
+        env["KORENET_POSTGRESQL_CONNECTION"] = conn
+        env["POSTGRES_CONNECTION_STRING"] = conn
+        env["PATH"] = (
+            env.get("PATH", "")
+            + os.pathsep
+            + os.path.expanduser("~/.dotnet/tools")
+        )
+
+        ef_check = subprocess.run(
+            ["dotnet", "ef", "--version"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=env,
+        )
+        if ef_check.returncode != 0:
+            tool_install = subprocess.run(
+                ["dotnet", "tool", "install", "--global", "dotnet-ef"],
+                capture_output=True,
+                text=True,
+                timeout=300,
+                env=env,
+            )
+            if tool_install.returncode != 0:
+                tool_update = subprocess.run(
+                    ["dotnet", "tool", "update", "--global", "dotnet-ef"],
+                    capture_output=True,
+                    text=True,
+                    timeout=300,
+                    env=env,
+                )
+                if tool_update.returncode != 0:
+                    result["Errors"] = (
+                        "Unable to install/update dotnet-ef. "
+                        f"install error: {(tool_install.stderr or '')[-500:]} "
+                        f"update error: {(tool_update.stderr or '')[-500:]}"
+                    ).strip()
+                    return result
+
+        if EF_MIGRATION_NAME:
+            add_process = subprocess.run(
+                [
+                    "dotnet",
+                    "ef",
+                    "migrations",
+                    "add",
+                    EF_MIGRATION_NAME,
+                    "--project",
+                    ef_project,
+                    "--startup-project",
+                    ef_project,
+                    "--context",
+                    "FabricDbContext",
+                    "--output-dir",
+                    "Migrations/EF",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=1200,
+                env=env,
+            )
+            if add_process.returncode != 0:
+                add_output = (add_process.stdout or "") + (add_process.stderr or "")
+                result["Errors"] = (
+                    f"EF migrations add failed with code {add_process.returncode}: "
+                    f"{add_output[-2000:] if add_output else 'no output'}"
+                )
+                return result
+
+        process = subprocess.run(
+            [
+                "dotnet",
+                "ef",
+                "database",
+                "update",
+                "--project",
+                ef_project,
+                "--startup-project",
+                ef_project,
+                "--context",
+                "FabricDbContext",
+                "--connection",
+                conn,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=1200,
+            env=env,
+        )
+
+        output = (process.stdout or "") + (process.stderr or "")
+        result["Execution"] = output.strip()
+        result["Success"] = process.returncode == 0
+
+        if process.returncode != 0:
+            result["Errors"] = (
+                f"EF migration failed with code {process.returncode}: "
+                f"{output[-2000:] if output else 'no output'}"
+            )
+    except subprocess.TimeoutExpired:
+        result["Errors"] = "EF migration execution timed out (1200s)"
+    except Exception as e:
+        result["Errors"] = f"EF migration ERROR: {str(e)}"
+
+    return result
+
+
 def execute_python_script(py_file: str, dry_run: bool = False) -> Dict[str, Any]:
     """Execute Python migration script"""
     result = {"Success": False, "Execution": "", "Errors": None}
@@ -607,6 +749,40 @@ def main():
     monitoring.mark_ready()
 
     validator = MigrationValidator(conn_parts)
+
+    if ENABLE_EF_MIGRATIONS:
+        logger.info("Running EF Core migration orchestration for Fabric.Data")
+        ef_result = execute_ef_migrations(conn_parts, DRY_RUN)
+        message_bus.publish_migration_event(
+            "migration_completed" if ef_result.get("Success") else "migration_failed",
+            {
+                "migration_id": EF_MIGRATION_ID,
+                "script_name": EF_MIGRATION_SCRIPT_NAME,
+                "error": ef_result.get("Errors"),
+            },
+        )
+
+        if not ef_result.get("Success"):
+            logger.error(
+                f"EF Core migration orchestration failed: {ef_result.get('Errors', 'Unknown error')}"
+            )
+            teams.send_notification(
+                "Migration Runner - EF Migration Failed",
+                f"EF Core orchestration failed: {ef_result.get('Errors', 'Unknown error')}",
+                "error",
+            )
+            monitoring.is_alive = False
+            message_bus.close()
+            sys.exit(1)
+        else:
+            logger.info("EF Core migrations applied successfully")
+            message_bus.cache_migration_state(
+                EF_MIGRATION_ID,
+                {
+                    "status": "completed",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+            )
 
     scripts = find_migration_scripts()
     total_scripts = len(scripts)

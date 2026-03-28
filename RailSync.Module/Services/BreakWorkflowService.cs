@@ -162,7 +162,7 @@ namespace RailSync.Module.Services
 
             var breakEntity = new ReconciliationBreakEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 BreakId = GenerateBreakId(now),
                 BreakType = request.BreakType,
                 PaymentId = request.PaymentId,
@@ -566,7 +566,7 @@ namespace RailSync.Module.Services
 
         private static string GenerateBreakId(DateTime timestamp)
         {
-            return $"BRK-{timestamp:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            return $"BRK-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private static string DetermineSeverity(CreateBreakRequest request)

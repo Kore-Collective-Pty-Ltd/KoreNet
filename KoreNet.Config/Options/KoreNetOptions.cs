@@ -69,7 +69,9 @@ public class CacheOptions
 }
 
 /// <summary>
-/// Messaging configuration options - Azure Service Bus (primary), Redis (fallback)
+/// Messaging configuration options - Azure Service Bus (sole event transport on KoreNet).
+/// PRODUCTION ENFORCEMENT: No RabbitMQ (not deployed in-cluster).
+/// No Redis pub/sub for eventing (Azure-managed Redis is cache-only via CacheOptions).
 /// </summary>
 public class MessagingOptions
 {
@@ -79,6 +81,20 @@ public class MessagingOptions
     public string SubscriptionName { get; set; } = "korenet-api";
     public bool EnableMessageBus { get; set; } = true;
     public bool EnableServiceBus { get; set; } = true;
-    public bool EnableRedis { get; set; } = true;
+
+    /// <summary>
+    /// DEPRECATED: Redis is not used as an event transport on KoreNet Azure.
+    /// Azure-managed Redis is used for cache only (see CacheOptions).
+    /// This property exists for backward compatibility and is always false.
+    /// </summary>
+    [Obsolete("Redis is not an event transport on KoreNet. Use CacheOptions for Azure Redis Cache.")]
+    public bool EnableRedis { get; set; } = false;
+
+    /// <summary>
+    /// DEPRECATED: RabbitMQ is not deployed in-cluster on KoreNet Azure.
+    /// All eventing goes through Azure Service Bus.
+    /// This property exists for backward compatibility and is always false.
+    /// </summary>
+    [Obsolete("RabbitMQ is not deployed on KoreNet. Use Azure Service Bus.")]
     public bool EnableRabbitMQ { get; set; } = false;
 }

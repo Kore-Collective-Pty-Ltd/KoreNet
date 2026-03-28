@@ -9,6 +9,12 @@ using RabbitMQ.Client.Events;
 
 namespace KoreNet.Messaging.RabbitMQ;
 
+/// <summary>
+/// DEPRECATED: RabbitMQ is not deployed in-cluster on KoreNet Azure infrastructure.
+/// All event-driven communication goes through Azure Service Bus (ServiceBusEventBus).
+/// This class is retained for migration reference only and is NOT registered in DI.
+/// </summary>
+[Obsolete("RabbitMQ is not deployed on KoreNet Azure. Use ServiceBusEventBus via Azure Service Bus.")]
 public class RabbitMQEventBus : IEventBus
 {
     private readonly ILogger<RabbitMQEventBus> _logger;
