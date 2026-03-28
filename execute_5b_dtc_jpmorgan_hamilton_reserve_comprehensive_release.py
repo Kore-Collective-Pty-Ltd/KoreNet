@@ -2732,7 +2732,7 @@ class FiveBillionDTCComprehensiveRelease:
                 output_dir=str(self.output_dir),
             )
             
-            filename = f"5B_DTC_JPMorgan_HamiltonReserve_PayPack_v7.7.7_{self.timestamp_str}.pdf"
+            filename = f"5B_DTC_JPMorgan_HamiltonReserve_PayPack_v77.7.7_{self.timestamp_str}.pdf"
             pdf_path = template.generate(filename=filename)
             
             logger.info(f"  Final Pack PDF Generated: {pdf_path}")
@@ -2760,7 +2760,7 @@ class FiveBillionDTCComprehensiveRelease:
             "total_workflows": 13,
             "workflows_completed": 13,
             "deep_downstream_root_trace": True,
-            "pay_pack_version": "7.7.7",
+            "pay_pack_version": "77.7.7",
             "amount_released": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
             "source_bank": TRANSFER_CONFIG["source"]["name"],
@@ -2881,7 +2881,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info(f"✓ Deep Downstream Root Trace: 23 hops traced (depth 0-22, hash-chained)")
         logger.info("")
         logger.info(f"Status: ALL 13 WORKFLOWS COMPLETE (incl. Clearstream + Euroclear CSD + Nexus + LexisNexis + Root Trace)")
-        logger.info(f"Pay Pack Version: 7.7.7")
+        logger.info(f"Pay Pack Version: 77.7.7")
         logger.info(f"Settlement: T+0 COMPLETED")
         logger.info(f"Funds Status: CREDITED AND SPENDABLE")
         logger.info("")
