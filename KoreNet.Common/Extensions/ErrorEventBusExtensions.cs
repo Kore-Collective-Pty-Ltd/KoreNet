@@ -39,6 +39,7 @@ public static class ErrorEventBusExtensions
         var connectionString = configuration["AzureServiceBus:ConnectionString"]
             ?? configuration["ConnectionStrings:AzureServiceBus"]
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
             ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=${AZURE_SERVICEBUS_KEY}";
 
         var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
