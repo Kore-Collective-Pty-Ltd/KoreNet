@@ -54,21 +54,21 @@ app.MapGrpcReflectionService();
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+    version = "777.7.7",
     state = "gbcc-authority-control-plane"
 }));
 
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+    version = "777.7.7",
     controlPlaneMode = "STANDARD"
 }));
 
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+    version = "777.7.7",
     liveEnforcement = true
 }));
 
@@ -78,7 +78,7 @@ app.MapGet("/api/gbcc/banks", async (IGBCCPerBankAutomationService gbccService) 
     return Results.Ok(new {
         status = "operational",
         module = "GBCC-PerBankAutomation",
-        version = "77.7.7",
+        version = "777.7.7",
         bankCount = profiles.Count,
         banks = profiles.Select(p => new {
             bankCode = p.BankCode,
@@ -293,7 +293,7 @@ app.MapPost("/api/v1/compliance/activate", async (
 app.MapGet("/api/gbcc/status", () => Results.Ok(new {
     status = "operational",
     module = "GBCC-PerBankAutomation",
-    version = "77.7.7",
+    version = "777.7.7",
     controlPlaneMode = Environment.GetEnvironmentVariable("GBCC_MODE") ?? "STANDARD",
     liveEnforcement = Environment.GetEnvironmentVariable("LIVE_ENFORCEMENT") ?? "true",
     dryRun = Environment.GetEnvironmentVariable("DRY_RUN") ?? "false",

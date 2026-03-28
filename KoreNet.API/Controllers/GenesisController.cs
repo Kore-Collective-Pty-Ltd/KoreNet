@@ -7,7 +7,7 @@ namespace KoreNet.API.Controllers;
 /// <summary>
 /// Genesis Anchor Controller for Phase 1 Genesis Anchoring.
 /// Provides REST endpoints for immutable genesis state anchoring.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 777.7.7 - Phase 1 Genesis Anchoring
 /// 
 /// Endpoints:
 ///   POST /api/genesis/seal - Create a new genesis anchor (new epoch)
@@ -377,7 +377,7 @@ public class GenesisController : ControllerBase
     }
 
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "Genesis", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "Genesis", timestamp = DateTime.UtcNow, version = "777.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "Genesis", checks = new[] { "database", "cache", "messaging" } });

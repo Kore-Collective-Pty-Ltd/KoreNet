@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Generate Pay Pack PDF v77.7.7 - Kairos & Schwab Payment Consolidation
+Generate Pay Pack PDF v777.7.7 - Kairos & Schwab Payment Consolidation
 
 Consolidates:
 - 6 Kairos payments -> Common Bank of America account 325187123637
 - 3 Charles Schwab payments -> Common Charles Schwab account 4055-3953
 
-Uses the locked-in Pay Pack v77.7.7 template with comprehensive 22-page format.
+Uses the locked-in Pay Pack v777.7.7 template with comprehensive 22-page format.
 Each PDF is branded with the sender/source bank's corporate branding on Kore Collective letterhead.
 """
 
@@ -229,7 +229,7 @@ class FinalPackPDFGenerator:
         time_str = self.timestamp.strftime("%H:%M:%S")
 
         # PAGE 1: TRANSACTION DETAILS
-        story.append(Paragraph('PAY PACK PDF v77.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
+        story.append(Paragraph('PAY PACK PDF v777.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
         story.append(Paragraph(f'SENDER BRANDED: {self.tx["originator_bank"].upper()}', styles['SubHeader']))
         story.append(Spacer(1, 0.1 * inch))
         story.append(self._uetr_receiver_banner(styles))
@@ -1014,7 +1014,7 @@ class FinalPackPDFGenerator:
             styles['Body']
         ))
         story.append(Spacer(1, 0.1 * inch))
-        story.append(Paragraph("END OF PAY PACK PDF v77.7.7", styles['Footer']))
+        story.append(Paragraph("END OF PAY PACK PDF v777.7.7", styles['Footer']))
 
         doc.build(story, onFirstPage=self._create_page_template, onLaterPages=self._create_page_template)
         return output_path
@@ -1170,7 +1170,7 @@ def main():
     output_base.mkdir(parents=True, exist_ok=True)
 
     print("=" * 100)
-    print("GENERATING PAY PACK PDF v77.7.7 - KAIROS & SCHWAB PAYMENT CONSOLIDATION")
+    print("GENERATING PAY PACK PDF v777.7.7 - KAIROS & SCHWAB PAYMENT CONSOLIDATION")
     print("=" * 100)
 
     all_transactions = []
@@ -1182,7 +1182,7 @@ def main():
     generated = []
     total = len(all_transactions)
     for idx, (label, tx_data, filename_prefix) in enumerate(all_transactions, 1):
-        print(f"\n[{idx}/{total}] Generating Pay Pack v77.7.7 for {label}...")
+        print(f"\n[{idx}/{total}] Generating Pay Pack v777.7.7 for {label}...")
         generator = FinalPackPDFGenerator(tx_data)
         ts = generator.timestamp_str
         output_path = str(output_base / f"PAY_PACK_V777_{filename_prefix}_{ts}.pdf")
@@ -1191,7 +1191,7 @@ def main():
         print(f"  -> {result}")
 
     print("\n" + "=" * 100)
-    print(f"ALL {total} PAY PACK PDFs v77.7.7 GENERATED SUCCESSFULLY")
+    print(f"ALL {total} PAY PACK PDFs v777.7.7 GENERATED SUCCESSFULLY")
     print("=" * 100)
     for i, path in enumerate(generated, 1):
         print(f"  [{i}] {path}")

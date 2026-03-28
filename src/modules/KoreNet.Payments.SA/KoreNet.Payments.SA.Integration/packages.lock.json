@@ -352,13 +352,13 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.common": {
@@ -370,13 +370,13 @@
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.governance": {
@@ -411,13 +411,13 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Bankserv.SA.Core": "[7.7.7, )",
-          "KoreNet.Channel.SA.Core": "[7.7.7, )",
-          "KoreNet.Compliance.SA.Core": "[7.7.7, )",
-          "KoreNet.GLControl.SA.Core": "[7.7.7, )",
-          "KoreNet.Payments.SA.Core": "[7.7.7, )",
-          "KoreNet.Treasury.SA.Core": "[7.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[7.7.7, )",
+          "KoreNet.Bankserv.SA.Core": "[77.7.7, )",
+          "KoreNet.Channel.SA.Core": "[77.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[77.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[77.7.7, )",
+          "KoreNet.Payments.SA.Core": "[77.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[77.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
@@ -425,16 +425,16 @@
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.payments.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Governance": "[10.7.7, )",
-          "KoreNet.Payments.SA.Application": "[7.7.7, )",
-          "KoreNet.Payments.SA.Core": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Payments.SA.Application": "[77.7.7, )",
+          "KoreNet.Payments.SA.Core": "[77.7.7, )",
+          "KoreNet.Persistence.Postgres": "[77.7.7, )",
           "KoreNet.TransactionGate": "[10.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
@@ -478,13 +478,13 @@
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       }
     }

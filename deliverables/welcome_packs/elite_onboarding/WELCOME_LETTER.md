@@ -4,7 +4,7 @@
 
 **KORE COLLECTIVE PTY LTD**
 Registration No: 2020/118214/07
-KoreNet Omega Ultra Sovereign Edition v77.7.7
+KoreNet Omega Ultra Sovereign Edition v777.7.7
 
 ---
 
@@ -89,4 +89,4 @@ Registration No: 2020/118214/07
 
 *This is a system-generated document. Digital signatures apply.*
 *Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii*
-*KoreNet Omega Ultra Sovereign Edition v77.7.7*
+*KoreNet Omega Ultra Sovereign Edition v777.7.7*

@@ -9,7 +9,7 @@ namespace KoreNet.API.Services
     /// ULL (Universal Ledger Layer) Service — broadcasts through ALL transaction phases.
     /// Every phase transition triggers a ULL broadcast to all target systems:
     /// INITIATION → COMPLIANCE → POSTING → SETTLEMENT → NOSTRO_RECON → FINALITY
-    /// Version: 77.7.7
+    /// Version: 777.7.7
     /// </summary>
     public interface IUllService
     {
@@ -84,14 +84,14 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("ULL executing operation {Operation}", operation);
             await Task.CompletedTask;
-            return new { success = true, operation, timestamp = DateTime.UtcNow, version = "77.7.7" };
+            return new { success = true, operation, timestamp = DateTime.UtcNow, version = "777.7.7" };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("ULL getting status for {Id}", id);
             await Task.CompletedTask;
-            return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow, version = "77.7.7" };
+            return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow, version = "777.7.7" };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
@@ -108,7 +108,7 @@ namespace KoreNet.API.Services
             {
                 service = "ULL",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "777.7.7",
                 broadcastTargets = BroadcastTargets.Length,
                 phasesSupported = Enum.GetNames(typeof(UllTransactionPhase)).Length,
                 timestamp = DateTime.UtcNow

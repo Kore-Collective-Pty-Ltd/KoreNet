@@ -61,7 +61,7 @@ namespace Common.Fabric.Services
         private const string INVESTEC_SWIFT = "IVESZAJJ";
         private const string INVESTEC_BANK_NAME = "Investec Bank Limited";
         private const int GFO_REQUIRED_OPERATIONS = 16;
-        private const string SERVICE_VERSION = "77.7.7";
+        private const string SERVICE_VERSION = "777.7.7";
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]
         {

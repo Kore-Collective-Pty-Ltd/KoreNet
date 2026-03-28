@@ -120,7 +120,7 @@ AZURE_ML_WORKSPACE="korenet-ml"
 helm upgrade --install korevault-credit-recon \
   Infrastructure/helm/korenet-umbrella/charts/korevault-credit-reconciliation \
   --namespace default \
-  --set image.tag=7.7.7 \
+  --set image.tag=77.7.7 \
   --wait --timeout 10m
 
 # Verify deployment
@@ -246,11 +246,11 @@ GET /api/EmergencyOverride/uncredited-transactions?limit=100
 
 ## Version
 
-**Current Version:** 7.7.7
+**Current Version:** 77.7.7
 
 **Release Date:** October 14, 2025
 
-**Container Image:** korenetsacr.azurecr.io/korevault-credit-reconciliation:7.7.7
+**Container Image:** korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7
 
 ## Support
 

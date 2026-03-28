@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-KoreNet Version Configuration v77.7.7
+KoreNet Version Configuration v777.7.7
 Central version management for all KoreNet modules
 """
 
 # System Version Information
-KORENET_VERSION = "77.7.7"
-MODULE_TAG = "77.7.7"
-CHART_VERSION = "77.7.7"
+KORENET_VERSION = "777.7.7"
+MODULE_TAG = "777.7.7"
+CHART_VERSION = "777.7.7"
 
 # Version metadata
 VERSION_INFO = {
@@ -22,32 +22,32 @@ VERSION_INFO = {
     "build_type": "production",
 }
 
-# Module versions - all aligned to 77.7.7
+# Module versions - all aligned to 777.7.7
 MODULE_VERSIONS = {
-    "korenet_core": "77.7.7",
-    "escrow_orchestrator": "77.7.7",
-    "transaction_processor": "77.7.7",
-    "kip_workflow": "77.7.7",
-    "payment_gateway": "77.7.7",
-    "database_layer": "77.7.7",
-    "smart_contracts": "77.7.7",
-    "api_gateway": "77.7.7",
-    "settlement_engine": "77.7.7",
-    "reconciliation_system": "77.7.7",
+    "korenet_core": "777.7.7",
+    "escrow_orchestrator": "777.7.7",
+    "transaction_processor": "777.7.7",
+    "kip_workflow": "777.7.7",
+    "payment_gateway": "777.7.7",
+    "database_layer": "777.7.7",
+    "smart_contracts": "777.7.7",
+    "api_gateway": "777.7.7",
+    "settlement_engine": "777.7.7",
+    "reconciliation_system": "777.7.7",
 }
 
 # Kubernetes/Helm Chart versions
 CHART_VERSIONS = {
-    "korenet-umbrella": "77.7.7",
-    "payment-processor": "77.7.7",
-    "escrow-contracts": "77.7.7",
-    "api-gateway": "77.7.7",
-    "database": "77.7.7",
-    "monitoring": "77.7.7",
-    "security": "77.7.7",
+    "korenet-umbrella": "777.7.7",
+    "payment-processor": "777.7.7",
+    "escrow-contracts": "777.7.7",
+    "api-gateway": "777.7.7",
+    "database": "777.7.7",
+    "monitoring": "777.7.7",
+    "security": "777.7.7",
 }
 
-# Feature flags for version 77.7.7
+# Feature flags for version 777.7.7
 FEATURE_FLAGS = {
     "escrow_smart_contracts": True,
     "legacy_transaction_support": True,  # Allow existing transactions to complete without ESC

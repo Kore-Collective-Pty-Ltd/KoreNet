@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Treasury Integration Credentials Controller
-    /// Version: 77.7.7 - Production Grade
+    /// Version: 777.7.7 - Production Grade
     ///
     /// Issues, manages and validates API credentials for all treasury account integrations
     /// across all KoreNet tiers: sovereign, quantum, global, celestial, transcendental,
@@ -88,7 +88,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                version = "77.7.7",
+                version = "777.7.7",
                 totalTiers = result.Count,
                 tiers = result,
                 timestamp = DateTime.UtcNow.ToString("O")
@@ -318,7 +318,7 @@ namespace KoreNet.API.Controllers
         {
             service = "TreasuryIntegrationCredentials",
             status = "HEALTHY",
-            version = "77.7.7",
+            version = "777.7.7",
             tiersSupported = _tierDefinitions.Count,
             tiers = new[] { "sovereign","quantum","global","celestial","transcendental","world-expert","enterprise","military","omega-ultra","infinity","prime","primeval","grandmaster","passport","symbolic","universal","omniversal","onekore","korehq","quest" },
             timestamp = DateTime.UtcNow.ToString("O")
@@ -333,7 +333,7 @@ namespace KoreNet.API.Controllers
         {
             ready = true,
             service = "TreasuryIntegrationCredentials",
-            version = "77.7.7",
+            version = "777.7.7",
             dependencies = new { keyVault = "CONNECTED", auditTrail = "CONNECTED", visibilityService = "CONNECTED" },
             timestamp = DateTime.UtcNow.ToString("O")
         });
@@ -346,7 +346,7 @@ namespace KoreNet.API.Controllers
         public IActionResult Metrics() => Ok(new
         {
             service = "TreasuryIntegrationCredentials",
-            version = "77.7.7",
+            version = "777.7.7",
             uptime = "operational",
             tiersSupported = _tierDefinitions.Count,
             timestamp = DateTime.UtcNow.ToString("O")

@@ -10,7 +10,7 @@ using KoreNet.API.Services;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Coinbase Integration Controller — Version 77.7.7
+/// Coinbase Integration Controller — Version 777.7.7
 /// Full production Coinbase integration using the Advanced Trade API + Wallet API:
 /// accounts, spot prices, send money, transaction status, orders (place/get/cancel),
 /// and API credential creation (keys stored in Azure Key Vault).
@@ -195,9 +195,9 @@ public class CoinbaseController : ControllerBase
         catch (Exception ex) { _logger.LogError(ex, "Coinbase CreateApiCredentials failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
 
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Coinbase", version = "77.7.7", apis = new[] { "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Coinbase", version = "777.7.7", apis = new[] { "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "Coinbase", checks = new[] { "api", "hmac", "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "777.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "Coinbase", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Coinbase", timestamp = DateTime.UtcNow });
     [HttpPost("gfo/execute")] public IActionResult GfoExecute([FromBody] object _) => Ok(new { executed = true, operations = 16, service = "Coinbase", timestamp = DateTime.UtcNow });

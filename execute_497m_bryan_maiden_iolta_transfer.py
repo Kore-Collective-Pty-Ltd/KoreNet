@@ -142,7 +142,7 @@ class KoreNetPaymentExecutor:
                 "transactionReference": payment_config.get('transactionReference', 'KOPS1-ACH-20260319-155B4F'),
                 "transferType": payment_config.get('transferType', 'ACH_DIRECT_DEBIT'),
                 "settlementType": payment_config.get('settlementType', 'T+0'),
-                "orchestrator": payment_config.get('orchestrator', 'Go-Live Autonomous Orchestrator v77.7.7'),
+                "orchestrator": payment_config.get('orchestrator', 'Go-Live Autonomous Orchestrator v777.7.7'),
                 "amount": payment_config.get('amount', '497000000.00'),
                 "currency": payment_config.get('currency', 'USD'),
                 "amountFormatted": payment_config.get('amountFormatted', 'USD 497,000,000.00'),

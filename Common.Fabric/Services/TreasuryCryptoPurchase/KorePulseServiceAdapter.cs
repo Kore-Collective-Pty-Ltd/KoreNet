@@ -56,7 +56,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     payload,
                     timestamp,
                     source = "TreasuryCryptoPurchase",
-                    version = "77.7.7"
+                    version = "777.7.7"
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(eventPayload, new JsonSerializerOptions

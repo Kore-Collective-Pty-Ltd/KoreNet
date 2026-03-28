@@ -10,7 +10,7 @@ using KoreNet.API.Services;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// PayShap Integration Controller — Version 77.7.7
+/// PayShap Integration Controller — Version 777.7.7
 /// Full production PayShap instant payment rail integration (PASA/SARB, South Africa).
 /// Supports: instant credit push payments (≤ R3,000), Request to Pay (RTP),
 /// proxy resolution (cellphone/ID/email → bank account), QR code payments,
@@ -122,9 +122,9 @@ public class PayShapController : ControllerBase
         return Ok(new { success = true, rail = "PayShap", dailyLimitZar = 3000, perTransactionLimitZar = 3000, settlementTargetMs = 850, banks, count = banks.Length, timestamp = DateTime.UtcNow });
     }
 
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "PayShap", version = "77.7.7", rail = "PASA_SAMOS", currency = "ZAR", timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "PayShap", version = "777.7.7", rail = "PASA_SAMOS", currency = "ZAR", timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "PayShap", checks = new[] { "pasa_api", "hmac", "samos_rtgs" }, timestamp = DateTime.UtcNow });
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "PayShap", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "PayShap", version = "777.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "PayShap", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "PayShap", timestamp = DateTime.UtcNow });
     [HttpPost("gfo/execute")] public IActionResult GfoExecute([FromBody] object _) => Ok(new { executed = true, operations = 16, service = "PayShap", timestamp = DateTime.UtcNow });

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF Generator v77.7.7
+Pay Pack PDF Generator v777.7.7
 Generates comprehensive payment documentation for each production payment including:
 - MT103 Official Customer Copy with barcode
 - PACS.008 Message
@@ -398,7 +398,7 @@ def generate_pacs008(payment, uetr, kore_id):
     return pacs008
 
 def create_pay_pack_pdf(payment):
-    """Generate comprehensive Pay Pack PDF v77.7.7 for a payment"""
+    """Generate comprehensive Pay Pack PDF v777.7.7 for a payment"""
     
     uetr = generate_uetr()
     kore_id = generate_kore_id()
@@ -427,7 +427,7 @@ def create_pay_pack_pdf(payment):
     
     # PAGE 1: COVER PAGE
     elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title777']))
-    elements.append(Paragraph("PAY PACK DOCUMENTATION v77.7.7", styles['Title777']))
+    elements.append(Paragraph("PAY PACK DOCUMENTATION v777.7.7", styles['Title777']))
     elements.append(Spacer(1, 10*mm))
     
     cover_data = [
@@ -636,7 +636,7 @@ def create_pay_pack_pdf(payment):
 
 def main():
     print("=" * 60)
-    print("PAY PACK PDF GENERATOR v77.7.7")
+    print("PAY PACK PDF GENERATOR v777.7.7")
     print("=" * 60)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Payments to Process: {len(PAYMENTS)}")
@@ -655,7 +655,7 @@ def main():
     
     # Save summary
     summary = {
-        "generator": "PAY_PACK_PDF_v77.7.7",
+        "generator": "PAY_PACK_PDF_v777.7.7",
         "generated_at": datetime.now().isoformat(),
         "total_payments": len(PAYMENTS),
         "output_directory": OUTPUT_DIR,
