@@ -50,7 +50,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var service = new IdempotencyService(_idempotencyRepoMock.Object, _idempotencyLoggerMock.Object);
 
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16));
+            var uetr = Guid.NewGuid();
             var keyComponents = new Dictionary<string, object?>
             {
                 ["uetr"] = uetr.ToString("N"),
@@ -75,11 +75,11 @@ namespace RailSync.Module.Tests
             // Simulate registration
             var registeredKey = new IdempotencyKeyEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 IdempotencyKey = idempotencyKey,
                 Source = "SWIFT",
                 EventType = "MT103",
-                FirstEventId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                FirstEventId = Guid.NewGuid(),
                 FirstSeenAt = DateTime.UtcNow,
                 LastSeenAt = DateTime.UtcNow,
                 OccurrenceCount = 1
@@ -110,14 +110,14 @@ namespace RailSync.Module.Tests
 
             var keyComponents1 = new Dictionary<string, object?>
             {
-                ["uetr"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                ["uetr"] = Guid.NewGuid().ToString("N"),
                 ["message_type"] = "MT103",
                 ["amount"] = 100000m
             };
 
             var keyComponents2 = new Dictionary<string, object?>
             {
-                ["uetr"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                ["uetr"] = Guid.NewGuid().ToString("N"),
                 ["message_type"] = "MT103",
                 ["amount"] = 100000m
             };
@@ -136,7 +136,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var service = new IdempotencyService(_idempotencyRepoMock.Object, _idempotencyLoggerMock.Object);
 
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16));
+            var uetr = Guid.NewGuid();
             var keyComponents = new Dictionary<string, object?>
             {
                 ["uetr"] = uetr.ToString("N"),
@@ -169,7 +169,7 @@ namespace RailSync.Module.Tests
 
             var payment = new CanonicalPaymentEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 KoreId = "KORE-TXN-TEST0001-0001",
                 RailSyncState = RailSyncStates.UNSEEN
             };
@@ -334,7 +334,7 @@ namespace RailSync.Module.Tests
 
             var externalEvent = new ExternalEventEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Source = "SWIFT",
                 EventType = "MT910",
                 Uetr = null, // Missing UETR
@@ -347,7 +347,7 @@ namespace RailSync.Module.Tests
 
             var candidatePayment = new CanonicalPaymentEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 KoreId = "KORE-TXN-TEST0002-0001",
                 ExpectedNetAmount = 100000m,
                 Currency = "EUR",
@@ -385,7 +385,7 @@ namespace RailSync.Module.Tests
 
             var externalEvent = new ExternalEventEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Source = "SWIFT",
                 EventType = "MT910",
                 Uetr = null,
@@ -433,9 +433,9 @@ namespace RailSync.Module.Tests
 
             var payments = new List<CanonicalPaymentEntity>
             {
-                new CanonicalPaymentEntity { Id = new Guid(RandomNumberGenerator.GetBytes(16)), ExpectedNetAmount = 50000m, Currency = "EUR", Trn = "REF001" },
-                new CanonicalPaymentEntity { Id = new Guid(RandomNumberGenerator.GetBytes(16)), ExpectedNetAmount = 30000m, Currency = "EUR", Trn = "REF002" },
-                new CanonicalPaymentEntity { Id = new Guid(RandomNumberGenerator.GetBytes(16)), ExpectedNetAmount = 20000m, Currency = "EUR", Trn = "REF003" }
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 50000m, Currency = "EUR", Trn = "REF001" },
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 30000m, Currency = "EUR", Trn = "REF002" },
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 20000m, Currency = "EUR", Trn = "REF003" }
             };
 
             // Act - Allocate statement lines to payments
@@ -460,8 +460,8 @@ namespace RailSync.Module.Tests
 
             var payments = new List<CanonicalPaymentEntity>
             {
-                new CanonicalPaymentEntity { Id = new Guid(RandomNumberGenerator.GetBytes(16)), ExpectedNetAmount = 50000m, Currency = "EUR" },
-                new CanonicalPaymentEntity { Id = new Guid(RandomNumberGenerator.GetBytes(16)), ExpectedNetAmount = 50000m, Currency = "EUR" }
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 50000m, Currency = "EUR" },
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 50000m, Currency = "EUR" }
             };
 
             // Act
@@ -521,7 +521,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var reversal = new ReversalEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 ReversalType = ReversalTypes.RETURN_POST_SETTLEMENT,
                 OriginalAmount = 100000m,
                 RecoveryConfirmed = false,
@@ -541,7 +541,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var reversal = new ReversalEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 ReversalType = ReversalTypes.RETURN_POST_SETTLEMENT,
                 OriginalAmount = 100000m,
                 RecoveryConfirmed = true,
@@ -562,7 +562,7 @@ namespace RailSync.Module.Tests
             // Arrange - Pre-settlement rejection (funds never left)
             var reversal = new ReversalEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 ReversalType = ReversalTypes.REJECT_PRE_SETTLEMENT,
                 OriginalAmount = 100000m,
                 RecoveryConfirmed = true // Auto-confirmed for pre-settlement
@@ -669,7 +669,7 @@ namespace RailSync.Module.Tests
             // First replay
             var payment1 = new CanonicalPaymentEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 KoreId = "KORE-TXN-REPLAY001-0001",
                 RailSyncState = RailSyncStates.UNSEEN
             };
@@ -742,7 +742,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var breakEntity = new ReconciliationBreakEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 BreakId = "BRK-20260128-TEST0001",
                 BreakType = BreakTypes.UNMATCHED_ARTIFACT,
                 Status = BreakStatus.OPEN,
@@ -806,7 +806,7 @@ namespace RailSync.Module.Tests
             // Arrange
             var service = new IdempotencyService(_idempotencyRepoMock.Object, _idempotencyLoggerMock.Object);
 
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
             var keyComponents = new Dictionary<string, object?>
             {
                 ["payment_id"] = paymentId.ToString(),

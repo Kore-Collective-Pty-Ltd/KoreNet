@@ -47,7 +47,7 @@ public enum SurvivabilityLevel
 
 public class SurvivableFinancialOSState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     public string KoreNetAuthority { get; set; } = "SINGLE_SOURCE_OF_TRUTH";
@@ -87,7 +87,7 @@ public class SurvivableFinancialOSState
 
 public class SurvivabilityAssessment
 {
-    public string AssessmentId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string AssessmentId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime AssessmentTimestamp { get; set; } = DateTime.UtcNow;
     
     // Can the system survive losing:
@@ -121,7 +121,7 @@ public class SurvivabilityAssessment
 
 public class UnifiedAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public int Phase { get; set; }
     public string PhaseName { get; set; } = string.Empty;
     public string AlertType { get; set; } = string.Empty;
@@ -154,7 +154,7 @@ public class PhaseHealthSummary
 
 public class SurvivabilityReport
 {
-    public string ReportId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string ReportId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     

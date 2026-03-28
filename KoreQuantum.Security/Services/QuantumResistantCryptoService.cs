@@ -57,7 +57,7 @@ namespace KoreQuantum.Security.Services
         {
             _logger.LogInformation("Generating quantum-resistant key pair using algorithm {Algorithm} via Azure Key Vault HSM", algorithm);
             
-            var keyId = $"KORE-QKP-{algorithm}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+            var keyId = $"KORE-QKP-{algorithm}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
             
             var (privateKeyMaterial, publicKeyMaterial) = algorithm switch
             {

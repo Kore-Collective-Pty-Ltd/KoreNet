@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinRedValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinRed",
-                   configuration["KoreChain:Validators:BitcoinRed:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinRed:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinRed:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinRed:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinRed:PrivateKey"])
         {
         }

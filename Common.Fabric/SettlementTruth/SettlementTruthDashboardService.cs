@@ -393,7 +393,7 @@ namespace Common.Fabric.SettlementTruth
                 _legalNoticesSent++;
                 _legalIncidents.Add(new LegalIncidentSummary
                 {
-                    IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                    IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                     KoreId = koreId,
                     IncidentType = noticeType.ToString(),
                     Status = "ISSUED",

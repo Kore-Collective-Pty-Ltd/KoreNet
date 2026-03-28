@@ -120,7 +120,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("SETTLE");
-            var settlementId = $"UMA-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var settlementId = $"UMA-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Processing UMA settlement {SettlementId} from {SenderUma} to {ReceiverUma}, TraceId: {TraceId}",
@@ -301,7 +301,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("TREASURY");
-            var bookingId = $"UMA-TREAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var bookingId = $"UMA-TREAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Processing UMA treasury booking {BookingId} for {UmaAddress}, TraceId: {TraceId}",
@@ -326,7 +326,7 @@ namespace Common.Fabric.Services
                 var treasuryRequest = new TreasuryBookingPostRequest
                 {
                     KoreId = request.KoreId ?? beneficiaryResult.KoreId,
-                    Uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
                     Amount = request.Amount,
                     Currency = request.Currency,
                     BeneficiaryName = beneficiaryResult.BeneficiaryName,
@@ -452,7 +452,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("ESCROW");
-            var escrowId = $"UMA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var escrowId = $"UMA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Creating UMA escrow {EscrowId} for {BeneficiaryUma}, TraceId: {TraceId}",
@@ -935,7 +935,7 @@ namespace Common.Fabric.Services
 
         private static string GenerateTraceId(string prefix)
         {
-            return $"UMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..48].ToUpper();
+            return $"UMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}"[..48].ToUpper();
         }
 
         private static string GenerateGenesisHash()

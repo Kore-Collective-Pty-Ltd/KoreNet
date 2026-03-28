@@ -21,7 +21,7 @@ namespace KoreReconcile.Core.Models
         {
             var payload = new EscalationInstructionPayload
             {
-                PayloadId = $"ESC-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                PayloadId = $"ESC-INST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 GeneratedAt = DateTime.UtcNow,
                 Version = "1.0.0",
                 IncidentId = context.IncidentId,

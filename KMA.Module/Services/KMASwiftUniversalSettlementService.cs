@@ -192,7 +192,7 @@ namespace KMA.Module.Services
                         ["sourceAccount"] = request.SourceAccount,
                         ["destinationAccount"] = request.DestinationAccount,
                         ["rail"] = request.PreferredRail,
-                        ["uetr"] = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                        ["uetr"] = request.UETR ?? Guid.NewGuid().ToString()
                     },
                     ct);
 
@@ -218,7 +218,7 @@ namespace KMA.Module.Services
                 result.Success = genesisResult.Success;
                 result.SettlementId = $"SWIFT-{koreId}";
                 result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
                 result.SettledAmount = request.Amount;
                 result.SettledCurrency = request.Currency;
                 result.SettledAt = DateTime.UtcNow;
@@ -277,7 +277,7 @@ namespace KMA.Module.Services
                                     SourceAccount = request.SenderKmaAddress,
                                     DestinationAccount = request.ReceiverKmaAddress,
                                     PreferredRail = "SWIFT-GPI",
-                                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                                    UETR = Guid.NewGuid().ToString()
                                 }, ct);
 
                                 return new KMASwiftTransferResult
@@ -337,7 +337,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"INFINITY-{request.InfinityAccountId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "KORE-INSTANT",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftInfinityPullResult
@@ -397,7 +397,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"TREASURY-{request.TreasuryId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "SWIFT-GPI",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftTreasuryPullResult
@@ -460,7 +460,7 @@ namespace KMA.Module.Services
                     SourceAccount = request.SourceKmaAddress,
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = bridge,
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftCryptoConversionResult
@@ -1251,7 +1251,7 @@ namespace KMA.Module.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransactionHash(string koreId)

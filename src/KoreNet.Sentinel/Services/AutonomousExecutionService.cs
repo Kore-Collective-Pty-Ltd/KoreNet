@@ -335,7 +335,7 @@ public class AutonomousExecutionService : IAutonomousExecutionService
     private string GenerateHumanGateRequestId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"HG-{timestamp}-{random}";
     }
 }

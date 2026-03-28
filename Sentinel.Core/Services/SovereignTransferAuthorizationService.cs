@@ -56,7 +56,7 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
             };
         }
 
-        var authorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+        var authorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
         await _auditLogService.LogAsync(
             "SOVEREIGN_TRANSFER_AUTHORIZED",
@@ -124,7 +124,7 @@ public class SovereignTransferAuthorizationService : ISovereignTransferAuthoriza
         string authorizationMethod)
     {
         var koreId = await _koreIdValidation.GenerateKoreIDAsync();
-        var recordId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+        var recordId = $"REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
         var record = new SovereignTransferAuditRecord
         {
