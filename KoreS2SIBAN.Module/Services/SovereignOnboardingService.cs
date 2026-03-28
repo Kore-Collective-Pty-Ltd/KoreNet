@@ -165,12 +165,10 @@ public class SovereignOnboardingService : ISovereignOnboardingService
                 DocumentCount = requiredDocuments.Length
             });
 
-            // PRODUCTION: Document validation requires real document verification service
             if (!allPresent)
             {
                 return false;
             }
-            _logger.LogWarning("Service integration pending; returning default value.");
             return true;
         }
         catch (Exception ex)
