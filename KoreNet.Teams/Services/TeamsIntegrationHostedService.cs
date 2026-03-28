@@ -62,6 +62,12 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
             return;
         }
 
+        if (!ServiceBusConnectionStringLooksValid(_options.ServiceBus.ConnectionString))
+        {
+            _logger.LogWarning("Service Bus connection string appears invalid/placeholder. Teams integration event processing disabled.");
+            return;
+        }
+
         try
         {
             await InitializeServiceBusAsync(stoppingToken);
@@ -135,6 +141,20 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         _caseProcessor.ProcessErrorAsync += ProcessErrorAsync;
 
         _logger.LogInformation("Service Bus connection initialized");
+    }
+
+    private static bool ServiceBusConnectionStringLooksValid(string value)
+    {
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("${", StringComparison.Ordinal) ||
+            trimmed.StartsWith("#{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return trimmed.Contains("Endpoint=", StringComparison.OrdinalIgnoreCase) &&
+               (trimmed.Contains("SharedAccessKey=", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.Contains("SharedAccessSignature=", StringComparison.OrdinalIgnoreCase));
     }
 
     private async Task StartProcessorsAsync(CancellationToken cancellationToken)
