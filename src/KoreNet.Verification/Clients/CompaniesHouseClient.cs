@@ -90,6 +90,10 @@ public class CompaniesHouseClient
 
             return record;
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error looking up Companies House company: {CompanyNumber}", companyNumber);
@@ -138,6 +142,10 @@ public class CompaniesHouseClient
                 }
             }
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error searching Companies House: {Query}", query);
@@ -179,6 +187,10 @@ public class CompaniesHouseClient
                     });
                 }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {

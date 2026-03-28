@@ -27,7 +27,10 @@ public partial class CipcClient
     /// - Knnnnnnnnn       (e.g., K2020118214)
     /// </summary>
     [GeneratedRegex(@"^\d{4}/\d{5,6}/\d{2}$")]
-    private static partial Regex CipcFormatRegex();
+    private static partial Regex CipcSlashFormatRegex();
+
+    [GeneratedRegex(@"^K\d{10}$", RegexOptions.IgnoreCase)]
+    private static partial Regex CipcKFormatRegex();
 
     public CipcClient(
         HttpClient httpClient,
@@ -43,7 +46,8 @@ public partial class CipcClient
     /// </summary>
     public bool IsValidFormat(string registrationNumber)
     {
-        return CipcFormatRegex().IsMatch(registrationNumber);
+        return CipcSlashFormatRegex().IsMatch(registrationNumber) ||
+               CipcKFormatRegex().IsMatch(registrationNumber);
     }
 
     /// <summary>
@@ -81,20 +85,19 @@ public partial class CipcClient
     /// </summary>
     public static CipcRegistrationComponents? ParseRegistrationNumber(string registrationNumber)
     {
-        var match = CipcFormatRegex().Match(registrationNumber);
-        if (!match.Success)
-            return null;
-
-        var parts = registrationNumber.Split('/');
-        if (parts.Length != 3)
-            return null;
-
-        return new CipcRegistrationComponents
+        // Try slash format: YYYY/NNNNNN/NN
+        if (CipcSlashFormatRegex().IsMatch(registrationNumber))
         {
-            Year = parts[0],
-            SequenceNumber = parts[1],
-            TypeCode = parts[2],
-            TypeDescription = parts[2] switch
+            var parts = registrationNumber.Split('/');
+            if (parts.Length != 3)
+                return null;
+
+            return new CipcRegistrationComponents
+            {
+                Year = parts[0],
+                SequenceNumber = parts[1],
+                TypeCode = parts[2],
+                TypeDescription = parts[2] switch
             {
                 "06" => "Close Corporation",
                 "07" => "Private Company (Pty) Ltd",
@@ -107,6 +110,21 @@ public partial class CipcClient
                 _ => $"Unknown type ({parts[2]})"
             }
         };
+        }
+
+        // Try K-format: Knnnnnnnnn (e.g., K2020118214)
+        if (CipcKFormatRegex().IsMatch(registrationNumber))
+        {
+            return new CipcRegistrationComponents
+            {
+                Year = registrationNumber[1..5],
+                SequenceNumber = registrationNumber[5..],
+                TypeCode = string.Empty,
+                TypeDescription = "K-format (type code not embedded)"
+            };
+        }
+
+        return null;
     }
 
     private static CompanyRegistrationRecord CreateUnverifiedRecord(
