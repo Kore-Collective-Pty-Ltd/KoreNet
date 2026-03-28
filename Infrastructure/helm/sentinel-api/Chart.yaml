@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-api
 description: Sentinel API Helm Chart for KoreNet Platform
 type: application
-version: 777.7.7
-appVersion: "777.7.7"
+version: 7777.7.7
+appVersion: "7777.7.7"
 keywords:
   - sentinel
   - api

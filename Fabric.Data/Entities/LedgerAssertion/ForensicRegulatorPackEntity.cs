@@ -16,7 +16,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
     /// - Bank obligation mapping
     /// - Legal & regulatory annex
     /// 
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// </summary>
     [Table("forensic_regulator_pack", Schema = "treasury")]
     [Index(nameof(LedgerTruthEventId))]

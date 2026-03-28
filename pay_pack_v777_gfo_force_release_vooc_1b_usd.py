@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK PDF v777.7.7 — POST GFO FORCE FINAL RELEASE
+PAY PACK PDF v7777.7.7 — POST GFO FORCE FINAL RELEASE
 Transfer: VOOC-20260208-D6A24A14
 KoreID: KORE-TXN-E69F52AE-26020812
 UETR: a3e189c9-a0b2-42f2-8ae0-d70a6621929a
@@ -203,7 +203,7 @@ def generate_pay_pack():
     el.append(Paragraph(f"Issued by: {KORE_NAME} (Reg: {KORE_REG})", sub))
     el.append(Spacer(1, 2*mm))
     title = ParagraphStyle("T", parent=styles["Normal"], fontSize=12, fontName="Helvetica-Bold", textColor=colors.HexColor("#1a365d"), alignment=TA_CENTER, spaceAfter=2)
-    el.append(Paragraph("PAY PACK v777.7.7", title))
+    el.append(Paragraph("PAY PACK v7777.7.7", title))
     el.append(Paragraph("Post GFO Force Final Release — Beneficiary Ledger Confirmation", sub))
     el.append(Paragraph(f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", sub))
     el.append(Spacer(1, 4*mm))
@@ -220,7 +220,7 @@ def generate_pay_pack():
         [P("Value Date"), P(f"{VALUE_DATE} (T+0)")],
         [P("Settlement Type"), P("INTERNATIONAL — T+0 — GFO FORCE RELEASE")],
         [P("Risk Classification"), P("INTERNATIONAL")],
-        [P("Pay Pack Version"), PB("v777.7.7")],
+        [P("Pay Pack Version"), PB("v7777.7.7")],
     ]
     t = Table(rows, colWidths=[pw*0.25, pw*0.75])
     t.setStyle(ts_blue())
@@ -655,13 +655,13 @@ def generate_pay_pack():
         ft,
     ))
     el.append(Paragraph(
-        f"PAY PACK v777.7.7 | Post GFO Force Final Release | {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+        f"PAY PACK v7777.7.7 | Post GFO Force Final Release | {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
         f"Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
         ft,
     ))
 
     doc.build(el)
-    print(f"Pay Pack PDF v777.7.7 generated: {pdf_path}")
+    print(f"Pay Pack PDF v7777.7.7 generated: {pdf_path}")
     return pdf_path
 
 

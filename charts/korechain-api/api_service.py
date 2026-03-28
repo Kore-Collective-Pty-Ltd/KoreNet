@@ -15,7 +15,7 @@ log_level = os.getenv("LOG_LEVEL", "INFO").upper()
 logging.basicConfig(level=getattr(logging, log_level, logging.INFO))
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KoreChain API Service", version="77.7.7")
+app = FastAPI(title="KoreChain API Service", version="777.7.7")
 
 # Redis configuration for persistent storage
 REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis-master.korenet-prod.svc.cluster.local")
@@ -224,7 +224,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "korechain-api",
-        "version": "77.7.7",
+        "version": "777.7.7",
         "realtime": os.getenv("REALTIME", "true"),
         "blockHeight": len(blockchain_store["blocks"]),
         "mode": os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -233,7 +233,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "KoreChain API Service", "version": "77.7.7"}
+    return {"message": "KoreChain API Service", "version": "777.7.7"}
 
 
 # ULL Anchoring Endpoints

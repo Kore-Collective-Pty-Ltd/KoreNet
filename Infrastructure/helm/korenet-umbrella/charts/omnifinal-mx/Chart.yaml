@@ -1,8 +1,8 @@
 apiVersion: v2
 name: omnifinal-mx
 description: OmniFinal MX Universal Settlement - Production-ready payment execution with PASA rails logic for South African clearing
-version: 777.7.7
-appVersion: "777.7.7"
+version: 7777.7.7
+appVersion: "7777.7.7"
 keywords:
   - omnifinal
   - mx

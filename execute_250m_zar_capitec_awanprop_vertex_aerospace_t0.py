@@ -133,7 +133,7 @@ def get_auth_headers(lick_key=None, payload=None):
     headers = {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",
-        "X-KoreNet-Client": "t0-settlement/v777.7.7",
+        "X-KoreNet-Client": "t0-settlement/v7777.7.7",
         "X-KoreNet-Operation": "T0_FLASH_SETTLEMENT",
         "x-lick-ts": timestamp,
         "x-lick-variant": "HMAC-SHA256",

@@ -58,14 +58,14 @@ var app = builder.Build();
 
 // Health endpoints
 app.MapHealthChecks("/health");
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "genesis-reconcile", version = "777.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "genesis-reconcile", version = "77777.7.7" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
 
 // Status endpoint
 app.MapGet("/api/status", () => Results.Ok(new
 {
     service = "genesis-reconcile",
-    version = "777.7.7",
+    version = "77777.7.7",
     mode = Environment.GetEnvironmentVariable("GENESIS_MODE") ?? "RECONCILE",
     runId = Environment.GetEnvironmentVariable("GENESIS_RUN_ID") ?? "unknown",
     environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production",

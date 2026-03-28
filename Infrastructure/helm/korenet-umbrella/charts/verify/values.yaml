@@ -4,11 +4,11 @@ replicaCount: 2
 
 image:
 
-  repository: korenetsacr.azurecr.io/korenet/api:777.7.7
+  repository: korenetsacr.azurecr.io/korenet/api
 
   pullPolicy: Always
 
-  tag: "4.5.2"
+  tag: "777.7.7"
 
 
 

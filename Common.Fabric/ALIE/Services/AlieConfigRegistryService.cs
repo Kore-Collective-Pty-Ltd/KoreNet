@@ -21,7 +21,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
     private readonly IAlieConfigValidationService _validationService;
     private readonly ConcurrentDictionary<string, List<AlieConfigVersion>> _configStore = new();
     private static readonly object _registryLock = new();
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "777777.7.7";
 
     public AlieConfigRegistryService(
         ILogger<AlieConfigRegistryService> logger,

@@ -14,7 +14,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// SENTINEL ENFORCEMENT SERVICE (Section 4)
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// 
     /// ENFORCEMENT LOGIC:
     /// IF Proof_of_Credit == VALID

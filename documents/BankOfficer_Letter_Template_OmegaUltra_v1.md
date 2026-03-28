@@ -11,7 +11,7 @@
 
 **KORE COLLECTIVE PTY LTD**  
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*  
-*Version 777.7.7 - GLOBALLY ACTIVATED*
+*Version 7777.7.7 - GLOBALLY ACTIVATED*
 
 ---
 
@@ -210,7 +210,7 @@ The Kore Collective Sovereign DAO Cooperative certifies that all information pro
 
 **Kore Collective Pty Ltd**  
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*  
-*Version 777.7.7 - GLOBALLY ACTIVATED*
+*Version 7777.7.7 - GLOBALLY ACTIVATED*
 
 **Document ID:** [LETTER_ID]  
 **Generated:** [TIMESTAMP]  

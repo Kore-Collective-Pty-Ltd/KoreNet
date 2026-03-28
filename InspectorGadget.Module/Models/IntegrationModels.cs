@@ -26,7 +26,7 @@ public class SentinelModuleHealth
     public string ModuleName { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public double Latency { get; set; }
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "77777.7.7";
 }
 
 public class SentinelAIMetrics

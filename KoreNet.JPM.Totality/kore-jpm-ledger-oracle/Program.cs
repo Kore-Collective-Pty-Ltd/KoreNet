@@ -16,7 +16,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Ledger Oracle",
-        Version = "777.7.7",
+        Version = "77777.7.7",
         Description = "JPMorgan Chase Ledger Oracle - Real-time ledger synchronization, reconciliation, and APO state management",
         Contact = new OpenApiContact
         {
@@ -79,7 +79,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Ledger Oracle",
-    version = "777.7.7",
+    version = "77777.7.7",
     features = new[]
     {
         "Real-time Ledger Synchronization",

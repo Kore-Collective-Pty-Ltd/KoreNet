@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// Treasury Transfer Orchestrator API Controller.
     /// Provides endpoints for executing, validating, and querying T+0 treasury transfers.
     /// Supports INTRABANK, DOMESTIC, and SWIFT MT103 rails.
-    /// Version 777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+    /// Version 77777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
     /// </summary>
     [ApiController]
     [Route("api/treasury/transfer")]
@@ -430,7 +430,7 @@ namespace KoreNet.API.Controllers
             {
                 Status = "Healthy",
                 Service = "KoreCollective.TreasuryTransfer.Orchestrator",
-                Version = "777.7.7",
+                Version = "77777.7.7",
                 Timestamp = DateTime.UtcNow
             });
         }

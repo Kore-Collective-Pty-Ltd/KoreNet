@@ -19,7 +19,7 @@ using Common.Fabric.ULL;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Global Restriction Removal Orchestrator - Version 777.7.7
+    /// Global Restriction Removal Orchestrator - Version 77777.7.7
     /// 
     /// Comprehensive orchestration service for removing ALL types of restrictions, blocks, and blanket holds
     /// across the entire KoreNet ecosystem. This service provides a unified, blanket approach to releasing

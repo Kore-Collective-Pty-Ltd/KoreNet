@@ -334,11 +334,11 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "SAPaymentsReconciliation", status = "HEALTHY", version = "777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "SAPaymentsReconciliation", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "SAPaymentsReconciliation", version = "777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "SAPaymentsReconciliation", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

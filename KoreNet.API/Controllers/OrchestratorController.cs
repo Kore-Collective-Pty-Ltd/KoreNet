@@ -168,7 +168,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Orchestrator",
                 status = "HEALTHY",
-                version = "777.7.7",
+                version = "77777.7.7",
                 crossIntegration = new
                 {
                     sentinel = true, lick = true, uv = true, orchestrator = true,
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "Orchestrator",
-                version = "777.7.7",
+                version = "77777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -207,7 +207,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "Orchestrator",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

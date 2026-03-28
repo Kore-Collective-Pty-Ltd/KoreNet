@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 BULK FINALITY CLOSURE PIPELINE EXECUTION SCRIPT
-Version: 777.7.7
+Version: 7777.7.7
 
 Executes the complete Bulk Finality Closure pipeline for advancing all eligible
 transactions to terminal FINAL|VISIBLE|WITHDRAWABLE state.

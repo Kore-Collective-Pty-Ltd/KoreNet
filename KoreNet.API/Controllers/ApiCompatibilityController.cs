@@ -169,7 +169,7 @@ namespace KoreNet.API.Controllers
         #endregion
     
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "ApiCompatibility", timestamp = DateTime.UtcNow, version = "777.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "ApiCompatibility", timestamp = DateTime.UtcNow, version = "77777.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "ApiCompatibility", checks = new[] { "database", "cache", "messaging" } });

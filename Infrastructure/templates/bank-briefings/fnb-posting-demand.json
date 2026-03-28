@@ -1,6 +1,6 @@
 {
   "templateId": "FNB_POSTING_DEMAND_V1",
-  "templateVersion": "777.7.7",
+  "templateVersion": "7777.7.7",
   "bankCode": "FNB",
   "bankName": "First National Bank",
   "bankSwiftCode": "FIRNZAJJ",
@@ -85,6 +85,6 @@
   "metadata": {
     "createdAt": "2026-01-13T00:00:00Z",
     "createdBy": "KoreNet Ledger Assertion Engine",
-    "version": "777.7.7"
+    "version": "7777.7.7"
   }
 }

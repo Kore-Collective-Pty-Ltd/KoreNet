@@ -8,7 +8,7 @@ namespace KoreNet.Tools.Verify;
 /// <summary>
 /// KoreNet Genesis Anchor Offline Verifier CLI
 /// Verifies genesis.anchor.json files without requiring KoreNet access.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7777.7.7 - Phase 1 Genesis Anchoring
 /// 
 /// Usage:
 ///   korenet-verify genesis.anchor.json
@@ -18,12 +18,12 @@ namespace KoreNet.Tools.Verify;
 /// </summary>
 class Program
 {
-    private const string Version = "77.7.7";
+    private const string Version = "7777.7.7";
     private const string Banner = @"
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║                    KORENET GENESIS ANCHOR VERIFIER                            ║
 ║                         Offline Verification CLI                              ║
-║                            Version 77.7.7                                      ║
+║                            Version 7777.7.7                                      ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝
 ";
 

@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/ual
-  tag: 777.7.7
+  tag: 7777.7.7
   pullPolicy: Always
 replicaCount: 2
 service:
@@ -245,7 +245,7 @@ serviceAccount:
   automount: true
   name: ''
 ual:
-  version: 777.7.7
+  version: 7777.7.7
   moduleName: Universal Abstraction Layer
   description: Unified facade to all KoreNet Universal services
   features:

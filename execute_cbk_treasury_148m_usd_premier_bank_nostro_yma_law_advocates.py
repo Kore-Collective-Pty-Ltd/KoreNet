@@ -1561,7 +1561,7 @@ def generate_comprehensive_pdf(execution_results: Dict[str, Any]) -> str:
     
     KoreNet Payment Processing System - Central Bank of Kenya Treasury Services
     KORE COLLECTIVE PTY LTD - Registration: {KORE_COLLECTIVE_REG}
-    KORENET OMEGA ULTRA v777.7.7"""
+    KORENET OMEGA ULTRA v7777.7.7"""
     story.append(Paragraph(footer_text, normal_style))
 
     doc.build(story)

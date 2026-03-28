@@ -275,7 +275,7 @@ namespace Fabric.Data.Entities.CorePlatform
         public string ModuleType { get; set; } = string.Empty;
 
         [MaxLength(32)]
-        public string Version { get; set; } = "777.7.7";
+        public string Version { get; set; } = "77777.7.7";
 
         [MaxLength(32)]
         public string Status { get; set; } = "registered";

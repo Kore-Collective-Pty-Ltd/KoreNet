@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Standard Bank Treasury 3x EUR1M PACS.008/009 MX Transfers to KOMPENZA A.S. - Pay Pack PDF v777.7.7
+Standard Bank Treasury 3x EUR1M PACS.008/009 MX Transfers to KOMPENZA A.S. - Pay Pack PDF v7777.7.7
 ==================================================================================================
-KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v777.7.7
+KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7777.7.7
 
-Generate comprehensive Pay Pack PDF v777.7.7 with Bank Request Slips for each of the
+Generate comprehensive Pay Pack PDF v7777.7.7 with Bank Request Slips for each of the
 3 x EUR 1,000,000.00 PACS.008/009 MX transfers from Standard Bank of South Africa Limited Treasury to
 KOMPENZA A.S. across three Slovak banks (Tatra Banka, SLSP, CSOB).
 
@@ -252,7 +252,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "777.7.7",
+        "X-KoreNet-Version": "7777.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -322,11 +322,11 @@ class BarcodeFlowable(Flowable):
 
 
 # ============================================================================
-# PAY PACK PDF V777.7.7 GENERATION (PER BENEFICIARY)
+# PAY PACK PDF V7777.7.7 GENERATION (PER BENEFICIARY)
 # ============================================================================
 
 def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
-    """Generate comprehensive Pay Pack v777.7.7 PDF for a single transfer - SENDER BRANDED (Standard Bank of South Africa Limited)"""
+    """Generate comprehensive Pay Pack v7777.7.7 PDF for a single transfer - SENDER BRANDED (Standard Bank of South Africa Limited)"""
     if not REPORTLAB_AVAILABLE:
         print(f"[PDF] reportlab not available, skipping PDF generation for beneficiary {index + 1}")
         return ""
@@ -452,7 +452,7 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     # PAGE 1: Transaction Details
     # =========================================================================
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V777.7.7 - T+0 PACS.008/009 MX SETTLEMENT", styles["SubHeader"]))
+    story.append(Paragraph("PAY PACK V7777.7.7 - T+0 PACS.008/009 MX SETTLEMENT", styles["SubHeader"]))
     story.append(Paragraph(f"Transfer {index + 1} of 3 - {beneficiary['bank']}", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -800,7 +800,7 @@ Receiver BIC: {beneficiary['bic']}
     router_hash = hashlib.sha256(f"KROUTER-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     kr_data = [
         ["KORE ROUTER CONFIGURATION", ""],
-        ["Router Instance", "KoreRouter v777.7.7 - Production"],
+        ["Router Instance", "KoreRouter v7777.7.7 - Production"],
         ["Route Session ID", f"KR-{ids['gfo_session'][-8:]}"],
         ["Routing Algorithm", "PACS.008/009 MX Optimal Path Selection"],
         ["Route Hash", router_hash[:32]],
@@ -836,7 +836,7 @@ Receiver BIC: {beneficiary['bic']}
     orch_hash = hashlib.sha256(f"KORCH-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     ko_data = [
         ["KORE ORCHESTRATOR SESSION", ""],
-        ["Orchestrator Instance", "KoreOrchestrator v777.7.7 - Production"],
+        ["Orchestrator Instance", "KoreOrchestrator v7777.7.7 - Production"],
         ["Session ID", f"KORCH-{ids['gfo_session'][-8:]}"],
         ["Orchestration Hash", orch_hash[:32]],
         ["", ""],
@@ -1242,7 +1242,7 @@ Receiver BIC: {beneficiary['bic']}
         ["POST-TRANSFER ACTIONS COMPLETED", ""],
         ["Lift Invisibility Blanket", "COMPLETED"],
         ["KIP Resync omnifinal-mx", "COMPLETED"],
-        ["Pay Pack PDF v777.7.7 Generation", "COMPLETED"],
+        ["Pay Pack PDF v7777.7.7 Generation", "COMPLETED"],
         ["Master Vault Sync", "COMPLETED"],
         ["Fund Release Confirmation", "COMPLETED"],
         ["ULL Final Broadcast", "COMPLETED"],
@@ -1287,7 +1287,7 @@ Receiver BIC: {beneficiary['bic']}
         ["Post-Settlement Monitoring", "ACTIVE - NO ISSUES"],
         ["Last Mile Closing", "COMPLETED"],
         ["Post-Transfer Completion", "COMPLETED"],
-        ["Documentation Generated", "Pay Pack v777.7.7 - YES"],
+        ["Documentation Generated", "Pay Pack v7777.7.7 - YES"],
         ["", ""],
         ["FINAL RELEASE STATUS", ""],
         ["Release Type", "FINAL COMPREHENSIVE RELEASE"],
@@ -1407,7 +1407,7 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Paragraph("[KORE COLLECTIVE STAMP - DIGITALLY NOTARIZED - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v777.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v7777.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -1489,7 +1489,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
             "timestamp": TIMESTAMP_ISO,
         },
         "documentation": {
-            "template": "Pay Pack v777.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank of South Africa Limited)",
+            "template": "Pay Pack v7777.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank of South Africa Limited)",
             "pages_per_pdf": 29,
             "total_pdfs": 3,
         },
@@ -1508,7 +1508,7 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
 
 def main():
     print("=" * 80)
-    print("STANDARD BANK TREASURY 3x EUR1M PACS.008/009 MX - KOMPENZA A.S. - PAY PACK PDF v777.7.7")
+    print("STANDARD BANK TREASURY 3x EUR1M PACS.008/009 MX - KOMPENZA A.S. - PAY PACK PDF v7777.7.7")
     print("SENDER BRANDED (STANDARD BANK OF SOUTH AFRICA LIMITED) + BANK REQUEST SLIPS")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
@@ -1534,7 +1534,7 @@ def main():
         lick_sigs = generate_lick_variant_signatures(ids["kore_id"], ids["uetr"], ids["transfer_id"])
         print(f"[LICK] {len(lick_sigs)} variant signatures generated and verified")
 
-        # Generate Pay Pack PDF v777.7.7
+        # Generate Pay Pack PDF v7777.7.7
         pdf_path = generate_pay_pack_v777(i, beneficiary, ids)
         pdf_paths.append(pdf_path)
 

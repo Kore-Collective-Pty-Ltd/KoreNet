@@ -8,7 +8,7 @@ public class KoreNetOptions
     public const string SectionName = "KoreNet";
     
     public string Environment { get; set; } = "Production";
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "77777.7.7";
     public string ServiceName { get; set; } = "KoreNet";
     public bool EnableTelemetry { get; set; } = true;
     public bool EnableHealthChecks { get; set; } = true;
