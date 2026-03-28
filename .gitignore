@@ -169,3 +169,4 @@ kore_ecosystem_corporate_ncds_*/
 =======
 node_modules
 >>>>>>> azure/devin/1752434612-fabric-data-fixes
+Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
