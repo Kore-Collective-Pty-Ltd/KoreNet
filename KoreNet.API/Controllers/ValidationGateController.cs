@@ -53,11 +53,11 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "ValidationGate", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "ValidationGate", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ValidationGate", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "ValidationGate", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

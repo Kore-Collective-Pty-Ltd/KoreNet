@@ -56,7 +56,7 @@ app.MapGrpcReflectionService();
 app.MapGet("/", () => Results.Ok(new
 {
     Service = "Sentinel Live Monitor",
-    Version = "7777.7.7",
+    Version = "77.7.7",
     Status = "Running",
     Mode = "Liquidity-Movement Oversight",
     Features = new[]
@@ -178,7 +178,7 @@ app.MapPost("/api/monitoring-cycle", async (ISentinelLiveMonitorService monitorS
     return Results.Ok(state);
 });
 
-app.Logger.LogInformation("Sentinel Live Monitor v7777.7.7 starting...");
+app.Logger.LogInformation("Sentinel Live Monitor v77.7.7 starting...");
 app.Logger.LogInformation("Mode: Liquidity-Movement Oversight");
 app.Logger.LogInformation("LICK Verify: Enabled");
 app.Logger.LogInformation("KRPT Verify: Enabled");
@@ -230,7 +230,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "SentinelLiveMonitor",
-        version = "7777.7.7-omega-celestial-sovereign",
+        version = "77.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

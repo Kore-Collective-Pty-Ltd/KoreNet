@@ -99,7 +99,7 @@ public class MASSController : ControllerBase
         {
             FullName = "M.A.S.S. = Multi-Architectural Sovereign System",
             Creator = "Luke Lee a.k.a. KK777 (King Kong), in collaboration with General Benjii and the Livinci Codex framework",
-            Version = "7777.7.7",
+            Version = "77.7.7",
             Status = "OPERATIONAL",
             Purpose = "To serve as the central intelligence and sovereign enforcement layer across all digital asset systems, linking traditional financial institutions, sovereign treasuries, blockchain ecosystems, and multi-layer digital compliance systems into one unified operational architecture.",
             Performance = new

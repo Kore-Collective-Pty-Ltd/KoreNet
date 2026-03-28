@@ -36,7 +36,7 @@ spec:
     - host: api.korenet.cloud
       http:
         paths:
-          - path: /api/v7777.7.7
+          - path: /api/v77.7.7
             pathType: Prefix
             backend:
               service:

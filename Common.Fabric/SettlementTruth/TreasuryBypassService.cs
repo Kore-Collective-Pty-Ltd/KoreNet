@@ -15,7 +15,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// TREASURY BYPASS SERVICE (Section 9)
-    /// Version: 77777.7.7
+    /// Version: 77.7.7
     /// 
     /// If retail posting blocks persist:
     /// - Execute Treasury-to-Treasury liquidity bridge

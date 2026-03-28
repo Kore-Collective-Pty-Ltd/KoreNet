@@ -1,8 +1,8 @@
 
-KoreNet Omega Ultra — Universal Payment Gateway & Settlement System v77777.7.7
+KoreNet Omega Ultra — Universal Payment Gateway & Settlement System v77.7.7
 
 [![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-77777.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/77777.7.7)
+[![Version](https://img.shields.io/badge/version-77.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/77.7.7)
 [![Tier](https://img.shields.io/badge/tier-Omega%20Ultra-gold.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet)
 
 <!-- Repository access verified -->
@@ -12,7 +12,7 @@ KoreNet Omega Ultra — Universal Payment Gateway & Settlement System v77777.7.7
 
 Overview
 --------
-KoreNet Omega Ultra v77777.7.7 is a comprehensive military-sovereign omniversal universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing with full passport integration, symbolic transaction processing, and KoreOrchestrator orchestration capabilities. Outputs supported: JSON, PDF, XLSX, CSV.
+KoreNet Omega Ultra v77.7.7 is a comprehensive military-sovereign omniversal universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing with full passport integration, symbolic transaction processing, and KoreOrchestrator orchestration capabilities. Outputs supported: JSON, PDF, XLSX, CSV.
 
 ### Omega Ultra Features
 - **Military Sovereign Mode**: Military-grade sovereign capabilities for secure financial operations

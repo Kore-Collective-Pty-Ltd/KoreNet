@@ -697,7 +697,7 @@ class TotalityOrchestratorVisibilityPDF:
         s.append(self._p("12. LAST MILE CLOSING — 9-STEP EOD WORKFLOW", 'SectionHead'))
         lmc = self.data.get("last_mile_closing", {})
         s.append(self._p(f"Closing ID: {lmc.get('closing_id', 'N/A')}"))
-        s.append(self._p(f"Version: {lmc.get('version', '77777.7.7')}"))
+        s.append(self._p(f"Version: {lmc.get('version', '77.7.7')}"))
         s.append(self._p(f"Status: {lmc.get('status', 'N/A')}"))
         s.append(self._p(f"Closing Hash: {lmc.get('closing_hash', 'N/A')[:64]}"))
         s.append(Spacer(1, 8))

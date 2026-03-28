@@ -12,7 +12,7 @@ metadata:
 
     app: stripehook
 
-    version: "10.7.7"
+    version: "77.7.7"
 
 spec:
 
@@ -32,7 +32,7 @@ stripehook
 
         app: stripehook
 
-        version: "10.7.7"
+        version: "77.7.7"
 
     spec:
 
@@ -40,7 +40,7 @@ stripehook
 
       - name: stripehook
 
-        image: korenetsacr.azurecr.io/stripehook:10.7.7
+        image: korenetsacr.azurecr.io/stripehook:77.7.7
 
         ports:
 

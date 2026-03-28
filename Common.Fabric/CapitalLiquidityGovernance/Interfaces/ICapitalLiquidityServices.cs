@@ -1,5 +1,5 @@
 // ICapitalLiquidityServices.cs
-// Version 777777.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 4: Capital & Liquidity Governance Interfaces
 // LCR/NSFR enforcement, Intraday liquidity limits, Capital rationing, Kill-switches for unsafe actions
 

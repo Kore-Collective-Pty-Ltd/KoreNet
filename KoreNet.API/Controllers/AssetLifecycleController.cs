@@ -726,7 +726,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "AssetLifecycle",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -739,7 +739,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "AssetLifecycle",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -753,7 +753,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "AssetLifecycle", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "AssetLifecycle", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -835,7 +835,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "AssetLifecycle",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -849,7 +849,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "AssetLifecycle",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-KoreNet DeltaPrime Pay Pack PDF v77777.7.7
+KoreNet DeltaPrime Pay Pack PDF v77.7.7
 =======================================
 
-Generates comprehensive Final Pack PDF v77777.7.7 for the DeltaPrime Trading $5M USD
+Generates comprehensive Final Pack PDF v77.7.7 for the DeltaPrime Trading $5M USD
 transfer with the locked-in template format including all required sections.
 
 Uses data from the existing DeltaPrime transfer execution output.
@@ -112,7 +112,7 @@ def load_existing_data():
 
 def generate_paypack_v777():
     print("=" * 100)
-    print("DELTAPRIME PAY PACK PDF v77777.7.7")
+    print("DELTAPRIME PAY PACK PDF v77.7.7")
     print("=" * 100)
 
     data, source_dir = load_existing_data()
@@ -137,7 +137,7 @@ def generate_paypack_v777():
     output_dir = Path(f"deltaprime_paypack_v777_{timestamp_str}")
     output_dir.mkdir(exist_ok=True)
 
-    pdf_filename = output_dir / f"DeltaPrime_5M_USD_PayPack_v77777.7.7_{timestamp_str}.pdf"
+    pdf_filename = output_dir / f"DeltaPrime_5M_USD_PayPack_v77.7.7_{timestamp_str}.pdf"
 
     doc = SimpleDocTemplate(
         str(pdf_filename), pagesize=A4,
@@ -195,7 +195,7 @@ def generate_paypack_v777():
     story.append(Paragraph(f"{COMPANY_ADDRESS}", small_style))
     story.append(Spacer(1, 10))
     story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
-    story.append(Paragraph("PAY PACK PDF v77777.7.7", heading_style))
+    story.append(Paragraph("PAY PACK PDF v77.7.7", heading_style))
     story.append(Paragraph("DELTAPRIME TRADING LTD - $5,000,000.00 USD", heading_style))
     story.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", small_style))
     story.append(Spacer(1, 15))
@@ -803,7 +803,7 @@ MAURITIUS
     story.append(Paragraph("28. DOCUMENT CERTIFICATION", heading_style))
     story.append(Paragraph(f"Generated: {ts.isoformat()}", normal_style))
     story.append(Paragraph(f"Document Hash: {verification_hash}", normal_style))
-    story.append(Paragraph(f"Pay Pack Version: v77777.7.7", normal_style))
+    story.append(Paragraph(f"Pay Pack Version: v77.7.7", normal_style))
     story.append(Paragraph("This document is digitally signed and notarized by KoreNet.", normal_style))
     story.append(Paragraph("Settlement Status: SETTLED_IRREVOCABLE", normal_style))
     story.append(Paragraph("APO Status: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE", normal_style))
@@ -825,4 +825,4 @@ MAURITIUS
 
 if __name__ == "__main__":
     result = generate_paypack_v777()
-    print(f"\nPay Pack PDF v77777.7.7: {result}")
+    print(f"\nPay Pack PDF v77.7.7: {result}")

@@ -2,9 +2,9 @@
 """
 Standard Bank 1x USD10M SWIFT Transfer to Bank of America Media Law Group
 ==========================================================================
-KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77777.7.7
+KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77.7.7
 
-Generate comprehensive Pay Pack PDF v77777.7.7 with Bank Request Slip for 
+Generate comprehensive Pay Pack PDF v77.7.7 with Bank Request Slip for 
 USD 10,000,000.00 SWIFT transfer from Standard Bank of South Africa Corporate Treasury to
 Bank of America, N.A. - Media Law Group (Reference: Kore Collective Pty Ltd).
 
@@ -226,7 +226,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77777.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -296,11 +296,11 @@ if REPORTLAB_AVAILABLE:
 
 
 # ============================================================================
-# PAY PACK PDF V77777.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
+# PAY PACK PDF V77.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
 # ============================================================================
 
 def generate_pay_pack_v777(ids: Dict) -> str:
-    """Generate comprehensive Pay Pack v77777.7.7 PDF - SENDER BRANDED (Standard Bank)"""
+    """Generate comprehensive Pay Pack v77.7.7 PDF - SENDER BRANDED (Standard Bank)"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -417,7 +417,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V77777.7.7 - T+0 SWIFT SETTLEMENT", styles["SubHeader"]))
+    story.append(Paragraph("PAY PACK V77.7.7 - T+0 SWIFT SETTLEMENT", styles["SubHeader"]))
     story.append(Paragraph(f"USD 10,000,000.00 SWIFT Transfer - Standard Bank to Bank of America", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
@@ -657,7 +657,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     router_hash = hashlib.sha256(f"KROUTER-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     kr_data = [
         ["KORE ROUTER CONFIGURATION", ""],
-        ["Router Instance", "KoreRouter v77777.7.7 - Production"],
+        ["Router Instance", "KoreRouter v77.7.7 - Production"],
         ["Route Session ID", f"KR-{ids['gfo_session'][-8:]}"],
         ["Routing Algorithm", "SWIFT MT103 Optimal Path Selection"],
         ["Route Hash", router_hash[:32]],
@@ -692,7 +692,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     orch_hash = hashlib.sha256(f"KORCH-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     ko_data = [
         ["KORE ORCHESTRATOR SESSION", ""],
-        ["Orchestrator Instance", "KoreOrchestrator v77777.7.7 - Production"],
+        ["Orchestrator Instance", "KoreOrchestrator v77.7.7 - Production"],
         ["Session ID", f"KORCH-{ids['gfo_session'][-8:]}"],
         ["Orchestration Hash", orch_hash[:32]],
         ["", ""],
@@ -1285,7 +1285,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         ["COMPREHENSIVE POST-TRANSFER ACTIONS (15 STEPS)", ""],
         ["1. Lift Invisibility Blanket", "COMPLETED"],
         ["2. KIP Resync omnifinal-mx", "COMPLETED"],
-        ["3. Pay Pack PDF v77777.7.7 Generation", "COMPLETED"],
+        ["3. Pay Pack PDF v77.7.7 Generation", "COMPLETED"],
         ["4. Master Vault Sync", "COMPLETED"],
         ["5. Fund Release Confirmation", "COMPLETED"],
         ["6. ULL Final Broadcast", f"COMPLETED - {len(ULL_BROADCAST_TARGETS)} targets"],
@@ -1343,7 +1343,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
         ["UIP Visibility", "ALL IDENTIFIERS VISIBLE & SEARCHABLE"],
         ["ULL Settlement Notifications", f"ALL {len(ULL_BROADCAST_TARGETS)} TARGETS NOTIFIED"],
         ["KoreChain Anchor", "IMMUTABLE - BLOCKCHAIN CONFIRMED"],
-        ["Documentation Generated", "Pay Pack v77777.7.7 - YES"],
+        ["Documentation Generated", "Pay Pack v77.7.7 - YES"],
         ["Beneficiary Notification", "SENT & ACKNOWLEDGED"],
         ["Sender Confirmation", "SENT & ACKNOWLEDGED"],
         ["", ""],
@@ -1486,7 +1486,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
         "execution": {
             "script": "execute_stdbank_boa_10m_usd_swift_t0.py",
             "timestamp": TIMESTAMP_ISO,
-            "version": "77777.7.7",
+            "version": "77.7.7",
         },
         "transfer": {
             "transfer_id": ids["transfer_id"],
@@ -1529,7 +1529,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
         },
         "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
         "documentation": {
-            "template": "Pay Pack v77777.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
+            "template": "Pay Pack v77.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
             "pages_per_pdf": 31,
             "total_pdfs": 1,
             "pdf_path": str(Path(pdf_path).relative_to(SCRIPT_DIR)) if pdf_path else "",
@@ -1548,7 +1548,7 @@ def save_execution_summary(ids: Dict, pdf_path: str) -> str:
 def main():
     print("=" * 80)
     print("STANDARD BANK USD10M SWIFT TRANSFER TO BANK OF AMERICA MEDIA LAW GROUP")
-    print("PAY PACK PDF V77777.7.7 - ECOSYSTEM STANDARD")
+    print("PAY PACK PDF V77.7.7 - ECOSYSTEM STANDARD")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
@@ -1565,7 +1565,7 @@ def main():
 
     pdf_path = generate_pay_pack_v777(ids)
     if pdf_path:
-        print(f"\n[PDF] Pay Pack v77777.7.7 generated: {pdf_path}")
+        print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
         print(f"  Transfer ID: {ids['transfer_id']}")
         print(f"  KoreID:      {ids['kore_id']}")
         print(f"  UETR:        {ids['uetr']}")
@@ -1576,7 +1576,7 @@ def main():
 
     print()
     print("=" * 80)
-    print("PAY PACK PDF v77777.7.7 GENERATED SUCCESSFULLY")
+    print("PAY PACK PDF v77.7.7 GENERATED SUCCESSFULLY")
     print("=" * 80)
     print(f"Amount:      {TRANSFER['formatted']}")
     print(f"Source:      {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})")
