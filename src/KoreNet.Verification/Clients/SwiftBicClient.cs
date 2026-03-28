@@ -38,16 +38,14 @@ public partial class SwiftBicClient
     private static readonly Dictionary<string, KnownBicEntry> KnownBicDirectory = new(StringComparer.OrdinalIgnoreCase)
     {
         // South African banks
-        ["ABORJAJJ"] = new("ABSA Group Limited", "South Africa", "ZA"),
         ["ABSAZAJJ"] = new("ABSA Bank Limited", "South Africa", "ZA"),
         ["FIRNZAJJ"] = new("First National Bank (FNB)", "South Africa", "ZA"),
         ["SBZAZAJJ"] = new("Standard Bank of South Africa", "South Africa", "ZA"),
         ["NEDSZAJJ"] = new("Nedbank Limited", "South Africa", "ZA"),
         ["IVESZAJJ"] = new("Investec Bank Limited", "South Africa", "ZA"),
-        ["CABORJJJ"] = new("Capitec Bank", "South Africa", "ZA"),
+        ["CABLZAJJ"] = new("Capitec Bank", "South Africa", "ZA"),
         ["RESAZAJJ"] = new("South African Reserve Bank (SARB)", "South Africa", "ZA"),
         ["DLRSZAJJ"] = new("Discovery Bank", "South Africa", "ZA"),
-        ["TABORJJJ"] = new("TymeBank", "South Africa", "ZA"),
 
         // UK banks
         ["BARCGB22"] = new("Barclays Bank PLC", "United Kingdom", "GB"),
@@ -75,9 +73,8 @@ public partial class SwiftBicClient
 
         // Middle East banks
         ["ABORAEAA"] = new("Al Ahli Bank of Abu Dhabi (NBAD)", "United Arab Emirates", "AE"),
-        ["EABORJAX"] = new("Emirates Islamic Bank", "United Arab Emirates", "AE"),
-        ["EBABORJX"] = new("Emirates NBD", "United Arab Emirates", "AE"),
-        ["ADABORJX"] = new("Abu Dhabi Commercial Bank", "United Arab Emirates", "AE"),
+        ["EBILAEAD"] = new("Emirates NBD", "United Arab Emirates", "AE"),
+        ["ADCBAEAA"] = new("Abu Dhabi Commercial Bank", "United Arab Emirates", "AE"),
 
         // International / BIS
         ["BISBBEBB"] = new("Bank for International Settlements", "Switzerland", "CH"),

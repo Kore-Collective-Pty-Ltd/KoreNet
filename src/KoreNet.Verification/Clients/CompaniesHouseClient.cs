@@ -1,7 +1,5 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using KoreNet.Verification.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -18,12 +16,6 @@ public class CompaniesHouseClient
     private readonly HttpClient _httpClient;
     private readonly ILogger<CompaniesHouseClient> _logger;
     private readonly VerificationOptions _options;
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-    };
 
     public CompaniesHouseClient(
         HttpClient httpClient,
