@@ -8,7 +8,7 @@ Self-running engine that autonomously executes the full KoreNet pipeline:
 4. Last Mile Closing Orchestrator (10-phase beneficiary verification)
 5. Force Local Posting (APO state management)
 6. GFO (16 force operations)
-7. Pay Pack PDF 7.7.7 (23-section settlement documentation as real PDF)
+7. Pay Pack PDF 77.7.7 (23-section settlement documentation as real PDF)
 
 Features:
 - Autonomous end-to-end execution with no manual intervention
@@ -299,7 +299,7 @@ class AutonomousOrchestrator:
     4. Last Mile Closing Orchestrator
     5. Force Local Posting
     6. GFO (16 operations)
-    7. Pay Pack PDF 7.7.7 (real PDF)
+    7. Pay Pack PDF 77.7.7 (real PDF)
     """
 
     def __init__(self, output_base_dir: str = "autonomous_executions") -> None:
@@ -454,7 +454,7 @@ class AutonomousOrchestrator:
             lambda: self._phase_gfo(gfo_session),
         )
 
-        # Phase 7: Pay Pack PDF 7.7.7
+        # Phase 7: Pay Pack PDF 77.7.7
         phase7 = self._execute_phase(
             execution, PipelinePhase.PAY_PACK_PDF,
             lambda: self._phase_pay_pack_pdf(
@@ -684,7 +684,7 @@ class AutonomousOrchestrator:
         date_short: str,
         ts_compact: str,
     ) -> Dict[str, Any]:
-        """Phase 7: Build Pay Pack PDF 7.7.7 and all artifacts."""
+        """Phase 7: Build Pay Pack PDF 77.7.7 and all artifacts."""
         output_dir = execution.output_dir
         kore_id = execution.kore_id
         uetr = execution.uetr
@@ -720,7 +720,7 @@ class AutonomousOrchestrator:
         # ── Write Pay Pack JSON ──────────────────────────────────
         pay_pack = {
             "pay_pack_id": f"PPK-{uuid.uuid4()}",
-            "version": "7.7.7",
+            "version": "77.7.7",
             "generated_at": now_iso,
             "kore_id": kore_id,
             "uetr": uetr,
@@ -848,7 +848,7 @@ class AutonomousOrchestrator:
                 f"Last Mile Closing -> {len(LAST_MILE_PHASES)} phases COMPLETED",
                 "Force Local Posting -> FORCED_POSTED, APO: SPENDABLE",
                 f"GFO -> {len(GFO_OPERATIONS)} operations COMPLETED",
-                "Pay Pack PDF 7.7.7 -> 23 sections, 4 signatures",
+                "Pay Pack PDF 77.7.7 -> 23 sections, 4 signatures",
             ],
             "generated_at": now_iso,
         }
@@ -910,7 +910,7 @@ class AutonomousOrchestrator:
 
         return {
             "pay_pack_id": pay_pack["pay_pack_id"],
-            "version": "7.7.7",
+            "version": "77.7.7",
             "sections_count": 23,
             "verification_hash": pay_pack["verification_hash"],
             "artifacts": execution.artifacts,
@@ -946,7 +946,7 @@ class AutonomousOrchestrator:
         date_str: str,
         date_short: str,
     ) -> List[str]:
-        """Build PDF content lines for Pay Pack 7.7.7."""
+        """Build PDF content lines for Pay Pack 77.7.7."""
         lines: List[str] = []
 
         def hr() -> None:
@@ -956,7 +956,7 @@ class AutonomousOrchestrator:
             lines.append("-" * 100)
 
         hr()
-        lines.append("  PAY PACK v7.7.7 -- AUTONOMOUS ORCHESTRATOR SETTLEMENT")
+        lines.append("  PAY PACK v77.7.7 -- AUTONOMOUS ORCHESTRATOR SETTLEMENT")
         lines.append(f"  {inst.currency} {inst.amount:,.2f} ({_amount_to_words(inst.amount, inst.currency)})")
         lines.append(f"  {inst.sender_name} -> {inst.beneficiary_name}")
         lines.append(f"  Reference: {inst.reference} | Rail: {clearing_rail} | Corridor: {corridor}")
@@ -1162,7 +1162,7 @@ class AutonomousOrchestrator:
         lines.append(f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED -- CLOSED_SETTLED")
         lines.append(f"  5. Force Local Posting:      FORCED_POSTED -- APO: SPENDABLE")
         lines.append(f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED")
-        lines.append(f"  7. Pay Pack PDF 7.7.7:       23 sections, 4 signatures")
+        lines.append(f"  7. Pay Pack PDF 77.7.7:       23 sections, 4 signatures")
 
         # Signatures
         lines.append("")
@@ -1174,7 +1174,7 @@ class AutonomousOrchestrator:
         lines.append(f"  4. Notary Public                                _______________________")
         lines.append("")
         hr()
-        lines.append(f"  END OF PAY PACK v7.7.7 -- {kore_id}")
+        lines.append(f"  END OF PAY PACK v77.7.7 -- {kore_id}")
         hr()
 
         return lines

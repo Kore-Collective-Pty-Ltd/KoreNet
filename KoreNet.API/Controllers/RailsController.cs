@@ -134,13 +134,13 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("health")]
-        public IActionResult Health() => Ok(new { service = "Rails", status = "HEALTHY", version = "7.7.7", supportedRails = new[] { "PASA_EFT", "PayShap", "SAMOS_RTGS", "SWIFT", "ACH", "FEDWIRE", "CHIPS", "SEPA", "BACS", "CHAPS", "FPS", "UAEFTS" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "Rails", status = "HEALTHY", version = "77.7.7", supportedRails = new[] { "PASA_EFT", "PayShap", "SAMOS_RTGS", "SWIFT", "ACH", "FEDWIRE", "CHIPS", "SEPA", "BACS", "CHAPS", "FPS", "UAEFTS" }, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Rails", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Rails", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
-        public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

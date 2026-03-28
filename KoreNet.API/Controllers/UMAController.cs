@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// UMA (Universal Money Address) API Controller
     /// Provides ecosystem-wide access to UMA protocol functionality
-    /// Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Endpoints:
     /// - Address resolution and validation
@@ -398,7 +398,7 @@ namespace KoreNet.API.Controllers
                     health,
                     traceId,
                     timestamp = DateTime.UtcNow,
-                    ecosystemVersion = "7.7.7",
+                    ecosystemVersion = "77.7.7",
                     state = "GENESIS_CELESTIAL_QUANTUM_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY"
                 });
             }
@@ -551,7 +551,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "UMA",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
