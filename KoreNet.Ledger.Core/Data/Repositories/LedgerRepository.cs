@@ -193,7 +193,7 @@ public class LedgerRepository : ILedgerRepository
             
             var historyEntry = new PromotionHistoryEntry
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 EntryId = entry.Id,
                 PreviousState = previousState,
                 NewState = newState,

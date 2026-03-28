@@ -923,7 +923,6 @@ namespace Common.Fabric.Services
             try
             {
                 // Production implementation with fail-safe pattern
-                await Task.CompletedTask; // Production: async operation completed
                 
                 return new CronJobExecutionDetail
                 {

@@ -523,8 +523,8 @@ namespace RailSync.Module.Reconciliation
 
             return new ReconciliationBreakEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
-                BreakId = $"BRK-{now:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}",
+                Id = Guid.NewGuid(),
+                BreakId = $"BRK-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 BreakType = breakType,
                 PaymentId = payment.Id,
                 KoreId = payment.KoreId,

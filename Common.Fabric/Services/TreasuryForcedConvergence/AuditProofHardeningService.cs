@@ -151,7 +151,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                     request.EventType, request.KoreId);
 
                 var now = DateTime.UtcNow;
-                var recordId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var recordId = Guid.NewGuid();
 
                 var previousHash = GetPreviousHash(request.KoreId);
 
@@ -296,7 +296,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 var auditChain = await GetAuditChainAsync(koreId, ct);
 
                 var now = DateTime.UtcNow;
-                var exportId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var exportId = Guid.NewGuid();
 
                 var forensicExport = new ForensicExport
                 {
@@ -415,7 +415,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 }
 
                 var now = DateTime.UtcNow;
-                var packId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var packId = Guid.NewGuid();
 
                 var reconciliationPack = new ReconciliationPack
                 {
@@ -538,7 +538,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 }, ct);
 
                 var now = DateTime.UtcNow;
-                var packId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var packId = Guid.NewGuid();
 
                 var compliancePack = new CompliancePack
                 {
@@ -756,7 +756,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             AuditSearchRequest request,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var result = new AuditSearchResult
             {
@@ -815,7 +814,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             DateTime? toDate = null,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var result = new AuditStatisticsResult
             {

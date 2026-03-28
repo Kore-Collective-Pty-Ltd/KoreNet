@@ -113,7 +113,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task PromoteAsync_EntryNotFound_ShouldReturnFailure()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
                     .ReturnsAsync((LedgerEntry?)null);
 
@@ -126,7 +126,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task PromoteAsync_ValidEntry_ShouldSucceed()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.EVENT);
         
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
@@ -146,7 +146,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task RejectAsync_ValidEntry_ShouldSucceed()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.RECOGNIZED);
         
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
@@ -165,7 +165,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task RejectAsync_ImmutableEntry_ShouldFail()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.IMMUTABLE);
         
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
@@ -180,7 +180,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task SuspendAsync_ValidEntry_ShouldSucceed()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.RECOGNIZED);
         
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
@@ -199,7 +199,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task ValidatePromotionAsync_EntryNotFound_ShouldReturnCannotPromote()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
                     .ReturnsAsync((LedgerEntry?)null);
 
@@ -212,7 +212,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task ValidatePromotionAsync_SuspendedEntry_ShouldReturnCannotPromote()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var entry = CreateTestEntry(entryId, PromotionState.SUSPENDED);
         
                 _ledgerRepositoryMock.Setup(r => r.GetEntryAsync(entryId, It.IsAny<CancellationToken>()))
@@ -227,7 +227,7 @@ public class PromotionEngineTests
     [Fact]
     public async Task GetPromotionHistoryAsync_ShouldReturnHistory()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var history = new List<PromotionHistoryEntry>
         {
             new() { EntryId = entryId, FromState = PromotionState.EVENT, ToState = PromotionState.RECOGNIZED },

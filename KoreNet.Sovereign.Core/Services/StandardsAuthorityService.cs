@@ -26,7 +26,7 @@ public class StandardsAuthorityService : IStandardsAuthorityService
 
     public async Task<StandardsAuthority> CreateAuthorityAsync(StandardsAuthority authority, CancellationToken ct = default)
     {
-        authority.Id = authority.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : authority.Id;
+        authority.Id = authority.Id == Guid.Empty ? Guid.NewGuid() : authority.Id;
         authority.CreatedAtUtc = DateTime.UtcNow;
         authority.ModifiedAtUtc = DateTime.UtcNow;
         authority.IsActive = true;
@@ -43,7 +43,7 @@ public class StandardsAuthorityService : IStandardsAuthorityService
 
     public async Task<Standard> CreateStandardAsync(Standard standard, CancellationToken ct = default)
     {
-        standard.Id = standard.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : standard.Id;
+        standard.Id = standard.Id == Guid.Empty ? Guid.NewGuid() : standard.Id;
         standard.CreatedAtUtc = DateTime.UtcNow;
         standard.ModifiedAtUtc = DateTime.UtcNow;
         standard.IsActive = true;
@@ -84,7 +84,7 @@ public class StandardsAuthorityService : IStandardsAuthorityService
 
     public async Task<Certification> IssueCertificationAsync(Certification certification, CancellationToken ct = default)
     {
-        certification.Id = certification.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : certification.Id;
+        certification.Id = certification.Id == Guid.Empty ? Guid.NewGuid() : certification.Id;
         certification.CertificationDateUtc = DateTime.UtcNow;
         certification.Status = CertificationStatus.CERTIFIED;
         certification.CreatedAtUtc = DateTime.UtcNow;
@@ -127,7 +127,7 @@ public class StandardsAuthorityService : IStandardsAuthorityService
 
     public async Task<AuditorAccreditation> GrantAccreditationAsync(AuditorAccreditation accreditation, CancellationToken ct = default)
     {
-        accreditation.Id = accreditation.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : accreditation.Id;
+        accreditation.Id = accreditation.Id == Guid.Empty ? Guid.NewGuid() : accreditation.Id;
         accreditation.AccreditedDateUtc = DateTime.UtcNow;
         accreditation.Status = CertificationStatus.CERTIFIED;
         accreditation.CreatedAtUtc = DateTime.UtcNow;
@@ -174,7 +174,7 @@ public class StandardsAuthorityService : IStandardsAuthorityService
 
     public async Task<ConformityAssessment> InitiateAssessmentAsync(ConformityAssessment assessment, CancellationToken ct = default)
     {
-        assessment.Id = assessment.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : assessment.Id;
+        assessment.Id = assessment.Id == Guid.Empty ? Guid.NewGuid() : assessment.Id;
         assessment.AssessmentDateUtc = DateTime.UtcNow;
         assessment.CreatedAtUtc = DateTime.UtcNow;
         _context.ConformityAssessments.Add(assessment);

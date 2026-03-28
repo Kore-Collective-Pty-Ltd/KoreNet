@@ -95,7 +95,6 @@ public class DeployController : ControllerBase
     public async Task<IActionResult> GetDeploymentStatus(Guid deploymentId)
     {
         // PRODUCTION: Real Sentinel deploy operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         return Ok(new
         {

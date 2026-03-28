@@ -152,7 +152,6 @@ public abstract class UniversalModuleBase
         {
             // SniffSniff service integration - using generic logging since interface methods aren't accessible from Common.Fabric
             _logger.LogInformation("{Module}: SniffSniff pattern analysis for {KoreId}", _moduleName, koreId);
-            await Task.CompletedTask; // Production: async operation completed
             return ("SniffSniff", 0.9, new List<string> { "SniffSniff pattern analysis completed" });
         }
         catch (Exception ex)
@@ -168,7 +167,6 @@ public abstract class UniversalModuleBase
         {
             // Hummingbird service integration - using generic logging since interface methods aren't accessible from Common.Fabric
             _logger.LogInformation("{Module}: Hummingbird behavior analysis for {KoreId}", _moduleName, koreId);
-            await Task.CompletedTask; // Production: async operation completed
             return ("Hummingbird", 0.9, new List<string> { "Hummingbird behavior analysis completed" });
         }
         catch (Exception ex)

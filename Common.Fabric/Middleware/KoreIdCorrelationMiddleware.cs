@@ -148,7 +148,7 @@ namespace Common.Fabric.Middleware
                 return correlationHeader.ToString();
             }
 
-            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48);
+            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48);
         }
 
         private string ExtractTraceId(HttpContext context)
