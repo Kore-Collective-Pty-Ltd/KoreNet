@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Treasury Genesis Branded Letterhead PDF Pack Generator
-Version: 7.7.7
+Version: 77.7.7
 
 Generates name-neutral, bank-agnostic Treasury Genesis documentation
 on Kore Collective letterhead for operational enablement of EXISTING treasury relationships.

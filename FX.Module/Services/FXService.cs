@@ -56,7 +56,7 @@ public class FXService : IFXService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
     }
 
     public async Task<GetExchangeRateResult> GetExchangeRateAsync(GetExchangeRateRequest request, CancellationToken ct = default)

@@ -40,11 +40,11 @@ public class CardProcessorService : ICardProcessorService
             var canConnect = await _dbContext.Database.CanConnectAsync();
             var transactionsToday = await _dbContext.CardTransactions
                 .CountAsync(t => t.CreatedAt.Date == DateTime.UtcNow.Date);
-            return new HealthCheckResult(canConnect, "7.7.7", DateTime.UtcNow, 0, transactionsToday);
+            return new HealthCheckResult(canConnect, "77.7.7", DateTime.UtcNow, 0, transactionsToday);
         }
         catch
         {
-            return new HealthCheckResult(false, "7.7.7", DateTime.UtcNow, 0, 0);
+            return new HealthCheckResult(false, "77.7.7", DateTime.UtcNow, 0, 0);
         }
     }
 
