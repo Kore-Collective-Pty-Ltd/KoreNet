@@ -28,7 +28,6 @@ using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
 using KoreNet.Common.Extensions;
-using KoreNet.Common.Interfaces;
 
 using KoreNet.Teams.Extensions;
 

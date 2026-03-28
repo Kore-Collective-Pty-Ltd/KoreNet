@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import sys
+import threading
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -22,13 +23,15 @@ logger = logging.getLogger("korenet.error_event_bus")
 
 SERVICEBUS_CONNECTION_STRING = os.getenv(
     "AZURE_SERVICEBUS_CONNECTION_STRING",
-    os.getenv(
-        "KORENET_SERVICEBUS_CONNECTION_STRING",
-        "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;"
-        "SharedAccessKeyName=RootManageSharedAccessKey;"
-        "SharedAccessKey=${AZURE_SERVICEBUS_KEY}"
-    )
+    os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING", ""),
 )
+
+if not SERVICEBUS_CONNECTION_STRING or "${" in SERVICEBUS_CONNECTION_STRING:
+    logger.warning(
+        "Azure Service Bus connection string is not configured. "
+        "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING. "
+        "Error events will be logged and shown but NOT sent to Service Bus."
+    )
 
 ERROR_TOPIC_NAME = os.getenv("KORENET_ERROR_TOPIC", "korenet-errors")
 
@@ -112,21 +115,26 @@ class AzureServiceBusErrorEventBus:
         self._topic_name = topic_name or ERROR_TOPIC_NAME
         self._sender = None
         self._client = None
+        self._async_client = None
+        self._async_sender = None
+        self._init_lock = threading.Lock()
 
     def _get_sender(self):
         if self._sender is None:
-            try:
-                from azure.servicebus import ServiceBusClient
-                self._client = ServiceBusClient.from_connection_string(
-                    self._connection_string)
-                self._sender = self._client.get_topic_sender(
-                    topic_name=self._topic_name)
-            except ImportError:
-                logger.warning(
-                    "azure-servicebus not installed, using HTTP fallback")
-            except Exception as e:
-                logger.error(
-                    "Failed to initialize Service Bus client: %s", e)
+            with self._init_lock:
+                if self._sender is None:
+                    try:
+                        from azure.servicebus import ServiceBusClient
+                        self._client = ServiceBusClient.from_connection_string(
+                            self._connection_string)
+                        self._sender = self._client.get_topic_sender(
+                            topic_name=self._topic_name)
+                    except ImportError:
+                        logger.warning(
+                            "azure-servicebus not installed, using HTTP fallback")
+                    except Exception as e:
+                        logger.error(
+                            "Failed to initialize Service Bus client: %s", e)
         return self._sender
 
     async def publish_error_async(self, error_event: ErrorEvent) -> None:
@@ -164,29 +172,47 @@ class AzureServiceBusErrorEventBus:
                 error_event.error_message),
             file=sys.stderr)
 
+    async def _get_async_sender(self):
+        if self._async_sender is None:
+            try:
+                from azure.servicebus.aio import (
+                    ServiceBusClient as AsyncSBClient)
+                self._async_client = AsyncSBClient.from_connection_string(
+                    self._connection_string)
+                self._async_sender = self._async_client.get_topic_sender(
+                    topic_name=self._topic_name)
+            except ImportError:
+                raise
+            except Exception as e:
+                logger.error(
+                    "Failed to initialize async Service Bus client: %s", e)
+        return self._async_sender
+
     async def _send_to_servicebus_async(
             self, error_event: ErrorEvent) -> None:
         try:
-            from azure.servicebus.aio import (
-                ServiceBusClient as AsyncSBClient)
             from azure.servicebus import ServiceBusMessage
-            async with AsyncSBClient.from_connection_string(
-                    self._connection_string) as client:
-                async with client.get_topic_sender(
-                        topic_name=self._topic_name) as sender:
-                    msg = ServiceBusMessage(
-                        body=error_event.to_json(),
-                        content_type="application/json",
-                        subject="error.%s.%s" % (
-                            error_event.severity.lower(),
-                            error_event.service_name))
-                    await sender.send_messages(msg)
+            sender = await self._get_async_sender()
+            if sender is None:
+                import asyncio
+                loop = asyncio.get_running_loop()
+                await loop.run_in_executor(
+                    None, self._send_via_http_sync, error_event)
+                return
+            msg = ServiceBusMessage(
+                body=error_event.to_json(),
+                content_type="application/json",
+                subject="error.%s.%s" % (
+                    error_event.severity.lower(),
+                    error_event.service_name))
+            await sender.send_messages(msg)
             logger.info(
                 "Error event %s sent to Service Bus", error_event.error_id)
         except ImportError:
             import asyncio
-            loop = asyncio.get_event_loop()
-            await loop.run_in_executor(None, self._send_via_http_sync, error_event)
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(
+                None, self._send_via_http_sync, error_event)
         except Exception as e:
             logger.error(
                 "Failed to send error %s to Service Bus: %s",
@@ -214,6 +240,21 @@ class AzureServiceBusErrorEventBus:
                 "Failed to send error %s to Service Bus: %s",
                 error_event.error_id, e)
 
+    @staticmethod
+    def _parse_connection_string(conn_str: str) -> dict:
+        """Parse a Service Bus connection string, handling base64 keys with '=' chars."""
+        parts = {}
+        for segment in conn_str.split(";"):
+            segment = segment.strip()
+            if not segment:
+                continue
+            key, sep, value = segment.partition("=")
+            if not sep:
+                continue
+            # The value is everything after the first '='
+            parts[key] = value
+        return parts
+
     def _send_via_http_sync(self, error_event: ErrorEvent) -> None:
         try:
             import urllib.request
@@ -223,24 +264,22 @@ class AzureServiceBusErrorEventBus:
             import time
             from urllib.parse import quote_plus
 
-            parts = {}
-            for part in self._connection_string.split(";"):
-                if "=" in part:
-                    k, _, v = part.partition("=")
-                    if k in parts:
-                        parts[k] = parts[k] + "=" + v
-                    else:
-                        parts[k] = v
+            parts = self._parse_connection_string(self._connection_string)
 
             endpoint = parts.get("Endpoint", "").replace(
                 "sb://", "https://").rstrip("/")
             key_name = parts.get("SharedAccessKeyName", "")
             key = parts.get("SharedAccessKey", "")
             if not all([endpoint, key_name, key]):
+                logger.error(
+                    "HTTP send skipped for %s: connection string missing "
+                    "Endpoint, SharedAccessKeyName, or SharedAccessKey",
+                    error_event.error_id)
                 return
 
+            resource_uri = endpoint.replace("https://", "") + "/" + self._topic_name
             expiry = int(time.time()) + 3600
-            uri = quote_plus(endpoint.replace("https://", ""))
+            uri = quote_plus(resource_uri)
             sig = base64.b64encode(
                 hmac.new(
                     base64.b64decode(key),
@@ -271,23 +310,28 @@ class AzureServiceBusErrorEventBus:
                 "HTTP send failed for %s: %s", error_event.error_id, e)
 
     def close(self):
-        for obj in [self._sender, self._client]:
+        for obj in [self._sender, self._client,
+                     self._async_sender, self._async_client]:
             if obj:
                 try:
                     obj.close()
                 except Exception:
                     pass
         self._sender = self._client = None
+        self._async_sender = self._async_client = None
 
 
 _error_event_bus: Optional[AzureServiceBusErrorEventBus] = None
+_singleton_lock = threading.Lock()
 
 
 def get_error_event_bus() -> AzureServiceBusErrorEventBus:
-    """Get or create the singleton error event bus instance."""
+    """Get or create the singleton error event bus instance (thread-safe)."""
     global _error_event_bus
     if _error_event_bus is None:
-        _error_event_bus = AzureServiceBusErrorEventBus()
+        with _singleton_lock:
+            if _error_event_bus is None:
+                _error_event_bus = AzureServiceBusErrorEventBus()
     return _error_event_bus
 
 

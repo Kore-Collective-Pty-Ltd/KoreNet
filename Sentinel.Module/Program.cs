@@ -6,7 +6,6 @@ using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
 using Sentinel.Module.Workers;
 using KoreNet.Common.Extensions;
-using KoreNet.Common.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
