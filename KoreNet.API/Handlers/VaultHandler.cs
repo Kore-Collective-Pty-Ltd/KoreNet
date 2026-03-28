@@ -1684,7 +1684,7 @@ namespace KoreNet.API.Handlers
         {
             // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured - no default key allowed
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured. No default key allowed."); // Production: operation guard
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KORE_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
             using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)))
             {
                 var hashBytes = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
