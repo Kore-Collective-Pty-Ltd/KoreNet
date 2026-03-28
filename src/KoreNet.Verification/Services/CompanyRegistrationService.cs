@@ -184,9 +184,9 @@ public class CompanyRegistrationService : ICompanyRegistrationService
         if (!string.IsNullOrEmpty(jurisdiction))
         {
             var j = jurisdiction.Trim().ToLowerInvariant();
-            if (j.Contains("south africa") || j.Contains("sa") || j.Contains("cipc") || j.Contains("za"))
+            if (j.Contains("south africa") || j == "sa" || j.Contains("cipc") || j == "za")
                 return RegistryJurisdiction.SouthAfrica_CIPC;
-            if (j.Contains("united kingdom") || j.Contains("uk") || j.Contains("gb") ||
+            if (j.Contains("united kingdom") || j == "uk" || j == "gb" ||
                 j.Contains("companies house") || j.Contains("england"))
                 return RegistryJurisdiction.UnitedKingdom_CompaniesHouse;
         }
