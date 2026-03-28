@@ -217,7 +217,8 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         }));
         request.Content = content;
 
-        await _httpClient.SendAsync(request, cancellationToken);
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
     }
 
     private static string GenerateSasToken(string resourceUri, string keyName, string key)
