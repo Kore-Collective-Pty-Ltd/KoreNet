@@ -118,7 +118,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             TreasuryAssertionRequest request,
             CancellationToken ct = default)
         {
-            var assertionId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var assertionId = Guid.NewGuid();
             var result = new TreasuryAssertionResult
             {
                 AssertionId = assertionId,
@@ -283,7 +283,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _overridesByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -293,7 +292,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_overridesByVault.TryGetValue(vaultId, out var koreIds))
             {
@@ -312,7 +310,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return _overridesByKoreId.Values
                 .Where(r => r.ReconciliationStatus == "PENDING" || r.ReconciliationStatus == "IN_PROGRESS")
@@ -360,7 +357,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 overrideRecord.UpdatedAt = DateTime.UtcNow;
                 overrideRecord.UpdatedBy = request.ReleasedBy ?? "system";
 
-                var releaseReference = $"KORE-REL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var releaseReference = $"KORE-REL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 await _auditTrail.LogAsync("TreasuryOverridePosting.FundsReleased", new
                 {
@@ -794,7 +791,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                     return result;
                 }
 
-                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant()}";
+                var withdrawalReference = $"KORE-WDL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()}";
 
                 var withdrawalInstruction = new WithdrawalInstruction
                 {
@@ -871,7 +868,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new TreasuryBatchResult
             {
-                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BatchId = Guid.NewGuid(),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<TreasuryAssertionResult>()
@@ -1075,7 +1072,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             TreasuryAssertionRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (string.IsNullOrEmpty(request.KoreId))
             {

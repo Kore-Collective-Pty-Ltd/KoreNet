@@ -272,7 +272,7 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateStateId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"LIQ-{timestamp}-{random}";
         }
 
@@ -476,14 +476,14 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateMirrorId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"MIR-{timestamp}-{random}";
         }
 
         private string GenerateDriftId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"DRF-{timestamp}-{random}";
         }
     }
@@ -714,7 +714,7 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateTriggerId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"TRIG-{timestamp}-{random}";
         }
     }

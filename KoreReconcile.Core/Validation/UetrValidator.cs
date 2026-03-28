@@ -112,7 +112,7 @@ namespace KoreReconcile.Core.Validation
 
         public string GenerateUetr()
         {
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToLowerInvariant();
+            var uetr = Guid.NewGuid().ToString().ToLowerInvariant();
             _logger.LogDebug("Generated new UETR: {Uetr}", uetr);
             return uetr;
         }

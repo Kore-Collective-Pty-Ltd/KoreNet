@@ -16,8 +16,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void FrozenPayment_RerunRequest_Returns_SETTLED_FROZEN_NO_RERUN()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.SETTLED_CONFIRMED;
             var isFrozen = true;
             var freezeReason = FreezeReason.SETTLEMENT_CONFIRMED;
@@ -34,8 +34,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void FrozenPayment_PostCreditPending_RerunRequest_Returns_SETTLED_FROZEN_NO_RERUN()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.SETTLED_POST_CREDIT_PENDING;
             var isFrozen = true;
             var freezeReason = FreezeReason.POST_CREDIT_PENDING;
@@ -51,8 +51,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void RejectedPayment_NotFrozen_RerunRequest_Allowed()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.REJECTED;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;
@@ -67,8 +67,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ReturnedPayment_NotFrozen_RerunRequest_Allowed()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.RETURNED;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;
@@ -83,8 +83,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void FailedPayment_NotFrozen_RerunRequest_Allowed()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.FAILED;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;
@@ -99,8 +99,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void InitiatedPayment_RerunRequest_Returns_INVALID_STATE_FOR_COMMAND()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.INITIATED;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;
@@ -115,8 +115,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SubmittedPayment_RerunRequest_Returns_INVALID_STATE_FOR_COMMAND()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.SUBMITTED;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;
@@ -131,8 +131,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void PendingClearingPayment_RerunRequest_Returns_INVALID_STATE_FOR_COMMAND()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var koreId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var koreId = Guid.NewGuid();
             var currentState = PaymentState.PENDING_CLEARING;
             var isFrozen = false;
             var freezeReason = (FreezeReason?)null;

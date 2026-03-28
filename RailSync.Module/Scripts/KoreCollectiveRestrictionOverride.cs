@@ -242,7 +242,7 @@ namespace RailSync.Module.Scripts
                         Authorization = "KORE_COLLECTIVE_MASTER_AUTHORIZATION",
                         ForceOverride = true,
                         IpAddress = "10.0.0.1",
-                        SessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                        SessionId = Guid.NewGuid().ToString()
                     };
 
                     var overrideResult = await _restrictionService.OverrideRestrictionAsync(entityId, context, ct);
@@ -290,7 +290,7 @@ namespace RailSync.Module.Scripts
                     KoreId = "KORE_COLLECTIVE_OVERRIDE",
                     Version = version,
                     Payload = payload,
-                    RequestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    RequestId = Guid.NewGuid().ToString()
                 };
 
                 var signResult = await _lickService.SignAsync(request, ct);
@@ -345,7 +345,7 @@ namespace RailSync.Module.Scripts
             var context = new GfoProtocolContext
             {
                 KoreId = "KORE_COLLECTIVE_OVERRIDE",
-                GfoSessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                GfoSessionId = Guid.NewGuid().ToString(),
                 LickVersion = LickVersion.V6,
                 IsSimulation = false // Production mode
             };
@@ -476,7 +476,7 @@ namespace RailSync.Module.Scripts
                 var gfoContext = new GfoProtocolContext
                 {
                     KoreId = "BRYAN_MAIDEN_MASTER",
-                    GfoSessionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    GfoSessionId = Guid.NewGuid().ToString(),
                     LickVersion = LickVersion.V6,
                     IsSimulation = false
                 };
