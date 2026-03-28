@@ -381,7 +381,10 @@ public class EntityVerificationService : IEntityVerificationService
         }
 
         if (report.PassedChecks == report.TotalChecks && report.Discrepancies.Count == 0)
-            return VerificationStatus.Verified;
+        {
+            var allFullyVerified = report.RegistryChecks.All(c => c.Status == VerificationStatus.Verified);
+            return allFullyVerified ? VerificationStatus.Verified : VerificationStatus.PartiallyVerified;
+        }
 
         if (report.PassedChecks > 0)
             return VerificationStatus.PartiallyVerified;
