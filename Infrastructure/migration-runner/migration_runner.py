@@ -13,7 +13,7 @@ import json
 import subprocess
 import hashlib
 import time
-import shutil
+from shutil import which
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 import logging
@@ -88,6 +88,8 @@ ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
 EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
+EF_MIGRATION_ID = "efcore-fabricdbcontext"
+EF_MIGRATION_SCRIPT_NAME = "efcore-fabricdbcontext"
 
 if PROMETHEUS_AVAILABLE:
     migration_counter = Counter(
@@ -548,7 +550,7 @@ def execute_ef_migrations(
         return result
 
     try:
-        if shutil.which("dotnet") is None:
+        if which("dotnet") is None:
             result["Errors"] = "dotnet CLI not found in PATH"
             return result
 
@@ -586,9 +588,9 @@ def execute_ef_migrations(
                 )
                 if tool_update.returncode != 0:
                     result["Errors"] = (
-                        "Unable to install/update dotnet-ef: "
-                        f"{(tool_install.stderr or '')[-500:]} "
-                        f"{(tool_update.stderr or '')[-500:]}"
+                        "Unable to install/update dotnet-ef. "
+                        f"install error: {(tool_install.stderr or '')[-500:]} "
+                        f"update error: {(tool_update.stderr or '')[-500:]}"
                     ).strip()
                     return result
 
@@ -754,8 +756,8 @@ def main():
         message_bus.publish_migration_event(
             "migration_completed" if ef_result.get("Success") else "migration_failed",
             {
-                "migration_id": "efcore-fabricdbcontext",
-                "script_name": "EFCore:FabricDbContext",
+                "migration_id": EF_MIGRATION_ID,
+                "script_name": EF_MIGRATION_SCRIPT_NAME,
                 "error": ef_result.get("Errors"),
             },
         )
@@ -775,7 +777,7 @@ def main():
         else:
             logger.info("EF Core migrations applied successfully")
             message_bus.cache_migration_state(
-                "efcore-fabricdbcontext",
+                EF_MIGRATION_ID,
                 {
                     "status": "completed",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
