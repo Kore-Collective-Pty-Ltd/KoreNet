@@ -23,7 +23,7 @@ public enum RateLimitType { Requests, Volume, Transactions }
 
 public class InstitutionalTenant
 {
-    public string TenantId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string TenantId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TenantName { get; set; } = string.Empty;
     public string LegalEntityId { get; set; } = string.Empty;
     public TenantStatus Status { get; set; }
@@ -54,7 +54,7 @@ public class TenantRingFence
 
 public class SandboxState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -72,7 +72,7 @@ public class SandboxState
 
 public class LedgerServiceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -99,7 +99,7 @@ public class TenantLedger
 
 public class TreasuryServiceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -126,7 +126,7 @@ public class TenantTreasury
 
 public class ComplianceServiceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -154,7 +154,7 @@ public class TenantCompliance
 
 public class CapitalServiceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -181,7 +181,7 @@ public class TenantCapital
 
 public class InstitutionalAPILayerState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -201,7 +201,7 @@ public class InstitutionalAPILayerState
 
 public class InstitutionalAPIAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string TenantId { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

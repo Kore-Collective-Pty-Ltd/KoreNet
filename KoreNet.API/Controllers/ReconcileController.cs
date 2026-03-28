@@ -70,7 +70,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("transactions")]
         public async Task<IActionResult> CreateTransaction([FromBody] CreateReconcileTransactionRequest request)
         {
-            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var correlationId = Guid.NewGuid();
             using var logScope = _logger.BeginScope(new Dictionary<string, object>
             {
                 ["CorrelationId"] = correlationId,
@@ -145,7 +145,7 @@ namespace KoreNet.API.Controllers
                 {
                     Uetr = normalizedUetr,
                     IdempotencyKey = idempotencyKey,
-                    KoreId = request.KoreId ?? $"KORE-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}",
+                    KoreId = request.KoreId ?? $"KORE-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
                     CorrelationId = correlationId,
                     Amount = request.Amount,
                     Currency = request.Currency,

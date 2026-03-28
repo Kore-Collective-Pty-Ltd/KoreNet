@@ -133,7 +133,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.IntegrateWithKMAAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -153,7 +153,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllCardNetworksAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -173,7 +173,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllLickVariantsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -193,7 +193,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllUVVariantsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -213,7 +213,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.CrossIntegrateAllModulesAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -233,7 +233,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.MonitorAllComponentsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 

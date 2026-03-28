@@ -289,7 +289,6 @@ namespace OmniView.Module.Services
                 IntermediaryBanks = result.Hops.Where(h => h.InstitutionType == "INTERMEDIARY").Select(h => h.Institution).ToList()
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -332,7 +331,6 @@ namespace OmniView.Module.Services
                 Recommendations = new List<string>()
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -387,7 +385,6 @@ namespace OmniView.Module.Services
                 LedgersTraced = layers.Select(l => $"{l}_LEDGER").ToList()
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -669,7 +666,6 @@ namespace OmniView.Module.Services
                 NetChange = 500000
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return timeline;
         }
 
@@ -689,7 +685,6 @@ namespace OmniView.Module.Services
                 VerificationStatus = "VERIFIED"
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -715,7 +710,6 @@ namespace OmniView.Module.Services
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return status;
         }
 
@@ -743,7 +737,6 @@ namespace OmniView.Module.Services
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -798,7 +791,6 @@ namespace OmniView.Module.Services
                 AverageTimeToSpendable = TimeSpan.FromHours(23)
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return visibility;
         }
 
@@ -982,7 +974,6 @@ namespace OmniView.Module.Services
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -1022,7 +1013,6 @@ namespace OmniView.Module.Services
                 new GodMode48LickSigner { SignerId = "SETTLEMENT_EXECUTOR", Role = "SETTLEMENT_SIGNER", Status = "ACTIVE", LastAuthenticated = DateTime.UtcNow.AddMinutes(-15) }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return status;
         }
 
@@ -1045,7 +1035,6 @@ namespace OmniView.Module.Services
                 }).ToList()
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -1086,7 +1075,6 @@ namespace OmniView.Module.Services
                 Latency = TimeSpan.FromMilliseconds(50)
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return visibility;
         }
 
@@ -1113,7 +1101,6 @@ namespace OmniView.Module.Services
                 result.BlockchainAnchor = ComputeHash($"MERGE_{request.SourceLedger}_{request.TargetLedger}_{DateTime.UtcNow.Ticks}");
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -1158,7 +1145,6 @@ namespace OmniView.Module.Services
                 });
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return transactions;
         }
 
@@ -1532,7 +1518,6 @@ namespace OmniView.Module.Services
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             var signature = Convert.ToBase64String(hash);
 
-            await Task.CompletedTask; // Production: async operation completed
             return new SovereignLickSignatureResult
             {
                 Success = true,
@@ -1549,7 +1534,6 @@ namespace OmniView.Module.Services
             CancellationToken ct)
         {
             var now = DateTime.UtcNow;
-            await Task.CompletedTask; // Production: async operation completed
 
             return new VisibilityStateEnforcementResult
             {
@@ -1571,7 +1555,6 @@ namespace OmniView.Module.Services
             CancellationToken ct)
         {
             var now = DateTime.UtcNow;
-            await Task.CompletedTask; // Production: async operation completed
 
             return new ApoStateEnforcementResult
             {
@@ -1590,7 +1573,6 @@ namespace OmniView.Module.Services
             SovereignVisibilityEnforcementRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var holdTypes = new[] { "fraud_pending", "aml_hold", "internal_review", "settlement_only", "ledger_premerge", "treasury_restriction" };
             var releasedHolds = holdTypes.Select((holdType, index) => new HoldReleaseDetail
@@ -1617,7 +1599,6 @@ namespace OmniView.Module.Services
             SovereignVisibilityEnforcementRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var targetSystems = new List<string>
             {

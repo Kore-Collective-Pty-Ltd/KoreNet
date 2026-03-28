@@ -305,7 +305,7 @@ public class SentinelService : ISentinelService
     
     public async Task<SentinelDetectionRule> CreateDetectionRuleAsync(SentinelDetectionRule rule)
     {
-        rule.RuleId = $"RULE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+        rule.RuleId = $"RULE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
         return await _alertRepository.CreateDetectionRuleAsync(rule);
     }
     
@@ -461,7 +461,7 @@ public class SentinelService : ISentinelService
     
     private static string GenerateAlertReference()
     {
-        return $"SENT-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+        return $"SENT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
     }
     
     private static AlertSeverity GetDefaultSeverity(SentinelAlertType alertType)

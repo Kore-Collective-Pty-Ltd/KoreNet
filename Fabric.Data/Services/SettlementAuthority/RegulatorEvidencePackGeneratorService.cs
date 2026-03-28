@@ -57,7 +57,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<EvidencePackResult> GeneratePackAsync(EvidencePackInput input, CancellationToken ct = default)
         {
-            var operationId = $"REPG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"REPG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("REPG_V7.7.7: Generating evidence pack - EventId={EventId}, Regulator={Regulator}", input.EventId, input.Regulator);
 
             try
@@ -72,8 +72,8 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var packContent = new EvidencePackContent
                 {
-                    PackId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                    EventId = input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    PackId = Guid.NewGuid().ToString(),
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
                     KoreId = settlementEvent?.KoreId ?? _koreIdService.GenerateSettlementKoreId(),
                     Regulator = regulator,
                     RegulatorName = config.Name,
@@ -228,7 +228,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         {
             return new LegalAssertion
             {
-                AssertionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                AssertionId = Guid.NewGuid().ToString(),
                 AssertionType = "SETTLEMENT_FINALITY",
                 Jurisdiction = config.Jurisdiction,
                 GeneratedAt = DateTime.UtcNow,
@@ -249,7 +249,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         {
             return new TreasuryBookingInstruction
             {
-                InstructionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                InstructionId = Guid.NewGuid().ToString(),
                 EventId = evt?.EventId ?? "UNKNOWN",
                 Amount = evt?.Amount ?? 0,
                 Currency = evt?.Currency ?? "ZAR",

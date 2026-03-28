@@ -16,7 +16,7 @@ public class ForensicEvent : BaseEvent
     /// <summary>
     /// Unique evidence bundle ID.
     /// </summary>
-    public string EvidenceBundleId { get; set; } = $"EVD-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40];
+    public string EvidenceBundleId { get; set; } = $"EVD-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
 
     /// <summary>
     /// Related transaction ID.
@@ -116,7 +116,7 @@ public class ForensicEvent : BaseEvent
 
 public class ForensicArtifact
 {
-    public string ArtifactId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string ArtifactId { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = string.Empty;
     public string Path { get; set; } = string.Empty;
     public string ContentType { get; set; } = "application/octet-stream";
@@ -127,7 +127,7 @@ public class ForensicArtifact
 
 public class ChainOfCustodyEntry
 {
-    public string EntryId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string EntryId { get; set; } = Guid.NewGuid().ToString("N");
     public DateTimeOffset Timestamp { get; set; } = DateTimeOffset.UtcNow;
     public string Action { get; set; } = string.Empty;
     public string Actor { get; set; } = string.Empty;

@@ -90,7 +90,7 @@ namespace MLG.AnomalyHunt.Module.Ingestion
 
         public async Task<IngestionResult> IngestAsync(IngestionRequest request, CancellationToken ct = default)
         {
-            var jobId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 64);
+            var jobId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 64);
             var result = new IngestionResult
             {
                 JobId = jobId,

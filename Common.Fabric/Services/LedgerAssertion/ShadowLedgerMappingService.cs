@@ -114,7 +114,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             ShadowLedgerDetectionRequest request,
             CancellationToken ct = default)
         {
-            var mappingId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var mappingId = Guid.NewGuid();
             var result = new ShadowLedgerDetectionResult
             {
                 MappingId = mappingId,
@@ -263,7 +263,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _mappingsByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -273,7 +272,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_mappingsByBank.TryGetValue(bankSwift, out var koreIds))
             {
@@ -292,7 +290,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return _mappingsByKoreId.Values
                 .Where(r => r.MappingStatus == "DETECTED" || r.MappingStatus == "ESCALATED" || r.MappingStatus == "UNDER_INVESTIGATION")
@@ -570,7 +567,6 @@ namespace Common.Fabric.Services.LedgerAssertion
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var now = DateTime.UtcNow;
             var breachedMappings = _mappingsByKoreId.Values
@@ -594,7 +590,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var result = new ShadowLedgerBatchResult
             {
-                BatchId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BatchId = Guid.NewGuid(),
                 StartedAt = DateTime.UtcNow,
                 TotalRequests = requests.Count,
                 Results = new List<ShadowLedgerDetectionResult>()
