@@ -381,7 +381,7 @@ public class UniversalLedgerSyncEvent : KoreNetEvent
     public UniversalLedgerSyncEvent(string ledgerType)
     {
         EventType = $"{ledgerType}Sync";
-        Topic = ledgerType.ToLower() + \"-sync\";
+        Topic = ledgerType.ToLower() + "-sync";
     }
 
     [JsonPropertyName("ledgerType")]
