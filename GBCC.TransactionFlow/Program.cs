@@ -84,7 +84,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     service = "gbcc-transactionflow",
-    version = "7.7.7",
+    version = "77.7.7",
     timestamp = DateTime.UtcNow,
     layers = new[] { "L1-Ingestion", "L2-Orchestration", "L3-Intelligence", "L4-Reconciliation", "L5-LedgerAuthority", "L6-Audit", "L7-Sovereign" }
 }));
@@ -107,7 +107,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new
 {
     status = "omniversal",
     service = "gbcc-transactionflow",
-    version = "7.7.7",
+    version = "77.7.7",
     orchestrationLevel = "Military",
     category = "transaction-flow-monitor",
     layers = new

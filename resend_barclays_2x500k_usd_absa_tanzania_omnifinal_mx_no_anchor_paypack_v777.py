@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 RESEND 2x USD 500,000 Payments from Barclays Treasury to ABSA Tanzania
-OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v7.7.7
+OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v77.7.7
 ---------------------------------------------------------------------------
 PAYMENT EXECUTION with:
 - Source: Barclays Bank PLC (BARCGB22XXX) Treasury Account
@@ -11,7 +11,7 @@ PAYMENT EXECUTION with:
 - Routing: OmniFinal-MX (6-phase orchestration)
 - Account Orchestrator: Override Auth/ACK
 - Post-transfer: Complete workflow with override auth/ack
-- Documentation: Pay Pack PDF v7.7.7 sender-branded (Barclays) - 22 pages
+- Documentation: Pay Pack PDF v77.7.7 sender-branded (Barclays) - 22 pages
 - Rail: SWIFT
 - UETR: Open, lowercase enforced
 - UIP: Available
@@ -411,7 +411,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
-    logger.info("Generating Pay Pack PDF v7.7.7 (Barclays sender-branded) - 22 pages")
+    logger.info("Generating Pay Pack PDF v77.7.7 (Barclays sender-branded) - 22 pages")
 
     bank_color = colors.HexColor(BARCLAYS_COLOR)
     timestamp = datetime.now(timezone.utc)
@@ -501,7 +501,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
 
     # PAGE 1: TRANSACTION DETAILS (FRONT PAGE)
     story.append(Paragraph('FINAL COMPREHENSIVE DOCUMENTATION PACK', styles['SectionTitle']))
-    story.append(Paragraph('PAY PACK PDF v7.7.7 - T+0 MX SETTLEMENT - OMNIFINAL-MX (NO ANCHOR)', styles['SubHeader']))
+    story.append(Paragraph('PAY PACK PDF v77.7.7 - T+0 MX SETTLEMENT - OMNIFINAL-MX (NO ANCHOR)', styles['SubHeader']))
     story.append(Paragraph('BATCH: 2x USD 500,000 | ACCOUNT ORCHESTRATOR OVERRIDE AUTH/ACK', styles['SubHeader']))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -1321,14 +1321,14 @@ Timestamp: {timestamp.isoformat()}Z
 
     doc.build(story, onFirstPage=create_page_template, onLaterPages=create_page_template)
 
-    logger.info(f"Pay Pack PDF v7.7.7 generated: {output_path}")
+    logger.info(f"Pay Pack PDF v77.7.7 generated: {output_path}")
     return output_path
 
 
 def execute_payments() -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("RESENDING 2x USD 500,000 FROM BARCLAYS TREASURY TO ABSA TANZANIA")
-    logger.info("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v7.7.7")
+    logger.info("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77.7.7")
     logger.info("=" * 80)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1407,7 +1407,7 @@ def execute_payments() -> Dict[str, Any]:
     logger.info("Blockchain anchoring explicitly skipped per user request")
 
     logger.info("-" * 40)
-    logger.info("PHASE 6: GENERATE PAY PACK PDF v7.7.7 (BARCLAYS SENDER-BRANDED)")
+    logger.info("PHASE 6: GENERATE PAY PACK PDF v77.7.7 (BARCLAYS SENDER-BRANDED)")
     timestamp_str = get_timestamp().strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"FINAL_PACK_2x500000_USD_ABSA_TANZANIA_{timestamp_str}.pdf"
     pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
@@ -1476,7 +1476,7 @@ def execute_payments() -> Dict[str, Any]:
     logger.info(f"UIP Status: AVAILABLE")
     logger.info(f"Override Auth/ACK: APPLIED")
     logger.info(f"Blockchain Anchor: SKIPPED (NO ANCHOR)")
-    logger.info(f"Pay Pack PDF v7.7.7: {pdf_path}")
+    logger.info(f"Pay Pack PDF v77.7.7: {pdf_path}")
     logger.info(f"Summary: {summary_file}")
     logger.info("=" * 80)
 
@@ -1495,7 +1495,7 @@ if __name__ == "__main__":
     if result["success"]:
         print("\n" + "=" * 80)
         print("2x USD 500,000 PAYMENTS FROM BARCLAYS TREASURY TO ABSA TANZANIA - COMPLETED")
-        print("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v7.7.7")
+        print("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77.7.7")
         print("=" * 80)
         for p in result["payments"]:
             print(f"Payment {p['payment_number']}: KoreID={p['kore_id']}, UETR={p['uetr']} (OPEN, lowercase)")
