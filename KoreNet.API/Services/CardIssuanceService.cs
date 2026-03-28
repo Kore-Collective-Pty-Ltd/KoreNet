@@ -122,8 +122,19 @@ namespace KoreNet.API.Services
 
         private string GenerateCardNumber(string cardNetwork)
         {
-            _logger.LogWarning("Service integration pending; returning default.");
-            return Guid.NewGuid().ToString();
+            var prefix = cardNetwork.ToLowerInvariant() switch
+            {
+                "mastercard" => "5412",
+                "amex" or "americanexpress" => "3714",
+                _ => "4532" // Visa default
+            };
+            var randomBytes = new byte[15 - prefix.Length];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(randomBytes);
+            var sb = new System.Text.StringBuilder(prefix);
+            foreach (var b in randomBytes)
+                sb.Append(b % 10);
+            var partial = sb.ToString();
+            return partial + CalculateLuhnCheckDigit(partial);
         }
 
         private int CalculateLuhnCheckDigit(string number)
