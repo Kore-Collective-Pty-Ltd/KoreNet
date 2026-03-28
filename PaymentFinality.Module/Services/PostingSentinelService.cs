@@ -275,7 +275,7 @@ namespace PaymentFinality.Module.Services
 
             var alert = new SentinelAlertEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
                 CorrelationId = payment.CorrelationId,

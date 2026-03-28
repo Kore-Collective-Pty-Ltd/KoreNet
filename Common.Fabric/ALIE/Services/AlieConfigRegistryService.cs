@@ -41,7 +41,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
         ConfigChangeType changeType,
         CancellationToken ct = default)
     {
-        var versionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var versionId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{VersionId}] Registering new ALIE config for objective {ObjectiveId}", versionId, config.ObjectiveId);
 
         var crossValidation = await _validationService.CrossValidateConfigAndPolicyAsync(config, policy, ct);

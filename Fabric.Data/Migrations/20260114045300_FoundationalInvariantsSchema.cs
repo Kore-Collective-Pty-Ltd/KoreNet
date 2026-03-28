@@ -395,56 +395,56 @@ namespace Fabric.Data.Migrations
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-001-IDENTITY", "No Action Without Identity", "Every action in the system must be associated with a verified identity. Anonymous or unidentified actions are prohibited.", "IDENTITY", "BOTH", true, false, "Action rejected: No valid identity provided", "CRITICAL", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-001-IDENTITY", "No Action Without Identity", "Every action in the system must be associated with a verified identity. Anonymous or unidentified actions are prohibited.", "IDENTITY", "BOTH", true, false, "Action rejected: No valid identity provided", "CRITICAL", "REJECT", 0L, 1, now });
 
             // Axiom 2: No state change without authority
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-002-AUTHORITY", "No State Change Without Authority", "State changes require cryptographically verifiable, scoped permissions. Unauthorized modifications are blocked.", "AUTHORITY", "BOTH", true, false, "State change rejected: Insufficient authority", "CRITICAL", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-002-AUTHORITY", "No State Change Without Authority", "State changes require cryptographically verifiable, scoped permissions. Unauthorized modifications are blocked.", "AUTHORITY", "BOTH", true, false, "State change rejected: Insufficient authority", "CRITICAL", "REJECT", 0L, 1, now });
 
             // Axiom 3: No ledger entry without ownership
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-003-OWNERSHIP", "No Ledger Entry Without Ownership", "Every ledger entry must have a clear, verifiable owner. Orphaned or unowned entries are prohibited.", "OWNERSHIP", "BOTH", true, false, "Ledger entry rejected: No ownership established", "CRITICAL", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-003-OWNERSHIP", "No Ledger Entry Without Ownership", "Every ledger entry must have a clear, verifiable owner. Orphaned or unowned entries are prohibited.", "OWNERSHIP", "BOTH", true, false, "Ledger entry rejected: No ownership established", "CRITICAL", "REJECT", 0L, 1, now });
 
             // Axiom 4: Acknowledged value cannot be suppressed
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-004-ACKNOWLEDGEMENT", "Acknowledged Value Cannot Be Suppressed", "Once a payment rail acknowledges receipt, the value is treated as real and owned. Suppression attempts trigger immediate escalation.", "ACKNOWLEDGEMENT", "RUNTIME", true, false, "Acknowledgement suppression detected: Escalating immediately", "CRITICAL", "ESCALATE", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-004-ACKNOWLEDGEMENT", "Acknowledged Value Cannot Be Suppressed", "Once a payment rail acknowledges receipt, the value is treated as real and owned. Suppression attempts trigger immediate escalation.", "ACKNOWLEDGEMENT", "RUNTIME", true, false, "Acknowledgement suppression detected: Escalating immediately", "CRITICAL", "ESCALATE", 0L, 1, now });
 
             // Axiom 5: Outcomes converge deterministically
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-005-CONVERGENCE", "Outcomes Converge Deterministically", "Every acknowledged transaction must converge to a terminal state. Indefinite pending states are prohibited.", "CONVERGENCE", "RUNTIME", true, false, "Convergence failure detected: Initiating forced convergence", "CRITICAL", "ESCALATE", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-005-CONVERGENCE", "Outcomes Converge Deterministically", "Every acknowledged transaction must converge to a terminal state. Indefinite pending states are prohibited.", "CONVERGENCE", "RUNTIME", true, false, "Convergence failure detected: Initiating forced convergence", "CRITICAL", "ESCALATE", 0L, 1, now });
 
             // Additional Invariant 6: Immutability
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-006-IMMUTABILITY", "No Rollback Only Append", "Ledger entries are immutable. Retroactive mutations and post-ACK reclassifications are prohibited. Only append operations allowed.", "IMMUTABILITY", "BOTH", true, false, "Immutability violation: Retroactive mutation blocked", "CRITICAL", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-006-IMMUTABILITY", "No Rollback Only Append", "Ledger entries are immutable. Retroactive mutations and post-ACK reclassifications are prohibited. Only append operations allowed.", "IMMUTABILITY", "BOTH", true, false, "Immutability violation: Retroactive mutation blocked", "CRITICAL", "REJECT", 0L, 1, now });
 
             // Additional Invariant 7: Auditability
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-007-AUDITABILITY", "Continuous Auditability", "All state changes must be auditable with cryptographic proofs. Unauditable operations are prohibited.", "AUDITABILITY", "BOTH", true, false, "Auditability violation: Operation cannot be proven", "HIGH", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-007-AUDITABILITY", "Continuous Auditability", "All state changes must be auditable with cryptographic proofs. Unauditable operations are prohibited.", "AUDITABILITY", "BOTH", true, false, "Auditability violation: Operation cannot be proven", "HIGH", "REJECT", 0L, 1, now });
 
             // Additional Invariant 8: Determinism
             migrationBuilder.InsertData(
                 schema: "invariants",
                 table: "foundational_invariants",
                 columns: new[] { "id", "invariant_code", "name", "description", "category", "enforcement_level", "is_active", "is_locked", "violation_message", "violation_severity", "violation_action", "violation_count", "version", "created_at" },
-                values: new object[] { new Guid(RandomNumberGenerator.GetBytes(16)), "FIL-008-DETERMINISM", "Deterministic Execution", "System behavior must be deterministic and reproducible. Non-deterministic outcomes are prohibited.", "DETERMINISM", "BOTH", true, false, "Determinism violation: Non-deterministic behavior detected", "HIGH", "REJECT", 0L, 1, now });
+                values: new object[] { Guid.NewGuid(), "FIL-008-DETERMINISM", "Deterministic Execution", "System behavior must be deterministic and reproducible. Non-deterministic outcomes are prohibited.", "DETERMINISM", "BOTH", true, false, "Determinism violation: Non-deterministic behavior detected", "HIGH", "REJECT", 0L, 1, now });
         }
     }
 }

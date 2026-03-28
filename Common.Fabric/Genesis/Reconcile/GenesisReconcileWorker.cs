@@ -406,7 +406,6 @@ namespace Common.Fabric.Genesis.Reconcile
                 "Dead-lettering job {JobId} for run {RunId}. Reason: {Reason}",
                 job.JobId, job.RunId, reason);
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async ValueTask DisposeAsync()

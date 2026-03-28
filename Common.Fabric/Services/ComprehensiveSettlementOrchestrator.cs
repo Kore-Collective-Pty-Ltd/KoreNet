@@ -690,7 +690,6 @@ namespace Common.Fabric.Services
 
         private async Task<bool> BroadcastToTargetAsync(string target, string dealId, string escrowId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Broadcasted deal {DealId} with escrow {EscrowId} to {Target}", dealId, escrowId, target);
             return true;
         }
@@ -717,7 +716,6 @@ namespace Common.Fabric.Services
 
         private async Task<Dictionary<string, object>> FetchExistingArtifactsAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new Dictionary<string, object>
             {
                 ["mt103"] = true,
@@ -728,94 +726,79 @@ namespace Common.Fabric.Services
 
         private async Task<List<string>> IdentifyMissingStagesAsync(Dictionary<string, object> artifacts, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string>(); // Production: empty list return
         }
 
         private async Task RebuildMissingStagesAsync(string dealId, List<string> missingStages, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private string GenerateResyncHash(string dealId, ReconciliationResult reconciliation)
         {
-            return $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            return Guid.NewGuid().ToString();
         }
 
         private async Task AnchorToULLAsync(string dealId, string resyncHash, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Anchored resync hash {ResyncHash} to ULL for deal {DealId}", resyncHash, dealId);
         }
 
         private async Task<bool> SyncWithSystemAsync(string system, string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Synced deal {DealId} with system {System}", dealId, system);
             return true;
         }
 
         private async Task WithdrawFundsAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task<List<string>> GenerateReleaseCodesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string>
             {
-                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                Guid.NewGuid().ToString(),
+                Guid.NewGuid().ToString()
             };
         }
 
         private async Task CreditAndReconcileAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task ExecuteVaultReleaseAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task DissolveVaultPairingsAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task SyncMasterVaultAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task BroadcastULLCompletionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task ConcludeEscrowAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
 
         private async Task<bool> VerifyAvailableBalanceAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return true;
         }
 
         private async Task<LedgerPosting> PostToSenderLedgerAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-            return new LedgerPosting { PostingId = $"SENDER-POST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
+            return new LedgerPosting { PostingId = $"SENDER-POST-{Guid.NewGuid():N}" };
         }
 
         private async Task<LedgerPosting> PostToReceiverLedgerAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-            return new LedgerPosting { PostingId = $"RECEIVER-POST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
+            return new LedgerPosting { PostingId = $"RECEIVER-POST-{Guid.NewGuid():N}" };
         }
 
         private async Task<LedgerReconciliation> ReconcileLedgerEntriesAsync(
@@ -824,61 +807,51 @@ namespace Common.Fabric.Services
             LedgerPosting receiverPosting,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new LedgerReconciliation { IsReconciled = true };
         }
 
         private async Task<List<string>> GenerateMT103MessagesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "MT103 message content" };
         }
 
         private async Task<List<string>> GeneratePACS008MessagesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "PACS.008 message content" };
         }
 
         private async Task<List<string>> GenerateVaultCertificatesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Vault certificate content" };
         }
 
         private async Task<List<string>> GenerateComplianceCertificatesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Compliance certificate content" };
         }
 
         private async Task<List<string>> GenerateLedgerTracesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Ledger trace content" };
         }
 
         private async Task<List<string>> GeneratePaymentSlipsAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Payment slip content" };
         }
 
         private async Task<List<string>> GenerateDepositSlipsAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Deposit slip content" };
         }
 
         private async Task<List<string>> GenerateReleaseNotesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string> { "Release notes content" };
         }
 
         private async Task<List<string>> GenerateDigitalSignaturesAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<string>
             {
                 "BW Maiden Governor - Digital Signature",
@@ -890,67 +863,56 @@ namespace Common.Fabric.Services
 
         private async Task<PDFSection> GenerateTransactionCoreSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Transaction Core", Content = "Transaction core details" };
         }
 
         private async Task<PDFSection> GenerateMessagingEvidenceSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Messaging Evidence", Content = "SWIFT & PACS messaging evidence" };
         }
 
         private async Task<PDFSection> GenerateVaultEvidenceSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Vault Evidence", Content = "Vault certificates and evidence" };
         }
 
         private async Task<PDFSection> GenerateComplianceApprovalsSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Compliance & Approvals", Content = "AML/KYC and compliance approvals" };
         }
 
         private async Task<PDFSection> GenerateLedgerNotificationsSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Ledger & Notifications", Content = "Ledger entries and notifications" };
         }
 
         private async Task<PDFSection> GenerateTracesSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Traces", Content = "Transaction traces and monitoring" };
         }
 
         private async Task<PDFSection> GenerateConfirmationsSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Confirmations", Content = "Payment confirmations and receipts" };
         }
 
         private async Task<PDFSection> GenerateAssuranceAnchorsSectionAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PDFSection { Title = "Assurance & Anchors", Content = "Digital assurance and blockchain anchors" };
         }
 
         private async Task<string> GeneratePDFFileAsync(PDFDocumentationData pdfData, string documentId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return $"/kip_reports/{documentId}.pdf";
         }
 
         private async Task SetVisibilityInSystemAsync(string system, string dealId, bool isVisible, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Set visibility for deal {DealId} to {IsVisible} in system {System}", dealId, isVisible, system);
         }
 
         private async Task MarkDealCompleteAsync(string dealId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Marked deal {DealId} as complete", dealId);
         }
     }

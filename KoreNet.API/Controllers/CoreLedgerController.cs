@@ -46,7 +46,7 @@ namespace KoreNet.API.Controllers
 
                 // Generate CoreLedger instrument ID if not provided
                 var instrumentId = request.InstrumentId ?? 
-                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
                 // Compute anchor hash for the instrument
                 var anchorData = $"{instrumentId}|{request.Issuer}|{request.Holder}|{request.PrincipalAmount}|{request.Currency}|{DateTime.UtcNow:O}";

@@ -176,7 +176,6 @@ namespace LICKSovereign.Module.Services
                 _logger.LogError(ex, "Error adding token to blacklist");
             }
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task RemoveFromBlacklistAsync(string token)
@@ -204,7 +203,6 @@ namespace LICKSovereign.Module.Services
                 _logger.LogError(ex, "Error removing token from blacklist");
             }
 
-            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

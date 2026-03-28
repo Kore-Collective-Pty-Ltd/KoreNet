@@ -34,7 +34,6 @@ namespace KoreNet.Data.Handlers
 
         public async Task RebindAfterSettlementAsync(string vaultId, string paymentId, decimal amount, string currency)
         {
-            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

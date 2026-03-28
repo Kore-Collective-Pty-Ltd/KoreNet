@@ -91,7 +91,7 @@ namespace Common.Fabric.Security
             }
             catch (Exception)
             {
-                await Task.CompletedTask; // Production: async operation completed
+                // Token revocation failure is non-fatal; the token will expire via its configured TTL
             }
         }
 

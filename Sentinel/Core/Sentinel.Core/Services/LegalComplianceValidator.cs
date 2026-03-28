@@ -77,7 +77,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
         _logger.LogInformation("The Jurist and The Dominatrix validating South African transfer: {Amount} {Currency} to {BankName} account {AccountNumber} with reference {Reference}",
             request.Amount, request.Currency, request.BankName, request.AccountNumber, request.Reference);
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var legalValidation = await ValidateSouthAfricanLegalRequirements(request);
         if (!legalValidation.IsValid)
@@ -104,7 +103,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateSouthAfricanLegalRequirements(SouthAfricanBankTransferRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var approvedBanks = new[] { "FNB", "Nedbank", "Standard Bank", "ABSA", "Capitec" };
         if (!approvedBanks.Contains(request.BankName))
@@ -127,7 +125,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateSouthAfricanComplianceRequirements(SouthAfricanBankTransferRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(request.Reference))
         {
@@ -240,7 +237,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
         _logger.LogInformation("The Jurist and The Dominatrix validating ABN AMRO transfer: {Amount} {Currency} to {AccountHolder} for {Purpose}",
             request.Amount, request.Currency, request.AccountHolder, request.Purpose);
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var legalValidation = await ValidateABNAMROLegalRequirements(request);
         if (!legalValidation.IsValid)
@@ -267,7 +263,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateABNAMROLegalRequirements(ABNAMROTransferRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         if (request.SwiftCode != "ABNANL2A")
         {
@@ -299,7 +294,6 @@ public class LegalComplianceValidator : ILegalComplianceValidator
 
     private async Task<ComplianceValidationResult> ValidateABNAMROComplianceRequirements(ABNAMROTransferRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         if (string.IsNullOrEmpty(request.Purpose))
         {
@@ -339,7 +333,6 @@ public static class LegalComplianceValidatorExtensions
         var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger<LegalComplianceValidator>.Instance;
         
         logger.LogInformation($"Validating UCC1 filing for asset {request.AssetId}");
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var isValid = !string.IsNullOrEmpty(request.DebtorName) &&
                      !string.IsNullOrEmpty(request.SecuredPartyName) &&
@@ -371,7 +364,6 @@ public static class LegalComplianceValidatorExtensions
         var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger<LegalComplianceValidator>.Instance;
         
         logger.LogInformation($"Processing UCC3 release for filing {request.OriginalFilingId}");
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var isValid = !string.IsNullOrEmpty(request.OriginalFilingId) &&
                      !string.IsNullOrEmpty(request.AuthorizedParty) &&
@@ -401,7 +393,6 @@ public static class LegalComplianceValidatorExtensions
         var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger<LegalComplianceValidator>.Instance;
         
         logger.LogInformation($"Validating KESF compliance for escrow {request.EscrowId}");
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var complianceChecks = new List<bool>
         {

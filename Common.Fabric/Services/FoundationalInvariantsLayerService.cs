@@ -216,7 +216,7 @@ namespace Common.Fabric.Services
 
         private void RegisterCoreInvariant(InvariantDefinition invariant)
         {
-            invariant.Id = new Guid(RandomNumberGenerator.GetBytes(16));
+            invariant.Id = Guid.NewGuid();
             invariant.IsActive = true;
             invariant.IsLocked = false;
             invariant.CreatedAt = DateTime.UtcNow;
@@ -230,7 +230,7 @@ namespace Common.Fabric.Services
         {
             var result = new InvariantValidationResult
             {
-                ValidationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -306,7 +306,7 @@ namespace Common.Fabric.Services
         {
             var result = new IdentityValidationResult
             {
-                ValidationId = $"ID-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"ID-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -357,7 +357,7 @@ namespace Common.Fabric.Services
         {
             var result = new AuthorityValidationResult
             {
-                ValidationId = $"AUTH-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"AUTH-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -410,7 +410,7 @@ namespace Common.Fabric.Services
         {
             var result = new OwnershipValidationResult
             {
-                ValidationId = $"OWN-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"OWN-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -463,7 +463,7 @@ namespace Common.Fabric.Services
         {
             var result = new AcknowledgementValidationResult
             {
-                ValidationId = $"ACK-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"ACK-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -519,7 +519,7 @@ namespace Common.Fabric.Services
         {
             var result = new ConvergenceValidationResult
             {
-                ValidationId = $"CONV-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ValidationId = $"CONV-VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -574,7 +574,7 @@ namespace Common.Fabric.Services
         {
             var result = new InvariantRegistrationResult
             {
-                RegistrationId = $"REG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                RegistrationId = $"REG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -589,7 +589,7 @@ namespace Common.Fabric.Services
 
                 var invariant = new InvariantDefinition
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     InvariantCode = request.InvariantCode,
                     Name = request.Name,
                     Description = request.Description,
@@ -633,7 +633,7 @@ namespace Common.Fabric.Services
         {
             var result = new InvariantLockResult
             {
-                LockId = $"LOCK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                LockId = $"LOCK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 InvariantCode = invariantCode,
                 StartedAt = DateTime.UtcNow
             };
@@ -685,7 +685,7 @@ namespace Common.Fabric.Services
         {
             var result = new AllInvariantsLockResult
             {
-                LockId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                LockId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -782,7 +782,7 @@ namespace Common.Fabric.Services
         {
             var result = new ExecutionChecksumResult
             {
-                ChecksumId = $"CHECKSUM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ChecksumId = $"CHECKSUM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 GeneratedAt = DateTime.UtcNow
             };
 
@@ -848,7 +848,7 @@ namespace Common.Fabric.Services
         {
             var violation = new InvariantViolationRecord
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 InvariantCode = invariantCode,
                 ViolatedAt = DateTime.UtcNow,
                 Severity = _invariants.TryGetValue(invariantCode, out var inv) ? inv.ViolationSeverity : "CRITICAL",

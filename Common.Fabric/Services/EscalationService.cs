@@ -53,7 +53,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscalationServiceResult
             {
-                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 TriggerId = request.TriggerId,
                 KoreId = request.KoreId,
                 TriggerType = request.TriggerType,

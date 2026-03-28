@@ -99,7 +99,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing full protocol for KoreId {KoreId}, UETR {Uetr}",
                     request.KoreId, request.Uetr);
 
-                var sessionId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
                 var startTime = DateTime.UtcNow;
 
@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = $"Operation number must be between 1 and 16, got {operationNumber}" });
                 }
 
-                var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var result = ExecuteGfoOperation(operationNumber, request, sessionId);
 
                 if (result.Success)
@@ -240,7 +240,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing replay for session {SessionId}, mode {Mode}, scope {Scope}",
                     request.OriginalSessionId, request.Mode, request.TxnScope);
 
-                var replaySessionId = $"GFO-REPLAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var replaySessionId = $"GFO-REPLAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
 
                 var failedOps = request.FailedOperations ?? new List<int> { 14, 15, 16 };
@@ -358,7 +358,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing visibility repair for account {AccountNumber}, vault {VaultId}",
                     request.AccountNumber, request.VaultId);
 
-                var sessionId = $"GFO-REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = $"GFO-REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
 
                 for (int i = 1; i <= 16; i++)

@@ -8,6 +8,8 @@ data:
   HEALTH_PORT: "8080"
   ENABLE_ROLLBACK: "true"
   DRY_RUN: "false"
+  ENABLE_EF_MIGRATIONS: "true"
+  EF_MIGRATION_NAME: ""
   # Azure Service Bus - replaces RabbitMQ
   AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
   AZURE_SERVICEBUS_PORT: "5671"
