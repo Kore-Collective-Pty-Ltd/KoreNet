@@ -19,7 +19,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Restriction Import Controller - Version 77777.7.7
+    /// Global Restriction Import Controller - Version 77.7.7
     /// 
     /// Provides API endpoints for importing restrictions from ALL data sources globally.
     /// Supports importing from regulatory sources (SARB, OFAC, ECB, Fed) and bank datastores
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
 
-        private const string VERSION = "77777.7.7";
+        private const string VERSION = "77.7.7";
 
         private static readonly string[] REGULATORY_SOURCES = new[]
         {
@@ -407,11 +407,11 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 
     
@@ -424,7 +424,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GlobalRestrictionImport",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

@@ -184,7 +184,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KoreNet Universal Settlement",
                 status = "healthy",
-                version = "10.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -333,7 +333,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "UniversalSettlement",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -353,7 +353,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "UniversalSettlement",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

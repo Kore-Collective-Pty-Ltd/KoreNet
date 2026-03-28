@@ -41,7 +41,7 @@ global:
 
 qhs-api:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   
   image:
     repository: registry.korenet.tech/qhs/qhs-api
@@ -184,7 +184,7 @@ qhs-api:
 
 qpm:
   enabled: true
-  replicaCount: 4
+  replicaCount: 1
   
   image:
     repository: registry.korenet.tech/qhs/qpm

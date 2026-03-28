@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
     /// Coordinates closing operations across all jurisdictions with comprehensive documentation
-    /// Version 77777.7.7 - Production-ready implementation
+    /// Version 77.7.7 - Production-ready implementation
     /// </summary>
     public interface IGlobalLastMileClosingOrchestrator
     {
@@ -137,7 +137,7 @@ namespace Common.Fabric.Services
 
         private const int GFO_REQUIRED_OPERATIONS = 16;
         private const int DEFAULT_SLA_HOURS = 48;
-        private const string CLOSING_VERSION = "77777.7.7";
+        private const string CLOSING_VERSION = "77.7.7";
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]
         {
