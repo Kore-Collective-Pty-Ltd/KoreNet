@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 FlashMint Execution Script - 50,000 Kore Coin
-Version: 77.7.7 - Production Grade
+Version: 777.7.7 - Production Grade
 
 This script executes a flash mint operation for 50,000 KORE coin through the
 KoreNet FlashMint API with full LICK authentication, ULL broadcasting, and
@@ -56,7 +56,7 @@ def get_lick_headers(body: str, variant: str = "standard") -> Dict[str, str]:
         "x-lick-ts": str(timestamp),
         "x-lick-sig": signature,
         "x-lick-variant": variant,
-        "x-korenet-version": "77.7.7"
+        "x-korenet-version": "777.7.7"
     }
 
 
@@ -295,7 +295,7 @@ def save_confirmation(result: Dict[str, Any], output_dir: str = ".") -> str:
     
     confirmation = {
         "operation": "FLASHMINT",
-        "version": "77.7.7",
+        "version": "777.7.7",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "parameters": {
             "amount": MINT_AMOUNT,

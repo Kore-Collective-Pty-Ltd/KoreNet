@@ -40,7 +40,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "777.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }

@@ -19,7 +19,7 @@ public class SshDeliveryGrpcService : Protos.SshDeliveryService.SshDeliveryServi
         return new SshHealthResponse
         {
             IsHealthy = isHealthy,
-            Version = "77.7.7",
+            Version = "777.7.7",
             Timestamp = DateTime.UtcNow.ToString("O"),
             ActiveConnections = activeConnections,
             TotalDeliveries = totalDeliveries

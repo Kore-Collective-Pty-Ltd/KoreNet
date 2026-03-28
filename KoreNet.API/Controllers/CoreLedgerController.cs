@@ -244,7 +244,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "CoreLedger",
-                version = "77.7.7",
+                version = "777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -264,7 +264,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "CoreLedger",
-                version = "77.7.7",
+                version = "777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -315,7 +315,7 @@ def generate_korenet_whitepaper():
         ["KorePay", "Universal payment gateway", "Unified API, batch processing, reconciliation"],
         ["KorePayX", "Extended payments", "Multi-party, conditional, subscription payments"],
         ["KoreRouter", "Intelligent routing", "gRPC, ISO 20022, ML optimization, 7+ rails"],
-        ["KoreNow", "Instant settlement", "Real-time, 30+ payment rails, v77.7.7"],
+        ["KoreNow", "Instant settlement", "Real-time, 30+ payment rails, v777.7.7"],
         ["Settlement", "Settlement matrix", "T+0, multi-rail, automated finality"],
         ["KoreBridge", "Cross-chain bridge", "Atomic swaps, &lt;500ms, multi-chain"],
     ]

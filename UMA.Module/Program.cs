@@ -22,7 +22,7 @@ builder.Services.AddSwaggerGen();
 // Add HTTP client for UMA/LNURL requests
 builder.Services.AddHttpClient("UMA", client =>
 {
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/7.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/77.7.7");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
@@ -65,7 +65,7 @@ app.MapGrpcService<UMAGrpcService>();
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "UMA", 
-    version = "7.7.7",
+    version = "77.7.7",
     protocol = "UMA-1.0",
     state = "omega-celestial-sovereign"
 }));
@@ -73,7 +73,7 @@ app.MapGet("/health", () => Results.Ok(new {
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "UMA", 
-    version = "7.7.7",
+    version = "77.7.7",
     umaProtocolVersion = "1.0",
     quantumState = "entangled"
 }));
@@ -81,14 +81,14 @@ app.MapGet("/health/ready", () => Results.Ok(new {
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "UMA", 
-    version = "7.7.7",
+    version = "77.7.7",
     grandmasterMode = true
 }));
 
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "UMA", 
-    version = "7.7.7",
+    version = "77.7.7",
     umaProtocolVersion = "1.0",
     lightningNetworkEnabled = true,
     travelRuleCompliance = true,
@@ -184,7 +184,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "UMA",
-        version = "7.7.7-omega-celestial-sovereign",
+        version = "77.7.7-omega-celestial-sovereign",
         umaProtocolVersion = "1.0",
         lickVariant,
         lickVariants = new

@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// TREASURY-ONLY FAST LANES SERVICE
-    /// Version: 77.7.7
+    /// Version: 777.7.7
     /// 
     /// Priority routes ONLY:
     /// - TARGET2

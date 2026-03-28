@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Services
     /// <summary>
     /// Reconciliation Engine Service Implementation.
     /// 
-    /// Version 7.7.7 - Production Ready
+    /// Version 77.7.7 - Production Ready
     
     /// 
     /// Builds a continuous reconciliation engine that ensures:

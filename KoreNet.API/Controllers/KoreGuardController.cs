@@ -147,7 +147,7 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new
             {
-                service = "KoreGuard", status = "HEALTHY", version = "77.7.7",
+                service = "KoreGuard", status = "HEALTHY", version = "777.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, korePulse = true, watchdog = true },
                 monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
                 timestamp = DateTime.UtcNow.ToString("O")
@@ -160,7 +160,7 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new
             {
-                ready = true, service = "KoreGuard", version = "77.7.7",
+                ready = true, service = "KoreGuard", version = "777.7.7",
                 dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED", sanctionsDb = "CONNECTED" },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -172,7 +172,7 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new
             {
-                service = "KoreGuard", version = "77.7.7", uptime = "operational",
+                service = "KoreGuard", version = "777.7.7", uptime = "operational",
                 requestCount = 0, errorCount = 0, averageLatencyMs = 0,
                 scansPerformed = 0, threatsBlocked = 0, falsePositives = 0,
                 timestamp = DateTime.UtcNow.ToString("O")

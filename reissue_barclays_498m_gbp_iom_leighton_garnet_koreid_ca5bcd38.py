@@ -424,7 +424,7 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
     time_str = TIMESTAMP.strftime("%H:%M:%S")
 
     story.append(Paragraph("REISSUE - FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph(f"T+0 GFO SETTLEMENT - PAY PACK V77.7.7 - {leg_label.upper()}", styles["SubHeader"]))
+    story.append(Paragraph(f"T+0 GFO SETTLEMENT - PAY PACK V777.7.7 - {leg_label.upper()}", styles["SubHeader"]))
     story.append(Paragraph(f"KoreID: {KORE_ID} (LOCKED) | OMNIFINAL-MX | PASA BYPASSED", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
@@ -924,7 +924,7 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v77.7.7 REISSUE generated ({leg_label}): {pdf_path}")
+    print(f"\n[PDF] Pay Pack v777.7.7 REISSUE generated ({leg_label}): {pdf_path}")
     return pdf_path
 
 
@@ -943,7 +943,7 @@ def get_auth_headers(body: str = "", variant: str = "omegaCelestialSovereign0") 
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": variant,
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "777.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -1797,7 +1797,7 @@ def main():
     )
 
     print("\n" + "=" * 80)
-    print("PHASE 9: PAY PACK PDF v77.7.7 GENERATION (SENDER BRANDED - BARCLAYS)")
+    print("PHASE 9: PAY PACK PDF v777.7.7 GENERATION (SENDER BRANDED - BARCLAYS)")
     print("=" * 80)
     pdf_reserve = generate_pay_pack_v777_for_beneficiary(BENEFICIARY_RESERVE, "IoM Reserve Account")
     pdf_current = generate_pay_pack_v777_for_beneficiary(BENEFICIARY_CURRENT, "IoM Current Account")

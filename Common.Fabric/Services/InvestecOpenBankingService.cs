@@ -20,7 +20,7 @@ namespace Common.Fabric.Services
     /// Investec Open Banking Integration Service
     /// Comprehensive integration with all LICK variants, UV (Universal Visibility), 
     /// OmniVision, and Celestial Sovereign Quantum Audit capabilities
-    /// Version 77.7.7 - PRODUCTION READY
+    /// Version 777.7.7 - PRODUCTION READY
     /// </summary>
     public interface IInvestecOpenBankingService
     {

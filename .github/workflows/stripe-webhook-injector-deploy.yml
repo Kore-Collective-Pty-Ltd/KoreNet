@@ -19,7 +19,7 @@ on:
       version:
         description: 'Container image version'
         required: false
-        default: '77.7.7'
+        default: '777.7.7'
 
 env:
   AZURE_RESOURCE_GROUP: korenetprod
@@ -51,7 +51,7 @@ jobs:
       - name: Set image metadata
         id: meta
         run: |
-          VERSION="${{ github.event.inputs.version || '77.7.7' }}"
+          VERSION="${{ github.event.inputs.version || '777.7.7' }}"
           IMAGE_TAG="${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${VERSION}"
           echo "tags=${IMAGE_TAG}" >> $GITHUB_OUTPUT
           echo "version=${VERSION}" >> $GITHUB_OUTPUT
@@ -126,7 +126,7 @@ jobs:
           helm upgrade --install stripe-webhook-injector \
             ./Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector \
             --namespace ${{ env.NAMESPACE }} \
-            --set image.tag=${{ needs.build-and-push.outputs.version || '77.7.7' }} \
+            --set image.tag=${{ needs.build-and-push.outputs.version || '777.7.7' }} \
             --set config.deploymentMode=automatic \
             --wait --timeout=10m
       
@@ -173,7 +173,7 @@ jobs:
           IFS=',' read -ra ENV_ARRAY <<< "$ENVIRONMENTS"
           
           kubectl run stripe-webhook-injection-${{ github.run_id }} \
-            --image=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ needs.build-and-push.outputs.version || '77.7.7' }} \
+            --image=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ needs.build-and-push.outputs.version || '777.7.7' }} \
             --namespace=${{ env.NAMESPACE }} \
             --restart=Never \
             --env="AZURE_CLIENT_ID=${{ secrets.AZURE_CLIENT_ID }}" \
@@ -220,7 +220,7 @@ jobs:
           else
             COLOR="attention"
           fi
-          VERSION="${{ needs.build-and-push.outputs.version || '77.7.7' }}"
+          VERSION="${{ needs.build-and-push.outputs.version || '777.7.7' }}"
           CLUSTER="${{ env.AKS_CLUSTER_NAME }}"
           NS="${{ env.NAMESPACE }}"
           WEBHOOK="${{ secrets.TEAMS_WEBHOOK_URL }}"

@@ -399,7 +399,7 @@ namespace Common.Fabric.SettlementTruth
                     using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                     timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
                     var httpRequest = new HttpRequestMessage(HttpMethod.Get, resolvedUrl);
-                    httpRequest.Headers.Add("User-Agent", "PasaBridge/77.7.7");
+                    httpRequest.Headers.Add("User-Agent", "PasaBridge/777.7.7");
                     var response = await _httpClient.SendAsync(httpRequest, timeoutCts.Token);
                     health.IsReachable = true;
                     health.HttpStatusCode = (int)response.StatusCode;
@@ -621,7 +621,7 @@ namespace Common.Fabric.SettlementTruth
                 httpRequest.Headers.Add("X-LICK-Timestamp", timestamp);
                 httpRequest.Headers.Add("X-LICK-Signature", signature);
                 httpRequest.Headers.Add("X-LICK-Algorithm", "HMAC-SHA256");
-                httpRequest.Headers.Add("X-KoreNet-Service", "PasaBridge/77.7.7");
+                httpRequest.Headers.Add("X-KoreNet-Service", "PasaBridge/777.7.7");
                 httpRequest.Headers.Add("X-KoreNet-KoreId", request.KoreId);
                 httpRequest.Headers.Add("X-KoreNet-UETR", request.Uetr);
                 httpRequest.Headers.Add("X-Sentinel-Trace", Guid.NewGuid().ToString());
