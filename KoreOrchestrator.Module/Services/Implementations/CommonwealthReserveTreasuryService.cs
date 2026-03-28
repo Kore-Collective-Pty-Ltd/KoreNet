@@ -1244,7 +1244,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
         // PRODUCTION ENFORCEMENT: LICK HMAC key must be configured - no default key allowed
         var lickKey = _configuration["LICK:HmacKey"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LICK:HmacKey or KORE_LICK_HMAC_KEY must be configured. No default key allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: LICK:HmacKey or KORE_LICK_HMAC_KEY must be configured."); // Production: operation guard
         var keyBytes = Convert.FromBase64String(lickKey);
         var message = $"{payloadJson}\n{timestamp}";
         var messageBytes = Encoding.UTF8.GetBytes(message);
