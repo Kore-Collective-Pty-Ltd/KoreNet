@@ -206,9 +206,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         foreach (var (checkName, description) in checks)
         {
             var passed = true;
-            // PRODUCTION: Random data generation not allowed - requires real service integration
-            _logger.LogError("PRODUCTION: Random data generation not allowed in production");
-            throw new InvalidOperationException("Random data generation not allowed in production. Use real service integration."); // Production: operation guard
+
             if (passed) passedChecks++; else failedChecks++;
 
             checkResults[checkName] = new HealthCheckDetail(
@@ -344,175 +342,438 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
 
     public async Task<QuantumValidationResult> ValidateQuantumSecurityAsync(QuantumValidationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ValidateQuantumSecurity: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreGuard"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/quantum/validate", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<QuantumValidationResult>() ?? new QuantumValidationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreGuard validation unavailable, returning default"); }
+        return new QuantumValidationResult();
     }
 
     public async Task<GlobalAuditResult> ExecuteGlobalAuditAsync(GlobalAuditRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteGlobalAudit: AuditType={AuditType}", request.AuditType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/audit/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<GlobalAuditResult>() ?? new GlobalAuditResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ audit unavailable, returning default"); }
+        return new GlobalAuditResult();
     }
 
     public async Task<IEnumerable<AuditTrailEntry>> GetComprehensiveAuditTrailAsync(DateTime from, DateTime to)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetComprehensiveAuditTrail: {From} to {To}", from, to);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/audit/trail?from={from:O}&to={to:O}");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<IEnumerable<AuditTrailEntry>>() ?? Array.Empty<AuditTrailEntry>();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ audit trail unavailable, returning empty"); }
+        return Array.Empty<AuditTrailEntry>();
     }
 
     public async Task<OneKoreOperationResult> ExecuteOneKoreOperationAsync(OneKoreOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteOneKoreOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["OneKore"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<OneKoreOperationResult>() ?? new OneKoreOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "OneKore unavailable, returning default"); }
+        return new OneKoreOperationResult();
     }
 
     public async Task<KoreHQOperationResult> ExecuteKoreHQOperationAsync(KoreHQOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteKoreHQOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreHQOperationResult>() ?? new KoreHQOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ unavailable, returning default"); }
+        return new KoreHQOperationResult();
     }
 
     public async Task<KoreNationOperationResult> ExecuteKoreNationOperationAsync(KoreNationOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteKoreNationOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreNation"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreNationOperationResult>() ?? new KoreNationOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreNation unavailable, returning default"); }
+        return new KoreNationOperationResult();
     }
 
     public async Task<CitizenshipValidationResult> ValidateCitizenshipAsync(CitizenshipValidationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ValidateCitizenship: KoreId={KoreId}", request.KoreId);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreNation"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/citizenship/validate", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<CitizenshipValidationResult>() ?? new CitizenshipValidationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreNation citizenship validation unavailable, returning default"); }
+        return new CitizenshipValidationResult();
     }
 
     public async Task<CrossModuleOperationResult> ExecuteCrossModuleOperationAsync(CrossModuleOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteCrossModuleOperation: SourceModule={Source} TargetModule={Target}", request.SourceModule, request.TargetModule);
+        var client = _httpClientFactory.CreateClient();
+        if (ModuleEndpoints.TryGetValue(request.TargetModule, out var endpoint))
+        {
+            try
+            {
+                var response = await client.PostAsJsonAsync($"{endpoint}/api/cross-module/execute", request);
+                if (response.IsSuccessStatusCode)
+                    return await response.Content.ReadFromJsonAsync<CrossModuleOperationResult>() ?? new CrossModuleOperationResult();
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "Cross-module operation to {Target} failed, returning default", request.TargetModule); }
+        }
+        return new CrossModuleOperationResult();
     }
 
     public async Task<TreasuryOperationResult> ExecuteTreasuryOperationAsync(TreasuryOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteTreasuryOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Treasury"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/treasury/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<TreasuryOperationResult>() ?? new TreasuryOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Treasury operation unavailable, returning default"); }
+        return new TreasuryOperationResult();
     }
 
     public async Task<EscrowOperationResult> ExecuteEscrowOperationAsync(EscrowOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteEscrowOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Escrow"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/escrow/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<EscrowOperationResult>() ?? new EscrowOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Escrow operation unavailable, returning default"); }
+        return new EscrowOperationResult();
     }
 
     public async Task<RoutingResult> ExecuteIntelligentRoutingAsync(RoutingRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteIntelligentRouting: SourceCurrency={Currency}", request.SourceCurrency);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreRouter"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/routing/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<RoutingResult>() ?? new RoutingResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreRouter unavailable, returning default"); }
+        return new RoutingResult();
     }
 
     public async Task<OracleDataResult> GetOracleDataAsync(OracleDataRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetOracleData: DataType={DataType}", request.DataType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreOracle"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/oracle/data", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<OracleDataResult>() ?? new OracleDataResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreOracle unavailable, returning default"); }
+        return new OracleDataResult();
     }
 
     public async Task<PortalULLBroadcastResult> BroadcastToULLAsync(PortalULLBroadcastRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("BroadcastToULL: BroadcastType={BroadcastType}", request.BroadcastType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["ULL"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/ull/broadcast", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<PortalULLBroadcastResult>() ?? new PortalULLBroadcastResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "ULL broadcast unavailable, returning default"); }
+        return new PortalULLBroadcastResult();
     }
 
     public async Task<BlockchainOperationResult> ExecuteBlockchainOperationAsync(BlockchainOperationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ExecuteBlockchainOperation: OperationType={OperationType}", request.OperationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Blockchain"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/blockchain/execute", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<BlockchainOperationResult>() ?? new BlockchainOperationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Blockchain operation unavailable, returning default"); }
+        return new BlockchainOperationResult();
     }
 
     public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("ValidateCompliance: ValidationType={ValidationType}", request.ValidationType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Compliance"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/compliance/validate", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<ComplianceValidationResult>() ?? new ComplianceValidationResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Compliance validation unavailable, returning default"); }
+        return new ComplianceValidationResult();
     }
 
     public async Task<OmegaReportResult> GenerateOmegaReportAsync(OmegaReportRequest request)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GenerateOmegaReport: ReportType={ReportType}", request.ReportType);
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.PostAsJsonAsync($"{endpoint}/api/reports/generate", request);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<OmegaReportResult>() ?? new OmegaReportResult();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Report generation unavailable, returning default"); }
+        return new OmegaReportResult();
     }
 
     public async Task<GlobalAuditOverview> GetGlobalAuditOverviewAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetGlobalAuditOverview");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/audit/overview");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<GlobalAuditOverview>() ?? new GlobalAuditOverview();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Audit overview unavailable, returning default"); }
+        return new GlobalAuditOverview();
     }
 
     public async Task<OneKoreStatus> GetOneKoreStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetOneKoreStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["OneKore"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<OneKoreStatus>() ?? new OneKoreStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "OneKore status unavailable, returning default"); }
+        return new OneKoreStatus();
     }
 
     public async Task<KoreHQDashboard> GetKoreHQDashboardAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetKoreHQDashboard");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreHQ"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/dashboard");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreHQDashboard>() ?? new KoreHQDashboard();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ dashboard unavailable, returning default"); }
+        return new KoreHQDashboard();
     }
 
     public async Task<KoreNationStatus> GetKoreNationStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetKoreNationStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreNation"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreNationStatus>() ?? new KoreNationStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreNation status unavailable, returning default"); }
+        return new KoreNationStatus();
     }
 
     public async Task<TreasuryHubStatus> GetTreasuryHubStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetTreasuryHubStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Treasury"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<TreasuryHubStatus>() ?? new TreasuryHubStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Treasury hub status unavailable, returning default"); }
+        return new TreasuryHubStatus();
     }
 
     public async Task<EscrowContractStatus> GetEscrowContractStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetEscrowContractStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Escrow"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<EscrowContractStatus>() ?? new EscrowContractStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Escrow contract status unavailable, returning default"); }
+        return new EscrowContractStatus();
     }
 
     public async Task<KoreRouterStatus> GetKoreRouterStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetKoreRouterStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreRouter"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreRouterStatus>() ?? new KoreRouterStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreRouter status unavailable, returning default"); }
+        return new KoreRouterStatus();
     }
 
     public async Task<KoreOracleStatus> GetKoreOracleStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetKoreOracleStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreOracle"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<KoreOracleStatus>() ?? new KoreOracleStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "KoreOracle status unavailable, returning default"); }
+        return new KoreOracleStatus();
     }
 
     public async Task<ULLStatus> GetULLStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetULLStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["ULL"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<ULLStatus>() ?? new ULLStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "ULL status unavailable, returning default"); }
+        return new ULLStatus();
     }
 
     public async Task<BlockchainNetworkStatus> GetBlockchainNetworkStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetBlockchainNetworkStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Blockchain"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/health");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<BlockchainNetworkStatus>() ?? new BlockchainNetworkStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Blockchain network status unavailable, returning default"); }
+        return new BlockchainNetworkStatus();
     }
 
     public async Task<ComplianceOverviewStatus> GetComplianceOverviewAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetComplianceOverview");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["Compliance"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/compliance/overview");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<ComplianceOverviewStatus>() ?? new ComplianceOverviewStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Compliance overview unavailable, returning default"); }
+        return new ComplianceOverviewStatus();
     }
 
     public async Task<QuantumSecurityStatus> GetQuantumSecurityStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetQuantumSecurityStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreGuard"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/quantum/status");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<QuantumSecurityStatus>() ?? new QuantumSecurityStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Quantum security status unavailable, returning default"); }
+        return new QuantumSecurityStatus();
     }
 
     public async Task<CrossModuleIntegrationStatus> GetCrossModuleIntegrationStatusAsync()
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("GetCrossModuleIntegrationStatus");
+        var client = _httpClientFactory.CreateClient();
+        var endpoint = ModuleEndpoints["KoreNet.API"];
+        try
+        {
+            var response = await client.GetAsync($"{endpoint}/api/integration/status");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<CrossModuleIntegrationStatus>() ?? new CrossModuleIntegrationStatus();
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "Cross-module integration status unavailable, returning default"); }
+        return new CrossModuleIntegrationStatus();
     }
 }

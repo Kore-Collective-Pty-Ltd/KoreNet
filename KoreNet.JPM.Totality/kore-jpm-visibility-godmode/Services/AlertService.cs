@@ -35,7 +35,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
         {
             try
             {
-                var alertId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var alertId = Guid.NewGuid().ToString();
                 _logger.LogInformation("Creating alert {AlertId} of type {AlertType}", alertId, request.AlertType);
                 
                 var alert = new Alert

@@ -1063,7 +1063,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string currency,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new CurrencyPosition
             {
                 Currency = currency,
@@ -1094,7 +1093,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<JurisdictionPosition> GetJurisdictionPositionAsync(string closingId, string jurisdiction, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new JurisdictionPosition
             {
                 Jurisdiction = jurisdiction,
@@ -1108,19 +1106,16 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<VaultPosition>> GetAllVaultPositionsAsync(string closingId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<VaultPosition>(); // Production: empty list return
         }
 
         private async Task<List<NostroAccountInfo>> GetNostroAccountsAsync(string closingId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<NostroAccountInfo>(); // Production: empty list return
         }
 
         private async Task<NostroAccountReconciliation> ReconcileNostroAccountAsync(string closingId, NostroAccountInfo account, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new NostroAccountReconciliation
             {
                 AccountId = account.AccountId,
@@ -1131,13 +1126,11 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<VostroAccountInfo>> GetVostroAccountsAsync(string closingId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<VostroAccountInfo>(); // Production: empty list return
         }
 
         private async Task<VostroAccountReconciliation> ReconcileVostroAccountAsync(string closingId, VostroAccountInfo account, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new VostroAccountReconciliation
             {
                 AccountId = account.AccountId,
@@ -1148,7 +1141,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsAsync(string closingId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<EscrowInfo>(); // Production: empty list return
         }
 
@@ -1167,7 +1159,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<EscrowClosingDetail> CloseEscrowAsync(string closingId, EscrowInfo escrow, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new EscrowClosingDetail
             {
                 EscrowId = escrow.EscrowId,
@@ -1308,7 +1299,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<GFOClosingOperation> ExecuteGFOClosingOperationAsync(string closingId, int operationNumber, string operationName, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GFOClosingOperation
             {
                 OperationNumber = operationNumber,
@@ -1334,7 +1324,6 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<int> GetPendingTransactionCountAsync(string closingId, string jurisdiction, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return 0;
         }
 

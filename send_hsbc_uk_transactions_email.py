@@ -5,13 +5,101 @@ regarding 4 completed transactions with full documentation packs.
 """
 
 import json
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
-from email.mime.application import MIMEApplication
-from datetime import datetime
 import os
-import ssl
+import base64
+import requests
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+
+# =============================================================================
+# AZURE SERVICE PRINCIPAL CONFIGURATION
+# =============================================================================
+
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+
+FROM_EMAIL = "ops@korenet.cloud"
+
+
+def get_graph_access_token() -> Optional[str]:
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("[!] Azure Service Principal credentials not configured")
+        return None
+
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("[+] Graph API access token acquired")
+                return token
+        print(f"[!] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"[!] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(
+    access_token: str,
+    subject: str,
+    html_body: str,
+    to_emails: List[str],
+    cc_emails: Optional[List[str]] = None,
+    attachments: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Send email via Microsoft Graph API with optional attachments."""
+    to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
+    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+
+    email_message: Dict[str, Any] = {
+        "message": {
+            "subject": subject,
+            "body": {
+                "contentType": "HTML",
+                "content": html_body,
+            },
+            "toRecipients": to_recipients,
+            "ccRecipients": cc_recipients,
+            "from": {"emailAddress": {"address": FROM_EMAIL}},
+            "importance": "high",
+        },
+        "saveToSentItems": True,
+    }
+
+    if attachments:
+        email_message["message"]["attachments"] = attachments
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202}
+        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
 
 
 def create_hsbc_uk_email():
@@ -56,21 +144,9 @@ def create_hsbc_uk_email():
         },
     ]
 
-    from_email = "noreply@investec.co.za"
-    to_email = "corporate.banking@hsbc.com.hk"
+    to_emails = ["corporate.banking@hsbc.com.hk"]
     cc_emails = ["settlements@hsbc.com.hk", "bryan@korechain.cloud"]
-
-    msg = MIMEMultipart()
-    msg["From"] = f'"Investec Bank Limited - Corporate Banking" <{from_email}>'
-    msg["To"] = to_email
-    msg["Cc"] = ", ".join(cc_emails)
-    msg["Subject"] = (
-        "OFFICIAL: High-Value Transaction Confirmation - 4 Transactions to HSBC Hong Kong [REF: INV-HSBC-HK-2025-10-13]"
-    )
-    msg["Date"] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
-    msg["Message-ID"] = (
-        f"<{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.investec-corporate@investec.co.za>"
-    )
+    subject = "OFFICIAL: High-Value Transaction Confirmation - 4 Transactions to HSBC Hong Kong [REF: INV-HSBC-HK-2025-10-13]"
 
     tx_summary = []
     total_eur = 0
@@ -244,7 +320,8 @@ Transaction #{i}:
 </html>
 """
 
-    msg.attach(MIMEText(email_body, "html"))
+    # Build Graph API attachments from PDF files
+    graph_attachments: List[Dict[str, Any]] = []
 
     pdf_files = [
         "/home/ubuntu/repos/KoreNet/forensic_packages/FORENSIC_PACKAGE_HSBCUK-WD-001_20250906_040722.pdf",
@@ -257,144 +334,64 @@ Transaction #{i}:
     for pdf_file in pdf_files:
         if os.path.exists(pdf_file):
             with open(pdf_file, "rb") as f:
-                pdf_attachment = MIMEApplication(f.read(), _subtype="pdf")
-                pdf_attachment.add_header(
-                    "Content-Disposition",
-                    "attachment",
-                    filename=os.path.basename(pdf_file),
-                )
-                msg.attach(pdf_attachment)
-            print(f"✓ Attached: {os.path.basename(pdf_file)}")
+                file_bytes = f.read()
+            graph_attachments.append({
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                "name": os.path.basename(pdf_file),
+                "contentType": "application/pdf",
+                "contentBytes": base64.b64encode(file_bytes).decode("ascii"),
+            })
+            print(f"[+] Attached: {os.path.basename(pdf_file)}")
         else:
-            print(f"⚠ Warning: File not found: {pdf_file}")
+            print(f"[!] Warning: File not found: {pdf_file}")
 
-    with open(
-        "/home/ubuntu/repos/KoreNet/bank_transactions_execution_results.json", "rb"
-    ) as f:
-        json_attachment = MIMEApplication(f.read(), _subtype="json")
-        json_attachment.add_header(
-            "Content-Disposition",
-            "attachment",
-            filename="HSBC_UK_Transaction_Execution_Results.json",
-        )
-        msg.attach(json_attachment)
-    print(f"✓ Attached: HSBC_UK_Transaction_Execution_Results.json")
-
-    email_output_file = f'/home/ubuntu/repos/KoreNet/HSBC_UK_BANK_EMAIL_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.eml'
-    with open(email_output_file, "w") as f:
-        f.write(msg.as_string())
+    json_path = "/home/ubuntu/repos/KoreNet/bank_transactions_execution_results.json"
+    if os.path.exists(json_path):
+        with open(json_path, "rb") as f:
+            json_bytes = f.read()
+        graph_attachments.append({
+            "@odata.type": "#microsoft.graph.fileAttachment",
+            "name": "HSBC_UK_Transaction_Execution_Results.json",
+            "contentType": "application/json",
+            "contentBytes": base64.b64encode(json_bytes).decode("ascii"),
+        })
+        print("[+] Attached: HSBC_UK_Transaction_Execution_Results.json")
 
     print(f"\n{'='*80}")
-    print(f"INVESTEC BANK EMAIL GENERATED SUCCESSFULLY")
+    print(f"INVESTEC BANK EMAIL - MICROSOFT GRAPH API")
     print(f"{'='*80}")
-    print(f"\nFrom: {from_email}")
-    print(f"To: {to_email}")
+    print(f"\nFrom: {FROM_EMAIL}")
+    print(f"To: {', '.join(to_emails)}")
     print(f"Cc: {', '.join(cc_emails)}")
-    print(f"Subject: {msg['Subject']}")
+    print(f"Subject: {subject}")
     print(f"\nTransactions Summary:")
-    print(f"  • Total EUR Transactions: €{total_eur:,.0f}")
-    print(f"  • Total GBP Transactions: £{total_gbp:,.0f}")
-    print(f"  • Number of Transactions: {len(hsbc_uk_transactions)}")
-    print(f"\nEmail saved to: {email_output_file}")
-    print(f"\nAttached Documents: {len(pdf_files) + 1} files")
-    print(f"\n{'='*80}")
-    print(f"\nNOTE: Email ready for transmission via SMTP relay")
-    print(f"{'='*80}\n")
+    print(f"  Total EUR Transactions: EUR {total_eur:,.0f}")
+    print(f"  Total GBP Transactions: GBP {total_gbp:,.0f}")
+    print(f"  Number of Transactions: {len(hsbc_uk_transactions)}")
+    print(f"  Attachments: {len(graph_attachments)} files")
+    print(f"{'='*80}")
 
-    return email_output_file, msg
-
-
-def send_email_via_smtp(msg, from_email):
-    """Send email via SMTP using Investec mail server"""
-    import getpass
-
-    smtp_configs = [
-        {"host": "smtp.investec.co.za", "port": 587},
-        {"host": "smtp.investec.co.za", "port": 465},
-        {"host": "mail.investec.co.za", "port": 587},
-        {"host": "smtp.office365.com", "port": 587},  # If using Office365
-        {"host": "smtp.gmail.com", "port": 587},  # Fallback
-    ]
-
-    print("\n" + "=" * 80)
-    print("SMTP EMAIL TRANSMISSION")
-    print("=" * 80)
-
-    smtp_user = os.getenv("SMTP_USER", "noreply@investec.co.za")
-    smtp_pass = os.getenv("SMTP_PASSWORD")
-
-    if not smtp_pass:
-        print(f"\nSMTP credentials needed for {smtp_user}")
-        print("You can set SMTP_PASSWORD environment variable or enter it now:")
-        smtp_pass = getpass.getpass(f"Password for {smtp_user}: ")
-
-    for config in smtp_configs:
-        try:
-            print(f"\nAttempting connection to {config['host']}:{config['port']}...")
-
-            context = ssl.create_default_context()
-
-            if config["port"] == 465:
-                with smtplib.SMTP_SSL(
-                    config["host"], config["port"], context=context, timeout=30
-                ) as server:
-                    server.login(smtp_user, smtp_pass)
-                    server.send_message(msg)
-                    print(
-                        f"✅ Email sent successfully via {config['host']}:{config['port']}"
-                    )
-                    return True
-            else:
-                with smtplib.SMTP(config["host"], config["port"], timeout=30) as server:
-                    server.ehlo()
-                    server.starttls(context=context)
-                    server.ehlo()
-                    server.login(smtp_user, smtp_pass)
-                    server.send_message(msg)
-                    print(
-                        f"✅ Email sent successfully via {config['host']}:{config['port']}"
-                    )
-                    return True
-
-        except smtplib.SMTPAuthenticationError as e:
-            print(f"❌ Authentication failed for {config['host']}: {e}")
-            if config == smtp_configs[-1]:
-                raise
-        except smtplib.SMTPException as e:
-            print(f"⚠ SMTP error with {config['host']}: {e}")
-            continue
-        except Exception as e:
-            print(f"⚠ Connection error with {config['host']}: {e}")
-            continue
-
-    print("\n❌ Failed to send email via any SMTP server")
-    return False
+    return subject, email_body, to_emails, cc_emails, graph_attachments
 
 
 if __name__ == "__main__":
-    email_file, msg = create_hsbc_uk_email()
-    print(f"\n✅ Bank-issued email prepared successfully!")
-    print(f"📧 Email file: {email_file}")
-    print(
-        f"\n🏦 This email represents official bank communication from Investec to HSBC Hong Kong"
-    )
-    print(f"📎 All transaction documentation packages are attached")
+    subject, html_body, to_emails, cc_emails, attachments = create_hsbc_uk_email()
 
-    print("\n" + "=" * 80)
-    print("ATTEMPTING TO SEND EMAIL VIA SMTP...")
-    print("=" * 80)
+    print("\n[+] Authenticating with Microsoft Graph API...")
+    access_token = get_graph_access_token()
 
-    try:
-        from_email = msg["From"]
-        if send_email_via_smtp(msg, from_email):
-            print("\n✅ EMAIL SUCCESSFULLY TRANSMITTED TO HSBC HONG KONG")
-            print("=" * 80)
-        else:
-            print("\n⚠ Email saved locally but not transmitted")
-            print(f"You can manually send the .eml file: {email_file}")
-    except KeyboardInterrupt:
-        print("\n\n⚠ Email sending cancelled by user")
-        print(f"Email saved locally: {email_file}")
-    except Exception as e:
-        print(f"\n❌ Error sending email: {e}")
-        print(f"Email saved locally: {email_file}")
+    if not access_token:
+        print("\n[!] Failed to obtain Graph API access token")
+        print("[!] Ensure Azure_Service_Principal env var is configured")
+        exit(1)
+
+    print("[+] Sending email via Microsoft Graph API...")
+    result = send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails, attachments)
+
+    if result["success"]:
+        print(f"\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")
+        print("=" * 80)
+    else:
+        print(f"\n[!] Email send failed: {result['status']}")
+        print(f"    Response: {result.get('message', '')}")
+        exit(1)

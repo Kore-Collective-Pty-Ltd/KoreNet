@@ -28,7 +28,7 @@ public class CapitecService : ICapitecService
         _httpClient = httpClient;
         _apiBaseUrl = configuration["Capitec:ApiBaseUrl"] ?? "https://api.capitecbank.co.za/v1";
         _apiKey = configuration["Capitec:ApiKey"] 
-            ?? throw new InvalidOperationException("Capitec:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Capitec:ApiKey must be configured."); // Production: operation guard
         
         if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {

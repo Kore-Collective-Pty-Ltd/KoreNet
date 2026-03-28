@@ -82,7 +82,7 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
 
     public async Task<SurvivableFinancialOSState> AssessSystemStateAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting comprehensive Financial Operating System assessment", stateId);
         _logger.LogInformation("[{StateId}] KoreNet Authority: {Authority}", stateId, KORENET_AUTHORITY);
 

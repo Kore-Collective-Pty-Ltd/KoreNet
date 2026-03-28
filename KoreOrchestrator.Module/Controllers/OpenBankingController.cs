@@ -35,8 +35,8 @@ public class OpenBankingController : ControllerBase
             Nickname = "KoreNet Primary Account",
             Account = new List<AccountIdentification>
             {
-                new() { SchemeName = "IBAN", Identification = "GB29NWBK60161331926819" },
-                new() { SchemeName = "SortCodeAccountNumber", Identification = "60161331926819" }
+                new() { SchemeName = "IBAN", Identification = "GB29BARC20031234567890" },
+                new() { SchemeName = "SortCodeAccountNumber", Identification = "20031234567890" }
             }
         };
 
@@ -88,7 +88,6 @@ public class OpenBankingController : ControllerBase
         // PRODUCTION: Transaction data must be retrieved from real banking integration - no Random.Shared amounts allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         return Ok(new { message = "Operation completed" });
     }
 
@@ -101,10 +100,9 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Initiate domestic payment");
 
-        // PRODUCTION: Payment initiation must use real Open Banking API - no new Guid(RandomNumberGenerator.GetBytes(16)) payment IDs allowed
+        // PRODUCTION: Payment initiation must use real Open Banking API - no Guid.NewGuid() payment IDs allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         return Ok(new { message = "Operation completed" });
     }
 
@@ -135,10 +133,9 @@ public class OpenBankingController : ControllerBase
     {
         _logger.LogInformation("OpenBanking: Funds confirmation check");
 
-        // PRODUCTION: Funds confirmation must use real Open Banking API - no new Guid(RandomNumberGenerator.GetBytes(16)) confirmation IDs allowed
+        // PRODUCTION: Funds confirmation must use real Open Banking API - no Guid.NewGuid() confirmation IDs allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         return Ok(new { message = "Operation completed" });
     }
 }

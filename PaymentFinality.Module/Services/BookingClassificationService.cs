@@ -170,7 +170,7 @@ namespace PaymentFinality.Module.Services
             {
                 instruction = new BookingInstructionEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentFinalityId = payment.Id,
                     KoreId = koreId,
                     CorrelationId = payment.CorrelationId,
@@ -346,7 +346,6 @@ namespace PaymentFinality.Module.Services
                 result.Confidence,
                 result.RequiresHumanReview);
 
-            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

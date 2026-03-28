@@ -170,13 +170,11 @@ public class ReconciliationService : BackgroundService
     private async Task SendEmailReportAsync(ReconciliationReport report, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Email report sent: Report ID {ReportId}", report.Id);
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task SendDashboardReportAsync(ReconciliationReport report, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Dashboard report sent: Report ID {ReportId}", report.Id);
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task<ReconciliationReport?> GetLatestReportAsync(CancellationToken cancellationToken)

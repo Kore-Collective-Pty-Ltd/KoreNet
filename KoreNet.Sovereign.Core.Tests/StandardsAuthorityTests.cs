@@ -63,7 +63,7 @@ public class StandardsAuthorityTests
         var certification = new Certification
         {
             CertificationNumber = "CERT-2026-001",
-            StandardId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            StandardId = Guid.NewGuid(),
             CertifiedEntityId = "ENTITY-001",
             CertifiedEntityName = "Test Entity",
             Status = CertificationStatus.CERTIFIED,
@@ -114,7 +114,7 @@ public class StandardsAuthorityTests
         var assessment = new ConformityAssessment
         {
             AssessmentNumber = "CA-2026-001",
-            StandardId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            StandardId = Guid.NewGuid(),
             AssessedEntityId = "ENTITY-001",
             AssessedEntityName = "Test Entity",
             OverallConclusion = "CONFORMANT",

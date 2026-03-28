@@ -35,12 +35,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Creating wallet {Name} for chain {ChainId}", request.Name, request.ChainId);
         
-        var walletId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var walletId = Guid.NewGuid().ToString();
         var address = GenerateAddress(request.ChainId);
         
         var walletRecord = new CryptoWalletRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WalletId = walletId,
             UserId = request.Metadata?.GetValueOrDefault("userId")?.ToString() ?? "system",
             WalletName = request.Name,
@@ -171,8 +171,8 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Generating key pair for wallet {WalletId}", request.WalletId);
         
-        var keyId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
-        var publicKey = $"pk_{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+        var keyId = Guid.NewGuid().ToString();
+        var publicKey = $"pk_{Guid.NewGuid():N}";
         
         await _auditTrail.LogAsync("KeyPairGenerated", new { keyId, walletId = request.WalletId, algorithm = request.Algorithm.ToString() });
         
@@ -215,7 +215,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public Task<KeyBackup> BackupKeyAsync(string keyId, string encryptionPassword)
     {
         _logger.LogInformation("Backing up key {KeyId}", keyId);
-        return Task.FromResult(new KeyBackup(keyId, $"encrypted_{new Guid(RandomNumberGenerator.GetBytes(16)):N}", "AES-256-GCM", DateTime.UtcNow));
+        return Task.FromResult(new KeyBackup(keyId, $"encrypted_{Guid.NewGuid():N}", "AES-256-GCM", DateTime.UtcNow));
     }
 
     public async Task<bool> RestoreKeyAsync(KeyRestoreRequest request)
@@ -230,12 +230,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Signing transaction for wallet {WalletId}", request.WalletId);
         
-        var txId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
-        var signature = $"sig_{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+        var txId = Guid.NewGuid().ToString();
+        var signature = $"sig_{Guid.NewGuid():N}";
         
         var txRecord = new CryptoTransactionRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = txId,
             WalletId = request.WalletId,
             TransactionType = "Sign",
@@ -282,12 +282,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Creating multi-sig wallet {Name}", request.Name);
         
-        var walletId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var walletId = Guid.NewGuid().ToString();
         var address = GenerateAddress(request.ChainId);
         
         var walletRecord = new CryptoWalletRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WalletId = walletId,
             UserId = "multisig",
             WalletName = request.Name,
@@ -326,7 +326,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public Task<MultiSigTransaction> InitiateMultiSigTransactionAsync(InitiateMultiSigTxRequest request)
     {
         _logger.LogInformation("Initiating multi-sig transaction for wallet {WalletId}", request.WalletId);
-        var txId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var txId = Guid.NewGuid().ToString();
         return Task.FromResult(new MultiSigTransaction(txId, request.WalletId, request.UnsignedTransaction, 2, 0, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow));
     }
 
@@ -340,7 +340,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     public Task<SignedTransaction> FinalizeMultiSigTransactionAsync(string transactionId)
     {
         _logger.LogInformation("Finalizing multi-sig transaction {TransactionId}", transactionId);
-        return Task.FromResult(new SignedTransaction(transactionId, "signed-data", $"multisig_{new Guid(RandomNumberGenerator.GetBytes(16)):N}", "multisig-key", DateTime.UtcNow));
+        return Task.FromResult(new SignedTransaction(transactionId, "signed-data", $"multisig_{Guid.NewGuid():N}", "multisig-key", DateTime.UtcNow));
     }
 
     // HD Wallet
@@ -348,12 +348,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Creating HD wallet {Name}", request.Name);
         
-        var walletId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
-        var masterPublicKey = $"xpub_{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+        var walletId = Guid.NewGuid().ToString();
+        var masterPublicKey = $"xpub_{Guid.NewGuid():N}";
         
         var walletRecord = new CryptoWalletRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WalletId = walletId,
             UserId = "hd",
             WalletName = request.Name,
@@ -375,13 +375,13 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Deriving address for wallet {WalletId} at path {Path}", walletId, derivationPath);
         
-        var addressId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var addressId = Guid.NewGuid().ToString();
         var address = GenerateAddress("ETH");
         var index = derivationPath.Split('/').LastOrDefault() is string last && int.TryParse(last.TrimEnd('\''), out var idx) ? idx : 0;
         
         var depositAddress = new CryptoDepositAddressRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WalletId = walletId,
             Address = address,
             Network = "Ethereum",
@@ -429,12 +429,12 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("Generating {Type} address for wallet {WalletId}", type, walletId);
         
-        var addressId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var addressId = Guid.NewGuid().ToString();
         var address = GenerateAddress("ETH");
         
         var depositAddress = new CryptoDepositAddressRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             WalletId = walletId,
             Address = address,
             Network = "Ethereum",
@@ -582,10 +582,10 @@ public class CryptoHostServiceService : ICryptoHostServiceService
 
     private static string GenerateAddress(string chainId) => chainId switch
     {
-        "BTC" => $"bc1q{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 42),
-        "ETH" => $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 42),
-        "TRX" => $"T{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 34),
-        "SOL" => $"{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 44),
-        _ => $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 42)
+        "BTC" => $"bc1q{Guid.NewGuid():N}".Substring(0, 42),
+        "ETH" => $"0x{Guid.NewGuid():N}".Substring(0, 42),
+        "TRX" => $"T{Guid.NewGuid():N}".Substring(0, 34),
+        "SOL" => $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44),
+        _ => $"0x{Guid.NewGuid():N}".Substring(0, 42)
     };
 }
