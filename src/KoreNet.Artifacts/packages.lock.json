@@ -1200,7 +1200,7 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Sovereign": "[777.7.7, )",
+          "KoreNet.Sovereign": "[7777.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
@@ -1211,7 +1211,7 @@
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
           "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Sovereign": "[777.7.7, )",
+          "KoreNet.Sovereign": "[7777.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
