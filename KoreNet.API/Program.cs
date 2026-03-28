@@ -1054,6 +1054,42 @@ builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
 
+// Revolut - LICK-authenticated B2B integration (transfer, FX, high-value dual-sign)
+builder.Services.AddScoped<KoreNet.API.Services.IRevolutLickIntegrationService, KoreNet.API.Services.RevolutLickIntegrationService>();
+builder.Services.AddHttpClient("Revolut", client =>
+{
+    var endpoint = builder.Configuration["Revolut:Endpoint"] ?? "https://b2b.revolut.com/api/1.0";
+    client.BaseAddress = new Uri(endpoint);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Binance - Spot trading, crypto withdrawal, price feeds
+builder.Services.AddScoped<KoreNet.API.Services.IBinanceExchangeService, KoreNet.API.Services.BinanceExchangeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BinanceExchangeService>(client =>
+{
+    var baseUrl = builder.Configuration["Binance:BaseUrl"] ?? "https://api.binance.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Kraken - Spot trading, withdrawals, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IKrakenService, KoreNet.API.Services.KrakenService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KrakenService>(client =>
+{
+    var baseUrl = builder.Configuration["Kraken:BaseUrl"] ?? "https://api.kraken.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// OKX - Spot & derivatives trading, crypto withdrawal, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IOkxService, KoreNet.API.Services.OkxService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
+{
+    var baseUrl = builder.Configuration["OKX:BaseUrl"] ?? "https://www.okx.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
 // RemyAlchemy - Alchemy API integration as bridge to Vale liquidity system
 // Supports ERC20 (USDT, USDC) and ETH transfers via Ethereum mainnet
 builder.Services.AddScoped<KoreNet.API.Services.IRemyAlchemyService, KoreNet.API.Services.RemyAlchemyService>();
