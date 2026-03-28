@@ -18,7 +18,7 @@ Each bank pack includes:
 - Blackscreen PNGs for each bank
 - AUTHORISED branding on every page (green stamp, header/footer bars, digital signatures)
 
-Pay Pack v7777.7.7 Standard | AUTHORISED | LICK Authentication
+Pay Pack v77777.7.7 Standard | AUTHORISED | LICK Authentication
 
 Author: Devin AI
 Date: 2026-03-17

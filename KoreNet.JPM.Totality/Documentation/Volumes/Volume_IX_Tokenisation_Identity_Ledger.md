@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume IX: Tokenisation & Identity Ledger
 
-**Version:** 7777.7.7  
+**Version:** 77777.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025

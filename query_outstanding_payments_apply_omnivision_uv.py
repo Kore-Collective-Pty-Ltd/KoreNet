@@ -19,7 +19,7 @@ Integration:
 - ULL Broadcasting
 - CoreLedger/KoreLedger Synchronization
 
-Version: 7777.7.7 - Omega Ultra Sovereign Edition
+Version: 77777.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -370,7 +370,7 @@ class OutstandingPaymentsOmnivisionOrchestrator:
             "run_id": self.run_id,
             "timestamp": self.timestamp,
             "operation": "QUERY_OUTSTANDING_PAYMENTS_APPLY_OMNIVISION_UV",
-            "version": "7777.7.7",
+            "version": "77777.7.7",
             "entity": {
                 "name": "Kore Collective Pty Ltd",
                 "registration": "2020/118214/07",

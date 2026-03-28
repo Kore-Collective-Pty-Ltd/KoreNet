@@ -262,7 +262,7 @@ class LASolutionsTracerGenerator:
         canvas.setFillColor(colors.white)
         canvas.setFont('Helvetica', 9)
         canvas.drawCentredString(A4[0]/2, A4[1] - 45, 'Universal Financial Technology Platform | Registration: 2020/118214/07')
-        canvas.drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v7777.7.7')
+        canvas.drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v77777.7.7')
         
         canvas.restoreState()
     

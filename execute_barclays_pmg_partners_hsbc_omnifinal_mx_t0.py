@@ -3,7 +3,7 @@
 Barclays Treasury Payment to PMG & PARTNERS LTD (HSBC)
 ======================================================
 Execute payment from Barclays Treasury with T+0 OmniFinal-MX GFO,
-post-transfer completion, post-settlement monitoring, and Pay Pack PDF v7777.7.7.
+post-transfer completion, post-settlement monitoring, and Pay Pack PDF v77777.7.7.
 
 Beneficiary: PMG & PARTNERS LTD
 Business Address: 85 GREAT PORTLAND STREET, FIRST FLOOR, LONDON W1W7LT, UK
@@ -22,7 +22,7 @@ Beneficiary: LAURA BENEDETTA BERSANO BDCG1915149
 
 Settlement: T+0 OmniFinal-MX GFO
 Post-Transfer: Completion monitoring and post-settlement
-Documentation: Pay Pack PDF v7777.7.7
+Documentation: Pay Pack PDF v77777.7.7
 """
 
 import hashlib
@@ -210,7 +210,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "7777.7.7",
+        "X-KoreNet-Version": "77777.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -396,7 +396,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v7777.7.7 PDF"""
+    """Generate comprehensive Pay Pack v77777.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -500,7 +500,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("T+0 OMNIFINAL-MX GFO SETTLEMENT - PAY PACK V7777.7.7", styles["SubHeader"]))
+    story.append(Paragraph("T+0 OMNIFINAL-MX GFO SETTLEMENT - PAY PACK V77777.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
 
     p1_data = [
@@ -698,7 +698,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
 
     # Build PDF
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v7777.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v77777.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -760,7 +760,7 @@ def save_execution_summary(transfer_result, gfo_results, post_transfer_result, p
         },
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
-            "template": "Pay Pack v7777.7.7 LOCKED",
+            "template": "Pay Pack v77777.7.7 LOCKED",
         },
     }
 
@@ -774,7 +774,7 @@ def save_execution_summary(transfer_result, gfo_results, post_transfer_result, p
 def main():
     print("=" * 80)
     print("BARCLAYS TREASURY -> PMG & PARTNERS LTD (HSBC)")
-    print("T+0 OMNIFINAL-MX GFO + POST-TRANSFER COMPLETION + PAY PACK V7777.7.7")
+    print("T+0 OMNIFINAL-MX GFO + POST-TRANSFER COMPLETION + PAY PACK V77777.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")

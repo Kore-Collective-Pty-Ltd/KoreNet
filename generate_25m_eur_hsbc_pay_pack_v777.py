@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v7777.7.7 - 25M EUR to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect)
+Pay Pack PDF v77777.7.7 - 25M EUR to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect)
 ==================================================================================
-Generates comprehensive Pay Pack PDF v7777.7.7 documentation for the EUR 25,000,000
+Generates comprehensive Pay Pack PDF v77777.7.7 documentation for the EUR 25,000,000
 payment from INVESTEC-NOSTRO-MARJORIE-20B via Fujairah AED->EUR conversion,
 routed through HSBC UK (MIDLGB22) to HSBC Jersey (MIDLJESH) account 35127972.
 
@@ -177,7 +177,7 @@ class EUR25MHSBCPayPackWorkflow:
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
-        logger.info("PAY PACK PDF v7777.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
+        logger.info("PAY PACK PDF v77777.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
         logger.info("=" * 80)
         logger.info(f"KoreID:  {self.kore_id}")
         logger.info(f"UETR:    {self.uetr}")
@@ -212,7 +212,7 @@ class EUR25MHSBCPayPackWorkflow:
         logger.info("STEP 7/8: Conclude escrow smart contract")
         results["step7_escrow_conclusion"] = self.step7_conclude_escrow()
 
-        logger.info("STEP 8/8: Generate Pay Pack PDF v7777.7.7")
+        logger.info("STEP 8/8: Generate Pay Pack PDF v77777.7.7")
         results["step8_pay_pack_pdf"] = self.step8_generate_pay_pack_pdf()
 
         final_result = {
@@ -238,13 +238,13 @@ class EUR25MHSBCPayPackWorkflow:
             "beneficiaryName": HSBC_JERSEY_CONFIG["beneficiaryName"],
             "routingPath": f"INVESTEC ({INVESTEC_SWIFT_BIC_8}) -> NBF FUJAIRAH ({FUJAIRAH_CONFIG['swiftCode']}) [AED->EUR FX] -> HSBC UK ({HSBC_UK_CONFIG['swiftCode']}) -> HSBC JERSEY ({HSBC_JERSEY_CONFIG['swiftCode']})",
             "settlementMode": "T+0",
-            "payPackVersion": "7777.7.7",
+            "payPackVersion": "77777.7.7",
             "steps": results,
             "timestamp": NOW.isoformat() + "Z",
         }
 
         logger.info("=" * 80)
-        logger.info("PAY PACK PDF v7777.7.7 - 25M EUR TO HSBC COMPLETED")
+        logger.info("PAY PACK PDF v77777.7.7 - 25M EUR TO HSBC COMPLETED")
         logger.info("=" * 80)
 
         return final_result
@@ -531,13 +531,13 @@ class EUR25MHSBCPayPackWorkflow:
             pdf_name = f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf"
             pdf_path = str(output_dir / pdf_name)
             os.rename(raw_path, pdf_path)
-            logger.info(f"  Pay Pack PDF v7777.7.7 generated via locked template: {pdf_path}")
+            logger.info(f"  Pay Pack PDF v77777.7.7 generated via locked template: {pdf_path}")
         except Exception as e:
             logger.warning(f"  Locked template generation failed (falling back): {e}")
             pdf_path = str(output_dir / f"PAY_PACK_V777_25M_EUR_HSBC_JERSEY_via_HSBC_UK_{TIMESTAMP_STR}.pdf")
             try:
                 self._generate_fallback_pdf(pdf_path, tx_data)
-                logger.info(f"  Fallback Pay Pack PDF v7777.7.7 generated: {pdf_path}")
+                logger.info(f"  Fallback Pay Pack PDF v77777.7.7 generated: {pdf_path}")
             except Exception as e2:
                 logger.warning(f"  Fallback PDF generation failed: {e2}")
                 pdf_path = None
@@ -545,7 +545,7 @@ class EUR25MHSBCPayPackWorkflow:
         return {
             "status": "SUCCESS",
             "step": "GENERATE_PAY_PACK_PDF",
-            "version": "7777.7.7",
+            "version": "77777.7.7",
             "payPackPdf": pdf_path,
             "outputDirectory": str(output_dir),
             "mt103Generated": True,
@@ -565,7 +565,7 @@ class EUR25MHSBCPayPackWorkflow:
             from reportlab.lib.enums import TA_CENTER
         except ImportError:
             with open(pdf_path, 'w') as f:
-                f.write(f"PAY PACK v7777.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")
+                f.write(f"PAY PACK v77777.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")
                 f.write(json.dumps(tx_data, indent=2, default=str))
             return
 
@@ -596,7 +596,7 @@ class EUR25MHSBCPayPackWorkflow:
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", normal_style))
         elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}", small_style))
         elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph("PAY PACK v7777.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
+        elements.append(Paragraph("PAY PACK v77777.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
         elements.append(Paragraph("EUR 25,000,000 to HSBC Jersey via HSBC UK (Fujairah AED->EUR Redirect) T+0", normal_style))
         elements.append(Spacer(1, 6*mm))
 
@@ -760,7 +760,7 @@ class EUR25MHSBCPayPackWorkflow:
         t5.setStyle(std_table_style())
         elements.append(t5)
         elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v7777.7.7", small_style))
+        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77777.7.7", small_style))
         elements.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style))
 
         doc.build(elements)
@@ -908,7 +908,7 @@ class EUR25MHSBCPayPackWorkflow:
 
 def main():
     logger.info("=" * 80)
-    logger.info("PAY PACK PDF v7777.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
+    logger.info("PAY PACK PDF v77777.7.7 - 25M EUR TO HSBC JERSEY VIA HSBC UK")
     logger.info("Fujairah AED->EUR Conversion & Redirect")
     logger.info(f"Amount: EUR {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"Route: INVESTEC -> Fujairah (AED->EUR FX) -> HSBC UK (MIDLGB22) -> HSBC Jersey (MIDLJESH)")
@@ -937,7 +937,7 @@ def main():
         logger.info(f"Beneficiary: {HSBC_JERSEY_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:      EUR {PAYMENT_AMOUNT:,.2f}")
         logger.info(f"Settlement:  T+0 COMPLETED")
-        logger.info(f"Pay Pack:    v7777.7.7")
+        logger.info(f"Pay Pack:    v77777.7.7")
         logger.info(f"Summary:     {summary_path}")
         logger.info("=" * 80)
         return True

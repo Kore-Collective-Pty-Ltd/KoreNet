@@ -104,7 +104,7 @@ Absa Bank integration supports:
 
 ## Version
 
-- v777.7.7 - Current production version
+- v7777.7.7 - Current production version
 - Maintained by: Kore Collective Pty Ltd
 
 ## License

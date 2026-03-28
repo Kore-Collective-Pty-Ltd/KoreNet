@@ -24,7 +24,7 @@ Beneficiary:
 
 Author: Devin AI
 Date: 2025-12-09
-Version: 7777.7.7 - Omega Ultra Sovereign Celestial Infinity++ Edition
+Version: 77777.7.7 - Omega Ultra Sovereign Celestial Infinity++ Edition
 """
 
 import base64
@@ -463,7 +463,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "sepa-instant-eur-transfer",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,wise,eur,sepa,instant,omega-celestial,omega-ultra-prime-infinity",
-        "X-KoreNet-Client": "sepa-instant-eur-transfer/v7777.7.7",
+        "X-KoreNet-Client": "sepa-instant-eur-transfer/v77777.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",
@@ -1420,7 +1420,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("SEPA INSTANT EUR TRANSFER EXECUTION")
-    logger.info("Omega Ultra Sovereign Celestial Infinity++ Edition v7777.7.7")
+    logger.info("Omega Ultra Sovereign Celestial Infinity++ Edition v77777.7.7")
     logger.info("=" * 80)
     logger.info(f"Beneficiary: {BENEFICIARY['name']}")
     logger.info(f"IBAN: {BENEFICIARY['iban_formatted']}")

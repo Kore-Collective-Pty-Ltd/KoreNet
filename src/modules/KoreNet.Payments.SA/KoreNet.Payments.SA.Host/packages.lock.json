@@ -682,21 +682,21 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Approvals.Core": "[777.7.7, )"
+          "KoreNet.Approvals.Core": "[7777.7.7, )"
         }
       },
       "korenet.approvals.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.approvals.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Approvals.Application": "[777.7.7, )",
-          "KoreNet.Approvals.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Approvals.Application": "[7777.7.7, )",
+          "KoreNet.Approvals.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -704,21 +704,21 @@
       "korenet.bankserv.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Bankserv.SA.Core": "[777.7.7, )"
+          "KoreNet.Bankserv.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.bankserv.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Bankserv.SA.Application": "[777.7.7, )",
-          "KoreNet.Bankserv.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Bankserv.SA.Application": "[7777.7.7, )",
+          "KoreNet.Bankserv.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -727,21 +727,21 @@
         "type": "Project",
         "dependencies": {
           "Azure.Storage.Blobs": "[12.23.0, )",
-          "KoreNet.Cases.Core": "[777.7.7, )"
+          "KoreNet.Cases.Core": "[7777.7.7, )"
         }
       },
       "korenet.cases.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.cases.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Cases.Application": "[777.7.7, )",
-          "KoreNet.Cases.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Cases.Application": "[7777.7.7, )",
+          "KoreNet.Cases.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -749,21 +749,21 @@
       "korenet.channel.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Channel.SA.Core": "[777.7.7, )"
+          "KoreNet.Channel.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.channel.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Channel.SA.Application": "[777.7.7, )",
-          "KoreNet.Channel.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Channel.SA.Application": "[7777.7.7, )",
+          "KoreNet.Channel.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -772,21 +772,21 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Clearing.SA.Core": "[777.7.7, )"
+          "KoreNet.Clearing.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.clearing.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.clearing.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Clearing.SA.Application": "[777.7.7, )",
-          "KoreNet.Clearing.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Clearing.SA.Application": "[7777.7.7, )",
+          "KoreNet.Clearing.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -797,21 +797,21 @@
       "korenet.compliance.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Compliance.SA.Core": "[777.7.7, )"
+          "KoreNet.Compliance.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.compliance.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Compliance.SA.Application": "[777.7.7, )",
-          "KoreNet.Compliance.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Compliance.SA.Application": "[7777.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -820,21 +820,21 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.GLControl.SA.Core": "[777.7.7, )"
+          "KoreNet.GLControl.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.glcontrol.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.GLControl.SA.Application": "[777.7.7, )",
-          "KoreNet.GLControl.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.GLControl.SA.Application": "[7777.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -843,27 +843,27 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Bankserv.SA.Core": "[777.7.7, )",
-          "KoreNet.Channel.SA.Core": "[777.7.7, )",
-          "KoreNet.Compliance.SA.Core": "[777.7.7, )",
-          "KoreNet.GLControl.SA.Core": "[777.7.7, )",
-          "KoreNet.Payments.SA.Core": "[777.7.7, )",
-          "KoreNet.Treasury.SA.Core": "[777.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[777.7.7, )"
+          "KoreNet.Bankserv.SA.Core": "[7777.7.7, )",
+          "KoreNet.Channel.SA.Core": "[7777.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[7777.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[7777.7.7, )",
+          "KoreNet.Payments.SA.Core": "[7777.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[7777.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.payments.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Payments.SA.Application": "[777.7.7, )",
-          "KoreNet.Payments.SA.Core": "[777.7.7, )",
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.Payments.SA.Application": "[7777.7.7, )",
+          "KoreNet.Payments.SA.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
@@ -873,8 +873,8 @@
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.1, )",
-          "KoreNet.Payments.SA.Core": "[777.7.7, )",
-          "KoreNet.Payments.SA.Infrastructure": "[777.7.7, )",
+          "KoreNet.Payments.SA.Core": "[7777.7.7, )",
+          "KoreNet.Payments.SA.Infrastructure": "[7777.7.7, )",
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )"
         }
       },
@@ -890,28 +890,28 @@
       "korenet.pregenesisreadiness.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Core": "[777.7.7, )"
+          "KoreNet.PreGenesisReadiness.Core": "[7777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Application": "[777.7.7, )",
-          "KoreNet.PreGenesisReadiness.Infrastructure": "[777.7.7, )"
+          "KoreNet.PreGenesisReadiness.Application": "[7777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Infrastructure": "[7777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
-          "KoreNet.PreGenesisReadiness.Application": "[777.7.7, )",
-          "KoreNet.PreGenesisReadiness.Core": "[777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Application": "[7777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Core": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -920,21 +920,21 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Treasury.SA.Core": "[777.7.7, )"
+          "KoreNet.Treasury.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.treasury.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
-          "KoreNet.Treasury.SA.Application": "[777.7.7, )",
-          "KoreNet.Treasury.SA.Core": "[777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
+          "KoreNet.Treasury.SA.Application": "[7777.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
@@ -943,21 +943,21 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[777.7.7, )"
+          "KoreNet.VisibilityEngine.SA.Core": "[7777.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Application": "[777.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Application": "[7777.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }

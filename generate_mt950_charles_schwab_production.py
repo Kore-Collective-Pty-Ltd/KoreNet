@@ -111,7 +111,7 @@ class LICKAuthenticator:
             "x-lick-ts": str(timestamp),
             "x-lick-sig": signature,
             "Content-Type": "application/json",
-            "X-KoreNet-Version": "7777.7.7",
+            "X-KoreNet-Version": "77777.7.7",
             "X-Request-ID": str(uuid.uuid4())
         }
     
