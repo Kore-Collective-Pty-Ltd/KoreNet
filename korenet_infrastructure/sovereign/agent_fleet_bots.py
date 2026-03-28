@@ -13,6 +13,8 @@ from typing import Dict, List, Optional
 
 
 FLEET_VERSION = "1.0.0-SOVEREIGN"
+PLATFORM_COPILOT_STUDIO = "COPILOT_STUDIO"
+PLATFORM_TEAMS_BOT = "TEAMS_BOT"
 
 
 @dataclass
@@ -27,6 +29,7 @@ class Agent:
     armed: bool = True
     autonomous: bool = True
     assigned_bot: str = ""
+    assigned_bots: List[str] = field(default_factory=list)
     assigned_nations: List[str] = field(default_factory=list)
     tasks_completed: int = 0
     uptime_pct: float = 100.0
@@ -40,6 +43,7 @@ class Agent:
             "capabilities": self.capabilities, "status": self.status,
             "armed": self.armed, "autonomous": self.autonomous,
             "assigned_bot": self.assigned_bot,
+            "assigned_bots": self.assigned_bots,
             "assigned_nations": self.assigned_nations,
             "tasks_completed": self.tasks_completed,
             "uptime_pct": self.uptime_pct,
@@ -148,14 +152,34 @@ def _build_copilot_studio_agent_definitions() -> List[tuple]:
         definitions.append((
             f"KoreNet {agent_name}",
             agent_type,
-            "COPILOT_STUDIO",
+            PLATFORM_COPILOT_STUDIO,
             f"Copilot Studio agent for {agent_name} ({role})",
         ))
 
     return definitions
 
 
+def _build_teams_bot_definitions() -> List[tuple]:
+    """Build Microsoft Teams bot definitions for the entire fleet."""
+    definitions: List[tuple] = []
+    seen_types = set()
+
+    for agent_name, agent_type, role, _caps in AGENT_DEFINITIONS:
+        if agent_type in seen_types:
+            raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
+        seen_types.add(agent_type)
+        definitions.append((
+            f"KoreNet {agent_name} Teams Bot",
+            agent_type,
+            PLATFORM_TEAMS_BOT,
+            f"Microsoft Teams bot for {agent_name} ({role})",
+        ))
+
+    return definitions
+
+
 BOT_DEFINITIONS = _build_copilot_studio_agent_definitions()
+TEAMS_BOT_DEFINITIONS = _build_teams_bot_definitions()
 
 
 class AgentFleetManager:
@@ -177,11 +201,15 @@ class AgentFleetManager:
     def initialize(self) -> Dict:
         """Initialize the full agent fleet with bots and wiring."""
 
-        # Create Copilot Studio agents first
-        for bot_name, bot_type, platform, _desc in BOT_DEFINITIONS:
+        # Create Copilot Studio and Microsoft Teams bots first
+        for bot_name, bot_type, platform, _desc in BOT_DEFINITIONS + TEAMS_BOT_DEFINITIONS:
             bot = Bot(
                 bot_name=bot_name, bot_type=bot_type, platform=platform,
-                webhook_url=f"https://korenet-copilot.azurewebsites.net/api/copilot-studio/{bot_type.lower()}/{uuid.uuid4().hex[:8]}",
+                webhook_url=(
+                    f"https://korenet-copilot.azurewebsites.net/api/copilot-studio/{bot_type.lower()}/{uuid.uuid4().hex[:8]}"
+                    if platform == PLATFORM_COPILOT_STUDIO
+                    else f"https://teams-bot.korenet.cloud/api/bot/{bot_type.lower()}/{uuid.uuid4().hex[:8]}"
+                ),
             )
             self.bots[bot.bot_id] = bot
 
@@ -192,16 +220,16 @@ class AgentFleetManager:
                 "Ensure AGENT_DEFINITIONS is configured and BOT_DEFINITIONS generation succeeded."
             )
 
-        # Create agents and wire to Copilot Studio agents
+        # Create agents and wire to Copilot Studio + Teams bots
         for i, (name, agent_type, role, caps) in enumerate(AGENT_DEFINITIONS):
-            # Find matching Copilot Studio agent
-            matching_bot = None
-            for bot in bot_list:
-                if bot.bot_type == agent_type:
-                    matching_bot = bot
-                    break
-            if not matching_bot:
+            matching_bots = [bot for bot in bot_list if bot.bot_type == agent_type]
+            if not matching_bots:
                 raise ValueError(f"No Copilot Studio agent mapping found for agent type: {agent_type}")
+
+            primary_bot = next(
+                (bot for bot in matching_bots if bot.platform == PLATFORM_COPILOT_STUDIO),
+                matching_bots[0],
+            )
 
             all_nations = [iso2 for iso2, _ in [
                 ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
@@ -225,19 +253,23 @@ class AgentFleetManager:
 
             agent = Agent(
                 agent_name=name, agent_type=agent_type, role=role,
-                capabilities=caps, assigned_bot=matching_bot.bot_id,
+                capabilities=caps,
+                assigned_bot=primary_bot.bot_id,
+                assigned_bots=[bot.bot_id for bot in matching_bots],
                 assigned_nations=all_nations,
             )
             self.agents[agent.agent_id] = agent
 
-            # Wire agent to bot
-            matching_bot.agents_wired.append(agent.agent_id)
-            self.wiring_log.append({
-                "agent_id": agent.agent_id, "agent_name": name,
-                "bot_id": matching_bot.bot_id, "bot_name": matching_bot.bot_name,
-                "wired_at": datetime.now(timezone.utc).isoformat(),
-                "status": "WIRED",
-            })
+            # Wire agent to all matching bots (Copilot Studio + Teams)
+            for matching_bot in matching_bots:
+                matching_bot.agents_wired.append(agent.agent_id)
+                self.wiring_log.append({
+                    "agent_id": agent.agent_id, "agent_name": name,
+                    "bot_id": matching_bot.bot_id, "bot_name": matching_bot.bot_name,
+                    "bot_platform": matching_bot.platform,
+                    "wired_at": datetime.now(timezone.utc).isoformat(),
+                    "status": "WIRED",
+                })
 
         # Initialize default marketing campaigns
         self._init_marketing_campaigns()
@@ -248,10 +280,17 @@ class AgentFleetManager:
             "status": "INITIALIZED",
             "fleet_id": self.fleet_id,
             "agents_deployed": len(self.agents),
-            "bots_deployed": len(self.bots),
+            "bots_deployed": len([b for b in self.bots.values() if b.platform == PLATFORM_COPILOT_STUDIO]),
+            "teams_bots_deployed": len([b for b in self.bots.values() if b.platform == PLATFORM_TEAMS_BOT]),
             "wirings_completed": len(self.wiring_log),
             "marketing_campaigns": len(self.campaigns),
             "all_agents_wired": True,
+            "all_agents_wired_to_teams": all(any(
+                self.bots[bot_id].platform == PLATFORM_TEAMS_BOT for bot_id in a.assigned_bots
+            ) for a in self.agents.values()),
+            "all_agents_wired_to_copilot_studio": all(any(
+                self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO for bot_id in a.assigned_bots
+            ) for a in self.agents.values()),
             "all_autonomous": True,
         }
 
@@ -345,6 +384,12 @@ class AgentFleetManager:
             "total_wirings": len(self.wiring_log),
             "total_campaigns": len(self.campaigns),
             "all_agents_wired": all(a.assigned_bot for a in self.agents.values()),
+            "all_agents_wired_to_teams": all(any(
+                self.bots[bot_id].platform == PLATFORM_TEAMS_BOT for bot_id in a.assigned_bots
+            ) for a in self.agents.values()),
+            "all_agents_wired_to_copilot_studio": all(any(
+                self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO for bot_id in a.assigned_bots
+            ) for a in self.agents.values()),
             "all_autonomous": all(a.autonomous for a in self.agents.values()),
             "marketing_agent_active": any(a.agent_type == "MARKETING" for a in self.agents.values()),
             "marketing_bot_active": any(b.bot_type == "MARKETING" for b in self.bots.values()),

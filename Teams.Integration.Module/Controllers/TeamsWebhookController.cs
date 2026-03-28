@@ -306,9 +306,24 @@ public class TeamsWebhookController : ControllerBase
             ? textElement.GetString() ?? string.Empty 
             : string.Empty;
 
+        var attachments = ExtractAttachments(activity);
+
         if (string.IsNullOrWhiteSpace(text))
         {
-            return Ok(new { status = "no_text", correlationId });
+            if (attachments.Count == 0)
+            {
+                return Ok(new { status = "no_text", correlationId });
+            }
+
+            _logger.LogInformation("Received attachment-only message with {Count} attachment(s), correlation: {CorrelationId}",
+                attachments.Count, correlationId);
+
+            return Ok(new
+            {
+                status = "attachments_received",
+                correlationId,
+                attachments = attachments.Select(a => new { a.Name, a.ContentType, a.ContentUrl })
+            });
         }
 
         var command = ParseCommand(text);
@@ -360,7 +375,7 @@ public class TeamsWebhookController : ControllerBase
                 Command = command.Name.ToUpperInvariant(),
                 Args = command.Args,
                 Success = result is OkObjectResult,
-                Summary = $"/{command.Name} {string.Join(" ", command.Args)}".Trim(),
+                Summary = BuildCommandSummary(command, attachments),
                 CorrelationId = correlationId,
                 Timestamp = DateTime.UtcNow
             };
@@ -372,6 +387,43 @@ public class TeamsWebhookController : ControllerBase
         }
 
         return result;
+    }
+
+    private static string BuildCommandSummary(BotCommand command, List<TeamsMessageAttachmentDto> attachments)
+    {
+        var commandText = $"/{command.Name} {string.Join(" ", command.Args)}".Trim();
+        if (attachments.Count == 0)
+        {
+            return commandText;
+        }
+
+        var attachmentNames = attachments
+            .Select(a => string.IsNullOrWhiteSpace(a.Name) ? "unnamed" : a.Name)
+            .ToArray();
+
+        return $"{commandText} [attachments: {string.Join(", ", attachmentNames)}]";
+    }
+
+    private static List<TeamsMessageAttachmentDto> ExtractAttachments(JsonElement activity)
+    {
+        var attachments = new List<TeamsMessageAttachmentDto>();
+        if (!activity.TryGetProperty("attachments", out var attachmentsEl) || attachmentsEl.ValueKind != JsonValueKind.Array)
+        {
+            return attachments;
+        }
+
+        foreach (var attachment in attachmentsEl.EnumerateArray())
+        {
+            attachments.Add(new TeamsMessageAttachmentDto
+            {
+                Id = attachment.TryGetProperty("id", out var idEl) ? idEl.GetString() : null,
+                Name = attachment.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null,
+                ContentType = attachment.TryGetProperty("contentType", out var ctEl) ? ctEl.GetString() : null,
+                ContentUrl = attachment.TryGetProperty("contentUrl", out var urlEl) ? urlEl.GetString() : null
+            });
+        }
+
+        return attachments;
     }
 
     /// <summary>
