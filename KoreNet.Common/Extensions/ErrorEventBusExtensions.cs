@@ -19,8 +19,15 @@ public static class ErrorEventBusExtensions
     {
         var resolvedConnectionString = connectionString
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
-            ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=${AZURE_SERVICEBUS_KEY}";
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
+
+        if (string.IsNullOrWhiteSpace(resolvedConnectionString) || resolvedConnectionString.Contains("${"))
+        {
+            throw new InvalidOperationException(
+                "Azure Service Bus connection string is not configured. " +
+                "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING environment variable, " +
+                "or configure AzureServiceBus:ConnectionString / ConnectionStrings:AzureServiceBus in appsettings.");
+        }
 
         services.AddSingleton<IErrorEventBus>(sp =>
         {
@@ -39,8 +46,7 @@ public static class ErrorEventBusExtensions
         var connectionString = configuration["AzureServiceBus:ConnectionString"]
             ?? configuration["ConnectionStrings:AzureServiceBus"]
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
-            ?? "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=${AZURE_SERVICEBUS_KEY}";
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
 
         var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
 
