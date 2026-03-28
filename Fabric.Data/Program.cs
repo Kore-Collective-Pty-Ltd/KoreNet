@@ -18,6 +18,8 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;
 using System.Net;
 using KoreCardGateway.Module;
+using KoreNet.Common.Extensions;
+using KoreNet.Common.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +32,9 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
@@ -85,6 +90,12 @@ catch (Exception ex)
 {
     var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
     startupLogger.LogError(ex, "Error applying database migrations");
+    // Publish migration error to Azure Service Bus event bus
+    var errorBus = app.Services.GetService<IErrorEventBus>();
+    if (errorBus != null)
+    {
+        await errorBus.PublishErrorAsync(ex, "Fabric.Data", "DatabaseMigration");
+    }
 }
 
 app.UseRouting();
