@@ -6,7 +6,7 @@ metadata:
   labels:
     app: korenet
     component: omniversal-integration
-    version: {{ .Values.global.version | default "7777.7.7" }}
+    version: {{ .Values.global.version | default "77777.7.7" }}
 data:
   omniversal-config.json: |
     {
