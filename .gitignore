@@ -79,6 +79,7 @@ build/
 cli-exports/
 configure-production-credentials.sh
 credentials/
+<<<<<<< HEAD
 develop-eggs/
 dist/
 downloads/
@@ -165,3 +166,6 @@ kore_ecosystem_corporate_ncds_*/
 
 # Python virtual environment
 .venv/
+=======
+node_modules
+>>>>>>> azure/devin/1752434612-fabric-data-fixes
