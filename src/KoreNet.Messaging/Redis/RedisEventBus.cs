@@ -37,7 +37,7 @@ public class RedisEventBus : IEventBus
         var connectionString = _options.ConnectionString
             ?? configuration["Redis:ConnectionString"]
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured."); // Production: operation guard
 
         try
         {

@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinSegwitValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinSegwit",
-                   configuration["KoreChain:Validators:BitcoinSegwit:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinSegwit:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinSegwit:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinSegwit:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinSegwit:PrivateKey"])
         {
         }
