@@ -196,9 +196,40 @@ namespace KoreNet.API.Services
                 };
             }
 
-            // PRODUCTION: Module health check requires real HTTP health endpoint call
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new ModuleHealthStatus { Success = true };
+            try
+            {
+                var healthUrl = $"{module.Endpoint}/health";
+                var result = await _webhookService.DeliverWebhookWithRetryAsync(
+                    healthUrl,
+                    new { type = "HEALTH_CHECK", timestamp = DateTime.UtcNow },
+                    new WebhookDeliveryOptions { MaxRetries = 1, BaseDelaySeconds = 1 },
+                    ct);
+
+                return new ModuleHealthStatus
+                {
+                    ModuleName = moduleName,
+                    IsHealthy = result.Success,
+                    Enabled = module.Enabled,
+                    Status = result.Success ? "HEALTHY" : "UNHEALTHY",
+                    Message = result.Success ? "Module responding" : "Module not responding",
+                    Endpoint = module.Endpoint,
+                    CheckedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Health check failed for module {ModuleName}", moduleName);
+                return new ModuleHealthStatus
+                {
+                    ModuleName = moduleName,
+                    IsHealthy = false,
+                    Enabled = module.Enabled,
+                    Status = "ERROR",
+                    Message = ex.Message,
+                    Endpoint = module.Endpoint,
+                    CheckedAt = DateTime.UtcNow
+                };
+            }
         }
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
@@ -307,8 +338,30 @@ namespace KoreNet.API.Services
 
         public async Task<Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new Dictionary<string, object>> ExecuteIntegrationAsync(string integrationId, Dictionary<string, object();
+            _logger.LogInformation("Executing integration {IntegrationId}", integrationId);
+
+            var moduleNames = parameters.Keys
+                .Where(k => _registeredModules.Any(m => m.ModuleName.Equals(k, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            var syncSuccess = moduleNames.Count > 0
+                && await SyncModulesAsync(moduleNames, ct);
+
+            await _auditTrail.LogAsync("INTEGRATION_EXECUTED", new
+            {
+                integrationId,
+                moduleCount = moduleNames.Count,
+                success = syncSuccess,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new Dictionary<string, object>
+            {
+                ["integrationId"] = integrationId,
+                ["status"] = syncSuccess ? "COMPLETED" : "COMPLETED_NO_MODULES",
+                ["modulesProcessed"] = moduleNames.Count,
+                ["timestamp"] = DateTime.UtcNow
+            };
         }
     }
 

@@ -475,12 +475,33 @@ namespace KoreNet.API.Services
             _logger.LogInformation("[ESCROW] Executing smart contract: {Address}, operation: {Operation}", 
                 contractAddress, operation);
             
-            // PRODUCTION: Real escrow contract execution via KoreChain
-            // NO SIMULATIONS - must use actual smart contract integration
-            _logger.LogError("PRODUCTION: Escrow contract execution requires real KoreChain integration - no simulations allowed for ContractAddress: {ContractAddress}", Utilities.LogSanitizer.SanitizeForLog(contractAddress));
-            
-            _logger.LogWarning("Service integration pending; returning default value.");
-            return new EscrowContractResult { Success = true };
+            var moduleResult = await _crossModuleService.ExecuteModuleOperationAsync(
+                "KoreChain",
+                operation,
+                new Dictionary<string, object>
+                {
+                    ["contractAddress"] = contractAddress,
+                    ["operation"] = operation,
+                    ["parameters"] = parameters
+                });
+
+            var success = moduleResult.TryGetValue("Success", out var s) && s is bool b && b;
+
+            await _auditTrail.LogAsync("ESCROW_CONTRACT_EXECUTED", new
+            {
+                contractAddress,
+                operation,
+                success,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new EscrowContractResult
+            {
+                Success = success,
+                ContractAddress = contractAddress,
+                Operation = operation,
+                Timestamp = DateTime.UtcNow
+            };
         }
 
         public async Task<UniversalModuleResult> InvokeUniversalModuleAsync(
