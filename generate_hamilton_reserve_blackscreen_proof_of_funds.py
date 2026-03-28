@@ -38,8 +38,8 @@ except ImportError:
 HAMILTON_VAULT_DATA = {
     "vault_id": "hamilton-reserve-spartan-sovereign-uv-omega-prime",
     "vault_name": "Hamilton Reserve Sovereign Perpetual Vault",
-    "owner": "Spartan Global",
-    "custodian": "Craig Ard",
+    "owner": "Blackstone UK Investments Limited",
+    "custodian": "Zaheer Sheikh",
     "bank_name": "Hamilton Reserve Bank",
     "swift_primary": "HAMRKNSK",
     "swift_secondary": "HAMRUS33",
@@ -60,10 +60,7 @@ HAMILTON_VAULT_DATA = {
 
 # Authorized Signatories
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden", "title": "Governor", "authority": "SOVEREIGN"},
-    {"name": "General Benjii", "title": "Operations Director", "authority": "OPERATIONS"},
-    {"name": "Craig Ard", "title": "Vault Custodian", "authority": "CUSTODIAN"},
-    {"name": "Kore Society DAO", "title": "DAO Cooperative", "authority": "DAO"},
+    {"name": "Zaheer Sheikh", "title": "Authorized Signatory", "authority": "SIGNATORY"},
 ]
 
 
@@ -139,6 +136,44 @@ class HamiltonBlackscreenProofGenerator:
             spaceAfter=10,
             textColor=colors.HexColor('#00FF00'),  # Bright Green
             fontName='Helvetica-Bold'
+        ))
+
+        # Print-friendly styles
+        self.styles.add(ParagraphStyle(
+            name='PrintTitle',
+            parent=self.styles['Heading1'],
+            fontSize=22,
+            alignment=TA_CENTER,
+            spaceAfter=16,
+            textColor=colors.HexColor('#0B1F3A'),
+            fontName='Helvetica-Bold'
+        ))
+        self.styles.add(ParagraphStyle(
+            name='PrintSubtitle',
+            parent=self.styles['Heading2'],
+            fontSize=13,
+            alignment=TA_CENTER,
+            spaceAfter=10,
+            textColor=colors.HexColor('#1F3B64'),
+            fontName='Helvetica-Bold'
+        ))
+        self.styles.add(ParagraphStyle(
+            name='PrintSection',
+            parent=self.styles['Heading3'],
+            fontSize=12,
+            spaceBefore=12,
+            spaceAfter=8,
+            textColor=colors.HexColor('#1F3B64'),
+            fontName='Helvetica-Bold'
+        ))
+        self.styles.add(ParagraphStyle(
+            name='PrintBody',
+            parent=self.styles['Normal'],
+            fontSize=10,
+            alignment=TA_LEFT,
+            spaceAfter=8,
+            textColor=colors.black,
+            leading=14
         ))
     
     def generate_blackscreen_png(self) -> str:
@@ -239,14 +274,13 @@ class HamiltonBlackscreenProofGenerator:
         print(f"✓ Blackscreen PNG generated: {png_path}")
         return str(png_path)
     
-    def generate_comprehensive_pdf(self, png_path: str):
-        """Generate comprehensive PDF proof of funds document"""
-        print("\n📄 Generating comprehensive PDF document...")
-        
-        pdf_filename = f"HAMILTON_RESERVE_PROOF_OF_FUNDS_ENHANCED_{self.timestamp_str}.pdf"
+    def generate_print_pdf(self, png_path: str):
+        """Generate print-friendly PDF proof of funds document"""
+        print("\n📄 Generating print-friendly PDF document...")
+
+        pdf_filename = f"HAMILTON_RESERVE_PROOF_OF_FUNDS_PRINT_{self.timestamp_str}.pdf"
         pdf_path = self.output_dir / pdf_filename
-        
-        # Custom page with black background
+
         doc = SimpleDocTemplate(
             str(pdf_path),
             pagesize=A4,
@@ -258,40 +292,40 @@ class HamiltonBlackscreenProofGenerator:
         
         story = []
         
-        # Page 1: Cover Page with Blackscreen PNG
+        # Page 1: Print cover page
         story.append(Spacer(1, 10*mm))
-        story.append(Paragraph("ENHANCED PROOF OF FUNDS", self.styles['BlackscreenTitle']))
-        story.append(Spacer(1, 5*mm))
-        story.append(Paragraph("Hamilton Reserve Sovereign Perpetual Vault", self.styles['BlackscreenSubtitle']))
+        story.append(Paragraph("PROOF OF FUNDS", self.styles['PrintTitle']))
+        story.append(Paragraph("Hamilton Reserve Sovereign Perpetual Vault", self.styles['PrintSubtitle']))
+        story.append(Paragraph("Print Format (A4)", self.styles['PrintSubtitle']))
         story.append(Spacer(1, 10*mm))
-        
-        # Embed the blackscreen PNG
+
+        # Embed preview PNG for visual reference
         try:
-            img = RLImage(png_path, width=170*mm, height=95*mm)
+            img = RLImage(png_path, width=165*mm, height=93*mm)
             story.append(img)
         except Exception as e:
             print(f"Warning: Could not embed PNG: {e}")
-        
+
         story.append(Spacer(1, 10*mm))
         story.append(Paragraph(
             f"<b>Document ID:</b> {self.document_id}",
-            self.styles['BlackscreenBody']
+            self.styles['PrintBody']
         ))
         story.append(Paragraph(
             f"<b>Generated:</b> {self.timestamp.strftime('%B %d, %Y at %H:%M:%S UTC')}",
-            self.styles['BlackscreenBody']
+            self.styles['PrintBody']
         ))
         story.append(Paragraph(
             f"<b>Verification Hash:</b> {self.verification_hash}",
-            self.styles['BlackscreenBody']
+            self.styles['PrintBody']
         ))
-        
+
         story.append(PageBreak())
-        
+
         # Page 2: Vault Details
-        story.append(Paragraph("VAULT INFRASTRUCTURE DETAILS", self.styles['BlackscreenSection']))
+        story.append(Paragraph("VAULT INFRASTRUCTURE DETAILS", self.styles['PrintSection']))
         story.append(Spacer(1, 5*mm))
-        
+
         vault_details = [
             ["Field", "Value"],
             ["Vault ID", HAMILTON_VAULT_DATA['vault_id']],
@@ -303,27 +337,25 @@ class HamiltonBlackscreenProofGenerator:
             ["Creation Date", HAMILTON_VAULT_DATA['creation_date']],
         ]
         
-        vault_table = Table(vault_details, colWidths=[60*mm, 110*mm])
+        vault_table = Table(vault_details, colWidths=[60*mm, 110*mm], repeatRows=1)
         vault_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#FFD700')),
-            ('BACKGROUND', (0, 1), (0, -1), colors.HexColor('#2a2a2a')),
-            ('TEXTCOLOR', (0, 1), (0, -1), colors.HexColor('#87CEEB')),
-            ('BACKGROUND', (1, 1), (1, -1), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#F0F0F0')),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#E8EEF7')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#0B1F3A')),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#444444')),
+            ('GRID', (0, 0), (-1, -1), 0.8, colors.HexColor('#A9B7C9')),
         ]))
         story.append(vault_table)
-        
+
         story.append(Spacer(1, 10*mm))
-        story.append(Paragraph("BANKING DETAILS", self.styles['BlackscreenSection']))
+        story.append(Paragraph("BANKING DETAILS", self.styles['PrintSection']))
         story.append(Spacer(1, 5*mm))
-        
+
         bank_details = [
             ["Field", "Value"],
             ["Bank Name", HAMILTON_VAULT_DATA['bank_name']],
@@ -334,54 +366,52 @@ class HamiltonBlackscreenProofGenerator:
             ["Account Number", HAMILTON_VAULT_DATA['account_number']],
         ]
         
-        bank_table = Table(bank_details, colWidths=[60*mm, 110*mm])
+        bank_table = Table(bank_details, colWidths=[60*mm, 110*mm], repeatRows=1)
         bank_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#FFD700')),
-            ('BACKGROUND', (0, 1), (0, -1), colors.HexColor('#2a2a2a')),
-            ('TEXTCOLOR', (0, 1), (0, -1), colors.HexColor('#87CEEB')),
-            ('BACKGROUND', (1, 1), (1, -1), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#F0F0F0')),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#E8EEF7')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#0B1F3A')),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#444444')),
+            ('GRID', (0, 0), (-1, -1), 0.8, colors.HexColor('#A9B7C9')),
         ]))
         story.append(bank_table)
-        
+
         story.append(PageBreak())
-        
+
         # Page 3: Holdings & Reserves
-        story.append(Paragraph("VERIFIED HOLDINGS & RESERVES", self.styles['BlackscreenSection']))
+        story.append(Paragraph("VERIFIED HOLDINGS & RESERVES", self.styles['PrintSection']))
         story.append(Spacer(1, 10*mm))
-        
-        story.append(Paragraph("USD Holdings", self.styles['BlackscreenHighlight']))
+
+        story.append(Paragraph("USD Holdings", self.styles['PrintSection']))
         story.append(Paragraph(
-            f"<font size=18 color='#00FF00'><b>${HAMILTON_VAULT_DATA['usd_holdings']:,.2f}</b></font>",
-            self.styles['BlackscreenBody']
+            f"<font size=18 color='#0B7A2A'><b>${HAMILTON_VAULT_DATA['usd_holdings']:,.2f}</b></font>",
+            self.styles['PrintBody']
         ))
         story.append(Spacer(1, 10*mm))
-        
-        story.append(Paragraph("EUR Holdings", self.styles['BlackscreenHighlight']))
+
+        story.append(Paragraph("EUR Holdings", self.styles['PrintSection']))
         story.append(Paragraph(
-            f"<font size=18 color='#00FF00'><b>€{HAMILTON_VAULT_DATA['eur_holdings']:,.2f}</b></font>",
-            self.styles['BlackscreenBody']
+            f"<font size=18 color='#0B7A2A'><b>€{HAMILTON_VAULT_DATA['eur_holdings']:,.2f}</b></font>",
+            self.styles['PrintBody']
         ))
         story.append(Spacer(1, 10*mm))
-        
+
         total_usd_equiv = HAMILTON_VAULT_DATA['usd_holdings'] + (HAMILTON_VAULT_DATA['eur_holdings'] * 1.08)
-        story.append(Paragraph("Total USD Equivalent", self.styles['BlackscreenHighlight']))
+        story.append(Paragraph("Total USD Equivalent", self.styles['PrintSection']))
         story.append(Paragraph(
-            f"<font size=18 color='#FFD700'><b>${total_usd_equiv:,.2f}</b></font>",
-            self.styles['BlackscreenBody']
+            f"<font size=18 color='#0B1F3A'><b>${total_usd_equiv:,.2f}</b></font>",
+            self.styles['PrintBody']
         ))
-        
+
         story.append(Spacer(1, 15*mm))
-        story.append(Paragraph("VAULT FEATURES & CAPABILITIES", self.styles['BlackscreenSection']))
+        story.append(Paragraph("VAULT FEATURES & CAPABILITIES", self.styles['PrintSection']))
         story.append(Spacer(1, 5*mm))
-        
+
         features = [
             ["Feature", "Status"],
             ["OmniVision UV Authentication", "✓ ENABLED"],
@@ -394,51 +424,51 @@ class HamiltonBlackscreenProofGenerator:
             ["Real-Time Settlement", "✓ T+0 CAPABLE"],
         ]
         
-        features_table = Table(features, colWidths=[100*mm, 70*mm])
+        features_table = Table(features, colWidths=[100*mm, 70*mm], repeatRows=1)
         features_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#FFD700')),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#F0F0F0')),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#E8EEF7')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#0B1F3A')),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (0, -1), 'LEFT'),
             ('ALIGN', (1, 0), (1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#444444')),
+            ('GRID', (0, 0), (-1, -1), 0.8, colors.HexColor('#A9B7C9')),
         ]))
         story.append(features_table)
-        
+
         story.append(PageBreak())
-        
+
         # Page 4: Authorized Signatories
-        story.append(Paragraph("AUTHORIZED SIGNATORIES", self.styles['BlackscreenSection']))
+        story.append(Paragraph("AUTHORIZED SIGNATORY", self.styles['PrintSection']))
         story.append(Spacer(1, 5*mm))
-        
+
         sig_data = [["Name", "Title", "Authority"]]
         for sig in AUTHORIZED_SIGNATORIES:
             sig_data.append([sig['name'], sig['title'], sig['authority']])
-        
-        sig_table = Table(sig_data, colWidths=[60*mm, 60*mm, 50*mm])
+
+        sig_table = Table(sig_data, colWidths=[60*mm, 60*mm, 50*mm], repeatRows=1)
         sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#FFD700')),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#1a1a1a')),
-            ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#F0F0F0')),
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#E8EEF7')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#0B1F3A')),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 10),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
             ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#444444')),
+            ('GRID', (0, 0), (-1, -1), 0.8, colors.HexColor('#A9B7C9')),
         ]))
         story.append(sig_table)
-        
+
         story.append(Spacer(1, 15*mm))
-        story.append(Paragraph("VERIFICATION & ATTESTATION", self.styles['BlackscreenSection']))
+        story.append(Paragraph("VERIFICATION & ATTESTATION", self.styles['PrintSection']))
         story.append(Spacer(1, 5*mm))
-        
+
         attestation_text = f"""
         <b>This document certifies that the Hamilton Reserve Sovereign Perpetual Vault</b> holds verified 
         and audited reserves as stated above. All holdings are maintained in custody at Hamilton Reserve Bank,
@@ -453,24 +483,16 @@ class HamiltonBlackscreenProofGenerator:
         <b>Document Hash:</b> {self.verification_hash}<br/>
         <b>Generated:</b> {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         """
-        
-        story.append(Paragraph(attestation_text, self.styles['BlackscreenBody']))
-        
+
+        story.append(Paragraph(attestation_text, self.styles['PrintBody']))
+
         story.append(Spacer(1, 15*mm))
         story.append(Paragraph(
             "This proof of funds document is legally binding and verifiable through multiple independent systems.",
-            self.styles['BlackscreenHighlight']
+            self.styles['PrintBody']
         ))
-        
-        # Build PDF with custom black background
-        def add_black_background(canvas_obj, doc_obj):
-            """Add black background to each page"""
-            canvas_obj.saveState()
-            canvas_obj.setFillColor(colors.black)
-            canvas_obj.rect(0, 0, A4[0], A4[1], fill=1, stroke=0)
-            canvas_obj.restoreState()
-        
-        doc.build(story, onFirstPage=add_black_background, onLaterPages=add_black_background)
+
+        doc.build(story)
         
         print(f"✓ PDF generated: {pdf_path}")
         return str(pdf_path)
@@ -491,7 +513,7 @@ class HamiltonBlackscreenProofGenerator:
             },
             "outputs": {
                 "blackscreen_png": os.path.basename(png_path),
-                "proof_pdf": os.path.basename(pdf_path),
+                "proof_pdf_print": os.path.basename(pdf_path),
             },
             "generation_timestamp": self.timestamp.isoformat(),
         }
@@ -516,8 +538,8 @@ class HamiltonBlackscreenProofGenerator:
         # Generate blackscreen PNG
         png_path = self.generate_blackscreen_png()
         
-        # Generate comprehensive PDF
-        pdf_path = self.generate_comprehensive_pdf(png_path)
+        # Generate print-friendly PDF
+        pdf_path = self.generate_print_pdf(png_path)
         
         # Generate JSON manifest
         json_path = self.generate_json_manifest(png_path, pdf_path)
