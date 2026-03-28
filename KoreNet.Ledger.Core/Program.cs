@@ -71,7 +71,7 @@ app.MapControllers();
 app.MapGet("/", () => Results.Ok(new
 {
     service = "KoreNet.Ledger.Core",
-    version = "777.7.7",
+    version = "77777.7.7",
     status = "running",
     components = new[]
     {
@@ -88,7 +88,7 @@ app.MapGet("/metrics", () => Results.Ok(new
 {
     timestamp = DateTime.UtcNow,
     service = "ledger-core",
-    version = "777.7.7"
+    version = "77777.7.7"
 }));
 
 app.Run();

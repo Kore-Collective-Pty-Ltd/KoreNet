@@ -156,7 +156,7 @@ public class CrossChainController : ControllerBase
         return Ok(new HealthResponse(
             Status: "Healthy",
             Service: "CrossChainBridge",
-            Version: "777.7.7",
+            Version: "77777.7.7",
             Features: new[]
             {
                 "CrossChainAnchoring",

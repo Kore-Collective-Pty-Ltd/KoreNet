@@ -5,7 +5,7 @@ metadata:
   namespace: koreid-deals
   labels:
     app: koreid-deals
-    version: "777.7.7"
+    version: "7777.7.7"
     tier: frontend
     region: westeurope
 spec:
@@ -23,7 +23,7 @@ spec:
     metadata:
       labels:
         app: koreid-deals
-        version: "777.7.7"
+        version: "7777.7.7"
         region: westeurope
       annotations:
         prometheus.io/scrape: "true"

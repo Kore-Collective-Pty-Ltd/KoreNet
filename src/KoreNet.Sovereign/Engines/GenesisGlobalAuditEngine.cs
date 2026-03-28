@@ -35,7 +35,7 @@ namespace KoreNet.Sovereign.Engines
         private readonly IAmendmentEngine _amendmentEngine;
         private readonly ConcurrentDictionary<string, GenesisAuditResult> _auditHistory;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7777.7.7";
         private const int PARALLEL_CONCURRENCY = 40;
         private const int REPEAT_CYCLES = 5;
 

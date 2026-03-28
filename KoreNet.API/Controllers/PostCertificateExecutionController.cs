@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// Post-Certificate Execution Layer (PCEL) API Controller.
     /// Provides endpoints for triggering local bank posting actions after Global Final Release Certificate issuance.
     /// Supports Logic App triggers, Sentinel actions, and manual operations.
-    /// Version 777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+    /// Version 77777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
     /// </summary>
     [ApiController]
     [Route("api/pcel")]
@@ -505,7 +505,7 @@ namespace KoreNet.API.Controllers
             {
                 Status = "Healthy",
                 Service = "KoreCollective.PCEL.PostCertificateExecutionLayer",
-                Version = "777.7.7",
+                Version = "77777.7.7",
                 Description = "Post-Certificate Execution Layer - Automated local bank posting after Global Final Release",
                 Timestamp = DateTime.UtcNow
             });

@@ -274,7 +274,7 @@ def make_api_request(method, endpoint, payload, auth_token, operation="default")
     headers = {
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
-        "User-Agent": "KoreNet-VisaDirect-Production/777.7.7",
+        "User-Agent": "KoreNet-VisaDirect-Production/7777.7.7",
     }
     headers.update(lick_headers)
     urls = [

@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-inbound-worker
 description: KoreNet Sentinel Inbound Non-Posted Worker Service
 type: application
-version: 777.7.7
-appVersion: "777.7.7"
+version: 7777.7.7
+appVersion: "7777.7.7"
 keywords:
   - korenet
   - sentinel

@@ -8,7 +8,7 @@ global:
 image:
   registry: korenetsaacr.azurecr.io
   pullPolicy: Always
-  tag: "777.7.7"
+  tag: "7777.7.7"
 
 serviceAccount:
   create: false
@@ -19,7 +19,7 @@ api:
   replicaCount: 2
   image:
     repository: korenet-ops-dashboard
-    tag: "777.7.7"
+    tag: "7777.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -52,7 +52,7 @@ workers:
   replicaCount: 2
   image:
     repository: korenet-ops-workers
-    tag: "777.7.7"
+    tag: "7777.7.7"
   resources:
     requests:
       cpu: 250m

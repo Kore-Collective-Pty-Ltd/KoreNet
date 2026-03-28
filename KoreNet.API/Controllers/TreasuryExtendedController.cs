@@ -147,7 +147,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KoreTreasury",
                 status = "HEALTHY",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -207,7 +207,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "TreasuryExtended",
-                version = "777.7.7",
+                version = "77777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -227,7 +227,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "TreasuryExtended",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

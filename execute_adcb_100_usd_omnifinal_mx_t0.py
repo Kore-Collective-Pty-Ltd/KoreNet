@@ -4,7 +4,7 @@ Kore Collective Treasury Payment to Abu Dhabi Commercial Bank (ADCB)
 ====================================================================
 Reissue 100 USD payment via OmniFinal-MX with Kore Orchestrator
 and Kore Router, T+0 settlement, GFO 16-operation protocol,
-post-transfer completion, and Pay Pack PDF v777.7.7 (Sender Branded).
+post-transfer completion, and Pay Pack PDF v7777.7.7 (Sender Branded).
 
 Sender: Kore Collective Pty Ltd - Treasury
 Beneficiary Bank: Abu Dhabi Commercial Bank (ADCB)
@@ -13,7 +13,7 @@ Currency: USD
 Amount: 100.00
 Settlement: T+0 OmniFinal-MX GFO
 Orchestrator: Kore Orchestrator + Kore Router
-Documentation: Pay Pack PDF v777.7.7 (Sender Branded)
+Documentation: Pay Pack PDF v7777.7.7 (Sender Branded)
 """
 
 import hashlib
@@ -185,7 +185,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "777.7.7",
+        "X-KoreNet-Version": "7777.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -457,7 +457,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story = []
 
     story.append(Paragraph("REISSUANCE - FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("T+0 OMNIFINAL-MX GFO | KORE ORCHESTRATOR + KORE ROUTER | PAY PACK V777.7.7", styles["SubHeader"]))
+    story.append(Paragraph("T+0 OMNIFINAL-MX GFO | KORE ORCHESTRATOR + KORE ROUTER | PAY PACK V7777.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
 
     p1_data = [
@@ -662,7 +662,7 @@ def generate_pay_pack_v777(gfo_results: Dict, post_transfer_result: Dict) -> str
     story.append(Table(sig_data, colWidths=[2 * inch, 2 * inch, 2.5 * inch], style=ts_main))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v777.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v7777.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -720,7 +720,7 @@ def save_execution_summary(transfer_result, gfo_results, post_transfer_result, p
         },
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
-            "template": "Pay Pack v777.7.7 LOCKED",
+            "template": "Pay Pack v7777.7.7 LOCKED",
             "branding": "SENDER BRANDED (Kore Collective)",
         },
     }
@@ -736,7 +736,7 @@ def main():
     print("=" * 80)
     print("KORE COLLECTIVE TREASURY -> ABU DHABI COMMERCIAL BANK (ADCB)")
     print("REISSUANCE | 100 USD | T+0 OMNIFINAL-MX GFO")
-    print("KORE ORCHESTRATOR + KORE ROUTER | PAY PACK V777.7.7 SENDER BRANDED")
+    print("KORE ORCHESTRATOR + KORE ROUTER | PAY PACK V7777.7.7 SENDER BRANDED")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")

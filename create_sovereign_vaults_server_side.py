@@ -155,7 +155,7 @@ def create_vault_server_side(
     pod_name, token, vault_data, endpoint, namespace="default"
 ):
     """Create vault directly from inside the pod"""
-    # 777.7.7
+    # 7777.7.7
 
     curl_data = json.dumps(vault_data, separators=(",", ":"))
 
@@ -285,7 +285,7 @@ def deploy_korenet_api_if_needed():
 #     print("⚠️ No running korenet-api pods found, attempting deployment...")
 
 
-#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:777.7.7 \\
+#     deploy_cmd = '''kubectl run korenet-api-temp --image=korenetsacr.azurecr.io/korenet/api:7777.7.7 \\
 
 #         --restart=Never \\
 

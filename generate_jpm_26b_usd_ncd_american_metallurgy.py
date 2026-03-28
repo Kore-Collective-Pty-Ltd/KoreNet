@@ -58,7 +58,7 @@ from barcode.writer import ImageWriter
 
 import qrcode
 
-# ReportLab for branding overlay (matching Pay Pack v777.7.7 reference style)
+# ReportLab for branding overlay (matching Pay Pack v7777.7.7 reference style)
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4, letter as RL_LETTER, landscape as rl_landscape
 from reportlab.lib.units import inch as rl_inch
@@ -507,7 +507,7 @@ def convert_docx_to_pdf(docx_path, output_dir):
 
 
 # ---------------------------------------------------------------------------
-# Pay Pack v777.7.7 branding overlay  (ReportLab + pypdf)
+# Pay Pack v7777.7.7 branding overlay  (ReportLab + pypdf)
 # ---------------------------------------------------------------------------
 _BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
 _BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
@@ -519,7 +519,7 @@ _BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
 def _create_branding_overlay_page(
     page_width, page_height, ncd_cfg, isin_record, page_num, total_pages,
 ):
-    """Create a single-page ReportLab PDF with Pay Pack v777.7.7 branding overlay."""
+    """Create a single-page ReportLab PDF with Pay Pack v7777.7.7 branding overlay."""
     buf = BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
     w, h = page_width, page_height
@@ -648,7 +648,7 @@ def _create_branding_overlay_page(
 
 
 def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record):
-    """Apply Pay Pack v777.7.7 branding overlay to every page of *input_pdf_path*."""
+    """Apply Pay Pack v7777.7.7 branding overlay to every page of *input_pdf_path*."""
     reader = PdfReader(input_pdf_path)
     writer = PdfWriter()
     total = len(reader.pages)
@@ -2138,21 +2138,21 @@ def generate_last_mile_closing(output_dir, ncd_cfg, isin_record):
 
 
 # ---------------------------------------------------------------------------
-# GFO Pay Pack v777.7.7
+# GFO Pay Pack v7777.7.7
 # ---------------------------------------------------------------------------
 def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
-    """Generate GFO Pay Pack v777.7.7 with QR code and barcode on official customer copy."""
-    print(f"  [{ncd_cfg['label']}] Generating GFO Pay Pack v777.7.7...")
+    """Generate GFO Pay Pack v7777.7.7 with QR code and barcode on official customer copy."""
+    print(f"  [{ncd_cfg['label']}] Generating GFO Pay Pack v7777.7.7...")
     doc = create_document_from_template()
 
-    add_title(doc, "GFO PAY PACK v777.7.7 — OFFICIAL CUSTOMER COPY")
+    add_title(doc, "GFO PAY PACK v7777.7.7 — OFFICIAL CUSTOMER COPY")
     add_body_text(doc, f"Date: {NOW.strftime('%d %B %Y')}")
     add_body_text(doc, f"KoreID Reference: {ncd_cfg['kore_id_ref']}")
     add_body_text(doc, "General Foreign Office (GFO) — Authorized Payment Pack")
 
     add_section_header(doc, "1. PAYMENT PACK SUMMARY")
     gfo_fields = [
-        ("Pack Version", "GFO Pay Pack v777.7.7"),
+        ("Pack Version", "GFO Pay Pack v7777.7.7"),
         ("Pack Type", "NCD Issuance Settlement — Official Customer Copy"),
         ("NCD Identifier", ncd_cfg["ncd_id"]),
         ("ISIN", isin_record["isin"]),
@@ -2175,7 +2175,7 @@ def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
     add_section_header(doc, "2. SETTLEMENT CHAIN SUMMARY")
     add_body_text(doc, (
         "The following settlement chain has been executed for this NCD issuance via the "
-        "GFO Pay Pack v777.7.7 protocol. All stages have been verified and confirmed."
+        "GFO Pay Pack v7777.7.7 protocol. All stages have been verified and confirmed."
     ))
     chain_items = [
         "PACS.008.001.09 — Credit Transfer Instruction (ISO 20022)",
@@ -2230,7 +2230,7 @@ def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
 
     # QR Code
     qr_data = json.dumps({
-        "type": "GFO_PAY_PACK_v777.7.7",
+        "type": "GFO_PAY_PACK_v7777.7.7",
         "ncd_id": ncd_cfg["ncd_id"],
         "isin": isin_record["isin"],
         "cusip": ncd_cfg.get("cusip", "N/A"),
@@ -2244,7 +2244,7 @@ def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
         "correspondent": "BNY Mellon (Irving Trust)",
         "settlement_date": ncd_cfg["issue_date"],
         "maturity_date": ncd_cfg["maturity_date"],
-        "pack_version": "777.7.7",
+        "pack_version": "7777.7.7",
     }, indent=2)
     qr_path = os.path.join(output_dir, f"qrcode_gfo_{ncd_cfg['label']}_{TIMESTAMP_STR}.png")
     generate_qr_code(qr_data, qr_path)
@@ -2259,7 +2259,7 @@ def generate_gfo_paypack(output_dir, ncd_cfg, isin_record):
 
     add_section_header(doc, "4. DISCLAIMER & AUTHORIZATION")
     add_body_text(doc, (
-        "This GFO Pay Pack v777.7.7 Official Customer Copy is issued under the authority of "
+        "This GFO Pay Pack v7777.7.7 Official Customer Copy is issued under the authority of "
         "KORE Collective Pty Ltd and constitutes an official record of the settlement chain "
         "for the above-referenced NCD. This document is confidential and intended solely for "
         "the named holder/beneficiary and authorized counterparties."
@@ -2509,8 +2509,8 @@ def main():
         print(f"\n[15/17] Generating Last Mile Closing Confirmation...")
         last_mile_file = generate_last_mile_closing(ncd_dir, ncd_cfg, isin_record)
 
-        # 16. GFO Pay Pack v777.7.7
-        print(f"\n[16/17] Generating GFO Pay Pack v777.7.7 with QR code + barcode...")
+        # 16. GFO Pay Pack v7777.7.7
+        print(f"\n[16/17] Generating GFO Pay Pack v7777.7.7 with QR code + barcode...")
         gfo_file = generate_gfo_paypack(ncd_dir, ncd_cfg, isin_record)
 
         # 17. DTC Customer Copy
@@ -2546,7 +2546,7 @@ def main():
             ("JIP Resynchronization Confirmation", "Japan International Payment cross-border channel reconciliation"),
             ("Force Local Posting Confirmation", "Priority override local ledger posting via Fedwire/CHIPS"),
             ("Last Mile Closing Confirmation", "Final irrevocable settlement closure and verification chain"),
-            ("GFO Pay Pack v777.7.7 — Official Customer Copy", "General Foreign Office payment pack with barcode + QR code"),
+            ("GFO Pay Pack v7777.7.7 — Official Customer Copy", "General Foreign Office payment pack with barcode + QR code"),
             ("DTC Official Customer Copy", "Depository Trust Company book-entry confirmation with barcode + QR code"),
         ]
         toc_file = generate_toc_pdf(ncd_dir, toc_entries, ncd_cfg, isin_record)
@@ -2664,7 +2664,7 @@ def main():
             merger.write(f)
         print(f"    Merged PDF: {merged_unbranded}")
 
-        # Apply Pay Pack v777.7.7 branding overlay to every page
+        # Apply Pay Pack v7777.7.7 branding overlay to every page
         merged_branded = os.path.join(output_base, f"JPMorgan_Chase_{label}_USD_NCD_Full_Pack.pdf")
         apply_branding_overlay(merged_unbranded, merged_branded, ncd_cfg, isin_record)
         manifest["full_pack_pdf"] = merged_branded

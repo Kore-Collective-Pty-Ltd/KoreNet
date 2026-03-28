@@ -778,28 +778,28 @@
       "korenet.pregenesisreadiness.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )"
+          "KoreNet.PreGenesisReadiness.Core": "[777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Application": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Infrastructure": "[77.7.7, )"
+          "KoreNet.PreGenesisReadiness.Application": "[777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Infrastructure": "[777.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Application": "[77.7.7, )",
-          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )",
+          "KoreNet.Persistence.Postgres": "[777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Application": "[777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Core": "[777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }

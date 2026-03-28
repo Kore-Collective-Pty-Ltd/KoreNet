@@ -27,7 +27,7 @@ def build_and_push_image(module_info):
     """Build and push a single container image"""
     name = module_info["name"]
     dockerfile = module_info.get("dockerfile", f"charts/{name}/Dockerfile")
-    image_name = f"korenetsacr.azurecr.io/korenet:777.7.7/{name}:777.7.7"
+    image_name = f"korenetsacr.azurecr.io/korenet:7777.7.7/{name}:7777.7.7"
 
     start_time = time.time()
 

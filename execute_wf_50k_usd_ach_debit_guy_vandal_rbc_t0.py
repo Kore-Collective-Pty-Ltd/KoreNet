@@ -437,7 +437,7 @@ def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[st
         "x-krpt-route": f"wells-fargo-{operation}",
         "idempotency_key": idempotency_key,
         "audit_tags": f"production,{SETTLEMENT_TYPE.lower()},{operation},usd,wells-fargo,rbc,guy-vandal",
-        "X-KoreNet-Client": f"wf-{operation}/v777.7.7",
+        "X-KoreNet-Client": f"wf-{operation}/v7777.7.7",
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
     }
@@ -1478,7 +1478,7 @@ class WellsFargoACHDebitGuyVandalRBCOrchestrator:
             "validation": ach_result["validation"],
             "releaseCodes": self.release_codes,
             "issuedAt": datetime.now(timezone.utc).isoformat() + "Z",
-            "issuedBy": "KoreNet Compliance Engine v777.7.7",
+            "issuedBy": "KoreNet Compliance Engine v7777.7.7",
             "status": "APPROVED",
         }
         with open(compliance_file, "w") as f:
@@ -1491,7 +1491,7 @@ class WellsFargoACHDebitGuyVandalRBCOrchestrator:
 
         # Save combined manifest
         manifest = {
-            "manifestVersion": "777.7.7",
+            "manifestVersion": "7777.7.7",
             "transferType": "ACH_DIRECT_DEBIT",
             "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",
             "identifiers": {
@@ -1582,7 +1582,7 @@ class WellsFargoACHDebitGuyVandalRBCOrchestrator:
             yellow = (255, 255, 0)
             cyan = (0, 255, 255)
 
-            draw.text((20, y), "KORENET SETTLEMENT ENGINE v777.7.7", fill=green, font=font_title); y += 30
+            draw.text((20, y), "KORENET SETTLEMENT ENGINE v7777.7.7", fill=green, font=font_title); y += 30
             draw.text((20, y), "=" * 70, fill=green, font=font); y += 20
             draw.text((20, y), f"ACH DIRECT DEBIT - BANK API - T+0 SETTLEMENT", fill=yellow, font=font_bold); y += 25
             draw.text((20, y), f"Amount: {format_currency(TRANSFER_AMOUNT)}", fill=white, font=font_bold); y += 22

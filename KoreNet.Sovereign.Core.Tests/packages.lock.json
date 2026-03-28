@@ -1307,7 +1307,7 @@
           "Common.Fabric": "[1.0.0, )",
           "Grpc.AspNetCore": "[2.67.*, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.*, )",
-          "KoreNet.Ledger.Core": "[777.7.7, )",
+          "KoreNet.Ledger.Core": "[7777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[9.0.*, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.*, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[9.0.*, )",

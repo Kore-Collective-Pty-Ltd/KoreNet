@@ -6,7 +6,7 @@ namespace KoreNet.Genesis;
 /// <summary>
 /// In-memory implementation of Genesis Anchor Repository.
 /// Provides append-only storage for offline verification scenarios.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7777.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public class InMemoryGenesisAnchorRepository : IGenesisAnchorRepository
 {

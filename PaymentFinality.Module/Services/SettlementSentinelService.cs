@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Services
     /// <summary>
     /// Settlement Sentinel Service Implementation.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7777.7.7 - Production Ready
     
     /// 
     /// Continuously monitors:

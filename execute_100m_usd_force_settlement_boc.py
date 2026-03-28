@@ -316,7 +316,7 @@ class BOCForceSettlementExecutor:
                 "generation_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
-                "system_version": "777.7.7",
+                "system_version": "7777.7.7",
                 "trace_levels": ["Level 3", "Level 4"],
                 "emergency_protocols": True,
             },
