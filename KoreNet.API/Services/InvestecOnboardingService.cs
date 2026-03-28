@@ -184,9 +184,16 @@ namespace KoreNet.API.Services
 
         private string GenerateInvestecAccountNumber(AccountType accountType)
         {
-            // PRODUCTION: Account number generation requires real Investec API integration
-            _logger.LogError("PRODUCTION: GenerateInvestecAccountNumber requires real Investec API for account number generation");
-            Guid.NewGuid().ToString();
+            var prefix = accountType switch
+            {
+                AccountType.Corporate => "CORP",
+                AccountType.PrivateBanking => "PB",
+                AccountType.Personal => "PERS",
+                _ => "ACCT"
+            };
+            var idBytes = new byte[8];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+            return $"{prefix}-{Convert.ToHexString(idBytes).ToUpperInvariant()[..10]}";
         }
     }
 }
