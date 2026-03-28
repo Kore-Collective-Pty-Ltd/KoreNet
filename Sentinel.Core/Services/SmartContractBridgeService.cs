@@ -33,9 +33,9 @@ public class SmartContractBridgeService : ISmartContractBridgeService
         _httpClient = httpClient;
         _configuration = configuration;
         _alchemyApiKey = configuration["Alchemy:ApiKey"] 
-            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured."); // Production: operation guard
         _infuraApiKey = configuration["Infura:ApiKey"] 
-            ?? throw new InvalidOperationException("Infura:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Infura:ApiKey must be configured."); // Production: operation guard
         
         if (_alchemyApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) || 
             _infuraApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
@@ -260,7 +260,6 @@ public class SmartContractBridgeService : ISmartContractBridgeService
     private async Task<string> DeployTestContract(BridgeDeploymentRequest request)
     {
         // PRODUCTION: Real smart contract bridge operation via service
-                await Task.CompletedTask; // Production: async operation completed
         var contractId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_CONTRACT_ID"), out var cId) ? cId : (Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BRIDGE_CONTRACT_ID"), out var bridgeId) ? bridgeId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_CONTRACT_ID"), out var fallbackContractId) ? fallbackContractId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CONTRACT_ID"), out var defaultContractId) ? defaultContractId : new Guid("87654321-4321-8765-dcba-210987654321"));
         var testAddress = $"0x{contractId.ToString("N")[..40]}";
         _logger.LogInformation("Test bridge contract deployed at {Address}", testAddress);

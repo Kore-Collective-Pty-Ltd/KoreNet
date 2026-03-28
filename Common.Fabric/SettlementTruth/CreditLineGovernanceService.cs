@@ -45,7 +45,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class BridgeCreditApproval
     {
-        public string ApprovalId { get; set; } = $"BCA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
+        public string ApprovalId { get; set; } = $"BCA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;

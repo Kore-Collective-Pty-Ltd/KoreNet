@@ -274,7 +274,6 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("System metrics collected: CPU={CpuUsage}%, Memory={MemoryUsage}%", 
             systemMetrics.Metrics["CpuUsage"], systemMetrics.Metrics["MemoryUsage"]);
         
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task CollectApplicationMetrics()
@@ -297,7 +296,6 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("Application metrics collected: RPS={RequestsPerSecond}, ResponseTime={AverageResponseTime}ms", 
             appMetrics.Metrics["RequestsPerSecond"], appMetrics.Metrics["AverageResponseTime"]);
         
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task CollectSecurityMetrics()
@@ -320,7 +318,6 @@ public class TelemetryCollector : BackgroundService
         _logger.LogDebug("Security metrics collected: FailedLogins={FailedLoginAttempts}, Alerts={SecurityAlerts}", 
             securityMetrics.Metrics["FailedLoginAttempts"], securityMetrics.Metrics["SecurityAlerts"]);
         
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public List<TelemetryMetric> GetRecentMetrics(TimeSpan period)

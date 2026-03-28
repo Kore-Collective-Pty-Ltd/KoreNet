@@ -146,9 +146,9 @@ namespace Fabric.Data.Services
                 var now = DateTime.UtcNow;
                 var entity = new TxnStateEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     KoreId = request.KoreId,
-                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : new Guid(RandomNumberGenerator.GetBytes(16)),
+                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : Guid.NewGuid(),
                     CurrentState = TxnStates.CREATED,
                     StateEnteredAt = now,
                     TransactionId = request.TransactionId,
@@ -177,7 +177,7 @@ namespace Fabric.Data.Services
                 // Record initial state in history
                 var historyEntry = new TxnStateHistoryEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     TxnStateId = entity.Id,
                     KoreId = entity.KoreId,
                     CorrelationId = entity.CorrelationId,
@@ -254,7 +254,7 @@ namespace Fabric.Data.Services
                 // Record in history regardless of validity
                 var historyEntry = new TxnStateHistoryEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     TxnStateId = entity.Id,
                     KoreId = entity.KoreId,
                     CorrelationId = entity.CorrelationId,
@@ -566,12 +566,12 @@ namespace Fabric.Data.Services
                 // Create inbox entry
                 var inboxEntry = new EventInboxEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EventId = eventId,
                     EventType = request.EventType,
                     EventVersion = request.EventVersion,
                     KoreId = request.KoreId,
-                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : new Guid(RandomNumberGenerator.GetBytes(16)),
+                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : Guid.NewGuid(),
                     TimestampUtc = DateTime.TryParse(request.TimestampUtc, out var ts) ? ts : now,
                     SourceSystem = request.SourceSystem,
                     SourceComponent = request.SourceComponent,
@@ -597,7 +597,7 @@ namespace Fabric.Data.Services
                 // Create dedupe entry
                 var newDedupeEntry = new EventDedupeEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     EventId = eventId,
                     EventType = request.EventType,
                     KoreId = request.KoreId,
@@ -1046,7 +1046,7 @@ namespace Fabric.Data.Services
 
                     entity = new BankFeedCursorEntity
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         BankProfileId = profile?.Id ?? Guid.Empty,
                         BankCode = request.BankCode,
                         AccountNumber = request.AccountNumber,
@@ -1216,7 +1216,7 @@ namespace Fabric.Data.Services
                 var now = DateTime.UtcNow;
                 var entity = new SentinelRuleEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     RuleCode = request.RuleCode,
                     RuleName = request.RuleName,
                     RuleDescription = request.RuleDescription,
@@ -1424,14 +1424,14 @@ namespace Fabric.Data.Services
 
                 var execution = new SentinelRuleExecutionEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     RuleId = ruleId,
                     RuleCode = rule.RuleCode,
                     RuleName = rule.RuleName,
                     KoreId = request.KoreId,
-                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : new Guid(RandomNumberGenerator.GetBytes(16)),
+                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : Guid.NewGuid(),
                     TxnStateId = Guid.TryParse(request.TxnStateId, out var txnId) ? txnId : null,
-                    TriggerEventId = Guid.TryParse(request.TriggerEventId, out var evtId) ? evtId : new Guid(RandomNumberGenerator.GetBytes(16)),
+                    TriggerEventId = Guid.TryParse(request.TriggerEventId, out var evtId) ? evtId : Guid.NewGuid(),
                     TriggerEventType = request.TriggerEventType,
                     EvaluatedAt = now,
                     ConditionMet = request.ConditionMet,

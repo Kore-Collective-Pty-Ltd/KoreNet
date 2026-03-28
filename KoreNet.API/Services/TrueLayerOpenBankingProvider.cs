@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
             try
             {
                 var scope = string.Join(" ", permissions.Select(p => p.ToLowerInvariant()));
-                var state = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+                var state = Guid.NewGuid().ToString("N");
 
                 consent.RedirectState = state;
                 consent.RedirectNonce = nonce.ToString();

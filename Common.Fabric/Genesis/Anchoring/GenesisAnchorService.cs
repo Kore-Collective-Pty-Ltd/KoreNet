@@ -551,7 +551,7 @@ namespace Common.Fabric.Genesis.Anchoring
         private string GenerateEpochId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"EPOCH-{timestamp}-{random}";
         }
 
