@@ -5,7 +5,7 @@ global:
 image:
   registry: korenetsacr.azurecr.io
   repository: korenet/fabric-data
-  tag: "777.7.7"
+  tag: "7777.7.7"
   pullPolicy: Always
 
 imagePullSecrets:
