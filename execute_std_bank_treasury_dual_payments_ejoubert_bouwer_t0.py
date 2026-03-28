@@ -14,7 +14,7 @@ Output per payment:
   - Debit transaction slip (TXT)
   - Credit transaction slip (TXT)
   - Execution result (JSON)
-  - Pay Pack PDF v7.7.7
+  - Pay Pack PDF v77.7.7
 
 Author: Devin AI
 Date: 2026-03-26
@@ -713,7 +713,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
 
 
 # =============================================================================
-# PAY PACK PDF V7.7.7 GENERATOR
+# PAY PACK PDF V77.7.7 GENERATOR
 # =============================================================================
 
 class BarcodeFlowable(Flowable):
@@ -732,7 +732,7 @@ class BarcodeFlowable(Flowable):
 
 
 class PayPackV777Generator:
-    """Generate comprehensive 22-page Pay Pack PDF v7.7.7 with locked-in template."""
+    """Generate comprehensive 22-page Pay Pack PDF v77.7.7 with locked-in template."""
 
     def __init__(self, tx: Dict[str, Any]):
         self.tx = tx
@@ -846,7 +846,7 @@ class PayPackV777Generator:
 
         # PAGE 1: Transaction Details with Customer Visible Flags
         story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-        story.append(Paragraph("PAY PACK V7.7.7 | T+0 MX SETTLEMENT | LOCKED-IN TEMPLATE", styles["SubHeader"]))
+        story.append(Paragraph("PAY PACK V77.7.7 | T+0 MX SETTLEMENT | LOCKED-IN TEMPLATE", styles["SubHeader"]))
         story.append(Spacer(1, 0.1 * inch))
         summary = [
             ["TRANSACTION DETAILS", ""],
@@ -1667,7 +1667,7 @@ def build_tx_data(payment: Dict, result: Dict) -> Dict[str, Any]:
 def main():
     print("\n" + "=" * 100)
     print("KORENET - STANDARD BANK TREASURY DUAL PAYMENT EXECUTION")
-    print("Domestic EFT T+0 | Bank API | Raw Unbranded POP & Slips | Pay Pack PDF v7.7.7")
+    print("Domestic EFT T+0 | Bank API | Raw Unbranded POP & Slips | Pay Pack PDF v77.7.7")
     print("=" * 100)
     print(f"Execution Time: {TIMESTAMP.isoformat()}")
     print(f"Source: Standard Bank Operational Account {SOURCE_ACCOUNT['account_number']} ({SOURCE_ACCOUNT['swift_bic']})")
@@ -1715,8 +1715,8 @@ def main():
             f.write(credit_content)
         print(f"  Credit Slip: {credit_file}")
 
-        # Generate Pay Pack PDF v7.7.7
-        print(f"\n  Generating Pay Pack PDF v7.7.7...")
+        # Generate Pay Pack PDF v77.7.7
+        print(f"\n  Generating Pay Pack PDF v77.7.7...")
         tx_data = build_tx_data(payment, result)
         gen = PayPackV777Generator(tx_data)
         safe_name = ben["name"].replace(" ", "_")[:20]

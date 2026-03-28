@@ -27,7 +27,7 @@ Integration:
 - CoreLedger / KoreLedger Synchronization
 - ULL / MasterVault / BALKC Integration
 
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -1104,7 +1104,7 @@ Global Finance Attestation Authority
         manifest = {
             "manifest_type": "GLOBAL_LEDGER_MERGE_MANIFEST",
             "run_id": self.run_id,
-            "version": "7.7.7",
+            "version": "77.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
