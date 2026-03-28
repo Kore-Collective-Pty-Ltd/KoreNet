@@ -41,7 +41,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         _dbContext = dbContext;
         _barclaysApiBaseUrl = configuration["Barclays:QuantumApiBaseUrl"] ?? "https://api.barclays.com/quantum/v1";
         _quantumApiKey = configuration["Barclays:QuantumApiKey"] 
-            ?? throw new InvalidOperationException("Barclays:QuantumApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Barclays:QuantumApiKey must be configured."); // Production: operation guard
         
         if (string.IsNullOrEmpty(_quantumApiKey) || 
             _quantumApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) ||

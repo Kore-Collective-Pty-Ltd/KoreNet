@@ -47,8 +47,8 @@ namespace KoreNet.API.Controllers
             [FromHeader(Name = "x-idempotency-key")] string? idempotencyKeyHeader,
             CancellationToken cancellationToken = default)
         {
-            var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-            var koreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+            var correlationId = $"TCPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+            var koreId = $"KORE-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
             _logger.LogInformation(
                 "Creating Treasury Crypto Payment Intent: {CorrelationId}, Amount: {Amount} USD",
@@ -78,7 +78,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var idempotencyKey = request.IdempotencyKey ?? idempotencyKeyHeader ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var idempotencyKey = request.IdempotencyKey ?? idempotencyKeyHeader ?? Guid.NewGuid().ToString();
 
                 if (string.IsNullOrWhiteSpace(request.RequestedBy))
                 {
@@ -276,12 +276,12 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-                var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
-                var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
-                var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-                var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
-                var txId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToLower();
+                var fedwireId = $"FW-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var imad = $"{DateTime.UtcNow:yyyyMMdd}CITIUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var omad = $"{DateTime.UtcNow:yyyyMMdd}FRNYUS33{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
+                var orderId = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var withdrawalId = $"WD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+                var txId = Guid.NewGuid().ToString("N").ToLower();
 
                 await _auditTrail.LogAsync("TreasuryCrypto.Execute", new
                 {

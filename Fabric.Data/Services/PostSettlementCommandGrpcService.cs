@@ -82,7 +82,7 @@ namespace Fabric.Data.Services
 
                 var bankAck = new BankAckEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentId = paymentId,
                     BankRole = MapBankRoleToString(request.BankRole),
                     BankName = request.BankName,
@@ -167,7 +167,7 @@ namespace Fabric.Data.Services
 
                 var confirmation = new SettlementConfirmationEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentId = paymentId,
                     ClearingSystem = MapClearingSystemToString(request.ClearingSystem),
                     ClearingRef = request.ClearingRef,
@@ -232,7 +232,7 @@ namespace Fabric.Data.Services
 
                 var visibility = new PostingVisibilityEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentId = paymentId,
                     IsCustomerVisible = request.IsCustomerVisible,
                     AvailableBalanceIndicated = request.AvailableBalanceIndicated,
@@ -261,7 +261,7 @@ namespace Fabric.Data.Services
 
                     var trigger = new PostSettlementTriggerEntity
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         PaymentId = paymentId,
                         TriggerType = "POST_CREDIT_VISIBILITY_MONITOR",
                         Status = "ARMED",
@@ -380,18 +380,18 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var rerunRequestId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var rerunRequestId = Guid.NewGuid();
 
                 var transition = new PaymentStateTransitionEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentId = payment.Id,
                     FromState = payment.CurrentState,
                     ToState = "INITIATED",
                     Trigger = "RERUN_REQUEST",
                     Actor = request.Actor,
                     At = DateTime.UtcNow,
-                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : new Guid(RandomNumberGenerator.GetBytes(16))
+                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : Guid.NewGuid()
                 };
 
                 _dbContext.PaymentStateTransitions.Add(transition);
@@ -472,7 +472,7 @@ namespace Fabric.Data.Services
                     };
                 }
 
-                var lickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var lickSignatureId = Guid.NewGuid();
 
                 trigger.Status = "RESOLVED";
                 trigger.ResolvedAt = DateTime.UtcNow;
@@ -638,14 +638,14 @@ namespace Fabric.Data.Services
             {
                 var transition = new PaymentStateTransitionEntity
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     PaymentId = payment.Id,
                     FromState = previousState,
                     ToState = newState,
                     Trigger = "RECLASSIFICATION",
                     Actor = "SYSTEM",
                     At = DateTime.UtcNow,
-                    CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16))
+                    CorrelationId = Guid.NewGuid()
                 };
 
                 _dbContext.PaymentStateTransitions.Add(transition);
@@ -734,7 +734,7 @@ namespace Fabric.Data.Services
         {
             if (string.IsNullOrEmpty(rawPayload))
             {
-                return $"EMPTY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                return $"EMPTY-{Guid.NewGuid():N}";
             }
 
             using var sha256 = SHA256.Create();

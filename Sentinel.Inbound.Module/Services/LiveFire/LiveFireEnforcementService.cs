@@ -183,7 +183,7 @@ public class LiveFireEnforcementService : ILiveFireEnforcementService
     {
         var entity = new SentinelLiveFireActionEntity
         {
-            ActionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            ActionId = Guid.NewGuid().ToString(),
             IncidentId = incidentId,
             EscalationLevel = escalationLevel,
             ActionType = actionType,

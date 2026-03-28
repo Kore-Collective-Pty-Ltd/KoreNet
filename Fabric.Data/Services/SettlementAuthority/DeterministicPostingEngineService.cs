@@ -51,7 +51,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<PostingResult> ProcessBankAckAsync(BankAckInput input, CancellationToken ct = default)
         {
-            var operationId = $"DPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"DPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("DPE_V7.7.7: Processing bank ACK - EventId={EventId}, AckType={AckType}", input.EventId, input.AckType);
 
             try
@@ -62,7 +62,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     var koreId = _koreIdService.GenerateSettlementKoreId();
                     settlementEvent = new SettlementAuthorityEventEntity
                     {
-                        EventId = input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                        EventId = input.EventId ?? Guid.NewGuid().ToString(),
                         KoreId = koreId,
                         UETR = input.UETR,
                         EventType = "BANK_ACK_RECEIVED",
@@ -92,7 +92,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var bankAck = new SettlementAuthorityBankAckEntity
                 {
-                    AckId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    AckId = Guid.NewGuid().ToString(),
                     EventId = settlementEvent.EventId,
                     KoreId = settlementEvent.KoreId,
                     UETR = input.UETR,
@@ -164,7 +164,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
                 if (settlementEvent == null) return new SyntheticMessageResult { OperationId = operationId, Success = false, Error = $"Event not found: {eventId}" };
 
-                var mt910 = new { messageId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), messageType = "MT910", eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, generatedAt = DateTime.UtcNow, authority = "KORENET_DPE", status = "SYNTHETIC" };
+                var mt910 = new { messageId = Guid.NewGuid().ToString(), messageType = "MT910", eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, generatedAt = DateTime.UtcNow, authority = "KORENET_DPE", status = "SYNTHETIC" };
                 settlementEvent.SyntheticMt910Generated = true;
                 settlementEvent.SyntheticMt910GeneratedAt = DateTime.UtcNow;
                 settlementEvent.SyntheticMt910Json = JsonSerializer.Serialize(mt910);
@@ -185,7 +185,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
                 if (settlementEvent == null) return new SyntheticMessageResult { OperationId = operationId, Success = false, Error = $"Event not found: {eventId}" };
 
-                var camt = new { messageId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), messageType = "CAMT.054", eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, generatedAt = DateTime.UtcNow, authority = "KORENET_DPE", status = "SYNTHETIC" };
+                var camt = new { messageId = Guid.NewGuid().ToString(), messageType = "CAMT.054", eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, generatedAt = DateTime.UtcNow, authority = "KORENET_DPE", status = "SYNTHETIC" };
                 settlementEvent.SyntheticCamtGenerated = true;
                 settlementEvent.SyntheticCamtGeneratedAt = DateTime.UtcNow;
                 settlementEvent.SyntheticCamtJson = JsonSerializer.Serialize(camt);
@@ -206,7 +206,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var settlementEvent = await _dbContext.SettlementAuthorityEvents.FirstOrDefaultAsync(e => e.EventId == eventId, ct);
                 if (settlementEvent == null) return new PostingDemandResult { OperationId = operationId, Success = false, Error = $"Event not found: {eventId}" };
 
-                var demand = new { demandId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, bank = settlementEvent.SourceBank, emittedAt = DateTime.UtcNow, authority = "KORENET_DPE", demandType = "POSTING_DEMAND", deadline = DateTime.UtcNow.AddHours(24) };
+                var demand = new { demandId = Guid.NewGuid().ToString(), eventId, koreId = settlementEvent.KoreId, amount = settlementEvent.Amount, currency = settlementEvent.Currency, bank = settlementEvent.SourceBank, emittedAt = DateTime.UtcNow, authority = "KORENET_DPE", demandType = "POSTING_DEMAND", deadline = DateTime.UtcNow.AddHours(24) };
                 settlementEvent.PostingDemandEmitted = true;
                 settlementEvent.PostingDemandEmittedAt = DateTime.UtcNow;
                 settlementEvent.PostingDemandJson = JsonSerializer.Serialize(demand);

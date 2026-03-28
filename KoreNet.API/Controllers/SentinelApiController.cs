@@ -48,7 +48,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("Sentinel observation created - TransactionId: {TransactionId}, Type: {Type}", 
                 request?.TransactionId, request?.ObservationType);
 
-            var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             return Ok(new
             {
@@ -220,7 +220,7 @@ namespace KoreNet.API.Controllers
                 "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
                 request?.Condition, request?.TransactionId);
 
-            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             // Determine if alert should be emitted based on condition
             var alertEmitted = request?.Condition?.ToUpper() switch

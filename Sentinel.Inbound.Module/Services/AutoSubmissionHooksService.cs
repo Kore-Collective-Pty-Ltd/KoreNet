@@ -204,7 +204,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
             var submission = new SentinelSubmissionEntity
             {
-                SubmissionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SubmissionId = Guid.NewGuid().ToString(),
                 IncidentId = incidentId,
                 BankBrand = bankBrand,
                 Mode = config.Submission.AutoSubmitMode,
@@ -223,7 +223,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
             var evidence = new SentinelInboundEvidenceEntity
             {
-                EvidenceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                EvidenceId = Guid.NewGuid().ToString(),
                 IncidentId = incidentId,
                 EvidenceType = $"SUBMISSION_KIT_PREPARED_{bankBrand}",
                 Description = $"Submission kit prepared for {bankBrand}",
@@ -633,7 +633,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
         return new HashManifest
         {
-            ManifestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            ManifestId = Guid.NewGuid().ToString(),
             GeneratedAtUtc = DateTime.UtcNow,
             ChainHeadHash = chainHeadHash,
             Files = files
@@ -752,7 +752,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
         submission.Status = SubmissionStatus.Submitted;
         submission.SubmittedAtUtc = DateTime.UtcNow;
-        submission.SentMessageId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        submission.SentMessageId = Guid.NewGuid().ToString();
 
         await _dbContext.SaveChangesAsync();
 
@@ -855,11 +855,11 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
                     ? idProp.GetString()
                     : ticketResponse.TryGetProperty("key", out var keyProp)
                         ? keyProp.GetString()
-                        : new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                        : Guid.NewGuid().ToString();
             }
             catch
             {
-                submission.TicketId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                submission.TicketId = Guid.NewGuid().ToString();
             }
         }
 

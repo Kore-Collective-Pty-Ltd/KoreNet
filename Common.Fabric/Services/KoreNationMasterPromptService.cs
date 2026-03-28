@@ -177,7 +177,7 @@ namespace Common.Fabric.Services
         {
             var result = new MasterPromptExecutionResult
             {
-                ExecutionId = $"MASTER-PROMPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ExecutionId = $"MASTER-PROMPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow,
                 Revision = CURRENT_REVISION
             };
@@ -326,7 +326,7 @@ namespace Common.Fabric.Services
         {
             var result = new AuthorityLockResult
             {
-                LockId = $"AUTH-LOCK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                LockId = $"AUTH-LOCK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -605,7 +605,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerConvergenceResult
             {
-                ConvergenceId = $"LEDGER-CONV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ConvergenceId = $"LEDGER-CONV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow,
                 TargetState = request.TargetState ?? "SPENDABLE"
             };
@@ -812,7 +812,7 @@ namespace Common.Fabric.Services
         {
             var result = new MasterPromptNotificationResult
             {
-                NotificationId = $"NOTIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                NotificationId = $"NOTIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1081,7 +1081,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
         {
             var result = new SentinelEnforcementResult
             {
-                EnforcementId = $"SENTINEL-ENF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EnforcementId = $"SENTINEL-ENF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1377,7 +1377,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
         {
             var result = new RevokeLegacyAuthorityResult
             {
-                RevocationId = $"REVOKE-LEGACY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                RevocationId = $"REVOKE-LEGACY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1493,7 +1493,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
         {
             var result = new PromoteSingleSourceOfTruthResult
             {
-                PromotionId = $"SSOT-PROMOTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                PromotionId = $"SSOT-PROMOTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 

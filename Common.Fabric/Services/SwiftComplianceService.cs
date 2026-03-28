@@ -114,7 +114,6 @@ namespace Common.Fabric.Services
             result.AttestationStatus = result.SecurityControls.All(c => c.Status == "IMPLEMENTED") 
                 ? "COMPLIANT" : "PENDING";
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -189,7 +188,6 @@ namespace Common.Fabric.Services
             result.CertificationStatus = result.TechnicalRequirements.All(r => r.Status == "PASSED")
                 ? "READY_FOR_CERTIFICATION" : "IN_PROGRESS";
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -247,7 +245,6 @@ namespace Common.Fabric.Services
 
             result.GpiStatus = result.Features.All(f => f.Status == "ACTIVE") ? "COMPLIANT" : "PARTIAL";
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -267,7 +264,6 @@ namespace Common.Fabric.Services
                 ComplianceViolations = 0
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return metrics;
         }
 
@@ -292,7 +288,6 @@ namespace Common.Fabric.Services
                 result.Message = "ISO 20022 schema validation passed";
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -312,7 +307,6 @@ namespace Common.Fabric.Services
                 result.Message = "Non-standard signing profile detected";
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -326,7 +320,6 @@ namespace Common.Fabric.Services
                 Message = "FIN message processing operational"
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -346,7 +339,6 @@ namespace Common.Fabric.Services
                 result.Message = "Auto-reconcile UETR not enabled";
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -366,7 +358,6 @@ namespace Common.Fabric.Services
                 result.Message = "SWIFT ACK not required";
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -392,7 +383,6 @@ namespace Common.Fabric.Services
                 result.Message = "KYC validation not enabled";
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
     }

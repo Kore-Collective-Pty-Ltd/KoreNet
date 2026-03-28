@@ -31,7 +31,7 @@ builder.Services.AddOpenTelemetry()
                 // PRODUCTION ENFORCEMENT: OpenTelemetry endpoint must be configured - no localhost fallback
                 var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"] 
                     ?? Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OpenTelemetry:OtlpEndpoint or OTEL_EXPORTER_OTLP_ENDPOINT must be configured. No localhost fallback allowed."); // Production: operation guard
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OpenTelemetry:OtlpEndpoint or OTEL_EXPORTER_OTLP_ENDPOINT must be configured."); // Production: operation guard
                 options.Endpoint = new Uri(otlpEndpoint);
             });
     });

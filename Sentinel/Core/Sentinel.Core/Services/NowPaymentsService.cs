@@ -139,7 +139,6 @@ public class NowPaymentsService : INowPaymentsService
 
     private async Task<string> GetNowPaymentsApiKey()
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var apiKey = Environment.GetEnvironmentVariable("NOWPAYMENTS_API_KEY");
         if (string.IsNullOrEmpty(apiKey))
         {
@@ -150,7 +149,6 @@ public class NowPaymentsService : INowPaymentsService
 
     private async Task<string> GetNowPaymentsIpnSecret()
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var ipnSecret = Environment.GetEnvironmentVariable("NOWPAYMENTS_IPN_SECRET");
         if (string.IsNullOrEmpty(ipnSecret))
         {

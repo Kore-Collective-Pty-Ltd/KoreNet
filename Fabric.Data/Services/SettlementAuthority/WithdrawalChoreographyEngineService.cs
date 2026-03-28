@@ -61,12 +61,12 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WithdrawalPlanResult> CreateWithdrawalPlanAsync(WithdrawalPlanRequest request, CancellationToken ct = default)
         {
-            var operationId = $"WCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"WCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("WCE_V7.7.7: Creating withdrawal plan - Strategy={Strategy}, TotalAmount={Amount}", request.Strategy, request.TotalAmount);
 
             try
             {
-                var planId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var planId = Guid.NewGuid().ToString();
                 var koreId = _koreIdService.GenerateSettlementKoreId();
                 var strategy = Enum.Parse<WithdrawalStrategy>(request.Strategy.ToUpperInvariant().Replace("-", "_"));
                 var steps = GenerateWithdrawalSteps(request, strategy, planId);
@@ -124,7 +124,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WithdrawalExecutionResult> ExecuteWithdrawalPlanAsync(string planId, CancellationToken ct = default)
         {
-            var operationId = $"WCE-EXE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"WCE-EXE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             try
             {
                 var plan = await _dbContext.SettlementAuthorityWithdrawalPlans.FirstOrDefaultAsync(p => p.PlanId == planId, ct);
@@ -167,7 +167,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WithdrawalStepResult> ExecuteWithdrawalStepAsync(string stepId, CancellationToken ct = default)
         {
-            var operationId = $"WCE-STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"WCE-STEP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             try
             {
                 var step = await _dbContext.SettlementAuthorityWithdrawalPlanSteps.FirstOrDefaultAsync(s => s.StepId == stepId, ct);
@@ -192,7 +192,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WithdrawalPlanResult> AdaptToBlockAsync(string planId, string blockReason, CancellationToken ct = default)
         {
-            var operationId = $"WCE-ADAPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"WCE-ADAPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             try
             {
                 var plan = await _dbContext.SettlementAuthorityWithdrawalPlans.FirstOrDefaultAsync(p => p.PlanId == planId, ct);
@@ -208,7 +208,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     {
                         var newStep = new SettlementAuthorityWithdrawalPlanStepEntity
                         {
-                            StepId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                            StepId = Guid.NewGuid().ToString(),
                             PlanId = planId,
                             StepOrder = steps.Max(s => s.StepOrder) + 1,
                             BankName = alternativeBank.BankName,
@@ -252,7 +252,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var steps = await _dbContext.SettlementAuthorityWithdrawalPlanSteps.Where(s => s.PlanId == planId).OrderBy(s => s.StepOrder).ToListAsync(ct);
                 var playbookSteps = steps.Select(s => new PlaybookStep { StepOrder = s.StepOrder, StepId = s.StepId, BankCode = s.BankCode, BankName = s.BankName, Amount = s.Amount, Currency = s.Currency, StepStatus = s.StepStatus, Channel = GetBankConfig(s.BankCode).SupportedChannels.FirstOrDefault(), ScheduledAt = s.ScheduledAt }).ToList();
 
-                var playbook = new WithdrawalPlaybook { PlaybookId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), PlanId = planId, PlanName = plan.PlanName, Strategy = plan.Strategy, GeneratedAt = DateTime.UtcNow, TotalAmount = plan.TotalAmount, Currency = plan.Currency, BankCount = plan.TotalBanks, Steps = playbookSteps, AuditHash = ComputePlanHash(plan) };
+                var playbook = new WithdrawalPlaybook { PlaybookId = Guid.NewGuid().ToString(), PlanId = planId, PlanName = plan.PlanName, Strategy = plan.Strategy, GeneratedAt = DateTime.UtcNow, TotalAmount = plan.TotalAmount, Currency = plan.Currency, BankCount = plan.TotalBanks, Steps = playbookSteps, AuditHash = ComputePlanHash(plan) };
                 plan.PlaybookPath = $"/playbooks/{playbook.PlaybookId}.json";
                 await _dbContext.SaveChangesAsync(ct);
                 return playbook;
@@ -324,7 +324,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 steps.Add(new SettlementAuthorityWithdrawalPlanStepEntity
                 {
-                    StepId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    StepId = Guid.NewGuid().ToString(),
                     PlanId = planId,
                     StepOrder = stepOrder,
                     BankName = bankConfig.BankName,

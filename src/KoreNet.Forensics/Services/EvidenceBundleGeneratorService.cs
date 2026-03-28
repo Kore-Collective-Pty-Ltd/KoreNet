@@ -347,7 +347,7 @@ public class EvidenceBundleGeneratorService : IEvidenceBundleGeneratorService
         string merkleRoot,
         CancellationToken ct)
     {
-        var reportId = $"FR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24].ToUpper();
+        var reportId = $"FR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24].ToUpper();
 
         var report = new ForensicsReport
         {
@@ -420,7 +420,7 @@ public class EvidenceBundleGeneratorService : IEvidenceBundleGeneratorService
         List<ForensicLedgerEntry> entries,
         CancellationToken ct)
     {
-        var timelineId = $"TL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24].ToUpper();
+        var timelineId = $"TL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24].ToUpper();
 
         var timeline = new EventTimeline
         {
@@ -460,7 +460,7 @@ public class EvidenceBundleGeneratorService : IEvidenceBundleGeneratorService
         string merkleRoot,
         CancellationToken ct)
     {
-        var documentId = $"HP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24].ToUpper();
+        var documentId = $"HP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24].ToUpper();
 
         var proofs = new List<HashProof>();
 
@@ -560,7 +560,7 @@ public class EvidenceBundleGeneratorService : IEvidenceBundleGeneratorService
     private string GenerateBundleId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"EB-{timestamp}-{random}";
     }
 
