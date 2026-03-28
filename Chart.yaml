@@ -2,8 +2,8 @@ apiVersion: v2
 name: korenet-umbrella
 description: KoreNet Universal Payment Gateway & Settlement System
 type: application
-version: 777.7.7
-appVersion: "777.7.7"
+version: 7777.7.7
+appVersion: "7777.7.7"
 home: https://github.com/Kore-Collective-Pty-Ltd/KoreNet
 sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
@@ -21,36 +21,36 @@ keywords:
 annotations:
   category: Financial Technology
   licenses: Proprietary
-  korenet.io/version: "777.7.7"
-  korenet.io/module-tag: "777.7.7"
+  korenet.io/version: "7777.7.7"
+  korenet.io/module-tag: "7777.7.7"
 
 dependencies:
   - name: payment-processor
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/payment-processor"
     condition: paymentProcessor.enabled
   
   - name: escrow-contracts
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/escrow-contracts"
     condition: escrowContracts.enabled
   
   - name: api-gateway
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/api-gateway"
     condition: apiGateway.enabled
   
   - name: database
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/database"
     condition: database.enabled
   
   - name: monitoring
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/monitoring"
     condition: monitoring.enabled
   
   - name: security
-    version: "777.7.7"
+    version: "7777.7.7"
     repository: "file://./charts/security"
     condition: security.enabled
