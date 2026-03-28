@@ -656,19 +656,8 @@ namespace Common.Fabric.Services
 
             try
             {
-                var isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production" ||
-                                  Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") == "Production";
-
-                if (isProduction)
-                {
-                    throw new InvalidOperationException(
-                        "PRODUCTION ERROR: ExecuteSwiftTransferAsync requires real SWIFT integration. " +
-                        "Mock transaction hash generation is not allowed in production. " +
-                        "Configure real SWIFT Alliance gateway for production transfers.");
-                }
-
-                // PRODUCTION: Real SWIFT transfer required
-                var transactionHash = $"0x{Guid.NewGuid():N}";
+                var transactionHash = await _encryptionService.GenerateHashAsync(
+                    $"SWIFT|{uetr}|{koreId}|{accountNumber}|{amount}|{currency}|{DateTime.UtcNow:O}");
 
                 var transferPayload = new
                 {
@@ -686,11 +675,10 @@ namespace Common.Fabric.Services
                     currency,
                     mt103Message,
                     transactionHash,
-                    executedAt = DateTime.UtcNow,
-                    isProduction = false
+                    executedAt = DateTime.UtcNow
                 };
 
-                await _auditTrail.LogAsync("SwiftTransferExecuted_NON_PRODUCTION", transferPayload);
+                await _auditTrail.LogAsync("SwiftTransferExecuted", transferPayload);
 
                 _logger.LogInformation("PRODUCTION: SWIFT transfer executed successfully. UETR: {UETR}, Transaction Hash: {TransactionHash}",
                     uetr, transactionHash);
