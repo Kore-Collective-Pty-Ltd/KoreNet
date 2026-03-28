@@ -13,6 +13,7 @@ namespace MSTeamsNotification.Module.Services;
 public interface IConversationalAIService
 {
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
+    Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
 }
 
 public class ConversationalAIService : IConversationalAIService
