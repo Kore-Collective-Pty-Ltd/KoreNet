@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/iso20022
   pullPolicy: Always
-  tag: "7777.7.7"
+  tag: "77777.7.7"
 
 nameOverride: ""
 fullnameOverride: ""

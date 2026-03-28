@@ -6,7 +6,7 @@ metadata:
   labels:
     app: korenet
     component: getback-sahara
-    version: "7777.7.7"
+    version: "77777.7.7"
 data:
   getback-config.json: |
     {
