@@ -2,7 +2,7 @@
 """
 FNB Treasury to Capitec Business Kore Collective - R5,000 ZAR T+0 Transfer
 Omega Ultra Sovereign Edition - Military Sovereign Omniversal Universal
-Version 7777.7.7 - GLOBALLY ACTIVATED
+Version 77777.7.7 - GLOBALLY ACTIVATED
 
 Transfer Details:
 - Source: FNB Treasury (62792142095) - Kore Collective Pty Ltd

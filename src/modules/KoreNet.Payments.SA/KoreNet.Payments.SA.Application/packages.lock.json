@@ -191,31 +191,31 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.persistence.postgres": {
@@ -234,13 +234,13 @@
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       }
     }

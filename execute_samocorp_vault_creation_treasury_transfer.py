@@ -18,7 +18,7 @@ Creates a new sovereign vault for Samocorp with:
 - Ops notification and lift blanket with LICK
 
 Company: Kore Collective Pty Ltd (2020/118214/07)
-Version: 7777.7.7
+Version: 77777.7.7
 Author: Devin AI
 Date: 2025-12-21
 """
@@ -75,7 +75,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("samocorp-vault")
 
-__version__ = "7777.7.7"
+__version__ = "77777.7.7"
 __module_tag__ = "SAMOCORP-VAULT-CREATION"
 
 # API Configuration

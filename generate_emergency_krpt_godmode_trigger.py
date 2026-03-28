@@ -314,7 +314,7 @@ def generate_emergency_trigger():
         
         "metadata": {
             "generated_by": "KoreNet Emergency KRPT Trigger System",
-            "version": "7777.7.7",
+            "version": "77777.7.7",
             "environment": "PRODUCTION",
             "classification": "SOVEREIGN - TOP SECRET",
             "uv_modes_count": len(UV_MODES),

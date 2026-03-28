@@ -496,7 +496,7 @@ def get_all_auth_headers(payload: Any = None, domain: str = "settlement") -> Dic
         "x-mtls-entity": COMPANY_REG,
         "x-gfo-session": GFO_SESSION,
         "x-golive-orchestrator": "ACTIVE",
-        "X-KoreNet-Version": "7777.7.7",
+        "X-KoreNet-Version": "77777.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",

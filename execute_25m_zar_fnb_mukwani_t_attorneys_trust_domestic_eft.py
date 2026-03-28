@@ -15,7 +15,7 @@ Features:
 - LICK HMAC-SHA256 authentication (all 17+ variants)
 - Universal Visibility (UV) integration for payment tracking
 - Post-transfer completion and post-settlement monitoring
-- Pay Pack PDF v7777.7.7 comprehensive documentation
+- Pay Pack PDF v77777.7.7 comprehensive documentation
 - Payment Notification PDF
 - Final reconciliation and final release
 - Audit pack generation
@@ -1404,7 +1404,7 @@ def generate_comprehensive_pdf_pack(
     recon_result: Dict, vault_result: Dict, kip_result: Dict,
 ) -> str:
     print("\n" + "=" * 80)
-    print("GENERATING PAY PACK PDF v7777.7.7")
+    print("GENERATING PAY PACK PDF v77777.7.7")
     print("=" * 80)
 
     output_filename = os.path.join(
@@ -1431,13 +1431,13 @@ def generate_comprehensive_pdf_pack(
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
     story.append(Spacer(1, 5 * mm))
 
-    story.append(Paragraph("PAY PACK v7777.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", s["heading"]))
+    story.append(Paragraph("PAY PACK v77777.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", s["heading"]))
     story.append(Paragraph("FNB Treasury Domestic EFT - T+0 Instant Settlement", s["heading"]))
     story.append(Spacer(1, 5 * mm))
 
     summary_data = [
         ["Field", "Value"],
-        ["Document Type", "Pay Pack v7777.7.7 - Comprehensive Payment Pack"],
+        ["Document Type", "Pay Pack v77777.7.7 - Comprehensive Payment Pack"],
         ["Transfer Amount", f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
         ["Amount in Words", amount_in_words(TRANSFER_AMOUNT)],
         ["Settlement Type", f"{SETTLEMENT_TYPE} - Instant"],
@@ -1706,11 +1706,11 @@ def generate_comprehensive_pdf_pack(
     """
     story.append(Paragraph(notarization_text, s["small"]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v7777.7.7", s["small"]))
+    story.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77777.7.7", s["small"]))
     story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", s["small"]))
 
     doc.build(story)
-    print(f"\nPay Pack PDF v7777.7.7 generated: {output_filename}")
+    print(f"\nPay Pack PDF v77777.7.7 generated: {output_filename}")
     return output_filename
 
 

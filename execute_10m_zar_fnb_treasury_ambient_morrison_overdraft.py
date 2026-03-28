@@ -27,7 +27,7 @@ Features:
 
 Author: Devin AI
 Date: 2025-12-12
-Version: 7777.7.7 - Omega Ultra Sovereign Celestial Edition
+Version: 77777.7.7 - Omega Ultra Sovereign Celestial Edition
 """
 
 import os
@@ -370,7 +370,7 @@ def get_all_lick_variants_headers(
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,t0-settlement,fnb-treasury,10m-zar,ambient-morrison,overdraft,omega-celestial",
         # Feature flags
-        "X-KoreNet-Client": "fnb-treasury-overdraft/v7777.7.7",
+        "X-KoreNet-Client": "fnb-treasury-overdraft/v77777.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial": "true",
@@ -1321,7 +1321,7 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         story.append(Paragraph("FNB TREASURY TO AMBIENT MORRISON OVERDRAFT", title_style))
         story.append(Paragraph("10,000,000 ZAR T+0 COURTESY DEPOSIT", title_style))
         story.append(Paragraph("Comprehensive Payment Documentation Pack", normal_style))
-        story.append(Paragraph(f"Version: 7777.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style))
+        story.append(Paragraph(f"Version: 77777.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style))
         story.append(Spacer(1, 20))
         
         # Transaction Summary

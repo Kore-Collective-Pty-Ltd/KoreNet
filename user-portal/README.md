@@ -235,7 +235,7 @@ For technical support:
 
 ## Version
 
-- v777.7.7 - Current production version
+- v7777.7.7 - Current production version
 - Released: November 2025
 - Maintained by: Kore Collective Pty Ltd
 

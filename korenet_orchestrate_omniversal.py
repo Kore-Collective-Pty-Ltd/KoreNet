@@ -28,7 +28,7 @@ Execution Modes:
 - Parallel: Run 100 times with 10 concurrency
 
 Author: KoreNet Ecosystem
-Version: 7777.7.7
+Version: 77777.7.7
 """
 
 import json
@@ -66,7 +66,7 @@ class OrchestratorConfig:
     lick_key: str = os.getenv("LICK_KEY", "KORE-LICK-PRODUCTION-KEY")
     blockchain_mode: str = "PRODUCTION"
     bridge_mode: str = "production"
-    version: str = "7777.7.7"
+    version: str = "77777.7.7"
     edition: str = "Omega Ultra Prime Infinity+++"
     parallel_workers: int = 10
     timeout_seconds: int = 5

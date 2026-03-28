@@ -10,7 +10,7 @@ from reportlab.graphics.shapes import Drawing
 
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
-OUTFILE = f"/home/ubuntu/repos/KoreNet/ABSA_259M_ZAR_ZOLA_TAXI_Pay_Pack_v7777.7.7_{TS}.pdf"
+OUTFILE = f"/home/ubuntu/repos/KoreNet/ABSA_259M_ZAR_ZOLA_TAXI_Pay_Pack_v77777.7.7_{TS}.pdf"
 TX_ID = "TX-202602092042570766"
 KORE_ID = "KORE-TXN-EF8123D9-1770669582"
 UETR = "95AB334F-F5C0-4ACC-BCCF-45354F0E7DB0"
@@ -67,7 +67,7 @@ def absa_page_template(canvas, doc):
     canvas.drawRightString(A4[0] - 0.5*inch, 0.28*inch, f'Page {doc.page}')
     canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO | Notary Public')
     canvas.setFont('Helvetica', 5)
-    canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v7777.7.7')
+    canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v77777.7.7')
     canvas.restoreState()
 
 styles = getSampleStyleSheet()
@@ -121,7 +121,7 @@ story = []
 story.append(KeepTogether([
     Paragraph("KORE COLLECTIVE (PTY) LTD", title_s),
     Paragraph(f"Registration: {KORE_REG} | KoreNet Sovereign Financial Infrastructure", sm),
-    Paragraph(f"Pay Pack v7777.7.7 | Generated: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}", sm),
+    Paragraph(f"Pay Pack v77777.7.7 | Generated: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}", sm),
     HRFlowable(width="100%", thickness=2, color=HexColor('#1a237e')),
     Spacer(1, 4 * mm),
     Paragraph("R259,000,000.00 ZAR ABSA Treasury T+0 Transfer", h1),
@@ -641,7 +641,7 @@ story.append(KeepTogether([
     Spacer(1, 5 * mm),
     HRFlowable(width="100%", thickness=2, color=ABSA_RED),
     Spacer(1, 3 * mm),
-    Paragraph("END OF PAY PACK v7777.7.7", title_s),
+    Paragraph("END OF PAY PACK v77777.7.7", title_s),
     Paragraph(
         f"Generated: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreNet Sovereign Financial Infrastructure",
         sm),

@@ -741,11 +741,11 @@ def create_app(
     app = FastAPI(
         title="KoreNet API",
         description=(
-            "KoreNet Financial Operations Platform API v777.7.7\n\n"
+            "KoreNet Financial Operations Platform API v7777.7.7\n\n"
             "Production-grade payment processing, BIC validation, "
             "banking rail dispatch, and real-time monitoring."
         ),
-        version="777.7.7",
+        version="7777.7.7",
         docs_url="/api/docs",
         redoc_url="/api/redoc",
     )
@@ -1403,7 +1403,7 @@ def create_app(
         }
         return HealthResponse(
             status="OPERATIONAL",
-            version="777.7.7",
+            version="7777.7.7",
             timestamp=datetime.now(timezone.utc).isoformat(),
             components=components,
         )
