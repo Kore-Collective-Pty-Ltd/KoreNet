@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   registry: korenetsacr.azurecr.io
   repository: kores2siban
-  tag: 7777.7.7
+  tag: 77777.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
