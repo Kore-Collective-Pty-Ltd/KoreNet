@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v7.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver Branded - FNB)
+Pay Pack PDF v77.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver Branded - FNB)
 For 1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0 OmniFinal-MX
 """
 
@@ -244,7 +244,7 @@ def generate_pacs008_message():
     return pacs008
 
 def create_pay_pack_pdf_v777_sender_branded():
-    """Generate Pay Pack PDF v7.7.7 with ABSA (sender) branding"""
+    """Generate Pay Pack PDF v77.7.7 with ABSA (sender) branding"""
     
     filename = f"{OUTPUT_DIR}/PAY_PACK_v777_ABSA_SENDER_BRANDED_1B_ZAR_ROSINA_MASHABA.pdf"
     doc = SimpleDocTemplate(filename, pagesize=A4,
@@ -271,7 +271,7 @@ def create_pay_pack_pdf_v777_sender_branded():
     
     # ===== PAGE 1: COVER PAGE =====
     elements.append(Paragraph("ABSA BANK LIMITED", styles['ABSATitle']))
-    elements.append(Paragraph("PAY PACK DOCUMENTATION v7.7.7", styles['ABSATitle']))
+    elements.append(Paragraph("PAY PACK DOCUMENTATION v77.7.7", styles['ABSATitle']))
     elements.append(Paragraph("SENDER BRANDED - PRODUCTION TRANSFER", styles['ABSASubHeader']))
     elements.append(Spacer(1, 10*mm))
     
@@ -631,7 +631,7 @@ def create_pay_pack_pdf_v777_sender_branded():
     
     # Build PDF
     doc.build(elements)
-    print(f"Pay Pack PDF v7.7.7 (Sender Branded - ABSA) generated: {filename}")
+    print(f"Pay Pack PDF v77.7.7 (Sender Branded - ABSA) generated: {filename}")
     return filename
 
 def create_mt950_pdf_receiver_branded():
@@ -882,11 +882,11 @@ def create_mt950_pdf_receiver_branded():
 
 def main():
     print("=" * 80)
-    print("GENERATING PAY PACK v7.7.7 AND MT950 PRODUCTION PDFs")
+    print("GENERATING PAY PACK v77.7.7 AND MT950 PRODUCTION PDFs")
     print("1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0")
     print("=" * 80)
     
-    # Generate Pay Pack PDF v7.7.7 (Sender Branded - ABSA)
+    # Generate Pay Pack PDF v77.7.7 (Sender Branded - ABSA)
     pay_pack_pdf = create_pay_pack_pdf_v777_sender_branded()
     
     # Generate MT950 Production PDF (Receiver Branded - FNB)
@@ -901,7 +901,7 @@ def main():
     print("\n" + "=" * 80)
     print("GENERATION COMPLETE")
     print("=" * 80)
-    print(f"Pay Pack PDF v7.7.7 (ABSA Sender Branded): {pay_pack_pdf}")
+    print(f"Pay Pack PDF v77.7.7 (ABSA Sender Branded): {pay_pack_pdf}")
     print(f"MT950 Production PDF (FNB Receiver Branded): {mt950_pdf}")
     print(f"MT950 Raw Message: {mt950_txt}")
     print("=" * 80)

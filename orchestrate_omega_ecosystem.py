@@ -270,7 +270,7 @@ class OmegaEcosystemOrchestrator:
                 "run_number": run_number,
                 "production_mode": PRODUCTION_MODE,
                 "bridge_mode": BRIDGE_MODE,
-                "ecosystem_version": "7.7.7",
+                "ecosystem_version": "77.7.7",
                 "orchestration_level": "CELESTIAL_SOVEREIGN_QUANTUM_PRIMEVAL_GRANDMASTER"
             }
         )
@@ -822,7 +822,7 @@ def execute_orchestration_pattern(initial_runs: int = 2, parallel_runs: int = 10
             "average_run_duration": sum(r.duration_seconds for r in all_results) / len(all_results),
             "start_time": start_time.isoformat(),
             "end_time": end_time.isoformat(),
-            "ecosystem_version": "7.7.7",
+            "ecosystem_version": "77.7.7",
             "orchestration_level": "OMEGA_PRIME_INFINITY_PLUS_PLUS_PLUS"
         },
         "run_results": [asdict(r) for r in all_results]

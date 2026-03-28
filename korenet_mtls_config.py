@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Universal mTLS Configuration Module v7.7.7
+KoreNet Universal mTLS Configuration Module v77.7.7
 
 Configures the SUPERADMIN mTLS certificate for all bank API calls.
 Entity-level authentication: one certificate covers all accounts under Kore Collective.
@@ -637,7 +637,7 @@ class KoreNetMtlsCertificateManager:
             }
 
         return {
-            "version": "7.7.7",
+            "version": "77.7.7",
             "certLoaded": self._loaded,
             "certSource": (
                 "environment" if os.getenv("KORENET_SUPERADMIN_MTLS_CERT") else
@@ -693,7 +693,7 @@ def main():
     status = mgr.status()
 
     print("\n" + "=" * 80)
-    print("KORENET v7.7.7 - UNIVERSAL mTLS CONFIGURATION STATUS")
+    print("KORENET v77.7.7 - UNIVERSAL mTLS CONFIGURATION STATUS")
     print("=" * 80)
     print(f"  Certificate Loaded:  {status['certLoaded']}")
     print(f"  Certificate Source:  {status['certSource']}")

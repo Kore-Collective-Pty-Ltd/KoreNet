@@ -12,7 +12,7 @@ on:
       tag:
         description: "Tag to deploy"
         required: true
-        default: "7.7.7"
+        default: "77.7.7"
 
 permissions:
   contents: read
@@ -92,7 +92,7 @@ jobs:
       - name: Build & Push image (non-fatal)
         continue-on-error: true
         env:
-          TAG: ${{ github.event.inputs.tag || '7.7.7' }}
+          TAG: ${{ github.event.inputs.tag || '77.7.7' }}
         run: |
           set -euo pipefail
           NAME="${{ matrix.name }}"
@@ -259,7 +259,7 @@ jobs:
 
       - name: Post-deploy: check all on target tag
         run: |
-          TAG="${{ github.event.inputs.tag || '7.7.7' }}"
+          TAG="${{ github.event.inputs.tag || '77.7.7' }}"
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
           else
@@ -268,7 +268,7 @@ jobs:
 
       - name: Post-deploy: check all on target tag
         env:
-          TAG: ${{ github.event.inputs.tag || '7.7.7' }}
+          TAG: ${{ github.event.inputs.tag || '77.7.7' }}
         run: |
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
