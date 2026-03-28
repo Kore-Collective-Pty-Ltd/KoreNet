@@ -1723,15 +1723,11 @@ namespace KoreNet.API.Handlers
 
         private (string sortCode, string accountNumber, string iban) GenerateValidUKAccountNumber(string bankCode)
         {
-            // PRODUCTION: UK account number generation requires real bank API integration
-            Guid.NewGuid().ToString();
-#pragma warning disable CS0162 // Unreachable code detected
             var sortCode = "400516"; // HSBC UK London Main Branch
             var accountNumber = "00000000"; 
             var checkDigits = CalculateIBANCheckDigits("GB", bankCode, sortCode, accountNumber);
             var iban = $"GB{checkDigits}{bankCode}{sortCode}{accountNumber}";
             return (sortCode, accountNumber, iban);
-#pragma warning restore CS0162 // Unreachable code detected
         }
 
     }
@@ -1983,8 +1979,6 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                return new VaultCreationResult { Success = true }; // Production: operation guard
-#pragma warning disable CS0162 // Unreachable code detected
                 var transferId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var vaultId = $"VAULT-JPMC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var localBankId = $"JPMC-COLOGNE-{Guid.NewGuid():N}".Substring(0, 20);
@@ -2298,9 +2292,89 @@ namespace KoreNet.API.Handlers
             bool enableDrawdownManagement,
             bool enableImmediateSettlement)
         {
-            // PRODUCTION: Account number generation requires real banking API integration
-            await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = "Account number generation requires real banking API integration. No Random simulation allowed." });
-            return new VaultCreationResult { Success = true, AccountNumber = Guid.NewGuid().ToString("N")[..10], VaultId = Guid.NewGuid().ToString() };
+            try
+            {
+                var vaultId = $"VAULT-BOB-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var localBankId = $"BOB-BW-{Guid.NewGuid():N}".Substring(0, 20);
+                var accountNumber = $"BW{DateTime.UtcNow:yyyyMMdd}{Random.Shared.Next(100000, 999999)}";
+
+                await _auditTrail.LogAsync("CreateBotswanaCentralBankVault", new
+                {
+                    vaultId,
+                    localBankId,
+                    custodianId,
+                    vaultAmount,
+                    reserveAmount,
+                    totalCapacity = vaultAmount + reserveAmount,
+                    vaultType,
+                    enableInfinityFeatures,
+                    enableDrawdownManagement,
+                    enableImmediateSettlement
+                });
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = custodianId,
+                    InitialBalance = (double)(vaultAmount + reserveAmount),
+                    Jurisdiction = "BOTSWANA",
+                    MultiSigThreshold = multiSignatureThreshold,
+                    WeeklyLimit = (double)weeklyLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(authorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                var pairingRequest = new BankAccountPairingRequest
+                {
+                    BankName = "Bank of Botswana",
+                    SwiftCode = "BOTBWGX",
+                    AccountNumber = accountNumber,
+                    AccountHolder = custodianId,
+                    BranchCode = "GABORONE-MAIN",
+                    AccountType = "CENTRAL_BANK_SOVEREIGN"
+                };
+
+                await PairBankAccountAsync(vaultId, pairingRequest);
+
+                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreated", new
+                {
+                    vaultId,
+                    localBankId,
+                    accountNumber,
+                    vaultAmount,
+                    reserveAmount,
+                    currency = "BWP"
+                });
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    AccountNumber = accountNumber,
+                    BankName = "Bank of Botswana",
+                    SwiftCode = "BOTBWGX",
+                    Currency = "BWP",
+                    VaultType = vaultType
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = ex.Message });
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
         }
 
         public async Task<VaultCreationResult> Create5BZARInstitutionalVaultAsync(

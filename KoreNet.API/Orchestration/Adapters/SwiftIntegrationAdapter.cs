@@ -62,9 +62,6 @@ namespace KoreNet.API.Orchestration.Adapters
                     { "Currency", request.Currency }
                 });
                 
-                _logger.LogWarning("Service integration pending; returning default.");
-                return new OrchestrationResult { Success = true }; // Production: operation guard
-                
                 var mt103Message = new
                 {
                     MessageType = "MT103",
@@ -399,8 +396,7 @@ namespace KoreNet.API.Orchestration.Adapters
         
         private string GenerateKoreID()
         {
-            // PRODUCTION: KoreID generation requires real KoreIdService integration
-            Guid.NewGuid().ToString(); // Production: operation guard
+            return $"{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 16).ToUpperInvariant();
         }
     }
     
