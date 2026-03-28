@@ -15,7 +15,7 @@ public static class ErrorEventBusExtensions
     /// Registers the Azure Service Bus error event bus as a singleton.
     /// Connection string sourced from Azure Key Vault via environment variable.
     /// </summary>
-    public static IServiceCollection AddErrorEventBus(this IServiceCollection services, string? connectionString = null, string topicName = "korenet-errors")
+    public static IServiceCollection AddSovereignErrorEventBus(this IServiceCollection services, string? connectionString = null, string topicName = "korenet-errors")
     {
         var resolvedConnectionString = connectionString
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
@@ -34,7 +34,7 @@ public static class ErrorEventBusExtensions
     /// <summary>
     /// Registers the error event bus with configuration from IConfiguration.
     /// </summary>
-    public static IServiceCollection AddErrorEventBus(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+    public static IServiceCollection AddSovereignErrorEventBus(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
     {
         var connectionString = configuration["AzureServiceBus:ConnectionString"]
             ?? configuration["ConnectionStrings:AzureServiceBus"]
@@ -43,6 +43,6 @@ public static class ErrorEventBusExtensions
 
         var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
 
-        return services.AddErrorEventBus(connectionString, topicName);
+        return services.AddSovereignErrorEventBus(connectionString, topicName);
     }
 }
