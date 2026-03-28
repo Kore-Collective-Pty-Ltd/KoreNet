@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
             {
                 { "ENVIRONMENT", "production" },
                 { "LOG_LEVEL", "Information" },
-                { "API_VERSION", "7.7.7" },
+                { "API_VERSION", "77.7.7" },
                 { "ENABLE_METRICS", "true" },
                 { "ENABLE_TRACING", "true" }
             };
