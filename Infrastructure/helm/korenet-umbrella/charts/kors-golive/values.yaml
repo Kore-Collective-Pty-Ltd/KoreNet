@@ -1,11 +1,11 @@
 # KORS GoLive - Global Autonomy Go-Live Execution Pipeline for KoreNet
-# Version: 77777.7.7
+# Version: 77.7.7
 
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/korenet/kors-golive
-  tag: "77777.7.7"
+  tag: "77.7.7"
   pullPolicy: Always
 
 imagePullSecrets:
@@ -145,7 +145,7 @@ env:
   # All endpoints route to localhost:8080 (self) — GoLive support controllers are inlined
   # in kors-golive. Downstream services (KoreOrchestrator, Sentinel, GBCC, KoreAudit)
   # have pre-existing compilation errors preventing image rebuild from main.
-  # Sentinel image rebuilt and pushed to ACR (korenet/sentinel:77777.7.7) for future routing.
+  # Sentinel image rebuilt and pushed to ACR (korenet/sentinel:77.7.7) for future routing.
   - name: GoLiveEndpoints__KoreOrchestrator
     value: "http://localhost:8080"
   - name: GoLiveEndpoints__SentinelEngine

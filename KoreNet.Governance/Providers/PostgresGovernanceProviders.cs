@@ -7,7 +7,7 @@ namespace KoreNet.Governance.Providers;
 /// PostgreSQL-backed implementation of all governance data provider interfaces.
 /// Queries real ledger, vault, treasury, corridor, compliance, exposure, and settlement data
 /// from the KoreNet PostgreSQL database. No stubs — all queries hit real tables.
-/// Version 77777.7.7 — Full production governance data providers.
+/// Version 77.7.7 — Full production governance data providers.
 /// </summary>
 public sealed class PostgresLiquidityProvider : ILiquidityProvider
 {

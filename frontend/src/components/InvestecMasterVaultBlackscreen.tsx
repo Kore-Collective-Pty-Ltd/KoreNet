@@ -257,7 +257,7 @@ const InvestecMasterVaultBlackscreen: React.FC = () => {
           "GBP": 10000000
         },
         certification: {
-          certifiedBy: "KoreVault Quantum System v10.7.7",
+          certifiedBy: "KoreVault Quantum System v77.7.7",
           digitalSignatures: ["BW Maiden", "General Benjii 777", "KoreNet Treasury"],
           blockchainAnchored: true,
           complianceVerified: true,

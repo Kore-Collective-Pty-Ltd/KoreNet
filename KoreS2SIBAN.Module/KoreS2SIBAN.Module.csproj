@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreS2SIBAN.Module</RootNamespace>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
   </PropertyGroup>
 
   <ItemGroup>

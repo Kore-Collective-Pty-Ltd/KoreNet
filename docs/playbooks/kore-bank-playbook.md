@@ -1,6 +1,6 @@
 # Kore Bank Onboarding & Platform Operations Playbook
 
-**Version**: 77777.7.7
+**Version**: 77.7.7
 **Last Updated**: 2026-02-14
 **Owner**: Bryan Maiden (bryan@korechain.cloud)
 **Classification**: Internal Operations
@@ -30,7 +30,7 @@
 
 ### External Bank Application
 
-Banks apply via `bank.korenet.cloud` which routes through the Elite Bank portal (`elite-bank` service, image `korenetsacr.azurecr.io/elite-bank:77777.7.7`).
+Banks apply via `bank.korenet.cloud` which routes through the Elite Bank portal (`elite-bank` service, image `korenetsacr.azurecr.io/elite-bank:77.7.7`).
 
 **Endpoint**: `POST /api/onboard`
 
@@ -273,7 +273,7 @@ All API requests require LICK signature validation:
 
 ### Dashboards
 
-Deployed via `sre-monitoring` Helm chart (`korenetsacr.azurecr.io/sre-monitoring:77777.7.7`):
+Deployed via `sre-monitoring` Helm chart (`korenetsacr.azurecr.io/sre-monitoring:77.7.7`):
 - Service health overview
 - SLO burn rate tracking
 - Rail health panels per tenant
@@ -325,11 +325,11 @@ Modules self-register with the registry and publish heartbeats.
 
 | Module | Image | Status | Description |
 |--------|-------|--------|-------------|
-| Liquidity Sentinel | korenetsacr.azurecr.io/korenet/sentinel:77777.7.7 | Active | Real-time liquidity monitoring and alerting |
-| Treasury Orchestration | korenetsacr.azurecr.io/korenet/treasury:77777.7.7 | Active | Treasury operations and fund management |
-| Fraud Monitoring | korenetsacr.azurecr.io/korenet/sentinel:77777.7.7 | Active | Transaction fraud detection and prevention |
-| Reconciliation Engine | korenetsacr.azurecr.io/korenet/settlement-authority:77777.7.7 | Active | Cross-ledger reconciliation |
-| Risk Monitoring | korenetsacr.azurecr.io/korenet/sentinel:77777.7.7 | Active | Risk scoring and threshold monitoring |
+| Liquidity Sentinel | korenetsacr.azurecr.io/korenet/sentinel:77.7.7 | Active | Real-time liquidity monitoring and alerting |
+| Treasury Orchestration | korenetsacr.azurecr.io/korenet/treasury:77.7.7 | Active | Treasury operations and fund management |
+| Fraud Monitoring | korenetsacr.azurecr.io/korenet/sentinel:77.7.7 | Active | Transaction fraud detection and prevention |
+| Reconciliation Engine | korenetsacr.azurecr.io/korenet/settlement-authority:77.7.7 | Active | Cross-ledger reconciliation |
+| Risk Monitoring | korenetsacr.azurecr.io/korenet/sentinel:77.7.7 | Active | Risk scoring and threshold monitoring |
 
 ### Module Lifecycle
 
@@ -351,28 +351,28 @@ All modules must:
 
 | Module | Image | Version |
 |--------|-------|---------|
-| korecard | korenetsacr.azurecr.io/korecard | 77777.7.7 |
-| korecardgateway | korenetsacr.azurecr.io/korecardgateway | 77777.7.7 |
-| korevirtualcardmanager | korenetsacr.azurecr.io/korevirtualcardmanager | 77777.7.7 |
-| cardcorrespondence | korenetsacr.azurecr.io/cardcorrespondence | 77777.7.7 |
-| korecardorchestrator | korenetsacr.azurecr.io/korecardorchestrator | 77777.7.7 |
-| sentinel-persona | korenetsacr.azurecr.io/sentinel-persona | 77777.7.7 |
-| korenet-api | korenetsacr.azurecr.io/korenet/api | 77777.7.7 |
-| cardportal | korenetsacr.azurecr.io/korenet/cardportal | 77777.7.7 |
-| uma | korenetsacr.azurecr.io/uma | 77777.7.7 |
-| sentinel | korenetsacr.azurecr.io/korenet/sentinel | 77777.7.7 |
-| teams-integration | korenetsacr.azurecr.io/korenet/teams-integration | 77777.7.7 |
-| koresshdelivery | korenetsacr.azurecr.io/koresshdelivery | 77777.7.7 |
-| kma | korenetsacr.azurecr.io/korenet/kma | 77777.7.7 |
-| treasury | korenetsacr.azurecr.io/korenet/treasury | 77777.7.7 |
-| settlement-authority | korenetsacr.azurecr.io/korenet/settlement-authority | 77777.7.7 |
-| controlcenter | korenetsacr.azurecr.io/korenet/controlcenter | 77777.7.7 |
-| gbcc | korenetsacr.azurecr.io/korenet/gbcc | 77777.7.7 |
-| unify | korenetsacr.azurecr.io/korenet/unify | 77777.7.7 |
-| verify | korenetsacr.azurecr.io/verify | 77777.7.7 |
-| international-receptors | korenetsacr.azurecr.io/international-receptors | 77777.7.7 |
-| customer-portal | korenetsacr.azurecr.io/korenet/customer-portal | 77777.7.7 |
-| elite-bank | korenetsacr.azurecr.io/elite-bank | 77777.7.7 |
+| korecard | korenetsacr.azurecr.io/korecard | 77.7.7 |
+| korecardgateway | korenetsacr.azurecr.io/korecardgateway | 77.7.7 |
+| korevirtualcardmanager | korenetsacr.azurecr.io/korevirtualcardmanager | 77.7.7 |
+| cardcorrespondence | korenetsacr.azurecr.io/cardcorrespondence | 77.7.7 |
+| korecardorchestrator | korenetsacr.azurecr.io/korecardorchestrator | 77.7.7 |
+| sentinel-persona | korenetsacr.azurecr.io/sentinel-persona | 77.7.7 |
+| korenet-api | korenetsacr.azurecr.io/korenet/api | 77.7.7 |
+| cardportal | korenetsacr.azurecr.io/korenet/cardportal | 77.7.7 |
+| uma | korenetsacr.azurecr.io/uma | 77.7.7 |
+| sentinel | korenetsacr.azurecr.io/korenet/sentinel | 77.7.7 |
+| teams-integration | korenetsacr.azurecr.io/korenet/teams-integration | 77.7.7 |
+| koresshdelivery | korenetsacr.azurecr.io/koresshdelivery | 77.7.7 |
+| kma | korenetsacr.azurecr.io/korenet/kma | 77.7.7 |
+| treasury | korenetsacr.azurecr.io/korenet/treasury | 77.7.7 |
+| settlement-authority | korenetsacr.azurecr.io/korenet/settlement-authority | 77.7.7 |
+| controlcenter | korenetsacr.azurecr.io/korenet/controlcenter | 77.7.7 |
+| gbcc | korenetsacr.azurecr.io/korenet/gbcc | 77.7.7 |
+| unify | korenetsacr.azurecr.io/korenet/unify | 77.7.7 |
+| verify | korenetsacr.azurecr.io/verify | 77.7.7 |
+| international-receptors | korenetsacr.azurecr.io/international-receptors | 77.7.7 |
+| customer-portal | korenetsacr.azurecr.io/korenet/customer-portal | 77.7.7 |
+| elite-bank | korenetsacr.azurecr.io/elite-bank | 77.7.7 |
 
 ---
 
@@ -524,7 +524,7 @@ Based on scores, the engine generates upgrade recommendations:
          └─────────────┴──────────┴────────────┴────────────┘
                                    │
                     ┌──────────────▼──────────────────────────┐
-                    │         korenet-api (77777.7.7)              │
+                    │         korenet-api (77.7.7)              │
                     │   korenetsacr.azurecr.io/korenet/api     │
                     └──────────────┬──────────────────────────┘
                                    │
@@ -550,7 +550,7 @@ Based on scores, the engine generates upgrade recommendations:
 ```
   ┌──────────────────────────────────────────────────────────────┐
   │                    Core Platform Services                     │
-  │                    (All version 77777.7.7)                        │
+  │                    (All version 77.7.7)                        │
   ├──────────────────┬───────────────────┬───────────────────────┤
   │ tenant-          │ tenant-identity   │ rails-provisioning    │
   │ provisioning     │ POST /api/identity│ POST /api/rails       │
@@ -753,17 +753,17 @@ All core platform services deployed via Helm umbrella chart:
 
 | Chart | Version | Image |
 |-------|---------|-------|
-| tenant-provisioning | 77777.7.7 | korenetsacr.azurecr.io/tenant-provisioning:77777.7.7 |
-| tenant-identity | 77777.7.7 | korenetsacr.azurecr.io/tenant-identity:77777.7.7 |
-| rails-provisioning | 77777.7.7 | korenetsacr.azurecr.io/rails-provisioning:77777.7.7 |
-| universal-settlement | 77777.7.7 | korenetsacr.azurecr.io/universal-settlement:77777.7.7 |
-| configmap-governance | 77777.7.7 | korenetsacr.azurecr.io/configmap-governance:77777.7.7 |
-| module-registry | 77777.7.7 | korenetsacr.azurecr.io/module-registry:77777.7.7 |
-| reporting-platform | 77777.7.7 | korenetsacr.azurecr.io/reporting-platform:77777.7.7 |
-| sentinel-chat | 77777.7.7 | korenetsacr.azurecr.io/sentinel-chat:77777.7.7 |
-| sre-monitoring | 77777.7.7 | korenetsacr.azurecr.io/sre-monitoring:77777.7.7 |
-| rail-maturity-scoring | 77777.7.7 | korenetsacr.azurecr.io/rail-maturity-scoring:77777.7.7 |
-| playbook-service | 77777.7.7 | korenetsacr.azurecr.io/playbook-service:77777.7.7 |
+| tenant-provisioning | 77.7.7 | korenetsacr.azurecr.io/tenant-provisioning:77.7.7 |
+| tenant-identity | 77.7.7 | korenetsacr.azurecr.io/tenant-identity:77.7.7 |
+| rails-provisioning | 77.7.7 | korenetsacr.azurecr.io/rails-provisioning:77.7.7 |
+| universal-settlement | 77.7.7 | korenetsacr.azurecr.io/universal-settlement:77.7.7 |
+| configmap-governance | 77.7.7 | korenetsacr.azurecr.io/configmap-governance:77.7.7 |
+| module-registry | 77.7.7 | korenetsacr.azurecr.io/module-registry:77.7.7 |
+| reporting-platform | 77.7.7 | korenetsacr.azurecr.io/reporting-platform:77.7.7 |
+| sentinel-chat | 77.7.7 | korenetsacr.azurecr.io/sentinel-chat:77.7.7 |
+| sre-monitoring | 77.7.7 | korenetsacr.azurecr.io/sre-monitoring:77.7.7 |
+| rail-maturity-scoring | 77.7.7 | korenetsacr.azurecr.io/rail-maturity-scoring:77.7.7 |
+| playbook-service | 77.7.7 | korenetsacr.azurecr.io/playbook-service:77.7.7 |
 
 ### Azure Managed Services
 
@@ -778,7 +778,7 @@ All core platform services deployed via Helm umbrella chart:
 ### Container Registry
 
 - Registry: `korenetsacr.azurecr.io`
-- All images tagged: `77777.7.7`
+- All images tagged: `77.7.7`
 - .NET Runtime: 9.0
 
 ---

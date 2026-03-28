@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
       - name: webhook-handler
-        image: korenet/webhook-handler:latest
+        image: korenet/webhook-handler:77.7.7
         ports:
         - containerPort: 3000
         env:

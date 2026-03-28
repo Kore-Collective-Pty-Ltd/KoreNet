@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Last Mile Closing Service - End-of-day/end-of-period closing operations
     /// Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
-    /// Version 77777.7.7 - Production-ready implementation
+    /// Version 77.7.7 - Production-ready implementation
     /// </summary>
     public interface ILastMileClosingService
     {
@@ -98,7 +98,7 @@ namespace Common.Fabric.Services
 
         private const int GFO_CLOSING_OPERATIONS = 16;
         private const int DEFAULT_CLOSING_HOUR = 17; // 5 PM local time
-        private const string CLOSING_VERSION = "77777.7.7";
+        private const string CLOSING_VERSION = "77.7.7";
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]
         {

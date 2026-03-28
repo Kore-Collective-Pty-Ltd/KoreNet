@@ -66,7 +66,7 @@ class WebSocketMessage:
     expires_at: Optional[datetime] = None
 
 class KoreNetRealTimeHub:
-    def __init__(self, host: str = "localhost", port: int = 8765, redis_url: str = "redis://localhost:6379", require_auth: bool = True, allowed_tokens: Optional[Set[str]] = None):
+    def __init__(self, host: str = "localhost", port: int = 8765, redis_url: str = "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False", require_auth: bool = True, allowed_tokens: Optional[Set[str]] = None):
         # self.require_auth = require_auth
         # self.allowed_tokens = allowed_tokens or set()
         # self.host = host

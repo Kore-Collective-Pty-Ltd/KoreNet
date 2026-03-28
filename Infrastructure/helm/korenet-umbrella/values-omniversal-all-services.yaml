@@ -1,7 +1,7 @@
 
 global:
   registry: korenetsacr.azurecr.io
-  version: 77777.7.7
+  version: 77.7.7
   namespace: korenet
   tlsSecret: korenetcloud
   tlsVipSecret: korenetvip
@@ -9,7 +9,7 @@ global:
   productionMode: true
   allowMocks: false
   strictProduction: true
-  omega777Enabled: true  # AlphaOmega (Omega777) v77777.7.7 - GLOBALLY ACTIVATED
+  omega777Enabled: true  # AlphaOmega (Omega777) v77.7.7 - GLOBALLY ACTIVATED
   militarySovereignMode: true  # Military-grade sovereign capabilities
   omniversalWorkloadExpert: true  # Omniversal workload orchestration
   enhancedIntegration: true  # Enhanced cross-module integration
@@ -96,27 +96,27 @@ global:
 
 common-fabric:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 kcsa:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 cardprocessor:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koremesh:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 fx:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 escrow:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     smartContracts: true
     blockchainAnchoring: true
@@ -124,7 +124,7 @@ escrow:
 
 korechain-validators:
   enabled: true
-  replicaCount: 5
+  replicaCount: 1
   validators:
     ethereum: true
     bitcoin: true
@@ -136,7 +136,7 @@ korechain-validators:
 
 korebridge:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   mode: production
   bridges:
     ethereumBitcoin: true
@@ -145,11 +145,11 @@ korebridge:
 
 cardtokenvault:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 fabric-data:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   grpc:
     enabled: true
     port: 50051
@@ -157,27 +157,27 @@ fabric-data:
 
 korenet-data:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koreid:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koredoctor:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koreoracle:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 korerouter:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 koreguard:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     aiFraudDetection: true
     realTimeMonitoring: true
@@ -185,19 +185,19 @@ koreguard:
 
 korepulse:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 inspectorgadget:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koretunnel:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 korevault-master:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   service:
     type: ClusterIP
     http:
@@ -209,15 +209,15 @@ korevault-master:
 
 korenet:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 liquiditycard:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koresettlement:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     t0Settlement: true
     flashSettlement: true
@@ -225,11 +225,11 @@ koresettlement:
 
 korevalues:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 korevaultdao:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 sentinelcli:
   enabled: true
@@ -237,11 +237,11 @@ sentinelcli:
 
 morrison:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 lick:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     hardwareProtected: true
     fipsCompliance: true
@@ -249,15 +249,15 @@ lick:
 
 licksovereign:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 stablecoin:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 tokenization:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 lickcli:
   enabled: true
@@ -265,15 +265,15 @@ lickcli:
 
 onofframp:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 ucc:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 ull:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     quantumLiquidity: true
     complianceBroadcasting: true
@@ -281,43 +281,43 @@ ull:
 
 ufg:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 cryptohostservice:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 quantumhandshake:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 hummingbird:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 korenation:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 watchdog:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 apikoremesh:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 globalmesh:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 one.korenet:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 atomicswap:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 bitcoin-node:
   enabled: true
@@ -325,11 +325,11 @@ bitcoin-node:
 
 bitcoin-service:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 compliance:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     amlKyc: true
     ofacScreening: true
@@ -337,47 +337,47 @@ compliance:
 
 controlcenter:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 flashloan:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 flashmint:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 governance:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 isdo:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 keymanager:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 koreledger:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 korenow:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 quest:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 security:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 smartcontract:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   features:
     escrowContracts: true
     settlementContracts: true
@@ -385,122 +385,122 @@ smartcontract:
 
 treasury:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 sentinel:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 monitoring:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 benjii:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 vip:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 admin:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 card:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 saharasands:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 rrr:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 paylockx:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 payblockx:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 korepay:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koreexplorer:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 koreorchestrator:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 extensions:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 integrations:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 validation:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 smartcontracts:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 azureaifoundry:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   features:
     nvidiaAiFoundry: false
 
 enterprise-orchestration:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 korecardgateway:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 korevirtualcardmanager:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 cardcorrespondence:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 globalmeshDashboard:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 kores2siban:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 ledger-monitor:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
 
 credit-reconciler:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 credit-settlement:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
 
 alphaomega:
-  enabled: true  # AlphaOmega (Omega777) v77777.7.7 - GLOBALLY ACTIVATED
-  replicaCount: 3  # Increased for production workload
-  version: 77777.7.7
+  enabled: true  # AlphaOmega (Omega777) v77.7.7 - GLOBALLY ACTIVATED
+  replicaCount: 1  # Increased for production workload
+  version: 77.7.7
   grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:50051
   features:
     genesisBlockLinking: true

@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Last Mile Closing Controller - End-of-day/end-of-period closing operations
     /// Provides REST API endpoints for executing and managing last mile closing workflows
-    /// Version 77777.7.7 - Production-ready implementation
+    /// Version 77.7.7 - Production-ready implementation
     /// </summary>
     [ApiController]
     [Route("api/last-mile-closing")]
@@ -480,7 +480,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 service = "LastMileClosingService",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow
             });
         }
@@ -528,7 +528,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "LastMileClosing",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -548,7 +548,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "LastMileClosing",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
