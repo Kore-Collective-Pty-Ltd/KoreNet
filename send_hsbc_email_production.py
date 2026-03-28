@@ -1,32 +1,112 @@
 #!/usr/bin/env python3
 """
-Production email sender for HSBC Hong Kong EUR 35B transaction
-This will attempt real SMTP transmission
+Production email sender for HSBC Hong Kong EUR 35B transaction.
+Uses Microsoft Graph API via Azure Service Principal for email delivery.
 """
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from datetime import datetime
+import os
+import json
+import requests
+import base64
+from datetime import datetime, timezone
 import uuid
 import sys
 
+
+# =============================================================================
+# AZURE SERVICE PRINCIPAL CONFIGURATION
+# =============================================================================
+
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+
+FROM_EMAIL = "ops@korenet.cloud"
+
+
+# =============================================================================
+# MICROSOFT GRAPH API
+# =============================================================================
+
+def get_graph_access_token():
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("[!] Azure Service Principal credentials not configured")
+        return None
+
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("[+] Graph API access token acquired")
+                return token
+        print(f"[!] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"[!] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(access_token, subject, html_body, to_emails, cc_emails=None):
+    """Send email via Microsoft Graph API."""
+    to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
+    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+
+    email_message = {
+        "message": {
+            "subject": subject,
+            "body": {
+                "contentType": "HTML",
+                "content": html_body,
+            },
+            "toRecipients": to_recipients,
+            "ccRecipients": cc_recipients,
+            "from": {"emailAddress": {"address": FROM_EMAIL}},
+            "importance": "high",
+        },
+        "saveToSentItems": True,
+    }
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202}
+        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
+
+
+# =============================================================================
+# MAIN
+# =============================================================================
 
 def send_email():
     print("=" * 80)
     print("PRODUCTION EMAIL TRANSMISSION - HSBC HONG KONG EUR 35 BILLION")
     print("=" * 80)
 
-    # Email configuration
-    from_addr = "noreply@investec.co.za"
     to_addrs = ["corporatebanking@hsbc.com.hk"]
     cc_addrs = ["treasuryops@investec.co.za", "compliance@investec.co.za"]
-
-    # SMTP configuration - using standard ports
-    smtp_servers = [
-        ("smtp.investec.co.za", 587),
-        ("smtp.office365.com", 587),
-        ("smtp.gmail.com", 587),
-    ]
 
     subject = "Investec Corporate Treasury Transfer - EUR 35,000,000,000.00 - 4 Transactions to HSBC Hong Kong Account 004-848-668886-838"
 
@@ -78,7 +158,7 @@ th { background-color: #003366; color: white; }
 <tr><td>Currency</td><td>EUR</td></tr>
 <tr><td>Execution Date</td><td>October 13, 2025</td></tr>
 <tr><td>Settlement</td><td>SWIFT MT103</td></tr></table>
-<div class="compliance-notice"><h4>⚠ Regulatory Compliance Notice</h4>
+<div class="compliance-notice"><h4>Regulatory Compliance Notice</h4>
 <p><strong>AML/KYC:</strong> All transactions comply with FATF guidelines, FICA regulations, and EU AMLD5 directives.</p>
 <p><strong>Source of Funds:</strong> Corporate treasury operations, fully documented and verified.</p>
 <p><strong>Authorized Signatories:</strong> Bryan Maiden (bryan@korechain.cloud), authorized representative.</p>
@@ -90,78 +170,33 @@ Treasury Operations: treasuryops@investec.co.za<br>Compliance: compliance@invest
 <p>Yours faithfully,</p><p><strong>Investec Bank Limited</strong><br>Corporate Treasury Division</p></div>
 <div class="footer"><p>Investec Bank Limited | Regulated by South African Reserve Bank</p>
 <p>This communication is confidential and may contain privileged information intended solely for the addressee.</p>
-<p><strong>LICK Authenticated:</strong> ✓ Verified | <strong>Compliance:</strong> FATF, FICA, AMLD5, OFAC</p></div>
+<p><strong>LICK Authenticated:</strong> Verified | <strong>Compliance:</strong> FATF, FICA, AMLD5, OFAC</p></div>
 </body></html>"""
 
-    # Create message
-    msg = MIMEMultipart("alternative")
-    msg["From"] = from_addr
-    msg["To"] = ", ".join(to_addrs)
-    msg["Cc"] = ", ".join(cc_addrs)
-    msg["Subject"] = subject
-    msg["Message-ID"] = f"<{uuid.uuid4()}@investec.co.za>"
-    msg["Date"] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
-
-    html_part = MIMEText(html_body, "html")
-    msg.attach(html_part)
-
-    all_recipients = to_addrs + cc_addrs
-
-    print(f"\n📧 EMAIL DETAILS:")
-    print(f"From: {from_addr}")
+    print(f"\nFrom: {FROM_EMAIL}")
     print(f"To: {', '.join(to_addrs)}")
     print(f"Cc: {', '.join(cc_addrs)}")
     print(f"Subject: {subject[:80]}...")
-    print(f"Message-ID: {msg['Message-ID']}")
     print("=" * 80)
 
-    # Try to send via SMTP servers
-    email_sent = False
-    for smtp_host, smtp_port in smtp_servers:
-        try:
-            print(f"\n🔄 Attempting SMTP connection to {smtp_host}:{smtp_port}...")
+    print("\n[+] Authenticating with Microsoft Graph API...")
+    access_token = get_graph_access_token()
 
-            # Try without authentication first (for relay servers)
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
-                server.set_debuglevel(0)
-                server.ehlo()
-
-                if server.has_extn("STARTTLS"):
-                    print("   Starting TLS...")
-                    server.starttls()
-                    server.ehlo()
-
-                print(f"   Sending email...")
-                server.sendmail(from_addr, all_recipients, msg.as_string())
-
-                print(f"\n✅ EMAIL SENT SUCCESSFULLY via {smtp_host}!")
-                email_sent = True
-                break
-
-        except Exception as e:
-            print(f"   ❌ Failed: {str(e)}")
-            continue
-
-    if not email_sent:
-        print("\n⚠️  Could not send via standard SMTP servers")
-        print("   Reason: Production SMTP requires authorized banking relay")
-
-        # Save email for manual transmission
-        eml_file = (
-            f"PRODUCTION_EMAIL_HSBC_HK_{datetime.now().strftime('%Y%m%d_%H%M%S')}.eml"
-        )
-        with open(eml_file, "w") as f:
-            f.write(msg.as_string())
-
-        print(f"\n📄 Email saved to: {eml_file}")
-        print("   Ready for transmission via authorized banking SMTP relay")
-        print("\n   For EUR 35B transaction, production requires:")
-        print("   • Authorized banking SMTP credentials")
-        print("   • Compliance approval for transaction amount")
-        print("   • Verification through proper banking channels")
+    if not access_token:
+        print("\n[!] Failed to obtain Graph API access token")
+        print("[!] Ensure Azure_Service_Principal env var is configured")
         return False
 
-    return True
+    print("[+] Sending email via Microsoft Graph API...")
+    result = send_email_via_graph(access_token, subject, html_body, to_addrs, cc_addrs)
+
+    if result["success"]:
+        print(f"\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")
+        return True
+    else:
+        print(f"\n[!] Email send failed: {result['status']}")
+        print(f"    Response: {result.get('message', '')}")
+        return False
 
 
 if __name__ == "__main__":
@@ -169,11 +204,11 @@ if __name__ == "__main__":
         success = send_email()
         print("\n" + "=" * 80)
         if success:
-            print("EMAIL TRANSMISSION COMPLETE ✅")
+            print("EMAIL TRANSMISSION COMPLETE")
         else:
-            print("EMAIL PREPARED - AWAITING AUTHORIZED TRANSMISSION")
+            print("EMAIL TRANSMISSION FAILED - Check Graph API credentials")
         print("=" * 80)
         sys.exit(0 if success else 1)
     except Exception as e:
-        print(f"\n❌ ERROR: {e}")
+        print(f"\nERROR: {e}")
         sys.exit(1)

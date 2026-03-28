@@ -37,8 +37,6 @@ namespace JPMPrimevalSource.Module.Services
 
         public async Task<PrimevalFieldState> InitializeFieldAsync(string transactionId, CancellationToken ct = default)
         {
-            // PRODUCTION: Field ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -87,7 +85,6 @@ namespace JPMPrimevalSource.Module.Services
 
             if (field == null)
             {
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
                 var idBytes = new byte[16];
                 System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
                 var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
@@ -131,7 +128,6 @@ namespace JPMPrimevalSource.Module.Services
                 _activeFields.TryGetValue(targetFieldId, out targetField);
             }
 
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var interactionId = $"KORE-INT-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";

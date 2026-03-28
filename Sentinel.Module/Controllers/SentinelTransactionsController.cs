@@ -71,7 +71,7 @@ public class SentinelTransactionsController : ControllerBase
 
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = request.KoreId,
             Amount = request.Amount,
             Currency = request.Currency,
@@ -92,7 +92,7 @@ public class SentinelTransactionsController : ControllerBase
         // Create initial state transition
         var initialTransition = new TransactionStateTransition
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             FromState = TransactionState.CREATED,
             ToState = TransactionState.CREATED,
@@ -110,7 +110,7 @@ public class SentinelTransactionsController : ControllerBase
         // Create TRANSACTION_CREATED event
         var createdEvent = new SentinelEvent
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EventType = SentinelEventType.TRANSACTION_CREATED,
             Severity = Severity.INFO,
@@ -337,7 +337,7 @@ public class SentinelTransactionsController : ControllerBase
             return koreId;
         }
 
-        return new Guid(RandomNumberGenerator.GetBytes(16));
+        return Guid.NewGuid();
     }
 
     private string ComputeHash(string data)

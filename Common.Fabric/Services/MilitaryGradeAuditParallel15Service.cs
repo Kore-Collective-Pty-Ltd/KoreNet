@@ -362,7 +362,6 @@ namespace Common.Fabric.Services
             var koreId = GenerateKoreId("AUDIT-HEALTH");
             _logger.LogInformation("[{KoreId}] Getting military-grade audit health status", koreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             return new MilitaryAuditHealthResult
             {
@@ -448,7 +447,7 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateAuditHash(string koreId, MilitaryAuditRequest request)

@@ -125,7 +125,7 @@ public class SentinelObservationsController : ControllerBase
             return koreId;
         }
 
-        return new Guid(RandomNumberGenerator.GetBytes(16));
+        return Guid.NewGuid();
     }
 }
 

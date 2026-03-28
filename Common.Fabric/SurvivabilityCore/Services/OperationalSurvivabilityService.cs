@@ -65,7 +65,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<OperationalSurvivabilityState> AssessOperationalSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting operational survivability assessment", stateId);
 
@@ -177,7 +177,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<bool> TestDeterministicReplayAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting deterministic replay test", stateId);
 
         try
@@ -208,7 +208,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<bool> TestColdStartRecoveryAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting cold-start recovery test", stateId);
 
         try

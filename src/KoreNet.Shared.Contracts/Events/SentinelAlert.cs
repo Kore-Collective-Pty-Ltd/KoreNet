@@ -13,7 +13,7 @@ public class SentinelAlert : BaseEvent
     /// <summary>
     /// Unique alert ID.
     /// </summary>
-    public string AlertId { get; set; } = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40];
+    public string AlertId { get; set; } = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
 
     /// <summary>
     /// Type of alert.
@@ -292,7 +292,7 @@ public enum AlertResolutionStatus
 
 public class AlertEvidence
 {
-    public string EvidenceId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string EvidenceId { get; set; } = Guid.NewGuid().ToString("N");
     public string EvidenceType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string? FilePath { get; set; }

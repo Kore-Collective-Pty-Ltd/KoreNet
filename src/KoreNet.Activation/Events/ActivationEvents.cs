@@ -8,7 +8,7 @@ namespace KoreNet.Activation.Events;
 /// </summary>
 public abstract class ActivationEventBase
 {
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string EventId { get; set; } = Guid.NewGuid().ToString("N");
     public string EventType { get; set; } = string.Empty;
     public string EpochId { get; set; } = string.Empty;
     public DateTime EmittedAtUtc { get; set; } = DateTime.UtcNow;

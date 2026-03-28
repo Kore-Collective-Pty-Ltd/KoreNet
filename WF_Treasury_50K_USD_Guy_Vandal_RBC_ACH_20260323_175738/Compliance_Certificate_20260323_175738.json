@@ -1,0 +1,52 @@
+{
+  "certificateNumber": "CC-20260323-996baf79",
+  "type": "ACH_DIRECT_DEBIT_COMPLIANCE",
+  "koreId": "23032602/01140001-840c-0a1b-03e8-00010dae0faf9",
+  "uetr": "144a652c-07a4-40ae-894b-6a2f5d6e386a",
+  "trn": "KOPS1-ACH-20260323-6BA315",
+  "amount": "50000.00",
+  "currency": "USD",
+  "source": "Bryan Maiden Operational Account",
+  "sourceBank": "Wells Fargo Bank, N.A.",
+  "beneficiary": "Guy Vandal",
+  "beneficiaryBank": "Royal Bank of Canada",
+  "beneficiarySwift": "ROYCCAT2XXX",
+  "validation": {
+    "kycClearance": "PASSED",
+    "amlScreening": "PASSED",
+    "sanctionsCheck": "CLEAR",
+    "ofacCheck": "CLEAR",
+    "pepCheck": "CLEAR",
+    "fatfTravelRule": "COMPLIANT",
+    "sourceOfFunds": "VERIFIED",
+    "riskClassification": "international",
+    "signers": [
+      "Bryan Maiden",
+      "General Benjii",
+      "Settlement Executor",
+      "Treasury"
+    ],
+    "beneficiaryVerification": {
+      "name": "Guy Vandal",
+      "accountNumber": "4523395",
+      "transitNumber": "08577",
+      "institutionNumber": "003",
+      "bank": "Royal Bank of Canada",
+      "swift": "ROYCCAT2XXX",
+      "status": "VERIFIED"
+    }
+  },
+  "releaseCodes": {
+    "certificateHash": "fe9d9a12e34cc1e30791af71dc3e3d6e",
+    "settlementTxId": "KESF-20260323-2f188c58",
+    "releaseId": "REL-20260323175738-698fcd",
+    "complianceCertNo": "CC-20260323-996baf79",
+    "primaryPidCode": "PID-P-B9D8F870",
+    "secondaryPidCode": "PID-S-0F49D274",
+    "verificationHash": "8ba3453045bcc233b959154f8a61bcad",
+    "ottCode": "OTT-20260323175738-B0A5C8B6"
+  },
+  "issuedAt": "2026-03-23T17:57:41.150548+00:00Z",
+  "issuedBy": "KoreNet Compliance Engine v7.7.7",
+  "status": "APPROVED"
+}

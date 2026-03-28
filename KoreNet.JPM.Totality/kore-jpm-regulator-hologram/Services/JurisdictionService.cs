@@ -50,7 +50,6 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             try
             {
                 // PRODUCTION: Real jurisdiction operation via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 return new List<string> { "US", "ZA", "CH" };
             }
