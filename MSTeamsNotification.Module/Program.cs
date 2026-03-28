@@ -17,8 +17,7 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
-builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
-builder.Services.AddSingleton<IConversationalAIService, ConversationalAIServiceWithMemory>();
+builder.Services.AddSingleton<IConversationalAIService, ConversationalAIService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
 
