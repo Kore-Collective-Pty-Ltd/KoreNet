@@ -23,7 +23,7 @@ spec:
       serviceAccountName: livinci-sa
       containers:
       - name: orchestrator
-        image: korenetsacr.azurecr.io/korenet/livinci-orchestrator:10.7.7
+        image: korenetsacr.azurecr.io/korenet/livinci-orchestrator:77.7.7
         ports:
         - containerPort: 8080
         - containerPort: 9090
@@ -92,7 +92,7 @@ spec:
           serviceAccountName: livinci-sa
           containers:
           - name: model-retrain
-            image: korenetsacr.azurecr.io/korenet/livinci-model-trainer:10.7.7
+            image: korenetsacr.azurecr.io/korenet/livinci-model-trainer:77.7.7
             command:
             - /bin/bash
             - -c

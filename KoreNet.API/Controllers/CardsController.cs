@@ -249,7 +249,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "77777.7.7" });
+        public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
         [HttpGet("readiness")]
         [AllowAnonymous]

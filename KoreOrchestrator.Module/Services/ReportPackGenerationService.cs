@@ -462,7 +462,7 @@ Protection Features:
         <w:p>
             <w:r>
                 <w:rPr><w:i/></w:rPr>
-                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 77777.7.7</w:t>
+                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 77.7.7</w:t>
             </w:r>
         </w:p>
         <w:sectPr>

@@ -45,7 +45,7 @@ namespace KoreNet.API.Services
 
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
-            return new { service = "Crypto", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow };
+            return new { service = "Crypto", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow };
         }
     }
 }

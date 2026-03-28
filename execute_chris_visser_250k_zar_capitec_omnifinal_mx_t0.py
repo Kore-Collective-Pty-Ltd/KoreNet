@@ -2,7 +2,7 @@
 """
 Execute 250K ZAR Transfer to Chris Visser at Capitec Bank
 OmniFinal MX (ISO 20022 pacs.008) with T+0 Settlement
-Post-Transfer Completion Workflow with Last Mile Closing Pay Pack PDF v77777.7.7
+Post-Transfer Completion Workflow with Last Mile Closing Pay Pack PDF v77.7.7
 
 This script executes a production transfer:
 - R250,000.00 (250K ZAR) - SARB Treasury to Chris Visser via Capitec Nostro
@@ -18,11 +18,11 @@ Payment includes:
 - ULL Broadcast to 12 Hubs
 - Kore Router execution
 - Kore Orchestrator (Phases 0-12)
-- Comprehensive Final Pack PDF v77777.7.7 (Capitec Branded)
+- Comprehensive Final Pack PDF v77.7.7 (Capitec Branded)
 - 4-Signatory Digital Notarization
 - Post-Settlement Monitoring via Sentinel
 - Complete Release Workflow (T+0 Post-Transfer Completion)
-- Last Mile Closing Pay Pack PDF v77777.7.7
+- Last Mile Closing Pay Pack PDF v77.7.7
 - GBCC Monitoring (CAPITEC HIGH Risk Class, 12h SLA)
 
 Beneficiary: Chris Visser
@@ -234,7 +234,7 @@ class ExecutionResult:
 class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
     """
     Execute 250K ZAR transfer to Chris Visser at Capitec Bank
-    using OmniFinal MX with T+0 settlement, Final Pack PDF v77777.7.7,
+    using OmniFinal MX with T+0 settlement, Final Pack PDF v77.7.7,
     and complete post-transfer release workflow.
     
     Flow: SARB Treasury -> Capitec Nostro -> Chris Visser (2409 7548 36)
@@ -1004,7 +1004,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         }
 
     def prepare_transaction_data_for_pdf(self) -> Dict[str, Any]:
-        """Prepare transaction data for Final Pack PDF v77777.7.7 generation"""
+        """Prepare transaction data for Final Pack PDF v77.7.7 generation"""
         release_codes = self.generate_release_codes()
         
         # Format UETR with hyphens for display
@@ -1075,9 +1075,9 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         }
 
     def generate_comprehensive_pay_pack_pdf_v777(self, tx_data: Dict[str, Any]) -> str:
-        """Generate comprehensive Pay Pack PDF v77777.7.7 (Capitec Branded)"""
+        """Generate comprehensive Pay Pack PDF v77.7.7 (Capitec Branded)"""
         logger.info(f"\n{'='*80}")
-        logger.info("GENERATING PAY PACK PDF v77777.7.7 (CAPITEC BRANDED)")
+        logger.info("GENERATING PAY PACK PDF v77.7.7 (CAPITEC BRANDED)")
         logger.info(f"{'='*80}")
         
         # Import generator from the reference file
@@ -1089,11 +1089,11 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
             generator = FinalPackPDFGenerator(tx_data)
             result_path = generator.generate(pdf_filename)
             
-            logger.info(f"  Pay Pack PDF v77777.7.7 generated: {result_path}")
+            logger.info(f"  Pay Pack PDF v77.7.7 generated: {result_path}")
             return result_path
             
         except Exception as e:
-            logger.warning(f"Pay Pack PDF v77777.7.7 generation failed: {e}, using fallback")
+            logger.warning(f"Pay Pack PDF v77.7.7 generation failed: {e}, using fallback")
             # Fallback to simple PDF
             return self._generate_fallback_pdf(tx_data)
 
@@ -1207,7 +1207,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
             # Step 14: Execute Release Workflow (T+0 Post-Transfer Completion)
             release_result = self.execute_release_workflow()
             
-            # Step 15: Generate comprehensive Pay Pack PDF v77777.7.7
+            # Step 15: Generate comprehensive Pay Pack PDF v77.7.7
             tx_data = self.prepare_transaction_data_for_pdf()
             final_pack_path = self.generate_comprehensive_pay_pack_pdf_v777(tx_data)
             
@@ -1296,7 +1296,7 @@ def main():
     """Main entry point"""
     print("=" * 100)
     print("CHRIS VISSER 250K ZAR CAPITEC OMNIFINAL MX T+0 SETTLEMENT")
-    print("Post-Transfer Completion Workflow with Last Mile Closing Pay Pack PDF v77777.7.7")
+    print("Post-Transfer Completion Workflow with Last Mile Closing Pay Pack PDF v77.7.7")
     print("=" * 100)
     
     executor = ChrisVisser250KZARCapitecOmniFinalMXExecutor()
@@ -1319,7 +1319,7 @@ def main():
     print(f"  GFO Operations: {result.gfo_operations_executed}/16")
     print(f"  ULL Broadcasts: {result.ull_broadcasts_completed}/12")
     print(f"  Release Workflow: {'COMPLETED' if result.release_workflow_completed else 'INCOMPLETE'}")
-    print(f"  Final Pack PDF v77777.7.7: {result.final_pack_path}")
+    print(f"  Final Pack PDF v77.7.7: {result.final_pack_path}")
     print(f"  Summary JSON: {summary_path}")
     if result.errors:
         print(f"  Errors: {result.errors}")

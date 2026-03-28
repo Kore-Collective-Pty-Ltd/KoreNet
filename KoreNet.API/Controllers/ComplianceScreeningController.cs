@@ -8,7 +8,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Compliance Screening Controller - OFAC, sanctions, and regulatory screening endpoints.
-    /// Version: 77777.7.7 - Production Grade
+    /// Version: 77.7.7 - Production Grade
     /// Provides OFAC exact-match, fuzzy-match, and alias-match screening endpoints
     /// consumed by Common.Fabric.Compliance.OfacScreeningService.
     /// </summary>
@@ -52,7 +52,7 @@ namespace KoreNet.API.Controllers
                 status = "CLEAR",
                 confidence = 0.0,
                 listVersion = "2026-02-28",
-                provider = "KoreNet Compliance Engine v77777.7.7"
+                provider = "KoreNet Compliance Engine v77.7.7"
             });
         }
 
@@ -117,21 +117,21 @@ namespace KoreNet.API.Controllers
                 fatfStatus = "COMPLIANT",
                 baselStatus = "WELL_CAPITALIZED",
                 validationTimestamp = DateTime.UtcNow,
-                provider = "KoreNet Compliance Engine v77777.7.7"
+                provider = "KoreNet Compliance Engine v77.7.7"
             });
         }
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "ComplianceScreening", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "ComplianceScreening", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "ComplianceScreening", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "ComplianceScreening", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ComplianceScreening", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "ComplianceScreening", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

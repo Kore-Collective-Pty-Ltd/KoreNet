@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Treasury Booking Controller - Handles treasury booking post queries and visibility operations
-    /// Version: 77777.7.7 - Production-ready implementation
+    /// Version: 77.7.7 - Production-ready implementation
     /// </summary>
     [ApiController]
     [Route("api/treasury")]
@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Treasury Booking Controller",
                 status = "healthy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 features = new[]
                 {
@@ -273,7 +273,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "TreasuryBooking",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -293,7 +293,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "TreasuryBooking",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

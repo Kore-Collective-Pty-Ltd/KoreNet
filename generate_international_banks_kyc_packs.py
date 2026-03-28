@@ -20,7 +20,7 @@ Each bank pack includes:
 - AUTHORISED branding on every page (green stamp, header/footer bars, digital signatures)
 - Passport and CIPC disclosure documents
 
-Pay Pack v77777.7.7 Standard | AUTHORISED | LICK Authentication
+Pay Pack v77.7.7 Standard | AUTHORISED | LICK Authentication
 
 Author: Devin AI
 Date: 2026-03-18
