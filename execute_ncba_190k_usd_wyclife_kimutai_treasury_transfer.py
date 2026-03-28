@@ -382,7 +382,7 @@ def generate_comprehensive_pdf(transfer_data, lick_auth, mt103, compliance, rele
     footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8,
         textColor=colors.HexColor('#666666'), alignment=TA_CENTER)
     story.append(Spacer(1, 0.3*inch))
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v7.7.7", footer_style))
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v77.7.7", footer_style))
     story.append(Paragraph(f"Generated: {transfer_data['timestamp']}", footer_style))
     
     doc.build(story)

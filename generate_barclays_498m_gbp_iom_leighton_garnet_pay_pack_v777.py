@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v7.7.7 - Barclays Treasury GBP 498,777,666 Dual-Leg Transfer
+Pay Pack PDF v77.7.7 - Barclays Treasury GBP 498,777,666 Dual-Leg Transfer
 ==========================================================================
 Sender Branded: BARCLAYS BANK UK PLC
 Beneficiaries:
@@ -211,7 +211,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "7.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -367,7 +367,7 @@ def generate_pay_pack_v777_for_beneficiary(beneficiary: Dict[str, Any], leg_labe
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph(f"T+0 GFO SETTLEMENT - PAY PACK V7.7.7 - {leg_label.upper()}", styles["SubHeader"]))
+    story.append(Paragraph(f"T+0 GFO SETTLEMENT - PAY PACK V77.7.7 - {leg_label.upper()}", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -1091,7 +1091,7 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v7.7.7 generated ({leg_label}): {pdf_path}")
+    print(f"\n[PDF] Pay Pack v77.7.7 generated ({leg_label}): {pdf_path}")
     return pdf_path
 
 
@@ -1099,7 +1099,7 @@ def save_execution_summary(pdf_reserve: str, pdf_current: str) -> str:
     summary = {
         "execution_id": f"EXEC-PAYPACK-{TIMESTAMP_STR}",
         "timestamp": TIMESTAMP_ISO,
-        "version": "7.7.7",
+        "version": "77.7.7",
         "transfer": {
             "transfer_id": TRANSFER_ID,
             "kore_id": KORE_ID,
@@ -1168,7 +1168,7 @@ def save_execution_summary(pdf_reserve: str, pdf_current: str) -> str:
             "pay_pack_reserve_pdf": pdf_reserve,
             "pay_pack_current_pdf": pdf_current,
             "pages_per_pack": 23,
-            "template": "Pay Pack v7.7.7 LOCKED - Sender Branded (Barclays)",
+            "template": "Pay Pack v77.7.7 LOCKED - Sender Branded (Barclays)",
         },
     }
 
@@ -1183,7 +1183,7 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print("=" * 80)
-    print("PAY PACK PDF v7.7.7 - BARCLAYS TREASURY GBP 498,777,666")
+    print("PAY PACK PDF v77.7.7 - BARCLAYS TREASURY GBP 498,777,666")
     print("DUAL-LEG TRANSFER TO IoM ACCOUNTS - LEIGHTON & GARNET ASSET MANAGEMENT INC")
     print("SENDER BRANDED: BARCLAYS BANK UK PLC")
     print("=" * 80)
@@ -1204,7 +1204,7 @@ def main():
     summary_path = save_execution_summary(pdf_reserve, pdf_current)
 
     print("\n" + "=" * 80)
-    print("PAY PACK PDF v7.7.7 GENERATION COMPLETE")
+    print("PAY PACK PDF v77.7.7 GENERATION COMPLETE")
     print("=" * 80)
     print(f"Transfer ID:     {TRANSFER_ID}")
     print(f"KoreID:          {KORE_ID}")
