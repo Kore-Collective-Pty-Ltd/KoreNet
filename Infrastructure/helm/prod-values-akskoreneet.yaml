@@ -536,3 +536,457 @@ kores2siban:
     maxReplicas: 10
     targetCPUUtilizationPercentage: 70
     targetMemoryUtilizationPercentage: 80
+
+# =============================================================================
+# CARD FUNCTIONALITY - Full Sovereign Production (akskoreneet)
+# All card services deployed to akskoreneet in sovereign production mode
+# =============================================================================
+
+korecard:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korecard
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    hosts:
+      - host: korecard.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - korecard.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: KoreCard__Environment
+      value: production
+    - name: KoreCard__ApiVersion
+      value: "2.1"
+    - name: PRODUCTION_MODE
+      value: "true"
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: LICK_VARIANT_SOVEREIGN_ENABLED
+      value: "true"
+    - name: Azure__KeyVaultUri
+      value: "https://koreconfigsa.vault.azure.net"
+    - name: ConnectionStrings__FabricDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: FABRIC_DB_CONNECTION_STRING
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+korecardgateway:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korecardgateway
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: cardgateway.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - cardgateway.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+    targetCPUUtilizationPercentage: 70
+
+korecardorchestrator:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korecardorchestrator
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+cardprocessor:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/cardprocessor
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: Azure__KeyVaultUri
+      value: "https://koreconfigsa.vault.azure.net"
+    - name: ConnectionStrings__FabricDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: FABRIC_DB_CONNECTION_STRING
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+
+cardtokenvault:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/cardtokenvault
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: Azure__KeyVaultUri
+      value: "https://koreconfigsa.vault.azure.net"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+cardcorrespondence:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/cardcorrespondence
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+cardportal:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/cardportal
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: cards.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenetcloud
+        hosts:
+          - cards.korenet.cloud
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+card:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/card
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+liquiditycard:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/liquiditycard
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+korevirtualcardmanager:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korevirtualcardmanager
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+koreone-card-issuance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/koreone-card-issuance
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: CARD_TIER
+      value: "KoreOne-Global-Black-Mastercard-World-Elite"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+# =============================================================================
+# CREDENTIALS, LICENSES, CERTIFICATES & VALIDATIONS
+# Full sovereign production deployment to akskoreneet
+# =============================================================================
+
+credential-lifecycle:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/credential-lifecycle
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: Azure__KeyVaultUri
+      value: "https://koreconfigsa.vault.azure.net"
+    - name: Credential__RotationEnabled
+      value: "true"
+    - name: Credential__FipsCompliance
+      value: "140-3"
+    - name: Credential__HardwareProtected
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+validation:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/validation
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: Validation__CrossModule__Enabled
+      value: "true"
+    - name: Validation__Compliance__Enabled
+      value: "true"
+    - name: Validation__KoreId__Enabled
+      value: "true"
+    - name: Validation__Policy__Enabled
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+validation-gate:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/validation-gate
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SOVEREIGN_MODE
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+security-enforcement:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/security-enforcement
+    tag: "7.7.7"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: SOVEREIGN_MODE
+      value: "true"
+    - name: Security__ZeroTrust
+      value: "true"
+    - name: Security__FipsCompliance
+      value: "140-3"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 256Mi

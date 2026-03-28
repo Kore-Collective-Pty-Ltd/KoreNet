@@ -13,10 +13,10 @@ data:
   messaging.json: |
     {
       "Messaging": {
-        "EnableServiceBus": {{ .Values.messaging.serviceBus.enabled }},
+        "EnableServiceBus": true,
         "EnableRabbitMQ": false,
-        "EnableRedis": {{ .Values.messaging.redis.enabled }},
-        "UseFailover": {{ .Values.messaging.failover.enabled }},
+        "EnableRedis": false,
+        "UseFailover": false,
         "ServiceBus": {
           "Topics": [
             {{- range $index, $topic := .Values.messaging.serviceBus.topics }}
@@ -32,11 +32,6 @@ data:
             }
             {{- end }}
           ]
-        },
-        "Redis": {
-          "Host": "{{ .Values.messaging.redis.host }}",
-          "Port": {{ .Values.messaging.redis.port }},
-          "Ssl": {{ .Values.messaging.redis.ssl | default true }}
         },
         "Encryption": {
           "Enabled": {{ .Values.messaging.encryption.enabled }}
