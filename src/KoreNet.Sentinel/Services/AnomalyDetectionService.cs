@@ -407,7 +407,7 @@ public class AnomalyDetectionService : IAnomalyDetectionService
             {
                 ["details"] = JsonSerializer.Serialize(details),
                 ["detection_timestamp"] = DateTime.UtcNow.ToString("O"),
-                ["correlation_id"] = request.CorrelationId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                ["correlation_id"] = request.CorrelationId ?? Guid.NewGuid().ToString()
             }
         };
     }
@@ -426,7 +426,7 @@ public class AnomalyDetectionService : IAnomalyDetectionService
     private string GenerateAnomalyId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"ANO-{timestamp}-{random}";
     }
 

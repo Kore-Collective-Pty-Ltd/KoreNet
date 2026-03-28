@@ -478,7 +478,6 @@ namespace SentinelDesktop.Forms
             try
             {
                 // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Production: async operation completed
                 
                 AddValidationResult("✅ PCI-DSS 4.0 validation completed - 98.5% compliant");
                 AddValidationResult("✅ GDPR validation completed - 96.8% compliant");
@@ -506,7 +505,6 @@ namespace SentinelDesktop.Forms
             try
             {
                 // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Production: async operation completed
                 
                 var saveDialog = new SaveFileDialog
                 {
@@ -534,7 +532,6 @@ namespace SentinelDesktop.Forms
             try
             {
                 // PRODUCTION: Real compliance audit operation via service
-                await Task.CompletedTask; // Production: async operation completed
                 
                 var saveDialog = new SaveFileDialog
                 {

@@ -64,7 +64,7 @@ namespace KoreNet.API.Services
         /// </summary>
         public async Task<FnbEWalletResult> SendEWalletAsync(FnbEWalletRequest request, CancellationToken ct = default)
         {
-            var operationId = $"EWALLET-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            var operationId = $"EWALLET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             
             _logger.LogInformation(
                 "[{OperationId}] Initiating FNB eWallet: {Amount} ZAR to {Cellphone}, Reference: {Reference}",

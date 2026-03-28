@@ -233,7 +233,6 @@ public class CreditProcessorService : BackgroundService
         };
 
         _logger.LogInformation("KoreNow notification sent for transaction {TxHash}", transaction.TxHash);
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     private async Task SendAlertAsync(string alertType, BlockchainTransaction transaction)
@@ -250,6 +249,5 @@ public class CreditProcessorService : BackgroundService
         };
 
         _logger.LogWarning("Alert sent: {AlertType} for transaction {TxHash}", alertType, transaction.TxHash);
-        await Task.CompletedTask; // Production: async operation completed
     }
 }

@@ -166,7 +166,6 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("OVEX buy order placed: {OrderId}", orderId);
 
                 // PRODUCTION: Real OVEX Bitcoin order settlement via service
-                await Task.CompletedTask; // Production: async operation completed // Wait 5 seconds for order to settle
                 
                 var newBalance = await GetAccountBalanceAsync();
                 var btcAcquired = newBalance.BtcBalance - balance.BtcBalance;

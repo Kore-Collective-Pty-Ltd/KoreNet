@@ -9,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class AuditAuthority
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Independent Audit Authority";
     public string Code { get; set; } = "KNIAA";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -38,7 +38,7 @@ public class AuditAuthority
 /// </summary>
 public class AuditEngagement
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AuditAuthorityId { get; set; }
     public string EngagementNumber { get; set; } = string.Empty;
     
@@ -83,7 +83,7 @@ public class AuditEngagement
 /// </summary>
 public class AuditTeamMember
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EngagementId { get; set; }
     public string AuditorId { get; set; } = string.Empty;
     public string AuditorName { get; set; } = string.Empty;
@@ -97,7 +97,7 @@ public class AuditTeamMember
 /// </summary>
 public class AuditFinding
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EngagementId { get; set; }
     public string FindingNumber { get; set; } = string.Empty;
     
@@ -132,7 +132,7 @@ public class AuditFinding
 /// </summary>
 public class AuditEvidence
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EngagementId { get; set; }
     public string EvidenceNumber { get; set; } = string.Empty;
     
@@ -162,7 +162,7 @@ public class AuditEvidence
 /// </summary>
 public class AuditReport
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AuditAuthorityId { get; set; }
     public Guid EngagementId { get; set; }
     public string ReportNumber { get; set; } = string.Empty;
@@ -205,7 +205,7 @@ public class AuditReport
 /// </summary>
 public class ForensicInvestigation
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AuditAuthorityId { get; set; }
     public string InvestigationNumber { get; set; } = string.Empty;
     
@@ -250,7 +250,7 @@ public class ForensicInvestigation
 /// </summary>
 public class ForensicAccessRequest
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid InvestigationId { get; set; }
     public string RequestNumber { get; set; } = string.Empty;
     
@@ -279,7 +279,7 @@ public class ForensicAccessRequest
 /// </summary>
 public class GovernanceAudit
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AuditAuthorityId { get; set; }
     public string AuditNumber { get; set; } = string.Empty;
     
@@ -316,7 +316,7 @@ public class GovernanceAudit
 /// </summary>
 public class GovernanceControl
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid GovernanceAuditId { get; set; }
     public string ControlId { get; set; } = string.Empty;
     public string ControlName { get; set; } = string.Empty;

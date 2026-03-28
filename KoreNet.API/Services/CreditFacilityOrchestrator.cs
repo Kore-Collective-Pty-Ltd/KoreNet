@@ -407,7 +407,6 @@ namespace KoreNet.API.Services
             });
 
             // PRODUCTION: Real credit facility operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             return new FundingResult
             {
@@ -432,7 +431,6 @@ namespace KoreNet.API.Services
                 syncedAt = DateTime.UtcNow
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task<WelcomePackResponse> GenerateDocumentationAsync(
@@ -714,7 +712,6 @@ namespace KoreNet.API.Services
                 resyncedAt = DateTime.UtcNow
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }

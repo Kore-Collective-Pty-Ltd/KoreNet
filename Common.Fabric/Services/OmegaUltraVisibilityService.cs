@@ -303,7 +303,6 @@ namespace Common.Fabric.Services
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return banks;
         }
 
@@ -375,7 +374,6 @@ namespace Common.Fabric.Services
                 }
             };
 
-            await Task.CompletedTask; // Production: async operation completed
             return chains;
         }
 
@@ -394,7 +392,6 @@ namespace Common.Fabric.Services
                 actions = actions.Where(a => a.BankName == bankId).ToList();
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return actions;
         }
 
@@ -524,7 +521,6 @@ namespace Common.Fabric.Services
                     .ToList();
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return positions;
         }
 
@@ -548,7 +544,6 @@ namespace Common.Fabric.Services
                 });
             }
 
-            await Task.CompletedTask; // Production: async operation completed
             return actions;
         }
 
@@ -809,7 +804,6 @@ namespace Common.Fabric.Services
             position.AvailableBalance = position.Amount;
             position.PendingBalance = 0m;
 
-            await Task.CompletedTask; // Production: async operation completed
             return position;
         }
     }

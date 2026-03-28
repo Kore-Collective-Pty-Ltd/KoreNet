@@ -299,7 +299,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new OmnifinalMxResult
             {
-                ExecutionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ExecutionId = Guid.NewGuid().ToString(),
                 KoreId = request.KoreId,
                 Uetr = NormalizeUetr(request.Uetr),
                 Amount = request.Amount,
@@ -415,7 +415,7 @@ namespace Common.Fabric.SettlementTruth
 
             try
             {
-                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+                var messageId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
                 var creationDateTime = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
 
                 // Generate ISO 20022 pacs.008.001.08 XML
@@ -668,7 +668,6 @@ namespace Common.Fabric.SettlementTruth
 
             result.IsCompliant = true;
             result.CompletedAt = DateTime.UtcNow;
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -775,7 +774,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -795,7 +793,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsActivated = true;
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
     }

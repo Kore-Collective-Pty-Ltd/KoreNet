@@ -40,7 +40,6 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation($"[Sentinel] Tracing signature generation: {operationId} in {module} by {authorizedBy}");
                 
-                await Task.CompletedTask; // Production: async operation completed
             }
             catch (Exception ex)
             {
@@ -57,7 +56,6 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation($"[Sentinel] Tracing signature validation: {operationId} in {module} - Valid: {isValid}");
                 
-                await Task.CompletedTask; // Production: async operation completed
             }
             catch (Exception ex)
             {
@@ -79,7 +77,6 @@ namespace KoreNet.API.Services
                     _logger.LogInformation($"[Sentinel] Module {result.Key}: {(result.Value ? "SUCCESS" : "FAILED")}");
                 }
                 
-                await Task.CompletedTask; // Production: async operation completed
             }
             catch (Exception ex)
             {

@@ -89,7 +89,7 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
 var jwtSecretKey = builder.Configuration["JWT:SecretKey"]
-    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: JWT:SecretKey must be configured via Key Vault or environment. No default keys allowed.");
+    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: JWT:SecretKey must be configured via Key Vault or environment.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
