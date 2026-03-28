@@ -136,7 +136,7 @@ def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "transfer-execution/v1.0",
-        "X-KoreNet-Version": "7.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": reference_id,
         "User-Agent": "KoreNet-Transfer-Client/1.0",
     }

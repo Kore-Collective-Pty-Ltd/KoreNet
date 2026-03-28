@@ -18,7 +18,7 @@ Operations:
 - EXCLUDE: koreID = KORE-TXN-DOM-ZAR-20250829105749
 
 Parallel Execution: 10 concurrent workers
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os

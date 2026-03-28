@@ -8,7 +8,7 @@ Full pipeline:
 - Kore Orchestrator (33-phase sovereign orchestration)
 - Last Mile Closing Orchestrator
 - Force Local Posting
-- GFO Pay Pack PDF 7.7.7
+- GFO Pay Pack PDF 77.7.7
 
 Bank: Wells Fargo Bank, N.A.
 Account Name: Hal Hirsch, Attorney IOLTA
@@ -358,9 +358,9 @@ def execute_deposit() -> Dict[str, Any]:
     logger.info("  GFO: %d/%d operations COMPLETED", len(GFO_OPERATIONS), len(GFO_OPERATIONS))
 
     # ══════════════════════════════════════════════════════════════════
-    # PHASE 7: BUILD SETTLEMENT PACK — PAY PACK PDF 7.7.7
+    # PHASE 7: BUILD SETTLEMENT PACK — PAY PACK PDF 77.7.7
     # ══════════════════════════════════════════════════════════════════
-    logger.info("Phase 7: Building Pay Pack PDF 7.7.7 settlement documentation")
+    logger.info("Phase 7: Building Pay Pack PDF 77.7.7 settlement documentation")
 
     payment_reference_full = f"WF-HIRSCH-IOLTA-{PAYMENT_REFERENCE}-{ts_compact}"
 
@@ -624,10 +624,10 @@ def execute_deposit() -> Dict[str, Any]:
         "latency_ms": 0.3,
     }
 
-    # ── Assemble Complete Pay Pack 7.7.7 ─────────────────────────────
+    # ── Assemble Complete Pay Pack 77.7.7 ─────────────────────────────
     pay_pack = {
         "pay_pack_id": f"PPK-{uuid.uuid4()}",
-        "version": "7.7.7",
+        "version": "77.7.7",
         "generated_at": now_iso,
         "kore_id": kore_id,
         "uetr": uetr,
@@ -746,7 +746,7 @@ def execute_deposit() -> Dict[str, Any]:
             f"Last Mile Closing → {len(LAST_MILE_PHASES)} phases COMPLETED",
             "Force Local Posting → FORCED_POSTED, APO: SPENDABLE",
             f"GFO → {len(GFO_OPERATIONS)} operations COMPLETED",
-            "Pay Pack PDF 7.7.7 → 23 sections, 4 signatures",
+            "Pay Pack PDF 77.7.7 → 23 sections, 4 signatures",
         ],
         "artifacts": {
             "pay_pack_json": pp_path,
@@ -760,7 +760,7 @@ def execute_deposit() -> Dict[str, Any]:
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2, default=str)
 
-    # ── Build Pay Pack PDF 7.7.7 (Text-based) ───────────────────────
+    # ── Build Pay Pack PDF 77.7.7 (Text-based) ───────────────────────
     pdf_lines: List[str] = []
 
     def hr() -> None:
@@ -770,7 +770,7 @@ def execute_deposit() -> Dict[str, Any]:
         pdf_lines.append("-" * 100)
 
     hr()
-    pdf_lines.append("  PAY PACK v7.7.7 — WELLS FARGO TREASURY T+0 LEDGER DEPOSIT")
+    pdf_lines.append("  PAY PACK v77.7.7 — WELLS FARGO TREASURY T+0 LEDGER DEPOSIT")
     pdf_lines.append(f"  {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} ({_amount_to_words(PAYMENT_AMOUNT, PAYMENT_CURRENCY)})")
     pdf_lines.append(f"  {SENDER_NAME} → {BENEFICIARY_NAME}")
     pdf_lines.append(f"  Reference: {PAYMENT_REFERENCE} | Rail: {CLEARING_RAIL} | Settlement: T+0")
@@ -1004,7 +1004,7 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED — CLOSED_SETTLED")
     pdf_lines.append(f"  5. Force Local Posting:      FORCED_POSTED — APO: SPENDABLE")
     pdf_lines.append(f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED")
-    pdf_lines.append(f"  7. Pay Pack PDF 7.7.7:       23 sections, 4 signatures, verification hash generated")
+    pdf_lines.append(f"  7. Pay Pack PDF 77.7.7:       23 sections, 4 signatures, verification hash generated")
 
     # Signatures
     pdf_lines.append("")
@@ -1016,7 +1016,7 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  4. Notary Public                                _______________________")
     pdf_lines.append("")
     hr()
-    pdf_lines.append(f"  END OF PAY PACK v7.7.7 — {kore_id}")
+    pdf_lines.append(f"  END OF PAY PACK v77.7.7 — {kore_id}")
     hr()
 
     # Write real PDF using fpdf2
@@ -1055,7 +1055,7 @@ def execute_deposit() -> Dict[str, Any]:
         "transaction": {
             "title": "Wells Fargo Treasury T+0 Ledger Deposit",
             "subtitle": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} → {BENEFICIARY_NAME}",
-            "version": "7.7.7",
+            "version": "77.7.7",
             "kore_id": kore_id,
             "uetr": uetr,
             "amount": PAYMENT_AMOUNT,
@@ -1078,7 +1078,7 @@ def execute_deposit() -> Dict[str, Any]:
         },
         "pay_pack": {
             "pay_pack_id": pay_pack["pay_pack_id"],
-            "version": "7.7.7",
+            "version": "77.7.7",
             "sections_count": 23,
             "verification_hash": pay_pack["verification_hash"],
         },
