@@ -326,7 +326,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var executionRecord = _executionRecords.GetOrAdd(koreId, _ => new SentinelExecutionRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         KoreId = koreId,
                         Uetr = stateRecord.Uetr,
                         BankSwift = stateRecord.BankSwift,
@@ -501,7 +501,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string bankSwift,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (_bankBehaviorIndices.TryGetValue(bankSwift, out var index))
             {
@@ -532,7 +531,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<List<BankBehaviorIndex>> GetAllBankBehaviorIndicesAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return _bankBehaviorIndices.Values.OrderByDescending(b => b.OverallScore).ToList();
         }
 
@@ -616,7 +614,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string? region = null,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var query = _bankBehaviorIndices.Values.AsEnumerable();
 
@@ -863,7 +860,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<SentinelStatusResult> GetSentinelStatusAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new SentinelStatusResult
             {

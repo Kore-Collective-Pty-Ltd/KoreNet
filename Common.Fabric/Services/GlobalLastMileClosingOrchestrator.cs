@@ -1192,7 +1192,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<string>> GetAllActiveVaultIdsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             
             // Return comprehensive list of vault types
             var vaultIds = new List<string>();
@@ -1227,7 +1226,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<EscrowInfo>> GetActiveEscrowsForClosingAsync(CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             var escrows = new List<EscrowInfo>();
 
             // Add preservation accounts
@@ -1293,7 +1291,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string globalClosingId,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"ESCROW_CONCLUDE:{escrow.EscrowId}:{globalClosingId}:{timestamp}";
@@ -1316,7 +1313,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             
 
-            await Task.CompletedTask; // Production: async operation completed
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("TAMPER_LOCK_KEY"));
@@ -1328,7 +1324,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             GlobalLastMileClosingResult result,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new GlobalClosingMetrics
             {
@@ -1353,7 +1348,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             
             return new JurisdictionClosingVisibility
@@ -1368,7 +1362,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<List<VaultClosingVisibility>> GetVaultClosingVisibilityAsync(CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             var vaults = new List<VaultClosingVisibility>();
 
             for (int i = 0; i < 10; i++)
@@ -1389,7 +1382,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             
 
-            await Task.CompletedTask; // Production: async operation completed
             var escrows = new List<EscrowClosingVisibility>();
 
             foreach (var account in ESCROW_PRESERVATION_ACCOUNTS)
@@ -1412,7 +1404,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
 
             return new JurisdictionClosingMetric
             {
@@ -1427,7 +1418,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Transaction Core",
@@ -1441,7 +1431,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Messaging Evidence",
@@ -1455,7 +1444,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Vault Evidence",
@@ -1469,7 +1457,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Compliance & Approvals",
@@ -1483,7 +1470,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Ledger & Notifications",
@@ -1497,7 +1483,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Traces",
@@ -1511,7 +1496,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Confirmations",
@@ -1525,7 +1509,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
             
-            await Task.CompletedTask; // Production: async operation completed
             return new VaultDocumentSection
             {
                 SectionName = "Assurance & Anchors",
@@ -1538,7 +1521,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateDocumentLickSignatureAsync(VaultReleaseDocumentation doc, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"DOC:{doc.DocumentId}:{doc.VaultId}:{doc.TotalTransactions}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("DOC_LICK_KEY"));
@@ -1548,7 +1530,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GeneratePackLickSignatureAsync(GlobalClosingReportPack pack, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"PACK:{pack.PackId}:{pack.TotalReports}:{timestamp}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes("PACK_LICK_KEY"));
@@ -1901,7 +1882,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateBlockchainAnchorAsync(GlobalClosingNotarizationResult result, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             var content = JsonSerializer.Serialize(new
             {
                 result.NotarizationId,
@@ -1968,7 +1948,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         private async Task<JurisdictionSSI> GetJurisdictionSSIAsync(string jurisdiction, CancellationToken ct)
         {
             var traceId = $"TRC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            await Task.CompletedTask; // Production: async operation completed
 
             var ssi = new JurisdictionSSI
             {
@@ -2204,7 +2183,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateDeepLedgerTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new TraceLevel
             {
                 Level = level,
@@ -2218,7 +2196,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateHummingbirdTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new TraceLevel
             {
                 Level = level,
@@ -2233,7 +2210,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<TraceLevel> GenerateSniffSniffTraceAsync(string transactionId, int level, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new TraceLevel
             {
                 Level = level,
@@ -2248,7 +2224,6 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<DownstreamTrace> GenerateDownstreamTraceAsync(string transactionId, string target, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new DownstreamTrace
             {
                 Target = target,

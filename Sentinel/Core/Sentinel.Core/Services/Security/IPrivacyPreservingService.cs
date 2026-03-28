@@ -29,7 +29,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Generating zero-knowledge proof for user {UserId}", userId);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var commitment = GenerateCommitment(userId, claim);
         var challenge = GenerateChallenge();
@@ -51,7 +50,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Verifying zero-knowledge proof {ProofId}", proof.ProofId);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var isValid = VerifySchnorrProof(proof.Commitment, proof.Challenge, proof.Response);
         
@@ -62,7 +60,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Applying homomorphic encryption for analysis");
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var publicKey = GeneratePaillierPublicKey();
         var ciphertext = PaillierEncrypt(amount, publicKey);
@@ -82,7 +79,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Performing homomorphic computation: {Operation}", operation);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var result = operation switch
         {
@@ -99,7 +95,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Executing secure multi-party computation with {Count} participants", participantData.Length);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var shares = GenerateSecretShares(participantData);
         var computedResult = PerformSecretSharingComputation(shares);
@@ -120,7 +115,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         _logger.LogInformation("Applying differential privacy with epsilon={Epsilon}", epsilon);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var noisyResult = AddLaplaceNoise(dataset.Average(), epsilon);
         
@@ -189,7 +183,6 @@ public class PrivacyPreservingService : IPrivacyPreservingService
         // PRODUCTION: Secret sharing computation requires real MPC service integration
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)

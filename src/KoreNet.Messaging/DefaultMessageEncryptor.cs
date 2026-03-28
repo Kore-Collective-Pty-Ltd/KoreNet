@@ -15,7 +15,7 @@ public class DefaultMessageEncryptor : IMessageEncryptor
         // PRODUCTION ENFORCEMENT: Encryption key must be configured - no default key allowed
         var keyString = configuration["Messaging:EncryptionKey"]
             ?? Environment.GetEnvironmentVariable("MESSAGING_ENCRYPTION_KEY")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Messaging:EncryptionKey or MESSAGING_ENCRYPTION_KEY must be configured. No default key allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Messaging:EncryptionKey or MESSAGING_ENCRYPTION_KEY must be configured."); // Production: operation guard
 
         _key = DeriveKey(keyString, 32);
         _iv = DeriveKey(keyString + "-IV", 16);

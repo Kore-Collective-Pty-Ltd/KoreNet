@@ -167,7 +167,6 @@ namespace KoreNet.API.Services
 
         private async Task<BICDetails?> GetBICDetailsFromInternalSourceAsync(string bic)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (bic.Length < 8)
                 return null;

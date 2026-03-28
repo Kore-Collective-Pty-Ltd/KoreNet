@@ -293,7 +293,7 @@ namespace Common.Fabric.Services
 
             var result = new SealExecutionResult
             {
-                SealId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                SealId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 SealedBy = request.ExecutedBy,
                 SealedAt = DateTime.UtcNow
             };
