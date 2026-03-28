@@ -4,6 +4,7 @@ using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using KoreNet.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +65,9 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
 var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
 if (!string.IsNullOrEmpty(urls))
