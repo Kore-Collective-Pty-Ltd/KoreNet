@@ -1,0 +1,43 @@
+{
+  "document_type": "PROOF_OF_FUNDS",
+  "document_id": "HAMILTON-POF-20260328-930577024B11",
+  "vault": {
+    "vault_id": "hamilton-reserve-spartan-sovereign-uv-omega-prime",
+    "vault_name": "Hamilton Reserve Sovereign Perpetual Vault",
+    "owner": "Blackstone UK Investments Limited",
+    "custodian": "Craig Ard",
+    "bank_name": "Hamilton Reserve Bank",
+    "swift_primary": "HAMRKNSK",
+    "swift_secondary": "HAMRUS33",
+    "jurisdiction": "St. Kitts and Nevis",
+    "bank_address": "Bank Street, Basseterre, St. Kitts",
+    "account_number": "EUR:GB29NWBK60161331926819",
+    "usd_holdings": 50000000000.0,
+    "eur_holdings": 500000000.0,
+    "vault_type": "Sovereign Perpetual Vault",
+    "status": "ACTIVE",
+    "creation_date": "2025-11-19",
+    "clearstream_registered": true,
+    "euroclear_registered": true,
+    "blockchain_integrated": true,
+    "ull_enabled": true,
+    "omnivision_uv": true
+  },
+  "signatories": [
+    {
+      "name": "Zaheer Sheikh",
+      "title": "Authorized Signatory",
+      "authority": "SIGNATORY"
+    }
+  ],
+  "verification": {
+    "hash": "2c54d63aadc90fdad55563dce7260d614d6be24a1ba842ed56e9c57c521f1433",
+    "timestamp": "2026-03-28T01:55:39.911812+00:00",
+    "method": "OMNIVISION_UV_LICK_BLACKSCREEN"
+  },
+  "outputs": {
+    "blackscreen_png": "hamilton_reserve_blackscreen_proof_20260328_015539.png",
+    "proof_pdf_print": "HAMILTON_RESERVE_PROOF_OF_FUNDS_PRINT_20260328_015539.pdf"
+  },
+  "generation_timestamp": "2026-03-28T01:55:39.911812+00:00"
+}
