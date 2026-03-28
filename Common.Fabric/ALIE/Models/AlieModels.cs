@@ -324,7 +324,7 @@ public class PolicyLearning
 
 public class AlieConfigVersion
 {
-    public string VersionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string VersionId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string ObjectiveId { get; set; } = string.Empty;
     public int VersionNumber { get; set; }
@@ -348,7 +348,7 @@ public class AlieConfigVersion
 
 public class AlieValidationResult
 {
-    public string ValidationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string ValidationId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public bool IsValid { get; set; }
     public bool SchemaValid { get; set; }
@@ -379,7 +379,7 @@ public class AlieValidationWarning
 
 public class AlieEngineState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     public AlieEngineMode Mode { get; set; }
@@ -401,7 +401,7 @@ public class AlieEngineState
 
 public class AlieDecisionRecord
 {
-    public string DecisionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string DecisionId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string DecisionType { get; set; } = string.Empty;
     public string Rationale { get; set; } = string.Empty;

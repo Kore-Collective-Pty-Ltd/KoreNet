@@ -151,7 +151,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             VNextPlusExecutionRequest request,
             CancellationToken ct = default)
         {
-            var executionId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var executionId = Guid.NewGuid();
             var result = new VNextPlusExecutionResult
             {
                 ExecutionId = executionId,
@@ -680,7 +680,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             RegulatorSubmissionRequest request,
             CancellationToken ct = default)
         {
-            var submissionId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var submissionId = Guid.NewGuid();
             var result = new RegulatorSubmissionResult
             {
                 SubmissionId = submissionId,
@@ -881,7 +881,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             TreasurySettlementRequest request,
             CancellationToken ct = default)
         {
-            var settlementId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var settlementId = Guid.NewGuid();
             var result = new TreasurySettlementResult
             {
                 SettlementId = settlementId,
@@ -919,7 +919,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 };
 
                 // Assert KoreNet Treasury settlement
-                settlementRecord.TreasuryAssertionReference = $"TTDS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
+                settlementRecord.TreasuryAssertionReference = $"TTDS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
                 settlementRecord.TreasuryAssertionAt = DateTime.UtcNow;
 
                 // Generate Treasury Settlement Certificate
@@ -942,9 +942,9 @@ namespace Common.Fabric.Services.LedgerAssertion
 
                 // Mirror settlement on both ledgers
                 settlementRecord.OriginatorLedgerPosted = true;
-                settlementRecord.OriginatorLedgerPostingRef = $"OLP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 30);
+                settlementRecord.OriginatorLedgerPostingRef = $"OLP-{Guid.NewGuid():N}".Substring(0, 30);
                 settlementRecord.CounterpartLedgerPosted = true;
-                settlementRecord.CounterpartLedgerPostingRef = $"CLP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 30);
+                settlementRecord.CounterpartLedgerPostingRef = $"CLP-{Guid.NewGuid():N}".Substring(0, 30);
 
                 settlementRecord.Status = "SETTLED";
                 settlementRecord.SettledAt = DateTime.UtcNow;
@@ -994,7 +994,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             WithdrawalOrchestrationRequest request,
             CancellationToken ct = default)
         {
-            var orchestrationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var orchestrationId = Guid.NewGuid();
             var result = new WithdrawalOrchestrationResult
             {
                 OrchestrationId = orchestrationId,
@@ -1022,7 +1022,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 
                 // Phase 1: Pre-validate trust accounts
                 withdrawalRecord.TrustAccountValidated = true;
-                withdrawalRecord.TrustAccountReference = $"TA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
+                withdrawalRecord.TrustAccountReference = $"TA-{Guid.NewGuid():N}".Substring(0, 20);
 
                 // Phase 2: Warm alternative rails
                 withdrawalRecord.AlternativeRailsWarmed = true;
@@ -1031,11 +1031,11 @@ namespace Common.Fabric.Services.LedgerAssertion
                 // Phase 3: Draft withdrawal instructions
                 var withdrawalInstruction = GenerateWithdrawalInstruction(withdrawalRecord);
                 withdrawalRecord.WithdrawalInstructionJson = JsonSerializer.Serialize(withdrawalInstruction);
-                withdrawalRecord.WithdrawalInstructionReference = $"WI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
+                withdrawalRecord.WithdrawalInstructionReference = $"WI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
 
                 // Phase 4: Notify bank of readiness
                 withdrawalRecord.BankNotified = true;
-                withdrawalRecord.BankNotificationReference = $"BN-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
+                withdrawalRecord.BankNotificationReference = $"BN-{Guid.NewGuid():N}".Substring(0, 20);
                 withdrawalRecord.BankNotificationAt = DateTime.UtcNow;
 
                 // Phase 5: Start countdown clock
@@ -1119,7 +1119,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             string enforcementMode,
             CancellationToken ct = default)
         {
-            var batchId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var batchId = Guid.NewGuid();
             var result = new VNextPlusBatchResult
             {
                 BatchId = batchId,
@@ -1339,7 +1339,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             var bundle = new EvidenceBundle
             {
-                BundleId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                BundleId = Guid.NewGuid(),
                 KoreId = request.KoreId,
                 CreatedAt = DateTime.UtcNow,
                 Timeline = new List<TimelineEntry>(),
@@ -1469,7 +1469,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             return new TreasurySettlementCertificate
             {
-                CertificateId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                CertificateId = Guid.NewGuid(),
                 SettlementId = record.Id,
                 KoreId = record.KoreId,
                 Uetr = record.Uetr,
@@ -1493,7 +1493,7 @@ namespace Common.Fabric.Services.LedgerAssertion
         {
             return new VNextPlusWithdrawalInstruction
             {
-                InstructionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                InstructionId = Guid.NewGuid(),
                 OrchestrationId = record.Id,
                 KoreId = record.KoreId,
                 BankSwift = record.BankSwift,

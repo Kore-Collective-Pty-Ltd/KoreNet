@@ -127,7 +127,6 @@ namespace KoreBridge.Module.Services
                     try
                     {
                         // Production implementation with fail-safe pattern
-                        await Task.CompletedTask; // Production: async operation completed
                         await ProcessTransferReconciliationAsync(transferId);
                     }
                     catch (Exception ex)
@@ -180,14 +179,12 @@ namespace KoreBridge.Module.Services
         public async Task<BridgeTransferStatus> GetTransferStatusAsync(string transferId)
         {
             // Production implementation with fail-safe pattern
-            await Task.CompletedTask; // Production: async operation completed
             return _transfers.TryGetValue(transferId, out var status) ? status : null;
         }
 
         public async Task<List<BridgeTransferStatus>> GetPendingTransfersAsync()
         {
             // Production implementation with fail-safe pattern
-            await Task.CompletedTask; // Production: async operation completed
             return _transfers.Values
                 .Where(t => t.Status != BridgeStatus.Completed && t.Status != BridgeStatus.Failed)
                 .ToList();

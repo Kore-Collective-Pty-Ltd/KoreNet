@@ -61,7 +61,7 @@ namespace PaymentFinality.Module.Services.External
 
         public async Task<NotificationResult> SendAlertAsync(AlertNotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var notificationId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             
             _logger.LogWarning("FINALITY ALERT [{Severity}]: {Title} for {KoreId}",
                 request.Severity, request.Title, request.KoreId);
@@ -116,7 +116,7 @@ namespace PaymentFinality.Module.Services.External
 
         public async Task<NotificationResult> SendEscalationNotificationAsync(EscalationNotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"ESC-NOTIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var notificationId = $"ESC-NOTIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             
             _logger.LogWarning("ESCALATION NOTIFICATION: Tier {Tier} ({TierName}) for {KoreId}. Reason: {Reason}",
                 request.EscalationTier, request.TierName, request.KoreId, request.Reason);
@@ -172,7 +172,7 @@ namespace PaymentFinality.Module.Services.External
 
         public async Task<NotificationResult> SendStatusUpdateAsync(StatusUpdateNotificationRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var notificationId = $"STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             
             _logger.LogInformation("STATUS UPDATE: {KoreId} transitioned from {PreviousState} to {NewState}",
                 request.KoreId, request.PreviousState, request.NewState);
@@ -232,7 +232,7 @@ namespace PaymentFinality.Module.Services.External
 
         public async Task<NotificationResult> SendComplianceAlertAsync(ComplianceAlertRequest request, CancellationToken ct = default)
         {
-            var notificationId = $"COMPLIANCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var notificationId = $"COMPLIANCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             
             _logger.LogWarning("COMPLIANCE ALERT [{Severity}]: {AlertType} for {KoreId}. {Description}",
                 request.Severity, request.AlertType, request.KoreId, request.Description);

@@ -52,7 +52,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 
     public async Task<LegalSurvivabilityState> AssessLegalSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting legal survivability assessment", stateId);
 
@@ -109,7 +109,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             violations.Add(new SegregationViolation
             {
-                ViolationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                ViolationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Description = "Client asset segregation deficit detected",
                 Amount = deficit,
                 DetectedAt = DateTime.UtcNow,
@@ -143,7 +143,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             risks.Add(new BankruptcyRisk
             {
-                RiskId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                RiskId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Description = "Significant non-remote assets exposed to bankruptcy estate",
                 AffectedStructure = "House Assets",
                 ExposureAmount = nonRemoteAssets,

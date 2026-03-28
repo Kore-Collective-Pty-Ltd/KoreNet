@@ -52,7 +52,6 @@ namespace KorePulse.Module.Services
 
             _logger.LogInformation("Processing bank-side action {Action} for {BankName}", action, bankName);
 
-            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -120,7 +119,6 @@ namespace KorePulse.Module.Services
 
             _logger.LogInformation("Enabling real-time payments for vault {VaultKoreId}", vaultKoreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -132,7 +130,6 @@ namespace KorePulse.Module.Services
 
             _logger.LogInformation("Enabling cross-chain FX for vault {VaultKoreId}", vaultKoreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
         }
 

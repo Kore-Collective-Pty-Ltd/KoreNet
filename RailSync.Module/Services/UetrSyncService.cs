@@ -73,7 +73,7 @@ namespace RailSync.Module.Services
                 {
                     record = new UetrStatusRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         Uetr = uetr,
                         KoreId = context.KoreId,
                         CreatedAt = DateTime.UtcNow,
@@ -207,7 +207,7 @@ namespace RailSync.Module.Services
                 {
                     record = new UetrStatusRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         Uetr = uetr,
                         CreatedAt = DateTime.UtcNow,
                         Status = UetrStatus.INITIATED,

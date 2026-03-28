@@ -535,7 +535,7 @@ namespace KMA.Module.Controllers
                 return BadRequest(new { success = false, error = "KMA address and account number are required" });
             }
 
-            var linkedAccountId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper();
+            var linkedAccountId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
             // Record the linked account for activity history and linked accounts list
             // Use consistent KoreId generation from email in KMA address
@@ -580,7 +580,7 @@ namespace KMA.Module.Controllers
                 return BadRequest(new { success = false, error = "KMA address and wallet address are required" });
             }
 
-            var linkedWalletId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper();
+            var linkedWalletId = Guid.NewGuid().ToString("N")[..12].ToUpper();
             
             // Record the linked wallet for activity history and linked accounts list
             // Use consistent KoreId generation from email in KMA address
@@ -668,7 +668,7 @@ namespace KMA.Module.Controllers
                 return BadRequest(new { success = false, error = "KMA address and vault name are required" });
             }
 
-            var newVaultId = $"VAULT-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            var newVaultId = $"VAULT-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             
             // Record the created vault for activity history and linked accounts list
             // Use consistent KoreId generation from email in KMA address
@@ -714,7 +714,7 @@ namespace KMA.Module.Controllers
                 return BadRequest(new { success = false, error = "KMA address and bond name are required" });
             }
 
-            var linkedBondId = $"BOND-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}";
+            var linkedBondId = $"BOND-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
             
             // Record the linked bond for activity history and linked accounts list
             var emailPart = request.KmaAddress?.Replace("$", "").Split('@')[0] ?? "user";
@@ -1705,10 +1705,10 @@ namespace KMA.Module.Controllers
             }
 
             // Generate identifiers
-            var paymentId = $"PAY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
+            var paymentId = $"PAY-{Guid.NewGuid():N}".Substring(0, 20);
             var koreId = GenerateKoreIdFromIdentifier(request.KmaAddress);
-            var traceId = $"TRACE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 24);
-            var transactionHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 66);
+            var traceId = $"TRACE-{Guid.NewGuid():N}".Substring(0, 24);
+            var transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
 
             // Release funds from holding vault
             var released = MoneyVisibilityService.ReleaseHoldingVault(request.HoldingVaultId, request.Amount, koreId);
@@ -1771,10 +1771,10 @@ namespace KMA.Module.Controllers
             }
 
             // Generate identifiers
-            var paymentId = $"PAY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20);
+            var paymentId = $"PAY-{Guid.NewGuid():N}".Substring(0, 20);
             var koreId = GenerateKoreIdFromIdentifier(request.KmaAddress);
-            var traceId = $"TRACE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 24);
-            var transactionHash = $"0x{new Guid(RandomNumberGenerator.GetBytes(16)):N}{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 66);
+            var traceId = $"TRACE-{Guid.NewGuid():N}".Substring(0, 24);
+            var transactionHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
 
             // Record the payment activity
             MoneyVisibilityService.RecordPaymentToLinkedAccount(
@@ -2090,7 +2090,7 @@ namespace KMA.Module.Controllers
                         GeneratedAt = DateTime.UtcNow,
                         ExpiresAt = DateTime.UtcNow.AddHours(1),
                         Signatures = CelestialInfinitySovereignOrchestrator.AllLickVariants
-                            .ToDictionary(v => $"lick-{v}", v => $"LICK-{v.ToUpper()}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}")
+                            .ToDictionary(v => $"lick-{v}", v => $"LICK-{v.ToUpper()}-{Guid.NewGuid():N}")
                     });
                 }
 
@@ -2175,7 +2175,7 @@ namespace KMA.Module.Controllers
                     return Ok(new CelestialTransferResult
                     {
                         Success = true,
-                        TransferId = $"CTX-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpper()}",
+                        TransferId = $"CTX-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}",
                         KoreId = GenerateKoreIdFromIdentifier(request.SenderKmaAddress),
                         SenderCelestialState = CelestialInfinitySovereignOrchestrator.CelestialState.FinalState,
                         InitiatedAt = DateTime.UtcNow,
