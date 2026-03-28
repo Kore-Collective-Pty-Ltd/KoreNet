@@ -38,13 +38,13 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "KoreVaultDAO", status = "HEALTHY", version = "77.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, governance = true, escrow = true }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "KoreVaultDAO", status = "HEALTHY", version = "777.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, governance = true, escrow = true }, timestamp = DateTime.UtcNow.ToString("O") });
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreVaultDAO", version = "77.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreVaultDAO", version = "777.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KoreVaultDAO", version = "77.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "KoreVaultDAO", version = "777.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
         [HttpPost("lick/authenticate")]

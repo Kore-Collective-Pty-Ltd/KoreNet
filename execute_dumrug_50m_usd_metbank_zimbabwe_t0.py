@@ -17,7 +17,7 @@ PASA AFRICA RAILS CROSSING FLOW:
   9. Node desk crossing confirmed - NOW credit/posted status set
   10. Hub node broadcast to all 6 ULL hub nodes
   11. Release workflow (vault dissolution, master vault sync, reinstatement)
-  12. Generate comprehensive Pay Pack PDF v77.7.7
+  12. Generate comprehensive Pay Pack PDF v777.7.7
 
 ROUTING PATH (PASA AFRICA RAILS):
   INVESTEC (IVESZAJJ) [ZA/SADC]
@@ -350,7 +350,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("STEP 13/14: Post to core banking and sync with all systems")
         results["step13_core_banking_sync"] = self.step13_core_banking_sync()
 
-        logger.info("STEP 14/14: Generate comprehensive Pay Pack PDF v77.7.7")
+        logger.info("STEP 14/14: Generate comprehensive Pay Pack PDF v777.7.7")
         results["step14_documentation"] = self.step14_generate_documentation()
 
         final_result = {
@@ -1106,7 +1106,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "mt103Generated": True,
             "pacs008Generated": True,
             "mt199Generated": True,
-            "version": "77.7.7",
+            "version": "777.7.7",
             "outputDirectory": str(output_dir),
             "transactionData": tx_data,
             "timestamp": NOW.isoformat() + "Z",
@@ -1121,7 +1121,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             from reportlab.lib.units import mm
         except ImportError:
             with open(pdf_path, 'w') as f:
-                f.write(f"PAY PACK v77.7.7 - DumRug Trading 50M USD Metbank Zimbabwe via PASA Africa Rails\n")
+                f.write(f"PAY PACK v777.7.7 - DumRug Trading 50M USD Metbank Zimbabwe via PASA Africa Rails\n")
                 f.write(json.dumps(tx_data, indent=2, default=str))
             return
 
@@ -1139,7 +1139,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", small_style))
         elements.append(Paragraph(f"{KORE_COLLECTIVE['address']}", small_style))
         elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph("PAY PACK v77.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
+        elements.append(Paragraph("PAY PACK v777.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
         elements.append(Paragraph("DumRug Trading 50M USD to Metbank Zimbabwe T+0 via PASA Africa Rails", normal_style))
         elements.append(Spacer(1, 6*mm))
 
@@ -1330,7 +1330,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         ]))
         elements.append(t5)
         elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77.7.7 | PASA Africa Rails", small_style))
+        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v777.7.7 | PASA Africa Rails", small_style))
         elements.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style))
 
         doc.build(elements)

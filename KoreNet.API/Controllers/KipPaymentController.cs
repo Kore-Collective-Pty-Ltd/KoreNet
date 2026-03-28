@@ -181,7 +181,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KipPayment",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "777.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

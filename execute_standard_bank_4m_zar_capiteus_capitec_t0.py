@@ -31,7 +31,7 @@ WORKFLOWS:
 - GBCC Monitoring
 - Nostro Reconciliation
 - Bank Slip Re-request (T+0)
-- Pay Pack PDF v77.7.7
+- Pay Pack PDF v777.7.7
 - UIP/UETR Visibility & Searchability
 - Blackscreen Capture (Full Transaction)
 

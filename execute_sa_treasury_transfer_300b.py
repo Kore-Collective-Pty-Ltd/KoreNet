@@ -3,7 +3,7 @@
 KoreNet South Africa Treasury Transfer Orchestrator
 Execute 300B ZAR treasury move into CoreLedger with bank integration.
 
-Version: 77.7.7
+Version: 777.7.7
 Author: Kore Collective Pty Ltd (2020/118214/07)
 
 This script executes a production treasury transfer through the TreasuryTransferOrchestrator
@@ -63,7 +63,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("sa-treasury-transfer")
 
-__version__ = "77.7.7"
+__version__ = "777.7.7"
 __module_tag__ = "SA-TREASURY-TRANSFER-300B"
 
 # Configuration

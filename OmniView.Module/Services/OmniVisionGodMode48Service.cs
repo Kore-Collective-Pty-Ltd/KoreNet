@@ -19,7 +19,7 @@ namespace OmniView.Module.Services
     /// all UV variants (Universal Visibility), OmniVision integration, Global Lift Blanket,
     /// Global Force Operations (GFO) 19 ops, Global Release, Global Card Repair, Global KIP Resync,
     /// and Global Crypto Broadcast All.
-    /// Version 7.7.7 - GLOBALLY ACTIVATED
+    /// Version 77.7.7 - GLOBALLY ACTIVATED
     /// </summary>
     public class OmniVisionGodMode48Service : IOmniVisionGodMode48Service
     {
@@ -34,7 +34,7 @@ namespace OmniView.Module.Services
         private readonly IUniversalVisibilityRepairService _universalVisibilityRepairService;
 
         private static readonly TimeSpan GodMode48Window = TimeSpan.FromHours(48);
-        private const string ServiceVersion = "7.7.7";
+        private const string ServiceVersion = "77.7.7";
         private const string ServiceEdition = "Omega Celestial Sovereign Quantum Edition";
 
         private static readonly string[] UllBroadcastTargets = new[]

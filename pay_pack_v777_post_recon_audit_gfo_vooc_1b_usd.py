@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK PDF v77.7.7 — POST FORCE FINAL RECON + AUDIT PACK + ULL GLOBAL MERGE + GFO FINALIZE + POST-TRANSFER COMPLETION
+PAY PACK PDF v777.7.7 — POST FORCE FINAL RECON + AUDIT PACK + ULL GLOBAL MERGE + GFO FINALIZE + POST-TRANSFER COMPLETION
 Transfer: VOOC-20260208-D6A24A14
 KoreID: KORE-TXN-E69F52AE-26020812
 UETR: a3e189c9-a0b2-42f2-8ae0-d70a6621929a
@@ -276,7 +276,7 @@ def generate_pay_pack():
     el.append(Paragraph(f"Issued by: {KORE_NAME} (Reg: {KORE_REG})", sub))
     el.append(Spacer(1, 2*mm))
     title = ParagraphStyle("T", parent=styles["Normal"], fontSize=12, fontName="Helvetica-Bold", textColor=colors.HexColor("#1a365d"), alignment=TA_CENTER, spaceAfter=2)
-    el.append(Paragraph("PAY PACK v77.7.7", title))
+    el.append(Paragraph("PAY PACK v777.7.7", title))
     el.append(Paragraph("Post Force Final Recon + Audit Pack + ULL Global Merge + GFO Finalize + Post-Transfer Completion", sub))
     el.append(Paragraph(f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", sub))
     el.append(Spacer(1, 4*mm))
@@ -294,7 +294,7 @@ def generate_pay_pack():
         [P("Settlement Type"), P("INTERNATIONAL - T+0 - GFO FORCE FINALIZED")],
         [P("Risk Classification"), P("INTERNATIONAL")],
         [P("Transaction Status"), PG("COMPLETE / FORCE-FINALIZED / POST-TRANSFER COMPLETE")],
-        [P("Pay Pack Version"), PB("v77.7.7")],
+        [P("Pay Pack Version"), PB("v777.7.7")],
     ]
     t = Table(rows, colWidths=[pw*0.25, pw*0.75])
     t.setStyle(ts_blue())
@@ -979,7 +979,7 @@ def generate_pay_pack():
         ft,
     ))
     el.append(Paragraph(
-        f"PAY PACK v77.7.7 | Post Force Final Recon + Audit + ULL Merge + GFO Finalize + Post-Transfer Complete | "
+        f"PAY PACK v777.7.7 | Post Force Final Recon + Audit + ULL Merge + GFO Finalize + Post-Transfer Complete | "
         f"{now.strftime('%Y-%m-%d %H:%M:%S UTC')} | Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
         ft,
     ))
@@ -987,7 +987,7 @@ def generate_pay_pack():
     el.append(Paragraph("CONFIDENTIAL - This document is issued by Kore Collective Pty Ltd and Deutsche Bank AG for authorized recipients only.", ft))
 
     doc.build(el)
-    print(f"Pay Pack PDF v77.7.7 generated: {pdf_path}")
+    print(f"Pay Pack PDF v777.7.7 generated: {pdf_path}")
     return pdf_path
 
 

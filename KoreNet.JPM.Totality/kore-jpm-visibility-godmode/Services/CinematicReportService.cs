@@ -154,7 +154,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     Metadata = new ReportMetadata
                     {
                         GeneratedBy = "KoreNet JPM Visibility God Mode",
-                        Version = "77.7.7",
+                        Version = "777.7.7",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
                         DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
@@ -336,7 +336,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     Metadata = new ReportMetadata
                     {
                         GeneratedBy = "KoreNet JPM Visibility God Mode",
-                        Version = "77.7.7",
+                        Version = "777.7.7",
                         Classification = request.Classification ?? "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
                         DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",

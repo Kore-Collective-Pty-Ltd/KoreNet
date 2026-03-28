@@ -561,7 +561,7 @@ namespace Common.Fabric.Services
                 IsLocked = isLocked,
                 LastAccessAt = response.Timestamp,
                 BatteryLevel = batteryLevel,
-                FirmwareVersion = response.Unit ?? "77.7.7"
+                FirmwareVersion = response.Unit ?? "777.7.7"
             };
         }
 
