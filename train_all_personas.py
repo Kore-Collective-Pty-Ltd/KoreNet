@@ -90,14 +90,27 @@ def train_all_personas_parallel():
     logger.info("=" * 80)
     
     personas = [
-        "Bryan Fury",
+        "General Benjii",
+        "Admiral Togo",
+        "Captain Benton",
+        "King Kong",
+        "Hachiko",
+        "Sentinel",
+        "KoreMesh",
+        "MASS",
         "Ananzi",
         "The Dominatrix",
-        "The Scribe",
-        "Frontliners",
-        "Hardkore Team",
+        "The Oracle",
         "Inspector Gadget",
+<<<<<<< HEAD
         "Sentinel"
+=======
+        "The Jurist",
+        "Bob the Builder",
+        "Lex",
+        "Bryan Fury",
+        "Lord Vader",
+>>>>>>> 5749b1f257e1f937f97a15a00c2658c334f7c689
     ]
     
     results = []

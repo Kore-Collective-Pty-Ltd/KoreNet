@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate pack ID
-                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate pack hash for verification
                 var packData = $"{packId}|{request.BankProfile}|{request.PackType}|{DateTime.UtcNow:O}";
@@ -98,7 +98,6 @@ namespace KoreNet.API.Controllers
                     "RECOGNITION_GENERATE: Created pack {PackId} for {BankProfile} with {FormatCount} formats",
                     packId, request.BankProfile, formats.Count);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -121,7 +120,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_GET: Retrieving pack {PackId}", packId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -138,7 +136,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_LIST: Listing packs for {BankProfile}", bankProfile);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -158,7 +155,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_DOWNLOAD: Downloading {Format} artifact for pack {PackId}", format, packId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             var content = format.ToUpper() switch
             {

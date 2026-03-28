@@ -76,6 +76,91 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
 
+static bool IsMissingOrPlaceholder(string? value)
+{
+    if (string.IsNullOrWhiteSpace(value)) return true;
+    var trimmed = value.Trim();
+    return trimmed.StartsWith("${", StringComparison.Ordinal) ||
+           trimmed.StartsWith("#{", StringComparison.Ordinal) ||
+           trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
+}
+
+var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
+if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
+{
+    var contentRoot = builder.Environment.ContentRootPath;
+    var localConfigPath = Path.Combine(contentRoot, "config");
+    var repoRootConfigPath = Path.GetFullPath(Path.Combine(contentRoot, "..", "config"));
+    var resolvedConfigPath = Directory.Exists(localConfigPath)
+        ? localConfigPath
+        : repoRootConfigPath;
+
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Sentinel:ConfigBasePath"] = resolvedConfigPath
+    });
+}
+
+var resolvedBlobConnectionString =
+    builder.Configuration["Azure:Storage:ConnectionString"] ??
+    builder.Configuration["Azure:Blob:ConnectionString"] ??
+    builder.Configuration.GetConnectionString("AzureBlob") ??
+    Environment.GetEnvironmentVariable("Azure__Storage__ConnectionString") ??
+    Environment.GetEnvironmentVariable("Azure__Blob__ConnectionString") ??
+    Environment.GetEnvironmentVariable("ConnectionStrings__AzureBlob");
+
+if (!IsMissingOrPlaceholder(resolvedBlobConnectionString))
+{
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Azure:Storage:ConnectionString"] = resolvedBlobConnectionString,
+        ["ConnectionStrings:AzureBlob"] = resolvedBlobConnectionString
+    });
+}
+
+if (!string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.Configure<HostOptions>(options =>
+    {
+        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+    });
+}
+
+if (string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+{
+    var serviceBusConnectionString =
+        builder.Configuration.GetConnectionString("ServiceBus") ??
+        builder.Configuration["ConnectionStrings:ServiceBus"] ??
+        builder.Configuration["Messaging:ServiceBus:ConnectionString"] ??
+        builder.Configuration["AzureServiceBus:ConnectionString"] ??
+        builder.Configuration["MessageBus:ConnectionString"] ??
+        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus") ??
+        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString") ??
+        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") ??
+        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
+
+    if (IsMissingOrPlaceholder(serviceBusConnectionString))
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] Azure Service Bus connection string is required for event bus functionality. " +
+            "Set one of: ConnectionStrings:ServiceBus, Messaging:ServiceBus:ConnectionString, AzureServiceBus:ConnectionString, " +
+            "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
+    }
+
+    var graphTenantId = builder.Configuration["MicrosoftGraph:TenantId"] ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+    var graphClientId = builder.Configuration["MicrosoftGraph:ClientId"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+    var graphClientSecret = builder.Configuration["MicrosoftGraph:ClientSecret"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+
+    if (IsMissingOrPlaceholder(graphTenantId) ||
+        IsMissingOrPlaceholder(graphClientId) ||
+        IsMissingOrPlaceholder(graphClientSecret))
+    {
+        throw new InvalidOperationException(
+            "[PRODUCTION-ENFORCEMENT] Microsoft Graph credentials are required for production email functionality. " +
+            "Set MicrosoftGraph:TenantId/ClientId/ClientSecret or AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET.");
+    }
+}
+
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
         .AddService("korenet-orchestration", serviceVersion: "7.7.7"))
@@ -111,6 +196,15 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 
 
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
+builder.Services.Configure<Microsoft.Extensions.Hosting.HostOptions>(builder.Configuration.GetSection("HostOptions"));
+builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options =>
+{
+    options.BackgroundServiceExceptionBehavior = Microsoft.Extensions.Hosting.BackgroundServiceExceptionBehavior.Ignore;
+    options.ServicesStartConcurrently = true;
+    options.ServicesStopConcurrently = true;
+    options.StartupTimeout = TimeSpan.FromMinutes(10);
+    options.ShutdownTimeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
@@ -224,12 +318,17 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
     ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration["PostgreSQL:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING")
+    ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
 {
     koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb");
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb")
+        ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
+        ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING");
 }
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
@@ -1053,6 +1152,86 @@ builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.Services.WiseBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
+
+// Revolut - LICK-authenticated B2B integration (transfer, FX, high-value dual-sign)
+builder.Services.AddScoped<KoreNet.API.Services.IRevolutLickIntegrationService, KoreNet.API.Services.RevolutLickIntegrationService>();
+builder.Services.AddHttpClient("Revolut", client =>
+{
+    var endpoint = builder.Configuration["Revolut:Endpoint"] ?? "https://b2b.revolut.com/api/1.0";
+    client.BaseAddress = new Uri(endpoint);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Binance - Spot trading, crypto withdrawal, price feeds
+builder.Services.AddScoped<KoreNet.API.Services.IBinanceExchangeService, KoreNet.API.Services.BinanceExchangeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BinanceExchangeService>(client =>
+{
+    var baseUrl = builder.Configuration["Binance:BaseUrl"] ?? "https://api.binance.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Kraken - Spot trading, withdrawals, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IKrakenService, KoreNet.API.Services.KrakenService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KrakenService>(client =>
+{
+    var baseUrl = builder.Configuration["Kraken:BaseUrl"] ?? "https://api.kraken.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// OKX - Spot & derivatives trading, crypto withdrawal, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IOkxService, KoreNet.API.Services.OkxService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
+{
+    var baseUrl = builder.Configuration["OKX:BaseUrl"] ?? "https://www.okx.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// SpectraCoin - OAuth2 crypto exchange: merchant orders, ERC-20/TRC-20 withdrawals, rates
+builder.Services.AddScoped<KoreNet.API.Services.ISpectraCoinService, KoreNet.API.Services.SpectraCoinService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SpectraCoinService>(client =>
+{
+    var baseUrl = builder.Configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Paystack - Bearer-key African payment gateway: transactions, transfers, bank resolution
+builder.Services.AddScoped<KoreNet.API.Services.IPaystackService, KoreNet.API.Services.PaystackService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.PaystackService>(client =>
+{
+    var baseUrl = builder.Configuration["Paystack:BaseUrl"] ?? "https://api.paystack.co";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// PayShap - South Africa instant payment rail (PASA/SARB): credit push, RTP, proxy, QR
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
+{
+    var baseUrl = builder.Configuration["PayShap:ApiBaseUrl"] ?? "https://api.korenet.cloud/payshap";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+
+// ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
+builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.ForumPayService>(client =>
+{
+    var baseUrl = builder.Configuration["ForumPay:BaseUrl"] ?? "https://api.forumpay.com/pay/v2";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Coinbase - HMAC-authenticated Advanced Trade + Wallet API: accounts, orders, send, credentials
+builder.Services.AddScoped<KoreNet.API.Services.ICoinbaseService, KoreNet.API.Services.CoinbaseService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CoinbaseService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.coinbase.com");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 // RemyAlchemy - Alchemy API integration as bridge to Vale liquidity system
 // Supports ERC20 (USDT, USDC) and ETH transfers via Ethereum mainnet

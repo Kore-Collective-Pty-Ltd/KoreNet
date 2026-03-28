@@ -47,7 +47,7 @@ namespace Common.Fabric.Compliance
                 // Derive master key from environment variable or use secure default derivation
                 var keySource = Environment.GetEnvironmentVariable("TRAVEL_RULE_MASTER_KEY") 
                     ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: TRAVEL_RULE_MASTER_KEY or KORE_LICK_HMAC_KEY must be configured. No default keys allowed.");
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: TRAVEL_RULE_MASTER_KEY or KORE_LICK_HMAC_KEY must be configured.");
                 
                 using var sha256 = SHA256.Create();
                 _masterKey = sha256.ComputeHash(Encoding.UTF8.GetBytes(keySource));

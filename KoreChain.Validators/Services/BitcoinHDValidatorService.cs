@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinHDValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinHD",
-                   configuration["KoreChain:Validators:BitcoinHD:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinHD:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinHD:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinHD:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinHD:PrivateKey"])
         {
         }

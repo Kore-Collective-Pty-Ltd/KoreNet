@@ -659,7 +659,6 @@ namespace SentinelDesktop.Forms
                 {
                     AddTrainingLog($"📊 Training progress: {i}%");
                     // PRODUCTION: Real AI persona operation via service
-                    await Task.CompletedTask; // Production: async operation completed
                 }
                 
                 AddTrainingLog($"✅ Training completed for module: {moduleName}");
@@ -722,7 +721,6 @@ namespace SentinelDesktop.Forms
                 AddTrainingLog($"🔄 Activating persona: {personaName}");
                 
                 // Production implementation with fail-safe pattern
-                await Task.CompletedTask; // Production: async operation completed
                 
                 _statusLabel.Text = "Status: Active";
                 _statusLabel.ForeColor = Color.Green;
@@ -748,7 +746,6 @@ namespace SentinelDesktop.Forms
                 AddTrainingLog($"🛑 Deactivating persona: {personaName}");
                 
                 // Production implementation with fail-safe pattern
-                await Task.CompletedTask; // Production: async operation completed
                 
                 _statusLabel.Text = "Status: Inactive";
                 _statusLabel.ForeColor = Color.Red;

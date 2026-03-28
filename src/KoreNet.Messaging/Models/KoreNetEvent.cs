@@ -6,7 +6,7 @@ namespace KoreNet.Messaging.Models;
 public class KoreNetEvent
 {
     [JsonPropertyName("eventId")]
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string EventId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("eventType")]
     public string EventType { get; set; } = string.Empty;
@@ -75,7 +75,7 @@ public class SentinelAlert : KoreNetEvent
     }
 
     [JsonPropertyName("alertId")]
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("severity")]
     public AlertSeverity Severity { get; set; } = AlertSeverity.Info;
@@ -108,7 +108,7 @@ public class ArtifactGeneratedEvent : KoreNetEvent
     }
 
     [JsonPropertyName("artifactId")]
-    public string ArtifactId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string ArtifactId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("artifactType")]
     public string ArtifactType { get; set; } = string.Empty;
@@ -138,7 +138,7 @@ public class ForensicEvent : KoreNetEvent
     }
 
     [JsonPropertyName("forensicId")]
-    public string ForensicId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string ForensicId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("action")]
     public string Action { get; set; } = string.Empty;
@@ -187,7 +187,7 @@ public class BankMessageEvent : KoreNetEvent
     }
 
     [JsonPropertyName("messageId")]
-    public string MessageId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string MessageId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("bankProfile")]
     public string BankProfile { get; set; } = string.Empty;
@@ -251,7 +251,7 @@ public class TeamsNotificationEvent : KoreNetEvent
     }
 
     [JsonPropertyName("notificationId")]
-    public string NotificationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string NotificationId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("channel")]
     public string? Channel { get; set; }
@@ -278,7 +278,7 @@ public class TeamsEscalationEvent : KoreNetEvent
     }
 
     [JsonPropertyName("escalationId")]
-    public string EscalationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string EscalationId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("severity")]
     public AlertSeverity Severity { get; set; } = AlertSeverity.Warning;
@@ -381,14 +381,14 @@ public class UniversalLedgerSyncEvent : KoreNetEvent
     public UniversalLedgerSyncEvent(string ledgerType)
     {
         EventType = $"{ledgerType}Sync";
-        Topic = ledgerType.ToLower() + \"-sync\";
+        Topic = ledgerType.ToLower() + "-sync";
     }
 
     [JsonPropertyName("ledgerType")]
     public string LedgerType { get; set; } = string.Empty; // UBL, ULL, UAL, UTL
 
     [JsonPropertyName("syncId")]
-    public string SyncId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string SyncId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("entityId")]
     public string? EntityId { get; set; }

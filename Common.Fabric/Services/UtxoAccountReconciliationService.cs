@@ -222,14 +222,12 @@ namespace Common.Fabric.Services
         public async Task<AccountState> GetAccountStateAsync(string accountId)
         {
             // PRODUCTION: Real database lookup via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _accountStates.TryGetValue(accountId, out var state) ? state : null;
         }
 
         public async Task<UtxoState> GetUtxoStateAsync(string txid, int outputIndex)
         {
             // PRODUCTION: Real database lookup via repository
-            await Task.CompletedTask; // Production: async operation completed
             var key = $"{txid}:{outputIndex}";
             return _utxoStates.TryGetValue(key, out var state) ? state : null;
         }
@@ -237,7 +235,6 @@ namespace Common.Fabric.Services
         public async Task<bool> MarkUtxoAsSpentAsync(string txid, int outputIndex, string spendingTxid)
         {
             // PRODUCTION: Real database update via repository
-            await Task.CompletedTask; // Production: async operation completed
             
             var key = $"{txid}:{outputIndex}";
             if (_utxoStates.TryGetValue(key, out var utxoState))
@@ -263,7 +260,6 @@ namespace Common.Fabric.Services
         public async Task<bool> CreditAccountAsync(string accountId, double amount, string reference)
         {
             // PRODUCTION: Real database update via repository
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_accountStates.TryGetValue(accountId, out var accountState))
             {
@@ -296,7 +292,6 @@ namespace Common.Fabric.Services
         public async Task<bool> DebitAccountAsync(string accountId, double amount, string reference)
         {
             // PRODUCTION: Real database update via repository
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!_accountStates.TryGetValue(accountId, out var accountState))
             {
@@ -337,7 +332,6 @@ namespace Common.Fabric.Services
         public async Task<List<PendingReconciliation>> GetPendingReconciliationsAsync()
         {
             // PRODUCTION: Real database query via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _pendingReconciliations.Values
                 .Where(p => p.Status == ReconciliationStatus.PendingConfirmations)
                 .ToList();
@@ -346,7 +340,6 @@ namespace Common.Fabric.Services
         public async Task<bool> ResolvePendingReconciliationAsync(string reconciliationId, ReconciliationStatus status)
         {
             // PRODUCTION: Real database update via repository
-            await Task.CompletedTask; // Production: async operation completed
 
             if (_pendingReconciliations.TryGetValue(reconciliationId, out var pending))
             {
