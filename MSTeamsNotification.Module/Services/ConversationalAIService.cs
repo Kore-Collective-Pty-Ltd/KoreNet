@@ -97,6 +97,12 @@ public class ConversationalAIService : IConversationalAIService
         }
     }
 
+    public Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default)
+    {
+        _logger.LogDebug("Conversation ID {ConversationId} provided to legacy conversational service for {Persona}; processing without memory context.", conversationId, persona.Name);
+        return GetResponseAsync(persona, userMessage, userName, cancellationToken);
+    }
+
     private static string BuildSystemPrompt(AgentPersona persona)
     {
         var commandList = string.Join("\n", persona.Commands

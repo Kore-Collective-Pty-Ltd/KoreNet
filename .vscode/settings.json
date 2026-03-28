@@ -24,5 +24,6 @@
     "chat.mcp.gallery.enabled": true,
     "chat.mcp.assisted.nuget.enabled": true,
     "chat.includeReferencedInstructions": true,
-    "chat.allowAnonymousAccess": true
+    "chat.allowAnonymousAccess": true,
+    "prompty.currentModelConfiguration": "default"
 }
