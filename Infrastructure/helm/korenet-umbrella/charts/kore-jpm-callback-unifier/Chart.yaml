@@ -2,8 +2,8 @@ apiVersion: v2
 name: kore-jpm-callback-unifier
 description: Unified Webhook and Callback Management System
 type: application
-version: 7777.7.7
-appVersion: "7777.7.7"
+version: 77777.7.7
+appVersion: "77777.7.7"
 keywords:
   - korenet
   - jpm

@@ -37,7 +37,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/controlcenter:7777.7.7-backend:latest"
+          image: "korenetsacr.azurecr.io/controlcenter:77777.7.7-backend:latest"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
