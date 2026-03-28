@@ -13,7 +13,6 @@ namespace MSTeamsNotification.Module.Services;
 public interface IConversationalAIService
 {
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
-    Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
 }
 
 public class ConversationalAIService : IConversationalAIService
@@ -95,12 +94,6 @@ public class ConversationalAIService : IConversationalAIService
             _logger.LogError(ex, "[{Persona}] Azure OpenAI call failed: {Message}", persona.Name, ex.Message);
             return GetFallbackResponse(persona, userMessage);
         }
-    }
-
-    public Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default)
-    {
-        _logger.LogDebug("Conversation ID {ConversationId} provided to legacy conversational service for {Persona}; processing without memory context.", conversationId, persona.Name);
-        return GetResponseAsync(persona, userMessage, userName, cancellationToken);
     }
 
     private static string BuildSystemPrompt(AgentPersona persona)
