@@ -137,17 +137,26 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             {
                 if (_sender == null)
                 {
-                    var newClient = Activator.CreateInstance(clientType, _connectionString);
-                    var createSenderMethod = clientType.GetMethod("CreateSender", new[] { typeof(string) });
-                    var newSender = createSenderMethod?.Invoke(newClient, new object[] { _topicName });
-                    if (newSender != null)
+                    object? newClient = null;
+                    try
                     {
-                        _client = newClient;
-                        _sender = newSender;
+                        newClient = Activator.CreateInstance(clientType, _connectionString);
+                        var createSenderMethod = clientType.GetMethod("CreateSender", new[] { typeof(string) });
+                        var newSender = createSenderMethod?.Invoke(newClient, new object[] { _topicName });
+                        if (newSender != null)
+                        {
+                            _client = newClient;
+                            _sender = newSender;
+                        }
+                        else
+                        {
+                            (newClient as IDisposable)?.Dispose();
+                        }
                     }
-                    else if (newClient is IDisposable disposable)
+                    catch
                     {
-                        disposable.Dispose();
+                        (newClient as IDisposable)?.Dispose();
+                        throw;
                     }
                 }
             }
@@ -212,16 +221,17 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         var httpEndpoint = endpoint.Replace("sb://", "https://");
         var url = $"{httpEndpoint}/{_topicName}/messages";
 
-        var sasToken = GenerateSasToken(httpEndpoint.Replace("https://", ""), keyName, key);
+        var resourceUri = httpEndpoint.Replace("https://", "") + "/" + _topicName;
+        var sasToken = GenerateSasToken(resourceUri, keyName, key);
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Headers.Add("Authorization", sasToken);
-
-        var content = new StringContent(messageBody, System.Text.Encoding.UTF8, "application/json");
-        content.Headers.Add("BrokerProperties", JsonSerializer.Serialize(new
+        request.Headers.Add("BrokerProperties", JsonSerializer.Serialize(new
         {
             Label = $"error.{errorEvent.Severity.ToLowerInvariant()}.{errorEvent.ServiceName}",
             MessageId = errorEvent.ErrorId
         }));
+
+        var content = new StringContent(messageBody, System.Text.Encoding.UTF8, "application/json");
         request.Content = content;
 
         using var response = await _httpClient.SendAsync(request, cancellationToken);
