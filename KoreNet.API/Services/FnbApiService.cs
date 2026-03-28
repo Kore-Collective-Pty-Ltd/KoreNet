@@ -365,22 +365,3 @@ namespace KoreNet.API.Services
     }
 
 }
-
-            var response = await _httpClient.PostAsync("/auth/oauth2/token", tokenRequest);
-
-            response.EnsureSuccessStatusCode();
-
-
-
-            var content = await response.Content.ReadAsStringAsync();
-
-            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
-
-            return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("Failed to get access token"); // Production: configuration required
-
-        }
-
-    }
-
-}
-
