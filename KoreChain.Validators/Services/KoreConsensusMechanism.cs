@@ -160,7 +160,7 @@ namespace KoreChain.Validators.Services
         private async Task<string[]> GetAuthorizedValidators()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new string[]();
+            return Array.Empty<string>();
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
