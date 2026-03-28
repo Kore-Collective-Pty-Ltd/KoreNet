@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 2
 image:
   repository: korecollective.azurecr.io/korenet-cross-vault-arbitrage
-  tag: "7777.7.7"
+  tag: "77777.7.7"
   pullPolicy: IfNotPresent
 resources:
   limits:
