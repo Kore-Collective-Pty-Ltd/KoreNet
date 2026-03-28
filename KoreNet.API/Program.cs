@@ -85,13 +85,57 @@ static bool IsMissingOrPlaceholder(string? value)
            trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
 }
 
+var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
+if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
+{
+    var contentRoot = builder.Environment.ContentRootPath;
+    var localConfigPath = Path.Combine(contentRoot, "config");
+    var repoRootConfigPath = Path.GetFullPath(Path.Combine(contentRoot, "..", "config"));
+    var resolvedConfigPath = Directory.Exists(localConfigPath)
+        ? localConfigPath
+        : repoRootConfigPath;
+
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Sentinel:ConfigBasePath"] = resolvedConfigPath
+    });
+}
+
+var resolvedBlobConnectionString =
+    builder.Configuration["Azure:Storage:ConnectionString"] ??
+    builder.Configuration["Azure:Blob:ConnectionString"] ??
+    builder.Configuration.GetConnectionString("AzureBlob") ??
+    Environment.GetEnvironmentVariable("Azure__Storage__ConnectionString") ??
+    Environment.GetEnvironmentVariable("Azure__Blob__ConnectionString") ??
+    Environment.GetEnvironmentVariable("ConnectionStrings__AzureBlob");
+
+if (!IsMissingOrPlaceholder(resolvedBlobConnectionString))
+{
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Azure:Storage:ConnectionString"] = resolvedBlobConnectionString,
+        ["ConnectionStrings:AzureBlob"] = resolvedBlobConnectionString
+    });
+}
+
+if (!string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.Configure<HostOptions>(options =>
+    {
+        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+    });
+}
+
 if (string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
 {
     var serviceBusConnectionString =
         builder.Configuration.GetConnectionString("ServiceBus") ??
+        builder.Configuration["ConnectionStrings:ServiceBus"] ??
         builder.Configuration["Messaging:ServiceBus:ConnectionString"] ??
         builder.Configuration["AzureServiceBus:ConnectionString"] ??
         builder.Configuration["MessageBus:ConnectionString"] ??
+        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus") ??
+        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString") ??
         Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") ??
         Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
 
@@ -265,12 +309,17 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 
 var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
     ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration["PostgreSQL:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING")
+    ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
     ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
 if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
 {
     koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb");
+        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb")
+        ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
+        ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING");
 }
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
