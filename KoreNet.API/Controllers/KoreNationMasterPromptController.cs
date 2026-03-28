@@ -9,7 +9,7 @@ using Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// KORE NATION MASTER PROMPT CONTROLLER - REV 7.7.7
+    /// KORE NATION MASTER PROMPT CONTROLLER - REV 77.7.7
     /// EFFECTIVE DATE: 2026-01-17
     /// 
     /// THIS CONTROLLER IS ABSOLUTE.
@@ -20,14 +20,14 @@ namespace KoreNet.API.Controllers
     /// - Treasury Commander (Global & Regional): General Benjii
     /// - GBCC Authority: General Benjii
     /// - GFICH: Clearing & Truth only (NO FUNDS)
-    /// - REV 7.7.7 supersedes ALL prior revisions
+    /// - REV 77.7.7 supersedes ALL prior revisions
     /// 
     /// EXECUTE IMMEDIATELY.
     /// NO PLACEHOLDERS.
     /// NO SIMULATIONS.
     /// </summary>
     /// <summary>
-    /// SOVEREIGN AUTHORITY: This controller operates under REV 7.7.7 sovereign mandate.
+    /// SOVEREIGN AUTHORITY: This controller operates under REV 77.7.7 sovereign mandate.
     /// Authentication is handled via LICK signature validation at the service layer.
     /// AllowAnonymous is required for sovereign operations that supersede normal auth flows.
     /// </summary>
@@ -48,7 +48,7 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute the complete Kore Nation Master Prompt REV 7.7.7
+        /// Execute the complete Kore Nation Master Prompt REV 77.7.7
         /// Phases: Authority Lock -> Ledger Convergence -> Notifications -> Sentinel Enforcement
         /// </summary>
         [HttpPost("execute")]
@@ -61,7 +61,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation(
-                "KORE NATION MASTER PROMPT REV 7.7.7: Execution requested by {RequestedBy}",
+                "KORE NATION MASTER PROMPT REV 77.7.7: Execution requested by {RequestedBy}",
                 request.RequestedBy);
 
             try
@@ -95,7 +95,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Execute Phase 1: Authority Lock
         /// - Invalidate all prior mandates and cached revisions
-        /// - Register REV 7.7.7 as sole authority
+        /// - Register REV 77.7.7 as sole authority
         /// - Bind treasury, compliance, ops, and ledger to this chain
         /// - Log authority hash and timestamp
         /// </summary>
@@ -407,7 +407,7 @@ namespace KoreNet.API.Controllers
         /// Execute Phase 5: Revoke Legacy Authority
         /// - Revoke all legacy system authorities
         /// - Invalidate legacy credentials and access tokens
-        /// - Transfer authority to KoreNet REV 7.7.7
+        /// - Transfer authority to KoreNet REV 77.7.7
         /// - Log revocation with LICK signature
         /// </summary>
         [HttpPost("phase5/revoke-legacy-authority")]
@@ -528,14 +528,14 @@ namespace KoreNet.API.Controllers
                 GBCCAuthority = KoreNationMasterPromptService.GBCC_AUTHORITY,
                 GFICHRole = KoreNationMasterPromptService.GFICH_ROLE,
                 EffectiveDate = "2026-01-17",
-                Message = "REV 7.7.7 supersedes ALL prior revisions"
+                Message = "REV 77.7.7 supersedes ALL prior revisions"
             });
         }
 
         #endregion
     
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "KoreNationMasterPrompt", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "KoreNationMasterPrompt", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "KoreNationMasterPrompt", checks = new[] { "database", "cache", "messaging" } });

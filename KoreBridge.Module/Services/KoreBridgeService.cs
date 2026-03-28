@@ -39,7 +39,7 @@ public class KoreBridgeService : IKoreBridgeService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
 
     // Bridge Management
     public async Task<Bridge> CreateBridgeAsync(CreateBridgeRequest request)

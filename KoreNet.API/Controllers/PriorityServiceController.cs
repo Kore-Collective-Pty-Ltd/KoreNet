@@ -396,7 +396,7 @@ namespace KoreNet.API.Controllers
         }
     
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "PriorityService", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "PriorityService", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "PriorityService", checks = new[] { "database", "cache", "messaging" } });

@@ -215,7 +215,7 @@ public class SwiftAllianceLite2Controller : ControllerBase
         {
             service = "SwiftAllianceLite2Pipeline",
             status = "operational",
-            version = "7.7.7",
+            version = "77.7.7",
             networkConnection = "alliance_lite2",
             capabilities = new[]
             {

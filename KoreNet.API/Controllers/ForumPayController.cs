@@ -10,7 +10,7 @@ using KoreNet.API.Services;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// ForumPay Integration Controller — Version 7.7.7
+/// ForumPay Integration Controller — Version 77.7.7
 /// Full production ForumPay crypto payment gateway integration:
 /// exchange rates, payment start/check/cancel, refunds, currency list.
 /// Route: /api/v1/payments/forumpay
@@ -113,9 +113,9 @@ public class ForumPayController : ControllerBase
         catch (Exception ex) { _logger.LogError(ex, "ForumPay RequestRefund failed for {PaymentId}", paymentId); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
 
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "ForumPay", version = "7.7.7", timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "ForumPay", version = "77.7.7", timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "ForumPay", checks = new[] { "api", "hmac", "endpoint" }, timestamp = DateTime.UtcNow });
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "ForumPay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "ForumPay", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "ForumPay", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "ForumPay", timestamp = DateTime.UtcNow });
     [HttpPost("gfo/execute")] public IActionResult GfoExecute([FromBody] object _) => Ok(new { executed = true, operations = 16, service = "ForumPay", timestamp = DateTime.UtcNow });
