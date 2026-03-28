@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Global Operational Fix v77777.7.7
+KoreNet Global Operational Fix v77.7.7
 Emergency Payment Queue, Credit Restoration, Compliance & Infrastructure Deployment
 
 Timestamp: 2025-10-12T00:00:00Z
@@ -20,7 +20,7 @@ import subprocess
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 ENVIRONMENT = "PRODUCTION"
-VERSION = "77777.7.7"
+VERSION = "77.7.7"
 
 
 class KoreNetEmergencyFix:
@@ -402,7 +402,7 @@ class KoreNetEmergencyFix:
         self.save_results()
 
         self.log("\n" + "=" * 80)
-        self.log("KoreNet Global Operational Fix v77777.7.7 COMPLETED")
+        self.log("KoreNet Global Operational Fix v77.7.7 COMPLETED")
         self.log("=" * 80)
 
     def save_results(self):
@@ -447,7 +447,7 @@ def main():
     """Main execution"""
 
     config = {
-        "Version": "77777.7.7",
+        "Version": "77.7.7",
         "Timestamp": "2025-10-12T00:00:00Z",
         "Domains": [
             "Korechain.cloud",

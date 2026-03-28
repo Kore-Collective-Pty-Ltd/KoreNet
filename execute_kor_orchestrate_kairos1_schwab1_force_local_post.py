@@ -17,7 +17,7 @@ Workflow per payment:
 - Reinstate pairings -> settlement confirmation
 - Reconciliation (GL vs Messages vs ACKs)
 - Anchor resync hash to ULL
-- Generate comprehensive Pay Pack PDF v77777.7.7 with force post confirmation
+- Generate comprehensive Pay Pack PDF v77.7.7 with force post confirmation
 
 NO SIMULATION - PRODUCTION MODE ONLY
 """
@@ -795,7 +795,7 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     story.append(Paragraph("KORE ORCHESTRATOR - FORCE LOCAL POST", center_bold))
     story.append(Paragraph("ACCOUNT FORCE LOCAL POST CONFIRMATION", ParagraphStyle('Sub', fontName='Helvetica', fontSize=10, alignment=TA_CENTER)))
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"Pay Pack PDF v77777.7.7 | {datetime_str}", ParagraphStyle('Ver', fontName='Helvetica', fontSize=9, alignment=TA_CENTER, textColor=colors.gray)))
+    story.append(Paragraph(f"Pay Pack PDF v77.7.7 | {datetime_str}", ParagraphStyle('Ver', fontName='Helvetica', fontSize=9, alignment=TA_CENTER, textColor=colors.gray)))
     story.append(Spacer(1, 15))
 
     cover_data = [
@@ -1174,7 +1174,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     black_bg = ParagraphStyle('BlackScreen', fontName='Courier', fontSize=7, leading=9,
                               textColor=colors.HexColor('#00FF00'), backColor=colors.black)
     black_lines = [
-        f"KORENET SWIFT TERMINAL v10.7.7 | SESSION: {SESSION_ID}",
+        f"KORENET SWIFT TERMINAL v77.7.7 | SESSION: {SESSION_ID}",
         f"DATE: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S')} UTC",
         "=" * 70,
         f"FORCE LOCAL POST EXECUTION - {ctx.label}",

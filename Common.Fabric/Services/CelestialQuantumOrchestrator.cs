@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Celestial Quantum Orchestrator - Genesis State Integration Spine
-    /// Version: 77777.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 77.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Unified orchestration service providing:
     /// - Service Registry with parallel 20 health aggregation
@@ -388,7 +388,7 @@ namespace Common.Fabric.Services
                 StatusId = statusId,
                 CurrentState = _currentState,
                 LastStateTransition = _lastStateTransition,
-                Version = "77777.7.7",
+                Version = "77.7.7",
                 Edition = "Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military",
                 TotalServices = healthResult.TotalServices,
                 HealthyServices = healthResult.HealthyServices,
@@ -940,7 +940,7 @@ namespace Common.Fabric.Services
         public string StatusId { get; set; } = string.Empty;
         public CelestialQuantumState CurrentState { get; set; }
         public DateTime LastStateTransition { get; set; }
-        public string Version { get; set; } = "77777.7.7";
+        public string Version { get; set; } = "77.7.7";
         public string Edition { get; set; } = string.Empty;
         public int TotalServices { get; set; }
         public int HealthyServices { get; set; }

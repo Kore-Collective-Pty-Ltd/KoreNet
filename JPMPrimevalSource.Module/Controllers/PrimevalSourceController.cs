@@ -66,7 +66,7 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new
             {
                 module = "JPMPrimevalSource",
-                version = "77777.7.7",
+                version = "77.7.7",
                 status = "OPERATIONAL",
                 totalPhases = _flowEngine.TotalPhases,
                 totalSteps = _flowEngine.TotalSteps,

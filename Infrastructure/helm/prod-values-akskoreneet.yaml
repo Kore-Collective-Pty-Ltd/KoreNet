@@ -179,10 +179,10 @@ lick:
 
 licksovereign:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/licksovereign
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -271,8 +271,8 @@ paylockx-monitor:
         hosts:
           - monitor.korenet.cloud
   image:
-    repository: korenetsacr.azurecr.io/paylockx-frontend:77777.7.7
-    tag: "77777.7.7"
+    repository: korenetsacr.azurecr.io/paylockx-frontend:77.7.7
+    tag: "77.7.7"
     pullPolicy: Always
 
 controlcenter:
@@ -425,10 +425,10 @@ bitcoin-service:
 
 cryptohost-service:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/cryptohost-service:77777.7.7
-    tag: "77777.7.7"
+    repository: korenetsacr.azurecr.io/cryptohost-service:77.7.7
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -478,11 +478,11 @@ cert-manager:
 
 kores2siban:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -544,10 +544,10 @@ kores2siban:
 
 korecard:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecard
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -607,10 +607,10 @@ korecard:
 
 korecardgateway:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecardgateway
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -645,10 +645,10 @@ korecardgateway:
 
 korecardorchestrator:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korecardorchestrator
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -672,10 +672,10 @@ korecardorchestrator:
 
 cardprocessor:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardprocessor
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -706,10 +706,10 @@ cardprocessor:
 
 cardtokenvault:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardtokenvault
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -735,10 +735,10 @@ cardtokenvault:
 
 cardcorrespondence:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardcorrespondence
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -755,10 +755,10 @@ cardcorrespondence:
 
 cardportal:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/cardportal
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -786,10 +786,10 @@ cardportal:
 
 card:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/card
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -808,10 +808,10 @@ card:
 
 liquiditycard:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/liquiditycard
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -830,10 +830,10 @@ liquiditycard:
 
 korevirtualcardmanager:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korevirtualcardmanager
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -852,10 +852,10 @@ korevirtualcardmanager:
 
 koreone-card-issuance:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreone-card-issuance
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -881,10 +881,10 @@ koreone-card-issuance:
 
 credential-lifecycle:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/credential-lifecycle
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -914,10 +914,10 @@ credential-lifecycle:
 
 validation:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -949,10 +949,10 @@ validation:
 
 validation-gate:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation-gate
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -969,10 +969,10 @@ validation-gate:
 
 security-enforcement:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/security-enforcement
-    tag: "77777.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   env:
     - name: ASPNETCORE_ENVIRONMENT

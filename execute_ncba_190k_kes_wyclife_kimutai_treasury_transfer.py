@@ -810,7 +810,7 @@ def generate_comprehensive_pdf(transfer_data, ssi, lick_auth, mt103, pacs008, pa
         alignment=TA_CENTER
     )
     story.append(Paragraph("This document is digitally signed and blockchain-anchored.", footer_style))
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v77777.7.7", footer_style))
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v77.7.7", footer_style))
     story.append(Paragraph(f"Generated: {transfer_data['timestamp']}", footer_style))
     
     doc.build(story)

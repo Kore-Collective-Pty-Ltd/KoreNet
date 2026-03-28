@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Visibility Controller - handles /api/visibility/* routes.
     /// Provides sync endpoints for Omnivision, UV, and all KoreNet visibility subsystems.
-    /// Version 77777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
+    /// Version 77.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
     /// </summary>
     [ApiController]
     [Route("api/visibility")]
@@ -148,15 +148,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Visibility", timestamp = DateTime.UtcNow, version = "77777.7.7" });
+        public IActionResult Health() => Ok(new { status = "healthy", service = "Visibility", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Visibility", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Visibility", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Visibility", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Visibility", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
