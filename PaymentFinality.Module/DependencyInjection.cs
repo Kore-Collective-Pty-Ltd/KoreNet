@@ -12,7 +12,7 @@ namespace PaymentFinality.Module
     /// <summary>
     /// Dependency injection configuration for Payment Finality module.
     /// 
-    /// Version 7777.7.7 - Production Ready
+    /// Version 77.7.7 - Production Ready
     
     /// All services use real external integrations.
     /// 

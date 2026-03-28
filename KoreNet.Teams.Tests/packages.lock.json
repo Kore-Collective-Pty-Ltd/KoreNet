@@ -855,7 +855,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.Extensions.Configuration": "[9.0.0, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[9.0.0, )",
           "Microsoft.Extensions.Configuration.Binder": "[9.0.0, )",
@@ -868,7 +868,7 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.0, )",
           "System.Text.Json": "[9.0.0, )"
         }
@@ -881,9 +881,9 @@
           "Azure.Security.KeyVault.Certificates": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Azure.Storage.Blobs": "[12.21.2, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Config": "[10.7.7, )",
-          "KoreNet.Shared": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Config": "[77.7.7, )",
+          "KoreNet.Shared": "[77.7.7, )",
           "Microsoft.Extensions.Caching.Memory": "[9.0.0, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[9.0.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.0, )",

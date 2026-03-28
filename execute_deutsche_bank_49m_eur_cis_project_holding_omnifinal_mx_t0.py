@@ -31,7 +31,7 @@ Workflow:
 6. Post-transfer completion (fund release -> vault pairing dissolution -> master vault sync -> ULL broadcast -> pairing reinstatement -> settlement confirmation -> final ULL sync)
 7. Account Orchestrator (global account discovery -> validation -> balance sync -> ledger reconcile -> nostro/vostro sync -> treasury sync -> escrow verify -> compliance check -> ULL broadcast -> global finalize)
 8. KIP Resync (detect-and-complete strategy)
-9. Pay Pack PDF v77777.7.7 Sender Branded (Deutsche Bank AG) generation
+9. Pay Pack PDF v77.7.7 Sender Branded (Deutsche Bank AG) generation
 
 NO MOCKS OR SIMULATIONS - Production mode only
 """
@@ -1212,7 +1212,7 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
     logger.info("Phase 10: Release Codes")
     release_codes = generate_release_codes(transfer_id, PAYMENT_AMOUNT, BENEFICIARY["name"])
 
-    logger.info("Phase 11: Generating Pay Pack PDF v77777.7.7 Sender Branded")
+    logger.info("Phase 11: Generating Pay Pack PDF v77.7.7 Sender Branded")
     from generate_deutsche_bank_49m_eur_cis_project_holding_pay_pack_v777 import (
         generate_final_pack_for_transaction,
         TX_49M_EUR_CIS_PROJECT_HOLDING,

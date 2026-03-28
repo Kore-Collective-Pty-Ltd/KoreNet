@@ -174,7 +174,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
         "title": "TRANSACTION EXECUTION - CITIBANK TREASURY",
         "content": (
             f"{'='*72}\n"
-            f" KORENET SOVEREIGN TERMINAL v77777.7.7\n"
+            f" KORENET SOVEREIGN TERMINAL v77.7.7\n"
             f" SESSION: {SESSION_ID} | NODE: CITI-TREASURY-PRIMARY\n"
             f"{'='*72}\n"
             f" > TRANSFER STATUS: EXECUTED\n"
@@ -213,7 +213,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
         "title": "BALANCE VERIFICATION - ABSA UGANDA",
         "content": (
             f"{'='*72}\n"
-            f" KORENET LEDGER TERMINAL v77777.7.7\n"
+            f" KORENET LEDGER TERMINAL v77.7.7\n"
             f" SESSION: {SESSION_ID} | NODE: ABSA-UG-LEDGER\n"
             f"{'='*72}\n"
             f" > ACCOUNT: {TRANSFER['beneficiary']['account_number']}\n"

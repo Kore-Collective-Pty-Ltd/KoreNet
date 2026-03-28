@@ -16,7 +16,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// REAL-TIME EXECUTIVE DASHBOARD SERVICE (Section 8)
-    /// Version: 77777.7.7
+    /// Version: 77.7.7
     /// 
     /// Dashboard: Settlement Truth Control Panel
     /// 

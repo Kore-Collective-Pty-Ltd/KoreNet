@@ -26,7 +26,7 @@ NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-09
-Version: 77777.7.7
+Version: 77.7.7
 """
 
 import hashlib

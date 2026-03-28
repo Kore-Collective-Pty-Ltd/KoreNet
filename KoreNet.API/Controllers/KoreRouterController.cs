@@ -81,7 +81,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KoreRouter",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 activeRoutes = 12,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -150,7 +150,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "KoreRouter",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "KoreRouter",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
