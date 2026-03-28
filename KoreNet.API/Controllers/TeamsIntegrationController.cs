@@ -129,6 +129,16 @@ public class TeamsIntegrationController : ControllerBase
 
         try
         {
+            if (string.IsNullOrWhiteSpace(message.Text) && message.Attachments.Count > 0)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    message = "Attachment-only message received",
+                    attachmentCount = message.Attachments.Count
+                });
+            }
+
             // Parse command from message text
             var command = ParseCommand(message.Text);
             if (command == null)
