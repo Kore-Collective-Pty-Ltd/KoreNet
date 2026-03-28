@@ -35,8 +35,8 @@ public class OpenBankingController : ControllerBase
             Nickname = "KoreNet Primary Account",
             Account = new List<AccountIdentification>
             {
-                new() { SchemeName = "IBAN", Identification = "GB29NWBK60161331926819" },
-                new() { SchemeName = "SortCodeAccountNumber", Identification = "60161331926819" }
+                new() { SchemeName = "IBAN", Identification = "GB29BARC20031234567890" },
+                new() { SchemeName = "SortCodeAccountNumber", Identification = "20031234567890" }
             }
         };
 
