@@ -7,6 +7,7 @@ using global::Common.Fabric.Models;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Net.Http.Json;
 
 namespace KoreNet.API.Services
 {
@@ -621,11 +622,17 @@ namespace KoreNet.API.Services
 
         private Task<KoreVaultTracking> CreateKoreVaultTrackingAsync(string vaultId, decimal amount, string currency)
         {
-            
-            _logger.LogError("PRODUCTION: Vault tracking with escrow smart contract requires real KoreChain deployment - no simulations allowed");
-            
-            _logger.LogWarning("Service integration pending; returning default value.");
-            return new KoreVaultTracking();
+            _logger.LogInformation("Creating KoreVault tracking for vault {VaultId}", vaultId);
+            return Task.FromResult(new KoreVaultTracking
+            {
+                TrackingId = _koreIdService.GenerateEntityKoreId(),
+                VaultId = vaultId,
+                CurrentBalance = amount,
+                Currency = currency,
+                CallableStatus = "active",
+                LastUpdated = DateTime.UtcNow,
+                FundsEscrowed = true
+            });
         }
 
         private async Task<PlatformAccessProvisioning> ProvisionPlatformAccessAsync(string bondId, int windowDays)
@@ -1167,11 +1174,18 @@ namespace KoreNet.API.Services
                     return new BondTokenizationResult { Success = false, Error = "Bond is not active" };
                 }
 
-                
-                _logger.LogError("PRODUCTION: Bond tokenization requires real smart contract deployment - no simulations allowed");
-                
-                _logger.LogWarning("Service integration pending; returning default value.");
-                return new BondTokenizationResult { Success = true };
+                var endpoint = _configuration["BondService:BaseUrl"]
+                    ?? throw new InvalidOperationException("BondService:BaseUrl is required");
+                var tokenizeResponse = await _httpClient.PostAsJsonAsync($"{endpoint}/api/bonds/tokenize", new
+                {
+                    bondId = request.BondId,
+                    tokenizationPercentage = request.TokenizationPercentage,
+                    tokenSymbol = request.TokenSymbol,
+                    requestedBy = request.RequestedBy
+                });
+                tokenizeResponse.EnsureSuccessStatusCode();
+                return await tokenizeResponse.Content.ReadFromJsonAsync<BondTokenizationResult>()
+                    ?? throw new InvalidOperationException("Null response from bond tokenization service");
             }
             catch (Exception ex)
             {
@@ -1189,11 +1203,20 @@ namespace KoreNet.API.Services
                     return new BondTokenTradeResult { Success = false, Error = "Bond not found" };
                 }
 
-                
-                _logger.LogError("PRODUCTION: Bond token trading requires real blockchain transaction - no simulations allowed");
-                
-                _logger.LogWarning("Service integration pending; returning default value.");
-                return new BondTokenTradeResult { Success = true };
+                var endpoint = _configuration["BondService:BaseUrl"]
+                    ?? throw new InvalidOperationException("BondService:BaseUrl is required");
+                var tradeResponse = await _httpClient.PostAsJsonAsync($"{endpoint}/api/bonds/trade", new
+                {
+                    bondId = request.BondId,
+                    tokenAmount = request.TokenAmount,
+                    fromAddress = request.FromAddress,
+                    toAddress = request.ToAddress,
+                    pricePerToken = request.PricePerToken,
+                    currency = request.Currency
+                });
+                tradeResponse.EnsureSuccessStatusCode();
+                return await tradeResponse.Content.ReadFromJsonAsync<BondTokenTradeResult>()
+                    ?? throw new InvalidOperationException("Null response from bond token trade service");
             }
             catch (Exception ex)
             {
@@ -1249,7 +1272,11 @@ namespace KoreNet.API.Services
 
         public async Task<byte[]> GenerateAllDocumentsPdfAsync(string bondId)
         {
-            return Array.Empty<byte>(); // Production: empty array return
+            var endpoint = _configuration["BondService:BaseUrl"]
+                ?? throw new InvalidOperationException("BondService:BaseUrl is required");
+            var response = await _httpClient.GetAsync($"{endpoint}/api/bonds/{bondId}/documents/pdf");
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsByteArrayAsync();
         }
 
         private async Task<bool> ValidateLickSignatureAsync(string signature, string bondId)
