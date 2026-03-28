@@ -20,7 +20,7 @@ env:
   DOTNET_VERSION: '10.0.x'
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: sentinel-inbound-worker
-  IMAGE_TAG: '777.7.7'
+  IMAGE_TAG: '7777.7.7'
   AKS_CLUSTER: akskoreneet
   AKS_RESOURCE_GROUP: korenetprod
   NAMESPACE: korenet

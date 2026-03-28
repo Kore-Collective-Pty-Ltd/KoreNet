@@ -1,12 +1,12 @@
 # KoreNet Umbrella Services - Production Docker Compose
 # Orchestrates all microservices for local development and staging
-# Version 777.7.7 - Full ecosystem deployment
+# Version 7777.7.7 - Full ecosystem deployment
 
 version: "3.9"
 
 x-common-env: &common-env
   APP_NAME: korenet-passport
-  APP_VERSION: "777.7.7"
+  APP_VERSION: "7777.7.7"
   APP_ENVIRONMENT: production
   ASPNETCORE_ENVIRONMENT: Production
   DOTNET_ENVIRONMENT: Production
@@ -14,7 +14,7 @@ x-common-env: &common-env
 
 x-common-labels: &common-labels
   app: korenet
-  version: "777.7.7"
+  version: "7777.7.7"
   managed-by: docker-compose
 
 x-healthcheck-defaults: &healthcheck-defaults
@@ -29,7 +29,7 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/korenet-api:777.7.7
+    image: korenetsacr.azurecr.io/korenet/korenet-api:7777.7.7
     container_name: korenet-api
     ports:
       - "8080:80"
@@ -72,7 +72,7 @@ services:
     build:
       context: ./dashboard
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/dashboard:777.7.7
+    image: korenetsacr.azurecr.io/korenet/dashboard:7777.7.7
     container_name: korenet-dashboard
     ports:
       - "3000:3000"
@@ -98,7 +98,7 @@ services:
     build:
       context: ./evidence-worker
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/evidence-worker:777.7.7
+    image: korenetsacr.azurecr.io/korenet/evidence-worker:7777.7.7
     container_name: korenet-evidence-worker
     environment:
       <<: *common-env
@@ -122,7 +122,7 @@ services:
     build:
       context: ./pdf-renderer
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/pdf-renderer:777.7.7
+    image: korenetsacr.azurecr.io/korenet/pdf-renderer:7777.7.7
     container_name: korenet-pdf-renderer
     ports:
       - "8180:8080"
@@ -147,7 +147,7 @@ services:
     build:
       context: ./snapshotter
       dockerfile: Dockerfile
-    image: korenetsacr.azurecr.io/korenet/snapshotter:777.7.7
+    image: korenetsacr.azurecr.io/korenet/snapshotter:7777.7.7
     container_name: korenet-snapshotter
     environment:
       <<: *common-env
@@ -169,7 +169,7 @@ services:
 
   # === Fabric Data gRPC Service ===
   fabric-data:
-    image: korenetsacr.azurecr.io/korenet/fabric-data:777.7.7
+    image: korenetsacr.azurecr.io/korenet/fabric-data:7777.7.7
     container_name: korenet-fabric-data
     ports:
       - "50051:50051"
@@ -200,7 +200,7 @@ services:
 
   # === Sentinel Service ===
   sentinel:
-    image: korenetsacr.azurecr.io/korenet/sentinel-service:777.7.7
+    image: korenetsacr.azurecr.io/korenet/sentinel-service:7777.7.7
     container_name: korenet-sentinel
     ports:
       - "8094:8094"
@@ -226,7 +226,7 @@ services:
 
   # === OmniView Dashboard ===
   omniview:
-    image: korenetsacr.azurecr.io/korenet/omniview-service:777.7.7
+    image: korenetsacr.azurecr.io/korenet/omniview-service:7777.7.7
     container_name: korenet-omniview
     ports:
       - "8106:8106"
