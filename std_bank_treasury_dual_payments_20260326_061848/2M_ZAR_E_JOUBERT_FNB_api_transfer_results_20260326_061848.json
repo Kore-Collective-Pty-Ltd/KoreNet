@@ -1,0 +1,77 @@
+{
+  "payment_execution": {
+    "status": "SUCCESS",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "kore_id": "26032601/B8D1A0D4-8C55-48B5-BF06-671B",
+    "uetr": "67486973-cdff-4797-8f51-af58e2ed5d5c",
+    "trn": "EFT-DOM-20260326-BC68",
+    "provider_reference": "STD-OPS-2M_ZAR_E_JOUBERT_FNB-20260326_061848"
+  },
+  "kore_id": "26032601/B8D1A0D4-8C55-48B5-BF06-671B",
+  "uetr": "67486973-cdff-4797-8f51-af58e2ed5d5c",
+  "trn": "EFT-DOM-20260326-BC68",
+  "provider_reference": "STD-OPS-2M_ZAR_E_JOUBERT_FNB-20260326_061848",
+  "bank_reference": "STD-20260326-C682FC278087",
+  "timestamp": "2026-03-26T06:18:48.567780+00:00",
+  "payment_config": {
+    "label": "2M_ZAR_E_JOUBERT_FNB",
+    "amount": 2000000.0,
+    "currency": "ZAR",
+    "reference": "investments",
+    "purpose": "Investments",
+    "beneficiary": {
+      "name": "E Joubert",
+      "account_number": "62424051332",
+      "account_type": "CURRENT",
+      "branch_code": "250655",
+      "branch_name": "FNB Corporate Banking",
+      "bank_name": "First National Bank",
+      "swift_bic": "FIRNZAJJ",
+      "bank_address": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
+      "currency": "ZAR"
+    }
+  },
+  "debit": {
+    "status": "EXECUTED",
+    "account": "000411071",
+    "amount": 2000000.0,
+    "currency": "ZAR",
+    "debit_method": "BANK_API_DOMESTIC_EFT",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "transaction_ref": "STD-OPS-2M_ZAR_E_JOUBERT_FNB-20260326_061848"
+  },
+  "settlement": {
+    "status": "SETTLED",
+    "settlement_type": "T+0_RTGS",
+    "rail": "SARB_SAMOS",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00",
+    "settlement_id": "SAMOS-E205956C22164E43"
+  },
+  "credit": {
+    "status": "CREDITED",
+    "account": "62424051332",
+    "beneficiary": "E Joubert",
+    "bank": "First National Bank",
+    "amount": 2000000.0,
+    "currency": "ZAR",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00"
+  },
+  "blockchain": {
+    "status": "ANCHORED",
+    "blockchain": "KORENET_ENTERPRISE_CHAIN",
+    "block_height": 8547377,
+    "transaction_hash": "0xd3054c819a7b4a6a937e754b1c9205eeaa6cc0acb4a847189d03f82d3e21789f",
+    "timestamp": "2026-03-26T06:18:48.567780+00:00"
+  },
+  "security": {
+    "lick_signature": "76e8d613a8a62d2b78676316bdf65f63d68d2e26a18ad0d2209611a38b6bcf79",
+    "mtls_enabled": true,
+    "quantum_handshake": true
+  },
+  "compliance": {
+    "settlement_type": "T+0",
+    "regulatory_rail": "SARB_SAMOS_RTGS",
+    "anti_fraud_checks": "PASSED",
+    "aml_screening": "PASSED"
+  }
+}

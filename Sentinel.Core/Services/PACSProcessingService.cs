@@ -146,7 +146,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             Amount = 1000.00m,
             Currency = "USD",
-            DebtorAccount = "GB29NWBK60161331926819",
+            DebtorAccount = "GB29BARC20031234567890",
             CreditorAccount = "US64SVBKUS6S123456789",
             RemittanceInformation = "PACS.008 Transfer"
         };
