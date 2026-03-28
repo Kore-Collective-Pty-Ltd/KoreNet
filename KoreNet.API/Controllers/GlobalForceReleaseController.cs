@@ -86,7 +86,7 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE: Starting operation {OperationId} - Actor: {Actor}, " +
@@ -126,7 +126,7 @@ namespace KoreNet.API.Controllers
             var serviceRequest = new GlobalForceReleaseOperationRequest
             {
                 OperationId = operationId,
-                IdempotencyKey = request.IdempotencyKey ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                IdempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString(),
                 TargetVaultTypes = MapVaultTypes(request.TargetVaultTypes),
                 TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
                 Currencies = request.Currencies ?? new List<string>(),

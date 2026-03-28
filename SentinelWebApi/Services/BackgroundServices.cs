@@ -224,7 +224,6 @@ public class TelemetryCollector : BackgroundService
         // PRODUCTION: System metrics must come from real monitoring service - no Random.Shared values allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 
     private async Task CollectApplicationMetrics()
@@ -232,7 +231,6 @@ public class TelemetryCollector : BackgroundService
         // PRODUCTION: Application metrics must come from real monitoring service - no Random.Shared values allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 
     private async Task CollectSecurityMetrics()
@@ -240,7 +238,6 @@ public class TelemetryCollector : BackgroundService
         // PRODUCTION: Security metrics must come from real security monitoring service - no Random.Shared values allowed
         // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
     }
 
     public List<TelemetryMetric> GetRecentMetrics(TimeSpan period)

@@ -1,0 +1,164 @@
+{
+  "profile": {
+    "snr": "166037",
+    "service": "digital.banking",
+    "entity": "Kore Chain Pty Ltd",
+    "parent_entity": "Kore Collective Pty Ltd",
+    "parent_registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "created_at": "2026-03-21T23:30:00Z",
+    "status": "ACTIVE"
+  },
+  "account": {
+    "account_holder": "Kore Chain Pty Ltd",
+    "account_name": "FNB Treasury Linked",
+    "account_number": "63193784006",
+    "account_type": "Business Treasury Linked Account",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "currency": "ZAR",
+    "country": "South Africa",
+    "regulator": "SARB"
+  },
+  "digital_banking": {
+    "profile_snr": "166037",
+    "service_type": "digital.banking",
+    "access_level": "FULL",
+    "features": [
+      "REAL_TIME_PAYMENTS",
+      "BULK_PAYMENTS",
+      "TREASURY_MANAGEMENT",
+      "LIQUIDITY_MANAGEMENT",
+      "CASH_POOLING",
+      "ACCOUNT_STATEMENTS",
+      "BALANCE_REPORTING",
+      "PAYMENT_INITIATION",
+      "PAYMENT_STATUS_TRACKING"
+    ],
+    "channels": [
+      "API",
+      "WEB_PORTAL",
+      "MOBILE",
+      "HOST_TO_HOST",
+      "SWIFT"
+    ],
+    "security": {
+      "authentication": "MULTI_FACTOR",
+      "encryption": "TLS_1_3",
+      "signing": "RSA_SHA256",
+      "lick_enabled": true,
+      "uv_enabled": true,
+      "omnivision_enabled": true
+    }
+  },
+  "treasury_link": {
+    "parent_treasury_account": "62792142095",
+    "parent_treasury_entity": "Kore Collective Pty Ltd",
+    "link_type": "BUSINESS_TREASURY_LINKED",
+    "link_status": "ACTIVE",
+    "auto_approval": true,
+    "signature_override": true
+  },
+  "vault_integration": {
+    "vault_id": "FNB-SOVEREIGN-PERPETUAL-20251203",
+    "coreledger_id": "KC-CORELEDGER-FNB-KORE-CHAIN",
+    "koreledger_id": "KC-KORELEDGER-FNB-KORE-CHAIN",
+    "ull_broadcast": true,
+    "ull_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "BALKC",
+      "ULL-GLOBAL-NETWORK"
+    ]
+  },
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "organization": "Kore Collective",
+      "signing_authority": "PRIMARY"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer",
+      "organization": "Kore Collective",
+      "signing_authority": "SECONDARY"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign Authority",
+      "organization": "Kore Society",
+      "signing_authority": "SOVEREIGN"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary Public",
+      "organization": "Republic of South Africa",
+      "signing_authority": "NOTARY"
+    }
+  ],
+  "compliance": {
+    "aml_status": "VERIFIED",
+    "kyc_status": "VERIFIED",
+    "sanctions_status": "CLEAR",
+    "pep_status": "CLEAR",
+    "fatf_compliant": true,
+    "sarb_compliant": true
+  },
+  "linked_accounts": [
+    {
+      "account_holder": "Kore Collective Pty Ltd",
+      "account_number": "62792142095",
+      "bank_name": "First National Bank",
+      "relationship": "PARENT_TREASURY",
+      "link_type": "TREASURY_LINK"
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-21T23:30:00.000000+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_TREASURY_LINK",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "TREASURY_LINK -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 1,
+  "resync_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Initial treasury link - force local post + GFO + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-21T23:30:00.000000+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
