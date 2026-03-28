@@ -2885,7 +2885,7 @@ class TestSWIFTConnector:
             sender_bic="SBZAZAJJ",
             beneficiary_name="Test UK Beneficiary",
             beneficiary_account="GB29NWBK60161331926819",
-            beneficiary_bic="BARCGB22",
+            beneficiary_bic="NWBKGB2L",
             amount=1000.00,
             currency="GBP",
             rail_type=BankingRailType.SWIFT_MT103,
