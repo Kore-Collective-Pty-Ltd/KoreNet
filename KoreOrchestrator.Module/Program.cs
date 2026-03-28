@@ -10,6 +10,8 @@ using Azure.Messaging.ServiceBus;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
@@ -92,6 +94,9 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
