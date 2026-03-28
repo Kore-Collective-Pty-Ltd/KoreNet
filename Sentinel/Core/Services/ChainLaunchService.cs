@@ -34,7 +34,6 @@ public class ChainLaunchService : IChainLaunchService
             }
             
             // PRODUCTION: Real chain launch operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             var chainId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
@@ -55,7 +54,6 @@ public class ChainLaunchService : IChainLaunchService
     public async Task<bool> ValidateChainLaunch(ChainLaunchRequest request)
     {
         // PRODUCTION: Real chain launch operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var supportedTypes = await GetSupportedChainTypes();
         return !string.IsNullOrEmpty(request.ChainName) && 
                supportedTypes.Contains(request.ChainType) && 

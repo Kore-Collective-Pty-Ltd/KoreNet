@@ -539,7 +539,7 @@ namespace KoreNet.Recognition.Engines
 
             sb.AppendLine("{1:F01KORENETVXXXX0000000000}");
             sb.AppendLine($"{{2:O1030000{DateTime.UtcNow:yyMMdd}{request.ReceiverIdentifier}XXXX00000000000000{DateTime.UtcNow:yyMMddHHmm}N}}");
-            sb.AppendLine("{3:{108:" + new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..32].ToUpper() + "}}");
+            sb.AppendLine("{3:{108:" + Guid.NewGuid().ToString("N")[..32].ToUpper() + "}}");
             sb.AppendLine("{4:");
             sb.AppendLine($":20:{request.TransactionReference}");
             sb.AppendLine($":21:{request.RelatedReference ?? "NONREF"}");

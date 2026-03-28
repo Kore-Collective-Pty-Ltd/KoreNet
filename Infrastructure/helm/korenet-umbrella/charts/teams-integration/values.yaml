@@ -392,13 +392,19 @@ env:
       name: teams-secrets
       key: card-hmac-secret
       optional: true
-- name: ServiceBus__ConnectionString
+- name: Teams__ServiceBus__ConnectionString
   valueFrom:
     secretKeyRef:
       name: teams-secrets
       key: servicebus-connection
       optional: true
-- name: Storage__ConnectionString
+- name: Teams__ServiceBus__EventsTopic
+  value: korenet-events
+- name: Teams__ServiceBus__Subscription
+  value: teams-integration
+- name: Teams__ServiceBus__CaseUpdatesQueue
+  value: teams-cases
+- name: Teams__Storage__ConnectionString
   valueFrom:
     secretKeyRef:
       name: teams-secrets

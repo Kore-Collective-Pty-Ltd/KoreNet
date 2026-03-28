@@ -74,7 +74,6 @@ public class BondCallService : IBondCallService
         }
         catch (Exception)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<Bond>
             {
                 new() { Id = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ID_1"), out var bondId1) ? bondId1 : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ID_1"), out var fallbackBondId1) ? fallbackBondId1 : new Guid("11111111-1111-1111-1111-111111111111"), Type = "issued", Value = 1000000, IsActive = true },
@@ -157,7 +156,6 @@ public class BondCallService : IBondCallService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Could not update bond in database, using fallback execution");
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         }
         
         _logger.LogInformation("Bond call executed: {CallId} for bond {BondId}", callId, request.BondId);
@@ -167,20 +165,17 @@ public class BondCallService : IBondCallService
 
     private async Task<string> ExecuteBondIssuance(BondIssuanceRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var bondGuid = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_BOND_ISSUANCE_ID"), out var bondId) ? bondId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_BOND_ISSUANCE_ID"), out var fallbackBondId) ? fallbackBondId : new Guid("55555555-5555-5555-5555-555555555555");
         return $"BOND-{DateTime.UtcNow:yyyyMMdd}-{bondGuid.ToString("N")[..8].ToUpper()}";
     }
 
     private async Task CreateInsuranceWrapper(string bondId, Guid custodianId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Insurance wrapper created for bond {BondId} with custodian {CustodianId}", bondId, custodianId);
     }
 
     private async Task NotarizeSuretyBond(string bondId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Surety bond notarized for {BondId}", bondId);
     }
 }

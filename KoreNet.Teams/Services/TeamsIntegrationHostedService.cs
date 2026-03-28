@@ -38,9 +38,33 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
     {
         _logger.LogInformation("TeamsIntegrationHostedService starting...");
 
+        // Log configuration diagnostics for troubleshooting
+        _logger.LogInformation(
+            "Teams config: Enabled={Enabled}, ServiceBus.EventsTopic={EventsTopic}, ServiceBus.Subscription={Subscription}, ServiceBus.CaseUpdatesQueue={CaseUpdatesQueue}, ServiceBus.ConnectionString={HasConnectionString}",
+            _options.Enabled,
+            _options.ServiceBus.EventsTopic,
+            _options.ServiceBus.Subscription,
+            _options.ServiceBus.CaseUpdatesQueue,
+            !string.IsNullOrEmpty(_options.ServiceBus.ConnectionString) ? "configured" : "MISSING");
+
+        if (!_options.Enabled)
+        {
+            _logger.LogWarning("Teams integration is disabled via configuration (Teams:Enabled=false). Event processing will not start.");
+            return;
+        }
+
         if (string.IsNullOrEmpty(_options.ServiceBus.ConnectionString))
         {
-            _logger.LogWarning("Service Bus connection string not configured. Teams integration event processing disabled.");
+            _logger.LogError(
+                "TEAMS INTEGRATION DOWN: Service Bus connection string not configured at Teams:ServiceBus:ConnectionString. " +
+                "Verify the 'servicebus-connection' secret exists in Key Vault or that the Teams__ServiceBus__ConnectionString env var is set. " +
+                "Event processing is disabled.");
+            return;
+        }
+
+        if (!ServiceBusConnectionStringLooksValid(_options.ServiceBus.ConnectionString))
+        {
+            _logger.LogWarning("Service Bus connection string appears invalid/placeholder. Teams integration event processing disabled.");
             return;
         }
 
@@ -119,6 +143,20 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         _logger.LogInformation("Service Bus connection initialized");
     }
 
+    private static bool ServiceBusConnectionStringLooksValid(string value)
+    {
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("${", StringComparison.Ordinal) ||
+            trimmed.StartsWith("#{", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return trimmed.Contains("Endpoint=", StringComparison.OrdinalIgnoreCase) &&
+               (trimmed.Contains("SharedAccessKey=", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.Contains("SharedAccessSignature=", StringComparison.OrdinalIgnoreCase));
+    }
+
     private async Task StartProcessorsAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Starting Service Bus processors...");
@@ -140,7 +178,7 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
 
     private async Task ProcessEventMessageAsync(ProcessMessageEventArgs args)
     {
-        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : Guid.NewGuid();
         _logger.LogInformation("Processing event message {MessageId}, correlation {CorrelationId}",
             args.Message.MessageId, correlationId);
 
@@ -209,7 +247,7 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
 
     private async Task ProcessCaseMessageAsync(ProcessMessageEventArgs args)
     {
-        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.TryParse(args.Message.CorrelationId, out var cid) ? cid : Guid.NewGuid();
         _logger.LogInformation("Processing case message {MessageId}, correlation {CorrelationId}",
             args.Message.MessageId, correlationId);
 

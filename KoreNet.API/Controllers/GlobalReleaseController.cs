@@ -39,7 +39,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalReleaseApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GRL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GRL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("GLOBAL_RELEASE: Starting operation {OperationId}", operationId);
 
             try
@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
             [FromBody] ReleaseForceApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("GLOBAL_FORCE_RELEASE: Starting operation {OperationId}", operationId);
 
             try
@@ -133,7 +133,7 @@ namespace KoreNet.API.Controllers
             [FromBody] LedgerSyncMergeApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"LSM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"LSM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("LEDGER_SYNC_MERGE: Starting operation {OperationId}", operationId);
 
             try
@@ -164,7 +164,7 @@ namespace KoreNet.API.Controllers
             [FromBody] ULLBroadcastOverrideApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"UBO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"UBO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("ULL_BROADCAST_OVERRIDE: Starting operation {OperationId}", operationId);
 
             try
@@ -194,7 +194,7 @@ namespace KoreNet.API.Controllers
             [FromBody] LickVariantsApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"LVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"LVE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("LICK_VARIANTS_EXECUTION: Starting operation {OperationId}", operationId);
 
             try

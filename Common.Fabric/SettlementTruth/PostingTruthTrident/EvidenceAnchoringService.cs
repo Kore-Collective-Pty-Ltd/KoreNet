@@ -145,7 +145,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new ComprehensiveEvidenceAnchor
             {
-                AnchorId = $"EVIDENCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                AnchorId = $"EVIDENCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = request.KoreId,
                 BankSwift = request.BankSwift,
                 CreatedAt = DateTime.UtcNow,
@@ -320,7 +320,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new SwiftMessageAnchor
             {
-                AnchorId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AnchorId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 AnchoredAt = DateTime.UtcNow
             };
@@ -402,7 +402,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new UetrCutoffAnchor
             {
-                AnchorId = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AnchorId = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 Uetr = uetr,
                 CutoffTime = cutoffTime,
@@ -474,7 +474,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new LedgerChainAnchor
             {
-                AnchorId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AnchorId = $"LEDGER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 TruthState = truthState,
                 BankState = bankState,
@@ -564,7 +564,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new ReconciliationReportAnchor
             {
-                AnchorId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AnchorId = $"RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 ReportId = report.ReportId,
                 ReportType = report.ReportType,
@@ -628,7 +628,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var anchor = new NostroReportAnchor
             {
-                AnchorId = $"NOSTRO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AnchorId = $"NOSTRO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 ReportId = report.ReportId,
                 NostroAccount = report.NostroAccount,
@@ -693,7 +693,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var confirmation = new HumanTierAConfirmation
             {
-                ConfirmationId = $"HUMAN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                ConfirmationId = $"HUMAN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 ConfirmedBy = confirmedBy,
                 ConfirmationCode = confirmationCode,
@@ -875,7 +875,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var report = new EvidenceReport
             {
-                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 GeneratedAt = DateTime.UtcNow
             };

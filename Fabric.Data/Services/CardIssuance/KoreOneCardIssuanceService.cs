@@ -351,7 +351,7 @@ namespace Fabric.Data.Services.CardIssuance
             // Determine program code based on scheme and tier
             var programCode = $"KOREONE_{request.Scheme.ToUpperInvariant()}_{request.ProductTier.ToUpperInvariant()}";
 
-            var externalCardId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var externalCardId = Guid.NewGuid();
             var issuedCard = new IssuedCardEntity
             {
                 ExternalCardId = externalCardId,

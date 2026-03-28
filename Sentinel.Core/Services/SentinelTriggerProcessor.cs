@@ -273,7 +273,7 @@ public class SentinelTriggerProcessor
                 
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    TransactionId = Guid.NewGuid(),
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
@@ -599,7 +599,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 JobName = jobName,
                 Status = "Authorized",
-                ExecutionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                ExecutionId = Guid.NewGuid(),
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -636,7 +636,7 @@ public class SentinelTriggerProcessor
                 Entity = entity,
                 Endpoint = endpoint,
                 Status = "Authorized",
-                AccessId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                AccessId = Guid.NewGuid(),
                 Timestamp = DateTime.UtcNow
             });
         }

@@ -35,7 +35,6 @@ public class ChainMonitoringService : IChainMonitoringService
             
             // Return empty list - real blockchain integration required via external APIs
             // Production systems must connect to actual blockchain nodes or indexers
-            await Task.CompletedTask; // Production: async operation completed
             
             _logger.LogDebug("Real blockchain data source required for chain {ChainId} - configure blockchain indexer", chainId);
             return new List<ChainTransaction>(); // Production: empty list return
@@ -53,7 +52,6 @@ public class ChainMonitoringService : IChainMonitoringService
         {
             // PRODUCTION: Real action items from database/external source required
             _logger.LogInformation("Retrieving action items from production data source");
-            await Task.CompletedTask; // Production: async operation completed
             
             // Return empty list - real data source integration required
             _logger.LogDebug("Real action item data source required - configure database connection");
@@ -70,11 +68,10 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var actionItem = new ActionItem
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Title = title,
                 Description = description,
                 Priority = priority,
@@ -97,7 +94,6 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             _logger.LogInformation("Updated action item {ActionItemId} status to {Status}", actionItemId, status);
             return true;
@@ -115,7 +111,6 @@ public class ChainMonitoringService : IChainMonitoringService
         {
             // PRODUCTION: Real blockchain metrics from external APIs required
             _logger.LogInformation("Retrieving real blockchain metrics for chain {ChainId}", chainId);
-            await Task.CompletedTask; // Production: async operation completed
             
             // Return empty metrics - real blockchain API integration required
             _logger.LogDebug("Real blockchain metrics source required for chain {ChainId} - configure blockchain API", chainId);
@@ -141,7 +136,6 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             _monitoringStatus[chainId] = true;
             _logger.LogInformation("Started monitoring for chain {ChainId}", chainId);
@@ -157,7 +151,6 @@ public class ChainMonitoringService : IChainMonitoringService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             _monitoringStatus[chainId] = false;
             _logger.LogInformation("Stopped monitoring for chain {ChainId}", chainId);

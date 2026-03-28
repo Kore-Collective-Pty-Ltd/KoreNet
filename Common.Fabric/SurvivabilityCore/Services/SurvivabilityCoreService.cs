@@ -50,7 +50,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
 
     public async Task<SurvivabilityCoreState> AssessFullSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting full survivability assessment across all 5 domains", stateId);
 
@@ -107,7 +107,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
             state.OverallStatus = SurvivabilityStatus.Failed;
             state.CriticalIssues.Add(new CriticalSurvivabilityIssue
             {
-                IssueId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                IssueId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Domain = SurvivabilityDomain.Operational,
                 Description = $"Survivability assessment failed: {ex.Message}",
                 Impact = "Unable to determine system survivability status",
@@ -268,7 +268,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
 
     public async Task<bool> InitiateControlledWindDownAsync(string reason, CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogCritical("[{StateId}] INITIATING CONTROLLED WIND-DOWN: {Reason}", stateId, reason);
 
         try
@@ -410,7 +410,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
         {
             issues.Add(new CriticalSurvivabilityIssue
             {
-                IssueId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                IssueId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Domain = SurvivabilityDomain.Financial,
                 Description = "Financial survivability is critical",
                 Impact = "System may not survive adverse conditions",
@@ -429,7 +429,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
         {
             issues.Add(new CriticalSurvivabilityIssue
             {
-                IssueId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                IssueId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Domain = SurvivabilityDomain.Legal,
                 Description = "Client asset segregation violation detected",
                 Impact = "Client assets may be at risk in insolvency",
@@ -448,7 +448,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
         {
             issues.Add(new CriticalSurvivabilityIssue
             {
-                IssueId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                IssueId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Domain = SurvivabilityDomain.Regulatory,
                 Description = "Capital ratio requirements breached",
                 Impact = "Regulatory intervention risk",
@@ -467,7 +467,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
         {
             issues.Add(new CriticalSurvivabilityIssue
             {
-                IssueId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                IssueId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Domain = SurvivabilityDomain.Economic,
                 Description = "Unable to honor all withdrawal obligations",
                 Impact = "Client withdrawal requests may be delayed or denied",

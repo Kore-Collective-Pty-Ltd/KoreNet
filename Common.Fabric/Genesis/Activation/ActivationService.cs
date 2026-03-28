@@ -226,7 +226,7 @@ namespace Common.Fabric.Genesis.Activation
         private string GenerateActivationId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"ACT-{timestamp}-{random}";
         }
     }
@@ -454,7 +454,7 @@ namespace Common.Fabric.Genesis.Activation
                 {
                     result.Discrepancies.Add(new ReconciliationDiscrepancy
                     {
-                        DiscrepancyId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper(),
+                        DiscrepancyId = Guid.NewGuid().ToString("N")[..16].ToUpper(),
                         Type = "BALANCE_MISMATCH",
                         Description = $"Ledger balance {snapshot.LedgerBalance} does not match expected {request.ExpectedBalance}",
                         Amount = result.Difference
@@ -493,7 +493,7 @@ namespace Common.Fabric.Genesis.Activation
         private string GeneratePostingId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"POST-{timestamp}-{random}";
         }
 
@@ -687,7 +687,7 @@ namespace Common.Fabric.Genesis.Activation
         private string GenerateAlertId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"ALERT-{timestamp}-{random}";
         }
     }

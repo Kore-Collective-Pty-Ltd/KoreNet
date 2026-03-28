@@ -355,7 +355,6 @@ public class VaultManagementService : IVaultManagementService
 
             _logger.LogWarning("PRODUCTION MODE - Returning simulated pending approvals");
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             var result = new List<PaymentApproval>
             {
                 new PaymentApproval
@@ -383,7 +382,6 @@ public class VaultManagementService : IVaultManagementService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             _logger.LogInformation("Approved payment: {PaymentId} by signer: {SignerId}", paymentId, signerId);
             return new VaultOperationResult { Success = true, Message = "Payment approved successfully" };
         }
@@ -435,7 +433,7 @@ public class VaultManagementService : IVaultManagementService
             var userVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Personal Treasury", 
                     Type = "personal", 
                     Address = "0x1234...abcd", 
@@ -446,7 +444,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec" }
                 },
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Business Operations", 
                     Type = "business", 
                     Address = "0x5678...efgh", 
@@ -477,7 +475,7 @@ public class VaultManagementService : IVaultManagementService
             var allVaults = new List<VaultAccount>
             {
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Corporate Treasury", 
                     Type = "corporate", 
                     Address = "0xabcd...1234", 
@@ -488,7 +486,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "sepa", "faster_payments" }
                 },
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Operations Fund", 
                     Type = "operational", 
                     Address = "0xefgh...5678", 
@@ -499,7 +497,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "ovex", "capitec", "barclays" }
                 },
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Emergency Reserves", 
                     Type = "reserve", 
                     Address = "0x9876...dcba", 
@@ -510,7 +508,7 @@ public class VaultManagementService : IVaultManagementService
                     WhitelistedRoutes = new() { "swift", "chaps", "rtgs" }
                 },
                 new() { 
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)), 
+                    Id = Guid.NewGuid(), 
                     Name = "Institutional Banking", 
                     Type = "institutional", 
                     Address = "0x4321...fedc", 
@@ -570,7 +568,7 @@ public class VaultManagementService : IVaultManagementService
 
             return new CallableVault
             {
-                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.TryParse(vaultId, out var parsedId) ? parsedId : Guid.NewGuid(),
                 Name = "Mock Callable Vault",
                 Owner = "mock@korenet.vip",
                 Balance = 1000000m,
@@ -622,9 +620,8 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing vault override for {TargetVault} with reason: {Reason} by authority: {Authority}", 
                 targetVault, reason, authority);
            
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -661,9 +658,8 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing emergency payment of {Amount} to {Destination} with code: {EmergencyCode}", 
                 amount, destination, emergencyCode);
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
             
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
@@ -735,7 +731,6 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogInformation("Initiating sync for vault {VaultId}", vaultId);
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             await _auditLogService.LogVaultOperationAsync("SyncVault", vaultId.ToString(), "system", true, 
                 $"Vault {vaultId} synchronized successfully");
@@ -768,7 +763,6 @@ public class VaultManagementService : IVaultManagementService
         {
             _logger.LogInformation("Initiating sync for all vaults");
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             await _auditLogService.LogVaultOperationAsync("SyncAllVaults", "all-vaults", "system", true, 
                 "All vaults synchronized successfully");

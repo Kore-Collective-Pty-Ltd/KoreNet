@@ -128,7 +128,7 @@ public class TieredEscalationService : ITieredEscalationService
 
     public Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, CancellationToken ct = default)
     {
-        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32);
+        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
         var tier0 = _config.Tiers.FirstOrDefault(t => t.Tier == 0);
 
         var escalationCase = new EscalationCase
@@ -669,20 +669,46 @@ public class TieredEscalationService : ITieredEscalationService
         return actionsExecuted;
     }
 
-    private async Task SendTechnicalInquiryAsync(EscalationCase escalationCase, CancellationToken ct)
+    /// <summary>
+    /// Builds an EscalationPayload from the case, carrying all transaction context
+    /// so Bank/KORS/GBCC channels can route and partition correctly.
+    /// </summary>
+    private static EscalationPayload BuildPayloadFromCase(EscalationCase escalationCase, string escalationIdPrefix)
     {
-        var payload = new EscalationPayload
+        return new EscalationPayload
         {
             KoreId = escalationCase.KoreId,
+            TransferId = escalationCase.TransferId,
+            Rail = escalationCase.Rail,
+            Bank = escalationCase.Bank,
+            BeneficiaryName = escalationCase.BeneficiaryName,
+            BeneficiaryAccount = escalationCase.BeneficiaryAccount,
+            Amount = escalationCase.Amount,
+            Currency = escalationCase.Currency,
+            ValueDate = escalationCase.ValueDate,
             EscalationLevel = escalationCase.CurrentTier,
-            EscalationId = $"TECH-INQ-{escalationCase.CaseId}",
+            FirstCreditConfirmedAt = escalationCase.FirstCreditConfirmedAt ?? DateTime.MinValue,
+            TimeSinceCreditConfirmed = escalationCase.TimeSinceCreditConfirmed ?? TimeSpan.Zero,
+            Uetr = escalationCase.Uetr,
+            EftConfirmationId = escalationCase.EftConfirmationId,
+            CreditConfirmationId = escalationCase.CreditConfirmationId,
+            EscalationId = $"{escalationIdPrefix}-{escalationCase.CaseId}",
             EscalationTimestamp = DateTime.UtcNow
         };
+    }
 
+    private async Task SendTechnicalInquiryAsync(EscalationCase escalationCase, CancellationToken ct)
+    {
+        var payload = BuildPayloadFromCase(escalationCase, "TECH-INQ");
+
+        // Tier 1: Teams + Email for internal ops, Bank channel for bank-specific routing,
+        // KORS for corridor monitoring visibility
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             if (channel.ChannelName.Equals("Teams", StringComparison.OrdinalIgnoreCase) ||
-                channel.ChannelName.Equals("Email", StringComparison.OrdinalIgnoreCase))
+                channel.ChannelName.Equals("Email", StringComparison.OrdinalIgnoreCase) ||
+                channel.ChannelName.Equals("Bank", StringComparison.OrdinalIgnoreCase) ||
+                channel.ChannelName.Equals("KORS", StringComparison.OrdinalIgnoreCase))
             {
                 await channel.SendEscalationAsync(payload);
             }
@@ -691,14 +717,9 @@ public class TieredEscalationService : ITieredEscalationService
 
     private async Task SendOpsEvidencePackAsync(EscalationCase escalationCase, CancellationToken ct)
     {
-        var payload = new EscalationPayload
-        {
-            KoreId = escalationCase.KoreId,
-            EscalationLevel = escalationCase.CurrentTier,
-            EscalationId = $"OPS-EVD-{escalationCase.CaseId}",
-            EscalationTimestamp = DateTime.UtcNow
-        };
+        var payload = BuildPayloadFromCase(escalationCase, "OPS-EVD");
 
+        // Tier 2: All channels — full ops evidence broadcast including Bank, KORS, and GBCC
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
@@ -707,14 +728,10 @@ public class TieredEscalationService : ITieredEscalationService
 
     private async Task SendComplianceNoticeAsync(EscalationCase escalationCase, CancellationToken ct)
     {
-        var payload = new EscalationPayload
-        {
-            KoreId = escalationCase.KoreId,
-            EscalationLevel = escalationCase.CurrentTier,
-            EscalationId = $"COMP-NOT-{escalationCase.CaseId}",
-            EscalationTimestamp = DateTime.UtcNow
-        };
+        var payload = BuildPayloadFromCase(escalationCase, "COMP-NOT");
 
+        // Tier 3: All channels — compliance notice triggers GBCC per-bank automation
+        // and KORS corridor evaluation
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
@@ -723,14 +740,10 @@ public class TieredEscalationService : ITieredEscalationService
 
     private async Task SendExecutiveBriefAsync(EscalationCase escalationCase, CancellationToken ct)
     {
-        var payload = new EscalationPayload
-        {
-            KoreId = escalationCase.KoreId,
-            EscalationLevel = escalationCase.CurrentTier,
-            EscalationId = $"EXEC-BRF-{escalationCase.CaseId}",
-            EscalationTimestamp = DateTime.UtcNow
-        };
+        var payload = BuildPayloadFromCase(escalationCase, "EXEC-BRF");
 
+        // Tier 4: All channels — executive brief triggers GBCC regulator pack generation
+        // and KORS corridor block candidacy
         foreach (var channel in _escalationChannels.Where(c => c.IsConfigured))
         {
             await channel.SendEscalationAsync(payload);
@@ -797,7 +810,7 @@ public class TieredEscalationService : ITieredEscalationService
     /// </summary>
     public Task<EscalationCase> CreateCaseAsync(Guid koreId, string correlationId, string? swiftBic, string? country = null, CancellationToken ct = default)
     {
-        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32);
+        var caseId = $"ESC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}".Substring(0, 32);
         var tier0 = _config.Tiers.FirstOrDefault(t => t.Tier == 0);
 
         // Get bank-specific SLA if available
@@ -815,7 +828,8 @@ public class TieredEscalationService : ITieredEscalationService
             Status = CaseStatuses.OPEN,
             CreatedAt = DateTime.UtcNow,
             TierEnteredAt = DateTime.UtcNow,
-            NextEscalationAt = CalculateNextEscalationTime(effectiveSlaHours, effectivePolicies)
+            NextEscalationAt = CalculateNextEscalationTime(effectiveSlaHours, effectivePolicies),
+            Bank = swiftBic ?? string.Empty
         };
 
         lock (_lock)
