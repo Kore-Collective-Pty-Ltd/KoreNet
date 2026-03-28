@@ -205,7 +205,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     private async Task<QuantumSecuredComponentState> OrchestrateQuantumComponentAsync(QuantumSecuredComponent component, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new QuantumSecuredComponentState
         {
             ComponentId = component.Id,
@@ -254,7 +253,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     private async Task<SettlementRailState> OrchestrateSettlementRailAsync(SettlementRail rail, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new SettlementRailState
         {
             RailId = rail.Id,
@@ -305,7 +303,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     private async Task<KoreBridgeNetworkState> OrchestrateKoreBridgeNetworkAsync(KoreBridgeNetwork network, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new KoreBridgeNetworkState
         {
             NetworkId = network.Id,
@@ -360,7 +357,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     private async Task<ComplianceFrameworkState> OrchestrateComplianceFrameworkAsync(ComplianceFramework framework, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new ComplianceFrameworkState
         {
             FrameworkId = framework.Id,
@@ -409,7 +405,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
 
     private async Task<QuantumEncryptionAlgorithmState> OrchestrateQuantumEncryptionAlgorithmAsync(QuantumEncryptionAlgorithm algorithm, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
         return new QuantumEncryptionAlgorithmState
         {
             AlgorithmId = algorithm.Id,
@@ -434,7 +429,6 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         // Step 1: Initialize Omega Celestial State
         stepResults.Add(await ExecuteGenesisStepAsync("Step 1: Initialize Omega Celestial State", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Omega Celestial State initialized with QU.E.S.T. v1.0.0";
         }, cancellationToken));
 
@@ -476,49 +470,42 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         // Step 7: Enable Military-Grade Security
         stepResults.Add(await ExecuteGenesisStepAsync("Step 7: Enable Military-Grade Security", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Military-grade security pending integration with FIPS 140-3 compliance";
         }, cancellationToken));
 
         // Step 8: Activate Post-Quantum Resistance
         stepResults.Add(await ExecuteGenesisStepAsync("Step 8: Activate Post-Quantum Resistance", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Post-quantum resistance pending integration with NIST PQC Level 5";
         }, cancellationToken));
 
         // Step 9: Initialize Real-Time Sanctions Screening
         stepResults.Add(await ExecuteGenesisStepAsync("Step 9: Initialize Real-Time Sanctions Screening", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Real-time sanctions screening pending integration (OFAC, EU, UN)";
         }, cancellationToken));
 
         // Step 10: Enable FATF Travel Rule Compliance
         stepResults.Add(await ExecuteGenesisStepAsync("Step 10: Enable FATF Travel Rule Compliance", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "FATF Travel Rule compliance pending integration for all crypto transfers";
         }, cancellationToken));
 
         // Step 11: Activate HSM Clustered Key Management
         stepResults.Add(await ExecuteGenesisStepAsync("Step 11: Activate HSM Clustered Key Management", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "HSM clustered key management pending integration with 4096-bit keys";
         }, cancellationToken));
 
         // Step 12: Enable Multi-Party Computation
         stepResults.Add(await ExecuteGenesisStepAsync("Step 12: Enable Multi-Party Computation", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Multi-party computation pending integration for transaction signing";
         }, cancellationToken));
 
         // Step 13: Finalize Omega Celestial Genesis
         stepResults.Add(await ExecuteGenesisStepAsync("Step 13: Finalize Omega Celestial Genesis", async () =>
         {
-            await Task.CompletedTask; // Production: async operation completed
             return "Omega Celestial Genesis Phase 9 finalized with parallel 20 concurrency";
         }, cancellationToken));
 

@@ -37,7 +37,7 @@ namespace Common.Fabric.Services
         {
             var result = new EvidencePackResult
             {
-                EvidencePackId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                EvidencePackId = Guid.NewGuid(),
                 TriggerId = request.TriggerId,
                 KoreId = request.KoreId,
                 EvidenceType = request.EvidenceType,

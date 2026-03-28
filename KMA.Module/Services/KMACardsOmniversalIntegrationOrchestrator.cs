@@ -1044,14 +1044,14 @@ namespace KMA.Module.Services
         private string GenerateTraceId(string prefix)
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant();
+            var random = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
             return $"{prefix}-{timestamp}-{random}";
         }
 
         private string GenerateKoreId()
         {
             var timestamp = DateTime.UtcNow.ToString("ddMMyy");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 24).ToUpperInvariant();
+            var random = Guid.NewGuid().ToString("N").Substring(0, 24).ToUpperInvariant();
             return $"{timestamp}/02-{random.Substring(0, 8)}-{random.Substring(8, 4)}-{random.Substring(12, 4)}-{random.Substring(16, 4)}-{random.Substring(20, 4)}";
         }
 

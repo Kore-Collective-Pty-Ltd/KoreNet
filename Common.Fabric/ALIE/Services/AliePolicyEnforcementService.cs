@@ -27,7 +27,7 @@ public class AliePolicyEnforcementService : IAliePolicyEnforcementService
     public async Task<bool> IsActionPermittedAsync(
         string action, LiquidityObjectiveConfig config, AliePolicyRuleset policy, CancellationToken ct = default)
     {
-        var checkId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var checkId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{CheckId}] Checking if action '{Action}' is permitted", checkId, action);
 
         var isProhibited = await CheckProhibitionsAsync(action, policy, ct);
@@ -90,7 +90,7 @@ public class AliePolicyEnforcementService : IAliePolicyEnforcementService
     public async Task<HardLimitAction?> EvaluateHardLimitAsync(
         string limitType, decimal currentValue, LiquidityObjectiveConfig config, AliePolicyRuleset policy, CancellationToken ct = default)
     {
-        var checkId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var checkId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
 
         HardLimitAction? action = null;
 

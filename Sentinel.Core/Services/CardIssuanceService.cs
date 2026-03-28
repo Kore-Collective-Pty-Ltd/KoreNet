@@ -29,9 +29,8 @@ public class CardIssuanceService : ICardIssuanceService
         {
             _logger.LogInformation("Issuing {CardType} card for vault {VaultId}", request.CardType, request.VaultId);
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
-            var cardId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var cardId = Guid.NewGuid();
             var cardNumber = GenerateCardNumber(request.CardType);
             
             _logger.LogInformation("Card issued successfully: {CardId}", cardId);
@@ -46,24 +45,21 @@ public class CardIssuanceService : ICardIssuanceService
 
     public async Task<List<IssuedCard>> GetActiveCards(string vaultId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new List<IssuedCard>
         {
-            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
-            new() { Id = new Guid(RandomNumberGenerator.GetBytes(16)), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
+            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-1234", CardType = "virtual", VaultId = vaultId, SpendingLimit = 50000, IsActive = true },
+            new() { Id = Guid.NewGuid(), CardNumber = "****-****-****-5678", CardType = "physical", VaultId = vaultId, SpendingLimit = 100000, IsActive = true }
         };
     }
 
     public async Task<bool> DeactivateCard(Guid cardId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         _logger.LogInformation("Card {CardId} deactivated", cardId);
         return true;
     }
 
     public async Task<IssuedCard> GetCardDetails(Guid cardId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new IssuedCard { Id = cardId, CardNumber = "****-****-****-1234", CardType = "virtual", SpendingLimit = 50000, IsActive = true };
     }
 

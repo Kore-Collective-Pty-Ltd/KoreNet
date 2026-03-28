@@ -392,7 +392,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         {
             var result = new RouteSelectionResult
             {
-                RequestId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                RequestId = Guid.NewGuid(),
                 SelectedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -578,7 +578,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string? targetRegion = null,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var query = _routesById.Values.AsEnumerable();
 
@@ -607,7 +606,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string routeId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _routesById.TryGetValue(routeId, out var route);
             return route;
         }
@@ -749,7 +747,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<List<BannedRoute>> GetBannedRoutesAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return _bannedRoutes.Values.ToList();
         }
 
@@ -882,7 +879,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
         public async Task<FastLaneStatusResult> GetFastLaneStatusAsync(
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var allRoutes = _routesById.Values.ToList();
 

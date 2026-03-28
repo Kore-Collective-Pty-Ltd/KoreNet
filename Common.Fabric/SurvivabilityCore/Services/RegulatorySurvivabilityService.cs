@@ -55,7 +55,7 @@ public class RegulatorySurvivabilityService : IRegulatorySurvivabilityService
 
     public async Task<RegulatorySurvivabilityState> AssessRegulatorySurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting regulatory survivability assessment", stateId);
 
         var state = new RegulatorySurvivabilityState

@@ -382,7 +382,7 @@ namespace KoreVault.Master.Services
             try
             {
                 var requestUrl = $"{FabricDataEndpoint}/koreid/arbitrage/preapproval";
-                var payload = new { request_id = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), liquidity_sources = request.LiquiditySources };
+                var payload = new { request_id = Guid.NewGuid().ToString(), liquidity_sources = request.LiquiditySources };
                 var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
                 var response = await _httpClient.PostAsync(requestUrl, content);
                 if (response.IsSuccessStatusCode)

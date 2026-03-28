@@ -271,7 +271,7 @@ namespace Common.Fabric.Genesis.Forensics
         private string GenerateEntryId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"FOR-{timestamp}-{random}";
         }
 
@@ -443,7 +443,7 @@ namespace Common.Fabric.Genesis.Forensics
         {
             var timeline = new EventTimeline
             {
-                TimelineId = $"TL-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}",
+                TimelineId = $"TL-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
                 EpochId = epochId,
                 FromUtc = fromUtc,
                 ToUtc = toUtc
@@ -478,7 +478,7 @@ namespace Common.Fabric.Genesis.Forensics
         {
             var proof = new HashProof
             {
-                ProofId = $"HP-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}",
+                ProofId = $"HP-{Guid.NewGuid().ToString("N")[..8].ToUpper()}",
                 Algorithm = "SHA-256",
                 GeneratedAtUtc = DateTime.UtcNow,
                 VerificationInstructions = GenerateVerificationInstructions()
@@ -659,7 +659,7 @@ namespace Common.Fabric.Genesis.Forensics
         private string GenerateBundleId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"BND-{timestamp}-{random}";
         }
 
@@ -1019,7 +1019,7 @@ CLI Command: korenet forensics verify-proof --file=hash-proof.txt";
         private string GenerateTriggerId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"FTRIG-{timestamp}-{random}";
         }
     }
