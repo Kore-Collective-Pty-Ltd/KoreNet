@@ -2567,7 +2567,7 @@
   "last_mile_closing": {
     "closing_id": "LMC-20260220181843-C264FBA6",
     "closing_date": "2026-02-20",
-    "version": "7777.7.7",
+    "version": "77777.7.7",
     "kore_id": "KORE-TXN-20022643/9e58-846e-123f-48e5",
     "uetr": "8ca64b05-b723-42ff-bd79-2f369151b414",
     "timestamp": "2026-02-20T18:18:43.411773+00:00",
@@ -2771,7 +2771,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
-  "resync_version": "7777.7.7",
+  "resync_version": "77777.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "force_local_post": true,
   "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",
