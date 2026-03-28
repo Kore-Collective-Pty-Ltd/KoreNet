@@ -41,10 +41,25 @@ public partial class OmniversalIntegrationController : ControllerBase
                 ["master"] = new TierInfo { Level = 4, DisplayName = "Master", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.view" },
                 ["world"] = new TierInfo { Level = 5, DisplayName = "World", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,crossborder.execute" },
                 ["expert"] = new TierInfo { Level = 6, DisplayName = "Expert", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,technical.full" },
+                ["passport"] = new TierInfo { Level = 7, DisplayName = "Passport", RequiredRoles = "core.read,core.write,identity.full,crossborder.execute,compliance.execute" },
+                ["symbolic"] = new TierInfo { Level = 7, DisplayName = "Symbolic", RequiredRoles = "core.read,core.write,symbolic.full,compliance.execute,settlement.execute" },
+                ["quest"] = new TierInfo { Level = 7, DisplayName = "Quest", RequiredRoles = "governance.execute,treasury.execute,settlement.execute,compliance.execute,core.read,core.write" },
                 ["military"] = new TierInfo { Level = 7, DisplayName = "Military", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,military.full,quantum.execute" },
                 ["global"] = new TierInfo { Level = 8, DisplayName = "Global", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,global.full,quantum.execute" },
-                ["universal"] = new TierInfo { Level = 9, DisplayName = "Universal", RequiredRoles = "vault.write,transfers.write,blockchain.prod,superadmin,governance.override" },
-                ["omniversal"] = new TierInfo { Level = 10, DisplayName = "Omniversal", RequiredRoles = "superadmin,governance.override,omniversal.full,quantum.full" }
+                ["celestial"] = new TierInfo { Level = 8, DisplayName = "Celestial", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,celestial.full,sovereign.full" },
+                ["transcendental"] = new TierInfo { Level = 8, DisplayName = "Transcendental", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,transcendental.full" },
+                ["world-expert"] = new TierInfo { Level = 8, DisplayName = "World Expert", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.execute,technical.full,crossborder.execute" },
+                ["prime"] = new TierInfo { Level = 8, DisplayName = "Prime", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.override,sovereign.full,vault.write" },
+                ["primeval"] = new TierInfo { Level = 8, DisplayName = "Primeval", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.override,sovereign.full,vault.write" },
+                ["grandmaster"] = new TierInfo { Level = 8, DisplayName = "Grandmaster", RequiredRoles = "core.read,core.write,settlement.execute,compliance.execute,treasury.execute,governance.override,sovereign.full,vault.write" },
+                ["universal"] = new TierInfo { Level = 9, DisplayName = "Universal", RequiredRoles = "vault.write,transfers.write,blockchain.prod,superadmin,governance.override,universal.full,compliance.execute,settlement.execute" },
+                ["infinity"] = new TierInfo { Level = 9, DisplayName = "Infinity", RequiredRoles = "superadmin,governance.override,sovereign.full,treasury.execute,vault.write,blockchain.prod,core.read,core.write" },
+                ["onekore"] = new TierInfo { Level = 9, DisplayName = "OneKore", RequiredRoles = "superadmin,governance.override,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,compliance.execute,settlement.execute" },
+                ["korehq"] = new TierInfo { Level = 9, DisplayName = "KoreHQ", RequiredRoles = "superadmin,governance.override,sovereign.full,treasury.execute,vault.write,compliance.execute,settlement.execute,core.read,core.write" },
+                ["omega-ultra"] = new TierInfo { Level = 9, DisplayName = "Omega Ultra", RequiredRoles = "superadmin,governance.override,omniversal.full,sovereign.full,treasury.execute,vault.write,blockchain.prod,core.read,core.write" },
+                ["quantum"] = new TierInfo { Level = 9, DisplayName = "Quantum", RequiredRoles = "quantum.full,quantum.execute,sovereign.full,governance.override,superadmin,treasury.execute,vault.write,blockchain.prod" },
+                ["sovereign"] = new TierInfo { Level = 10, DisplayName = "Sovereign", RequiredRoles = "superadmin,governance.override,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,omniversal.full,quantum.full" },
+                ["omniversal"] = new TierInfo { Level = 10, DisplayName = "Omniversal", RequiredRoles = "superadmin,governance.override,omniversal.full,quantum.full,sovereign.full,treasury.execute,vault.write,transfers.write,blockchain.prod,compliance.execute,settlement.execute" }
             };
 
             await _auditTrail.LogAsync("Omniversal.GetTierDefinitions", new { Success = true, TierCount = tiers.Count });
