@@ -170,6 +170,10 @@ public class EntityVerificationService : IEntityVerificationService
 
                 entities.Add(entity);
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to parse license file: {File}", jsonFile);
