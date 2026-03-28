@@ -84,7 +84,7 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
     {
         Title = "KoreNet SA Payment Visibility API",
-        Version = "7.7.7",
+        Version = "77.7.7",
         Description = "South Africa Payment Visibility - BankservAfrica EFT/RTC, SAMOS reconciliation, compliance hold detection, value date validation, ledger posting verification, channel sync, suspense detection, and immutable audit logging"
     });
 });

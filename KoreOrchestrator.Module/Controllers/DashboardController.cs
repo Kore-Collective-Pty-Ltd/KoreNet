@@ -91,7 +91,7 @@ public class DashboardController : ControllerBase
         var moduleDashboard = new ModuleDashboardData
         {
             ModuleName = moduleName,
-            ModuleVersion = "7.7.7",
+            ModuleVersion = "77.7.7",
             Health = new ModuleHealthStatus
             {
                 Status = "HEALTHY",

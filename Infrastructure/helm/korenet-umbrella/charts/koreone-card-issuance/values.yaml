@@ -1,7 +1,7 @@
 replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/koreone-card-issuance
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
