@@ -3,7 +3,7 @@
 Enhanced Migration Runner for PostgreSQL - Containerized Version with Orchestration
 Runs KoreNet migration scripts with monitoring, validation, and cross-module integration
 
-Version: 777.7.7
+Version: 7777.7.7
 Features: Prometheus metrics, health endpoints, Azure Service Bus events, Azure Cache for Redis, rollback support
 """
 
@@ -301,7 +301,7 @@ class MonitoringService:
                     "status": "healthy" if monitoring_service.is_alive else "unhealthy",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "uptime": time.time() - monitoring_service.start_time,
-                    "version": "777.7.7",
+                    "version": "7777.7.7",
                 }
                 self.send_json_response(health)
 
@@ -496,7 +496,7 @@ class TeamsNotifier:
                             },
                             {
                                 "type": "TextBlock",
-                                "text": "KoreNet Migration Runner v777.7.7",
+                                "text": "KoreNet Migration Runner v7777.7.7",
                                 "size": "small",
                                 "isSubtle": True,
                             },
@@ -770,7 +770,7 @@ def main():
     logger = logging.getLogger("MigrationRunner")
 
     print("=" * 80)
-    print("Enhanced PostgreSQL Migration Runner v777.7.7")
+    print("Enhanced PostgreSQL Migration Runner v7777.7.7")
     print("Features: Monitoring, Validation, Cross-Module Integration, Rollback")
     print("=" * 80)
     print()

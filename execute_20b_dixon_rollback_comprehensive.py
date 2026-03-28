@@ -25,7 +25,7 @@ Authentication Chain (ALL variants):
 - Totality IMAX Global Audit
 - Universal Sovereign
 
-Version: 7777.7.7 - Omega Ultra Sovereign Celestial Quantum Totality Edition
+Version: 77777.7.7 - Omega Ultra Sovereign Celestial Quantum Totality Edition
 """
 
 import os
@@ -560,7 +560,7 @@ class Dixon20BRollbackOrchestrator:
         headers = {
             "Content-Type": "application/json",
             "X-KoreNet-Workflow-ID": self.workflow_id,
-            "X-KoreNet-Client": "dixon-20b-rollback/v7777.7.7",
+            "X-KoreNet-Client": "dixon-20b-rollback/v77777.7.7",
             "X-LICK-Auth": "ALL_VARIANTS_VERIFIED",
             "X-UV-Auth": "ALL_VARIANTS_ACKNOWLEDGED",
             "X-Omnivision-Auth": "ACTIVE",

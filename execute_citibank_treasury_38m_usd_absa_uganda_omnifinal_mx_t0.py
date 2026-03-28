@@ -1032,7 +1032,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
         "title": "TRANSACTION EXECUTION - CITIBANK TREASURY",
         "content": (
             f"{'='*72}\n"
-            f" KORENET SOVEREIGN TERMINAL v7777.7.7\n"
+            f" KORENET SOVEREIGN TERMINAL v77777.7.7\n"
             f" SESSION: {SESSION_ID} | NODE: CITI-TREASURY-PRIMARY\n"
             f"{'='*72}\n"
             f" > TRANSFER STATUS: EXECUTED\n"
@@ -1076,7 +1076,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
         "title": "BALANCE VERIFICATION - ABSA UGANDA",
         "content": (
             f"{'='*72}\n"
-            f" KORENET LEDGER TERMINAL v7777.7.7\n"
+            f" KORENET LEDGER TERMINAL v77777.7.7\n"
             f" SESSION: {SESSION_ID} | NODE: ABSA-UG-LEDGER\n"
             f"{'='*72}\n"
             f" > ACCOUNT: {TRANSFER['beneficiary']['account_number']}\n"
@@ -1112,7 +1112,7 @@ def generate_black_screen_content() -> List[Dict[str, str]]:
         "title": "KIP RESYNC OMNIFINAL-MX POST-TRANSFER COMPLETION",
         "content": (
             f"{'='*72}\n"
-            f" KORENET KIP RESYNC TERMINAL v7777.7.7\n"
+            f" KORENET KIP RESYNC TERMINAL v77777.7.7\n"
             f" SESSION: {SESSION_ID} | MODE: OMNIFINAL-MX\n"
             f"{'='*72}\n"
             f" > RESYNC STATUS: COMPLETED\n"
@@ -1213,7 +1213,7 @@ def generate_comprehensive_pdf(
         canvas.setFont('Helvetica', 7)
         canvas.drawRightString(page_w - 15 * mm, page_h - 14 * mm, f'SWIFT: CITIUS33XXX | Routing: 021000089')
         canvas.drawRightString(page_w - 15 * mm, page_h - 19 * mm, '388 Greenwich Street, New York, NY 10013')
-        canvas.drawRightString(page_w - 15 * mm, page_h - 24 * mm, f'Pay Pack v7777.7.7 | {TIMESTAMP.strftime("%Y-%m-%d")}')
+        canvas.drawRightString(page_w - 15 * mm, page_h - 24 * mm, f'Pay Pack v77777.7.7 | {TIMESTAMP.strftime("%Y-%m-%d")}')
         canvas.setFillColor(citibank_blue)
         canvas.rect(0, 0, page_w, 16 * mm, fill=1, stroke=0)
         canvas.setFillColor(citibank_arc)
@@ -1275,7 +1275,7 @@ def generate_comprehensive_pdf(
     elements.append(HRFlowable(width="100%", thickness=3, color=citibank_blue))
     elements.append(Spacer(1, 8 * mm))
     elements.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION", ParagraphStyle('DocTitleCover', parent=styles['Heading1'], fontSize=14, alignment=TA_CENTER, textColor=citibank_blue)))
-    elements.append(Paragraph("PAY PACK v7777.7.7 — OMNIFINAL-MX T+0 SETTLEMENT", ParagraphStyle('SettlementCover', parent=styles['Heading2'], fontSize=12, alignment=TA_CENTER, textColor=citibank_light)))
+    elements.append(Paragraph("PAY PACK v77777.7.7 — OMNIFINAL-MX T+0 SETTLEMENT", ParagraphStyle('SettlementCover', parent=styles['Heading2'], fontSize=12, alignment=TA_CENTER, textColor=citibank_light)))
     elements.append(Spacer(1, 6 * mm))
     elements.append(Paragraph(TRANSFER["title"], ParagraphStyle('PaymentTitleCover', parent=styles['Normal'], fontSize=11, alignment=TA_CENTER, textColor=colors.HexColor('#333333'))))
     elements.append(Spacer(1, 8 * mm))
@@ -2463,7 +2463,7 @@ def main():
     for screen in black_screens:
         print(f"       - {screen['title']}")
 
-    print("\n[20/20] Generating Comprehensive PDF (Pay Pack v7777.7.7 + NCD Pack)...")
+    print("\n[20/20] Generating Comprehensive PDF (Pay Pack v77777.7.7 + NCD Pack)...")
     pdf_path = generate_comprehensive_pdf(
         lick_auth=lick_auth,
         uv_auth=uv_auth,

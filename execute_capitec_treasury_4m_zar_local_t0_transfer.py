@@ -422,7 +422,7 @@ DIGITAL SIGNATURES:
 - Notary Public
 
 Generated: {TIMESTAMP.isoformat()}
-KoreNet Omega Ultra v7777.7.7
+KoreNet Omega Ultra v77777.7.7
 """)
     log_step(f"Release notes saved to {release_notes_path}")
     

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Capitec branded Pay Pack v7777.7.7 PDF for 4M ZAR Local T+0 Transfer"""
+"""Generate Capitec branded Pay Pack v77777.7.7 PDF for 4M ZAR Local T+0 Transfer"""
 import hashlib
 import uuid
 from datetime import datetime, timezone
@@ -86,7 +86,7 @@ def draw_header_footer(c, page_num):
     c.drawRightString(width - 36, 22, f'Page {page_num}')
     c.drawCentredString(width/2, 10, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
     c.setFont('Helvetica', 4)
-    c.drawRightString(width - 36, 40, 'KoreNet Omega Ultra v7777.7.7')
+    c.drawRightString(width - 36, 40, 'KoreNet Omega Ultra v77777.7.7')
 
 def draw_section_title(c, y, title):
     width, _ = A4
@@ -121,7 +121,7 @@ draw_header_footer(c, page)
 
 # PAGE 1: Transaction Summary
 y = 750
-y = draw_section_title(c, y, 'PAY PACK V7777.7.7 - COMPREHENSIVE DOCUMENTATION')
+y = draw_section_title(c, y, 'PAY PACK V77777.7.7 - COMPREHENSIVE DOCUMENTATION')
 y = draw_section_title(c, y, 'CAPITEC TREASURY LOCAL T+0 SETTLEMENT')
 y -= 10
 y = draw_table_row(c, y, 'TRANSACTION DETAILS', '', True)
@@ -448,7 +448,7 @@ y = draw_table_row(c, y, 'Valid Until', f"{tx['value_date']}T23:59:59Z")
 y = draw_table_row(c, y, 'Single Use', 'YES')
 y = draw_table_row(c, y, 'Status', 'ACTIVE')
 y = draw_table_row(c, y, 'Token Hash', hashlib.sha256(ott_id.encode()).hexdigest()[:32])
-y = draw_table_row(c, y, 'Issuer', 'KoreNet Omega Ultra v7777.7.7')
+y = draw_table_row(c, y, 'Issuer', 'KoreNet Omega Ultra v77777.7.7')
 
 # PAGE 13: Remittance Advice
 page += 1
@@ -782,7 +782,7 @@ c.drawCentredString(A4[0]/2, y, 'This document has been digitally signed and not
 y -= 10
 c.drawCentredString(A4[0]/2, y, 'Verification can be performed at https://verify.korenet.cloud')
 y -= 10
-c.drawCentredString(A4[0]/2, y, f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v7777.7.7')
+c.drawCentredString(A4[0]/2, y, f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v77777.7.7')
 
 c.save()
 print(f"SUCCESS: {output_path}")

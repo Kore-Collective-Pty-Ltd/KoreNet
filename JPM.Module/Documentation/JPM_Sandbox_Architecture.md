@@ -4,7 +4,7 @@
 
 ---
 
-**Document Version:** 7777.7.7  
+**Document Version:** 77777.7.7  
 **Classification:** TECHNICAL - INTERNAL USE  
 **Prepared by:** Kore Collective Pty Ltd (Reg: 2020/118214/07)  
 **Date:** December 2024
@@ -607,7 +607,7 @@ The sandbox supports webhook callbacks to external systems:
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 7777.7.7 | Dec 2024 | Kore Collective | Initial release |
+| 77777.7.7 | Dec 2024 | Kore Collective | Initial release |
 
 ---
 

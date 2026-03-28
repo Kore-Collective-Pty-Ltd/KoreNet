@@ -1,6 +1,6 @@
 # KoreNation Kingdom Onboarding Playbook
 
-**Version**: 7777.7.7
+**Version**: 77777.7.7
 **Entity Type**: Kingdom (Monarchies - Constitutional or Absolute)
 **Last Updated**: 2026-02-14
 

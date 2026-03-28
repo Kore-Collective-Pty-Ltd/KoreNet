@@ -1,6 +1,6 @@
 # System Clearance Certificate (SCC) and System Invalidation Record (SIR) Runbook
 
-Version: 7777.7.7
+Version: 77777.7.7
 
 ## Overview
 
@@ -276,7 +276,7 @@ services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordSer
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 7777.7.7 | 2024-12-19 | Initial release of SCC/SIR infrastructure |
+| 77777.7.7 | 2024-12-19 | Initial release of SCC/SIR infrastructure |
 
 ## Support
 

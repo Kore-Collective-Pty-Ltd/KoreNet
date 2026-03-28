@@ -188,7 +188,7 @@ class LICKAuthenticator:
             "x-lick-variant": "omegaCelestialSovereign0",  # Highest security variant
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-KoreNet-Version": "7777.7.7",
+            "X-KoreNet-Version": "77777.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",

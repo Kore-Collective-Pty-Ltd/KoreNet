@@ -302,7 +302,7 @@ alie:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/alie
-    tag: 7777.7.7
+    tag: 77777.7.7
   service:
     http: 80 → 8080
     grpc: 50051
@@ -324,4 +324,4 @@ alie:
 
 ### Version
 
-All components: **7777.7.7**
+All components: **77777.7.7**

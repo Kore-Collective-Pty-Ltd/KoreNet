@@ -3,7 +3,7 @@
 Execute 5,000,000 GBP Payment from Barclays UK Treasury Account to Clear Bank
 via CLRBGB22XXX - MARFLEET ESTATE INVESTMENTS LIMITED
 OmniFinal-MX T+0 with KoreOrchestrator, KoreRouter, GFO, Post-Transfer Completion,
-Last Mile Closing, Pay Pack PDF v7777.7.7
+Last Mile Closing, Pay Pack PDF v77777.7.7
 =================================================================================================
 
 PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
@@ -30,7 +30,7 @@ Workflow:
 7. Post-Transfer Release Workflow (8 steps) with APO pipeline
 8. ULL Broadcast to all systems
 9. Last Mile Closing (9-step EOD workflow)
-10. Comprehensive Pay Pack PDF v7777.7.7 documentation with release codes
+10. Comprehensive Pay Pack PDF v77777.7.7 documentation with release codes
 
 Authentication:
 - All 17 LICK variants
@@ -397,7 +397,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
     Production executor for 5,000,000 GBP FPS T+0 transfer from Barclays UK
     Treasury to Clear Bank (CLRBGB22XXX) for MARFLEET ESTATE INVESTMENTS LIMITED
     with KoreOrchestrator, KoreRouter, OmniFinal-MX orchestration, GFO protocol,
-    post-transfer completion, last mile closing, and Pay Pack PDF v7777.7.7.
+    post-transfer completion, last mile closing, and Pay Pack PDF v77777.7.7.
     """
 
     def __init__(self):
@@ -1153,14 +1153,14 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
     def execute_last_mile_closing(self) -> Dict[str, Any]:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 11: LAST MILE CLOSING - EOD WORKFLOW v7777.7.7")
+        logger.info("PHASE 11: LAST MILE CLOSING - EOD WORKFLOW v77777.7.7")
         logger.info(f"  Closing ID: {self.closing_id}")
         logger.info("=" * 80)
 
         closing_result = {
             "closing_id": self.closing_id,
             "closing_date": self.timestamp.strftime("%Y-%m-%d"),
-            "version": "7777.7.7", "kore_id": self.kore_id,
+            "version": "77777.7.7", "kore_id": self.kore_id,
             "uetr": self.uetr, "timestamp": self.timestamp.isoformat(),
             "steps": [],
         }
@@ -1293,7 +1293,7 @@ REFERENCE: {PAYMENT_REFERENCE}
     def generate_comprehensive_pdf(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 12: PAY PACK PDF v7777.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
+        logger.info("PHASE 12: PAY PACK PDF v77777.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
         logger.info("=" * 80)
 
         value_date = self.timestamp.strftime("%Y-%m-%d")
@@ -1336,10 +1336,10 @@ REFERENCE: {PAYMENT_REFERENCE}
             output_dir=str(OUTPUT_DIR),
         )
 
-        filename = f"PAY_PACK_PDF_7777.7.7_BARCLAYS_MARFLEET_ESTATE_5M_GBP_{self.timestamp_str}.pdf"
+        filename = f"PAY_PACK_PDF_77777.7.7_BARCLAYS_MARFLEET_ESTATE_5M_GBP_{self.timestamp_str}.pdf"
         pdf_path = template.generate(filename=filename)
 
-        logger.info(f"  PAY PACK PDF v7777.7.7 generated: {pdf_path}")
+        logger.info(f"  PAY PACK PDF v77777.7.7 generated: {pdf_path}")
         return pdf_path
 
     def save_execution_results(self) -> str:
@@ -1368,7 +1368,7 @@ REFERENCE: {PAYMENT_REFERENCE}
         logger.info("")
         logger.info("=" * 100)
         logger.info(f"GBP {PAYMENT_AMOUNT:,.2f} BARCLAYS UK TREASURY -> CLEAR BANK - MARFLEET ESTATE INVESTMENTS LIMITED")
-        logger.info("T+0 OMNIFINAL-MX | KORE ORCHESTRATOR | KORE ROUTER | GFO | POST-TRANSFER | LMC | PAY PACK PDF v7777.7.7")
+        logger.info("T+0 OMNIFINAL-MX | KORE ORCHESTRATOR | KORE ROUTER | GFO | POST-TRANSFER | LMC | PAY PACK PDF v77777.7.7")
         logger.info("=" * 100)
         logger.info(f"  Workflow ID: {self.workflow_id}")
         logger.info(f"  KoreID: {self.kore_id}")
