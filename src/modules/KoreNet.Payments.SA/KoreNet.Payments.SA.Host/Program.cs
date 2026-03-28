@@ -85,8 +85,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "payments-sa", version = "777.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "payments-sa", version = "777.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "payments-sa", version = "777.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "payments-sa", version = "7777.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "payments-sa", version = "7777.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "payments-sa", version = "7777.7.7" }));
 
 app.Run();
