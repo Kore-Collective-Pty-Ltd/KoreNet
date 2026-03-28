@@ -99,12 +99,11 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             }
             else
             {
-                // Fallback: HTTP-based send to Azure Service Bus REST API
                 await SendViaHttpAsync(messageBody, errorEvent, cancellationToken);
             }
 
             _logger.LogInformation(
-                "Error event {ErrorId} sent to Service Bus topic {Topic}",
+                "Error event {ErrorId} published to Service Bus topic {Topic}",
                 errorEvent.ErrorId, _topicName);
         }
         catch (Exception ex)
@@ -138,9 +137,18 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             {
                 if (_sender == null)
                 {
-                    _client = Activator.CreateInstance(clientType, _connectionString);
+                    var newClient = Activator.CreateInstance(clientType, _connectionString);
                     var createSenderMethod = clientType.GetMethod("CreateSender", new[] { typeof(string) });
-                    _sender = createSenderMethod?.Invoke(_client, new object[] { _topicName });
+                    var newSender = createSenderMethod?.Invoke(newClient, new object[] { _topicName });
+                    if (newSender != null)
+                    {
+                        _client = newClient;
+                        _sender = newSender;
+                    }
+                    else if (newClient is IDisposable disposable)
+                    {
+                        disposable.Dispose();
+                    }
                 }
             }
         }
@@ -165,12 +173,11 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             }
 
             var sendMethod = _sender.GetType().GetMethod("SendMessageAsync",
-                new[] { messageType, typeof(CancellationToken) });
-            if (sendMethod != null)
-            {
-                var task = (Task?)sendMethod.Invoke(_sender, new[] { message, cancellationToken });
-                if (task != null) await task;
-            }
+                new[] { messageType, typeof(CancellationToken) })
+                ?? throw new InvalidOperationException(
+                    $"SendMessageAsync method not found on {_sender.GetType().FullName}");
+            var task = (Task?)sendMethod.Invoke(_sender, new[] { message, cancellationToken });
+            if (task != null) await task;
         }
         else
         {
@@ -198,8 +205,8 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 
         if (endpoint == null || keyName == null || key == null)
         {
-            _logger.LogWarning("Cannot send error to Service Bus via HTTP: invalid connection string");
-            return;
+            throw new InvalidOperationException(
+                "Cannot send error to Service Bus via HTTP: connection string missing Endpoint, SharedAccessKeyName, or SharedAccessKey");
         }
 
         var httpEndpoint = endpoint.Replace("sb://", "https://");
