@@ -111,6 +111,15 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 
 
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
+builder.Services.Configure<Microsoft.Extensions.Hosting.HostOptions>(builder.Configuration.GetSection("HostOptions"));
+builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options =>
+{
+    options.BackgroundServiceExceptionBehavior = Microsoft.Extensions.Hosting.BackgroundServiceExceptionBehavior.Ignore;
+    options.ServicesStartConcurrently = true;
+    options.ServicesStopConcurrently = true;
+    options.StartupTimeout = TimeSpan.FromMinutes(10);
+    options.ShutdownTimeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
