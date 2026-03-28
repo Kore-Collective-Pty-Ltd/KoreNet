@@ -57,6 +57,8 @@ METRICS_PORT: "9090"           # Prometheus metrics port
 HEALTH_PORT: "8080"            # Health check endpoints port
 ENABLE_ROLLBACK: "true"        # Enable rollback support framework
 DRY_RUN: "false"               # Dry-run mode (test without executing)
+ENABLE_EF_MIGRATIONS: "true"   # Run dotnet ef orchestration before SQL/Python scripts
+EF_MIGRATION_NAME: ""          # Optional migration name for `dotnet ef migrations add` (empty skips add)
 # Azure Service Bus - replaces RabbitMQ
 AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
 AZURE_SERVICEBUS_PORT: "5671"
@@ -130,6 +132,14 @@ The runner processes migration scripts from `/app/korenet` directory (baked into
 Supported script types:
 - `.sql` - PostgreSQL scripts executed via `psql`
 - `.py` - Python scripts executed via `python3`
+
+## EF Core Orchestration
+
+Before SQL/Python scripts run, the runner can orchestrate EF Core for `Fabric.Data`:
+- `dotnet ef migrations add <EF_MIGRATION_NAME>` (only when `EF_MIGRATION_NAME` is non-empty)
+- `dotnet ef database update`
+
+This behavior is enabled by default via `ENABLE_EF_MIGRATIONS=true`.
 
 ## Logs
 
