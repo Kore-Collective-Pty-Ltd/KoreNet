@@ -3,7 +3,7 @@ replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/korenet/sentinel-api
   pullPolicy: IfNotPresent
-  tag: "77.7.7"
+  tag: "777.7.7"
 
 imagePullSecrets:
   - name: acr-auth

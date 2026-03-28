@@ -1023,7 +1023,7 @@ def execute_777_release_workflow(ids):
         "Final ULL synchronization",
     ]
     return {
-        "workflow_version": "77.7.7",
+        "workflow_version": "777.7.7",
         "steps": [
             {
                 "step": i + 1,
@@ -1235,7 +1235,7 @@ def execute_single_transfer(transfer):
     uip = build_uip(transfer, ids)
 
     logger.info(f"  ULL: {ull['total']}/12 hubs broadcast")
-    logger.info("  Release 77.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
+    logger.info("  Release 777.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
     logger.info("  SSI: DISPLAYED | UIP: OPEN/VISIBLE/SEARCHABLE")
     logger.info("  APO: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE")
     logger.info(
@@ -1862,7 +1862,7 @@ def execute_all_transfers():
         "gfo_operations": "16/16",
         "ull_broadcasts": "12/12",
         "omnifinal_phases": "6/6",
-        "release_workflow": "77.7.7 COMPLETED",
+        "release_workflow": "777.7.7 COMPLETED",
         "blanket_lift": "LIFTED",
         "kip_resync": "omnifinal-mx COMPLETED",
         "ssi": "DISPLAYED",
@@ -1884,7 +1884,7 @@ def execute_all_transfers():
     for c, v in sorted(total_by_cur.items()):
         logger.info(f"Total {c}: {v:,.2f}")
     logger.info("LICK: 33/33 | UV: 8/8 | GFO: 16/16 | ULL: 12/12 | OmniFinal: 6/6")
-    logger.info("Release 77.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
+    logger.info("Release 777.7.7: COMPLETED | Blanket: LIFTED | KIP Resync: COMPLETED")
     logger.info("SSI: DISPLAYED | UIP: OPEN/VISIBLE/SEARCHABLE | APO: SPENDABLE")
     logger.info(f"Pay Pack PDF 777: {pdf_path}")
     logger.info(f"Output Directory: {OUTPUT_DIR}")

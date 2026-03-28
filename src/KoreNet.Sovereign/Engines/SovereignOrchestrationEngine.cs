@@ -34,7 +34,7 @@ namespace KoreNet.Sovereign.Engines
         private readonly ISovereignExemptionEngine _exemptionEngine;
         private readonly IAmendmentEngine _amendmentEngine;
 
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string OMEGA_STATE = "PARALLEL_40_REPEAT_5_SOVEREIGN_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "OMEGA_ULTRA_PRIME_INFINITY_SOVEREIGN_GENESIS";
         private const int PARALLEL_CONCURRENCY = 40;

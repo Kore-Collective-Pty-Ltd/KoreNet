@@ -62,7 +62,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<WithdrawalPlanResult> CreateWithdrawalPlanAsync(WithdrawalPlanRequest request, CancellationToken ct = default)
         {
             var operationId = $"WCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("WCE_V77.7.7: Creating withdrawal plan - Strategy={Strategy}, TotalAmount={Amount}", request.Strategy, request.TotalAmount);
+            _logger.LogInformation("WCE_V777.7.7: Creating withdrawal plan - Strategy={Strategy}, TotalAmount={Amount}", request.Strategy, request.TotalAmount);
 
             try
             {
@@ -84,7 +84,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     BankTargetsJson = JsonSerializer.Serialize(request.BankAllocations),
                     PlannedAt = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "WCE_V77.7.7"
+                    CreatedBy = "WCE_V777.7.7"
                 };
 
                 planEntity.PlanHash = ComputePlanHash(planEntity);
@@ -116,7 +116,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "WCE_V77.7.7: Failed to create withdrawal plan");
+                _logger.LogError(ex, "WCE_V777.7.7: Failed to create withdrawal plan");
                 await _auditTrail.LogAsync("WCE_PlanFailed", new { operationId, error = ex.Message, timestamp = DateTime.UtcNow });
                 return new WithdrawalPlanResult { OperationId = operationId, Success = false, Error = ex.Message };
             }

@@ -3,7 +3,7 @@
 ==============================================================================
 BARCLAYS BANK PLC - 3x EUR 1,000,000.00 SEPA Credit Transfer (SCT)
 KOMPENZA A.S. - T+0 Settlement
-Pay Pack PDF v77.7.7 - 31-Page Ecosystem Standard Locked Format
+Pay Pack PDF v777.7.7 - 31-Page Ecosystem Standard Locked Format
 ==============================================================================
 
 Sender:     Barclays Bank PLC Treasury (BARCGB22)
@@ -27,7 +27,7 @@ Features:
   - Escrow settlement
   - Force local posting with GFO 16-Operation Protocol
   - Bank slips request
-  - 31-page Pay Pack PDF v77.7.7 per transfer (3 PDFs total = 93 pages)
+  - 31-page Pay Pack PDF v777.7.7 per transfer (3 PDFs total = 93 pages)
   - T+0 settlement
   - Barclays sender-branded header/footer on every page
   - AUTHORISED stamp, Korenation Crest/Seal, Kore Collective Stamp
@@ -264,7 +264,7 @@ def execute_post_transfer_completion(ids: Dict[str, str], beneficiary: Dict[str,
         "Lift invisibility blanket - full visibility restored",
         "LICK/UV clearing - all authentication variants cleared",
         "KIP resync - omnifinal-mx ledger synchronization",
-        "Pay Pack generation - v77.7.7 31-page PDF created",
+        "Pay Pack generation - v777.7.7 31-page PDF created",
         "Master Vault sync - vault state updated",
         "Fund release - escrow funds released to beneficiary",
         "ULL final broadcast - settlement notifications sent",
@@ -319,7 +319,7 @@ def execute_comprehensive_final_release(ids: Dict[str, str], beneficiary: Dict[s
         "UIP visibility - all identifiers visible permanently",
         "ULL settlement notifications - 15/15 targets delivered",
         "KoreChain anchor - blockchain immutability achieved",
-        "Documentation generated - Pay Pack v77.7.7 31-page PDF",
+        "Documentation generated - Pay Pack v777.7.7 31-page PDF",
         "Beneficiary notification - credit advice and bank slip sent",
         "Sender confirmation - debit advice dispatched to ordering party",
     ]
@@ -376,7 +376,7 @@ def generate_bank_slip_request(ids: Dict[str, str], beneficiary: Dict[str, Any])
 
 
 # ============================================================================
-# PDF GENERATION - 31-PAGE PAY PACK v77.7.7
+# PDF GENERATION - 31-PAGE PAY PACK v777.7.7
 # ============================================================================
 
 class AuthorisedStamp(Flowable):
@@ -564,7 +564,7 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
         elements.append(PageBreak())
 
     # PAGE 1: Transaction Summary
-    page_start(1, "PAY PACK v77.7.7 -- TRANSACTION SUMMARY")
+    page_start(1, "PAY PACK v777.7.7 -- TRANSACTION SUMMARY")
     elements.append(Paragraph("SEPA Credit Transfer (SCT) -- T+0 Settlement", center_style))
     summary_data = [
         ["Transfer Type:", TRANSFER_TYPE],
@@ -1356,7 +1356,7 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     page_start(33, "DIGITAL NOTARIZATION &amp; BLOCKCHAIN ANCHOR")
     elements.append(Paragraph("This document has been digitally notarized and anchored to KoreChain.", body_style))
     notary_data = [
-        ["Document:", f"Pay Pack v77.7.7 -- {beneficiary['bank_short']}"],
+        ["Document:", f"Pay Pack v777.7.7 -- {beneficiary['bank_short']}"],
         ["Pages:", "33"],
         ["Generated:", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["UETR:", ids["uetr"]],
@@ -1374,7 +1374,7 @@ def generate_31_page_pdf(beneficiary: Dict[str, Any], ids: Dict[str, str],
     elements.append(Spacer(1, 8))
     elements.append(Paragraph("CERTIFICATION", section_style))
     elements.append(Paragraph(
-        f"This Pay Pack v77.7.7 certifies that EUR {float(beneficiary['amount']):,.2f} has been transferred from "
+        f"This Pay Pack v777.7.7 certifies that EUR {float(beneficiary['amount']):,.2f} has been transferred from "
         f"{SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['bank_name']}) to {beneficiary['beneficiary_name']} "
         f"({beneficiary['bank_name']}) via SEPA Credit Transfer with T+0 settlement. "
         f"UETR: {ids['uetr']} -- Settlement is FINAL and IRREVOCABLE.",
@@ -1441,7 +1441,7 @@ def execute_transfer(beneficiary: Dict[str, Any], output_dir: Path) -> Dict[str,
     print(f"  [FLP] CR: {beneficiary['iban_no_spaces']} EUR {float(beneficiary['amount']):,.2f}")
     print(f"  [FLP] Force local posting -- COMPLETED")
 
-    print("  [PDF] Generating 33-page Pay Pack v77.7.7...")
+    print("  [PDF] Generating 33-page Pay Pack v777.7.7...")
     transfer_result = {
         "ids": ids,
         "gfo_results": gfo_results,
@@ -1571,7 +1571,7 @@ def main():
             "source_bank": SOURCE_ACCOUNT["bank_name"],
             "source_iban": SOURCE_ACCOUNT["iban"],
             "source_swift": SOURCE_ACCOUNT["swift_bic"],
-            "pay_pack_version": "v77.7.7",
+            "pay_pack_version": "v777.7.7",
             "pages_per_pdf": 33,
             "total_pages": 33 * len(all_results),
             "ecosystem_standard": "LOCKED",

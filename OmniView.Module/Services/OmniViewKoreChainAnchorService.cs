@@ -64,7 +64,7 @@ namespace OmniView.Module.Services
                 dataHash,
                 dataType,
                 timestamp = DateTime.UtcNow.ToString("o"),
-                metadata = new { source = "OmniView", version = "7.7.7" }
+                metadata = new { source = "OmniView", version = "77.7.7" }
             };
 
             ConfigureClient();

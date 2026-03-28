@@ -226,7 +226,7 @@ class TreasuryToTreasuryTDRTransfer:
         headers = {
             "Authorization": f"Bearer {token}" if token else "",
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "treasury-tdr-transfer/v77.7.7",
+            "X-KoreNet-Client": "treasury-tdr-transfer/v777.7.7",
             "X-KoreNet-Operation": "TREASURY_TDR_T0_SETTLEMENT",
             "x-lick-ts": timestamp,
             "x-lick-variant": "HMAC-SHA256",

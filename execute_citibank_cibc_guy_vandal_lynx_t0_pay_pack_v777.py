@@ -19,7 +19,7 @@ Features:
 - Universal LICK authentication (all variants)
 - Universal Visibility (UV) modes enabled
 - Lynx Slip (Citibank Wire Transfer Confirmation and Receipt) PDF generation
-- Pay Pack PDF v77.7.7 with Citibank sender branding
+- Pay Pack PDF v777.7.7 with Citibank sender branding
 - T+0 Post-Transfer Completion with Release Anchor
 - ULL Broadcasting to all systems
 
@@ -875,7 +875,7 @@ def generate_lynx_slip_pdf(execution_results: Dict[str, Any]) -> str:
 
 
 def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
-    """Generate Pay Pack PDF v77.7.7 with Citibank sender branding"""
+    """Generate Pay Pack PDF v777.7.7 with Citibank sender branding"""
     if not REPORTLAB_AVAILABLE:
         logger.warning("ReportLab not available. Skipping PDF generation.")
         return ""
@@ -958,7 +958,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
     
     story = []
     
-    story.append(Paragraph("PAY PACK DOCUMENTATION v77.7.7", styles['SectionTitle']))
+    story.append(Paragraph("PAY PACK DOCUMENTATION v777.7.7", styles['SectionTitle']))
     story.append(Paragraph(f"CITIBANK TREASURY TO CIBC CANADA - {BENEFICIARY['name']}", styles['SubsectionTitle']))
     story.append(Paragraph(f"USD {AMOUNT_USD:,.2f} - T+0 OMNIFINAL-MX SETTLEMENT", styles['SubsectionTitle']))
     story.append(Spacer(1, 0.2*inch))
@@ -1427,7 +1427,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
     
     doc.build(story, onFirstPage=draw_header_footer, onLaterPages=draw_header_footer)
     
-    logger.info(f"  Pay Pack PDF v77.7.7 generated: {pdf_path}")
+    logger.info(f"  Pay Pack PDF v777.7.7 generated: {pdf_path}")
     return str(pdf_path)
 
 
@@ -1548,7 +1548,7 @@ def main():
     logger.info("")
     logger.info("Generated Documents:")
     logger.info(f"  - Lynx Slip (Wire Transfer Confirmation): {lynx_slip_path}")
-    logger.info(f"  - Pay Pack PDF v77.7.7: {pay_pack_path}")
+    logger.info(f"  - Pay Pack PDF v777.7.7: {pay_pack_path}")
     logger.info(f"  - MT103 SWIFT Message: {swift_paths['mt103_path']}")
     logger.info(f"  - MT199 SWIFT Message: {swift_paths['mt199_path']}")
     logger.info(f"  - PACS.008 ISO 20022: {swift_paths['pacs008_path']}")

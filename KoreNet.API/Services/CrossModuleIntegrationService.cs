@@ -329,7 +329,7 @@ namespace KoreNet.API.Services
                 ["Found"] = module != null,
                 ["ModuleName"] = moduleName,
                 ["Status"] = module?.Enabled == true ? "active" : "inactive",
-                ["Version"] = "77.7.7",
+                ["Version"] = "777.7.7",
                 ["Uptime"] = "24h",
                 ["LastHealthCheck"] = DateTime.UtcNow,
                 ["Endpoints"] = module?.Endpoint ?? "N/A"

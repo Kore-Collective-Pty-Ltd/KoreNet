@@ -49,11 +49,11 @@ public class LiquidityCardService : ILiquidityCardService
             var canConnect = await _dbContext.Database.CanConnectAsync();
             var activeCards = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
             var linkedPools = await _dbContext.CardVaultPairings.CountAsync(p => p.PairingStatus == "ACTIVE");
-            return new HealthCheckResult(canConnect, "77.7.7", DateTime.UtcNow, activeCards, linkedPools);
+            return new HealthCheckResult(canConnect, "777.7.7", DateTime.UtcNow, activeCards, linkedPools);
         }
         catch
         {
-            return new HealthCheckResult(false, "77.7.7", DateTime.UtcNow, 0, 0);
+            return new HealthCheckResult(false, "777.7.7", DateTime.UtcNow, 0, 0);
         }
     }
 

@@ -1,4 +1,4 @@
-name: KoreNet Bump to 77.7.7 (PR)
+name: KoreNet Bump to 777.7.7 (PR)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       tag:
         description: "Release tag to set in charts/values"
         required: true
-        default: "77.7.7"
+        default: "777.7.7"
       tlsSecret:
         description: "Ingress TLS secret name"
         required: true
