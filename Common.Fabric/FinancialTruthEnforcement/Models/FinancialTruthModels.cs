@@ -100,7 +100,7 @@ public enum APOState
 
 public class SettlementVerification
 {
-    public string VerificationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string VerificationId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public SettlementRail Rail { get; set; }
     public SettlementStatus Status { get; set; }
@@ -129,7 +129,7 @@ public class SettlementVerificationError
 
 public class SettlementBatch
 {
-    public string BatchId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string BatchId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public SettlementRail Rail { get; set; }
     public int TotalTransactions { get; set; }
@@ -147,7 +147,7 @@ public class SettlementBatch
 
 public class GLPosting
 {
-    public string PostingId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string PostingId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public DateTime PostingDate { get; set; }
     public DateTime ValueDate { get; set; }
@@ -164,7 +164,7 @@ public class GLPosting
 
 public class GLEntry
 {
-    public string EntryId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string EntryId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string AccountCode { get; set; } = string.Empty;
     public string AccountName { get; set; } = string.Empty;
     public LedgerType LedgerType { get; set; }
@@ -195,7 +195,7 @@ public class GLAccount
 
 public class SubLedgerPosting
 {
-    public string PostingId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string PostingId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public string SubLedgerId { get; set; } = string.Empty;
     public string SubLedgerType { get; set; } = string.Empty;
@@ -209,7 +209,7 @@ public class SubLedgerPosting
 
 public class SubLedgerEntry
 {
-    public string EntryId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string EntryId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string EntityId { get; set; } = string.Empty;
     public string EntityType { get; set; } = string.Empty;
     public TransactionType TransactionType { get; set; }
@@ -239,7 +239,7 @@ public class SubLedger
 
 public class ReconciliationResult
 {
-    public string ReconciliationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string ReconciliationId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime ReconciliationDate { get; set; } = DateTime.UtcNow;
     public string ReconciliationType { get; set; } = string.Empty;
     public ReconciliationStatus Status { get; set; }
@@ -256,7 +256,7 @@ public class ReconciliationResult
 
 public class ReconciliationBreak
 {
-    public string BreakId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string BreakId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string BreakType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
@@ -286,7 +286,7 @@ public class ReconciliationRule
 
 public class EconomicFinalityGate
 {
-    public string GateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string GateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public FinalityStatus Status { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -309,7 +309,7 @@ public class FinalityCondition
 
 public class FinalityProof
 {
-    public string ProofId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string ProofId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
     public string ProofType { get; set; } = string.Empty;
@@ -327,7 +327,7 @@ public class FinalityProof
 
 public class APOStateTransition
 {
-    public string TransitionId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string TransitionId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string TransactionId { get; set; } = string.Empty;
     public string Uetr { get; set; } = string.Empty;
     public string UetrFormatted { get; set; } = string.Empty;
@@ -363,7 +363,7 @@ public class APOStateRequirements
 
 public class FinancialTruthState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string Version { get; set; } = "7.7.7";
     public DateTime AssessmentTimestamp { get; set; } = DateTime.UtcNow;
     
@@ -427,7 +427,7 @@ public class FinalityTruthStatus
 
 public class TruthViolation
 {
-    public string ViolationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string ViolationId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string ViolationType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string AffectedEntity { get; set; } = string.Empty;

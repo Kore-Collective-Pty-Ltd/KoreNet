@@ -140,7 +140,7 @@ public class SniffSniffDetector : ISniffSniffDetector
             
             _activeAlerts.Add(new SecurityAlert
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Type = "TriggerQuarantined",
                 Severity = AlertSeverity.High,
                 Message = $"Trigger {triggerId} has been quarantined due to anomalous behavior",
@@ -241,7 +241,7 @@ public class SniffSniffDetector : ISniffSniffDetector
         {
             _activeAlerts.Add(new SecurityAlert
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Type = "AnomalyDetected",
                 Severity = anomaly.Severity > 0.9 ? AlertSeverity.Critical : AlertSeverity.High,
                 Message = $"High-severity anomaly detected: {anomaly.Description}",
@@ -275,7 +275,7 @@ public class BehaviorAnalysisResult
 
 public class SecurityAlert
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Type { get; set; } = string.Empty;
     public AlertSeverity Severity { get; set; }
     public string Message { get; set; } = string.Empty;

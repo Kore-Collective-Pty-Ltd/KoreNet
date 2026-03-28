@@ -51,7 +51,7 @@ public class AlieEngineService : IAlieEngineService
 
     public async Task<bool> BootEngineAsync(string objectiveId, CancellationToken ct = default)
     {
-        var bootId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var bootId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{BootId}] ALIE engine boot initiated for objective {ObjectiveId}", bootId, objectiveId);
 
         try
@@ -115,7 +115,7 @@ public class AlieEngineService : IAlieEngineService
 
     public async Task<bool> ShutdownEngineAsync(string reason, CancellationToken ct = default)
     {
-        var shutdownId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var shutdownId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{ShutdownId}] ALIE engine shutdown initiated: {Reason}", shutdownId, reason);
 
         lock (_engineLock)
@@ -153,7 +153,7 @@ public class AlieEngineService : IAlieEngineService
 
     public async Task<AlieDecisionRecord> EvaluateRebalanceAsync(CancellationToken ct = default)
     {
-        var evalId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var evalId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
 
         if (!_currentState.IsRunning || _activeConfig == null || _activePolicy == null)
         {
@@ -304,7 +304,7 @@ public class AlieEngineService : IAlieEngineService
 
     public async Task<bool> ExecuteFailoverAsync(string failureType, CancellationToken ct = default)
     {
-        var failoverId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var failoverId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
 
         if (_activePolicy == null)
         {
@@ -358,7 +358,7 @@ public class AlieEngineService : IAlieEngineService
 
     public async Task<bool> ApplyHumanOverrideAsync(string overrideRole, string action, string reason, CancellationToken ct = default)
     {
-        var overrideId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var overrideId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
 
         if (_activePolicy == null)
         {

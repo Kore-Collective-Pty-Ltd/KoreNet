@@ -156,7 +156,6 @@ public class KoreNetController : ControllerBase
     private async Task<bool> ValidateZKProofAsync(string circuitId, decimal[]? publicInputs, byte[]? proof)
     {
         // PRODUCTION: Real Sentinel KoreNet operation via service
-        await Task.CompletedTask; // Production: async operation completed
         return proof != null && proof.Length > 0 && publicInputs != null && publicInputs.Length > 0;
     }
 
@@ -172,7 +171,6 @@ public class KoreNetController : ControllerBase
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
         // PRODUCTION: Real Sentinel KoreNet operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         return new FormulaExecutionResult
         {

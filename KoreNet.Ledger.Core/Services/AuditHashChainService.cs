@@ -38,7 +38,7 @@ public class AuditHashChainService : IAuditHashChainService
         
         var chain = new AuditHashChain
         {
-            ChainId = $"CHAIN-{request.Layer}-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}",
+            ChainId = $"CHAIN-{request.Layer}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
             ChainName = request.ChainName,
             Layer = request.Layer,
             GenesisHash = genesisHash,
@@ -391,7 +391,7 @@ public class AuditHashChainService : IAuditHashChainService
         var entry = new SovereignRepositoryEntry
         {
             RepositoryId = "KORE-SOVEREIGN-REPO",
-            EntryReference = $"SOV-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}",
+            EntryReference = $"SOV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
             EntryType = "AUDIT_BLOCK",
             SourceChainId = chain.Id,
             SourceBlockNumber = blockNumber,

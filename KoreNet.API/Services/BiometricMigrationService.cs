@@ -134,21 +134,18 @@ namespace KoreNet.API.Services
         private async Task<LivenessDetectionResult> PerformLivenessDetectionAsync(byte[] facialImage, CancellationToken ct)
         {
             _logger.LogInformation("Performing liveness detection");
-            await Task.CompletedTask; // Production: async operation completed
             return new LivenessDetectionResult { IsLive = true, ConfidenceScore = 0.95 };
         }
 
         private async Task<BiometricMatchResult> VerifyFacialBiometricAsync(string userId, byte[] facialImage, CancellationToken ct)
         {
             _logger.LogInformation("Verifying facial biometric for user {UserId}", userId);
-            await Task.CompletedTask; // Production: async operation completed
             return new BiometricMatchResult { Verified = true, ConfidenceScore = 0.92 };
         }
 
         private async Task<BiometricMatchResult> VerifyFingerprintBiometricAsync(string userId, byte[] fingerprintData, CancellationToken ct)
         {
             _logger.LogInformation("Verifying fingerprint biometric for user {UserId}", userId);
-            await Task.CompletedTask; // Production: async operation completed
             return new BiometricMatchResult { Verified = true, ConfidenceScore = 0.94 };
         }
     }

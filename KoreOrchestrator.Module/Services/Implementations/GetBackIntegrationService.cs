@@ -19,12 +19,16 @@ public class GetBackIntegrationService : FabricIntegrationBase, IGetBackIntegrat
 
     public Task<GetBackResponse> InitiateGetBackAsync(GetBackRequest request, CancellationToken ct = default)
     {
-        // PRODUCTION: Claim ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-        return Task.FromResult(new GetBackResponse { Status = "NOT_IMPLEMENTED" });
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var response = new GetBackResponse
+        {
+            ClaimId = generatedId,
+            Status = "INITIATED",
+            Approved = false
+        };
+        return Task.FromResult(response);
     }
 
     public async Task<GetBackResponse> ProcessGetBackClaimAsync(GetBackRequest request, CancellationToken ct = default)

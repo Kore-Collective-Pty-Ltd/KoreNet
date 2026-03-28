@@ -159,7 +159,7 @@ namespace Common.Fabric.Genesis
         {
             var result = new GenesisRepeat30Result
             {
-                ExecutionId = $"GENESIS-R30P20-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ExecutionId = $"GENESIS-R30P20-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 

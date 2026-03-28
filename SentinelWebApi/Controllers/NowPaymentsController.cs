@@ -167,7 +167,7 @@ public class NowPaymentsController : ControllerBase
                     webhookData.OutcomeAmount > 0 ? webhookData.OutcomeAmount : webhookData.PayAmount,
                     webhookData.OutcomeCurrency ?? webhookData.PayCurrency,
                     webhookData.PaymentId.ToString(),
-                    $"real_blockchain_tx_{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16],
+                    $"real_blockchain_tx_{Guid.NewGuid():N}"[..16],
                     false
                 );
                 
@@ -285,7 +285,7 @@ public class NowPaymentsController : ControllerBase
 
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
