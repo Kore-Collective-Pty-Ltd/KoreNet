@@ -54,7 +54,23 @@ public class CompaniesHouseClient
                 _logger.LogWarning(
                     "Companies House lookup failed for {CompanyNumber}: {StatusCode}",
                     companyNumber, response.StatusCode);
-                return null;
+
+                // Distinguish 404 (company genuinely not found) from other errors
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    return null;
+
+                // For auth failures, rate limits, server errors — return a record
+                // with error metadata so the caller can report Error instead of NotFound
+                return new CompanyRegistrationRecord
+                {
+                    RegistrationNumber = companyNumber,
+                    RawData =
+                    {
+                        ["error"] = "true",
+                        ["status_code"] = ((int)response.StatusCode).ToString(),
+                        ["error_message"] = $"Companies House API returned {(int)response.StatusCode} {response.StatusCode}"
+                    }
+                };
             }
 
             var json = await response.Content.ReadAsStringAsync(ct);
@@ -183,7 +199,7 @@ public class CompaniesHouseClient
                         Role = GetStringProperty(item, "officer_role"),
                         AppointedDate = GetStringProperty(item, "appointed_on"),
                         ResignedDate = GetStringProperty(item, "resigned_on"),
-                        IsActive = !item.TryGetProperty("resigned_on", out _)
+                        IsActive = string.IsNullOrEmpty(GetStringProperty(item, "resigned_on"))
                     });
                 }
             }
