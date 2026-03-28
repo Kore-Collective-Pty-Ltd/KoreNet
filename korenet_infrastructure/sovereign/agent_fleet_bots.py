@@ -1,8 +1,7 @@
-"""Agent Fleet & Bot Wiring — Fully autonomous agent fleet with marketing agent and bot.
+"""Agent Fleet & Copilot Studio Agent Wiring — autonomous fleet-wide agent integration.
 
-Production-grade agent fleet management, bot framework integration,
-marketing agent with campaign automation, and Teams bot deployment.
-All agents wired to bots properly with full autonomy.
+Production-grade agent fleet management, Copilot Studio integration,
+marketing agent with campaign automation, and full-fleet agent wiring.
 """
 from __future__ import annotations
 
@@ -51,11 +50,11 @@ class Agent:
 
 @dataclass
 class Bot:
-    """A bot integrated with Teams/Slack/API for agent communication."""
+    """A Copilot Studio agent integration endpoint for fleet communication."""
     bot_id: str = field(default_factory=lambda: f"BOT-{uuid.uuid4().hex[:12].upper()}")
     bot_name: str = ""
     bot_type: str = ""
-    platform: str = "TEAMS"
+    platform: str = "COPILOT_STUDIO"
     webhook_url: str = ""
     agents_wired: List[str] = field(default_factory=list)
     status: str = "ACTIVE"
@@ -137,31 +136,33 @@ AGENT_DEFINITIONS = [
      ["rail_crossing", "mandate_management", "clearing_house", "sarb_settlement"]),
 ]
 
-BOT_DEFINITIONS = [
-    ("KoreNet Sovereign Bot", "SOVEREIGN", "TEAMS",
-     "Manages sovereign operations via Teams commands"),
-    ("KoreNet Marketing Bot", "MARKETING", "TEAMS",
-     "Marketing campaign management and analytics via Teams"),
-    ("KoreNet Compliance Bot", "COMPLIANCE", "TEAMS",
-     "Compliance alerts and reporting via Teams"),
-    ("KoreNet Treasury Bot", "TREASURY", "TEAMS",
-     "Treasury operations and vault management via Teams"),
-    ("KoreNet Settlement Bot", "SETTLEMENT", "TEAMS",
-     "Settlement tracking and notification via Teams"),
-    ("KoreNet Security Bot", "SECURITY", "TEAMS",
-     "Security alerts and incident management via Teams"),
-    ("KoreNet API Bot", "API", "SLACK",
-     "API monitoring and health checks via Slack"),
-    ("KoreNet Audit Bot", "AUDIT", "TEAMS",
-     "Audit trail and compliance verification via Teams"),
-]
+def _build_copilot_studio_agent_definitions() -> List[tuple]:
+    """Build Copilot Studio agent definitions for the entire fleet."""
+    definitions: List[tuple] = []
+    seen_types = set()
+
+    for agent_name, agent_type, role, _caps in AGENT_DEFINITIONS:
+        if agent_type in seen_types:
+            raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
+        seen_types.add(agent_type)
+        definitions.append((
+            f"KoreNet {agent_name}",
+            agent_type,
+            "COPILOT_STUDIO",
+            f"Copilot Studio agent for {agent_name} ({role})",
+        ))
+
+    return definitions
+
+
+BOT_DEFINITIONS = _build_copilot_studio_agent_definitions()
 
 
 class AgentFleetManager:
-    """Agent Fleet & Bot Manager — wires all agents to bots properly.
+    """Agent Fleet & Copilot Studio Agent Manager — wires all agents fully.
 
-    Deploys autonomous agents across all 54 nations with bot integrations
-    for Teams and Slack. Includes marketing agent with full campaign automation.
+    Deploys autonomous agents across all 54 nations with Copilot Studio agent
+    integrations. Includes marketing agent with full campaign automation.
     """
 
     def __init__(self) -> None:
@@ -176,25 +177,31 @@ class AgentFleetManager:
     def initialize(self) -> Dict:
         """Initialize the full agent fleet with bots and wiring."""
 
-        # Create bots first
+        # Create Copilot Studio agents first
         for bot_name, bot_type, platform, _desc in BOT_DEFINITIONS:
             bot = Bot(
                 bot_name=bot_name, bot_type=bot_type, platform=platform,
-                webhook_url=f"https://korenet-bot.azurewebsites.net/api/{bot_type.lower()}/{uuid.uuid4().hex[:8]}",
+                webhook_url=f"https://korenet-copilot.azurewebsites.net/api/copilot-studio/{bot_type.lower()}/{uuid.uuid4().hex[:8]}",
             )
             self.bots[bot.bot_id] = bot
 
-        # Create agents and wire to bots
         bot_list = list(self.bots.values())
+        if not bot_list:
+            raise ValueError(
+                "No Copilot Studio agent definitions available for fleet wiring. "
+                "Ensure AGENT_DEFINITIONS is configured and BOT_DEFINITIONS generation succeeded."
+            )
+
+        # Create agents and wire to Copilot Studio agents
         for i, (name, agent_type, role, caps) in enumerate(AGENT_DEFINITIONS):
-            # Find matching bot
+            # Find matching Copilot Studio agent
             matching_bot = None
             for bot in bot_list:
-                if bot.bot_type == agent_type or (agent_type == "MARKETING" and bot.bot_type == "MARKETING"):
+                if bot.bot_type == agent_type:
                     matching_bot = bot
                     break
             if not matching_bot:
-                matching_bot = bot_list[i % len(bot_list)]
+                raise ValueError(f"No Copilot Studio agent mapping found for agent type: {agent_type}")
 
             all_nations = [iso2 for iso2, _ in [
                 ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),

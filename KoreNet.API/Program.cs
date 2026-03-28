@@ -111,6 +111,15 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
 
 
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
+builder.Services.Configure<Microsoft.Extensions.Hosting.HostOptions>(builder.Configuration.GetSection("HostOptions"));
+builder.Services.PostConfigure<Microsoft.Extensions.Hosting.HostOptions>(options =>
+{
+    options.BackgroundServiceExceptionBehavior = Microsoft.Extensions.Hosting.BackgroundServiceExceptionBehavior.Ignore;
+    options.ServicesStartConcurrently = true;
+    options.ServicesStopConcurrently = true;
+    options.StartupTimeout = TimeSpan.FromMinutes(10);
+    options.ShutdownTimeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
@@ -1053,6 +1062,86 @@ builder.Services.AddScoped<KoreNet.API.Services.IValeLiquidityBridgeService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBridgeService, KoreNet.API.Services.WiseBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.ValeLiquidityBridgeService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBridgeService>();
+
+// Revolut - LICK-authenticated B2B integration (transfer, FX, high-value dual-sign)
+builder.Services.AddScoped<KoreNet.API.Services.IRevolutLickIntegrationService, KoreNet.API.Services.RevolutLickIntegrationService>();
+builder.Services.AddHttpClient("Revolut", client =>
+{
+    var endpoint = builder.Configuration["Revolut:Endpoint"] ?? "https://b2b.revolut.com/api/1.0";
+    client.BaseAddress = new Uri(endpoint);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Binance - Spot trading, crypto withdrawal, price feeds
+builder.Services.AddScoped<KoreNet.API.Services.IBinanceExchangeService, KoreNet.API.Services.BinanceExchangeService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BinanceExchangeService>(client =>
+{
+    var baseUrl = builder.Configuration["Binance:BaseUrl"] ?? "https://api.binance.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Kraken - Spot trading, withdrawals, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IKrakenService, KoreNet.API.Services.KrakenService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KrakenService>(client =>
+{
+    var baseUrl = builder.Configuration["Kraken:BaseUrl"] ?? "https://api.kraken.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// OKX - Spot & derivatives trading, crypto withdrawal, ticker feeds
+builder.Services.AddScoped<KoreNet.API.Services.IOkxService, KoreNet.API.Services.OkxService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.OkxService>(client =>
+{
+    var baseUrl = builder.Configuration["OKX:BaseUrl"] ?? "https://www.okx.com";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// SpectraCoin - OAuth2 crypto exchange: merchant orders, ERC-20/TRC-20 withdrawals, rates
+builder.Services.AddScoped<KoreNet.API.Services.ISpectraCoinService, KoreNet.API.Services.SpectraCoinService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SpectraCoinService>(client =>
+{
+    var baseUrl = builder.Configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Paystack - Bearer-key African payment gateway: transactions, transfers, bank resolution
+builder.Services.AddScoped<KoreNet.API.Services.IPaystackService, KoreNet.API.Services.PaystackService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.PaystackService>(client =>
+{
+    var baseUrl = builder.Configuration["Paystack:BaseUrl"] ?? "https://api.paystack.co";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// PayShap - South Africa instant payment rail (PASA/SARB): credit push, RTP, proxy, QR
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapService, KoreNet.API.Services.PayShapService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
+{
+    var baseUrl = builder.Configuration["PayShap:ApiBaseUrl"] ?? "https://api.korenet.cloud/payshap";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+
+// ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
+builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.ForumPayService>(client =>
+{
+    var baseUrl = builder.Configuration["ForumPay:BaseUrl"] ?? "https://api.forumpay.com/pay/v2";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Coinbase - HMAC-authenticated Advanced Trade + Wallet API: accounts, orders, send, credentials
+builder.Services.AddScoped<KoreNet.API.Services.ICoinbaseService, KoreNet.API.Services.CoinbaseService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CoinbaseService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.coinbase.com");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 // RemyAlchemy - Alchemy API integration as bridge to Vale liquidity system
 // Supports ERC20 (USDT, USDC) and ETH transfers via Ethereum mainnet

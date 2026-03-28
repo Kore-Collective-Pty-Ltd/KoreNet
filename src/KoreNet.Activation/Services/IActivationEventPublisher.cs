@@ -3,8 +3,8 @@ using KoreNet.Activation.Events;
 namespace KoreNet.Activation.Services;
 
 /// <summary>
-/// Event publisher interface for activation events
-/// Implements three-tier failover: Azure Service Bus -> Redis -> RabbitMQ (legacy)
+/// Event publisher interface for activation events.
+/// PRODUCTION ENFORCEMENT: Azure Service Bus is the sole event transport on KoreNet.
 /// </summary>
 public interface IActivationEventPublisher
 {
