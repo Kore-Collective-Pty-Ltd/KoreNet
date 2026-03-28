@@ -318,6 +318,12 @@ public sealed class BotMessageRequest
     /// </summary>
     [JsonPropertyName("serviceUrl")]
     public string? ServiceUrl { get; set; }
+
+    /// <summary>
+    /// File attachments included with the message.
+    /// </summary>
+    [JsonPropertyName("attachments")]
+    public List<TeamsMessageAttachmentDto> Attachments { get; set; } = new();
 }
 
 /// <summary>
@@ -552,6 +558,12 @@ public sealed class TeamsMessagePostRequest
     /// </summary>
     [JsonPropertyName("importance")]
     public string Importance { get; set; } = "normal";
+
+    /// <summary>
+    /// File attachments to include in chat context.
+    /// </summary>
+    [JsonPropertyName("attachments")]
+    public List<TeamsMessageAttachmentDto> Attachments { get; set; } = new();
 }
 
 /// <summary>
@@ -606,6 +618,42 @@ public sealed class TeamsBotMessageDto
     /// </summary>
     [JsonPropertyName("replyToId")]
     public string? ReplyToId { get; set; }
+
+    /// <summary>
+    /// File attachments included with the message.
+    /// </summary>
+    [JsonPropertyName("attachments")]
+    public List<TeamsMessageAttachmentDto> Attachments { get; set; } = new();
+}
+
+/// <summary>
+/// DTO for Teams message attachments.
+/// </summary>
+public sealed class TeamsMessageAttachmentDto
+{
+    /// <summary>
+    /// Attachment ID.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>
+    /// Attachment file name.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Attachment content type.
+    /// </summary>
+    [JsonPropertyName("contentType")]
+    public string? ContentType { get; set; }
+
+    /// <summary>
+    /// Attachment content URL.
+    /// </summary>
+    [JsonPropertyName("contentUrl")]
+    public string? ContentUrl { get; set; }
 }
 
 /// <summary>
