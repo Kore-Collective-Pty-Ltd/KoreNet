@@ -56,7 +56,7 @@ namespace KoreNet.API.Controllers
     ///   - POST /api/v1/payments/promote-to-live
     ///   - POST /api/v1/visibility/confirm
     ///
-    /// Version: 77777.7.7 - Omega Ultra Sovereign Edition
+    /// Version: 77.7.7 - Omega Ultra Sovereign Edition
     /// </summary>
     [ApiController]
     [Route("api/v1/gfo-ops")]
@@ -696,7 +696,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GFO Forced Operations",
                 status = "healthy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 edition = "Omega Ultra Sovereign Edition",
                 totalOperations = 19,
                 coreOperations = 13,
@@ -724,7 +724,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GFO Forced Operations",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow
             });
         }
@@ -820,7 +820,7 @@ namespace KoreNet.API.Controllers
 
         private static string ComputeHmac(string payload, string variant)
         {
-            var key = Encoding.UTF8.GetBytes($"korenet-lick-{variant}-77777.7.7");
+            var key = Encoding.UTF8.GetBytes($"korenet-lick-{variant}-77.7.7");
             using var hmac = new HMACSHA256(key);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToHexString(hash).ToLowerInvariant()[..16];

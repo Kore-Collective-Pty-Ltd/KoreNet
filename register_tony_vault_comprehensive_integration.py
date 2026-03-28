@@ -451,7 +451,7 @@ class TonyVaultRegistrationOrchestrator:
             "integrations": {
                 "omega777": {
                     "enabled": True,
-                    "version": "77777.7.7",
+                    "version": "77.7.7",
                     "alphaOmegaMode": True,
                 },
                 "omniversal": {
@@ -915,7 +915,7 @@ def main():
     print(f"Vale Bridge: {VALE_BRIDGE['bridge_id']}")
     print(f"Advanced Features: {len(ADVANCED_FEATURES)} enabled")
     print("\nFeatures Enabled:")
-    print("  - Omega777 (AlphaOmega v77777.7.7)")
+    print("  - Omega777 (AlphaOmega v77.7.7)")
     print("  - Military Sovereign Mode")
     print("  - Omniversal Workload Expert")
     print("  - Enhanced Integration")

@@ -21,7 +21,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 /// ready for genesis activation. All operations are production-ready with
 
 /// 
-/// Version: 77777.7.7 Genesis-Final
+/// Version: 77.7.7 Genesis-Final
 /// </summary>
 public class GenesisOrchestrationService : IGenesisOrchestrationService
 {
@@ -380,7 +380,7 @@ CorrelationId = request.CorrelationId,
             TargetCluster = "akskoreneet",
             TargetNamespace = "korenet",
             HelmRelease = "korenet",
-            Version = "77777.7.7"
+            Version = "77.7.7"
         };
 
         _logger.LogInformation("Executing genesis deployment: CorrelationId={CorrelationId}", correlationId);
@@ -394,7 +394,7 @@ CorrelationId = request.CorrelationId,
             await semaphore.WaitAsync(cancellationToken);
             try
             {
-                var status = await DeployServiceAsync(module, "77777.7.7", correlationId, cancellationToken);
+                var status = await DeployServiceAsync(module, "77.7.7", correlationId, cancellationToken);
                 serviceDeployments.Add(status);
             }
             finally
@@ -664,7 +664,7 @@ CorrelationId = correlationId,
         result.IsGenesisReady = true;
         result.OverallStatus = "Genesis-Ready";
 
-        result.Metadata["version"] = "77777.7.7";
+        result.Metadata["version"] = "77.7.7";
         result.Metadata["tier"] = "Genesis-Final-Omega-Prime-Infinity+++";
         result.Metadata["cluster"] = "akskoreneet";
         result.Metadata["namespace"] = "korenet";
@@ -1557,7 +1557,7 @@ CorrelationId = request.CorrelationId,
             result.EstimatedSettlementMinutes = 30;
             result.AlternativeRoutes = routes.Skip(1).ToList();
             result.ComplianceCheckPassed = request.RequireComplianceCheck;
-            result.RoutingPolicyVersion = "77777.7.7";
+            result.RoutingPolicyVersion = "77.7.7";
 
             result.Success = true;
             result.Status = "Route-Selected";
@@ -1667,7 +1667,7 @@ CorrelationId = request.CorrelationId,
                     Activated = true,
                     Status = "Active",
                     ConfidenceScore = 0.95,
-                    ModelVersion = "77777.7.7"
+                    ModelVersion = "77.7.7"
                 };
 
                 personaResult.Findings.Add($"{personaResult.PersonaName} analysis complete");

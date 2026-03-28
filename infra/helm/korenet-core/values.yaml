@@ -14,14 +14,14 @@ global:
 image:
   registry: korenetsacr.azurecr.io
   pullPolicy: Always
-  tag: "77777.7.7"
+  tag: "77.7.7"
 
 korenetApi:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenet-api
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -87,10 +87,10 @@ korenetApi:
 
 fabricData:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: fabric-data
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 5001
@@ -132,10 +132,10 @@ fabricData:
 
 treasury:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: treasury
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -175,10 +175,10 @@ treasury:
 
 koreid:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: koreid
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 5002
@@ -195,10 +195,10 @@ koreid:
 
 korevalues:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korevalues
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 5003
@@ -215,10 +215,10 @@ korevalues:
 
 korepulse:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korepulse
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -235,10 +235,10 @@ korepulse:
 
 lick:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: lick
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -261,10 +261,10 @@ lick:
 
 sentinel:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: sentinel
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -314,10 +314,10 @@ sentinel:
 
 governance:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: governance
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -354,10 +354,10 @@ governance:
 
 compliance:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: compliance
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -388,10 +388,10 @@ compliance:
 
 stablecoin:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: stablecoin
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 5006
@@ -414,10 +414,10 @@ stablecoin:
 
 genesis:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: genesis
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -463,10 +463,10 @@ genesis:
 
 posting:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: posting
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -506,10 +506,10 @@ posting:
 
 activation:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: activation
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -544,10 +544,10 @@ activation:
 
 recognition:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: recognition
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -598,10 +598,10 @@ recognition:
 
 artifacts:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: artifacts
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -645,10 +645,10 @@ artifacts:
 
 forensics:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: forensics
-    tag: "77777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080

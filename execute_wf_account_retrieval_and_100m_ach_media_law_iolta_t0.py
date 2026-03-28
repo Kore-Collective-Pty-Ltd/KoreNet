@@ -505,7 +505,7 @@ def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[st
         "x-krpt-route": f"wells-fargo-{operation}",
         "idempotency_key": idempotency_key,
         "audit_tags": f"production,{SETTLEMENT_TYPE.lower()},{operation},usd,wells-fargo,media-law-iolta",
-        "X-KoreNet-Client": f"wf-{operation}/v77777.7.7",
+        "X-KoreNet-Client": f"wf-{operation}/v77.7.7",
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
     }
@@ -1525,7 +1525,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
 
         # Save combined manifest
         manifest = {
-            "manifestVersion": "77777.7.7",
+            "manifestVersion": "77.7.7",
             "documentType": "ACCOUNT_RETRIEVAL_AND_ACH_PAYMENT",
             "branding": "KORE NATION",
             "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",

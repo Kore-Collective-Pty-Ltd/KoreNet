@@ -6,13 +6,13 @@ global:
 image:
   registry: korenetsacr.azurecr.io
   pullPolicy: Always
-  tag: "77777.7.7"
+  tag: "77.7.7"
 
 serviceAccount:
   create: false
   name: "Korenet-deploy"
 
-replicaCount: 2
+replicaCount: 1
 
 service:
   type: ClusterIP

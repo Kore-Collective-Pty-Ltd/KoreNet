@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.Auth</RootNamespace>
     <AssemblyName>KoreNet.Auth</AssemblyName>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Auth Library - Authentication and authorization services for KoreNet ecosystem</Description>
   </PropertyGroup>

@@ -323,7 +323,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "HistoricalOps", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "HistoricalOps", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
 
         [HttpGet("health")]
@@ -334,7 +334,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "HistoricalOps",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -347,7 +347,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "HistoricalOps",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

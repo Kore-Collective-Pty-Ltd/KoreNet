@@ -5,10 +5,10 @@ kind: ServiceAccount
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-10.7.7
+    helm.sh/chart: controlcenter-77.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: controlcenter/templates/service.yaml
@@ -17,10 +17,10 @@ kind: Service
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-10.7.7
+    helm.sh/chart: controlcenter-77.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -39,10 +39,10 @@ kind: Deployment
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-10.7.7
+    helm.sh/chart: controlcenter-77.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
@@ -73,7 +73,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/controlcenter:10.7.7"
+          image: "korenetsacr.azurecr.io/korenet/controlcenter:77.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -126,10 +126,10 @@ kind: Ingress
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-10.7.7
+    helm.sh/chart: controlcenter-77.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
