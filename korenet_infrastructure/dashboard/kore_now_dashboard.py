@@ -38,7 +38,7 @@ def generate_dashboard_html(
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kore Now - KoreNet Real-Time Dashboard v777.7.7</title>
+    <title>Kore Now - KoreNet Real-Time Dashboard v7777.7.7</title>
     <style>
         :root {{
             --bg-primary: #0a0e17;
@@ -439,7 +439,7 @@ def generate_dashboard_html(
     <div class="header">
         <div class="header-left">
             <div class="logo">KORE NOW</div>
-            <span class="version-badge">v777.7.7</span>
+            <span class="version-badge">v7777.7.7</span>
             <span style="color: var(--text-muted); font-size: 13px;">Real-Time Monitoring Dashboard</span>
         </div>
         <div class="header-right">
@@ -1085,7 +1085,7 @@ def generate_dashboard_html(
     </div>
 
     <div class="footer">
-        KoreNet Financial Operations Platform &middot; Kore Collective Pty Ltd &middot; v777.7.7
+        KoreNet Financial Operations Platform &middot; Kore Collective Pty Ltd &middot; v7777.7.7
         &middot; Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
     </div>
 

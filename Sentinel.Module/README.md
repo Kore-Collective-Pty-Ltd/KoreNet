@@ -1,6 +1,6 @@
 # Sentinel Module
 
-**Version:** 777.7.7  
+**Version:** 7777.7.7  
 **Framework:** .NET 9.0  
 **Author:** Kore Collective (Pty) Ltd  
 **Registration:** 2020/118214/07
@@ -251,7 +251,7 @@ sentinel:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: "777.7.7"
+    tag: "7777.7.7"
   ingress:
     hosts:
       - sentinel.korenet.cloud

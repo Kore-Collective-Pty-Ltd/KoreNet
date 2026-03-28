@@ -175,7 +175,7 @@ cd frontend && npx eslint src/
 
 ### 8. System Architecture Overview
 
-**KoreNet v7777.7.7** implements a 6-layer payment processing architecture:
+**KoreNet v77777.7.7** implements a 6-layer payment processing architecture:
 
 **Layer 0: Account Validation**  
 Zero-value test transactions to confirm account status
@@ -320,7 +320,7 @@ KoreNet operates under strict compliance frameworks:
 - **Resource Group:** korenetprod
 - **Container Registry:** korenetsacr.azurecr.io
 - **Namespace:** korenet
-- **Version:** 7777.7.7
+- **Version:** 77777.7.7
 
 **Deployment Process:**
 1. Code merged to main branch

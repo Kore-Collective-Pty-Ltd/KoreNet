@@ -6,7 +6,7 @@ GBCC UETR Visibility Resolution Script
 Urgently resolves UETR visibility issue for KORE-TXN-FC717873-9B66
 (50M EUR Barclays to Malta transfer sent this morning)
 
-Version: 7777.7.7
+Version: 77777.7.7
 """
 
 import json

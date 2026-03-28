@@ -205,7 +205,7 @@
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       },
       "korenet.persistence.postgres": {
@@ -224,7 +224,7 @@
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
         }
       }
     }

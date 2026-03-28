@@ -23,7 +23,7 @@ Features:
 - KoreChain DLT anchoring
 
 Author: KoreNet Systems
-Version: 7777.7.7
+Version: 77777.7.7
 Contract Reference: KORE-ZAH-JPM-001
 """
 
@@ -639,7 +639,7 @@ class CoreLedgerUVLICKService:
         
         proof = {
             "document_type": "CORELEDGER_UV_LICK_VISIBILITY_PROOF",
-            "version": "7777.7.7",
+            "version": "77777.7.7",
             "run_id": self.run_id,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "contract_reference": "KORE-ZAH-JPM-001",
