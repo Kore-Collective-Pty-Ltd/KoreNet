@@ -79,7 +79,7 @@ namespace Common.Fabric.FinancialTruthEnforcement.Services
                 };
             }
 
-            var transitionId = $"APO-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..20].ToUpperInvariant();
+            var transitionId = $"APO-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
 
             var lockKey = $"{LockPrefix}{idempotencyKey}";
             var lockValue = JsonSerializer.Serialize(new TransitionLock

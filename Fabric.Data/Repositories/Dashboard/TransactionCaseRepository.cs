@@ -43,7 +43,7 @@ namespace Fabric.Data.Repositories.Dashboard
 
         public async Task<TransactionCaseEntity> CreateAsync(TransactionCaseEntity entity)
         {
-            entity.Id = new Guid(RandomNumberGenerator.GetBytes(16));
+            entity.Id = Guid.NewGuid();
             entity.CreatedAt = DateTime.UtcNow;
             entity.TierEnteredAt = DateTime.UtcNow;
             _context.TransactionCases.Add(entity);

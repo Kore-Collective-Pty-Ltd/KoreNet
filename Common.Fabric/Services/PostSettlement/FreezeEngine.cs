@@ -79,7 +79,7 @@ namespace Common.Fabric.Services.PostSettlement
                     };
                 }
 
-                var transitionId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var transitionId = Guid.NewGuid();
                 var frozenAt = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("PaymentFrozen", new

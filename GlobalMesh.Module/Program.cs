@@ -31,7 +31,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // PRODUCTION ENFORCEMENT: JWT key must be configured - no default key allowed
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] 
                 ?? Environment.GetEnvironmentVariable("JWT_SIGNING_KEY")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Jwt:Key or JWT_SIGNING_KEY must be configured. No default key allowed.")))
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Jwt:Key or JWT_SIGNING_KEY must be configured.")))
         };
     });
 

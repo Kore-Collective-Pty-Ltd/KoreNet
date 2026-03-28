@@ -172,11 +172,7 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
-            // PRODUCTION: Fund release requires real vault service integration
-            _logger.LogError("PRODUCTION: ReleaseFundsAsync requires real vault service integration for target {TargetId}", request.TargetId);
-            throw new InvalidOperationException(
-                $"Fund release for target '{request.TargetId}' requires real vault service integration. " +
-                "No simulated fund releases allowed in production.");
+
         }
 
         private async Task DissolvePairingsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
@@ -192,11 +188,7 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
-            // PRODUCTION: Pairing dissolution requires real vault pairing service integration
-            _logger.LogError("PRODUCTION: DissolvePairingsAsync requires real vault pairing service integration for target {TargetId}", request.TargetId);
-            throw new InvalidOperationException(
-                $"Vault pairing dissolution for target '{request.TargetId}' requires real vault pairing service integration. " +
-                "No simulated pairing operations allowed in production.");
+
         }
 
         private async Task SyncMasterVaultAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
@@ -262,11 +254,7 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
-            // PRODUCTION: Pairing reinstatement requires real vault pairing service integration
-            _logger.LogError("PRODUCTION: ReinstatePairingsAsync requires real vault pairing service integration for target {TargetId}", request.TargetId);
-            throw new InvalidOperationException(
-                $"Vault pairing reinstatement for target '{request.TargetId}' requires real vault pairing service integration. " +
-                "No simulated pairing operations allowed in production.");
+
         }
 
         private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)

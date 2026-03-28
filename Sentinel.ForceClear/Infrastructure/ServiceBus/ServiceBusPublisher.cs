@@ -170,7 +170,7 @@ public class AzureServiceBusPublisher : IServiceBusPublisher, IAsyncDisposable
         var message = new ServiceBusMessage(json)
         {
             ContentType = "application/json",
-            MessageId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+            MessageId = Guid.NewGuid().ToString()
         };
 
         // Add application properties for filtering

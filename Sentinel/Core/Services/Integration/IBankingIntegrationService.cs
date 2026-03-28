@@ -57,7 +57,7 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -78,7 +78,6 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Executing Investec transfer for {Amount} {Currency}", 
             request.Amount, request.Currency);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var supportedCurrencies = new[] { "EUR", "USD", "ZAR", "GBP" };
         if (!supportedCurrencies.Contains(request.Currency))
@@ -91,7 +90,7 @@ public class BankingIntegrationService : IBankingIntegrationService
             };
         }
         
-        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -110,9 +109,8 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Executing Standard Bank transfer for {Amount} {Currency}", 
             request.Amount, request.Currency);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -131,9 +129,8 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Executing FNB transfer for {Amount} {Currency}", 
             request.Amount, request.Currency);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -152,9 +149,8 @@ public class BankingIntegrationService : IBankingIntegrationService
         _logger.LogInformation("Executing Nedbank transfer for {Amount} {Currency}", 
             request.Amount, request.Currency);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
-        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new BankTransferResult
         {
@@ -221,9 +217,8 @@ public class BankingIntegrationService : IBankingIntegrationService
     {
         _logger.LogInformation("Executing SEPA transfer for {Amount} EUR", request.Amount);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
-        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         
         return new SEPATransferResult
         {
@@ -268,7 +263,6 @@ public class BankingIntegrationService : IBankingIntegrationService
 
     private async Task<QuantumEncryptionResult> ApplyNTRUEncryptionAsync(QuantumBankingRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         return new QuantumEncryptionResult
         {

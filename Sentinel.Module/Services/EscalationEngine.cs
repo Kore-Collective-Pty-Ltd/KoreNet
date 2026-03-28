@@ -42,7 +42,7 @@ public class EscalationEngine : IEscalationEngine
 
         var task = new EscalationTask
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = request.TransactionId,
             TaskType = request.TaskType,
             Status = EscalationTaskStatus.PENDING,
@@ -256,7 +256,7 @@ public class EscalationEngine : IEscalationEngine
         // Create escalation event
         var escalationEvent = new SentinelEvent
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transactionId,
             EventType = SentinelEventType.ESCALATION_TIER_CHANGED,
             Severity = nextTier >= 3 ? Severity.CRITICAL : Severity.HIGH,
@@ -284,7 +284,7 @@ public class EscalationEngine : IEscalationEngine
         var taskType = GetTaskTypeForTier(nextTier);
         var task = new EscalationTask
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transactionId,
             TaskType = taskType,
             Status = EscalationTaskStatus.PENDING,

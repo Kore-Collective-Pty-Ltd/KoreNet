@@ -170,7 +170,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var krptEvent = new KrptEventPayload
             {
-                EventId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                EventId = Guid.NewGuid(),
                 PaymentId = trigger.PaymentId,
                 KoreId = trigger.KoreId,
                 TriggerId = trigger.TriggerId,
@@ -203,7 +203,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var escalation = new EscalationPayload
             {
-                EscalationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+                EscalationId = Guid.NewGuid(),
                 PaymentId = trigger.PaymentId,
                 KoreId = trigger.KoreId,
                 TriggerId = trigger.TriggerId,

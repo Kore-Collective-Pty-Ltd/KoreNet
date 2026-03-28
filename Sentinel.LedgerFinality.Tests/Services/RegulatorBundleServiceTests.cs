@@ -23,7 +23,7 @@ public class RegulatorBundleServiceTests : IDisposable
     public RegulatorBundleServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_RegulatorBundle_{new Guid(RandomNumberGenerator.GetBytes(16))}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_RegulatorBundle_{Guid.NewGuid()}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -254,10 +254,10 @@ public class RegulatorBundleServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-            Imad = $"IMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            Omad = $"OMAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            KoreId = $"KORE-{Guid.NewGuid():N}",
+            Uetr = Guid.NewGuid().ToString(),
+            Imad = $"IMAD-{Guid.NewGuid():N}",
+            Omad = $"OMAD-{Guid.NewGuid():N}",
             AmountMinorUnits = 100000,
             Currency = currency,
             SenderBankCode = "SENDER001",

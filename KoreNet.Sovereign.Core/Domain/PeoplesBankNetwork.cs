@@ -8,7 +8,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class PeoplesBankNetwork
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation People's Bank Network";
     public string Code { get; set; } = "KNPBN";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -42,7 +42,7 @@ public class PeoplesBankNetwork
 /// </summary>
 public class NetworkMember
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid NetworkId { get; set; }
     public string MemberCode { get; set; } = string.Empty;
     
@@ -89,7 +89,7 @@ public class NetworkMember
 /// </summary>
 public class MemberContact
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid MemberId { get; set; }
     public string ContactType { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
@@ -105,7 +105,7 @@ public class MemberContact
 /// </summary>
 public class MemberAccount
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid MemberId { get; set; }
     public string AccountType { get; set; } = string.Empty;
     public string AccountNumber { get; set; } = string.Empty;
@@ -123,7 +123,7 @@ public class MemberAccount
 /// </summary>
 public class NetworkService
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid NetworkId { get; set; }
     public string ServiceCode { get; set; } = string.Empty;
     public string ServiceName { get; set; } = string.Empty;
@@ -158,7 +158,7 @@ public class NetworkService
 /// </summary>
 public class NetworkSettlement
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid NetworkId { get; set; }
     public string SettlementNumber { get; set; } = string.Empty;
     
@@ -194,7 +194,7 @@ public class NetworkSettlement
 /// </summary>
 public class SettlementPosition
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SettlementId { get; set; }
     public Guid MemberId { get; set; }
     public string MemberCode { get; set; } = string.Empty;
@@ -212,7 +212,7 @@ public class SettlementPosition
 /// </summary>
 public class SettlementInstruction
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SettlementId { get; set; }
     public string InstructionNumber { get; set; } = string.Empty;
     public Guid PayerMemberId { get; set; }
@@ -231,7 +231,7 @@ public class SettlementInstruction
 /// </summary>
 public class NetworkAgreement
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid NetworkId { get; set; }
     public string AgreementNumber { get; set; } = string.Empty;
     
@@ -264,7 +264,7 @@ public class NetworkAgreement
 /// </summary>
 public class AgreementSignature
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AgreementId { get; set; }
     public Guid MemberId { get; set; }
     public string SignatoryId { get; set; } = string.Empty;
@@ -280,7 +280,7 @@ public class AgreementSignature
 /// </summary>
 public class CorrespondentRelationship
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid NetworkId { get; set; }
     public string RelationshipCode { get; set; } = string.Empty;
     

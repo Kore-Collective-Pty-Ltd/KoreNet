@@ -63,7 +63,7 @@ public sealed partial class AdaptiveCardFactory : IAdaptiveCardFactory
         TeamsApprovalDto approvalDto,
         string cardToken)
     {
-        return CreateApprovalCard(caseDto, approvalDto, cardToken, new Guid(RandomNumberGenerator.GetBytes(16)));
+        return CreateApprovalCard(caseDto, approvalDto, cardToken, Guid.NewGuid());
     }
 
     /// <inheritdoc />

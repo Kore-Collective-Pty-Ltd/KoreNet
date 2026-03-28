@@ -40,7 +40,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
     {
         var correlationId = request.CorrelationId != Guid.Empty 
             ? request.CorrelationId 
-            : new Guid(RandomNumberGenerator.GetBytes(16));
+            : Guid.NewGuid();
 
         _logger.LogInformation(
             "Ingesting observation for transaction {TransactionId}, type {EvidenceType}, correlation {CorrelationId}",
@@ -97,7 +97,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             // Create external observation (immutable)
             var observation = new ExternalObservation
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 TransactionId = request.TransactionId,
                 EvidenceType = request.EvidenceType,
                 Source = request.Source,
@@ -134,7 +134,7 @@ public class EvidenceIngestionService : IEvidenceIngestionService
             // Create EVIDENCE_RECEIVED sentinel event
             var sentinelEvent = new SentinelEvent
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 TransactionId = request.TransactionId,
                 EventType = SentinelEventType.EVIDENCE_RECEIVED,
                 Severity = Severity.INFO,
