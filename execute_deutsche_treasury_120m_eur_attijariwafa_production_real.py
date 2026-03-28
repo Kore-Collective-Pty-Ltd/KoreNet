@@ -27,7 +27,7 @@ Execution Flow (Real API Calls):
 10. KIP Resync (11 phases)
 11. Post-Transfer Release (8 steps + APO pipeline)
 12. Last Mile Closing (9 steps)
-13. Generate Pay Pack PDF v777.7.7
+13. Generate Pay Pack PDF v7777.7.7
 14. Generate MT103, PACS.008, MT199 SWIFT artifacts
 
 Authentication:
@@ -1263,11 +1263,11 @@ SETTLEMENT: T+0 COMPLETED
             return ""
 
         logger.info("=" * 80)
-        logger.info("GENERATING PAY PACK PDF v777.7.7")
+        logger.info("GENERATING PAY PACK PDF v7777.7.7")
         logger.info("=" * 80)
 
         now = datetime.now(timezone.utc)
-        pdf_filename = f"PAY_PACK_PDF_777.7.7_DEUTSCHE_GENOMIA_MDATA_120M_EUR_PRODUCTION_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
+        pdf_filename = f"PAY_PACK_PDF_7777.7.7_DEUTSCHE_GENOMIA_MDATA_120M_EUR_PRODUCTION_{now.strftime('%Y%m%d_%H%M%S')}.pdf"
         pdf_path = str(OUTPUT_DIR / pdf_filename)
 
         doc = SimpleDocTemplate(
@@ -1290,13 +1290,13 @@ SETTLEMENT: T+0 COMPLETED
 
         # PAGE 1: COVER
         elements.append(Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", title_style))
-        elements.append(Paragraph("PAY PACK PDF v777.7.7 - PRODUCTION", title_style))
+        elements.append(Paragraph("PAY PACK PDF v7777.7.7 - PRODUCTION", title_style))
         elements.append(Paragraph("DEUTSCHE BANK AG TREASURY EUR 120,000,000.00", title_style))
         elements.append(Paragraph("SWIFT GPI T+0 OmniFinal-MX", title_style))
         elements.append(Spacer(1, 0.3*inch))
 
         cover_data = [
-            ["Document Type:", "Pay Pack PDF v777.7.7 - PRODUCTION REAL"],
+            ["Document Type:", "Pay Pack PDF v7777.7.7 - PRODUCTION REAL"],
             ["Execution ID:", self.execution_id],
             ["Generated:", now.strftime('%Y-%m-%d %H:%M:%S UTC')],
             ["Mode:", "PRODUCTION - REAL WISE API CALLS"],

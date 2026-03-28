@@ -28,7 +28,7 @@ ACTIONS:
 5. Validate Available Balance == Ledger Balance
 6. Generate SYSTEM OPS COMPLETION CERTIFICATE
 
-Version: 777.7.7
+Version: 7777.7.7
 """
 
 import os
@@ -851,7 +851,7 @@ def generate_completion_certificate_pdf(result: Dict[str, Any], output_path: str
     
     elements.append(Paragraph("SYSTEM OPS COMPLETION CERTIFICATE", title_style))
     elements.append(Paragraph("POST-RELEASE OPERATIONAL FINALISATION", title_style))
-    elements.append(Paragraph("Version 777.7.7", styles['Normal']))
+    elements.append(Paragraph("Version 7777.7.7", styles['Normal']))
     elements.append(Spacer(1, 30))
     
     # Certificate Details

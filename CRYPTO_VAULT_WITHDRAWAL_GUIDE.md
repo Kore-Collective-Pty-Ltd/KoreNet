@@ -770,4 +770,4 @@ def test_missing_required_signers():
 
 *Last Updated: 2024-01-09*  
 *Document Version: 1.0*  
-*KoreNet API Version: 777.7.7*
+*KoreNet API Version: 7777.7.7*

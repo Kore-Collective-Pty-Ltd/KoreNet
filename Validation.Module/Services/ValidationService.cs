@@ -317,7 +317,7 @@ public class ValidationService : IValidationService
             overallValid,
             validationChecks,
             DateTime.UtcNow,
-            "77.7.7"
+            "777.7.7"
         );
     }
 

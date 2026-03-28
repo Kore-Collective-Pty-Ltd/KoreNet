@@ -8,7 +8,7 @@ namespace KoreSettlement.Module.Services;
 
 
     // gRPC service enhanced with omega-celestial-sovereign integration
-    // Version: 777.7.7
+    // Version: 77777.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
     public class KoreSettlementGrpcService : KoreSettlement.Module.Protos.KoreSettlementService.KoreSettlementServiceBase

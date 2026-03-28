@@ -12,7 +12,7 @@
         "~/.claude/skills": true,
         "~/.vscode/extensions/synapsevscode.synapse-1.22.0/copilot/skills": true
     },
-    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python-envs.defaultEnvManager": "ms-python.python:system",
     "chat.agent.maxRequests": 100000,
     "chat.agentsControl.enabled": false,
     "chat.tools.terminal.autoReplyToPrompts": true,

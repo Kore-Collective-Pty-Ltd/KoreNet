@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// POSTING FAILURE DETECTOR SERVICE
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// 
     /// Implements SLA engine with per-bank overrides:
     /// - T+2h: Ops alert

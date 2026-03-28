@@ -2,7 +2,7 @@
 """
 Execute 48,324,544 EUR Payment from JP Morgan Treasury Account to Bank of London
 via JPMORGAN CHASE BANK (CHASGB2LXXX) - MARFLEET ESTATE INVESTMENTS LIMITED
-OmniFinal-MX T+0 with GFO, Post-Transfer Completion, Last Mile Closing, Pay Pack PDF v777.7.7
+OmniFinal-MX T+0 with GFO, Post-Transfer Completion, Last Mile Closing, Pay Pack PDF v7777.7.7
 =================================================================================================
 
 PRODUCTION MODE - REAL WISE API CALLS - NO SIMULATIONS
@@ -26,7 +26,7 @@ Workflow:
 6. Post-Transfer Release Workflow (8 steps) with APO pipeline
 7. ULL Broadcast to all systems
 8. Last Mile Closing (9-step EOD workflow)
-9. Comprehensive Pay Pack PDF v777.7.7 documentation with release codes
+9. Comprehensive Pay Pack PDF v7777.7.7 documentation with release codes
 
 Authentication:
 - All 17 LICK variants
@@ -376,7 +376,7 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
     Treasury to Bank of London via JPMORGAN CHASE BANK (CHASGB2LXXX) for
     MARFLEET ESTATE INVESTMENTS LIMITED with OmniFinal-MX orchestration,
     GFO protocol, post-transfer completion, last mile closing, and
-    Pay Pack PDF v777.7.7.
+    Pay Pack PDF v7777.7.7.
     """
 
     def __init__(self):
@@ -1244,14 +1244,14 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
     def execute_last_mile_closing(self) -> Dict[str, Any]:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 9: LAST MILE CLOSING - EOD WORKFLOW v777.7.7")
+        logger.info("PHASE 9: LAST MILE CLOSING - EOD WORKFLOW v7777.7.7")
         logger.info(f"  Closing ID: {self.closing_id}")
         logger.info("=" * 80)
 
         closing_result = {
             "closing_id": self.closing_id,
             "closing_date": self.timestamp.strftime("%Y-%m-%d"),
-            "version": "777.7.7",
+            "version": "7777.7.7",
             "payment_reference": PAYMENT_REFERENCE,
             "kore_id": self.kore_id,
             "uetr": self.uetr,
@@ -1409,7 +1409,7 @@ REFERENCE: {PAYMENT_REFERENCE}
     def generate_comprehensive_pdf(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 10: PAY PACK PDF v777.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
+        logger.info("PHASE 10: PAY PACK PDF v7777.7.7 - LOCKED-IN TEMPLATE - SENDER BRANDED")
         logger.info("=" * 80)
 
         value_date = self.timestamp.strftime("%Y-%m-%d")
@@ -1452,10 +1452,10 @@ REFERENCE: {PAYMENT_REFERENCE}
             output_dir=str(OUTPUT_DIR),
         )
 
-        filename = f"PAY_PACK_PDF_777.7.7_JPMORGAN_MARFLEET_ESTATE_48M_EUR_{self.timestamp_str}.pdf"
+        filename = f"PAY_PACK_PDF_7777.7.7_JPMORGAN_MARFLEET_ESTATE_48M_EUR_{self.timestamp_str}.pdf"
         pdf_path = template.generate(filename=filename)
 
-        logger.info(f"  PAY PACK PDF v777.7.7 generated: {pdf_path}")
+        logger.info(f"  PAY PACK PDF v7777.7.7 generated: {pdf_path}")
         return pdf_path
 
     def save_execution_results(self) -> str:
@@ -1497,7 +1497,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             f"EUR {PAYMENT_AMOUNT:,.2f} JP MORGAN TREASURY -> BANK OF LONDON - MARFLEET ESTATE"
         )
         logger.info(
-            "T+0 OMNIFINAL-MX | GFO | POST-TRANSFER COMPLETION | LAST MILE CLOSING | PAY PACK PDF v777.7.7"
+            "T+0 OMNIFINAL-MX | GFO | POST-TRANSFER COMPLETION | LAST MILE CLOSING | PAY PACK PDF v7777.7.7"
         )
         logger.info("=" * 100)
         logger.info(f"  Workflow ID: {self.workflow_id}")

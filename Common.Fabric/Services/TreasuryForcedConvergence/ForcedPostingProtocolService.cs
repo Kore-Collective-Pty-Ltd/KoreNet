@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// FORCED POSTING PROTOCOL (FPP) SERVICE
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// 
     /// Deterministic enforcement:
     /// IF (SETTLED == true AND POSTED == false)

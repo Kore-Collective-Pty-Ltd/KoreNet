@@ -20,7 +20,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "KoreNet JPM Gateway V2 - Totality Edition",
-        Version = "777.7.7",
+        Version = "77777.7.7",
         Description = "JPMorgan Chase Integration Gateway with OmniView God Mode and UV-LICK Sovereign Enforcement",
         Contact = new OpenApiContact
         {
@@ -198,7 +198,7 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Gateway V2 - Totality Edition",
-    version = "777.7.7",
+    version = "77777.7.7",
     edition = "Omega Ultra Sovereign",
     features = new[]
     {

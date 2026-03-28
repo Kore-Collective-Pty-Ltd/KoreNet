@@ -1430,7 +1430,7 @@ class FNBInternalE2ET0Transfer:
         # Footer
         footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8,
                                       textColor=colors.HexColor('#666666'), alignment=TA_CENTER)
-        elements.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v777.7.7", footer_style))
+        elements.append(Paragraph("KORE COLLECTIVE PTY LTD - KORENET OMEGA ULTRA v7777.7.7", footer_style))
         elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}", footer_style))
         elements.append(Paragraph(f"Operator: {OPERATOR}", footer_style))
         

@@ -18,7 +18,7 @@ CONTEXT:
 - Visibility state = GLOBAL_ACTIVE
 - Blocking point = final treasury ops execution + customer credit release
 
-Version: 777.7.7
+Version: 7777.7.7
 """
 
 import os
@@ -742,7 +742,7 @@ def generate_settlement_confirmation_pdf(result: Dict[str, Any], output_path: st
     
     elements.append(Paragraph("TREASURY SETTLEMENT LOOP CLOSURE", title_style))
     elements.append(Paragraph("CONFIRMATION ARTIFACT", title_style))
-    elements.append(Paragraph("Version 777.7.7", styles['Normal']))
+    elements.append(Paragraph("Version 7777.7.7", styles['Normal']))
     elements.append(Spacer(1, 30))
     
     # Execution Details

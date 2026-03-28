@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Grafana Dashboard Setup and Test Script
-Test and configure Grafana dashboard for KoreNet Ledger Watcher v777.7.7
+Test and configure Grafana dashboard for KoreNet Ledger Watcher v7777.7.7
 """
 
 import json

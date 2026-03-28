@@ -19,7 +19,7 @@ namespace MLG.AnomalyHunt.Module
     /// <summary>
     /// MLG Banking Anomaly Hunt Module
     /// Production-grade system for detecting and documenting banking anomalies
-    /// Version 777.7.7
+    /// Version 77777.7.7
     /// </summary>
     public class Program
     {

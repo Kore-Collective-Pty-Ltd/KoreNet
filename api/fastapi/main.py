@@ -746,7 +746,7 @@ async def health_check():
     """Check system health status"""
     return {
         "status": "healthy",
-        "version": "77.7.7",
+        "version": "777.7.7",
         "timestamp": datetime.utcnow().isoformat(),
         "environment": "Production"
     }

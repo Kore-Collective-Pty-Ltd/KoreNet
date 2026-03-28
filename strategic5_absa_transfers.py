@@ -46,7 +46,7 @@ API_KEY = "kore_prod_7x7x7x7x7x7x7"
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
     "Content-Type": "application/json",
-    "X-KoreNet-Version": "777.7.7",
+    "X-KoreNet-Version": "7777.7.7",
 }
 
 VAULT_CONFIG = {
@@ -1176,7 +1176,7 @@ def generate_comprehensive_pdf(
 
     aml_text = f"""
     <b>Screening Date:</b> {datetime.utcnow().strftime('%d %B %Y %H:%M:%S UTC')}<br/>
-    <b>Screening System:</b> KoreNet AML Compliance Engine v777.7.7<br/>
+    <b>Screening System:</b> KoreNet AML Compliance Engine v7777.7.7<br/>
     <br/>
     <b>Transfer 1 - Dr Li Strydom:</b><br/>
     • Beneficiary Name Screening: CLEAR<br/>
@@ -1204,7 +1204,7 @@ def generate_comprehensive_pdf(
     • Financial Intelligence Centre Act (FICA) 38 of 2001<br/>
     • South African Reserve Bank Regulations<br/>
     • ABSA Bank Limited AML Policy<br/>
-    • KoreNet Compliance Standards v777.7.7<br/>
+    • KoreNet Compliance Standards v7777.7.7<br/>
     """
 
     story.append(Paragraph(aml_text, normal_style))

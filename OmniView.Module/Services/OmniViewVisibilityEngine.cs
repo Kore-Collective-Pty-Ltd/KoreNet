@@ -422,7 +422,7 @@ namespace OmniView.Module.Services
             {
                 ComponentName = componentName,
                 LastChecked = DateTime.UtcNow,
-                Version = "77.7.7"
+                Version = "7777.7.7"
             };
 
             try
@@ -484,7 +484,7 @@ namespace OmniView.Module.Services
                 ["EntityId"] = entityId,
                 ["EntityType"] = entityType,
                 ["Timestamp"] = DateTime.UtcNow.ToString("O"),
-                ["Version"] = "77.7.7"
+                ["Version"] = "7777.7.7"
             };
 
             switch (entityType.ToLower())

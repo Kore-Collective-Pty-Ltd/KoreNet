@@ -43,7 +43,7 @@ public class KorePulseService : IKorePulseService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "777.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "77777.7.7", DateTime.UtcNow, 0, 0));
 
     // Heartbeat & Monitoring
     public async Task<bool> SendHeartbeatAsync(HeartbeatRequest request)

@@ -363,7 +363,7 @@ public class KoreNetModule
     public int GrpcPort { get; set; } = 50051;
     public int HttpPort { get; set; } = 8080;
     public bool Enabled { get; set; } = true;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "77777.7.7";
     public List<string> Features { get; set; } = new();
 }
 

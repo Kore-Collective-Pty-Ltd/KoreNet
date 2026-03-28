@@ -31,7 +31,7 @@ namespace KoreNet.API.Controllers
                     activeServices = 58,
                     healthyServices = 58,
                     degradedServices = 0,
-                    version = "777.7.7"
+                    version = "77777.7.7"
                 },
                 financials = new { totalTransfersToday = 0, totalVolumeZAR = 0m, pendingSettlements = 0 },
                 security = new { activeLickSessions = 0, threatLevel = "NONE", blockedEntities = 0 },
@@ -48,11 +48,11 @@ namespace KoreNet.API.Controllers
                 success = true,
                 services = new[]
                 {
-                    new { name = "KoreNet.API", status = "RUNNING", version = "777.7.7", endpoints = 900, type = "API_GATEWAY" },
-                    new { name = "Fabric.Data", status = "RUNNING", version = "777.7.7", endpoints = 0, type = "DATA_LAYER" },
-                    new { name = "Sentinel.Core", status = "RUNNING", version = "777.7.7", endpoints = 0, type = "MONITORING" },
-                    new { name = "KoreChain", status = "RUNNING", version = "777.7.7", endpoints = 0, type = "BLOCKCHAIN" },
-                    new { name = "ULL", status = "RUNNING", version = "777.7.7", endpoints = 0, type = "LEDGER" }
+                    new { name = "KoreNet.API", status = "RUNNING", version = "77777.7.7", endpoints = 900, type = "API_GATEWAY" },
+                    new { name = "Fabric.Data", status = "RUNNING", version = "77777.7.7", endpoints = 0, type = "DATA_LAYER" },
+                    new { name = "Sentinel.Core", status = "RUNNING", version = "77777.7.7", endpoints = 0, type = "MONITORING" },
+                    new { name = "KoreChain", status = "RUNNING", version = "77777.7.7", endpoints = 0, type = "BLOCKCHAIN" },
+                    new { name = "ULL", status = "RUNNING", version = "77777.7.7", endpoints = 0, type = "LEDGER" }
                 },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
                 cluster = "akskoreneet",
                 registry = "korenetsacr.azurecr.io",
                 keyVault = "koreconfigsa",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -100,7 +100,7 @@ namespace KoreNet.API.Controllers
         {
             return Ok(new
             {
-                service = "KoreHQ", status = "HEALTHY", version = "777.7.7",
+                service = "KoreHQ", status = "HEALTHY", version = "77777.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, korePulse = true, koreGuard = true, watchdog = true, koreDoctor = true },
                 monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
                 timestamp = DateTime.UtcNow.ToString("O")
@@ -111,14 +111,14 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new { ready = true, service = "KoreHQ", version = "777.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
+            return Ok(new { ready = true, service = "KoreHQ", version = "77777.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {
-            return Ok(new { service = "KoreHQ", version = "777.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            return Ok(new { service = "KoreHQ", version = "77777.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
         [HttpPost("lick/authenticate")]

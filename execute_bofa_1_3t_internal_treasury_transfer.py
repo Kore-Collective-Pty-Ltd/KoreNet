@@ -29,7 +29,7 @@ Reference: KORE-COLLECTIVE-BOFA-TREASURY-REALLOC-001
 
 Author: Devin AI
 Date: 2025-12-29
-Version: 777.7.7 - Omega Ultra Sovereign Treasury Edition
+Version: 7777.7.7 - Omega Ultra Sovereign Treasury Edition
 """
 
 import os
@@ -403,7 +403,7 @@ def generate_all_lick_authentication(operation: str = "BOFA_TREASURY_TRANSFER") 
         "x-sentinel-trace": trace_id,
         "x-krpt-route": "bofa-treasury-1-3t-internal-transfer",
         "Idempotency-Key": str(uuid.uuid4()),
-        "X-KoreNet-Client": "treasury-transfer/v777.7.7",
+        "X-KoreNet-Client": "treasury-transfer/v7777.7.7",
         "X-KoreNet-Environment": "PRODUCTION",
         "X-KoreNet-Mode": "TREASURY_OPERATIONS",
         "X-OmniVision-Enabled": "true",
