@@ -184,7 +184,9 @@ class AzureServiceBusErrorEventBus:
             logger.info(
                 "Error event %s sent to Service Bus", error_event.error_id)
         except ImportError:
-            self._send_via_http_sync(error_event)
+            import asyncio
+            loop = asyncio.get_event_loop()
+            await loop.run_in_executor(None, self._send_via_http_sync, error_event)
         except Exception as e:
             logger.error(
                 "Failed to send error %s to Service Bus: %s",
