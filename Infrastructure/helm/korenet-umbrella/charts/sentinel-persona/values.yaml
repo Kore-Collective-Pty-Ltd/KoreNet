@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/sentinel-persona
   pullPolicy: IfNotPresent
-  tag: "7777.7.7"
+  tag: "77777.7.7"
 
 service:
   type: ClusterIP

@@ -2,6 +2,6 @@ apiVersion: v2
 name: payments-sa
 description: KoreNet Payments SA Module - South African Payment Processing with Bankserv Integration
 type: application
-version: 7777.7.7
-appVersion: "7777.7.7"
+version: 77777.7.7
+appVersion: "77777.7.7"
 category: financial

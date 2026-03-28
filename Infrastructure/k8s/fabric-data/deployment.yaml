@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: fabric-data
     app.kubernetes.io/instance: korenet
-    app.kubernetes.io/version: "7777.7.7"
+    app.kubernetes.io/version: "77777.7.7"
     app.kubernetes.io/component: data-layer
     app.kubernetes.io/part-of: korenet
 spec:
@@ -21,7 +21,7 @@ spec:
       labels:
         app.kubernetes.io/name: fabric-data
         app.kubernetes.io/instance: korenet
-        app.kubernetes.io/version: "7777.7.7"
+        app.kubernetes.io/version: "77777.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
@@ -43,7 +43,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: korenetsacr.azurecr.io/korenet/fabric-data:7777.7.7
+          image: korenetsacr.azurecr.io/korenet/fabric-data:77777.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -58,7 +58,7 @@ spec:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: FABRIC_VERSION
-              value: "7777.7.7"
+              value: "77777.7.7"
             - name: GRPC_PORT
               value: "50051"
             - name: SENTINEL_ENDPOINT
@@ -162,7 +162,7 @@ metadata:
   labels:
     app.kubernetes.io/name: fabric-data
     app.kubernetes.io/instance: korenet
-    app.kubernetes.io/version: "7777.7.7"
+    app.kubernetes.io/version: "77777.7.7"
 spec:
   type: ClusterIP
   ports:
@@ -267,7 +267,7 @@ data:
         }
       },
       "Fabric": {
-        "Version": "7777.7.7",
+        "Version": "77777.7.7",
         "GrpcServices": {
           "VaultGrpcService": true,
           "PaymentsGrpcService": true,

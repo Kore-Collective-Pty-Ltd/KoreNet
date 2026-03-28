@@ -47,7 +47,7 @@ messaging:
     enabled: true
     keySecret: messaging-encryption-key
 global:
-  imageTag: 7777.7.7
+  imageTag: 77777.7.7
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
