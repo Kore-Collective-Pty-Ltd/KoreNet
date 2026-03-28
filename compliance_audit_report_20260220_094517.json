@@ -61674,7 +61674,7 @@
     {
       "file": "layer-7-governance/enhanced/governance_dashboard.py",
       "keyword": "production",
-      "snippet": "s://localhost:6379\",             \"secret_key\": \"your-super-secret-key-change-in-production\",             \"static_path\": \"static\",             \"template_path\": \"templates\""
+      "snippet": "s://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False\",             \"secret_key\": \"your-super-secret-key-change-in-production\",             \"static_path\": \"static\",             \"template_path\": \"templates\""
     },
     {
       "file": "layer-7-governance/enhanced/risk_management_framework.py",
