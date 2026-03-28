@@ -218,6 +218,10 @@ public partial class SwiftBicClient
                 }
             }
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Online BIC lookup unavailable for {BicCode}", bicCode);
