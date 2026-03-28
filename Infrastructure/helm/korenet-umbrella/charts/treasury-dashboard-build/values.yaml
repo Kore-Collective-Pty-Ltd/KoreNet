@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/treasury-dashboard-build
-  tag: 777.7.7
+  tag: 7777.7.7
   pullPolicy: Always
 service:
   type: ClusterIP

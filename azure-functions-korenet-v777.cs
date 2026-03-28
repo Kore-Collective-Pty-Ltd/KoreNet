@@ -1,4 +1,4 @@
-# KoreNet v777.7.7 Azure Functions Integration Hub
+# KoreNet v777777.7.7 Azure Functions Integration Hub
 # Orchestrates workflows and inter-service communication
 # Implements Durable Functions for reliable processing
 
@@ -554,7 +554,7 @@ namespace KoreNet.Functions
             {
                 Status = "Healthy",
                 Timestamp = DateTime.UtcNow,
-                Version = "777.7.7",
+                Version = "777777.7.7",
                 Services = new
                 {
                     KeyVault = await CheckKeyVaultHealth(),

@@ -1,7 +1,7 @@
 observability:
   enabled: true
   serviceName: KoreNet
-  serviceVersion: 777.7.7
+  serviceVersion: 7777.7.7
   logging:
     enabled: true
     level: Information
@@ -79,7 +79,7 @@ observability:
       grpc:
         enabled: true
 global:
-  imageTag: 777.7.7
+  imageTag: 7777.7.7
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

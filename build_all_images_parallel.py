@@ -18,7 +18,7 @@ services = [
     {"name": "sentinel", "path": "Sentinel", "dockerfile": "Sentinel/Dockerfile"},
 ]
 
-VERSION = "777.7.7"
+VERSION = "7777.7.7"
 REGISTRY = "korenetsacr.azurecr.io"
 
 def build_and_push_image(service):

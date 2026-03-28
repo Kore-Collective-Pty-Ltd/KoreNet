@@ -190,7 +190,7 @@ public class OrchestrationService : IOrchestrationService
                 Status = response.IsSuccessStatusCode ? "HEALTHY" : $"HTTP_{(int)response.StatusCode}",
                 LatencyMs = sw.Elapsed.TotalMilliseconds,
                 Healthy = response.IsSuccessStatusCode,
-                Version = "777.7.7"
+                Version = "77777.7.7"
             };
         }
         catch (Exception ex)

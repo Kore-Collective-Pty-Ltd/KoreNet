@@ -238,7 +238,7 @@ public class UllBroadcastController : ControllerBase
             return Ok(new
             {
                 service = "UllHubBroadcast",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

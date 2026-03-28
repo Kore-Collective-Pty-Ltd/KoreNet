@@ -9,7 +9,7 @@ metadata:
 data:
   lick-features.yaml: |
     lick_orchestration_features:
-      version: "777.7.7"
+      version: "7777.7.7"
       
       feature_tiers:
         basic:

@@ -8,7 +8,7 @@ korenet-ops:
       vaultUri: "https://koreconfigsa.vault.azure.net"
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "777.7.7"
+    tag: "7777.7.7"
 
 kore-orchestrator:
   enabled: true
@@ -18,7 +18,7 @@ kore-orchestrator:
       - name: korenetsacr-secret
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "777.7.7"
+    tag: "7777.7.7"
 
 korenet-sentinel:
   enabled: true
@@ -28,4 +28,4 @@ korenet-sentinel:
       - name: korenetsacr-secret
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "777.7.7"
+    tag: "7777.7.7"

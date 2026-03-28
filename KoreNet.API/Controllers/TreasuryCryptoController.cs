@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Treasury Crypto Controller - Citi NY Treasury USD -> USDT TRC20 workflow.
-    /// Version: 777.7.7 - Production Grade
+    /// Version: 77777.7.7 - Production Grade
     /// Implements complete orchestration endpoints for treasury crypto operations.
     /// </summary>
     [ApiController]
@@ -572,15 +572,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "TreasuryCrypto", status = "HEALTHY", version = "777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "TreasuryCrypto", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryCrypto", version = "777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryCrypto", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", version = "777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

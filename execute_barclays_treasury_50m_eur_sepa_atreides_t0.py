@@ -31,7 +31,7 @@ Features:
 
 Author: KoreNet Treasury Operations
 Date: 2026-01-19
-Version: 777.7.7 - Omega Celestial Sovereign Edition
+Version: 7777.7.7 - Omega Celestial Sovereign Edition
 """
 
 import base64
@@ -504,7 +504,7 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
         "x-krpt-route": "barclays-treasury-sepa-atreides",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,barclays,treasury,eur,sepa,atreides,malta,omega-celestial",
-        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v777.7.7",
+        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v7777.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",

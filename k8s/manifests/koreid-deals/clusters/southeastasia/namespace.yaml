@@ -6,7 +6,7 @@ metadata:
     name: koreid-deals
     app.kubernetes.io/name: koreid-deals
     app.kubernetes.io/part-of: korenet
-    app.kubernetes.io/version: "777.7.7"
+    app.kubernetes.io/version: "7777.7.7"
     app.kubernetes.io/managed-by: kubectl
     region: southeastasia
   annotations:

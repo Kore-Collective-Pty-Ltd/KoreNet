@@ -233,6 +233,6 @@ public class KoreOracleService : IKoreOracleService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "777.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "77777.7.7", DateTime.UtcNow));
     }
 }

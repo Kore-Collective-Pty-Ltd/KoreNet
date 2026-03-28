@@ -190,7 +190,7 @@
       "korenet.approvals.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.persistence.postgres": {

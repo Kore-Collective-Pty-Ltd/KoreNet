@@ -32,7 +32,7 @@ public class UALModuleService : IUALModuleService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "777.7.7", DateTime.UtcNow, 0, 0));
 
     // Access Control
     public async Task<AccessPolicy> CreatePolicyAsync(CreatePolicyRequest request)

@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/sentinel-chat
-  tag: 777.7.7
+  tag: 7777.7.7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -27,7 +27,7 @@ env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
 - name: CorePlatform__Version
-  value: 777.7.7
+  value: 7777.7.7
 - name: BLOCKCHAIN_MODE
   value: PRODUCTION
 - name: NO_MOCKS

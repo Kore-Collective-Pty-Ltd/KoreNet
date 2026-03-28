@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/omniview
   pullPolicy: Always
-  tag: 777.7.7
+  tag: 7777.7.7
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -80,7 +80,7 @@ env:
 - name: ASPNETCORE_URLS
   value: http://+:8080
 - name: OmniView__Version
-  value: 777.7.7
+  value: 7777.7.7
 - name: OmniView__Edition
   value: Omega Ultra Sovereign Edition
 - name: OmniView__FabricDataEndpoint

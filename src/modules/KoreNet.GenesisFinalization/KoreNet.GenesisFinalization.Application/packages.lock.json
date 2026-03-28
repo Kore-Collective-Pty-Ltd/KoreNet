@@ -207,7 +207,7 @@
       "korenet.config": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Shared.Contracts": "[77.7.7, )",
+          "KoreNet.Shared.Contracts": "[777.7.7, )",
           "Microsoft.Extensions.Configuration": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
@@ -220,7 +220,7 @@
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.persistence.postgres": {

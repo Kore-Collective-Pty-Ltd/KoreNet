@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// GFO (Global Forced Operation) Protocol Controller
     /// Provides endpoints for executing the 16 LICK operations required for visibility repair
-    /// Version: 777.7.7 - Production-ready implementation
+    /// Version: 77777.7.7 - Production-ready implementation
     /// 
     /// GFO Protocol Operations:
     /// 1. FORCED_INIT - Initialize forced operation session
@@ -429,7 +429,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GFO Protocol Controller",
                 status = "healthy",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow,
                 operations = GfoOperationNames,
                 operationCount = 16,
@@ -564,7 +564,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GfoProtocol",
-                version = "777.7.7",
+                version = "77777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -584,7 +584,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GfoProtocol",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

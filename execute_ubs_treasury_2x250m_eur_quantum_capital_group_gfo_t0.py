@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 2x EUR 250,000,000 Treasury Transfers from UBS Treasury to Quantum Capital Group AG
-with GFO Protocol, OmniFinal MX Post-Transfer Completion Workflow, and Pay Pack PDF v777.7.7
+with GFO Protocol, OmniFinal MX Post-Transfer Completion Workflow, and Pay Pack PDF v7777.7.7
 
 This script executes two production treasury transfers of EUR 250,000,000 each
 (total EUR 500,000,000) from UBS Treasury T+0 to Quantum Capital Group AG
@@ -11,7 +11,7 @@ This script executes two production treasury transfers of EUR 250,000,000 each
 - MX Messaging (ISO 20022 pacs.008)
 - Universal Settlement (T+0)
 - Post-Transfer Completion Workflow (release, dissolve, sync, broadcast, reinstate)
-- Comprehensive Pay Pack PDF v777.7.7 Generation (UBS sender branded per transfer)
+- Comprehensive Pay Pack PDF v7777.7.7 Generation (UBS sender branded per transfer)
 - Full LICK Authentication (all variants)
 - Full UV Mode Activation
 - Digital Notarization by BW Maiden, General Benjii, Kore Society DAO, Notary Public
@@ -723,12 +723,12 @@ REG: {SOURCE_TREASURY['entity_registration']}
     # =========================================================================
 
     def generate_comprehensive_pdf(self, tx: Dict[str, Any], transfer_num: int) -> str:
-        """Generate comprehensive Pay Pack PDF v777.7.7 with UBS sender branding"""
+        """Generate comprehensive Pay Pack PDF v7777.7.7 with UBS sender branding"""
         if not PDF_AVAILABLE:
             logger.warning("ReportLab not available - skipping PDF generation")
             return ""
 
-        logger.info(f"Generating Pay Pack PDF v777.7.7 (UBS Sender Branded) - Transfer {transfer_num}/{NUM_TRANSFERS}...")
+        logger.info(f"Generating Pay Pack PDF v7777.7.7 (UBS Sender Branded) - Transfer {transfer_num}/{NUM_TRANSFERS}...")
 
         BANK_COLOR = colors.HexColor(SOURCE_TREASURY['bank_color'])
         value_date = self.timestamp.strftime('%Y-%m-%d')
@@ -762,7 +762,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO | Notary Public')
 
             canvas.setFont('Helvetica', 5)
-            canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v777.7.7')
+            canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v7777.7.7')
 
             canvas.restoreState()
 
@@ -803,7 +803,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         story = []
 
         # PAGE 1: TRANSACTION DETAILS
-        story.append(Paragraph(f'PAY PACK V777.7.7 - TRANSFER {transfer_num} OF {NUM_TRANSFERS}', styles['SectionTitle']))
+        story.append(Paragraph(f'PAY PACK V7777.7.7 - TRANSFER {transfer_num} OF {NUM_TRANSFERS}', styles['SectionTitle']))
         story.append(Paragraph('GFO T+0 SETTLEMENT - UBS TREASURY', styles['SubHeader']))
         story.append(Spacer(1, 0.1*inch))
 
@@ -1049,7 +1049,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
         black_lines = [
             "+" + "="*74 + "+",
             "|  SWIFT ALLIANCE LITE2 - KORENET SETTLEMENT NODE                          |",
-            "|  KoreNet Enterprise System v777.7.7 - Kore Collective (Pty) Ltd            |",
+            "|  KoreNet Enterprise System v7777.7.7 - Kore Collective (Pty) Ltd            |",
             "+" + "="*74 + "+",
             "|  MESSAGE TYPE: MT103 SINGLE CUSTOMER CREDIT TRANSFER                     |",
             "|  DIRECTION: OUTGOING                                                     |",
@@ -1512,7 +1512,7 @@ def main():
     print("=" * 100)
     print("UBS TREASURY 2x EUR 250M PAYMENTS TO QUANTUM CAPITAL GROUP AG")
     print("GFO T+0 SETTLEMENT WITH POST-TRANSFER COMPLETION WORKFLOW")
-    print("PAY PACK PDF V777.7.7")
+    print("PAY PACK PDF V7777.7.7")
     print("=" * 100)
 
     executor = UBSTreasury2x250MEurQuantumCapitalExecutor()

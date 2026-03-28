@@ -17,7 +17,7 @@ NCD Terms:
 - Negotiability: Freely negotiable bearer instrument
 - Listing: Clearstream Banking S.A.
 
-Version: 777.7.7 - Omega Ultra Sovereign Edition
+Version: 7777.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -1418,7 +1418,7 @@ Head of Corporate Banking                 Head of Treasury Operations""",
             "instrument_kore_id": self.instrument_kore_id,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
-            "version": "777.7.7",
+            "version": "7777.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

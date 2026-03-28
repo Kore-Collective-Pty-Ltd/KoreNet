@@ -320,7 +320,7 @@ public class SentinelController : ControllerBase
         {
             Status = "healthy",
             Timestamp = DateTime.UtcNow,
-            Version = "777.7.7"
+            Version = "77777.7.7"
         });
     }
 

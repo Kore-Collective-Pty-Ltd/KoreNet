@@ -48,6 +48,6 @@ public class PaymentReconciliationService : IPaymentReconciliationService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7777.7.7", DateTime.UtcNow));
     }
 }
