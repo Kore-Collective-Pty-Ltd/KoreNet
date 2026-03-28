@@ -67,7 +67,7 @@ public class UMAService : IUMAService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "777.7.7", DateTime.UtcNow, UMA_PROTOCOL_VERSION));
+        return Task.FromResult(new HealthCheckResult(true, "7777.7.7", DateTime.UtcNow, UMA_PROTOCOL_VERSION));
     }
 
     public async Task<ResolveAddressResult> ResolveUMAAddressAsync(ResolveAddressRequest request, CancellationToken ct = default)
