@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Universal Bank API Integration v7.7.7
+KoreNet Universal Bank API Integration v77.7.7
 
 Activates all banks in the directory with full API integration using mTLS
 for statements, proof of payment (POP), transfer slips, and direct debits.
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # CONSTANTS
 # =============================================================================
 
-KORENET_VERSION = "7.7.7"
+KORENET_VERSION = "77.7.7"
 ENTITY_NAME = "Kore Collective Pty Ltd"
 ENTITY_ID = "2020/118214/07"
 SUPERADMIN_USER = "bryan@korenet.cloud"
@@ -6007,7 +6007,7 @@ def activate_all_banks():
     output_dir.mkdir(exist_ok=True)
 
     print("\n" + "=" * 100)
-    print("KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION")
+    print("KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION")
     print("=" * 100)
     print(f"  Entity:        {ENTITY_NAME}")
     print(f"  Entity ID:     {ENTITY_ID}")
@@ -6186,7 +6186,7 @@ def _generate_blackscreen(output_dir: Path, ts: str, status: Dict):
         cyan = (0, 255, 255)
         yellow = (255, 255, 0)
 
-        draw.text((20, y), "KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION", fill=green, font=font_title)
+        draw.text((20, y), "KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION", fill=green, font=font_title)
         y += 30
         draw.text((20, y), "=" * 90, fill=green, font=font)
         y += 20
@@ -6265,7 +6265,7 @@ def _generate_blackscreen(output_dir: Path, ts: str, status: Dict):
         # Fallback: text-based blackscreen
         bs_path = output_dir / f"bank_api_activation_{ts}_blackscreen.txt"
         lines = [
-            "KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION",
+            "KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION",
             "=" * 80,
             f"Entity: {ENTITY_NAME}",
             f"Entity ID: {ENTITY_ID}",

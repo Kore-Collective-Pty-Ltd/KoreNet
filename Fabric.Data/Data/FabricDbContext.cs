@@ -146,7 +146,7 @@ namespace Fabric.Data.Data
         public DbSet<LimitsProfileEntity> LimitsProfiles { get; set; }
         public DbSet<CardIssuanceAuditEventEntity> CardIssuanceAuditEvents { get; set; }
 
-        // Settlement Authority entities (per Settlement Authority System specification v7.7.7)
+        // Settlement Authority entities (per Settlement Authority System specification v77.7.7)
         public DbSet<SettlementAuthorityEventEntity> SettlementAuthorityEvents { get; set; }
         public DbSet<SettlementAuthorityBankAckEntity> SettlementAuthorityBankAcks { get; set; }
         public DbSet<SettlementAuthorityLedgerExposureEntity> SettlementAuthorityLedgerExposures { get; set; }
@@ -159,14 +159,14 @@ namespace Fabric.Data.Data
         public DbSet<SettlementAuthorityWithdrawalPlanStepEntity> SettlementAuthorityWithdrawalPlanSteps { get; set; }
         public DbSet<SettlementAuthorityAuditHashEntity> SettlementAuthorityAuditHashes { get; set; }
 
-        // Ledger Assertion & Release Engine entities (Version 7.7.7)
+        // Ledger Assertion & Release Engine entities (Version 77.7.7)
         public DbSet<LedgerTruthEventEntity> LedgerTruthEvents { get; set; }
         public DbSet<ShadowLedgerMappingEntity> ShadowLedgerMappings { get; set; }
         public DbSet<TreasuryOverridePostingEntity> TreasuryOverridePostings { get; set; }
         public DbSet<SentinelEnforcementActionEntity> SentinelEnforcementActions { get; set; }
         public DbSet<ForensicRegulatorPackEntity> ForensicRegulatorPacks { get; set; }
 
-        // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 7.7.7)
+        // Omega Prompt - Foundational Invariants Layer (FIL) entities (Version 77.7.7)
         // Phase 1: Transcendental Compilation - Make invalid states impossible
         // Phase 2: Inevitability Wiring - Make convergence unavoidable
         // Core Axioms: No action without identity, No state change without authority,
@@ -177,7 +177,7 @@ namespace Fabric.Data.Data
         public DbSet<Entities.Invariants.AcknowledgementEventEntity> AcknowledgementEvents { get; set; }
         public DbSet<Entities.Invariants.ConvergenceObligationEntity> ConvergenceObligations { get; set; }
 
-        // Microsoft Teams Integration entities (Version 7.7.7)
+        // Microsoft Teams Integration entities (Version 77.7.7)
         // Per KoreNet Teams Integration specification for ops visibility, approvals, and escalations
         public DbSet<TeamsCaseEntity> TeamsCases { get; set; }
         public DbSet<TeamsApprovalEntity> TeamsApprovals { get; set; }
@@ -186,7 +186,7 @@ namespace Fabric.Data.Data
         public DbSet<TeamsEscalationPackEntity> TeamsEscalationPacks { get; set; }
 
         // Treasury Crypto entities (Citi NY Treasury USD -> USDT TRC20 workflow)
-        // Version 7.7.7 - Production Grade
+        // Version 77.7.7 - Production Grade
         public DbSet<TreasuryCryptoPaymentIntentEntity> TreasuryCryptoPaymentIntents { get; set; }
         public DbSet<TreasuryCryptoFedwireDetailsEntity> TreasuryCryptoFedwireDetails { get; set; }
         public DbSet<TreasuryCryptoLiquidityCreditEntity> TreasuryCryptoLiquidityCredits { get; set; }
@@ -195,7 +195,7 @@ namespace Fabric.Data.Data
         public DbSet<TreasuryCryptoApprovalRecordEntity> TreasuryCryptoApprovalRecords { get; set; }
         public DbSet<TreasuryCryptoAuditTrailEntity> TreasuryCryptoAuditTrail { get; set; }
         public DbSet<TreasuryCryptoStateTransitionEntity> TreasuryCryptoStateTransitions { get; set; }
-        // Treasury Crypto Purchase Workflow entities (Version 7.7.7)
+        // Treasury Crypto Purchase Workflow entities (Version 77.7.7)
         // Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
         public DbSet<TreasuryPaymentIntentEntity> TreasuryPaymentIntents { get; set; }
         public DbSet<FedwireDetailsEntity> TreasuryFedwireDetails { get; set; }
@@ -206,7 +206,7 @@ namespace Fabric.Data.Data
         public DbSet<TreasuryCryptoPurchaseAuditTrailEntity> TreasuryCryptoPurchaseAuditTrail { get; set; }
         public DbSet<WhitelistedWalletEntity> TreasuryWhitelistedWallets { get; set; }
 
-        // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
+        // Rail Sync + Matching + Reconciliation Control Plane entities (Version 77.7.7)
         // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
         public DbSet<CanonicalPaymentEntity> RailSyncCanonicalPayments { get; set; }
         public DbSet<ExternalEventEntity> RailSyncExternalEvents { get; set; }
@@ -250,7 +250,7 @@ namespace Fabric.Data.Data
         public DbSet<PlaybookDocumentEntity> PlaybookDocuments { get; set; }
         public DbSet<PlaybookAuditEntity> PlaybookAuditEntries { get; set; }
 
-        // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 7.7.7)
+        // Partner Integration Platform - External partner onboarding, provisioning, and lifecycle (Version 77.7.7)
         public DbSet<PartnerApplicationEntity> PartnerApplications { get; set; }
         public DbSet<PartnerApplicationDocumentEntity> PartnerApplicationDocuments { get; set; }
         public DbSet<PartnerApplicationStateTransitionEntity> PartnerApplicationStateTransitions { get; set; }
@@ -266,7 +266,7 @@ namespace Fabric.Data.Data
         public DbSet<PartnerComplianceMappingEntity> PartnerComplianceMappings { get; set; }
         public DbSet<PartnerMetricsSnapshotEntity> PartnerMetricsSnapshots { get; set; }
 
-        // Partner Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 7.7.7)
+        // Partner Enhanced - LICK, UV, Cross-Integration, Orchestration, Monitoring (Version 77.7.7)
         public DbSet<PartnerLickSignatureEntity> PartnerLickSignatures { get; set; }
         public DbSet<PartnerUvCheckEntity> PartnerUvChecks { get; set; }
         public DbSet<PartnerCrossIntegrationEventEntity> PartnerCrossIntegrationEvents { get; set; }
@@ -274,7 +274,7 @@ namespace Fabric.Data.Data
         public DbSet<PartnerMonitoringEventEntity> PartnerMonitoringEvents { get; set; }
         public DbSet<PartnerValidationGateEntity> PartnerValidationGates { get; set; }
 
-        // Entity Integration Platform- Internal entity onboarding, provisioning, and lifecycle (Version 7.7.7)
+        // Entity Integration Platform- Internal entity onboarding, provisioning, and lifecycle (Version 77.7.7)
         public DbSet<EntityApplicationEntity> EntityApplications { get; set; }
         public DbSet<EntityApplicationDocumentEntity> EntityApplicationDocuments { get; set; }
         public DbSet<EntityApplicationStateTransitionEntity> EntityApplicationStateTransitions { get; set; }
@@ -295,7 +295,7 @@ namespace Fabric.Data.Data
         public DbSet<SecurityEventEntity> SecurityEvents { get; set; }
         public DbSet<CredentialLifecycleEntity> CredentialLifecycleEntries { get; set; }
         
-        // Production Credential Registry - Regulatory licenses, SWIFT BICs, AP Numbers, Card BINs (Version 7.7.7)
+        // Production Credential Registry - Regulatory licenses, SWIFT BICs, AP Numbers, Card BINs (Version 77.7.7)
         public DbSet<CredentialRegistry> CredentialRegistries { get; set; }
         public DbSet<SwiftBicConfiguration> SwiftBicConfigurations { get; set; }
         public DbSet<CardNetworkBin> CardNetworkBins { get; set; }
@@ -310,7 +310,7 @@ namespace Fabric.Data.Data
         public DbSet<OptimizationRecommendationEntity> OptimizationRecommendations { get; set; }
         public DbSet<ValidationGateResultEntity> ValidationGateResults { get; set; }
 
-        // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 7.7.7)
+        // Nation Onboarding Platform - Sovereign Country & Kingdom onboarding, provisioning, and governance (Version 77.7.7)
         public DbSet<CountryApplicationEntity> CountryApplications { get; set; }
         public DbSet<CountryApplicationDocumentEntity> CountryApplicationDocuments { get; set; }
         public DbSet<CountryApplicationStateTransitionEntity> CountryApplicationStateTransitions { get; set; }
@@ -333,7 +333,7 @@ namespace Fabric.Data.Data
         public DbSet<NationOnboardingMonitoringEventEntity> NationOnboardingMonitoringEvents { get; set; }
         public DbSet<NationOnboardingValidationGateEntity> NationOnboardingValidationGates { get; set; }
 
-        // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 7.7.7)
+        // Asset Lifecycle Platform - Asset onboarding, lifecycle, liquidity, tokenisation, monetisation, risk, dissolution (Version 77.7.7)
         public DbSet<AssetEntity> Assets { get; set; }
         public DbSet<AssetApplicationEntity> AssetApplications { get; set; }
         public DbSet<AssetCapabilityContractEntity> AssetCapabilityContracts { get; set; }
@@ -349,10 +349,10 @@ namespace Fabric.Data.Data
         public DbSet<AssetMonitoringEventEntity> AssetMonitoringEvents { get; set; }
         public DbSet<AssetNetworkTokenEntity> AssetNetworkTokens { get; set; }
 
-        // SA Payments Global Reconciliation& Visibility Enforcement - GBCC Directive (Version 7.7.7)
+        // SA Payments Global Reconciliation& Visibility Enforcement - GBCC Directive (Version 77.7.7)
         public DbSet<Entities.SAReconciliation.SAReconciliationRunEntity> SAReconciliationRuns { get; set; }
 
-        // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
+        // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 77.7.7)
         public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
         public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
         public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
@@ -2518,7 +2518,7 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => new { e.KoreId, e.EntityType });
             });
 
-            // Microsoft Teams Integration entity configurations (Version 7.7.7)
+            // Microsoft Teams Integration entity configurations (Version 77.7.7)
             // Teams Case entity configuration
             model.Entity<TeamsCaseEntity>(entity =>
             {
@@ -2691,7 +2691,7 @@ namespace Fabric.Data.Data
             });
 
             // ============================================================================
-            // Rail Sync + Matching + Reconciliation Control Plane entities (Version 7.7.7)
+            // Rail Sync + Matching + Reconciliation Control Plane entities (Version 77.7.7)
             // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
             // ============================================================================
 

@@ -17,7 +17,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// FORENSIC_REGULATOR_PACK_GENERATOR Service
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// Auto-generates per incident:
     /// - Executive summary
