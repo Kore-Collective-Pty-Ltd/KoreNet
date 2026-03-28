@@ -1,7 +1,7 @@
 {
   "fromVaultId": "KORE-VAULT-MASTER-001",
   "beneficiaryIban": "DE89370400440532013000",
-  "beneficiaryBic": "COBADEFFXXX",
+  "beneficiaryBic": "DEUTDEFFXXX",
   "beneficiaryName": "European Central Bank Settlement Account",
   "beneficiaryAddress": "Sonnemannstrasse 20, 60314 Frankfurt am Main, Germany",
   "amount": 1700000000000,
