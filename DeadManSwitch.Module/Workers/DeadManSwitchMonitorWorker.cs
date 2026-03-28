@@ -17,6 +17,7 @@ namespace KoreNet.DeadManSwitch.Workers
         private readonly ILogger<DeadManSwitchMonitorWorker> _logger;
         private readonly IServiceProvider _serviceProvider;
         private readonly TimeSpan _checkInterval = TimeSpan.FromMinutes(15);
+        private readonly bool _executionEnabled;
 
         public DeadManSwitchMonitorWorker(
             ILogger<DeadManSwitchMonitorWorker> logger,
@@ -24,12 +25,17 @@ namespace KoreNet.DeadManSwitch.Workers
         {
             _logger = logger;
             _serviceProvider = serviceProvider;
+            _executionEnabled = string.Equals(
+                Environment.GetEnvironmentVariable("DEADMAN_SWITCH_EXECUTION_ENABLED"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("🔐 Dead Man Switch Monitor Worker starting...");
             _logger.LogInformation("Check interval: {Interval} minutes", _checkInterval.TotalMinutes);
+            _logger.LogWarning("Emergency withdrawal execution enabled: {Enabled}", _executionEnabled);
 
             // Initial delay to allow services to start
             await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
@@ -67,6 +73,12 @@ namespace KoreNet.DeadManSwitch.Workers
                 if (!status.Enabled)
                 {
                     _logger.LogDebug("Dead Man Switch not enabled for user: {UserId}", userId);
+                    return;
+                }
+
+                if (!_executionEnabled)
+                {
+                    _logger.LogWarning("Dead Man Switch is configured but emergency execution is globally disabled.");
                     return;
                 }
 

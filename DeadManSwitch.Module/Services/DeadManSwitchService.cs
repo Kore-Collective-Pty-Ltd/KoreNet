@@ -36,7 +36,7 @@ namespace KoreNet.DeadManSwitch.Services
             var defaultConfig = new DeadManSwitchConfig
             {
                 UserId = "bryan-maiden",
-                Enabled = true,
+                Enabled = false,
                 Codeword = "H@ppyB!tch1975",
                 MissedCheckInThresholdHours = 24,
                 WarningThresholdHours = 12,
@@ -120,6 +120,7 @@ namespace KoreNet.DeadManSwitch.Services
             }
 
             _logger.LogInformation("Dead Man Switch initialized for user: {UserId}", defaultConfig.UserId);
+            _logger.LogWarning("Dead Man Switch default state is DISABLED for user: {UserId}", defaultConfig.UserId);
             _logger.LogInformation("Check-in windows: 12:00 PM and 9:00 PM SA Time");
             _logger.LogInformation("Destinations configured: {Count}", defaultConfig.Destinations.Count);
         }
