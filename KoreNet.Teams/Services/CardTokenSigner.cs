@@ -273,7 +273,6 @@ public sealed class CardTokenSigner : ICardTokenSigner
     {
         var nonceKey = $"card_nonce:{nonce}";
         _nonceCache.Set(nonceKey, true, expirationTime.AddMinutes(_options.CardSecurity.NonceCacheExpirationMinutes));
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     /// <inheritdoc />
@@ -282,7 +281,6 @@ public sealed class CardTokenSigner : ICardTokenSigner
         // Memory cache handles expiration automatically
         // This method is a no-op for in-memory cache but could be implemented
         // for distributed cache scenarios
-        await Task.CompletedTask; // Production: async operation completed
         return 0;
     }
 
@@ -305,7 +303,6 @@ public sealed class CardTokenSigner : ICardTokenSigner
     public async Task<CardTokenValidationResult> ValidateTokenAsync(string token)
     {
         var result = VerifyToken(token);
-        await Task.CompletedTask; // Production: async operation completed
         return result.IsValid
             ? CardTokenValidationResult.Success()
             : CardTokenValidationResult.Failure(result.Error ?? "Token validation failed");
@@ -315,7 +312,6 @@ public sealed class CardTokenSigner : ICardTokenSigner
     public async Task<string> GenerateTokenAsync(Guid caseId, string action, Guid correlationId)
     {
         var token = CreateToken(caseId, action, correlationId);
-        await Task.CompletedTask; // Production: async operation completed
         return token;
     }
 }

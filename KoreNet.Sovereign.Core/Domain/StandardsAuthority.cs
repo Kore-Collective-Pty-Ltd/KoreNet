@@ -8,7 +8,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class StandardsAuthority
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Standards & Certification Authority";
     public string Code { get; set; } = "KNSCA";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -34,7 +34,7 @@ public class StandardsAuthority
 /// </summary>
 public class Standard
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid StandardsAuthorityId { get; set; }
     public string StandardCode { get; set; } = string.Empty;
     public string StandardName { get; set; } = string.Empty;
@@ -77,7 +77,7 @@ public class Standard
 /// </summary>
 public class StandardRequirement
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid StandardId { get; set; }
     public string RequirementCode { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -94,7 +94,7 @@ public class StandardRequirement
 /// </summary>
 public class Certification
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid StandardsAuthorityId { get; set; }
     public Guid StandardId { get; set; }
     public string CertificationNumber { get; set; } = string.Empty;
@@ -136,7 +136,7 @@ public class Certification
 /// </summary>
 public class CertificationCondition
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CertificationId { get; set; }
     public string ConditionCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -151,7 +151,7 @@ public class CertificationCondition
 /// </summary>
 public class CertificationAudit
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CertificationId { get; set; }
     public string AuditType { get; set; } = string.Empty;
     public DateTime AuditDateUtc { get; set; }
@@ -168,7 +168,7 @@ public class CertificationAudit
 /// </summary>
 public class AuditorAccreditation
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid StandardsAuthorityId { get; set; }
     public string AccreditationNumber { get; set; } = string.Empty;
     
@@ -206,7 +206,7 @@ public class AuditorAccreditation
 /// </summary>
 public class AccreditationReview
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AccreditationId { get; set; }
     public string ReviewType { get; set; } = string.Empty;
     public DateTime ReviewDateUtc { get; set; }
@@ -223,7 +223,7 @@ public class AccreditationReview
 /// </summary>
 public class ConformityAssessment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid StandardsAuthorityId { get; set; }
     public Guid StandardId { get; set; }
     public Guid? CertificationId { get; set; }
@@ -258,7 +258,7 @@ public class ConformityAssessment
 /// </summary>
 public class RequirementAssessment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ConformityAssessmentId { get; set; }
     public Guid RequirementId { get; set; }
     public string RequirementCode { get; set; } = string.Empty;

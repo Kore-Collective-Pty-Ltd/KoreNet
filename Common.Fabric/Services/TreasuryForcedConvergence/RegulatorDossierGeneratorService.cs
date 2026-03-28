@@ -288,7 +288,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var regulatorConfig = GetRegulatorConfigurationInternal(request.TargetRegulator);
                     var now = DateTime.UtcNow;
-                    var dossierId = new Guid(RandomNumberGenerator.GetBytes(16));
+                    var dossierId = Guid.NewGuid();
 
                     var lickSignature = await GenerateLickSignatureAsync(request.KoreId, dossierId, now, ct);
 
@@ -398,7 +398,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             Guid dossierId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _dossiersById.TryGetValue(dossierId, out var record);
             return record;
         }
@@ -407,7 +406,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             if (_dossiersByKoreId.TryGetValue(koreId, out var dossierId))
             {
                 _dossiersById.TryGetValue(dossierId, out var record);
@@ -421,7 +419,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return _dossiersById.Values
                 .Where(d => d.TargetRegulator == regulator)
@@ -434,7 +431,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return _dossiersById.Values
                 .Where(d => d.DossierStatus == DossierStatus.GENERATED || d.DossierStatus == DossierStatus.PENDING_REVIEW)
@@ -556,7 +552,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             RegulatorType regulator,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return GetRegulatorConfigurationInternal(regulator);
         }
 
@@ -572,7 +567,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             RegulatorConfiguration regulatorConfig,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             return new DossierSection
             {
@@ -861,7 +855,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
         private async Task<byte[]> GeneratePdfContentAsync(DossierRecord dossierRecord, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var pdfContent = new StringBuilder();
             pdfContent.AppendLine("REGULATORY DOSSIER");

@@ -53,7 +53,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 };
             }
 
-            var correlationId = Guid.TryParse(request.CorrelationId, out var cid) ? cid : new Guid(RandomNumberGenerator.GetBytes(16));
+            var correlationId = Guid.TryParse(request.CorrelationId, out var cid) ? cid : Guid.NewGuid();
 
             var ingestionRequest = new EvidenceIngestionRequest
             {

@@ -574,7 +574,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var startTime = DateTime.UtcNow;
-            var executionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var executionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var result = new GlobalReleaseAndPostAllResult
             {
                 ExecutionId = executionId,
@@ -880,8 +880,8 @@ namespace KoreNet.API.Controllers
                             LedgerId = position.LedgerId ?? "KORENET-MASTER-LEDGER",
                             AccountId = position.AccountId ?? position.VaultId,
                             VaultId = position.VaultId,
-                            KoreId = position.KoreId ?? $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}",
-                            Uetr = position.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                            KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid().ToString("N")[..16].ToUpper()}",
+                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
                             Currency = position.Currency ?? "USD",
                             Region = position.Region ?? "GLOBAL",
                             Correspondent = position.Correspondent ?? "KORENET",

@@ -141,7 +141,7 @@ namespace Common.Fabric.SettlementTruth
                     request.SourceVaultId);
 
                 // Step 2: Execute the bridge transfer
-                var bridgeTransactionId = $"BRIDGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 45);
+                var bridgeTransactionId = $"BRIDGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 45);
 
                 _logger.LogInformation("TreasuryBypass: Executing bridge transfer {BridgeId}", bridgeTransactionId);
 

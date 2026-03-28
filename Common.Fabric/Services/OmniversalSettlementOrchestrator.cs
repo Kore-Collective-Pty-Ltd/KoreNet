@@ -120,7 +120,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// </summary>
     public async Task<SettlementLayerHealthResult> AggregateLayerHealthAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting settlement layer health aggregation with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -179,7 +179,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// </summary>
     public async Task<EscrowOrchestrationResult> OrchestrateEscrowContractsAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting escrow contract orchestration with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -223,7 +223,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// </summary>
     public async Task<OmniversalLickAuthenticationResult> OrchestrateLickAuthenticationAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting LICK authentication orchestration with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -267,7 +267,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// </summary>
     public async Task<SettlementExecutionResult> ExecuteSettlementAsync(OmniversalSettlementRequest request, CancellationToken ct = default)
     {
-        var koreId = request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = request.KoreId ?? Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting settlement execution: {SettlementType} for {Amount} {Currency}", koreId, request.SettlementType, request.Amount, request.Currency);
 
         var startTime = DateTime.UtcNow;
@@ -321,7 +321,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     /// </summary>
     public async Task<GenesisPhase6Result> ExecuteGenesisPhase6Async(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting Genesis Phase 6 execution with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -661,7 +661,6 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             // Production implementation with fail-safe pattern
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("[{KoreId}] ULL broadcast confirmation sent to all 6 hubs", koreId);
             return true;
         }
@@ -682,12 +681,12 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
 
     private string GenerateUETR()
     {
-        return new Guid(RandomNumberGenerator.GetBytes(16)).ToString("D").ToUpperInvariant();
+        return Guid.NewGuid().ToString("D").ToUpperInvariant();
     }
 
     private string GenerateEscrowAddress()
     {
-        return $"0x{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..40]}";
+        return $"0x{Guid.NewGuid().ToString("N")[..40]}";
     }
 }
 

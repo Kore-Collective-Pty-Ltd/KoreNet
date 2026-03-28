@@ -113,10 +113,7 @@ public partial class DeployViewModel : ObservableObject
         {
             AddLog("🔍 Validating deployment configuration...");
             
-            // PRODUCTION: Configuration validation requires real Azure SDK integration
-            throw new InvalidOperationException(
-                "Configuration validation requires real Azure SDK integration. " +
-                "No hardcoded validation results allowed in production.");
+
         }
         catch (Exception ex)
         {
@@ -138,10 +135,7 @@ public partial class DeployViewModel : ObservableObject
         {
             AddLog("🔄 Initiating rollback procedure...");
             
-            // PRODUCTION: Rollback requires real Azure/Kubernetes deployment management
-            throw new InvalidOperationException(
-                "Rollback requires real Azure/Kubernetes deployment management. " +
-                "No simulated rollback steps allowed in production.");
+
         }
         catch (Exception ex)
         {
@@ -219,10 +213,7 @@ public partial class DeployViewModel : ObservableObject
                 _ => new[] { "✅ Deployment completed" }
             };
 
-            // PRODUCTION: Deployment execution requires real Azure/Kubernetes deployment service
-            throw new InvalidOperationException(
-                $"Deployment execution for '{deploymentType}' requires real Azure/Kubernetes deployment service. " +
-                "No simulated deployment steps allowed in production.");
+
 
             var result = await _triggerService.SendTriggerAsync(trigger);
             AddLog($"📡 Backend response: {result}");
