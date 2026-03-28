@@ -27,6 +27,7 @@ using KoreNet.PreGenesisReadiness.Host;
 using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
+using KoreNet.Common.Extensions;
 
 using KoreNet.Teams.Extensions;
 
@@ -311,6 +312,9 @@ builder.Services.AddSentinelLedgerFinality(builder.Configuration);
 builder.Services.AddSentinelLedgerFinalityWorkers();
 
 builder.Services.AddFabricData(builder.Configuration);
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
 // Survivable Financial Operating System Data Access - Version 77.7.7
 // Production implementation with real FabricDbContext queries
