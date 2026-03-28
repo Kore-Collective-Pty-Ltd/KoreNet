@@ -97,7 +97,7 @@ public class BankLetterheadController : ControllerBase
             {
                 ready = true,
                 service = "BankLetterhead",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -117,7 +117,7 @@ public class BankLetterheadController : ControllerBase
             return Ok(new
             {
                 service = "BankLetterhead",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

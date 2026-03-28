@@ -1,8 +1,8 @@
 apiVersion: v2
 name: sentinel-chat
 description: KoreNet Sentinel Chat Persona System - Embedded flyout chat with 5 personas
-version: 7.7.7
-appVersion: "7.7.7"
+version: 77.7.7
+appVersion: "77.7.7"
 type: application
 keywords:
   - korenet

@@ -11,7 +11,7 @@ namespace KoreNetMobileApp.Services
 {
     /// <summary>
     /// OmniView Service - Omniversal monitoring and visualization across all KoreNet ecosystem layers
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// Provides real-time monitoring, tracing, and analytics for all modules, ledgers, and transactions
     /// </summary>
     public class OmniViewService
@@ -40,7 +40,7 @@ namespace KoreNetMobileApp.Services
             var overview = new EcosystemOverview
             {
                 Timestamp = DateTime.UtcNow,
-                Version = "7.7.7"
+                Version = "77.7.7"
             };
 
             try

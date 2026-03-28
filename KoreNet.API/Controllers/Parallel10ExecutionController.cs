@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Parallel 10 Execution Controller.
     /// Provides batch execution endpoints with MaxDegreeOfParallelism = 10 for lightweight operations.
     /// Supports parallel linking, pairing, transfers, visibility sync, and orchestration workflows.
-    /// Version 7.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
+    /// Version 77.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
     /// </summary>
     [ApiController]
     [Route("api/parallel10")]
@@ -419,15 +419,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Parallel10Execution", maxParallelism = MaxParallelism, timestamp = DateTime.UtcNow, version = "7.7.7" });
+        public IActionResult Health() => Ok(new { status = "healthy", service = "Parallel10Execution", maxParallelism = MaxParallelism, timestamp = DateTime.UtcNow, version = "77.7.7" });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Parallel10Execution", maxParallelism = MaxParallelism, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Parallel10Execution", maxParallelism = MaxParallelism, version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Parallel10Execution", version = "7.7.7", maxParallelism = MaxParallelism, uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Parallel10Execution", version = "77.7.7", maxParallelism = MaxParallelism, uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
@@ -622,7 +622,7 @@ namespace KoreNet.API.Controllers
     public class DeploymentItem10
     {
         public string ServiceName { get; set; } = string.Empty;
-        public string ImageTag { get; set; } = "7.7.7";
+        public string ImageTag { get; set; } = "77.7.7";
         public string Namespace { get; set; } = "default";
         public string ChartPath { get; set; } = string.Empty;
     }
