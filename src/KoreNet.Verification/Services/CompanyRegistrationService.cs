@@ -98,11 +98,25 @@ public class CompanyRegistrationService : ICompanyRegistrationService
 
         if (record == null)
         {
+            // null means HTTP 404 — company genuinely not found
             result.Status = VerificationStatus.NotFound;
-            result.ErrorMessage = $"Company number '{companyNumber}' not found in Companies House registry. " +
-                                  "Verify the number is correct or check if an API key is configured.";
+            result.ErrorMessage = $"Company number '{companyNumber}' not found in Companies House registry.";
             result.AdditionalData["public_lookup_url"] =
                 $"https://find-and-update.company-information.service.gov.uk/company/{companyNumber}";
+            return result;
+        }
+
+        // Check if the record indicates an API error (non-404 failure)
+        if (record.RawData.TryGetValue("error", out var isError) && isError == "true")
+        {
+            result.Status = VerificationStatus.Error;
+            result.ErrorMessage = record.RawData.GetValueOrDefault("error_message",
+                "Companies House API request failed.") +
+                " Verify that a valid CompaniesHouseApiKey is configured.";
+            result.AdditionalData["public_lookup_url"] =
+                $"https://find-and-update.company-information.service.gov.uk/company/{companyNumber}";
+            if (record.RawData.TryGetValue("status_code", out var statusCode))
+                result.AdditionalData["http_status_code"] = statusCode;
             return result;
         }
 
