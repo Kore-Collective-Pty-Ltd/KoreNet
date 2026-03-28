@@ -16,7 +16,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// Local Posting Execution Tracker Interface
     /// Tracks the execution state of posting instructions with SLA monitoring and escalation.
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// </summary>
     public interface ILocalPostingExecutionTracker
     {

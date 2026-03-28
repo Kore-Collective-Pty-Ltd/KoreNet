@@ -31,7 +31,7 @@ namespace Common.Fabric.Services
     
     /// - Mandatory tail operations: FORCED_INDEX_RESET (14), FORCED_NODE_RECALIBRATE (15), FORCED_FINALIZE (16)
     /// 
-    /// Version: 7.7.7 - Universal Variant Orchestration
+    /// Version: 77.7.7 - Universal Variant Orchestration
     /// </summary>
     public interface IUniversalVariantOrchestrationService
     {

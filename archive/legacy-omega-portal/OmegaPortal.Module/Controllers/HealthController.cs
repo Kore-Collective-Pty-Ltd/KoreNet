@@ -22,7 +22,7 @@ public class HealthController : ControllerBase
         {
             status = "healthy",
             service = "OmegaPortal.Module",
-            version = "7.7.7",
+            version = "77.7.7",
             timestamp = DateTime.UtcNow,
             capabilities = new[]
             {
@@ -45,7 +45,7 @@ public class HealthController : ControllerBase
         {
             status = "ready",
             service = "OmegaPortal.Module",
-            version = "7.7.7",
+            version = "77.7.7",
             timestamp = DateTime.UtcNow
         });
     }
@@ -57,7 +57,7 @@ public class HealthController : ControllerBase
         {
             status = "alive",
             service = "OmegaPortal.Module",
-            version = "7.7.7",
+            version = "77.7.7",
             timestamp = DateTime.UtcNow
         });
     }

@@ -16,7 +16,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// CREDIT LINE GOVERNANCE SERVICE (Section 10)
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// IF Settlement_Status == PROVEN
     /// AND Acceleration_Window &lt; 48h
