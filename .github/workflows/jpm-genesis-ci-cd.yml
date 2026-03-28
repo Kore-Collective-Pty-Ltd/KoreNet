@@ -1,6 +1,6 @@
 # ============================================================================
 # JPM SOVEREIGN GENESIS Codex - CI/CD Pipeline
-# Version: 7777.7.7 - Sovereign Genesis Edition
+# Version: 77777.7.7 - Sovereign Genesis Edition
 # Military-Grade Sovereign Financial Genesis Infrastructure
 # ============================================================================
 
@@ -43,7 +43,7 @@ on:
 env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: jpm-genesis
-  IMAGE_TAG: '7777.7.7'
+  IMAGE_TAG: '77777.7.7'
   DOTNET_VERSION: '10.0.x'
   HELM_VERSION: '3.13.0'
 

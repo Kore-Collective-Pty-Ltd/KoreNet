@@ -2,6 +2,6 @@ apiVersion: v2
 name: sovereign-core
 description: Kore Nation Sovereign Financial Architecture - Central Bank, Treasury, DAO Cooperative, Regulatory Authority, and Constitutional Governance
 type: application
-version: 7777.7.7
-appVersion: "7777.7.7"
+version: 77777.7.7
+appVersion: "77777.7.7"
 category: sovereign
