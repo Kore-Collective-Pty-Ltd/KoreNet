@@ -123,7 +123,6 @@ namespace Common.Fabric.Services
             context.AddTrace(targetModule, "ContextPropagated");
             _logger.LogInformation("Propagated context {ContextId} to module {Module}", 
                 context.ContextId, targetModule);
-            await Task.CompletedTask; // Production: async operation completed
         }
         
         public GlobalContext FromHttpHeaders(Dictionary<string, string> headers)
@@ -277,7 +276,6 @@ namespace Common.Fabric.Services
             context.Compliance.SanctionsCleared = true;
             context.Compliance.LastComplianceCheck = DateTime.UtcNow;
             
-            await Task.CompletedTask; // Production: async operation completed
         }
         
         private bool ValidateSecurityContext(GlobalContext context)

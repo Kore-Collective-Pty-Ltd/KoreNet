@@ -92,7 +92,7 @@ public class GateController : ControllerBase
             // Generate action ID
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {
@@ -160,7 +160,7 @@ public class GateController : ControllerBase
             // Generate ACK token
             // PRODUCTION: ID generation requires real KoreID service integration
             _logger.LogError("PRODUCTION: This method requires real KoreID service for ID generation");
-            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No new Guid(RandomNumberGenerator.GetBytes(16)) IDs allowed in production." });
+            return StatusCode(501, new { error = "ID generation requires real KoreID service integration. No Guid.NewGuid() IDs allowed in production." });
         }
         catch (Exception ex)
         {

@@ -207,7 +207,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalReleaseResult
             {
-                ReleaseId = $"GLOBAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ReleaseId = $"GLOBAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -319,7 +319,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalForceReleaseResult
             {
-                ForceReleaseId = $"GLOBAL-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ForceReleaseId = $"GLOBAL-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -391,7 +391,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalFinalReleaseResult
             {
-                FinalReleaseId = $"GLOBAL-FINAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                FinalReleaseId = $"GLOBAL-FINAL-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -493,7 +493,7 @@ namespace Common.Fabric.Services
         {
             var result = new LedgerSyncMergeResult
             {
-                SyncMergeId = $"LEDGER-SYNC-MERGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                SyncMergeId = $"LEDGER-SYNC-MERGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -575,7 +575,7 @@ namespace Common.Fabric.Services
         {
             var result = new ULLBroadcastOverrideResult
             {
-                BroadcastId = $"ULL-BROADCAST-OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                BroadcastId = $"ULL-BROADCAST-OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -656,7 +656,7 @@ namespace Common.Fabric.Services
         {
             var result = new BeneficiaryLedgerReleaseResult
             {
-                ReleaseId = $"BENEFICIARY-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ReleaseId = $"BENEFICIARY-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -742,7 +742,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComprehensiveLickResult
             {
-                LickOperationId = $"COMPREHENSIVE-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                LickOperationId = $"COMPREHENSIVE-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -866,7 +866,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscrowForceReleaseResult
             {
-                EscrowReleaseId = $"ESCROW-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EscrowReleaseId = $"ESCROW-FORCE-RELEASE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -959,7 +959,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalAccountOrchestrationResult
             {
-                OrchestrationId = $"GLOBAL-ACCOUNT-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                OrchestrationId = $"GLOBAL-ACCOUNT-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1738,7 +1738,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalOverrideAuthAckResult
             {
-                OverrideId = $"GLOBAL-OVERRIDE-AUTH-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                OverrideId = $"GLOBAL-OVERRIDE-AUTH-ACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1884,7 +1884,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComprehensiveUVLickResult
             {
-                UVOperationId = $"COMPREHENSIVE-UV-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                UVOperationId = $"COMPREHENSIVE-UV-LICK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1953,7 +1953,7 @@ namespace Common.Fabric.Services
         {
             var result = new GlobalForcedReleaseForAllPaymentsResult
             {
-                GlobalForcedReleaseId = $"GLOBAL-FORCED-RELEASE-ALL-PAYMENTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                GlobalForcedReleaseId = $"GLOBAL-FORCED-RELEASE-ALL-PAYMENTS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 

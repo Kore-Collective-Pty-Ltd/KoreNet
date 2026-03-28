@@ -176,7 +176,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateMappingId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"MAP-{timestamp}-{random}";
         }
     }
@@ -291,7 +291,7 @@ namespace Common.Fabric.Genesis.Recognition
 
             var approval = new PostingApproval
             {
-                ApprovalId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper(),
+                ApprovalId = Guid.NewGuid().ToString("N")[..16].ToUpper(),
                 ApproverId = approverId,
                 ApproverName = approverName,
                 ApproverRole = approverRole,
@@ -350,7 +350,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateInstructionId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"INST-{timestamp}-{random}";
         }
 
@@ -402,7 +402,6 @@ namespace Common.Fabric.Genesis.Recognition
                 GeneratedBy = "KoreNet Recognition Service"
             };
 
-            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "MT_NARRATIVE: Generated MT103 {NarrativeId} for instruction {InstructionId}",
@@ -432,7 +431,6 @@ namespace Common.Fabric.Genesis.Recognition
                 GeneratedBy = "KoreNet Recognition Service"
             };
 
-            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "MT_NARRATIVE: Generated MT910 {NarrativeId} for MT103 {MT103Reference}",
@@ -444,13 +442,13 @@ namespace Common.Fabric.Genesis.Recognition
         private string GenerateNarrativeId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"NAR-{timestamp}-{random}";
         }
 
         private string GenerateUETR()
         {
-            return new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToLowerInvariant();
+            return Guid.NewGuid().ToString().ToLowerInvariant();
         }
     }
 
@@ -703,7 +701,7 @@ namespace Common.Fabric.Genesis.Recognition
         private string GeneratePackId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"PACK-{timestamp}-{random}";
         }
 

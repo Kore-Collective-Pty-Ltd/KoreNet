@@ -39,7 +39,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalBankLedgerSyncApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("GLOBAL_BANK_LEDGER_SYNC: Starting operation {OperationId}", operationId);
 
             try
@@ -47,7 +47,7 @@ namespace KoreNet.API.Controllers
                 var serviceRequest = new GlobalBankSyncRequest
                 {
                     KoreId = request.KoreId ?? operationId,
-                    Uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToUpper(),
+                    Uetr = request.Uetr ?? Guid.NewGuid().ToString().ToUpper(),
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
                     InitiatedAt = DateTime.UtcNow
@@ -70,12 +70,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("API: Executing auto-configured global bank ledger sync");
-                var operationId = $"GBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+                var operationId = $"GBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var request = new GlobalBankSyncRequest
                 {
                     KoreId = operationId,
-                    Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToUpper(),
+                    Uetr = Guid.NewGuid().ToString().ToUpper(),
                     Amount = 0,
                     Currency = "USD",
                     InitiatedAt = DateTime.UtcNow
@@ -100,7 +100,7 @@ namespace KoreNet.API.Controllers
             [FromBody] BankSyncApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"BSK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"BSK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("BANK_LEDGER_SYNC: Starting sync with {BankCode}", bankCode);
 
             try
@@ -108,7 +108,7 @@ namespace KoreNet.API.Controllers
                 var serviceRequest = new GlobalBankSyncRequest
                 {
                     KoreId = request.KoreId ?? operationId,
-                    Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString().ToUpper(),
+                    Uetr = Guid.NewGuid().ToString().ToUpper(),
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
                     InitiatedAt = DateTime.UtcNow

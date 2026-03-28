@@ -9,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class CustodialTrust
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Custodial Trust";
     public string Code { get; set; } = "KNCT";
     public string LegalEntityId { get; set; } = string.Empty;
@@ -37,7 +37,7 @@ public class CustodialTrust
 /// </summary>
 public class TitleRegistration
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CustodialTrustId { get; set; }
     public string TitleNumber { get; set; } = string.Empty;
     
@@ -84,7 +84,7 @@ public class TitleRegistration
 /// </summary>
 public class TitleEncumbrance
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TitleRegistrationId { get; set; }
     public string EncumbranceType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -103,7 +103,7 @@ public class TitleEncumbrance
 /// </summary>
 public class TitleTransfer
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TitleRegistrationId { get; set; }
     public string TransferNumber { get; set; } = string.Empty;
     public string TransferorId { get; set; } = string.Empty;
@@ -124,7 +124,7 @@ public class TitleTransfer
 /// </summary>
 public class BeneficialOwnership
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CustodialTrustId { get; set; }
     public Guid? TitleRegistrationId { get; set; }
     public string OwnershipNumber { get; set; } = string.Empty;
@@ -166,7 +166,7 @@ public class BeneficialOwnership
 /// </summary>
 public class VaultAttestation
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CustodialTrustId { get; set; }
     public string AttestationNumber { get; set; } = string.Empty;
     
@@ -209,7 +209,7 @@ public class VaultAttestation
 /// </summary>
 public class VaultAttestationLine
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid VaultAttestationId { get; set; }
     public string AssetId { get; set; } = string.Empty;
     public string AssetType { get; set; } = string.Empty;
@@ -229,7 +229,7 @@ public class VaultAttestationLine
 /// </summary>
 public class RehypothecationControl
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CustodialTrustId { get; set; }
     public Guid? TitleRegistrationId { get; set; }
     public string ControlNumber { get; set; } = string.Empty;
@@ -270,7 +270,7 @@ public class RehypothecationControl
 /// </summary>
 public class RehypothecationEvent
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid RehypothecationControlId { get; set; }
     public string EventType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

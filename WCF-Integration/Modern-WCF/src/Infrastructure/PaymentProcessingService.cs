@@ -115,7 +115,6 @@ public class PaymentProcessingService : IPaymentProcessingService
     {
         _logger.LogInformation("Generating PDF for payment {PaymentId}", paymentId);
         
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var pdfContent = $"Payment Receipt\nTransaction ID: {paymentId}\nDate: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}";
         return Encoding.UTF8.GetBytes(pdfContent);
@@ -123,7 +122,6 @@ public class PaymentProcessingService : IPaymentProcessingService
     
     public async Task<string> GenerateSWIFTMT103Async(PaymentRequest request, string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var mt103 = new StringBuilder();
         mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
