@@ -14,8 +14,10 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
     private readonly ILogger<AzureServiceBusErrorEventBus> _logger;
     private readonly string _connectionString;
     private readonly string _topicName;
-    private object? _client;
-    private object? _sender;
+    private readonly object _initLock = new();
+    private volatile object? _client;
+    private volatile object? _sender;
+    private static readonly HttpClient _httpClient = new();
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -130,11 +132,17 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             return;
         }
 
-        if (_client == null)
+        if (_sender == null)
         {
-            _client = Activator.CreateInstance(clientType, _connectionString);
-            var createSenderMethod = clientType.GetMethod("CreateSender", new[] { typeof(string) });
-            _sender = createSenderMethod?.Invoke(_client, new object[] { _topicName });
+            lock (_initLock)
+            {
+                if (_sender == null)
+                {
+                    _client = Activator.CreateInstance(clientType, _connectionString);
+                    var createSenderMethod = clientType.GetMethod("CreateSender", new[] { typeof(string) });
+                    _sender = createSenderMethod?.Invoke(_client, new object[] { _topicName });
+                }
+            }
         }
 
         if (_sender != null)
@@ -163,6 +171,10 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
                 var task = (Task?)sendMethod.Invoke(_sender, new[] { message, cancellationToken });
                 if (task != null) await task;
             }
+        }
+        else
+        {
+            await SendViaHttpAsync(messageBody, errorEvent, cancellationToken);
         }
     }
 
@@ -193,9 +205,9 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         var httpEndpoint = endpoint.Replace("sb://", "https://");
         var url = $"{httpEndpoint}/{_topicName}/messages";
 
-        using var httpClient = new HttpClient();
         var sasToken = GenerateSasToken(httpEndpoint.Replace("https://", ""), keyName, key);
-        httpClient.DefaultRequestHeaders.Add("Authorization", sasToken);
+        using var request = new HttpRequestMessage(HttpMethod.Post, url);
+        request.Headers.Add("Authorization", sasToken);
 
         var content = new StringContent(messageBody, System.Text.Encoding.UTF8, "application/json");
         content.Headers.Add("BrokerProperties", JsonSerializer.Serialize(new
@@ -203,8 +215,9 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
             Label = $"error.{errorEvent.Severity.ToLowerInvariant()}.{errorEvent.ServiceName}",
             MessageId = errorEvent.ErrorId
         }));
+        request.Content = content;
 
-        await httpClient.PostAsync(url, content, cancellationToken);
+        await _httpClient.SendAsync(request, cancellationToken);
     }
 
     private static string GenerateSasToken(string resourceUri, string keyName, string key)
