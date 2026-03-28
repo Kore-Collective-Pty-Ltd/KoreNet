@@ -1278,15 +1278,15 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         canvas_obj.drawRightString(
             A4[0] - 50,
             15,
-            f"Pay Pack PDF v77.7.7 | Page {doc_obj.page}",
+            f"Pay Pack PDF v777.7.7 | Page {doc_obj.page}",
         )
         canvas_obj.restoreState()
 
     def generate_comprehensive_pdf(self) -> str:
-        """Generate sender-branded Pay Pack PDF v77.7.7 with UETR/UIP visible and searchable"""
+        """Generate sender-branded Pay Pack PDF v777.7.7 with UETR/UIP visible and searchable"""
         logger.info("")
         logger.info("=" * 100)
-        logger.info("GENERATING PAY PACK PDF v77.7.7 - ACCESS BANK SENDER BRANDED")
+        logger.info("GENERATING PAY PACK PDF v777.7.7 - ACCESS BANK SENDER BRANDED")
         logger.info("=" * 100)
 
         if not PDF_AVAILABLE:
@@ -1294,7 +1294,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             return ""
 
         pdf_filename = (
-            self.output_dir / f"Access_Bank_PayPack_v77.7.7_{self.timestamp_str}.pdf"
+            self.output_dir / f"Access_Bank_PayPack_v777.7.7_{self.timestamp_str}.pdf"
         )
 
         doc = SimpleDocTemplate(
@@ -1362,7 +1362,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         self._build_sender_branded_header(story, styles)
 
         story.append(Spacer(1, 20))
-        story.append(Paragraph("PAY PACK PDF v77.7.7", title_style))
+        story.append(Paragraph("PAY PACK PDF v777.7.7", title_style))
         story.append(Spacer(1, 5))
         story.append(
             Paragraph(
@@ -1424,7 +1424,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         story.append(Spacer(1, 8))
 
         cover_meta = [
-            ["Document Version", "Pay Pack PDF v77.7.7"],
+            ["Document Version", "Pay Pack PDF v777.7.7"],
             ["Generated", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Settlement Type", "T+0 (Same-Day Finality)"],
             ["Transfer Type", "LOCAL BOOK (Same Bank)"],
@@ -1911,7 +1911,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         story.append(Paragraph("DOCUMENT CERTIFICATION", sub_heading_style))
         story.append(
             Paragraph(
-                f"This Pay Pack PDF v77.7.7 is digitally signed and notarized by KoreNet. "
+                f"This Pay Pack PDF v777.7.7 is digitally signed and notarized by KoreNet. "
                 f"All information contained herein is certified accurate as of {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}.",
                 normal_style,
             )
@@ -1948,9 +1948,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         )
 
         self.log_operation(
-            "PAY_PACK_PDF_V77.7.7", "SUCCESS", {"pdf_file": str(pdf_filename)}
+            "PAY_PACK_PDF_V777.7.7", "SUCCESS", {"pdf_file": str(pdf_filename)}
         )
-        logger.info(f"Pay Pack PDF v77.7.7 generated: {pdf_filename}")
+        logger.info(f"Pay Pack PDF v777.7.7 generated: {pdf_filename}")
 
         return str(pdf_filename)
 

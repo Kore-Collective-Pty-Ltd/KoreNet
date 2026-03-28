@@ -1,8 +1,8 @@
 apiVersion: v2
 name: command-dashboard
 description: KoreNet Command Center Dashboard
-version: 77.7.7
-appVersion: "77.7.7"
+version: 777.7.7
+appVersion: "777.7.7"
 type: application
 keywords:
   - korenet

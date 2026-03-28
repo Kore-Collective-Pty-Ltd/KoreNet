@@ -28,7 +28,7 @@ namespace Common.Fabric.Services
     /// - Integrates with INodeDeskVerificationService to prevent false positives
     /// - Transactions CANNOT be marked as CREDITED/POSTED until PASA rails cross the node desk
     /// 
-    /// Version: 77.7.7
+    /// Version: 777.7.7
     /// </summary>
     public interface IGlobalReleaseOrchestrator
     {

@@ -112,7 +112,7 @@ public class SwiftNetController : ControllerBase
         {
             status = "healthy",
             service = "KoreSwiftNet.Module",
-            version = "77.7.7",
+            version = "777.7.7",
             timestamp = DateTime.UtcNow
         });
     }

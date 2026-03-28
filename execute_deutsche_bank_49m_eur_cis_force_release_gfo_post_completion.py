@@ -2,10 +2,10 @@
 """
 DEUTSCHE BANK AG TREASURY -> CIS PROJECT HOLDING AS (DNB NORWAY)
 EUR 49,000,000.00 | FORCE RELEASE | ANCHOR | GFO | FORCE FINAL RELEASE | POST-TRANSFER COMPLETION
-Pay Pack PDF v77.7.7 Sender Branded (Deutsche Bank AG)
+Pay Pack PDF v777.7.7 Sender Branded (Deutsche Bank AG)
 
 Global Forced Operation (GFO) Protocol: 16 LICK Operations
-Force Release -> Anchor -> GFO (16 ops) -> Force Final Release -> Post-Transfer Completion -> Pay Pack PDF v77.7.7
+Force Release -> Anchor -> GFO (16 ops) -> Force Final Release -> Post-Transfer Completion -> Pay Pack PDF v777.7.7
 """
 
 import base64
@@ -870,7 +870,7 @@ def main():
     }
 
     logger.info("=" * 80)
-    logger.info("GENERATING PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
+    logger.info("GENERATING PAY PACK PDF v777.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
     logger.info("=" * 80)
 
     from generate_deutsche_bank_49m_eur_cis_project_holding_pay_pack_v777 import (

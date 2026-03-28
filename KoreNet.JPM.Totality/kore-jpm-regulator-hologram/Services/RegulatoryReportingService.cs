@@ -52,7 +52,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     Sections = GenerateReportSections(request),
                     Metadata = new ReportMetadata
                     {
-                        Version = "77.7.7",
+                        Version = "777.7.7",
                         GeneratedBy = "KoreNet JPM Regulator Hologram",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555)

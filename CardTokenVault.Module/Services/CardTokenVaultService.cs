@@ -59,11 +59,11 @@ public class CardTokenVaultService : ICardTokenVaultService
             var canConnect = await _dbContext.Database.CanConnectAsync();
             var totalTokens = await _dbContext.CardRecords.CountAsync();
             var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
-            return new HealthCheckResult(canConnect, "77.7.7", DateTime.UtcNow, totalTokens, activeTokens, "AES-256-GCM");
+            return new HealthCheckResult(canConnect, "777.7.7", DateTime.UtcNow, totalTokens, activeTokens, "AES-256-GCM");
         }
         catch
         {
-            return new HealthCheckResult(false, "77.7.7", DateTime.UtcNow, 0, 0, "UNAVAILABLE");
+            return new HealthCheckResult(false, "777.7.7", DateTime.UtcNow, 0, 0, "UNAVAILABLE");
         }
     }
 

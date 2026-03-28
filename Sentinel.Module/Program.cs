@@ -32,7 +32,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "Sentinel API",
-        Version = "7.7.7",
+        Version = "77.7.7",
         Description = "KoreNet Sentinel - Evidence-driven transaction monitoring system"
     });
 });

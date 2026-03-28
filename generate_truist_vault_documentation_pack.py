@@ -16,7 +16,7 @@ Truist Bank Treasury Account: 1000410782134
 
 Author: Devin AI
 Date: 2025-12-08
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 777.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -848,7 +848,7 @@ AUTHORIZED SIGNATORIES
 +==============================================================================================+
 |  TRUIST BANK TREASURY VAULT - BANK VERIFIED & OPERATIONAL                                    |
 |  Generated: {doc_data['issued_at']:<80} |
-|  KoreNet Enterprise System v77.7.7 - Kore Collective (Pty) Ltd                               |
+|  KoreNet Enterprise System v777.7.7 - Kore Collective (Pty) Ltd                               |
 +==============================================================================================+
 """
 
