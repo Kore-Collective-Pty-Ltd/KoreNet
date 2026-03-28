@@ -129,7 +129,16 @@ The NCD Issuance Orchestrator is deployed to production with the following endpo
 Invoke the Logic App directly using the caller script:
 
 ```powershell
-# Production endpoint
+# Production orchestration run (uses config/production.json endpoint by default)
+pwsh scripts/call-ncd-orchestrator.ps1 `
+  -Environment "production" `
+  -PayloadFile "examples/payloads/example1.json" `
+  -OutFile "response-example1.json"
+```
+
+Or pass endpoint explicitly:
+
+```powershell
 pwsh scripts/call-ncd-orchestrator.ps1 `
   -Endpoint "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995/triggers/manual/paths/invoke?api-version=2019-05-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=mrFVJ_9QQoPri9N0N-_m9YoIMTsE_q_PdVepiLuq56g" `
   -PayloadFile "examples/payloads/example1.json" `
