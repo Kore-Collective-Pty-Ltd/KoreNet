@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KORE Coin Real Transfer Execution Script
-Version: 7777.7.7 - Production Grade
+Version: 77777.7.7 - Production Grade
 
 This script executes a REAL transfer of 50,000 KORE coin using the KoreNet
 production API with Kore Orchestrator, Escrow Smart Contracts, and Kore Router.
@@ -63,7 +63,7 @@ def get_lick_headers(body: str, variant: str = "omegaCelestial") -> Dict[str, st
         "x-lick-ts": str(timestamp),
         "x-lick-sig": signature,
         "x-lick-variant": variant,
-        "x-korenet-version": "7777.7.7",
+        "x-korenet-version": "77777.7.7",
         "x-sentinel-trace": f"TRACE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "x-krpt-route": "treasury-to-external"
     }
@@ -250,7 +250,7 @@ def save_confirmation(result: Dict[str, Any], output_dir: str = ".") -> str:
     
     confirmation = {
         "operation": "KORE_REAL_TRANSFER",
-        "version": "7777.7.7",
+        "version": "77777.7.7",
         "mode": "PRODUCTION",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "parameters": {

@@ -35,7 +35,7 @@ class KoreNationNCDHandbook(FPDF):
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(*KORE_WHITE)
         self.set_xy(10, 5)
-        self.cell(95, 8, "KORE NATION  |  NCD HANDBOOK v777.7.7", 0, 0, "L")
+        self.cell(95, 8, "KORE NATION  |  NCD HANDBOOK v7777.7.7", 0, 0, "L")
         self.cell(95, 8, "CONFIDENTIAL", 0, 0, "R")
         self.ln(15)
 
@@ -161,7 +161,7 @@ def build_handbook():
     pdf.set_xy(0, 160)
     pdf.set_font("Helvetica", "", 11)
     pdf.set_text_color(*KORE_GOLD)
-    pdf.cell(210, 8, "Version 777.7.7  |  Omega Ultra Sovereign Edition", 0, 1, "C")
+    pdf.cell(210, 8, "Version 7777.7.7  |  Omega Ultra Sovereign Edition", 0, 1, "C")
     pdf.cell(210, 8, f"Published: {datetime.utcnow().strftime('%d %B %Y')}", 0, 1, "C")
 
     pdf.set_xy(0, 210)
@@ -840,7 +840,7 @@ def build_handbook():
     pdf.cell(210, 14, "KORE NATION", 0, 1, "C")
     pdf.set_font("Helvetica", "", 12)
     pdf.set_text_color(*KORE_GOLD)
-    pdf.cell(210, 10, "NCD Handbook v777.7.7", 0, 1, "C")
+    pdf.cell(210, 10, "NCD Handbook v7777.7.7", 0, 1, "C")
 
     pdf.set_xy(0, 140)
     pdf.set_font("Helvetica", "", 10)

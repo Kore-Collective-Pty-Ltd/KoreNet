@@ -53,7 +53,7 @@ KORE_NATION = {
 
 KORENET = {
     "name": "KoreNet",
-    "version": "Omega Ultra v7777.7.7",
+    "version": "Omega Ultra v77777.7.7",
     "type": "Distributed Financial Operations Platform",
     "operator": "Kore Collective (Pty) Ltd",
     "infrastructure": "Azure Kubernetes Service (AKS)",

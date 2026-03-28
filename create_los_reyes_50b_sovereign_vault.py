@@ -872,7 +872,7 @@ class LosReyesSovereignVaultOrchestrator:
                     "PASSPORT",
                     "SYMBOLIC"
                 ],
-                "version": "7777.7.7"
+                "version": "77777.7.7"
             },
             "military_passport": {
                 "enabled": True,
@@ -1087,7 +1087,7 @@ class LosReyesSovereignVaultOrchestrator:
         <b>Kore Orchestrator:</b> ENABLED (Full Automation)<br/>
         <b>KoreNow:</b> ENABLED (Instant Settlement)<br/>
         <b>Kore Oracle:</b> ENABLED (Real-Time Price Feeds)<br/>
-        <b>Omega777:</b> ENABLED (Ultra Prime World Expert v7777.7.7)<br/>
+        <b>Omega777:</b> ENABLED (Ultra Prime World Expert v77777.7.7)<br/>
         <b>Military Passport:</b> ENABLED (Omniversal Symbolic Universal)
         """
         story.append(Paragraph(integration_text, styles['Normal']))
