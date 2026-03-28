@@ -8,7 +8,7 @@ Deploys full KoreNet to global production with:
 - Full authority activation
 - gBCC launch and go-live
 
-Version: 77777.7.7
+Version: 77.7.7
 """
 
 import os
@@ -341,7 +341,7 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("KORENET GLOBAL PRODUCTION DEPLOYMENT ORCHESTRATOR")
-    print("Version: 77777.7.7 - Full Authority Mode")
+    print("Version: 77.7.7 - Full Authority Mode")
     print("=" * 80 + "\n")
     
     deployer = GlobalProductionDeployer()

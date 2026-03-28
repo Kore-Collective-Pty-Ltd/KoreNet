@@ -8,7 +8,7 @@ Comprehensive T+0 execution with:
 - Force local post and last mile complete
 - Post-transfer completion and comprehensive final release
 - Escrow settlement
-- Bank slips T+0 and Pay Pack PDF v77777.7.7
+- Bank slips T+0 and Pay Pack PDF v77.7.7
 - Post-settlement monitoring
 - GBCC monitoring
 - Nostro reconciliation
@@ -1340,16 +1340,16 @@ def generate_blackscreen_pdf(ctx: TransactionContext) -> str:
 
 
 # ============================================================================
-# PAY PACK PDF v77777.7.7 GENERATOR
+# PAY PACK PDF v77.7.7 GENERATOR
 # ============================================================================
 def generate_pay_pack_pdf_v777(ctx: TransactionContext, orchestration_results: Dict[str, Any]) -> str:
-    """Generate comprehensive Pay Pack PDF v77777.7.7 with all sections"""
+    """Generate comprehensive Pay Pack PDF v77.7.7 with all sections"""
 
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
     datetime_str = f"{date_str} {time_str}(UTC)"
 
-    pdf_filename = f"STDBANK_EIB_KHADIJAH_450M_USD_Pay_Pack_v77777.7.7_{TIMESTAMP_STR}.pdf"
+    pdf_filename = f"STDBANK_EIB_KHADIJAH_450M_USD_Pay_Pack_v77.7.7_{TIMESTAMP_STR}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
 
     doc = SimpleDocTemplate(
@@ -1410,7 +1410,7 @@ def generate_pay_pack_pdf_v777(ctx: TransactionContext, orchestration_results: D
     story.append(Paragraph("KORE ORCHESTRATOR - FORCE LOCAL POST", center_bold))
     story.append(Paragraph("COMPREHENSIVE T+0 SETTLEMENT CONFIRMATION", ParagraphStyle('Sub', fontName='Helvetica', fontSize=10, alignment=TA_CENTER)))
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"Pay Pack PDF v77777.7.7 | {datetime_str}", ParagraphStyle('Ver', fontName='Helvetica', fontSize=9, alignment=TA_CENTER, textColor=colors.gray)))
+    story.append(Paragraph(f"Pay Pack PDF v77.7.7 | {datetime_str}", ParagraphStyle('Ver', fontName='Helvetica', fontSize=9, alignment=TA_CENTER, textColor=colors.gray)))
     story.append(Spacer(1, 15))
 
     cover_data = [
@@ -1799,7 +1799,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     black_bg = ParagraphStyle('BlackScreen', fontName='Courier', fontSize=7, leading=9,
                               textColor=colors.HexColor('#00FF00'), backColor=colors.black)
     black_lines = [
-        f"KORENET SWIFT TERMINAL v10.7.7 | SESSION: {SESSION_ID}",
+        f"KORENET SWIFT TERMINAL v77.7.7 | SESSION: {SESSION_ID}",
         f"DATE: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S')} UTC",
         "=" * 70,
         "FORCE LOCAL POST EXECUTION - STDBANK->EIB KHADIJAH 450M USD",
@@ -2031,7 +2031,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
 
     # Build PDF
     doc.build(story)
-    logger.info(f"Pay Pack PDF v77777.7.7 generated: {pdf_path}")
+    logger.info(f"Pay Pack PDF v77.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -2181,9 +2181,9 @@ def main():
     blackscreen_path = generate_blackscreen_pdf(ctx)
     print(f"Blackscreen PDF: {blackscreen_path}")
 
-    # 2. Generate Pay Pack PDF v77777.7.7
+    # 2. Generate Pay Pack PDF v77.7.7
     pay_pack_path = generate_pay_pack_pdf_v777(ctx, orchestrator.results)
-    print(f"Pay Pack PDF v77777.7.7: {pay_pack_path}")
+    print(f"Pay Pack PDF v77.7.7: {pay_pack_path}")
 
     # 3. Generate bank slips T+0
     bank_slip_paths = generate_bank_slips_t0(ctx)

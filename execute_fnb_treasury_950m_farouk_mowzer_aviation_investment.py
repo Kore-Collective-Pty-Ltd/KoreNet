@@ -18,7 +18,7 @@ Transfer Details:
 - Reference: Aviation/Investment
 
 Settlement: T+0 GFO (Global Forced Operation)
-Documentation: Pay Pack PDF v77777.7.7 with FNB sender branding
+Documentation: Pay Pack PDF v77.7.7 with FNB sender branding
 
 GFO Protocol Requirements:
 - Exactly 16 LICK operations for simulation->live migrations
@@ -199,7 +199,7 @@ class GFOOperationResult:
 class FNBTreasury950MFaroukMowzerTransfer:
     """
     R950M ZAR local transfer from FNB Treasury to Farouk Mowzer and Associates
-    with complete 16 GFO LICK operations and comprehensive Pay Pack PDF v77777.7.7.
+    with complete 16 GFO LICK operations and comprehensive Pay Pack PDF v77.7.7.
     """
 
     def __init__(self):
@@ -1217,14 +1217,14 @@ SOUTH AFRICA
         return drawing
 
     def generate_pay_pack_pdf_v777(self) -> str:
-        """Generate comprehensive Pay Pack PDF v77777.7.7 with FNB sender branding"""
+        """Generate comprehensive Pay Pack PDF v77.7.7 with FNB sender branding"""
         if not PDF_AVAILABLE:
             logger.warning("PDF generation not available - reportlab not installed")
             return self._generate_json_documentation()
 
         logger.info("")
         logger.info("=" * 100)
-        logger.info("GENERATING PAY PACK PDF v77777.7.7 - FNB SENDER BRANDING")
+        logger.info("GENERATING PAY PACK PDF v77.7.7 - FNB SENDER BRANDING")
         logger.info("=" * 100)
 
         filename = str(self.output_dir / f"PAY_PACK_V777_950M_ZAR_Farouk_Mowzer_{self.timestamp_str}.pdf")
@@ -1236,7 +1236,7 @@ SOUTH AFRICA
         self.create_fnb_letterhead(story, styles)
 
         story.append(Paragraph("OFFICIAL PAYMENT CONFIRMATION", styles["FNBHeader"]))
-        story.append(Paragraph("Pay Pack v77777.7.7", styles["FNBSubHeader"]))
+        story.append(Paragraph("Pay Pack v77.7.7", styles["FNBSubHeader"]))
         story.append(Spacer(1, 0.2*inch))
 
         # Transfer Summary
@@ -1777,7 +1777,7 @@ SOUTH AFRICA
         ))
 
         doc.build(story)
-        logger.info(f"Pay Pack PDF v77777.7.7 generated: {filename}")
+        logger.info(f"Pay Pack PDF v77.7.7 generated: {filename}")
         return filename
 
     def _generate_json_documentation(self) -> str:
@@ -1862,7 +1862,7 @@ SOUTH AFRICA
         mt103_file = self.save_mt103_message()
         pacs008_file = self.save_pacs008_message()
 
-        # Step 11: Generate Pay Pack PDF v77777.7.7
+        # Step 11: Generate Pay Pack PDF v77.7.7
         pdf_file = self.generate_pay_pack_pdf_v777()
         self.execution_summary["documentation"] = {
             "pay_pack_pdf": pdf_file,

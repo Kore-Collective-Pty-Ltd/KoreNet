@@ -299,7 +299,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "SsoAuth",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -319,7 +319,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "SsoAuth",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -342,7 +342,7 @@ public class ValidateTokenRequest
             {
                 ready = true,
                 service = "SsoAuth",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -362,7 +362,7 @@ public class ValidateTokenRequest
             return Ok(new
             {
                 service = "SsoAuth",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

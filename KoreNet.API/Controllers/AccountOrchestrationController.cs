@@ -165,7 +165,7 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new
             {
                 service = "AccountOrchestration",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -183,7 +183,7 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new
             {
                 service = "AccountOrchestration",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

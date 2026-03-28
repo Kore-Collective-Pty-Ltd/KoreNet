@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Parallel 30 Execution Controller.
     /// Provides batch execution endpoints with MaxDegreeOfParallelism = 30 for treasury operations.
     /// Supports parallel linking, pairing, transfers, visibility sync, and orchestration workflows.
-    /// Version 77777.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
+    /// Version 77.7.7 - Military Sovereign Omniversal Universal Passport Symbolic
     /// </summary>
     [ApiController]
     [Route("api/parallel")]
@@ -419,15 +419,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Parallel30Execution", maxParallelism = MaxParallelism, timestamp = DateTime.UtcNow, version = "77777.7.7" });
+        public IActionResult Health() => Ok(new { status = "healthy", service = "Parallel30Execution", maxParallelism = MaxParallelism, timestamp = DateTime.UtcNow, version = "77.7.7" });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Parallel30Execution", maxParallelism = MaxParallelism, version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Parallel30Execution", maxParallelism = MaxParallelism, version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Parallel30Execution", version = "77777.7.7", maxParallelism = MaxParallelism, uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Parallel30Execution", version = "77.7.7", maxParallelism = MaxParallelism, uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]

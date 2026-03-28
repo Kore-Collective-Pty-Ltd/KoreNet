@@ -453,7 +453,7 @@
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[10.7.7, )",
+          "KoreNet.Governance": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
@@ -463,13 +463,13 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.common": {
@@ -481,21 +481,21 @@
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.governance": {
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Shared": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Shared": "[77.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
@@ -510,7 +510,7 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[10.7.7, )",
+          "KoreNet.Governance": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
@@ -522,13 +522,13 @@
         "type": "Project",
         "dependencies": {
           "FluentValidation": "[11.11.0, )",
-          "KoreNet.Bankserv.SA.Core": "[7777.7.7, )",
-          "KoreNet.Channel.SA.Core": "[7777.7.7, )",
-          "KoreNet.Compliance.SA.Core": "[7777.7.7, )",
-          "KoreNet.GLControl.SA.Core": "[7777.7.7, )",
-          "KoreNet.Payments.SA.Core": "[7777.7.7, )",
-          "KoreNet.Treasury.SA.Core": "[7777.7.7, )",
-          "KoreNet.VisibilityEngine.SA.Core": "[7777.7.7, )",
+          "KoreNet.Bankserv.SA.Core": "[77.7.7, )",
+          "KoreNet.Channel.SA.Core": "[77.7.7, )",
+          "KoreNet.Compliance.SA.Core": "[77.7.7, )",
+          "KoreNet.GLControl.SA.Core": "[77.7.7, )",
+          "KoreNet.Payments.SA.Core": "[77.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[77.7.7, )",
+          "KoreNet.VisibilityEngine.SA.Core": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
@@ -536,7 +536,7 @@
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.persistence.postgres": {
@@ -555,16 +555,16 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.transactiongate": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.BankingLayers": "[10.7.7, )",
-          "KoreNet.Governance": "[10.7.7, )",
-          "KoreNet.OmegaEngine": "[10.7.7, )",
+          "KoreNet.BankingLayers": "[77.7.7, )",
+          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.OmegaEngine": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "OpenTelemetry.Api": "[1.10.*, )"
@@ -573,13 +573,13 @@
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       }
     }

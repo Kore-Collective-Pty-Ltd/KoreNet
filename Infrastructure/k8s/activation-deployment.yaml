@@ -5,7 +5,7 @@ metadata:
   namespace: default
   labels:
     app: activation
-    version: "77777.7.7"
+    version: "77.7.7"
 spec:
   replicas: 1
   selector:
@@ -15,12 +15,12 @@ spec:
     metadata:
       labels:
         app: activation
-        version: "77777.7.7"
+        version: "77.7.7"
     spec:
       serviceAccountName: korenet-deploy
       containers:
       - name: activation
-        image: korenetsacr.azurecr.io/korenet/activation:77777.7.7
+        image: korenetsacr.azurecr.io/korenet/activation:77.7.7
         ports:
         - containerPort: 8080
           name: http
