@@ -805,7 +805,7 @@ class ABCGlobalForceOmegaUltraOrchestrator:
             f"Jurisdiction: {INVESTEC_NOSTRO_CONFIG['jurisdiction']}",
             "",
             f"Generated: {datetime.now(timezone.utc).isoformat()}",
-            "KoreNet Omega Ultra Sovereign Edition v7.7.7"
+            "KoreNet Omega Ultra Sovereign Edition v77.7.7"
         ]
         
         y_position = 100
@@ -893,7 +893,7 @@ class ABCGlobalForceOmegaUltraOrchestrator:
         manifest = {
             "manifest_type": "ABC_GLOBAL_FORCE_OMEGA_ULTRA",
             "run_id": self.run_id,
-            "version": "7.7.7",
+            "version": "77.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
