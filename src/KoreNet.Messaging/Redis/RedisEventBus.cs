@@ -7,6 +7,13 @@ using StackExchange.Redis;
 
 namespace KoreNet.Messaging.Redis;
 
+/// <summary>
+/// DEPRECATED: Redis pub/sub is not used as an event transport on KoreNet Azure.
+/// Azure-managed Redis (korenet-redis.redis.cache.windows.net:6380) is used for cache only.
+/// All event-driven communication goes through Azure Service Bus (ServiceBusEventBus).
+/// This class is retained for migration reference only and is NOT registered in DI.
+/// </summary>
+[Obsolete("Redis pub/sub is not an event transport on KoreNet Azure. Use ServiceBusEventBus. Azure Redis is cache-only.")]
 public class RedisEventBus : IEventBus
 {
     private readonly ILogger<RedisEventBus> _logger;
@@ -37,7 +44,7 @@ public class RedisEventBus : IEventBus
         var connectionString = _options.ConnectionString
             ?? configuration["Redis:ConnectionString"]
             ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured. No localhost fallback allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured."); // Production: operation guard
 
         try
         {

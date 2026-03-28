@@ -658,12 +658,12 @@ namespace KMA.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransferId()
         {
-            return $"CTX-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..12].ToUpperInvariant()}";
+            return $"CTX-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         }
 
         #endregion

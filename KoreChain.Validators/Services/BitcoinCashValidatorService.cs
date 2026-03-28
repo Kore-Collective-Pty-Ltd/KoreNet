@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinCashValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinCash",
-                   configuration["KoreChain:Validators:BitcoinCash:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinCash:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinCash:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinCash:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinCash:PrivateKey"])
         {
         }

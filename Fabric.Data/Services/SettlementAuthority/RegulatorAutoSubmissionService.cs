@@ -65,7 +65,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<SubmissionResult> SubmitToRegulatorAsync(SubmissionInput input, CancellationToken ct = default)
         {
-            var operationId = $"RAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"RAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("RAS_V7.7.7: Submitting to regulator - PackId={PackId}, Regulator={Regulator}", input.PackId, input.Regulator);
 
             try
@@ -78,7 +78,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var regulatorCase = new SettlementAuthorityRegulatorCaseEntity
                 {
-                    CaseId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    CaseId = Guid.NewGuid().ToString(),
                     EvidencePackId = pack.PackId,
                     EventId = pack.EventId,
                     KoreId = pack.KoreId,

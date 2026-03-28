@@ -68,7 +68,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<ForceReleaseResult> GenerateNoticeAsync(ForceReleaseInput input, CancellationToken ct = default)
         {
-            var operationId = $"FRNE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"FRNE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("FRNE_V7.7.7: Generating force release notice - EventId={EventId}, Bank={Bank}", input.EventId, input.BankName);
 
             try
@@ -81,8 +81,8 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var noticeContent = new ForceReleaseNoticeContent
                 {
-                    NoticeId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                    EventId = input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    NoticeId = Guid.NewGuid().ToString(),
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
                     KoreId = settlementEvent?.KoreId ?? _koreIdService.GenerateSettlementKoreId(),
                     BankName = config.FullName,
                     BankSwift = config.Swift,

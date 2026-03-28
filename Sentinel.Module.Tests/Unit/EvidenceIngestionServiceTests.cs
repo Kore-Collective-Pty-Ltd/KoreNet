@@ -27,7 +27,7 @@ public class EvidenceIngestionServiceTests
     public EvidenceIngestionServiceTests()
     {
         var options = new DbContextOptionsBuilder<SentinelDbContext>()
-            .UseInMemoryDatabase(databaseName: new Guid(RandomNumberGenerator.GetBytes(16)).ToString())
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
         _dbContext = new SentinelDbContext(options);
@@ -70,7 +70,7 @@ public class EvidenceIngestionServiceTests
         // Arrange
         var request = new EvidenceIngestionRequest
         {
-            TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            TransactionId = Guid.NewGuid(),
             EvidenceType = EvidenceType.MT910,
             Source = EvidenceSource.SWIFT,
             ObservedAt = DateTime.UtcNow
@@ -90,7 +90,7 @@ public class EvidenceIngestionServiceTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-ING-001",
             Amount = 1000m,
             Currency = "USD",
@@ -98,7 +98,7 @@ public class EvidenceIngestionServiceTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.IN_CLEARING,
             StateVersion = 1,
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrelationId = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -141,7 +141,7 @@ public class EvidenceIngestionServiceTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-ING-002",
             Amount = 1000m,
             Currency = "USD",
@@ -149,7 +149,7 @@ public class EvidenceIngestionServiceTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.IN_CLEARING,
             StateVersion = 1,
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrelationId = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -161,7 +161,7 @@ public class EvidenceIngestionServiceTests
         // Add existing observation with same hash
         var existingObservation = new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Source = EvidenceSource.SWIFT,
@@ -199,7 +199,7 @@ public class EvidenceIngestionServiceTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-ING-003",
             Amount = 1000m,
             Currency = "USD",
@@ -214,7 +214,7 @@ public class EvidenceIngestionServiceTests
 
         var observation = new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Source = EvidenceSource.SWIFT,
@@ -242,7 +242,7 @@ public class EvidenceIngestionServiceTests
     {
         // Act
         var exists = await _service.EvidenceExistsAsync(
-            new Guid(RandomNumberGenerator.GetBytes(16)),
+            Guid.NewGuid(),
             EvidenceType.MT910,
             "nonexistent");
 
@@ -256,7 +256,7 @@ public class EvidenceIngestionServiceTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-ING-004",
             Amount = 1000m,
             Currency = "USD",
@@ -272,7 +272,7 @@ public class EvidenceIngestionServiceTests
         // Add observations in reverse order
         _dbContext.ExternalObservations.Add(new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT950,
             Source = EvidenceSource.SWIFT,
@@ -284,7 +284,7 @@ public class EvidenceIngestionServiceTests
 
         _dbContext.ExternalObservations.Add(new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.MT910,
             Source = EvidenceSource.SWIFT,

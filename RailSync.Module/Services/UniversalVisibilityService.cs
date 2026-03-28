@@ -153,7 +153,7 @@ namespace RailSync.Module.Services
                 {
                     record = new UvStatusRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         TransactionId = transactionId,
                         Uetr = context.Uetr,
                         KoreId = context.KoreId,
@@ -265,7 +265,7 @@ namespace RailSync.Module.Services
 
                 var hold = new ActiveHold
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     HoldType = holdType,
                     Reason = context.Reason,
                     AppliedAt = DateTime.UtcNow,
@@ -399,7 +399,7 @@ namespace RailSync.Module.Services
         {
             var result = new UvCorrelationResult
             {
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                CorrelationId = Guid.NewGuid().ToString(),
                 CorrelatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -617,7 +617,7 @@ namespace RailSync.Module.Services
         {
             var subscription = new UvStreamSubscription
             {
-                SubscriptionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SubscriptionId = Guid.NewGuid().ToString(),
                 TransactionId = request.TransactionId,
                 SubscribedAt = DateTime.UtcNow,
                 IsActive = true,
@@ -672,7 +672,7 @@ namespace RailSync.Module.Services
         {
             var entry = new UvAuditEntry
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 Action = action,
                 Details = details,
                 Actor = actor ?? "SYSTEM",

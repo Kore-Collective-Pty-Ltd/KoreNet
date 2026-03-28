@@ -26,7 +26,7 @@ public class CentralBankService : ICentralBankService
 
     public async Task<CentralBank> CreateBankAsync(CentralBank bank, CancellationToken ct = default)
     {
-        bank.Id = bank.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : bank.Id;
+        bank.Id = bank.Id == Guid.Empty ? Guid.NewGuid() : bank.Id;
         bank.CreatedAtUtc = DateTime.UtcNow;
         bank.ModifiedAtUtc = DateTime.UtcNow;
         bank.IsActive = true;
@@ -43,7 +43,7 @@ public class CentralBankService : ICentralBankService
 
     public async Task<License> IssueLicenseAsync(License license, CancellationToken ct = default)
     {
-        license.Id = license.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : license.Id;
+        license.Id = license.Id == Guid.Empty ? Guid.NewGuid() : license.Id;
         license.GrantedDateUtc = DateTime.UtcNow;
         license.EffectiveDateUtc = DateTime.UtcNow;
         license.Status = LicenseStatus.ACTIVE;
@@ -89,7 +89,7 @@ public class CentralBankService : ICentralBankService
 
     public async Task<SupervisoryAction> InitiateSupervisionAsync(SupervisoryAction action, CancellationToken ct = default)
     {
-        action.Id = action.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : action.Id;
+        action.Id = action.Id == Guid.Empty ? Guid.NewGuid() : action.Id;
         action.InitiatedAtUtc = DateTime.UtcNow;
         _context.SupervisoryActions.Add(action);
         await _context.SaveChangesAsync(ct);
@@ -113,7 +113,7 @@ public class CentralBankService : ICentralBankService
 
     public async Task<ResolutionAction> InitiateResolutionAsync(ResolutionAction action, CancellationToken ct = default)
     {
-        action.Id = action.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : action.Id;
+        action.Id = action.Id == Guid.Empty ? Guid.NewGuid() : action.Id;
         action.InitiatedAtUtc = DateTime.UtcNow;
         _context.ResolutionActions.Add(action);
         await _context.SaveChangesAsync(ct);
@@ -138,7 +138,7 @@ public class CentralBankService : ICentralBankService
 
     public async Task<LenderOfLastResortFacility> CreateLolrFacilityAsync(LenderOfLastResortFacility facility, CancellationToken ct = default)
     {
-        facility.Id = facility.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : facility.Id;
+        facility.Id = facility.Id == Guid.Empty ? Guid.NewGuid() : facility.Id;
         facility.CreatedAtUtc = DateTime.UtcNow;
         _context.LolrFacilities.Add(facility);
         await _context.SaveChangesAsync(ct);
@@ -149,7 +149,7 @@ public class CentralBankService : ICentralBankService
     {
         var drawdown = new LolrDrawdown
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             FacilityId = facilityId,
             Amount = amount,
             Purpose = purpose,
@@ -164,7 +164,7 @@ public class CentralBankService : ICentralBankService
     {
         var repayment = new LolrRepayment
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             FacilityId = facilityId,
             PrincipalAmount = amount,
             InterestAmount = 0,

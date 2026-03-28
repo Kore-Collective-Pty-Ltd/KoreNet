@@ -1011,7 +1011,7 @@ namespace KMA.Module.Services
             }
         }
 
-        private string GenerateRepeat10xTraceId(string prefix) => $"{prefix}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+        private string GenerateRepeat10xTraceId(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
         private string GenerateQuantumSignature(string traceId) => $"QS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";
         private string GenerateAuditSignature(string traceId) => $"AS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";
         private string GenerateSovereignSignature(string traceId) => $"SS-{Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(traceId))}";

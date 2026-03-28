@@ -35,7 +35,7 @@ public class AlieConfigValidationService : IAlieConfigValidationService
 
     public async Task<AlieValidationResult> ValidateConfigAsync(string configJson, CancellationToken ct = default)
     {
-        var validationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var validationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{ValidationId}] Starting ALIE config schema validation", validationId);
 
         var result = new AlieValidationResult { ValidationId = validationId };
@@ -107,7 +107,7 @@ public class AlieConfigValidationService : IAlieConfigValidationService
 
     public async Task<AlieValidationResult> ValidatePolicyAsync(string policyYaml, CancellationToken ct = default)
     {
-        var validationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var validationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{ValidationId}] Starting ALIE policy validation", validationId);
 
         var result = new AlieValidationResult { ValidationId = validationId };
@@ -163,7 +163,7 @@ public class AlieConfigValidationService : IAlieConfigValidationService
 
     public async Task<AlieValidationResult> ValidateFullAsync(string configJson, string policyYaml, CancellationToken ct = default)
     {
-        var validationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var validationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{ValidationId}] Starting full ALIE validation (schema + policy + cross-validation)", validationId);
 
         var configResult = await ValidateConfigAsync(configJson, ct);
@@ -205,7 +205,7 @@ public class AlieConfigValidationService : IAlieConfigValidationService
     public async Task<AlieValidationResult> CrossValidateConfigAndPolicyAsync(
         LiquidityObjectiveConfig config, AliePolicyRuleset policy, CancellationToken ct = default)
     {
-        var validationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var validationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var result = new AlieValidationResult { ValidationId = validationId, CrossValidationPassed = true };
 
         if (config.Targets.OptimalRange.Low > config.Targets.OptimalRange.High)

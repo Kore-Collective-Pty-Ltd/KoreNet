@@ -37,7 +37,7 @@ public class FinancialSurvivabilityService : IFinancialSurvivabilityService
 
     public async Task<FinancialSurvivabilityState> AssessFinancialSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting financial survivability assessment", stateId);
 

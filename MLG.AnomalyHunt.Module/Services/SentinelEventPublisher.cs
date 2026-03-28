@@ -47,7 +47,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new PaymentAnomalyDetectedEvent
             {
-                EventId = $"PAD-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                EventId = $"PAD-{Guid.NewGuid():N}".Substring(0, 32),
                 EventType = "PaymentAnomalyDetected",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,
@@ -107,7 +107,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new EvidencePackCreatedEvent
             {
-                EventId = $"EPC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                EventId = $"EPC-{Guid.NewGuid():N}".Substring(0, 32),
                 EventType = "EvidencePackCreated",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,
@@ -163,7 +163,7 @@ namespace MLG.AnomalyHunt.Module.Services
         {
             var evt = new
             {
-                EventId = $"CSC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                EventId = $"CSC-{Guid.NewGuid():N}".Substring(0, 32),
                 EventType = "CaseStatusChanged",
                 Timestamp = DateTime.UtcNow,
                 CaseId = caseEntity.CaseId,

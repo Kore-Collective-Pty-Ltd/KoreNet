@@ -34,7 +34,7 @@ public class ReconciliationService : IReconciliationService
 
     public async Task<ReconciliationResult> ReconcileAsync(string sourceId, string targetId, ReconciliationRule rule, CancellationToken ct = default)
     {
-        var reconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var reconciliationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{ReconciliationId}] Starting reconciliation: Source={Source}, Target={Target}, Rule={Rule}",
             reconciliationId, sourceId, targetId, rule.RuleName);
@@ -76,7 +76,7 @@ public class ReconciliationService : IReconciliationService
                     result.UnmatchedItems++;
                     var breakItem = new ReconciliationBreak
                     {
-                        BreakId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                        BreakId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                         BreakType = "SOURCE_UNMATCHED",
                         Description = $"Source item {sourceItem.Reference} not found in target",
                         Amount = sourceItem.Amount,
@@ -95,7 +95,7 @@ public class ReconciliationService : IReconciliationService
                 result.UnmatchedItems++;
                 var breakItem = new ReconciliationBreak
                 {
-                    BreakId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                    BreakId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                     BreakType = "TARGET_UNMATCHED",
                     Description = $"Target item {unmatchedTarget.Reference} not found in source",
                     Amount = unmatchedTarget.Amount,
@@ -133,7 +133,7 @@ public class ReconciliationService : IReconciliationService
 
     public async Task<ReconciliationResult> RunFullReconciliationAsync(CancellationToken ct = default)
     {
-        var reconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var reconciliationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{ReconciliationId}] Starting full system reconciliation", reconciliationId);
 
