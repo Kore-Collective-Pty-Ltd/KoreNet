@@ -907,7 +907,7 @@
                 const response = await fetch(`${API_BASE}/visibility/total-usd/${encodeURIComponent(userEmail)}`);
                 if (response.ok) {
                     const data = await response.json();
-                    document.getElementById('totalBalance').textContent = `$${formatNumber(data.totalUsd || 0)}`;
+                    document.getElementById('totalBalance').textContent = `$${formatNumber(data.totalValueUsd || 0)}`;
                     document.getElementById('vaultBalance').textContent = `$${formatNumber(data.vaultBalance || 0)}`;
                     document.getElementById('infinityBalance').textContent = `$${formatNumber(data.infinityBalance || 0)}`;
                     document.getElementById('cryptoBalance').textContent = `$${formatNumber(data.cryptoBalance || 0)}`;
@@ -915,6 +915,68 @@
             } catch (error) {
                 console.error('Error loading visibility:', error);
             }
+            loadMoneySources();
+        }
+
+        async function loadMoneySources() {
+            try {
+                const response = await fetch(`${API_BASE}/visibility/sources/${encodeURIComponent(userEmail)}`);
+                if (response.ok) {
+                    const sources = await response.json();
+                    renderMoneySources(sources);
+                }
+            } catch (error) {
+                console.error('Error loading money sources:', error);
+            }
+        }
+
+        function renderMoneySources(sources) {
+            const container = document.getElementById('moneySources');
+            if (!sources || sources.length === 0) {
+                container.innerHTML = `
+                    <div class="source-item">
+                        <div class="source-info">
+                            <div class="source-icon vault">&#128176;</div>
+                            <div>
+                                <div class="source-name">No sources found</div>
+                                <div class="source-type">Connect accounts to get started</div>
+                            </div>
+                        </div>
+                        <div class="source-balance">
+                            <div class="source-amount">$0.00</div>
+                            <div class="source-currency">USD</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const iconMap = {
+                'Vault':    { cssClass: 'vault',    emoji: '&#128176;' },
+                'Infinity': { cssClass: 'infinity', emoji: '&#8734;'   },
+                'Treasury': { cssClass: 'treasury', emoji: '&#128181;' },
+                'Exchange': { cssClass: 'crypto',   emoji: '&#128178;' },
+                'Bank':     { cssClass: 'bank',     emoji: '&#127974;' },
+            };
+
+            container.innerHTML = sources.map(source => {
+                const icon = iconMap[source.sourceType] || { cssClass: 'vault', emoji: '&#128176;' };
+                return `
+                    <div class="source-item">
+                        <div class="source-info">
+                            <div class="source-icon ${icon.cssClass}">${icon.emoji}</div>
+                            <div>
+                                <div class="source-name">${source.sourceName || source.sourceType}</div>
+                                <div class="source-type">${source.sourceType}</div>
+                            </div>
+                        </div>
+                        <div class="source-balance">
+                            <div class="source-amount">$${formatNumber(source.usdValue || 0)}</div>
+                            <div class="source-currency">USD</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
         
         async function loadRecentActivity() {

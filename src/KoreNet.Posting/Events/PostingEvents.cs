@@ -8,7 +8,7 @@ namespace KoreNet.Posting.Events;
 /// </summary>
 public abstract class PostingEventBase
 {
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string EventId { get; set; } = Guid.NewGuid().ToString("N");
     public string EventType { get; set; } = string.Empty;
     public DateTime EmittedAtUtc { get; set; } = DateTime.UtcNow;
     public string Source { get; set; } = "KoreNet.Posting";

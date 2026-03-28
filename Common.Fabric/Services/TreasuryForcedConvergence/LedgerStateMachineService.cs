@@ -317,7 +317,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 
                     var stateRecord = new LedgerStateRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         KoreId = request.KoreId,
                         Uetr = request.Uetr,
                         Imad = request.Imad,
@@ -615,7 +615,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string koreId,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _statesByKoreId.TryGetValue(koreId, out var record);
             return record;
         }
@@ -624,7 +623,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             Guid uetr,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _statesByUetr.TryGetValue(uetr, out var record);
             return record;
         }
@@ -634,7 +632,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var query = _statesByKoreId.Values.Where(r => r.IsDivergent);
 
@@ -653,7 +650,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             int limit = 100,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             var now = DateTime.UtcNow;
 
             return _statesByKoreId.Values
@@ -810,7 +806,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             string bankSwift,
             CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return GetBankSlaConfigurationInternal(bankSwift);
         }
 
@@ -957,7 +952,6 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
                 }
             }
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private Task<string> GenerateLickSignatureAsync(

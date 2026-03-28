@@ -11,7 +11,7 @@ namespace Sentinel.Inbound.Module.Models;
 public class RegulatorBriefing
 {
     [JsonPropertyName("briefingId")]
-    public string BriefingId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string BriefingId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("generatedAtUtc")]
     public DateTime GeneratedAtUtc { get; set; } = DateTime.UtcNow;
@@ -198,7 +198,7 @@ public class SubmissionAttachment
 public class HashManifest
 {
     [JsonPropertyName("manifestId")]
-    public string ManifestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string ManifestId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("generatedAtUtc")]
     public DateTime GeneratedAtUtc { get; set; } = DateTime.UtcNow;
@@ -228,7 +228,7 @@ public class HashManifestEntry
 public class EvidencePack
 {
     [JsonPropertyName("packId")]
-    public string PackId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+    public string PackId { get; set; } = Guid.NewGuid().ToString();
 
     [JsonPropertyName("incidentId")]
     public long IncidentId { get; set; }

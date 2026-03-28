@@ -36,7 +36,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             {
                 _logger.LogInformation("Syncing ledger {LedgerId}", ledgerId);
                 
-                var syncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var syncId = Guid.NewGuid().ToString();
                 var key = $"ledger:sync:{ledgerId}:{syncId}";
                 
                 var result = new SyncResult

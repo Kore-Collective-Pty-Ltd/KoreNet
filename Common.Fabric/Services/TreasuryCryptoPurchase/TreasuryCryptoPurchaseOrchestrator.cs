@@ -177,7 +177,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var intent = new TreasuryPaymentIntentModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     CorrelationId = correlationId,
                     IdempotencyKey = idempotencyKey,
                     AmountUsd = request.AmountUsd,
@@ -198,7 +198,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     {
                         koreId,
                         requestedApprovers = request.ApproverKoreIds,
-                        complianceCheckId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                        complianceCheckId = Guid.NewGuid().ToString("N"),
                         addressValidation = new
                         {
                             checksumValid = addressValidation.ChecksumValid,
@@ -359,7 +359,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var approval = new TreasuryApprovalRecordModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     TreasuryPaymentIntentId = intent.Id,
                     ApproverKoreId = request.ApproverKoreId,
                     Signature = request.LickSignature,
@@ -508,7 +508,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var fedwireDetails = new FedwireDetailsModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     TreasuryPaymentIntentId = intent.Id,
                     IMAD = fedwireResult.IMAD!,
                     Sender = "Citibank N.A. - New York",
@@ -621,7 +621,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var liquidityCredit = new TreasuryLiquidityCreditModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     TreasuryPaymentIntentId = intent.Id,
                     AmountUsd = intent.AmountUsd,
                     Status = "PENDING",
@@ -689,7 +689,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var marketOrder = new MarketOrderModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     LiquidityCreditId = liquidityCredit.Id,
                     Asset = intent.Asset,
                     Side = "BUY",
@@ -768,7 +768,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
                 var withdrawal = new TreasuryCryptoWithdrawalModel
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     MarketOrderId = marketOrder.Id,
                     Asset = intent.Asset,
                     Network = intent.WithdrawalNetwork,
@@ -1128,7 +1128,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         private string GenerateCorrelationId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"TCP-{timestamp}-{random}";
         }
 

@@ -71,7 +71,7 @@ public enum EscalationLevel
 
 public class LCREnforcementState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -116,7 +116,7 @@ public class LCRViolation
 
 public class NSFREnforcementState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -149,7 +149,7 @@ public class NSFRAction
 
 public class IntradayLiquidityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -196,7 +196,7 @@ public class IntradayAlert
 
 public class CapitalRationingState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -246,7 +246,7 @@ public class CapitalRequest
 
 public class KillSwitchState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -260,7 +260,7 @@ public class KillSwitchState
 
 public class KillSwitch
 {
-    public string SwitchId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string SwitchId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public KillSwitchType Type { get; set; }
     public string Description { get; set; } = string.Empty;
     public bool IsActive { get; set; }
@@ -292,7 +292,7 @@ public class BlockedAction
 
 public class LimitFramework
 {
-    public string FrameworkId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string FrameworkId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -324,7 +324,7 @@ public class Limit
 
 public class LimitBreachEvent
 {
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string EventId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string LimitId { get; set; } = string.Empty;
     public DateTime BreachTime { get; set; }
     public decimal LimitValue { get; set; }
@@ -344,7 +344,7 @@ public class LimitBreachEvent
 
 public class GovernanceRequest
 {
-    public string RequestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string RequestId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     
@@ -377,7 +377,7 @@ public class GovernanceCheck
 
 public class CapitalLiquidityGovernanceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public string Version { get; set; } = "7.7.7";
     

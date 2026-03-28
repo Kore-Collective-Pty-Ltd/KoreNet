@@ -152,7 +152,6 @@ namespace Common.Fabric.Services
         public async Task InitializeLookupsAsync()
         {
             _logger.LogInformation("KoreID lookup tables initialized (hardcoded)");
-            await Task.CompletedTask; // Production: async operation completed
         }
     }
 }
