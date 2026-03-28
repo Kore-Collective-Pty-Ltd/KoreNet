@@ -77,7 +77,7 @@ public class ArbitrationCourtTests
         var ruling = new ArbitrationRuling
         {
             RulingNumber = "RUL-2026-001",
-            DisputeId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            DisputeId = Guid.NewGuid(),
             RulingType = "FINAL_JUDGMENT",
             IsBinding = true,
             Decision = "The respondent shall pay damages of EUR 1,000,000"
@@ -94,7 +94,7 @@ public class ArbitrationCourtTests
         var action = new EnforcementAction
         {
             ActionNumber = "ENF-2026-001",
-            RulingId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            RulingId = Guid.NewGuid(),
             ActionType = "ASSET_FREEZE",
             TargetEntityId = "ENTITY-001",
             TargetEntityName = "Test Entity"
@@ -126,7 +126,7 @@ public class ArbitrationCourtTests
         var hearing = new DisputeHearing
         {
             HearingNumber = "HRG-2026-001",
-            DisputeId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            DisputeId = Guid.NewGuid(),
             ScheduledAtUtc = DateTime.UtcNow.AddDays(30),
             HearingType = "ORAL_ARGUMENT",
             IsVirtual = true

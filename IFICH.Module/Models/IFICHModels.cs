@@ -17,7 +17,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class RecognitionEvent
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string KoreId { get; set; } = string.Empty;
         public string? Uetr { get; set; }
         public string? Imad { get; set; }
@@ -64,7 +64,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class RecognitionStateTransition
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public Guid RecognitionEventId { get; set; }
         public RecognitionState FromState { get; set; }
         public RecognitionState ToState { get; set; }
@@ -84,7 +84,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class RecognizedLiquidityDocument
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string RldId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string ParticipantId { get; set; } = string.Empty;
@@ -106,7 +106,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class SettlementFinalityRecord
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string FinalityId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string? Uetr { get; set; }
@@ -133,7 +133,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class NotarisedMessage
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string MessageId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string MessageType { get; set; } = string.Empty;
@@ -162,7 +162,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class NotarisedReceipt
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ReceiptId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string ReceiptType { get; set; } = string.Empty;
@@ -184,7 +184,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class IdentityAttestation
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string AttestationId { get; set; } = string.Empty;
         public string SubjectId { get; set; } = string.Empty;
         public string SubjectType { get; set; } = string.Empty;
@@ -205,7 +205,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class TransactionLifecycleRecord
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string LifecycleId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string? Uetr { get; set; }
@@ -231,7 +231,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class NettingBatch
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string BatchId { get; set; } = string.Empty;
         public NettingType NettingType { get; set; }
         public string Currency { get; set; } = "USD";
@@ -255,7 +255,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class NettingPosition
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public Guid NettingBatchId { get; set; }
         public string ParticipantId { get; set; } = string.Empty;
         public ParticipantType ParticipantType { get; set; }
@@ -272,7 +272,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class ReconciliationRecord
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ReconciliationId { get; set; } = string.Empty;
         public string Party1Id { get; set; } = string.Empty;
         public string Party2Id { get; set; } = string.Empty;
@@ -295,7 +295,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class ReconciliationItem
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public Guid ReconciliationRecordId { get; set; }
         public string KoreId { get; set; } = string.Empty;
         public decimal Party1Amount { get; set; }
@@ -310,7 +310,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class LiquidityRoute
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string RouteId { get; set; } = string.Empty;
         public string SourceParticipantId { get; set; } = string.Empty;
         public string TargetParticipantId { get; set; } = string.Empty;
@@ -336,7 +336,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class EvidenceRegistryEntry
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string EntryId { get; set; } = string.Empty;
         public long SequenceNumber { get; set; }
         public EvidenceType EvidenceType { get; set; }
@@ -360,7 +360,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class LegalReplayRequest
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string RequestId { get; set; } = string.Empty;
         public string RequestorId { get; set; } = string.Empty;
         public string RequestorType { get; set; } = string.Empty;
@@ -388,7 +388,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class CourtAdmissibleExport
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ExportId { get; set; } = string.Empty;
         public Guid LegalReplayRequestId { get; set; }
         public string CourtReference { get; set; } = string.Empty;
@@ -417,7 +417,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class CapitalPosition
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string PositionId { get; set; } = string.Empty;
         public string ParticipantId { get; set; } = string.Empty;
         public ParticipantType ParticipantType { get; set; }
@@ -444,7 +444,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class RiskExposure
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ExposureId { get; set; } = string.Empty;
         public string ParticipantId { get; set; } = string.Empty;
         public ParticipantType ParticipantType { get; set; }
@@ -471,7 +471,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class GuaranteeRecord
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string GuaranteeId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public string GuarantorId { get; set; } = string.Empty;
@@ -502,7 +502,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class SystemicRiskAssessment
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string AssessmentId { get; set; } = string.Empty;
         public DateTime AssessedAt { get; set; } = DateTime.UtcNow;
         public decimal SystemicRiskScore { get; set; }
@@ -532,7 +532,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class IFICHViolation
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ViolationId { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
         public IFICHViolationType ViolationType { get; set; }
@@ -557,7 +557,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class ViolationEscalation
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public Guid ViolationId { get; set; }
         public EscalationTier FromTier { get; set; }
         public EscalationTier ToTier { get; set; }
@@ -580,7 +580,7 @@ namespace IFICH.Module.Models
     /// </summary>
     public class IFICHParticipant
     {
-        public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid Id { get; set; } = Guid.NewGuid();
         public string ParticipantId { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public ParticipantType ParticipantType { get; set; }

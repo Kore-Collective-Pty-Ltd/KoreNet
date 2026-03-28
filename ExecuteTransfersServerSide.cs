@@ -151,7 +151,6 @@ namespace KoreNet.ServerSideExecution
                 if (i < 4)
                 {
                     // PRODUCTION: Real transfer operation via service
-                    await Task.CompletedTask; // Production: async operation completed
                 }
             }
 

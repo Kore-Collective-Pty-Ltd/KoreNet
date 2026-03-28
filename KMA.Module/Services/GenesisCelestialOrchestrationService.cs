@@ -853,7 +853,7 @@ namespace KMA.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         }
 
         private string GenerateQuantumSignature(string traceId)

@@ -111,7 +111,7 @@ namespace Common.Fabric.Interceptors
             AsyncUnaryCallContinuation<TRequest, TResponse> continuation)
         {
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48);
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48);
             var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             // Add KoreID to outgoing metadata
@@ -139,7 +139,7 @@ namespace Common.Fabric.Interceptors
             AsyncServerStreamingCallContinuation<TRequest, TResponse> continuation)
         {
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48);
+            var correlationId = $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48);
 
             var metadata = context.Options.Headers ?? new Metadata();
             metadata.Add(KOREID_METADATA_KEY, koreId);
@@ -183,7 +183,7 @@ namespace Common.Fabric.Interceptors
                 return entry.Value;
             }
 
-            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48);
+            return $"CORR-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48);
         }
 
         private string ExtractTraceId(ServerCallContext context)

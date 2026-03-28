@@ -245,7 +245,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
 
                 var changeEntity = new SentinelNarrativeChangeEntity
                 {
-                    ChangeId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ChangeId = Guid.NewGuid().ToString(),
                     IncidentId = currentNarrative.IncidentId,
                     PreviousNarrativeId = previous.Id,
                     CurrentNarrativeId = currentNarrative.Id,

@@ -493,7 +493,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
         {
             return new EvidenceArtifact
             {
-                ArtifactId = $"ART-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                ArtifactId = $"ART-{Guid.NewGuid():N}".Substring(0, 32),
                 ArtifactType = artifactType,
                 Hash = ComputeHash(content),
                 StoragePointer = storagePath,
@@ -507,7 +507,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
         {
             return new EvidenceArtifact
             {
-                ArtifactId = $"ART-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                ArtifactId = $"ART-{Guid.NewGuid():N}".Substring(0, 32),
                 ArtifactType = artifactType,
                 Hash = ComputeHash(content),
                 StoragePointer = storagePath,

@@ -30,7 +30,7 @@ public class UetrService : IUetrService
     {
         // PRODUCTION: Generate UETR according to ISO 20022 standard (UUID v4 format)
         // UETRs must be globally unique and follow the format specified in SWIFT gpi
-        return new Guid(RandomNumberGenerator.GetBytes(16));
+        return Guid.NewGuid();
     }
     
     public async Task<string> TrackUetrAsync(Guid uetr)

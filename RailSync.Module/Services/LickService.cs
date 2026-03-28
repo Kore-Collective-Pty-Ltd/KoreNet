@@ -165,7 +165,7 @@ namespace RailSync.Module.Services
         {
             var result = new LickSignatureResult
             {
-                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
                 SignedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -214,7 +214,7 @@ namespace RailSync.Module.Services
         {
             var result = new LickVerifyResult
             {
-                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
                 VerifiedAt = DateTime.UtcNow,
                 IsValid = false
             };
@@ -359,7 +359,7 @@ namespace RailSync.Module.Services
         {
             var result = new GfoProtocolResult
             {
-                GfoSessionId = context.GfoSessionId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                GfoSessionId = context.GfoSessionId ?? Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow,
                 Success = false,
                 Operations = new List<GfoOperationResult>()
@@ -449,7 +449,7 @@ namespace RailSync.Module.Services
         {
             var result = new MultiPartySignatureResult
             {
-                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
                 CreatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -506,7 +506,7 @@ namespace RailSync.Module.Services
         {
             var result = new ThresholdSignatureResult
             {
-                RequestId = request.RequestId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                RequestId = request.RequestId ?? Guid.NewGuid().ToString(),
                 CreatedAt = DateTime.UtcNow,
                 Success = false
             };
@@ -637,7 +637,7 @@ namespace RailSync.Module.Services
         {
             var record = new LickAuditRecord
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 KoreId = koreId,
                 Action = action,
                 Version = version,

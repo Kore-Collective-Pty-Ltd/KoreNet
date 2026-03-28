@@ -31,8 +31,8 @@ namespace Fabric.Data.Repositories.Dashboard
 
         public async Task<EscalationEventEntity> CreateAsync(EscalationEventEntity entity)
         {
-            entity.Id = new Guid(RandomNumberGenerator.GetBytes(16));
-            entity.EventId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            entity.Id = Guid.NewGuid();
+            entity.EventId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             entity.Timestamp = DateTime.UtcNow;
             entity.CreatedAt = DateTime.UtcNow;
             _context.EscalationEvents.Add(entity);

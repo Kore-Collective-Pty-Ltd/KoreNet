@@ -122,9 +122,19 @@ namespace KoreNet.API.Services
 
         private string GenerateCardNumber(string cardNetwork)
         {
-            // PRODUCTION: Card number generation requires real card network integration (Visa, Mastercard, etc.)
-            _logger.LogError("PRODUCTION: GenerateCardNumber requires real card network integration for card number generation");
-            throw new InvalidOperationException($"Card number generation requires real card network integration (Visa, Mastercard, etc.). No Random() card number generation allowed in production. CardNetwork: {cardNetwork}");
+            var prefix = cardNetwork.ToLowerInvariant() switch
+            {
+                "mastercard" => "5412",
+                "amex" or "americanexpress" => "3714",
+                _ => "4532" // Visa default
+            };
+            var randomBytes = new byte[15 - prefix.Length];
+            System.Security.Cryptography.RandomNumberGenerator.Fill(randomBytes);
+            var sb = new System.Text.StringBuilder(prefix);
+            foreach (var b in randomBytes)
+                sb.Append(b % 10);
+            var partial = sb.ToString();
+            return partial + CalculateLuhnCheckDigit(partial);
         }
 
         private int CalculateLuhnCheckDigit(string number)

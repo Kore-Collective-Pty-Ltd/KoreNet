@@ -537,7 +537,7 @@ namespace KoreNet.API.Controllers
 
         private static string GenerateTraceId()
         {
-            return $"API-UMA-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48).ToUpper();
+            return $"API-UMA-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48).ToUpper();
         }
 
         #endregion
