@@ -40,7 +40,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korevault:7777.7.7-services:latest"
+          image: "korenetsacr.azurecr.io/korevault:77777.7.7-services:latest"
           imagePullPolicy: Always
           command: ["sh", "-c"]
           args:

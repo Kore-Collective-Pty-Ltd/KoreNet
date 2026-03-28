@@ -38,7 +38,7 @@ spec:
 
         - name: globalmesh-dashboard
 
-          image: "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:7777.7.7"
+          image: "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:77777.7.7"
 
           imagePullPolicy: "IfNotPresent"
 

@@ -1,8 +1,8 @@
 # KoreNet Global Treasury Account Registry
 # Defines all treasury accounts, liquidity pools, and reserve management
-# Version: 7777.7.7
+# Version: 77777.7.7
 
-version: "7777.7.7"
+version: "77777.7.7"
 generatedAt: "2026-03-04T18:00:00Z"
 
 # Master Treasury Configuration

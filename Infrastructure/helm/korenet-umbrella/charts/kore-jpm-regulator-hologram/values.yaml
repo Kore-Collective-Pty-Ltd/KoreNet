@@ -1,7 +1,7 @@
 replicaCount: 3
 image:
   repository: korenetsacr.azurecr.io/kore-jpm-regulator-hologram
-  tag: 7777.7.7
+  tag: 77777.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
