@@ -37,7 +37,7 @@ Features:
 - GBCC monitoring with ABSA MEDIUM risk classification
 - Nostro reconciliation with master vault sync
 - Complete release workflow with digital notarization
-- Pay Pack PDF v77777.7.7 generation
+- Pay Pack PDF v77.7.7 generation
 - Blackscreen generation for all transactions and accounts
 
 Author: Devin AI
@@ -80,7 +80,7 @@ except ImportError:
     PDF_AVAILABLE = False
     print("Warning: reportlab not available. PDF generation will be limited.")
 
-# Add scripts directory to path for Pay Pack v77777.7.7 template
+# Add scripts directory to path for Pay Pack v77.7.7 template
 sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
 
 try:
@@ -88,7 +88,7 @@ try:
     PAY_PACK_TEMPLATE_AVAILABLE = True
 except ImportError:
     PAY_PACK_TEMPLATE_AVAILABLE = False
-    print("Warning: Pay Pack v77777.7.7 template not available, will generate inline")
+    print("Warning: Pay Pack v77.7.7 template not available, will generate inline")
 
 # =============================================================================
 # CONFIGURATION - PRODUCTION ONLY
@@ -1688,12 +1688,12 @@ class StandardBankTreasuryToJukrutiABSA:
         return blackscreens
     
     def generate_pay_pack_v777(self) -> str:
-        """Generate Pay Pack PDF v77777.7.7"""
+        """Generate Pay Pack PDF v77.7.7"""
         print("\n" + "=" * 100)
-        print("GENERATING PAY PACK PDF V77777.7.7")
+        print("GENERATING PAY PACK PDF V77.7.7")
         print("=" * 100)
         
-        # Prepare transaction data for Pay Pack v77777.7.7
+        # Prepare transaction data for Pay Pack v77.7.7
         tx_data = {
             'transfer_id': self.trn,
             'kore_id': self.kore_id,
@@ -1748,14 +1748,14 @@ class StandardBankTreasuryToJukrutiABSA:
                 os.rename(output_path, new_path)
                 
                 self.results["pay_pack_v777_path"] = new_path
-                print(f"  Pay Pack v77777.7.7 Generated: {new_path}")
+                print(f"  Pay Pack v77.7.7 Generated: {new_path}")
                 print(f"  Pages: 22 (Locked-In Template)")
                 print(f"  Sender Branding: {SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['color']})")
                 print(f"  Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['swiftCode']})")
                 
                 return new_path
             except Exception as e:
-                print(f"  Warning: Pay Pack v77777.7.7 generation failed: {e}")
+                print(f"  Warning: Pay Pack v77.7.7 generation failed: {e}")
                 print(f"  Falling back to inline PDF generation")
         
         # Fallback: Save transaction data as JSON
@@ -1764,7 +1764,7 @@ class StandardBankTreasuryToJukrutiABSA:
             json.dump(tx_data, f, indent=2, default=str)
         
         self.results["pay_pack_v777_path"] = fallback_path
-        print(f"  Pay Pack v77777.7.7 Data (JSON): {fallback_path}")
+        print(f"  Pay Pack v77.7.7 Data (JSON): {fallback_path}")
         
         return fallback_path
     
@@ -1883,7 +1883,7 @@ class StandardBankTreasuryToJukrutiABSA:
             print(f"Blockchain Anchor Release: ANCHORED")
             print(f"Forced Final Release: RELEASED")
             print(f"Status: SETTLED - CREDITED - SPENDABLE")
-            print(f"Pay Pack v77777.7.7: {pay_pack_path}")
+            print(f"Pay Pack v77.7.7: {pay_pack_path}")
             print(f"Summary: {summary_path}")
             print(f"Output Directory: {OUTPUT_DIR}")
             print("=" * 100)
@@ -1945,7 +1945,7 @@ def main():
         print(f"Amount: ZAR {result['amount']:,.2f}")
         print(f"Beneficiary: {result['beneficiary']}")
         print(f"Beneficiary Account: {result['beneficiaryAccount']}")
-        print(f"Pay Pack v77777.7.7: {result['payPackPath']}")
+        print(f"Pay Pack v77.7.7: {result['payPackPath']}")
         print(f"Summary: {result['summaryPath']}")
         print(f"Output Directory: {result['outputDir']}")
         print("=" * 100)

@@ -87,7 +87,7 @@ helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
 helm install stripe-webhook-injector \
   ./Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector \
   --namespace default \
-  --set image.tag=77777.7.7
+  --set image.tag=77.7.7
 ```
 
 #### 3. GitHub Actions Workflow
@@ -99,7 +99,7 @@ Automatic deployment is configured via `.github/workflows/stripe-webhook-injecto
 gh workflow run stripe-webhook-injector-deploy.yml \
   --ref main \
   -f environments="sandbox,staging,production" \
-  -f version="77777.7.7"
+  -f version="77.7.7"
 ```
 
 ### Local Execution
@@ -127,7 +127,7 @@ The pipeline is configured via `stripe_korevault_integration.json`:
 ```json
 {
   "stripe_korevault_integration": {
-    "version": "77777.7.7",
+    "version": "77.7.7",
     "environments": {
       "sandbox": {
         "name": "sandbox",
@@ -458,7 +458,7 @@ For issues or questions:
 
 ## Version History
 
-### 77777.7.7 (Current)
+### 77.7.7 (Current)
 - Initial production release
 - Multi-environment support
 - Blue/Green and Canary deployment strategies

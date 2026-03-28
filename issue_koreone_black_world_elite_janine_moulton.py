@@ -304,7 +304,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "koreone-card-issuance",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,koreone,black,world-elite,visa,virtual,emergency,omega-celestial,omega-ultra-prime-infinity",
-        "X-KoreNet-Client": "koreone-card-issuance/v77777.7.7",
+        "X-KoreNet-Client": "koreone-card-issuance/v77.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",

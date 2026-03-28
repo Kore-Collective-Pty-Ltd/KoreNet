@@ -475,7 +475,7 @@ public class RemyAlchemyValeBridgeRequest
             {
                 ready = true,
                 service = "RemyAlchemy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -495,7 +495,7 @@ public class RemyAlchemyValeBridgeRequest
             return Ok(new
             {
                 service = "RemyAlchemy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -514,7 +514,7 @@ public class RemyAlchemyValeBridgeRequest
             {
                 ready = true,
                 service = "RemyAlchemy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -534,7 +534,7 @@ public class RemyAlchemyValeBridgeRequest
             return Ok(new
             {
                 service = "RemyAlchemy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

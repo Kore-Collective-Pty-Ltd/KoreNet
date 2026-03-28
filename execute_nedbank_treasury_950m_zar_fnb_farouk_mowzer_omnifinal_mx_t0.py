@@ -10,7 +10,7 @@ from Nedbank Treasury T+0 to FNB Farouk Mowzer and Associates with:
 - Universal Settlement (T+0)
 - PASA Rails Logic (South African clearing)
 - Post-Transfer Completion Workflow (release, dissolve, sync, broadcast, reinstate)
-- Comprehensive Pay Pack PDF v77777.7.7 Generation (Nedbank sender branded)
+- Comprehensive Pay Pack PDF v77.7.7 Generation (Nedbank sender branded)
 - Full LICK Authentication (all variants)
 - Full UV Mode Activation
 - Digital Notarization by BW Maiden and General Benjii
@@ -660,7 +660,7 @@ class NedbankTreasuryFNB950mExecutor:
         return signatures
 
     def generate_comprehensive_pdf(self, transaction_data: Dict[str, Any]) -> str:
-        """Generate comprehensive Pay Pack PDF v77777.7.7 with Nedbank sender branding"""
+        """Generate comprehensive Pay Pack PDF v77.7.7 with Nedbank sender branding"""
         if not PDF_AVAILABLE:
             logger.warning("ReportLab not available, skipping PDF generation")
             return ""
@@ -731,7 +731,7 @@ class NedbankTreasuryFNB950mExecutor:
             canvas.drawString(50, A4[1] - 50, "Treasury Operations - T+0 Settlement")
             
             canvas.setFont('Helvetica', 8)
-            canvas.drawRightString(A4[0] - 50, A4[1] - 35, f"Pay Pack v77777.7.7")
+            canvas.drawRightString(A4[0] - 50, A4[1] - 35, f"Pay Pack v77.7.7")
             canvas.drawRightString(A4[0] - 50, A4[1] - 50, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
             
             # Footer
@@ -749,7 +749,7 @@ class NedbankTreasuryFNB950mExecutor:
         story = []
 
         # Title
-        story.append(Paragraph("COMPREHENSIVE PAY PACK v77777.7.7", title_style))
+        story.append(Paragraph("COMPREHENSIVE PAY PACK v77.7.7", title_style))
         story.append(Paragraph("R950,000,000 ZAR TREASURY TRANSFER", title_style))
         story.append(Paragraph("NEDBANK TO FNB - OMNIFINAL-MX T+0 SETTLEMENT", title_style))
         story.append(Spacer(1, 20))
@@ -1358,7 +1358,7 @@ class NedbankTreasuryFNB950mExecutor:
         }
 
         # Generate comprehensive PDF
-        logger.info("Generating Comprehensive Pay Pack PDF v77777.7.7 (Nedbank Sender Branded)...")
+        logger.info("Generating Comprehensive Pay Pack PDF v77.7.7 (Nedbank Sender Branded)...")
         pdf_path = self.generate_comprehensive_pdf(transaction_data)
         transaction_data["pdf_path"] = pdf_path
 

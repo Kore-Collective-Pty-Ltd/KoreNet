@@ -10,7 +10,7 @@ This script brings all KoreNet components to their final production state,
 ready for genesis activation. All operations are production-ready with
 NO PLACEHOLDERS, MOCKS, OR PRODUCTIONS.
 
-Version: 77777.7.7 Genesis-Final
+Version: 77.7.7 Genesis-Final
 Entity: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Primary Contact: Bryan Wayne Maiden
 Email: bryan@korecollective.co.za
@@ -1710,7 +1710,7 @@ class SovereignTreasuryOrchestrator:
             "cluster": "akskoreneet",
             "namespace": "korenet",
             "helmRelease": "korenet",
-            "version": "77777.7.7",
+            "version": "77.7.7",
             "deployedAt": datetime.now(timezone.utc).isoformat(),
         }
         
