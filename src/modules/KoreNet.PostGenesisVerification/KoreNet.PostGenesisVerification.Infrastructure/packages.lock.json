@@ -382,7 +382,7 @@
       "korenet.config": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Shared.Contracts": "[77.7.7, )",
+          "KoreNet.Shared.Contracts": "[777.7.7, )",
           "Microsoft.Extensions.Configuration": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
@@ -395,24 +395,24 @@
       "korenet.genesisfinalization.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )",
+          "KoreNet.Config": "[777.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[777.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.genesisfinalization.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Config": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Application": "[77.7.7, )",
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )",
-          "KoreNet.Persistence.Postgres": "[77.7.7, )",
+          "KoreNet.Config": "[777.7.7, )",
+          "KoreNet.GenesisFinalization.Application": "[777.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[777.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
@@ -436,8 +436,8 @@
       "korenet.postgenesisverification.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.GenesisFinalization.Core": "[77.7.7, )",
-          "KoreNet.PostGenesisVerification.Core": "[77.7.7, )",
+          "KoreNet.GenesisFinalization.Core": "[777.7.7, )",
+          "KoreNet.PostGenesisVerification.Core": "[777.7.7, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
@@ -447,7 +447,7 @@
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.shared.contracts": {

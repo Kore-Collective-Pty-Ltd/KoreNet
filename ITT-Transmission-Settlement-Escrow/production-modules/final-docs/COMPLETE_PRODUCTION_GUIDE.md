@@ -3,7 +3,7 @@
 ## Architecture Overview
 
 **System Name**: korenet-vault-to-swift  
-**Version**: 777.7.7  
+**Version**: 7777.7.7  
 **Environment**: Production  
 **Description**: Production-grade integration between KoreNet Vault and SWIFTNet (Alliance Access / gpi) including HSM signing, compliance screening, monitoring, and acknowledgement handling.
 

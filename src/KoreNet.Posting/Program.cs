@@ -23,7 +23,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreNet Posting API",
-        Version = "77.7.7",
+        Version = "7777.7.7",
         Description = "Phase 2: Posting Engine - Debit/Credit Admissibility and Balance Reconciliation"
     });
 });
@@ -66,7 +66,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Posting API v77.7.7");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Posting API v7777.7.7");
     });
 }
 
@@ -82,7 +82,7 @@ app.MapHealthChecks("/healthz");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet.Posting",
-    version = "77.7.7",
+    version = "7777.7.7",
     phase = "Phase 2 - Posting Engine",
     status = "operational",
     supportedCurrencies = new[] { "EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" },
@@ -99,7 +99,7 @@ app.MapGet("/", () => Results.Json(new
 }));
 
 Console.WriteLine("===========================================");
-Console.WriteLine("  KoreNet Posting Module v77.7.7");
+Console.WriteLine("  KoreNet Posting Module v7777.7.7");
 Console.WriteLine("  Phase 2: Posting Engine");
 Console.WriteLine("===========================================");
 Console.WriteLine("  HTTP/REST: http://0.0.0.0:8080");

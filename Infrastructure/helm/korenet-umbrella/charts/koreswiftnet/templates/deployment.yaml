@@ -4,7 +4,7 @@ metadata:
   name: koreswiftnet
   labels:
     app: koreswiftnet
-    version: "777.7.7"
+    version: "7777.7.7"
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -25,7 +25,7 @@ spec:
         {{- end }}
       labels:
         app: koreswiftnet
-        version: "777.7.7"
+        version: "7777.7.7"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

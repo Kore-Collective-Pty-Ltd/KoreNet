@@ -31,7 +31,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { 
         Title = "JPM SOVEREIGN GENESIS Codex API", 
-        Version = "777.7.7",
+        Version = "77777.7.7",
         Description = "Military-Grade Sovereign Financial Genesis Infrastructure - 33-Volume Genesis Canon"
     });
 });
@@ -159,7 +159,7 @@ app.MapGrpcReflectionService();
 app.MapGet("/genesis/status", () => Results.Ok(new {
     codex = "JPM SOVEREIGN GENESIS",
     status = "ACTIVE",
-    version = "777.7.7",
+    version = "77777.7.7",
     timestamp = DateTime.UtcNow,
     volumes = Enumerable.Range(1, 33).Select(i => new {
         volume = i,
@@ -177,25 +177,25 @@ app.MapGet("/genesis/status", () => Results.Ok(new {
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "KoreNetJPMGenesis", 
-    version = "777.7.7",
+    version = "77777.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "KoreNetJPMGenesis", 
-    version = "777.7.7",
+    version = "77777.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "KoreNetJPMGenesis", 
-    version = "777.7.7",
+    version = "77777.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "KoreNetJPMGenesis", 
-    version = "777.7.7",
+    version = "77777.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -234,7 +234,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "KoreNetJPMGenesis",
-    version = "777.7.7",
+    version = "77777.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -243,7 +243,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "KoreNetJPMGenesis",
-    version = "777.7.7",
+    version = "77777.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -253,7 +253,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "KoreNetJPMGenesis",
-    version = "777.7.7",
+    version = "77777.7.7",
     universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
@@ -262,7 +262,7 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "KoreNetJPMGenesis",
-    version = "777.7.7",
+    version = "77777.7.7",
     stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
@@ -320,7 +320,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "KoreNetJPMGenesis",
-        version = "777.7.7-omega-celestial-sovereign",
+        version = "77777.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

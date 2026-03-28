@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: sentinel
     app.kubernetes.io/instance: korenet
-    app.kubernetes.io/version: "777.7.7"
+    app.kubernetes.io/version: "7777.7.7"
     app.kubernetes.io/component: monitoring
     app.kubernetes.io/part-of: korenet
 spec:
@@ -21,7 +21,7 @@ spec:
       labels:
         app.kubernetes.io/name: sentinel
         app.kubernetes.io/instance: korenet
-        app.kubernetes.io/version: "777.7.7"
+        app.kubernetes.io/version: "7777.7.7"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
@@ -43,7 +43,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: korenetsacr.azurecr.io/korenet/sentinel:777.7.7
+          image: korenetsacr.azurecr.io/korenet/sentinel:7777.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -63,7 +63,7 @@ spec:
             - name: GRPC_PORT
               value: "50051"
             - name: SENTINEL_VERSION
-              value: "777.7.7"
+              value: "7777.7.7"
             - name: FABRIC_DATA_ENDPOINT
               value: "http://fabric-data.default.svc.cluster.local:8080"
             - name: FABRIC_GRPC_ENDPOINT
@@ -167,7 +167,7 @@ metadata:
   labels:
     app.kubernetes.io/name: sentinel
     app.kubernetes.io/instance: korenet
-    app.kubernetes.io/version: "777.7.7"
+    app.kubernetes.io/version: "7777.7.7"
 spec:
   type: ClusterIP
   ports:
@@ -282,7 +282,7 @@ data:
         }
       },
       "Sentinel": {
-        "Version": "777.7.7",
+        "Version": "7777.7.7",
         "LiveMonitor": {
           "Enabled": true,
           "AlertThreshold": 0.8,

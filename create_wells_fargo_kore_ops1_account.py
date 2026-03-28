@@ -897,9 +897,9 @@ class KoreOps1AccountCreator:
 
         # Full account manifest
         manifest = {
-            "manifestVersion": "777.7.7",
+            "manifestVersion": "7777.7.7",
             "generatedAt": self.created_at.isoformat(),
-            "generatedBy": "KoreNet Onboarding Service v777.7.7",
+            "generatedBy": "KoreNet Onboarding Service v7777.7.7",
 
             "entity": {
                 "name": KORE_COLLECTIVE["entityName"],
@@ -1096,7 +1096,7 @@ class KoreOps1AccountCreator:
         ts = self.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
         lines = [
             "================================================================================",
-            "  KORENET v777.7.7 — WELLS FARGO OPERATIONAL ACCOUNT CONFIRMATION",
+            "  KORENET v7777.7.7 — WELLS FARGO OPERATIONAL ACCOUNT CONFIRMATION",
             "  Status: AUTHORISED",
             "================================================================================",
             "",
@@ -1417,7 +1417,7 @@ class KoreOps1AccountCreator:
     def execute(self) -> Dict:
         """Execute full onboarding pipeline"""
         logger.info("=" * 80)
-        logger.info("KORENET v777.7.7 — WELLS FARGO KORE OPS1 ACCOUNT ONBOARDING")
+        logger.info("KORENET v7777.7.7 — WELLS FARGO KORE OPS1 ACCOUNT ONBOARDING")
         logger.info("PRODUCTION MODE — NO SIMULATION")
         logger.info("=" * 80)
         logger.info(f"Account Name:    {KORE_OPS1_ACCOUNT['accountName']}")

@@ -51,7 +51,7 @@ namespace Fabric.Data
             services.AddScoped<ISentinelOperatorPruneService, SentinelOperatorPruneService>();
 
             // ============================================================================
-            // SETTLEMENT AUTHORITY SYSTEM - Version 777.7.7
+            // SETTLEMENT AUTHORITY SYSTEM - Version 77777.7.7
             // Transforms KoreNet from payment participant to Settlement Authority
             // Implements deterministic settlement assertion, not cooperation
             // Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS

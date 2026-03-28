@@ -243,7 +243,7 @@ namespace KoreNet.API.Controllers
         {
         service = "BankRegistration",
         status = "HEALTHY",
-        version = "777.7.7",
+        version = "77777.7.7",
         timestamp = DateTime.UtcNow.ToString("O")
         });
         }

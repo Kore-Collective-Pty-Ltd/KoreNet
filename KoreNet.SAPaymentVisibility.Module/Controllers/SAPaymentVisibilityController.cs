@@ -248,7 +248,7 @@ public class SAPaymentVisibilityController : ControllerBase
     }
 
     [HttpGet("health")]
-    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "777.7.7" });
+    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "77777.7.7" });
 }
 
 public sealed class TransitionRequest

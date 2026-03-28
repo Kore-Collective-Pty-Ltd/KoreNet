@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-worker
 description: KoreNet Sentinel Worker - Autonomous Ops Control Plane Monitoring Service
 type: application
-version: 777.7.7
-appVersion: "777.7.7"
+version: 7777.7.7
+appVersion: "7777.7.7"
 keywords:
   - korenet
   - sentinel

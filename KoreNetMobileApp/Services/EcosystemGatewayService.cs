@@ -12,7 +12,7 @@ namespace KoreNetMobileApp.Services
 {
     /// <summary>
     /// Ecosystem Gateway Service - Unified access to all KoreNet ecosystem modules
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// Provides cross-module integration at protocol level with validation, monitoring, and orchestration
     /// </summary>
     public class EcosystemGatewayService
@@ -180,7 +180,7 @@ namespace KoreNetMobileApp.Services
 
             request.Headers.Add("x-sentinel-trace", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
             request.Headers.Add("x-module-source", "KoreNetMobileApp");
-            request.Headers.Add("x-ecosystem-version", "777.7.7");
+            request.Headers.Add("x-ecosystem-version", "77777.7.7");
 
             if (payload != null && (method == HttpMethod.Post || method == HttpMethod.Put))
             {

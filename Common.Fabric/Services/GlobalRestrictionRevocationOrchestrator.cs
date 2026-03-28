@@ -61,7 +61,7 @@ namespace Common.Fabric.Services
     /// - All 21 LICK signature variants for authentication
     /// - Four-signatory notarization support (Bryan Maiden, Governor, Kore Society, General Benjii)
     /// - Comprehensive PDF documentation generation with release codes
-    /// - Master Prompt REV 777.7.7 authority enforcement
+    /// - Master Prompt REV 77777.7.7 authority enforcement
     /// - KoreNet as single source of truth assertion
     /// 
     /// PRESERVED ACCOUNTS (excluded from revocation unless explicitly overridden):
@@ -77,7 +77,7 @@ namespace Common.Fabric.Services
     /// - Sovereign Principal: Bryan Wayne Maiden
     /// - Treasury Commander (Global & Regional): General Benjii
     /// - GBCC Authority: General Benjii
-    /// - REV 777.7.7 supersedes ALL prior revisions
+    /// - REV 77777.7.7 supersedes ALL prior revisions
     /// </summary>
     public interface IGlobalRestrictionRevocationOrchestrator
     {
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services
         private readonly string _gbccEndpoint;
 
         private const string VERSION = "7.7.8";
-        private const string MASTER_PROMPT_REV = "777.7.7";
+        private const string MASTER_PROMPT_REV = "77777.7.7";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 50;
 
         private static readonly ConcurrentDictionary<string, GlobalRevocationResult> _operationResults = new();
@@ -1656,7 +1656,7 @@ namespace Common.Fabric.Services
             sb.AppendLine($"Issue Date: {DateTime.UtcNow:O}");
             sb.AppendLine();
             sb.AppendLine("This is to certify that the following global restriction revocation");
-            sb.AppendLine("has been executed with full authority under Master Prompt REV 777.7.7:");
+            sb.AppendLine("has been executed with full authority under Master Prompt REV 77777.7.7:");
             sb.AppendLine();
             sb.AppendLine($"Operation ID: {result.OperationId}");
             sb.AppendLine($"Total Revocations: {result.SuccessfulRevocations}");

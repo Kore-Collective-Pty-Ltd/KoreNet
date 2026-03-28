@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Violation Detection Service - Version 777.7.7
+    /// IFICH Violation Detection Service - Version 77777.7.7
     /// 
     /// SENTINEL & SOAR FOR IFICH ENFORCEMENT.
     /// 

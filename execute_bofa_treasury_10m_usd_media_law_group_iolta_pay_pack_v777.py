@@ -15,7 +15,7 @@ Features:
 - Kore Router for payment routing
 - Universal LICK authentication (all variants)
 - Universal Visibility (UV) modes enabled
-- Pay Pack PDF v777.7.7 with BofA sender branding
+- Pay Pack PDF v7777.7.7 with BofA sender branding
 - T+0 Post-Transfer Completion with Release Anchor
 - ULL Broadcasting to all systems
 
@@ -767,7 +767,7 @@ def generate_pacs008_message() -> str:
 
 
 def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
-    """Generate Pay Pack PDF v777.7.7 with BofA sender branding"""
+    """Generate Pay Pack PDF v7777.7.7 with BofA sender branding"""
     if not REPORTLAB_AVAILABLE:
         logger.warning("ReportLab not available. Skipping PDF generation.")
         return ""
@@ -862,7 +862,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
 
     story = []
 
-    story.append(Paragraph("PAY PACK DOCUMENTATION v777.7.7", styles['SectionTitle']))
+    story.append(Paragraph("PAY PACK DOCUMENTATION v7777.7.7", styles['SectionTitle']))
     story.append(Paragraph(f"BANK OF AMERICA TREASURY TO {BENEFICIARY['name']}", styles['SubsectionTitle']))
     story.append(Paragraph(f"USD {AMOUNT_USD:,.2f} - T+0 OMNIFINAL-MX TREASURY TRANSFER", styles['SubsectionTitle']))
     story.append(Spacer(1, 0.2*inch))
@@ -1534,7 +1534,7 @@ def generate_pay_pack_v777_pdf(execution_results: Dict[str, Any]) -> str:
 
     doc.build(story, onFirstPage=draw_header_footer, onLaterPages=draw_header_footer)
 
-    logger.info(f"  Pay Pack PDF v777.7.7 generated: {pdf_path}")
+    logger.info(f"  Pay Pack PDF v7777.7.7 generated: {pdf_path}")
     return str(pdf_path)
 
 
@@ -1653,7 +1653,7 @@ def main():
     logger.info(f"Release Anchor Hash: {RELEASE_CODES['releaseAnchorHash'][:32]}...")
     logger.info("")
     logger.info("Generated Documents:")
-    logger.info(f"  - Pay Pack PDF v777.7.7: {pay_pack_path}")
+    logger.info(f"  - Pay Pack PDF v7777.7.7: {pay_pack_path}")
     logger.info(f"  - MT103 SWIFT Message: {swift_paths['mt103_path']}")
     logger.info(f"  - MT199 SWIFT Message: {swift_paths['mt199_path']}")
     logger.info(f"  - PACS.008 ISO 20022: {swift_paths['pacs008_path']}")

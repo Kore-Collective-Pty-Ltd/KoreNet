@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/frontliners
   pullPolicy: Always
-  tag: 777.7.7
+  tag: 7777.7.7
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

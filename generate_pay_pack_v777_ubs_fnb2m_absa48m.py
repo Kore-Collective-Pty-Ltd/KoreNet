@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Generate Pay Pack PDF v777.7.7 Sender Branded for Three Transactions:
+Generate Pay Pack PDF v7777.7.7 Sender Branded for Three Transactions:
 1. UBS 2x250m EUR Rollback + NCD (UBS branded)
 2. FNB R2m Treasury Transfer to 63029307914 (FNB branded)
 3. ABSA R48m to FNB MR SAGADEVAN CHETTY (ABSA branded)
 
-Uses the locked-in Pay Pack v777.7.7 template with comprehensive 22-page format.
+Uses the locked-in Pay Pack v7777.7.7 template with comprehensive 22-page format.
 Each PDF is branded with the sender/source bank's corporate branding.
 """
 
@@ -226,7 +226,7 @@ class FinalPackPDFGenerator:
         time_str = self.timestamp.strftime("%H:%M:%S")
 
         # PAGE 1: TRANSACTION DETAILS
-        story.append(Paragraph('PAY PACK PDF v777.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
+        story.append(Paragraph('PAY PACK PDF v7777.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
         story.append(Paragraph(f'SENDER BRANDED: {self.tx["originator_bank"].upper()}', styles['SubHeader']))
         story.append(Spacer(1, 0.1*inch))
         story.append(self._uetr_receiver_banner(styles))
@@ -1008,7 +1008,7 @@ class FinalPackPDFGenerator:
         story.append(Spacer(1, 0.2*inch))
         story.append(Paragraph(f"This document was generated on {self.timestamp.isoformat()} and constitutes a complete record of the transaction. All information has been digitally signed and blockchain-anchored for immutability.", styles['Body']))
         story.append(Spacer(1, 0.1*inch))
-        story.append(Paragraph("END OF PAY PACK PDF v777.7.7", styles['Footer']))
+        story.append(Paragraph("END OF PAY PACK PDF v7777.7.7", styles['Footer']))
 
         doc.build(story, onFirstPage=self._create_page_template, onLaterPages=self._create_page_template)
         return output_path
@@ -1160,7 +1160,7 @@ def main():
     output_base.mkdir(parents=True, exist_ok=True)
 
     print("=" * 100)
-    print("GENERATING PAY PACK PDF v777.7.7 - SENDER BRANDED - ALL 3 TRANSACTIONS")
+    print("GENERATING PAY PACK PDF v7777.7.7 - SENDER BRANDED - ALL 3 TRANSACTIONS")
     print("=" * 100)
 
     transactions = [
@@ -1171,7 +1171,7 @@ def main():
 
     generated = []
     for idx, (label, tx_data, filename_prefix) in enumerate(transactions, 1):
-        print(f"\n[{idx}/3] Generating Pay Pack v777.7.7 for {label}...")
+        print(f"\n[{idx}/3] Generating Pay Pack v7777.7.7 for {label}...")
         generator = FinalPackPDFGenerator(tx_data)
         ts = generator.timestamp_str
         output_path = str(output_base / f"PAY_PACK_V777_{filename_prefix}_{ts}.pdf")
@@ -1180,7 +1180,7 @@ def main():
         print(f"  -> {result}")
 
     print("\n" + "=" * 100)
-    print("ALL 3 PAY PACK PDFs v777.7.7 GENERATED SUCCESSFULLY")
+    print("ALL 3 PAY PACK PDFs v7777.7.7 GENERATED SUCCESSFULLY")
     print("=" * 100)
     for i, path in enumerate(generated, 1):
         print(f"  [{i}] {path}")

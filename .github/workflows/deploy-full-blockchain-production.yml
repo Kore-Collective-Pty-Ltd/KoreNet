@@ -11,7 +11,7 @@ on:
       image_tag:
         description: 'Container image tag to deploy'
         required: false
-        default: '777.7.7'
+        default: '7777.7.7'
       namespace:
         description: 'Kubernetes namespace'
         required: false

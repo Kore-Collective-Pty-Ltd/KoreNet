@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "LICK Sovereign",
                 status = "healthy",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow,
                 authentication_modes = new[]
                 {
@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "LICK",
                 status = "operational",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -215,7 +215,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "LickApi",
                 status = "HEALTHY",
-                version = "777.7.7",
+                version = "77777.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -229,7 +229,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "LickApi",
-                version = "777.7.7",
+                version = "77777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -249,7 +249,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "LickApi",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -19,7 +19,7 @@ namespace KoreNet.Tests.GAPA
     /// <summary>
     /// Unit tests for System Clearance Certificate (SCC) and System Invalidation Record (SIR) services.
     /// Tests canonicalization, hashing, signature verification, idempotency, and invalidation triggers.
-    /// Version: 777.7.7
+    /// Version: 77777.7.7
     /// </summary>
     public class SystemClearanceCertificateTests
     {

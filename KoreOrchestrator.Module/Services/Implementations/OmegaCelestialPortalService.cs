@@ -15,7 +15,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ITreasuryHubOrchestrationService _treasuryService;
 
-    private const string PORTAL_VERSION = "777.7.7-omega-celestial-sovereign";
+    private const string PORTAL_VERSION = "77777.7.7-omega-celestial-sovereign";
     private const string SECURITY_LEVEL = "OMEGA_CELESTIAL_SOVEREIGN_QUANTUM";
     private const string ENCRYPTION_ALGORITHM = "CRYSTALS-Kyber-1024";
     private const string SIGNATURE_ALGORITHM = "CRYSTALS-Dilithium-5";
@@ -152,7 +152,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 ModuleName: name,
                 ModuleType: type,
                 Status: "HEALTHY",
-                Version: "777.7.7",
+                Version: "77777.7.7",
                 LastHealthCheck: DateTime.UtcNow,
                 RequestsProcessed: 0,
                 ErrorCount: 0,

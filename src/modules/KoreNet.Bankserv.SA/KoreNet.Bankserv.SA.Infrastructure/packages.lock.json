@@ -377,7 +377,7 @@
       "korenet.bankserv.sa.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Bankserv.SA.Core": "[77.7.7, )",
+          "KoreNet.Bankserv.SA.Core": "[777.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
@@ -385,7 +385,7 @@
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[77.7.7, )"
+          "KoreNet.Persistence.Postgres": "[777.7.7, )"
         }
       },
       "korenet.persistence.postgres": {

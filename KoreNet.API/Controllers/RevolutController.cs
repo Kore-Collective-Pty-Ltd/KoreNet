@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 
 /// <summary>
 /// Revolut Integration Controller
-/// Version: 777.7.7 - Production Grade
+/// Version: 77777.7.7 - Production Grade
 ///
 /// Wraps the full RevolutLickIntegrationService providing transfer, FX, account,
 /// health, LICK authentication, UV visibility, GFO, cross-integration sync,
@@ -161,7 +161,7 @@ public class RevolutController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "Revolut", version = "777.7.7", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "Revolut", version = "77777.7.7", timestamp = DateTime.UtcNow });
 
     [HttpGet("readiness")]
     [AllowAnonymous]
@@ -169,7 +169,7 @@ public class RevolutController : ControllerBase
 
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "Revolut", version = "777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => Ok(new { service = "Revolut", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
 
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)

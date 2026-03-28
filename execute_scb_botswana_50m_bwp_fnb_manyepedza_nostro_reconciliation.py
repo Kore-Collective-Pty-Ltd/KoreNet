@@ -31,7 +31,7 @@ Mode: PRODUCTION
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: BW Maiden Governor, General Benjii (COO),
                         Kore Society Sovereign DAO Cooperative, Notary Public
-Version: 777.7.7
+Version: 7777.7.7
 """
 
 import os
@@ -637,7 +637,7 @@ class SCBBotswanaNostroReconciliation:
     def generate_recon_json(self, recon: NostroReconciliation) -> str:
         report = {
             "report_type": "NOSTRO_RECONCILIATION",
-            "report_version": "777.7.7",
+            "report_version": "7777.7.7",
             "generated_at": self.timestamp.isoformat(),
             "session_id": self.session_id,
             "transfer_executed_at": EXECUTION_DATE.isoformat(),
@@ -710,7 +710,7 @@ class SCBBotswanaNostroReconciliation:
             canvas.drawString(30, A4[1] - 30, "STANDARD CHARTERED")
             canvas.setFont("Helvetica", 10)
             canvas.drawString(30, A4[1] - 48, "Standard Chartered Bank Botswana Limited | Nostro Reconciliation Report")
-            canvas.drawRightString(A4[0] - 30, A4[1] - 30, f"Version 777.7.7")
+            canvas.drawRightString(A4[0] - 30, A4[1] - 30, f"Version 7777.7.7")
             canvas.drawRightString(A4[0] - 30, A4[1] - 48, f"Session: {self.session_id[:30]}")
 
             canvas.setFillColor(colors.HexColor("#0072AA"))
@@ -889,7 +889,7 @@ class SCBBotswanaNostroReconciliation:
 
         elements.append(Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTATION", heading_style))
         aml_data = [
-            ["AML Screening Provider:", "KoreNet AML Engine v777.7.7"],
+            ["AML Screening Provider:", "KoreNet AML Engine v7777.7.7"],
             ["Screening Date:", EXECUTION_DATE.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Originator Entity:", KORE_COLLECTIVE["name"]],
             ["Originator Registration:", KORE_COLLECTIVE["registration"]],
@@ -1147,7 +1147,7 @@ def main():
     logger.info(f"Original Transfer: {EXECUTION_DATE.isoformat()}")
     logger.info(f"Reconciliation: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Mode: PRODUCTION")
-    logger.info(f"Version: 777.7.7")
+    logger.info(f"Version: 7777.7.7")
     logger.info("=" * 80)
 
     service = SCBBotswanaNostroReconciliation()

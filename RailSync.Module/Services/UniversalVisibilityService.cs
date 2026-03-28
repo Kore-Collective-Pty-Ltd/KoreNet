@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// UNIVERSAL VISIBILITY (UV) SERVICE
-    /// Version: 77.7.7
+    /// Version: 7777.7.7
     /// 
     /// Implements the APO (Available, Pending, Outstanding) visibility pipeline
     /// that converts credits through states: VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE

@@ -122,7 +122,7 @@ public class ComprehensiveTraceController : ControllerBase
             {
                 ready = true,
                 service = "ComprehensiveTrace",
-                version = "777.7.7",
+                version = "77777.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -142,7 +142,7 @@ public class ComprehensiveTraceController : ControllerBase
             return Ok(new
             {
                 service = "ComprehensiveTrace",
-                version = "777.7.7",
+                version = "77777.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

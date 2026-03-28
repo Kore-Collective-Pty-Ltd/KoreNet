@@ -76,7 +76,7 @@ def get_production_headers(jwt_token):
         "Content-Type": "application/json",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-idempotency-key": str(uuid.uuid4()),
-        "User-Agent": "KoreNet-Production-Client/777.7.7"
+        "User-Agent": "KoreNet-Production-Client/7777.7.7"
     }
     
     if LICK_HMAC_KEY:

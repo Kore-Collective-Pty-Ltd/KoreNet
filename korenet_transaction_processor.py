@@ -330,7 +330,7 @@ def process_transaction(tx: Dict[str, Any], max_attempts: int = 3, dry_run: bool
     # Add version information to transaction
     tx['korenet_version'] = get_version()
     tx['module_tag'] = MODULE_TAG
-    tx['processing_mode'] = 'v777.7.7'
+    tx['processing_mode'] = 'v7777.7.7'
 
     # Determine if this transaction should use escrow smart contracts
     use_escrow = should_use_escrow_for_transaction(tx)

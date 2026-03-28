@@ -4,7 +4,7 @@ Treasury Booking Post Query Executor
 Triggers treasury booking post queries in Dynamics to encourage posting
 to customer/beneficiary ledger for all transactions released to beneficiary ledger.
 
-Version 777.7.7 - Production Ready
+Version 7777.7.7 - Production Ready
 """
 
 import os
@@ -140,7 +140,7 @@ class TreasuryBookingPostQueryExecutor:
         """Execute the full treasury booking post query workflow."""
         print("=" * 80)
         print("TREASURY BOOKING POST QUERY EXECUTOR")
-        print("Version 777.7.7 - Production Ready")
+        print("Version 7777.7.7 - Production Ready")
         print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
         print("=" * 80)
         

@@ -18,7 +18,7 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    Log.Information("Starting OmniView Universal Visibility Service v77.7.77.7");
+    Log.Information("Starting OmniView Universal Visibility Service v7777.7.77.7");
 
     var builder = Host.CreateApplicationBuilder(args);
 

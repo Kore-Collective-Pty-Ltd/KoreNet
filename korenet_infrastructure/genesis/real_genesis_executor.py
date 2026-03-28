@@ -60,7 +60,7 @@ class RealGenesisTransactionExecutor:
     2. Payment confirmation slip (bank slip)
     3. Kore ID (KID-TXN-UUID)
     4. UETR (UUID v4)
-    5. PayPack 77.7.7
+    5. PayPack 777.7.7
     6. Ledger records (debit + credit)
     7. Transaction visibility broadcast
     8. Comprehensive settlement pack (pacs.008, MT910, escrow, etc.)
@@ -180,7 +180,7 @@ class RealGenesisTransactionExecutor:
             "genesis_transaction": {
                 "title": "KoreNet Real Genesis Transaction",
                 "subtitle": f"R{amount:.2f} {currency} via SAMOS RTGS T+0",
-                "version": "77.7.7",
+                "version": "777.7.7",
                 "executed_at": datetime.now(timezone.utc).isoformat(),
                 "status": "GENESIS_COMPLETE",
                 "sender": {

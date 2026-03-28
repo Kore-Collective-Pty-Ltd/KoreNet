@@ -13,7 +13,7 @@ This script executes:
 5. PASA-equivalent rail crossing validation at node desk
 6. Ledger inventory routing for correct settlement layers
 7. Full ULL broadcast to all systems
-8. Comprehensive Pay Pack PDF v777.7.7 (Barclays sender branded) with release notes
+8. Comprehensive Pay Pack PDF v7777.7.7 (Barclays sender branded) with release notes
 
 Original Transfer:
   Amount: GBP 100,000,000,000.00 (100 Billion)
@@ -247,7 +247,7 @@ class BarclaysBlanketLiftKIPResync:
             "x-lick-ts": ts,
             "x-lick-sig": sig,
             "Content-Type": "application/json",
-            "X-KoreNet-Version": "777.7.7",
+            "X-KoreNet-Version": "7777.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",
@@ -700,7 +700,7 @@ APO STATE: SPENDABLE
 
         logger.info("")
         logger.info("=" * 90)
-        logger.info("GENERATING COMPREHENSIVE PAY PACK PDF v777.7.7 (BARCLAYS SENDER BRANDED)")
+        logger.info("GENERATING COMPREHENSIVE PAY PACK PDF v7777.7.7 (BARCLAYS SENDER BRANDED)")
         logger.info("=" * 90)
 
         BANK_COLOR = colors.HexColor(SOURCE_ACCOUNT["color"])
@@ -737,7 +737,7 @@ APO STATE: SPENDABLE
                 "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO | Notary Public",
             )
             canvas.setFont("Helvetica", 5)
-            canvas.drawRightString(A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v777.7.7")
+            canvas.drawRightString(A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v7777.7.7")
             canvas.restoreState()
 
         styles = getSampleStyleSheet()
@@ -791,7 +791,7 @@ APO STATE: SPENDABLE
 
         # PAGE 1: POST-TRANSFER COMPLETION SUMMARY
         story.append(Paragraph(
-            "PAY PACK V777.7.7 - POST-TRANSFER COMPLETION",
+            "PAY PACK V7777.7.7 - POST-TRANSFER COMPLETION",
             styles["SectionTitle"],
         ))
         story.append(Paragraph(
