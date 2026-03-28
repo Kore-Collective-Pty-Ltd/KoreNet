@@ -102,9 +102,9 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
             
-            // PRODUCTION: UETR generation requires real SWIFT gpi integration
-            _logger.LogError("PRODUCTION: ProcessPain001Async requires real SWIFT gpi integration for UETR generation");
-            return await Task.FromResult(new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId });
+            var uetr = Guid.NewGuid().ToString();
+            await _messageBus.PublishAsync("swift.pain001.received", new { KoreId = koreId, Uetr = uetr, Payload = pain001Xml });
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
         {
@@ -121,9 +121,9 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
             
-            // PRODUCTION: UETR generation requires real SWIFT gpi integration
-            _logger.LogError("PRODUCTION: ProcessPacs008Async requires real SWIFT gpi integration for UETR generation");
-            return await Task.FromResult(new SwiftNetResponse { Success = false, ErrorMessage = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", KoreId = koreId });
+            var uetr = Guid.NewGuid().ToString();
+            await _messageBus.PublishAsync("swift.pacs008.received", new { KoreId = koreId, Uetr = uetr, Payload = pacs008Xml });
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = uetr };
         }
         catch (Exception ex)
         {
