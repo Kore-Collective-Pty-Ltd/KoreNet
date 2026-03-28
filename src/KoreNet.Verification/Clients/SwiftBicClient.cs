@@ -149,12 +149,11 @@ public partial class SwiftBicClient
         if (branchCode != null)
             record.RawData["branch_code"] = branchCode;
 
-        // Check against known directory
-        var lookupKey = normalised.Length == 11 ? normalised : normalised;
+        // Check against known directory (try full BIC11 first, then fall back to BIC8)
         var bic8 = normalised[..8];
 
-        if (KnownBicDirectory.TryGetValue(lookupKey, out var known) ||
-            KnownBicDirectory.TryGetValue(bic8, out known))
+        if (KnownBicDirectory.TryGetValue(normalised, out var known) ||
+            (normalised.Length == 11 && KnownBicDirectory.TryGetValue(bic8, out known)))
         {
             record.InstitutionName = known.InstitutionName;
             record.Country = known.Country;
@@ -195,7 +194,7 @@ public partial class SwiftBicClient
             if (response.IsSuccessStatusCode)
             {
                 var json = await response.Content.ReadAsStringAsync(ct);
-                var doc = JsonDocument.Parse(json);
+                using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
 
                 if (root.TryGetProperty("valid", out var validProp) && validProp.GetBoolean())
