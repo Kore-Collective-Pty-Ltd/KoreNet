@@ -146,10 +146,11 @@ namespace KoreNet.API.Controllers
         #region ULL Broadcast
 
         /// <summary>
-        /// Broadcast to the Universal Liquidity Ledger.
-        /// Called by orchestrator at: POST api/v1/ull/broadcast
+        /// Broadcast to the Universal Liquidity Ledger (settlement context).
+        /// Called by orchestrator at: POST api/v1/ull/broadcast/settlement
+        /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
-        [HttpPost("api/v1/ull/broadcast")]
+        [HttpPost("api/v1/ull/broadcast/settlement")]
         [AllowAnonymous]
         public Task<IActionResult> UllBroadcast([FromBody] UllBroadcastRequest request)
         {
