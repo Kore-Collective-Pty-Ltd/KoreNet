@@ -224,7 +224,7 @@ namespace KoreNet.API.Services
                     EntityName = "Kore Collective (Pty) Ltd",
                     RegistrationNumber = "2020/118214/07",
                     Platform = "KoreNet Open Banking Platform",
-                    Version = "77777.7.7",
+                    Version = "77.7.7",
                     BankBranding = request.BankName ?? "KoreNet",
                     StatementTitle = "Comprehensive Bank Statement - 90 Day Transaction History",
                     LickVariantBadges = LickVariants.ToList(),

@@ -150,7 +150,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KoreNet Payment Gateway",
                 status = "healthy",
-                version = "10.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -201,7 +201,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "PaymentGateway",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -221,7 +221,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "PaymentGateway",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

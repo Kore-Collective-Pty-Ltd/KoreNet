@@ -1069,7 +1069,7 @@ public class TeamsIntegrationController : ControllerBase
     }
 
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "TeamsIntegration", timestamp = DateTime.UtcNow, version = "77777.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "TeamsIntegration", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "TeamsIntegration", checks = new[] { "database", "cache", "messaging" } });

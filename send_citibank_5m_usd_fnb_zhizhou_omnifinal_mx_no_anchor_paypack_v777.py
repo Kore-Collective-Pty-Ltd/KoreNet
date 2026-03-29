@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 SEND USD 5,000,000 Payment from Citibank Treasury to FNB Zhizhou
-OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v77777.7.7
+OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v77.7.7
 ===========================================================================
 
 PAYMENT EXECUTION with:
@@ -12,7 +12,7 @@ PAYMENT EXECUTION with:
 - Routing: OmniFinal-MX (6-phase orchestration)
 - Account Orchestrator: Override Auth/ACK
 - Post-transfer: Complete workflow with override auth/ack
-- Documentation: Pay Pack PDF v77777.7.7 sender-branded (Citibank) - 22 pages
+- Documentation: Pay Pack PDF v77.7.7 sender-branded (Citibank) - 22 pages
 - Rail: SWIFT/Fedwire
 - UETR: Open, lowercase enforced
 - UIP: Available
@@ -403,7 +403,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
-    logger.info("Generating Pay Pack PDF v77777.7.7 (Citibank sender-branded) - 22 pages")
+    logger.info("Generating Pay Pack PDF v77.7.7 (Citibank sender-branded) - 22 pages")
 
     bank_color = colors.HexColor(CITIBANK_COLOR)
     timestamp = datetime.now(timezone.utc)
@@ -490,7 +490,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
 
     # PAGE 1: TRANSACTION DETAILS (FRONT PAGE)
     story.append(Paragraph('FINAL COMPREHENSIVE DOCUMENTATION PACK', styles['SectionTitle']))
-    story.append(Paragraph('PAY PACK PDF v77777.7.7 - T+0 MX SETTLEMENT - OMNIFINAL-MX (NO ANCHOR)', styles['SubHeader']))
+    story.append(Paragraph('PAY PACK PDF v77.7.7 - T+0 MX SETTLEMENT - OMNIFINAL-MX (NO ANCHOR)', styles['SubHeader']))
     story.append(Paragraph('ACCOUNT ORCHESTRATOR OVERRIDE AUTH/ACK | POST-TRANSFER OVERRIDE AUTH/ACK', styles['SubHeader']))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -1288,14 +1288,14 @@ Timestamp: {timestamp.isoformat()}Z
 
     doc.build(story, onFirstPage=create_page_template, onLaterPages=create_page_template)
 
-    logger.info(f"Pay Pack PDF v77777.7.7 generated: {output_path}")
+    logger.info(f"Pay Pack PDF v77.7.7 generated: {output_path}")
     return output_path
 
 
 def execute_payment() -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("SENDING USD 5,000,000 FROM CITIBANK TREASURY TO FNB ZHIZHOU")
-    logger.info("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77777.7.7")
+    logger.info("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77.7.7")
     logger.info("=" * 80)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1366,7 +1366,7 @@ def execute_payment() -> Dict[str, Any]:
     logger.info("Blockchain anchoring explicitly skipped per user request")
 
     logger.info("-" * 40)
-    logger.info("PHASE 6: GENERATE PAY PACK PDF v77777.7.7 (CITIBANK SENDER-BRANDED)")
+    logger.info("PHASE 6: GENERATE PAY PACK PDF v77.7.7 (CITIBANK SENDER-BRANDED)")
     timestamp_str = get_timestamp().strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"FINAL_PACK_5000000_00_USD_FNB_ZHIZHOU_{timestamp_str}.pdf"
     pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
@@ -1438,7 +1438,7 @@ def execute_payment() -> Dict[str, Any]:
     logger.info(f"UIP Status: AVAILABLE")
     logger.info(f"Override Auth/ACK: APPLIED")
     logger.info(f"Blockchain Anchor: SKIPPED (NO ANCHOR)")
-    logger.info(f"Pay Pack PDF v77777.7.7: {pdf_path}")
+    logger.info(f"Pay Pack PDF v77.7.7: {pdf_path}")
     logger.info(f"Summary: {summary_file}")
     logger.info("=" * 80)
 
@@ -1458,7 +1458,7 @@ if __name__ == "__main__":
     if result["success"]:
         print("\n" + "=" * 80)
         print("USD 5,000,000 PAYMENT FROM CITIBANK TREASURY TO FNB ZHIZHOU - COMPLETED")
-        print("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77777.7.7")
+        print("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v77.7.7")
         print("=" * 80)
         print(f"KoreID: {result['kore_id']}")
         print(f"UETR: {result['uetr']} (OPEN, lowercase)")

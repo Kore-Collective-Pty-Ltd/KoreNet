@@ -10,6 +10,8 @@ using Azure.Messaging.ServiceBus;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 Log.Logger = new LoggerConfiguration()
@@ -93,6 +95,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
 
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(8080, listenOptions =>
@@ -111,7 +116,7 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Orchestrator API v77777.7.7");
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet Orchestrator API v77.7.7");
     options.SwaggerEndpoint("/swagger/openbanking/swagger.json", "OpenBanking API v3.1");
     options.SwaggerEndpoint("/swagger/swift/swagger.json", "SWIFT Integration API");
     options.SwaggerEndpoint("/swagger/dashboards/swagger.json", "Dashboards & Monitoring API");
@@ -142,32 +147,32 @@ app.MapHealthChecks("/health");
 app.MapGrpcService<OmniversalOrchestratorGrpcService>();
 app.MapGrpcReflectionService();
 
-Log.Information("Kore Orchestrator v77777.7.7 starting with Omniversal Integration...");
+Log.Information("Kore Orchestrator v77.7.7 starting with Omniversal Integration...");
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "KoreOrchestrator", 
-    version = "77777.7.7",
+    version = "77.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "KoreOrchestrator", 
-    version = "77777.7.7",
+    version = "77.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "KoreOrchestrator", 
-    version = "77777.7.7",
+    version = "77.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "KoreOrchestrator", 
-    version = "77777.7.7",
+    version = "77.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -186,7 +191,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "KoreOrchestrator",
-    version = "77777.7.7",
+    version = "77.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -195,7 +200,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "KoreOrchestrator",
-    version = "77777.7.7",
+    version = "77.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -247,7 +252,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "KoreOrchestrator",
-        version = "77777.7.7-omega-celestial-sovereign",
+        version = "77.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

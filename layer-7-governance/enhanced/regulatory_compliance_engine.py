@@ -403,7 +403,7 @@ class RegulatoryComplianceEngine:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://localhost:6379")
+            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for compliance caching")
@@ -1316,7 +1316,7 @@ async def main():
         # Configuration
         config = {
             "database_url": "postgresql://localhost/korenet_compliance",
-            "redis_url": "redis://localhost:6379",
+            "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "worldcheck_api_key": "test-key",
             "ofac_api_endpoint": "https://api.ofac.gov",
             "fed_api_key": "test-fed-key",

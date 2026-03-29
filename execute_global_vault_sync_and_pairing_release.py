@@ -215,7 +215,7 @@ class GlobalVaultSyncAndPairingRelease:
         headers = {
             "x-uv-timestamp": timestamp,
             "x-uv-nonce": nonce,
-            "x-uv-version": "77777.7.7",
+            "x-uv-version": "77.7.7",
             "x-uv-mode": "OMNIVERSAL",
         }
         

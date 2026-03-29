@@ -541,7 +541,7 @@ class KorePaymentInterceptor:
                 visibility_broadcast=broadcast,
             )
             txn.paypack_path = paypack["filepath"]
-            sm.transition(PaymentState.PAYPACK_GENERATED, reason=f"PayPack v7777.7.7: {paypack['paypack_id']}")
+            sm.transition(PaymentState.PAYPACK_GENERATED, reason=f"PayPack v77.7.7: {paypack['paypack_id']}")
 
             # ── Step 15: Activate monitoring ────────────────────────
             self.monitoring_fabric.emit_event(
