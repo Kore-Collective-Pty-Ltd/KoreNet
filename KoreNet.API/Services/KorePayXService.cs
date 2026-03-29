@@ -147,7 +147,7 @@ namespace KoreNet.API.Services
         public async Task<PaymentRailStatus> GetPaymentRailStatusAsync(string railId)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new PaymentRailStatus { Success = true };
+            return new PaymentRailStatus();
         }
 
         public async Task<List<PaymentRail>> GetAvailablePaymentRailsAsync(string sourceCurrency, string targetCurrency)

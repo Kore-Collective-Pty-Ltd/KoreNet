@@ -136,14 +136,14 @@ namespace KoreNet.API.Services
         private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new (string Proof, List<string> KeyShards)();
+            return (string.Empty, new List<string>());
         }
 
         private async Task<(string Result, List<string> ParticipantSignatures)> ProcessQuantumMpcComputation(
             QuantumMpcRequest request, (string Proof, List<string> KeyShards) keyManagement)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new (string Result, List<string> ParticipantSignatures)();
+            return (string.Empty, new List<string>());
         }
 
         private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)

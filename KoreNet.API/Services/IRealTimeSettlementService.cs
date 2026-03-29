@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -13,6 +14,9 @@ namespace KoreNet.API.Services
 
     public class RealTimeSettlementService : IRealTimeSettlementService
     {
+        private readonly ILogger<RealTimeSettlementService> _logger;
+        public RealTimeSettlementService(ILogger<RealTimeSettlementService> logger) { _logger = logger; }
+
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
@@ -33,7 +37,7 @@ namespace KoreNet.API.Services
         public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new SettlementStatus { Success = true };
+            return new SettlementStatus();
         }
 
         public async Task<decimal> CalculateFinalityAsync(string transactionId)

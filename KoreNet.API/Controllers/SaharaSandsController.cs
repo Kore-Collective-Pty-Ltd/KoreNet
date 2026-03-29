@@ -23,35 +23,35 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetSaharaStatus()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new IActionResult { Success = true };
+            return Ok(new { success = true });
         }
 
         [HttpPost("initialize")]
         public async Task<IActionResult> InitializeSaharaSands()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new IActionResult { Success = true };
+            return Ok(new { success = true });
         }
 
         [HttpGet("tradex/status")]
         public async Task<IActionResult> GetTradeXStatus()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new IActionResult { Success = true };
+            return Ok(new { success = true });
         }
 
         [HttpPost("tradex/execute-trade")]
         public async Task<IActionResult> ExecuteTrade([FromBody] JsonElement tradeData)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new IActionResult { Success = true };
+            return Ok(new { success = true });
         }
 
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetSaharaDashboard()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new IActionResult { Success = true };
+            return Ok(new { success = true });
         }
 
         [HttpGet("health")]
