@@ -77,6 +77,16 @@ namespace KoreNet.API.Controllers
             "KoreSettlement", "MasterVault", "BALKC"
         };
 
+        private static readonly string[] LickVariants = new[]
+        {
+            "HMAC-SHA256", "HMAC-SHA512", "ED25519", "ECDSA-P256"
+        };
+
+        private static readonly string[] UvModes = new[]
+        {
+            "FULL", "PARTIAL", "BLANKET", "SELECTIVE"
+        };
+
         public GfoForcedOperationsController(
             ILogger<GfoForcedOperationsController> logger,
             FabricDbContext dbContext,
@@ -804,6 +814,29 @@ namespace KoreNet.API.Controllers
                 operationResult = operationSpecific,
                 status = "EXECUTED",
                 executedAt = timestamp
+            });
+        }
+
+        private IActionResult ExecuteForcedOperation(string operationName, int opNumber, JsonElement request, object operationSpecific)
+        {
+            return ExecuteForcedOperationAsync(operationName, opNumber, request, operationSpecific, HttpContext.RequestAborted).GetAwaiter().GetResult();
+        }
+
+        private async Task<IActionResult> GetPaymentsByStateAsync(string stateName, params string[] statusValues)
+        {
+            var items = await _dbContext.SettlementTransactions
+                .Where(t => statusValues.Contains(t.Status))
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(500)
+                .Select(t => new { t.Id, t.PaymentId, t.Status, t.Amount, t.Currency, t.CreatedAt })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                items,
+                total = items.Count,
+                state = stateName,
+                timestamp = DateTime.UtcNow
             });
         }
 

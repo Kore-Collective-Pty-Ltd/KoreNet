@@ -108,7 +108,7 @@ namespace KoreNet.API.Services
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new ZimbabweSystemStatus { Success = true };
+            return new ZimbabweSystemStatus();
         }
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)
