@@ -170,9 +170,10 @@ PASA_RAIL_GATEWAYS = {
     }
 }
 
-# Closed / deactivated accounts — must NEVER be used as source
+# Closed / deactivated / blocked accounts — must NEVER be used as source or beneficiary
 CLOSED_ACCOUNTS = {
-    "1560706448",  # Capitec personal account — closed
+    "1560706447",  # Capitec personal account — closed (reassigned to Capitec vault)
+    "50023258486",  # Investec nostro (IVESZAJJXXX) — do not use as source treasury
 }
 
 # Source Treasury presets — select via SOURCE_TREASURY_TYPE env var
