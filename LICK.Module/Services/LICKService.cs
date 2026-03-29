@@ -166,7 +166,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new MultiSigSession();
+            return new MultiSigSession("pending", request.DocumentHash, request.RequiredSignatures, 0, request.AuthorizedSigners, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, null);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -235,7 +235,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new NotarizationSession();
+            return new NotarizationSession("pending", request.DocumentHash, request.DocumentType, NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -304,7 +304,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new KeyPair();
+            return new KeyPair("pending", "", "", request.Algorithm, request.KeySize, DateTime.UtcNow, request.ExpiresAt);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -355,7 +355,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new Certificate();
+            return new Certificate("pending", request.Subject, "KoreCA", request.Type, DateTime.UtcNow, DateTime.UtcNow.Add(request.Validity), "pending", false);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
