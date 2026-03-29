@@ -26,7 +26,6 @@ compliance_audit_report_*.json
 .agents/
 # Exclude large non-.NET directories to speed up build context
 *.py
-src/
 wwwroot/
 korechain_dlt_integration_*/
 korenet_infrastructure/
