@@ -149,7 +149,7 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "10.7.7",
+    "server_version": "77.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node",
     "server_region": "Global Multi-Region",
     "server_status": "PRODUCTION_ACTIVE",

@@ -13,7 +13,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Global Force Release Service - Version 77777.7.7
+    /// Global Force Release Service - Version 77.7.7
     /// Implements global force release operations with override auth/ack for all vault types.
     /// Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
     /// Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
@@ -101,7 +101,7 @@ namespace Common.Fabric.Services
                 : request.IdempotencyKey;
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Starting operation {OperationId} with force context: " +
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Starting operation {OperationId} with force context: " +
                 "BypassPreservation={BypassPreservation}, BypassGate={BypassGate}, BypassHumanAck={BypassHumanAck}, " +
                 "BypassLickValidation={BypassLickValidation}, Actor={Actor}, Reason={Reason}",
                 operationId,
@@ -238,7 +238,7 @@ namespace Common.Fabric.Services
                 });
 
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77777.7.7: Operation {OperationId} completed - Status: {Status}, " +
+                    "GLOBAL_FORCE_RELEASE_V77.7.7: Operation {OperationId} completed - Status: {Status}, " +
                     "Processed: {Total}, Success: {Success}, Failed: {Failed}, Skipped: {Skipped}",
                     operationId, result.Status, result.TotalVaultsProcessed,
                     result.SuccessfulReleases, result.FailedReleases, result.SkippedReleases);
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77777.7.7: Operation {OperationId} failed", operationId);
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: Operation {OperationId} failed", operationId);
 
                 result.Status = "failed";
                 result.Success = false;
@@ -314,7 +314,7 @@ namespace Common.Fabric.Services
                     vaultId.Contains(pa, StringComparison.OrdinalIgnoreCase)))
                 {
                     _logger.LogInformation(
-                        "GLOBAL_FORCE_RELEASE_V77777.7.7: Skipping preserved vault {VaultId}", vaultId);
+                        "GLOBAL_FORCE_RELEASE_V77.7.7: Skipping preserved vault {VaultId}", vaultId);
 
                     result.Status = "skipped";
                     result.Success = false;
@@ -368,7 +368,7 @@ namespace Common.Fabric.Services
                 });
 
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77777.7.7: Released {Amount} {Currency} from vault {VaultId}",
+                    "GLOBAL_FORCE_RELEASE_V77.7.7: Released {Amount} {Currency} from vault {VaultId}",
                     releaseAmount, currency, vaultId);
 
                 return result;
@@ -376,7 +376,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
-                    "GLOBAL_FORCE_RELEASE_V77777.7.7: Failed to release vault {VaultId}", vaultId);
+                    "GLOBAL_FORCE_RELEASE_V77.7.7: Failed to release vault {VaultId}", vaultId);
 
                 result.Status = "failed";
                 result.Success = false;
@@ -396,7 +396,7 @@ namespace Common.Fabric.Services
                 throw new ArgumentException("Override reason is required for force release operations");
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Force context validated - Actor: {Actor}, Role: {Role}",
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Force context validated - Actor: {Actor}, Role: {Role}",
                 context.Actor, context.ActorRole);
         }
 
@@ -456,7 +456,7 @@ namespace Common.Fabric.Services
             }
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Identified {Count} target vault/currency combinations",
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Identified {Count} target vault/currency combinations",
                 targets.Count);
 
             return targets;
@@ -523,7 +523,7 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Executing release - Vault: {VaultId}, Type: {VaultType}, " +
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Executing release - Vault: {VaultId}, Type: {VaultType}, " +
                 "Amount: {Amount} {Currency}, Actor: {Actor}",
                 vaultId, vaultType, amount, currency, forceContext.Actor);
 
@@ -569,7 +569,7 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77777.7.7: Syncing {Count} vaults with master vault",
+                    "GLOBAL_FORCE_RELEASE_V77.7.7: Syncing {Count} vaults with master vault",
                     result.SuccessfulReleases);
 
                 syncResult.VaultsSynced = result.SuccessfulReleases;
@@ -585,7 +585,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77777.7.7: Master vault sync failed");
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: Master vault sync failed");
                 syncResult.Success = false;
                 syncResult.Error = ex.Message;
             }
@@ -608,7 +608,7 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77777.7.7: Broadcasting to {Count} ULL targets",
+                    "GLOBAL_FORCE_RELEASE_V77.7.7: Broadcasting to {Count} ULL targets",
                     DefaultUllTargets.Count);
 
                 foreach (var target in DefaultUllTargets)
@@ -641,7 +641,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77777.7.7: ULL broadcast failed");
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: ULL broadcast failed");
                 broadcastResult.Success = false;
             }
 
@@ -651,7 +651,7 @@ namespace Common.Fabric.Services
         private async Task ReinstatePairingsAsync(GlobalForceReleaseOperationResult result, CancellationToken ct)
         {
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Reinstating pairings for {Count} vaults",
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Reinstating pairings for {Count} vaults",
                 result.SuccessfulReleases);
 
             await _auditTrail.LogAsync("VaultPairingsReinstated", new
@@ -694,7 +694,7 @@ namespace Common.Fabric.Services
             }
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77777.7.7: Generated {Count} documents for operation {OperationId}",
+                "GLOBAL_FORCE_RELEASE_V77.7.7: Generated {Count} documents for operation {OperationId}",
                 documents.Count, result.OperationId);
 
             return documents;

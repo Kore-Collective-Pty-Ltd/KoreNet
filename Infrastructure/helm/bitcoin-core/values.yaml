@@ -41,7 +41,7 @@ persistence:
   enabled: true
   storageClass: "managed-premium"
   accessMode: ReadWriteOnce
-  size: 16Ti
+  size: 14Ti
   annotations:
     volume.beta.kubernetes.io/storage-class: "managed-premium"
 

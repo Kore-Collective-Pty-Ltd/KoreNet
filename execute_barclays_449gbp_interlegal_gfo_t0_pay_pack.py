@@ -3,7 +3,7 @@
 Barclays Treasury 449M GBP Transfer to INTERLEGAL CONSULTING GROUP LTD
 ======================================================================
 Execute GBP transfer from Barclays Treasury, run full GFO 16-operation protocol,
-post T+0 settlement completion, and generate Pay Pack PDF v77777.7.7.
+post T+0 settlement completion, and generate Pay Pack PDF v77.7.7.
 
 Beneficiary: INTERLEGAL CONSULTING GROUP LTD
 Bank: BARCLAYS BANK UK PLC
@@ -182,7 +182,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77777.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -462,7 +462,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v77777.7.7 PDF"""
+    """Generate comprehensive Pay Pack v77.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -588,7 +588,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V77777.7.7", styles["SubHeader"]))
+    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V77.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -1254,7 +1254,7 @@ TRACKING CODE: {tracking_code}"""
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v77777.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -1328,7 +1328,7 @@ def save_execution_summary(transfer_result, gfo_results, release_result, ledger_
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
             "pages": 23,
-            "template": "Pay Pack v77777.7.7 LOCKED",
+            "template": "Pay Pack v77.7.7 LOCKED",
         },
     }
 
@@ -1342,7 +1342,7 @@ def save_execution_summary(transfer_result, gfo_results, release_result, ledger_
 def main():
     print("=" * 80)
     print("BARCLAYS TREASURY 449M GBP -> INTERLEGAL CONSULTING GROUP LTD")
-    print("GFO PROTOCOL + T+0 SETTLEMENT + PAY PACK V77777.7.7")
+    print("GFO PROTOCOL + T+0 SETTLEMENT + PAY PACK V77.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")

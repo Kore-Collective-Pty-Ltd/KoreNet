@@ -409,7 +409,7 @@
       "korenet.pregenesisreadiness.application": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.PreGenesisReadiness.Core": "[7777.7.7, )",
+          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
@@ -417,15 +417,15 @@
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.pregenesisreadiness.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7777.7.7, )",
-          "KoreNet.PreGenesisReadiness.Application": "[7777.7.7, )",
-          "KoreNet.PreGenesisReadiness.Core": "[7777.7.7, )",
+          "KoreNet.Persistence.Postgres": "[77.7.7, )",
+          "KoreNet.PreGenesisReadiness.Application": "[77.7.7, )",
+          "KoreNet.PreGenesisReadiness.Core": "[77.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
