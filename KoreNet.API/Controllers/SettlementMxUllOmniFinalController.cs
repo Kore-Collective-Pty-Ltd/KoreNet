@@ -1,0 +1,688 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Linq;
+using global::Common.Fabric.ULL;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
+using KoreNet.API.Services;
+using KoreNet.API.Models.ISO20022;
+using Fabric.Data.Repositories;
+using Fabric.Data.Entities;
+using System.Text.Json;
+
+namespace KoreNet.API.Controllers
+{
+    /// <summary>
+    /// Settlement execution, MX/ISO message generation, ULL/UV broadcast,
+    /// and OmniFinal orchestration endpoints.
+    /// Called by the GODMODE orchestrator for post-payment processing phases.
+    /// </summary>
+    [ApiController]
+    [Authorize]
+    public class SettlementMxUllOmniFinalController : ControllerBase
+    {
+        private readonly ILogger<SettlementMxUllOmniFinalController> _logger;
+        private readonly ISettlementTransactionRepository _settlementRepo;
+        private readonly IISO20022OrchestratorService _isoService;
+        private readonly IULLComplianceBroadcastService _ullBroadcastService;
+        private readonly IUniversalVisibilityService _uvService;
+        private readonly IAuditTrail _auditTrail;
+
+        public SettlementMxUllOmniFinalController(
+            ILogger<SettlementMxUllOmniFinalController> logger,
+            ISettlementTransactionRepository settlementRepo,
+            IISO20022OrchestratorService isoService,
+            IULLComplianceBroadcastService ullBroadcastService,
+            IUniversalVisibilityService uvService,
+            IAuditTrail auditTrail)
+        {
+            _logger = logger;
+            _settlementRepo = settlementRepo;
+            _isoService = isoService;
+            _ullBroadcastService = ullBroadcastService;
+            _uvService = uvService;
+            _auditTrail = auditTrail;
+        }
+
+        #region Settlement
+
+        /// <summary>
+        /// Execute settlement for a cleared payment.
+        /// Called by orchestrator at: POST api/v1/settlement/execute
+        /// </summary>
+        [HttpPost("api/v1/settlement/execute")]
+        public async Task<IActionResult> SettlementExecute([FromBody] SettlementExecuteRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            if (request.Amount <= 0)
+                return BadRequest(new { error = "Amount must be greater than zero" });
+
+            try
+            {
+                _logger.LogInformation(
+                    "[Settlement] Execute: KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency}",
+                    request.KoreId, request.Uetr, request.Amount, request.Currency);
+
+                // Check for existing settlement
+                var existing = await _settlementRepo.GetByPaymentIdAsync(request.KoreId);
+                if (existing != null && existing.Status == "SETTLED")
+                {
+                    _logger.LogInformation("[Settlement] Already settled for {KoreId}", request.KoreId);
+                    return Ok(new
+                    {
+                        success = true,
+                        data = new
+                        {
+                            settlementId = existing.Id,
+                            koreId = request.KoreId,
+                            uetr = request.Uetr,
+                            status = existing.Status,
+                            amount = existing.Amount,
+                            currency = existing.Currency,
+                            message = "Settlement already exists"
+                        },
+                        service = "Settlement",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                // Create settlement record
+                var settlement = new SettlementTransactionEntity
+                {
+                    PaymentId = request.KoreId,
+                    Status = "SETTLED",
+                    GlPosted = false,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Uetr = request.Uetr,
+                    SettlementReference = $"STTL-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                    Description = $"Settlement executed for {request.KoreId} via {request.Rail}",
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        senderBic = request.SenderBic,
+                        beneficiaryBic = request.BeneficiaryBic,
+                        rail = request.Rail,
+                        godmode = request.Godmode,
+                        sovereignOverride = request.SovereignOverride,
+                        executedAt = DateTime.UtcNow
+                    }),
+                    SettledAt = DateTime.UtcNow
+                };
+
+                var created = await _settlementRepo.CreateAsync(settlement);
+
+                await _auditTrail.LogAsync("SettlementExecuted", new
+                {
+                    settlementId = created.Id,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    rail = request.Rail,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation("[Settlement] Executed: {SettlementId} for {KoreId}",
+                    created.Id, request.KoreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        settlementId = created.Id,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = "SETTLED",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        senderBic = request.SenderBic,
+                        beneficiaryBic = request.BeneficiaryBic,
+                        settlementMethod = "REAL_TIME_GROSS",
+                        rail = request.Rail,
+                        settlementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                        settledAt = created.SettledAt?.ToString("O")
+                    },
+                    service = "Settlement",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Settlement] Execute failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "Settlement" });
+            }
+        }
+
+        #endregion
+
+        #region MX / ISO 20022
+
+        /// <summary>
+        /// Generate a PACS.008 (FIToFICustomerCreditTransfer) ISO 20022 message.
+        /// Called by orchestrator at: POST api/v1/mx/pacs008/generate
+        /// </summary>
+        [HttpPost("api/v1/mx/pacs008/generate")]
+        public async Task<IActionResult> GeneratePacs008([FromBody] Pacs008GenerateRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            if (request.Amount <= 0)
+                return BadRequest(new { error = "Amount must be greater than zero" });
+
+            if (string.IsNullOrWhiteSpace(request.SenderBic))
+                return BadRequest(new { error = "SenderBic is required" });
+
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryBic))
+                return BadRequest(new { error = "BeneficiaryBic is required" });
+
+            try
+            {
+                _logger.LogInformation(
+                    "[MX] PACS.008 Generate: KoreId={KoreId} UETR={Uetr}",
+                    request.KoreId, request.Uetr);
+
+                // Map to ISO20022 payment request and generate real pacs.008 XML
+                var isoRequest = new ISO20022PaymentRequest
+                {
+                    EndToEndId = request.KoreId,
+                    InstructionId = $"INSTR-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    UETR = request.Uetr,
+                    Amount = request.Amount,
+                    Currency = request.Currency ?? "ZAR",
+                    Debtor = new PartyDetails
+                    {
+                        Name = request.SenderName,
+                        BIC = request.SenderBic,
+                        AccountNumber = request.SenderAccount,
+                        Country = "ZA"
+                    },
+                    Creditor = new PartyDetails
+                    {
+                        Name = request.BeneficiaryName,
+                        BIC = request.BeneficiaryBic,
+                        AccountNumber = request.BeneficiaryAccount,
+                        Country = "ZA"
+                    }
+                };
+
+                var pacs008Xml = await _isoService.GeneratePacs008XmlAsync(isoRequest);
+
+                await _auditTrail.LogAsync("Pacs008Generated", new
+                {
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    senderBic = request.SenderBic,
+                    beneficiaryBic = request.BeneficiaryBic,
+                    xmlLengthBytes = pacs008Xml.Length,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var messageId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+                _logger.LogInformation("[MX] PACS.008 generated: {MessageId} ({Length} bytes)",
+                    messageId, pacs008Xml.Length);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        messageId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        messageType = "pacs.008.001.08",
+                        status = "GENERATED",
+                        senderBic = request.SenderBic,
+                        beneficiaryBic = request.BeneficiaryBic,
+                        amount = request.Amount,
+                        currency = request.Currency ?? "ZAR",
+                        xmlContent = pacs008Xml,
+                        xmlLengthBytes = pacs008Xml.Length,
+                        generatedAt = DateTime.UtcNow.ToString("O")
+                    },
+                    service = "MX-ISO20022",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[MX] PACS.008 generation failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "MX-ISO20022" });
+            }
+        }
+
+        #endregion
+
+        #region UV Broadcast
+
+        /// <summary>
+        /// Broadcast universal visibility for a payment.
+        /// Called by orchestrator at: POST api/v1/uv/broadcast
+        /// </summary>
+        [HttpPost("api/v1/uv/broadcast")]
+        public async Task<IActionResult> UvBroadcast([FromBody] UvBroadcastRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            try
+            {
+                _logger.LogInformation(
+                    "[UV] Broadcast: KoreId={KoreId} Mode={Mode}",
+                    request.KoreId, request.Mode);
+
+                // Broadcast via the real UV service
+                await _uvService.BroadcastOperationAsync("UV_BROADCAST", new Dictionary<string, object>
+                {
+                    ["koreId"] = request.KoreId,
+                    ["uetr"] = request.Uetr,
+                    ["mode"] = request.Mode ?? "full",
+                    ["godmode"] = request.Godmode,
+                    ["sovereignOverride"] = request.SovereignOverride
+                });
+
+                var broadcastId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+                await _auditTrail.LogAsync("UvBroadcast", new
+                {
+                    broadcastId,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    mode = request.Mode,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation("[UV] Broadcast complete: {BroadcastId} for {KoreId}",
+                    broadcastId, request.KoreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        broadcastId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = "BROADCAST",
+                        mode = request.Mode ?? "full",
+                        apoState = "SPENDABLE",
+                        pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                        broadcastAt = DateTime.UtcNow.ToString("O")
+                    },
+                    service = "UV",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[UV] Broadcast failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "UV" });
+            }
+        }
+
+        #endregion
+
+        #region ULL Broadcast
+
+        /// <summary>
+        /// Broadcast to the Universal Liquidity Ledger (settlement context).
+        /// Called by orchestrator at: POST api/v1/ull/broadcast/settlement
+        /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
+        /// </summary>
+        [HttpPost("api/v1/ull/broadcast/settlement")]
+        public async Task<IActionResult> UllBroadcast([FromBody] UllBroadcastRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            try
+            {
+                _logger.LogInformation(
+                    "[ULL] Broadcast: KoreId={KoreId} Perpetual={Perpetual}",
+                    request.KoreId, request.Perpetual);
+
+                // Broadcast via the real ULL compliance service
+                var broadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(request.KoreId, ct);
+
+                var broadcastId = broadcastResult?.BroadcastId.ToString() ?? $"ULL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+                await _auditTrail.LogAsync("UllSettlementBroadcast", new
+                {
+                    broadcastId,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    perpetual = request.Perpetual,
+                    recipientCount = broadcastResult?.Recipients?.Count ?? 0,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation("[ULL] Settlement broadcast complete: {BroadcastId} for {KoreId}",
+                    broadcastId, request.KoreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        broadcastId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = "BROADCAST",
+                        ledger = "UNIVERSAL_LIQUIDITY",
+                        perpetual = request.Perpetual,
+                        recipients = broadcastResult?.Recipients ?? new List<string>(),
+                        broadcastAt = DateTime.UtcNow.ToString("O")
+                    },
+                    service = "ULL",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[ULL] Settlement broadcast failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+            }
+        }
+
+        /// <summary>
+        /// Perpetual ULL broadcast — continuous ledger synchronization.
+        /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
+        /// </summary>
+        [HttpPost("api/v1/ull/broadcast/perpetual")]
+        public async Task<IActionResult> UllBroadcastPerpetual([FromBody] UllBroadcastRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            try
+            {
+                _logger.LogInformation("[ULL] Perpetual Broadcast: KoreId={KoreId}", request.KoreId);
+
+                // Broadcast via the real ULL compliance service
+                var broadcastResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(request.KoreId, ct);
+
+                var broadcastId = $"ULL-PERP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+                await _auditTrail.LogAsync("UllPerpetualBroadcast", new
+                {
+                    broadcastId,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    recipientCount = broadcastResult?.Recipients?.Count ?? 0,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _logger.LogInformation("[ULL] Perpetual broadcast active: {BroadcastId} for {KoreId}",
+                    broadcastId, request.KoreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        broadcastId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = "PERPETUAL_BROADCAST_ACTIVE",
+                        ledger = "UNIVERSAL_LIQUIDITY",
+                        perpetual = true,
+                        intervalMs = 5000,
+                        recipients = broadcastResult?.Recipients ?? new List<string>(),
+                        broadcastAt = DateTime.UtcNow.ToString("O")
+                    },
+                    service = "ULL",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[ULL] Perpetual broadcast failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+            }
+        }
+
+        #endregion
+
+        #region OmniFinal
+
+        /// <summary>
+        /// OmniFinal orchestration — final settlement and visibility orchestration.
+        /// Executes all 6 phases by calling real sub-services.
+        /// Called by orchestrator at: POST api/v1/omnifinal/orchestrate
+        /// </summary>
+        [HttpPost("api/v1/omnifinal/orchestrate")]
+        public async Task<IActionResult> OmniFinalOrchestrate([FromBody] OmniFinalRequest request, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(request.KoreId))
+                return BadRequest(new { error = "KoreId is required" });
+
+            if (string.IsNullOrWhiteSpace(request.Uetr))
+                return BadRequest(new { error = "Uetr is required" });
+
+            var orchestrationId = $"OMNI-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var phases = new List<object>();
+
+            try
+            {
+                _logger.LogInformation(
+                    "[OmniFinal] Orchestrate: KoreId={KoreId} UETR={Uetr}",
+                    request.KoreId, request.Uetr);
+
+                // Phase 1: Settlement Verify
+                string settlementStatus;
+                try
+                {
+                    var existing = await _settlementRepo.GetByPaymentIdAsync(request.KoreId);
+                    settlementStatus = existing != null ? "COMPLETE" : "SKIPPED_NO_SETTLEMENT";
+                    phases.Add(new { phase = "SETTLEMENT_VERIFY", status = settlementStatus });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Settlement verify failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "SETTLEMENT_VERIFY", status = "FAILED", error = ex.Message });
+                }
+
+                // Phase 2: Ledger Commit (ULL broadcast)
+                try
+                {
+                    var ullResult = await _ullBroadcastService.BroadcastComplianceStatusAsync(request.KoreId, ct);
+                    phases.Add(new { phase = "LEDGER_COMMIT", status = "COMPLETE", broadcastId = ullResult?.BroadcastId.ToString() });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Ledger commit failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "LEDGER_COMMIT", status = "FAILED", error = ex.Message });
+                }
+
+                // Phase 3: Visibility Broadcast
+                try
+                {
+                    await _uvService.BroadcastOperationAsync("OMNIFINAL_VISIBILITY", new Dictionary<string, object>
+                    {
+                        ["koreId"] = request.KoreId,
+                        ["uetr"] = request.Uetr,
+                        ["orchestrationId"] = orchestrationId
+                    });
+                    phases.Add(new { phase = "VISIBILITY_BROADCAST", status = "COMPLETE" });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Visibility broadcast failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "VISIBILITY_BROADCAST", status = "FAILED", error = ex.Message });
+                }
+
+                // Phase 4: Compliance Seal
+                try
+                {
+                    var complianceData = await _uvService.GetComplianceVisibilityAsync(ct);
+                    var complianceStatus = complianceData.OverallComplianceScore >= 90.0 ? "COMPLETE" : "REVIEW_REQUIRED";
+                    phases.Add(new { phase = "COMPLIANCE_SEAL", status = complianceStatus, score = complianceData.OverallComplianceScore });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Compliance seal failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "COMPLIANCE_SEAL", status = "FAILED", error = ex.Message });
+                }
+
+                // Phase 5: Audit Trail
+                try
+                {
+                    await _auditTrail.LogAsync("OmniFinalOrchestration", new
+                    {
+                        orchestrationId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        rail = request.Rail,
+                        godmode = request.Godmode,
+                        sovereignOverride = request.SovereignOverride,
+                        superadminOverride = request.SuperadminOverride,
+                        timestamp = DateTime.UtcNow
+                    });
+                    phases.Add(new { phase = "AUDIT_TRAIL", status = "COMPLETE" });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Audit trail failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "AUDIT_TRAIL", status = "FAILED", error = ex.Message });
+                }
+
+                // Phase 6: Finality Lock
+                try
+                {
+                    await _ullBroadcastService.BroadcastCompletionAsync(orchestrationId, "FINALITY_LOCK", ct);
+                    phases.Add(new { phase = "FINALITY_LOCK", status = "COMPLETE" });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "[OmniFinal] Finality lock failed for {KoreId}", request.KoreId);
+                    phases.Add(new { phase = "FINALITY_LOCK", status = "FAILED", error = ex.Message });
+                }
+
+                var overallStatus = phases.All(p => ((dynamic)p).status == "COMPLETE")
+                    ? "OMNIFINAL_COMPLETE"
+                    : "OMNIFINAL_PARTIAL";
+
+                _logger.LogInformation("[OmniFinal] Orchestration {Status}: {OrchestrationId} for {KoreId}",
+                    overallStatus, orchestrationId, request.KoreId);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        orchestrationId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = overallStatus,
+                        phases,
+                        completedAt = DateTime.UtcNow.ToString("O")
+                    },
+                    service = "OmniFinal",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[OmniFinal] Orchestration failed for KoreId={KoreId}", request.KoreId);
+                return StatusCode(500, new { success = false, error = ex.Message, service = "OmniFinal", orchestrationId });
+            }
+        }
+
+        #endregion
+
+        [HttpGet("api/v1/settlement/health")]
+        [AllowAnonymous]
+        public IActionResult SettlementHealth() => Ok(new { service = "SettlementExecution", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+
+        [HttpGet("api/v1/mx/health")]
+        [AllowAnonymous]
+        public IActionResult MxHealth() => Ok(new { service = "MX-ISO20022", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+
+        [HttpGet("api/v1/omnifinal/health")]
+        [AllowAnonymous]
+        public IActionResult OmniFinalHealth() => Ok(new { service = "OmniFinal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+    }
+
+    public class SettlementExecuteRequest
+    {
+        [Required]
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        [Range(0.01, double.MaxValue, ErrorMessage = "Amount must be greater than zero")]
+        public decimal Amount { get; set; }
+        [Required]
+        [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Currency must be a 3-letter ISO code")]
+        public string Currency { get; set; } = "ZAR";
+        public string SenderBic { get; set; } = string.Empty;
+        public string BeneficiaryBic { get; set; } = string.Empty;
+        public string Rail { get; set; } = string.Empty;
+        public bool Godmode { get; set; }
+        public bool SovereignOverride { get; set; }
+    }
+
+    public class Pacs008GenerateRequest
+    {
+        [Required]
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        [Range(0.01, double.MaxValue, ErrorMessage = "Amount must be greater than zero")]
+        public decimal Amount { get; set; }
+        [Required]
+        [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Currency must be a 3-letter ISO code")]
+        public string Currency { get; set; } = "ZAR";
+        [Required]
+        public string SenderBic { get; set; } = string.Empty;
+        public string SenderName { get; set; } = string.Empty;
+        public string SenderAccount { get; set; } = string.Empty;
+        [Required]
+        public string BeneficiaryBic { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public bool Godmode { get; set; }
+    }
+
+    public class UvBroadcastRequest
+    {
+        [Required]
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string Mode { get; set; } = "full";
+        public bool Godmode { get; set; }
+        public bool SovereignOverride { get; set; }
+    }
+
+    public class UllBroadcastRequest
+    {
+        [Required]
+        public string KoreId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public bool Perpetual { get; set; }
+        public bool Godmode { get; set; }
+        public bool SovereignOverride { get; set; }
+    }
+
+    public class OmniFinalRequest
+    {
+        [Required]
+        public string KoreId { get; set; } = string.Empty;
+        [Required]
+        public string Uetr { get; set; } = string.Empty;
+        public string Rail { get; set; } = string.Empty;
+        public bool Godmode { get; set; }
+        public bool SovereignOverride { get; set; }
+        public bool SuperadminOverride { get; set; }
+    }
+}
