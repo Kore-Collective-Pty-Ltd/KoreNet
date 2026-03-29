@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Universal Abstraction Layer (UAL) Controller
     /// Provides unified access to all KoreNet Universal services through a single API
-    /// Version 77777.7.7 - Military-Sovereign Omniversal Universal Integration
+    /// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -599,7 +599,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 service = "Universal Abstraction Layer (UAL)",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -662,7 +662,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "UniversalAbstractionLayer",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -682,7 +682,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "UniversalAbstractionLayer",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

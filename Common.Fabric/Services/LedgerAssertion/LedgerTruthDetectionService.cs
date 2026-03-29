@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// LEDGER_TRUTH_DETECTION Service
-    /// Version: 77777.7.7
+    /// Version: 77.7.7
     /// 
     /// Implements listeners and correlators for:
     /// - MT103 / MT202 (SWIFT customer/bank transfers)

@@ -1,8 +1,8 @@
-replicaCount: 3
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korevault-credit-reconciliation
   pullPolicy: Always
-  tag: 77777.7.7
+  tag: 77.7.7
 imagePullSecrets:
 - name: acr-secret
 serviceAccount:
@@ -61,7 +61,7 @@ postgresql:
       enabled: true
       size: 100Gi
   readReplicas:
-    replicaCount: 2
+    replicaCount: 1
     persistence:
       enabled: true
       size: 100Gi

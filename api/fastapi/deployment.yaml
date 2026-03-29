@@ -5,7 +5,7 @@ metadata:
   namespace: default
   labels:
     app: korenet-fastapi
-    version: 10.7.7
+    version: 77.7.7
 spec:
   replicas: 2
   selector:
@@ -15,11 +15,11 @@ spec:
     metadata:
       labels:
         app: korenet-fastapi
-        version: 10.7.7
+        version: 77.7.7
     spec:
       containers:
       - name: korenet-fastapi
-        image: korenetsacr.azurecr.io/korenet-fastapi:10.7.7
+        image: korenetsacr.azurecr.io/korenet-fastapi:77.7.7
         ports:
         - containerPort: 8080
           name: http

@@ -18,6 +18,8 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System;
 using System.Net;
 using KoreCardGateway.Module;
+using KoreNet.Common.Extensions;
+using KoreNet.Common.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +32,9 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
@@ -85,6 +90,12 @@ catch (Exception ex)
 {
     var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
     startupLogger.LogError(ex, "Error applying database migrations");
+    // Publish migration error to Azure Service Bus event bus
+    var errorBus = app.Services.GetService<IErrorEventBus>();
+    if (errorBus != null)
+    {
+        await errorBus.PublishErrorAsync(ex, "Fabric.Data", "DatabaseMigration");
+    }
 }
 
 app.UseRouting();
@@ -105,7 +116,7 @@ app.MapGet("/", () => "Communication with gRPC endpoints must be made through a 
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     service = "Fabric.Data",
-    version = "77777.7.7",
+    version = "77.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
@@ -122,7 +133,7 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
             return Results.Ok(new { 
                 status = "ready", 
                 service = "Fabric.Data",
-                version = "77777.7.7",
+                version = "77.7.7",
                 database = "connected",
                 grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
                 timestamp = DateTime.UtcNow.ToString("o")
@@ -150,14 +161,14 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "alive", 
     service = "Fabric.Data",
-    version = "77777.7.7",
+    version = "77.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Fabric.Data",
-    version = "77777.7.7",
+    version = "77.7.7",
     uptime = Environment.TickCount64 / 1000,
     grpcServicesCount = 5,
     timestamp = DateTime.UtcNow.ToString("o")
@@ -166,7 +177,7 @@ app.MapGet("/metrics", () => Results.Ok(new {
 // Cross-integration endpoint for Sentinel monitoring
 app.MapGet("/api/fabric/status", () => Results.Ok(new {
     service = "Fabric.Data",
-    version = "77777.7.7",
+    version = "77.7.7",
     status = "operational",
     grpcServices = new {
         vault = "active",

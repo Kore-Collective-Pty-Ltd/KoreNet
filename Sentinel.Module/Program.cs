@@ -5,6 +5,7 @@ using Sentinel.Module.Grpc;
 using Sentinel.Module.Services;
 using Sentinel.Module.Services.Parsers;
 using Sentinel.Module.Workers;
+using KoreNet.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +33,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "Sentinel API",
-        Version = "7777.7.7",
+        Version = "77.7.7",
         Description = "KoreNet Sentinel - Evidence-driven transaction monitoring system"
     });
 });
@@ -43,6 +44,9 @@ builder.Services.AddGrpcReflection();
 
 // Add Application Insights
 builder.Services.AddApplicationInsightsTelemetry();
+
+// Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
+builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
 // Add DbContext - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")

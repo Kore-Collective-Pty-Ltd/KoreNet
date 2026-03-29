@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Investec Open Banking Controller
     /// Comprehensive API for Investec Open Banking integration with all LICK variants,
     /// UV (Universal Visibility), OmniVision, and Celestial Sovereign Quantum Audit
-    /// Version 77777.7.7 - PRODUCTION READY
+    /// Version 77.7.7 - PRODUCTION READY
     /// </summary>
     [ApiController]
     [Route("api/investec/openbanking")]
@@ -600,15 +600,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "InvestecOpenBanking", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "InvestecOpenBanking", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "77777.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

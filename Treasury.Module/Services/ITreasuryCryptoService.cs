@@ -6,7 +6,7 @@ namespace Treasury.Module.Services;
 
 /// <summary>
 /// Treasury Crypto Service Interface - Citi NY Treasury USD -> USDT TRC20 workflow.
-/// Version: 7777.7.7 - Production Grade
+/// Version: 77.7.7 - Production Grade
 /// </summary>
 public interface ITreasuryCryptoService
 {

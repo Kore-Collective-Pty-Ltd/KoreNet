@@ -110,8 +110,15 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    _logger.LogWarning("Service integration pending; returning default value.");
-                    return Guid.NewGuid().ToString();
+                    _logger.LogWarning("BlockchainAnchor not provided for MT103 transaction {TransactionRef}", data.TransactionReference);
+                    return new SwiftTemplateResult
+                    {
+                        Success = false,
+                        MessageType = "MT103",
+                        TransactionReference = data.TransactionReference ?? string.Empty,
+                        ErrorMessage = "BlockchainAnchor is required for sovereign MT103 generation",
+                        GeneratedAt = DateTime.UtcNow
+                    };
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 

@@ -1,10 +1,10 @@
-replicaCount: 3
+replicaCount: 1
 serviceAccount:
   create: false
   name: korenet-deploy
 image:
   repository: korenetsacr.azurecr.io/korecardorchestrator
-  tag: 77777.7.7
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP

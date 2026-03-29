@@ -10,7 +10,7 @@ for Nelmaimela Holdings (Pty) Ltd with:
 - Universal Settlement (T+0)
 - PASA Rails Logic (South African clearing)
 - Post-Transfer Workflow (release, dissolve, sync, broadcast, reinstate)
-- Comprehensive Pay Pack PDF v77777.7.7 Generation (ABSA receiver branded)
+- Comprehensive Pay Pack PDF v77.7.7 Generation (ABSA receiver branded)
 - Full LICK Authentication (all variants)
 - Full UV Mode Activation
 - Digital Notarization by BW Maiden and General Benjii
@@ -772,12 +772,12 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         }
 
     def generate_comprehensive_pdf(self, tx: Dict[str, Any]) -> str:
-        """Generate comprehensive Pay Pack PDF v77777.7.7 with ABSA branding"""
+        """Generate comprehensive Pay Pack PDF v77.7.7 with ABSA branding"""
         if not PDF_AVAILABLE:
             logger.warning("ReportLab not available - skipping PDF generation")
             return ""
         
-        logger.info("Generating Comprehensive Pay Pack PDF v77777.7.7 (ABSA Branded)...")
+        logger.info("Generating Comprehensive Pay Pack PDF v77.7.7 (ABSA Branded)...")
         
         BANK_COLOR = colors.HexColor(BENEFICIARY['bank_color'])
         value_date = self.timestamp.strftime('%Y-%m-%d')
@@ -811,7 +811,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
             canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO | Notary Public')
             
             canvas.setFont('Helvetica', 5)
-            canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v77777.7.7')
+            canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v77.7.7')
             
             canvas.restoreState()
 
@@ -852,7 +852,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         story = []
 
         # PAGE 1: TRANSACTION DETAILS
-        story.append(Paragraph('PAY PACK V77777.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
+        story.append(Paragraph('PAY PACK V77.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
         story.append(Paragraph('OMNIFINAL-MX T+0 SETTLEMENT - ABSA TREASURY', styles['SubHeader']))
         story.append(Spacer(1, 0.1*inch))
 
@@ -1144,7 +1144,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT
         # PAGE 12: BLACK SCREEN
         story.append(Paragraph('BLACK SCREEN - SYSTEM STATUS', styles['SectionTitle']))
         black_screen_content = f"""
-KORENET OMEGA ULTRA v77777.7.7 - SYSTEM STATUS
+KORENET OMEGA ULTRA v77.7.7 - SYSTEM STATUS
 ==========================================
 SESSION: {self.session_id}
 TIMESTAMP: {self.timestamp.isoformat()}
