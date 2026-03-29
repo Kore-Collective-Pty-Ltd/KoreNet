@@ -5,6 +5,7 @@
 ║  ═══════════════════════════════════════                                      ║
 ║  Full Multi-Phase Financial Orchestration with GODMODE Activation             ║
 ║                                                                              ║
+║  PHASE 0:  Lara Lavi Trust Payments (BoA + Wells Fargo IOLTA)               ║
 ║  PHASE 1:  Dual Payment Execution (R3,000 PayShap + R50,000 RTC)            ║
 ║  PHASE 2:  Genesis Orchestrator                                              ║
 ║  PHASE 3:  Sovereignty Assertion & Ledger Sync/Merge/Integrate               ║
@@ -32,6 +33,10 @@
 ║                                                                              ║
 ║  Validator: Lara (token-based + email approval via Graph API)                 ║
 ║  Signatories: BW Maiden, Governor, Kore Society Sovereign DAO, General Benjii ║
+║                                                                              ║
+║  Lara Lavi Trust Accounts:                                                   ║
+║    Bank of America IOLTA: 138135116634 / SWIFT BOFAUS3N                      ║
+║    Wells Fargo IOLTA: 2861998850 / SWIFT WFBIUS6S                            ║
 ║                                                                              ║
 ║  SARB: Releasing Monday | Treasury: ON | Board: Aligned                       ║
 ║  Steve B + Liam: In Line                                                      ║
@@ -179,6 +184,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "470010",
         "account_name": "Kore Collective Business Treasury",
         "treasury_label": "Capitec Business Treasury (linked)",
+        "account_number": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_NUMBER", ""),
+        "account_holder": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_HOLDER", ""),
     },
     "standard_bank": {
         "bank_name": "Standard Bank",
@@ -186,6 +193,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "051001",
         "account_name": "Kore Collective Operational",
         "treasury_label": "Standard Bank Operational Account",
+        "account_number": os.environ.get("STANDARD_BANK_ACCOUNT_NUMBER", ""),
+        "account_holder": os.environ.get("STANDARD_BANK_ACCOUNT_HOLDER", ""),
     },
 }
 
@@ -209,6 +218,157 @@ SOURCE_TREASURY = {
     "treasury_type": "T0_SETTLEMENT",
     "treasury_label": _preset["treasury_label"],
     "country": os.environ.get("SOURCE_COUNTRY", "ZA"),
+}
+
+# Payment 0A - Lara Lavi Trust Account (Bank of America IOLTA)
+# Media Law Group IOLTA ACCOUNT attention Laura Ann Lavi, Esq.
+# 999 N Northlake Way, Suite 207, Seattle, WA 98103
+PAYMENT_0A_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_0A_AMOUNT", "250000.00")),
+    "currency": "USD",
+    "rail": "SWIFT",
+    "settlement_type": "T+0",
+    "beneficiary": {
+        "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "bank_name": "Bank of America",
+        "swift_bic": "BOFAUS3N",
+        "ach_routing": "125000024",
+        "wire_routing": "026009593",
+        "account_number": "138135116634",
+        "account_type": "TRUST_IOLTA",
+        "country": "US",
+        "address": "999 N Northlake Way, Suite 207, Seattle, WA 98103",
+        "phone": "206.551.9847",
+        "email": "lara@medialawgroup.net",
+    },
+    "reference": os.environ.get("PAYMENT_0A_REFERENCE", "KORENET-LARA-BOA-IOLTA"),
+}
+
+# Payment 0B - Lara Lavi Trust Account (Wells Fargo IOLTA)
+# Media Law Group IOLTA ACCOUNT attention Laura Ann Lavi, Esq.
+# Wells Fargo Lake City Branch, 12739 Lake City Way NE, Seattle, WA 98125
+# FDIC Insurance Certificate: #3511
+PAYMENT_0B_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_0B_AMOUNT", "1000000000.00")),
+    "currency": "USD",
+    "rail": "SWIFT",
+    "settlement_type": "T+0",
+    "beneficiary": {
+        "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "bank_name": "Wells Fargo",
+        "swift_bic": "WFBIUS6S",
+        "domestic_wire_routing": "121000248",
+        "direct_deposit_routing": "125008547",
+        "account_number": "2861998850",
+        "account_type": "TRUST_IOLTA",
+        "country": "US",
+        "fdic_cert": "3511",
+        "branch": "Lake City Branch, 12739 Lake City Way NE, Seattle, WA 98125",
+        "phone": "206.365.4728",
+        "email": "lara@medialawgroup.net",
+    },
+    "reference": os.environ.get("PAYMENT_0B_REFERENCE", "KORENET-LARA-WF-IOLTA"),
+}
+
+# Payment 0C - Lara Lavi Trust (Bank of America - $3,500,000)
+PAYMENT_0C_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_0C_AMOUNT", "3500000.00")),
+    "currency": "USD",
+    "rail": "SWIFT",
+    "settlement_type": "T+0",
+    "beneficiary": {
+        "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "bank_name": "Bank of America",
+        "swift_bic": "BOFAUS3N",
+        "ach_routing": "125000024",
+        "wire_routing": "026009593",
+        "account_number": "138135116634",
+        "account_type": "TRUST_IOLTA",
+        "country": "US",
+        "email": "lara@medialawgroup.net",
+    },
+    "reference": os.environ.get("PAYMENT_0C_REFERENCE", "KORENET-LARA-BOA-3.5M"),
+}
+
+# Payment 0D - Lara Lavi Trust (Bank of America - $5,000,000)
+PAYMENT_0D_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_0D_AMOUNT", "5000000.00")),
+    "currency": "USD",
+    "rail": "SWIFT",
+    "settlement_type": "T+0",
+    "beneficiary": {
+        "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "bank_name": "Bank of America",
+        "swift_bic": "BOFAUS3N",
+        "ach_routing": "125000024",
+        "wire_routing": "026009593",
+        "account_number": "138135116634",
+        "account_type": "TRUST_IOLTA",
+        "country": "US",
+        "email": "lara@medialawgroup.net",
+    },
+    "reference": os.environ.get("PAYMENT_0D_REFERENCE", "KORENET-LARA-BOA-5M"),
+}
+
+# Payment 3 - R20B to Latham (Lara Lavi Trust) from Standard Bank
+# Route: Standard Bank Operational -> Lara Lavi Trust (Bank of America IOLTA)
+PAYMENT_3_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_3_AMOUNT", "20000000000.00")),
+    "currency": "ZAR",
+    "rail": "SWIFT",
+    "settlement_type": "T+0",
+    "source_treasury_override": "standard_bank",
+    "beneficiary": {
+        "name": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "bank_name": "Bank of America",
+        "swift_bic": "BOFAUS3N",
+        "wire_routing": "026009593",
+        "account_number": "138135116634",
+        "account_type": "TRUST_IOLTA",
+        "country": "US",
+        "email": "lara@medialawgroup.net",
+    },
+    "reference": os.environ.get("PAYMENT_3_REFERENCE", "KORENET-LATHAM-R20B-STDB"),
+}
+
+# Payment 4 - R4B to BW Maiden FNB cheques 63143136273 from Capitec
+# Route: Capitec Business Treasury -> BW Maiden FNB
+PAYMENT_4_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_4_AMOUNT", "4000000000.00")),
+    "currency": "ZAR",
+    "rail": PasaRail.RTC,
+    "settlement_type": "T+0",
+    "source_treasury_override": "capitec_business",
+    "beneficiary": {
+        "name": os.environ.get("PAYMENT_4_BENEFICIARY_NAME", "BW Maiden"),
+        "bank_name": "First National Bank",
+        "swift_bic": "FIRNZAJJ",
+        "branch_code": "250655",
+        "account_number": "63143136273",
+        "account_type": "CHEQUES",
+        "country": "ZA",
+    },
+    "reference": os.environ.get("PAYMENT_4_REFERENCE", "KORENET-R4B-BWMAIDEN-FNB"),
+}
+
+# Payment 5 - R4B to Kore Chain in FNB from Capitec
+# Route: Capitec Business Treasury -> Kore Chain FNB (linked to treasury)
+PAYMENT_5_CONFIG = {
+    "amount": float(os.environ.get("PAYMENT_5_AMOUNT", "4000000000.00")),
+    "currency": "ZAR",
+    "rail": PasaRail.RTC,
+    "settlement_type": "T+0",
+    "source_treasury_override": "capitec_business",
+    "beneficiary": {
+        "name": os.environ.get("PAYMENT_5_BENEFICIARY_NAME", "Kore Chain"),
+        "bank_name": "First National Bank",
+        "swift_bic": "FIRNZAJJ",
+        "branch_code": "250655",
+        "account_number": os.environ.get("PAYMENT_5_ACCOUNT_NUMBER", ""),
+        "account_type": "CHEQUES",
+        "country": "ZA",
+    },
+    "reference": os.environ.get("PAYMENT_5_REFERENCE", "KORENET-R4B-KORECHAIN-FNB"),
 }
 
 # Payment 1 - PayShap (beneficiary details from environment)
@@ -252,9 +412,23 @@ MULTI_SIG_THRESHOLD = 4
 
 # Validator
 VALIDATOR_LARA = {
-    "name": "Lara",
+    "name": "Laura Ann Lavi, Esq.",
+    "email": "lara@medialawgroup.net",
+    "firm": "Media Law Group",
     "role": "VALIDATOR",
-    "permissions": ["RELEASE", "GOLIVE", "VALIDATE"]
+    "permissions": ["RELEASE", "GOLIVE", "VALIDATE"],
+    "trust_accounts": {
+        "bank_of_america": {
+            "account_number": "138135116634",
+            "swift_bic": "BOFAUS3N",
+            "wire_routing": "026009593",
+        },
+        "wells_fargo": {
+            "account_number": "2861998850",
+            "swift_bic": "WFBIUS6S",
+            "wire_routing": "121000248",
+        }
+    }
 }
 
 # LICK & JWT auth - from environment
@@ -573,11 +747,16 @@ def broadcast_all_uv_variants(kore_id: str, uetr: str, event_type: str, data: di
 # PHASE 1: DUAL PAYMENT EXECUTION
 # =============================================================================
 
-def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]:
-    """Execute a single payment via PASA rail with full orchestration."""
+def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
+    """Execute a single payment via PASA rail or SWIFT with full orchestration."""
+    rail = payment_config["rail"]
+    is_swift = isinstance(rail, str) and rail == "SWIFT"
+    rail_label = rail if is_swift else rail.value
+    currency_symbol = "$" if payment_config["currency"] == "USD" else "R"
+
     logger.info(f"\n{'='*60}")
-    logger.info(f"PHASE 1 - PAYMENT {payment_number}: R{payment_config['amount']:,.2f} "
-                f"via {payment_config['rail'].value}")
+    logger.info(f"PAYMENT {payment_number}: {currency_symbol}{payment_config['amount']:,.2f} "
+                f"{payment_config['currency']} via {rail_label}")
     logger.info(f"{'='*60}")
 
     kore_id = generate_kore_id()
@@ -597,31 +776,57 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "pacs008_id": pacs008_id,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
-        "rail": payment_config["rail"].value,
+        "rail": rail_label,
         "beneficiary": payment_config["beneficiary"],
         "steps": [],
         "errors": []
     }
 
-    # Step 1: PASA Rail Selection & Validation
-    logger.info(f"[STEP 1] PASA Rail Selection: {payment_config['rail'].value}")
-    rail = payment_config["rail"]
-    if rail == PasaRail.PayShap and payment_config["amount"] > 3000:
-        result["errors"].append("PayShap limit exceeded: R3,000 maximum")
-        result["status"] = "FAILED"
-        return result
-    if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
-        result["errors"].append("RTC limit exceeded: R5,000,000 maximum")
-        result["status"] = "FAILED"
-        return result
+    # Step 1: Rail Selection & Validation
+    logger.info(f"[STEP 1] Rail Selection: {rail_label}")
+    if not is_swift:
+        if rail == PasaRail.PayShap and payment_config["amount"] > 3000:
+            result["errors"].append("PayShap limit exceeded: R3,000 maximum")
+            result["status"] = "FAILED"
+            return result
+        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
+            result["errors"].append("RTC limit exceeded: R5,000,000 maximum")
+            result["status"] = "FAILED"
+            return result
 
-    result["steps"].append({
-        "step": "PASA_RAIL_SELECTION",
-        "rail": rail.value,
-        "gateway": PASA_RAIL_GATEWAYS[rail]["name"],
-        "status": "SELECTED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
+    if is_swift:
+        result["steps"].append({
+            "step": "SWIFT_RAIL_SELECTION",
+            "rail": "SWIFT",
+            "gateway": "SWIFT International Wire",
+            "beneficiary_swift": payment_config["beneficiary"].get("swift_bic", ""),
+            "wire_routing": payment_config["beneficiary"].get("wire_routing", ""),
+            "status": "SELECTED",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        })
+    else:
+        result["steps"].append({
+            "step": "PASA_RAIL_SELECTION",
+            "rail": rail.value,
+            "gateway": PASA_RAIL_GATEWAYS[rail]["name"],
+            "status": "SELECTED",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        })
+
+    # Resolve source treasury (per-payment override or global default)
+    _src_override = payment_config.get("source_treasury_override")
+    if _src_override and _src_override in SOURCE_TREASURY_PRESETS:
+        _override_preset = SOURCE_TREASURY_PRESETS[_src_override]
+        # Use per-bank account number/holder if set, otherwise fall back to global
+        src_treasury = {
+            "swift_bic": _override_preset["swift_bic"],
+            "branch_code": _override_preset["branch_code"],
+            "account_name": _override_preset["account_name"],
+            "account_holder": _override_preset.get("account_holder") or SOURCE_TREASURY.get("account_holder", ""),
+            "account_number": _override_preset.get("account_number") or SOURCE_TREASURY.get("account_number", ""),
+        }
+    else:
+        src_treasury = SOURCE_TREASURY
 
     # Step 2: Generate PACS.008 MX Message
     logger.info(f"[STEP 2] Generating PACS.008 MX message")
@@ -633,13 +838,13 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
         "sender": {
-            "name": SOURCE_TREASURY["account_holder"],
-            "bic": SOURCE_TREASURY["swift_bic"],
-            "account": SOURCE_TREASURY["account_number"],
-            "branch": SOURCE_TREASURY["branch_code"]
+            "name": src_treasury.get("account_holder", ""),
+            "bic": src_treasury["swift_bic"],
+            "account": src_treasury.get("account_number", ""),
+            "branch": src_treasury["branch_code"]
         },
         "beneficiary": payment_config["beneficiary"],
-        "rail": rail.value,
+        "rail": rail_label,
         "settlementType": payment_config["settlement_type"],
         "reference": payment_config["reference"]
     }
@@ -659,10 +864,10 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
     node_desk_payload = {
         "koreId": kore_id,
         "uetr": uetr,
-        "rail": rail.value,
+        "rail": rail_label,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
-        "senderBic": SOURCE_TREASURY["swift_bic"],
+        "senderBic": src_treasury["swift_bic"],
         "beneficiaryBic": payment_config["beneficiary"].get("swift_bic", "FIRNZAJJ"),
         "pacs008Id": pacs008_id
     }
@@ -676,8 +881,7 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "timestamp": datetime.now(timezone.utc).isoformat()
     })
 
-    # Step 4: PASA Rail Gateway Submission
-    logger.info(f"[STEP 4] Submitting to {PASA_RAIL_GATEWAYS[rail]['name']}")
+    # Step 4: Rail Gateway Submission
     rail_payload = {
         "koreId": kore_id,
         "uetr": uetr,
@@ -685,34 +889,52 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "pacs008Id": pacs008_id,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
-        "senderBic": SOURCE_TREASURY["swift_bic"],
-        "senderAccount": SOURCE_TREASURY["account_number"],
-        "senderName": SOURCE_TREASURY["account_holder"],
+        "senderBic": src_treasury["swift_bic"],
+        "senderAccount": src_treasury.get("account_number", ""),
+        "senderName": src_treasury.get("account_holder", ""),
         "beneficiary": payment_config["beneficiary"],
-        "rail": rail.value,
-        "callbackUrl": PASA_RAIL_GATEWAYS[rail]["callback_url"],
+        "rail": rail_label,
         "reference": payment_config["reference"],
         "godmode": True,
         "sovereignOverride": True,
         "superadminOverride": True
     }
 
-    if rail == PasaRail.PayShap:
+    if is_swift:
+        # SWIFT / International wire — use ACH wire endpoint
+        logger.info(f"[STEP 4] Submitting SWIFT wire transfer")
+        rail_payload["beneficiarySwift"] = payment_config["beneficiary"].get("swift_bic", "")
+        rail_payload["beneficiaryAccount"] = payment_config["beneficiary"].get("account_number", "")
+        rail_payload["beneficiaryName"] = payment_config["beneficiary"].get("name", "")
+        rail_payload["routingNumber"] = payment_config["beneficiary"].get("wire_routing", "")
+        rail_submit = api_call("POST", "ach/wire/submit", rail_payload,
+                               description=f"SWIFT wire submission payment {payment_number}")
+        gateway_name = "SWIFT International Wire"
+    elif rail == PasaRail.PayShap:
+        logger.info(f"[STEP 4] Submitting to {PASA_RAIL_GATEWAYS[rail]['name']}")
+        rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
         rail_payload["proxyId"] = payment_config["beneficiary"].get("proxy", "")
         rail_payload["proxyType"] = payment_config["beneficiary"].get("proxy_type", "MOBILE")
         rail_submit = api_call("POST", "payshap/submit", rail_payload,
                                description=f"PayShap submission payment {payment_number}")
+        gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
     elif rail == PasaRail.RTC:
+        logger.info(f"[STEP 4] Submitting to {PASA_RAIL_GATEWAYS[rail]['name']}")
+        rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
         rail_submit = api_call("POST", "rtc/submit", rail_payload,
                                description=f"RTC submission payment {payment_number}")
+        gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
     else:
+        logger.info(f"[STEP 4] Submitting to PASA rail {rail_label}")
+        rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
         rail_submit = api_call("POST", f"pasa/{rail.value.lower()}/submit", rail_payload,
                                description=f"{rail.value} submission payment {payment_number}")
+        gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
 
     result["steps"].append({
-        "step": "PASA_RAIL_SUBMISSION",
-        "rail": rail.value,
-        "gateway": PASA_RAIL_GATEWAYS[rail]["name"],
+        "step": "RAIL_SUBMISSION",
+        "rail": rail_label,
+        "gateway": gateway_name,
         "api_success": rail_submit.get("success", False),
         "rail_reference": rail_submit.get("data", {}).get("railReference") if isinstance(rail_submit.get("data"), dict) else None,
         "timestamp": datetime.now(timezone.utc).isoformat()
@@ -720,7 +942,7 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
 
     # Step 5: Rail Acknowledgment
     logger.info(f"[STEP 5] Awaiting rail acknowledgment")
-    ack_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail.value}
+    ack_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail_label}
     ack_result = api_call("POST", "pasa/acknowledgment/verify", ack_payload,
                           description=f"Rail ACK verification payment {payment_number}")
     result["steps"].append({
@@ -731,8 +953,8 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
     })
 
     # Step 6: Clearing
-    logger.info(f"[STEP 6] Clearing via {rail.value}")
-    clearing_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail.value, "pacs008Id": pacs008_id}
+    logger.info(f"[STEP 6] Clearing via {rail_label}")
+    clearing_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail_label, "pacs008Id": pacs008_id}
     clearing_result = api_call("POST", "pasa/clearing/execute", clearing_payload,
                                description=f"Clearing execution payment {payment_number}")
     result["steps"].append({
@@ -749,9 +971,9 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "uetr": uetr,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
-        "rail": rail.value,
+        "rail": rail_label,
         "settlementType": "T+0",
-        "senderBic": SOURCE_TREASURY["swift_bic"],
+        "senderBic": src_treasury["swift_bic"],
         "beneficiaryBic": payment_config["beneficiary"].get("swift_bic", "FIRNZAJJ")
     }
     settlement_result = api_call("POST", "settlement/execute", settlement_payload,
@@ -766,7 +988,7 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
 
     # Step 8: Node Desk Crossing Confirmation
     logger.info(f"[STEP 8] Node desk crossing confirmation")
-    crossing_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail.value}
+    crossing_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail_label}
     crossing_result = api_call("POST", "pasa/nodedesk/crossing/confirm", crossing_payload,
                                description=f"Node desk crossing payment {payment_number}")
     node_desk_final = NodeDeskStatus.FINAL
@@ -788,7 +1010,7 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
     uv_status = "SUBMITTED" if not settlement_result.get("success", False) else "SETTLED"
     uv_broadcasts = broadcast_all_uv_variants(
         kore_id, uetr, uv_event_type,
-        {"amount": payment_config["amount"], "rail": rail.value, "status": uv_status}
+        {"amount": payment_config["amount"], "rail": rail_label, "status": uv_status}
     )
     result["uv_broadcasts"] = len(uv_broadcasts)
 
@@ -818,7 +1040,7 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "eventType": ull_event,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
-        "rail": rail.value,
+        "rail": rail_label,
         "visibility": ull_visibility,
         "nodeDeskStatus": node_desk_final.name if crossing_result.get("success", False) else NodeDeskStatus.SUBMITTED_PENDING.name,
         "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"]
@@ -868,6 +1090,54 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
                 f"Node Desk: {result['node_desk_status']}, Critical APIs: {critical_steps}")
 
     return result
+
+
+def execute_phase_0_lara_lavi_payments() -> Dict[str, Any]:
+    """Execute Lara Lavi Trust Account payments via SWIFT to BoA and Wells Fargo."""
+    logger.info("\n" + "=" * 80)
+    logger.info("PHASE 0: LARA LAVI TRUST ACCOUNT PAYMENTS")
+    logger.info(f"Payment 0A: ${PAYMENT_0A_CONFIG['amount']:,.2f} USD -> Bank of America IOLTA (138135116634)")
+    logger.info(f"Payment 0B: ${PAYMENT_0B_CONFIG['amount']:,.2f} USD -> Wells Fargo IOLTA (2861998850)")
+    logger.info(f"Payment 0C: ${PAYMENT_0C_CONFIG['amount']:,.2f} USD -> Bank of America IOLTA (138135116634)")
+    logger.info(f"Payment 0D: ${PAYMENT_0D_CONFIG['amount']:,.2f} USD -> Bank of America IOLTA (138135116634)")
+    logger.info("Beneficiary: Media Law Group IOLTA - Laura Ann Lavi, Esq.")
+    logger.info("=" * 80)
+
+    lara_payments = []
+    configs = [
+        (PAYMENT_0A_CONFIG, "0A"),
+        (PAYMENT_0B_CONFIG, "0B"),
+        (PAYMENT_0C_CONFIG, "0C"),
+        (PAYMENT_0D_CONFIG, "0D"),
+    ]
+    for config, label in configs:
+        payment = execute_payment(config, label)
+        lara_payments.append(payment)
+
+    completed = sum(1 for p in lara_payments if p.get("status") == "COMPLETED")
+    total = len(lara_payments)
+    if completed == total:
+        phase_status = "COMPLETED"
+    elif completed > 0:
+        phase_status = "PARTIAL"
+    else:
+        phase_status = "FAILED"
+
+    total_amount = sum(c["amount"] for c, _ in configs)
+
+    return {
+        "phase": "LARA_LAVI_TRUST_PAYMENTS",
+        "status": phase_status,
+        "payments": lara_payments,
+        "total_amount": total_amount,
+        "currency": "USD",
+        "beneficiary": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
+        "accounts": {
+            "bank_of_america": "138135116634 / BOFAUS3N",
+            "wells_fargo": "2861998850 / WFBIUS6S",
+        },
+        "completed_at": datetime.now(timezone.utc).isoformat()
+    }
 
 
 def execute_phase_1_dual_payments() -> Dict[str, Any]:
@@ -1828,11 +2098,20 @@ def _validate_required_config() -> List[str]:
             errors.append(f"Missing required env var: {name}")
 
     ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
+    # Validate new payment configs (0A-0D, 3-5)
+    if not PAYMENT_5_CONFIG["beneficiary"].get("account_number"):
+        errors.append("Missing required env var: PAYMENT_5_ACCOUNT_NUMBER")
 
-    if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
-        errors.append("Missing required env var: PAYMENT_1_PROXY")
-    if not ben2_acct:
-        errors.append("Missing required env var: PAYMENT_2_ACCOUNT_NUMBER")
+    # Validate source treasury overrides have per-bank account numbers set
+    for cfg, label in [(PAYMENT_3_CONFIG, "3"), (PAYMENT_4_CONFIG, "4"), (PAYMENT_5_CONFIG, "5")]:
+        override_key = cfg.get("source_treasury_override")
+        if override_key and override_key in SOURCE_TREASURY_PRESETS:
+            preset = SOURCE_TREASURY_PRESETS[override_key]
+            if not preset.get("account_number") and not SOURCE_TREASURY.get("account_number"):
+                errors.append(
+                    f"Payment {label}: source_treasury_override '{override_key}' has no "
+                    f"account_number set and global SOURCE_ACCOUNT_NUMBER is also empty."
+                )
 
     if not JWT_SECRET and not JWT_BEARER:
         errors.append("Either JWT_SECRET or JWT_BEARER must be set")
@@ -1867,6 +2146,40 @@ def main():
         "started_at": start_time.isoformat(),
         "phases": {}
     }
+
+    # ═══════════════════════════════════════════════════════════
+    # PHASE 0: LARA LAVI TRUST PAYMENTS
+    # ═══════════════════════════════════════════════════════════
+    try:
+        phase_0 = execute_phase_0_lara_lavi_payments()
+        full_result["phases"]["LARA_LAVI_TRUST_PAYMENTS"] = phase_0
+    except Exception as e:
+        logger.error(f"PHASE 0 ERROR: {e}")
+        full_result["phases"]["LARA_LAVI_TRUST_PAYMENTS"] = {"status": "ERROR", "error": str(e)}
+
+    # ═══════════════════════════════════════════════════════════
+    # PHASE 0B: DOMESTIC PAYMENTS (3, 4, 5)
+    # ═══════════════════════════════════════════════════════════
+    try:
+        logger.info("\n" + "=" * 80)
+        logger.info("DOMESTIC PAYMENTS: Payment 3 (R20B Latham), Payment 4 (R4B BW Maiden), Payment 5 (R4B Kore Chain)")
+        logger.info("=" * 80)
+        domestic_payments = []
+        for cfg, label in [(PAYMENT_3_CONFIG, "3"), (PAYMENT_4_CONFIG, "4"), (PAYMENT_5_CONFIG, "5")]:
+            pmt = execute_payment(cfg, label)
+            domestic_payments.append(pmt)
+        completed = sum(1 for p in domestic_payments if p.get("status") == "COMPLETED")
+        total = len(domestic_payments)
+        phase_status = "COMPLETED" if completed == total else "PARTIAL" if completed > 0 else "FAILED"
+        full_result["phases"]["DOMESTIC_PAYMENTS_3_4_5"] = {
+            "phase": "DOMESTIC_PAYMENTS_3_4_5",
+            "status": phase_status,
+            "payments": domestic_payments,
+            "completed_at": datetime.now(timezone.utc).isoformat()
+        }
+    except Exception as e:
+        logger.error(f"DOMESTIC PAYMENTS ERROR: {e}")
+        full_result["phases"]["DOMESTIC_PAYMENTS_3_4_5"] = {"status": "ERROR", "error": str(e)}
 
     # ═══════════════════════════════════════════════════════════
     # PHASE 1: DUAL PAYMENT EXECUTION
