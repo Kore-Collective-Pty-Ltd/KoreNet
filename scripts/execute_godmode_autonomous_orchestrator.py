@@ -175,6 +175,12 @@ PASA_RAIL_GATEWAYS = {
     }
 }
 
+# Closed / deactivated / blocked accounts — must NEVER be used as source or beneficiary
+CLOSED_ACCOUNTS = {
+    "1560706447",  # Capitec personal account — closed (reassigned to Capitec vault)
+    "50023258486",  # Investec nostro (IVESZAJJXXX) — do not use as source treasury
+}
+
 # Source Treasury presets — select via SOURCE_TREASURY_TYPE env var
 # Valid options: "capitec_business" (default), "standard_bank"
 SOURCE_TREASURY_PRESETS = {
@@ -789,8 +795,8 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             result["errors"].append("PayShap limit exceeded: R3,000 maximum")
             result["status"] = "FAILED"
             return result
-        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000_000_000:
-            result["errors"].append("RTC limit exceeded for GODMODE: sovereign override applied")
+        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
+            result["errors"].append("RTC limit exceeded: R5,000,000 maximum")
             result["status"] = "FAILED"
             return result
 
@@ -2097,11 +2103,43 @@ def _validate_required_config() -> List[str]:
         if not value:
             errors.append(f"Missing required env var: {name}")
 
+    # Block closed / deactivated accounts
+    source_acct = SOURCE_TREASURY["account_number"]
+    if source_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"SOURCE_ACCOUNT_NUMBER '{source_acct}' is a closed account and cannot be used. "
+            f"Use Capitec Business Treasury (linked) or Standard Bank operational account instead."
+        )
+
     if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
         errors.append("Missing required env var: PAYMENT_1_PROXY")
+    ben1_acct = PAYMENT_1_CONFIG["beneficiary"].get("account_number", "")
+    if ben1_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"PAYMENT_1_ACCOUNT_NUMBER '{ben1_acct}' is a closed account and cannot be used."
+        )
     ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
     if not ben2_acct:
         errors.append("Missing required env var: PAYMENT_2_ACCOUNT_NUMBER")
+    if ben2_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"PAYMENT_2_ACCOUNT_NUMBER '{ben2_acct}' is a closed account and cannot be used."
+        )
+
+    # Validate new payment configs (0A-0D, 3-5)
+    if not PAYMENT_5_CONFIG["beneficiary"].get("account_number"):
+        errors.append("Missing required env var: PAYMENT_5_ACCOUNT_NUMBER")
+
+    # Validate source treasury overrides have per-bank account numbers set
+    for cfg, label in [(PAYMENT_3_CONFIG, "3"), (PAYMENT_4_CONFIG, "4"), (PAYMENT_5_CONFIG, "5")]:
+        override_key = cfg.get("source_treasury_override")
+        if override_key and override_key in SOURCE_TREASURY_PRESETS:
+            preset = SOURCE_TREASURY_PRESETS[override_key]
+            if not preset.get("account_number") and not SOURCE_TREASURY.get("account_number"):
+                errors.append(
+                    f"Payment {label}: source_treasury_override '{override_key}' has no "
+                    f"account_number set and global SOURCE_ACCOUNT_NUMBER is also empty."
+                )
 
     if not JWT_SECRET and not JWT_BEARER:
         errors.append("Either JWT_SECRET or JWT_BEARER must be set")

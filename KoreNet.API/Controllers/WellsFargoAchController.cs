@@ -35,7 +35,6 @@ namespace KoreNet.API.Controllers
         /// Production endpoint: https://api.wellsfargo.com/ach/v2/payments/direct-debits
         /// </summary>
         [HttpPost("submit-direct-debit")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WellsFargoAchDirectDebitResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -86,7 +85,6 @@ namespace KoreNet.API.Controllers
         /// Query the status of an ACH payment
         /// </summary>
         [HttpPost("payment-status")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WellsFargoAchPaymentStatusResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -121,7 +119,6 @@ namespace KoreNet.API.Controllers
         /// Submit a batch of ACH direct debit payments
         /// </summary>
         [HttpPost("submit-batch")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WellsFargoAchBatchResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -172,7 +169,6 @@ namespace KoreNet.API.Controllers
         /// Transfer funds from KoreNet vault to external account via Wells Fargo ACH
         /// </summary>
         [HttpPost("vault-to-account")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(WellsFargoVaultToAccountResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -521,9 +517,15 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ach/submit
         /// </summary>
         [HttpPost("api/v1/ach/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> AchSubmit([FromBody] AchTransactionRequest request)
         {
+            if (request.Amount <= 0)
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "Amount must be greater than zero" }));
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryAccount))
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "BeneficiaryAccount is required" }));
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryName))
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "BeneficiaryName is required" }));
+
             _logger.LogInformation(
                 "[ACH] Submit: KoreId={KoreId} Amount={Amount} {Currency} Routing={RoutingNumber}",
                 request.KoreId, request.Amount, request.Currency, request.RoutingNumber);
@@ -564,7 +566,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ach/status
         /// </summary>
         [HttpPost("api/v1/ach/status")]
-        [AllowAnonymous]
         public Task<IActionResult> AchStatus([FromBody] AchStatusRequest request)
         {
             _logger.LogInformation("[ACH] Status: TransactionId={TransactionId}", request.TransactionId);
@@ -592,9 +593,17 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ach/wire/submit
         /// </summary>
         [HttpPost("api/v1/ach/wire/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> WireSubmit([FromBody] AchTransactionRequest request)
         {
+            if (request.Amount <= 0)
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "Amount must be greater than zero" }));
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryAccount))
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "BeneficiaryAccount is required" }));
+            if (string.IsNullOrWhiteSpace(request.BeneficiaryName))
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "BeneficiaryName is required" }));
+            if (string.IsNullOrWhiteSpace(request.BeneficiarySwift))
+                return Task.FromResult<IActionResult>(BadRequest(new { success = false, error = "BeneficiarySwift is required for wire transfers" }));
+
             _logger.LogInformation(
                 "[ACH/Wire] Submit: KoreId={KoreId} Amount={Amount} {Currency} SWIFT={Swift}",
                 request.KoreId, request.Amount, request.Currency, request.BeneficiarySwift);
@@ -635,7 +644,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ach/fedwire/submit
         /// </summary>
         [HttpPost("api/v1/ach/fedwire/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> FedwireSubmit([FromBody] AchTransactionRequest request)
         {
             _logger.LogInformation(
