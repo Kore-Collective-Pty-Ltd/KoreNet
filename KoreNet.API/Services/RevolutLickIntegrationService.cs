@@ -1060,6 +1060,8 @@ namespace KoreNet.API.Services
         public decimal SourceAmount { get; set; }
         public string SourceCurrency { get; set; } = string.Empty;
         public string TargetCurrency { get; set; } = string.Empty;
+        public string FromCurrency => SourceCurrency;
+        public string ToCurrency => TargetCurrency;
     }
 
     public class RevolutEventRequest
@@ -1087,6 +1089,8 @@ namespace KoreNet.API.Services
         public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string? TransactionId { get; set; }
+        public string? TransferId { get; set; }
+        public string? Status { get; set; }
         public string LickType { get; set; } = string.Empty;
         public string? LickSignature { get; set; }
         public string? LickTimestamp { get; set; }
@@ -1103,6 +1107,8 @@ namespace KoreNet.API.Services
         public bool Success { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string? TransactionId { get; set; }
+        public string? TransferId { get; set; }
+        public string? Status { get; set; }
         public string? BwmSignature { get; set; }
         public string? BenjiiSignature { get; set; }
         public string? LickTimestamp { get; set; }

@@ -102,19 +102,19 @@ namespace KoreNet.API.Services
         public async Task<FundsMovementResult> ProcessFundsMovementAsync(FundsMovementRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new FundsMovementResult { Success = true };
+            return new FundsMovementResult();
         }
 
         public async Task<InstrumentValidationResult> ValidateInstrumentAsync(InstrumentValidationRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new InstrumentValidationResult { Success = true };
+            return new InstrumentValidationResult();
         }
 
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new ComplianceValidationResult { Success = true };
+            return new ComplianceValidationResult();
         }
 
         private async Task<string> ProcessNostroManagementAsync(FundsMovementRequest request)
@@ -138,7 +138,7 @@ namespace KoreNet.API.Services
         private async Task<JurisdictionResult> ValidateJurisdictionAsync(string jurisdiction, ComplianceValidationRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new JurisdictionResult { Success = true };
+            return new JurisdictionResult();
         }
 
         private async Task<string> GenerateQuantumReceiptAsync(string transactionId, QuantumPostmanRequest request)

@@ -148,6 +148,20 @@ public class OvexController : ControllerBase
 public class OvexBitcoinPurchaseRequest
 {
     public decimal AmountZar { get; set; }
+    public decimal Amount { get => AmountZar; set => AmountZar = value; }
+    public string Currency { get; set; } = "BTC";
+    public string OperationType { get; set; } = "VAULT_TO_OVEX_PURCHASE";
     public string DestinationAddress { get; set; } = string.Empty;
     public string VaultId { get; set; } = string.Empty;
+    public string OvexOrderSide { get; set; } = "buy";
+    public string BlockchainMode { get; set; } = "PRODUCTION";
+    public string OperationId { get; set; } = string.Empty;
+    public OvexAuthorizationRequest? Authorization { get; set; }
+}
+
+public class OvexAuthorizationRequest
+{
+    public string AuthorizedBy { get; set; } = string.Empty;
+    public bool ComplianceCheck { get; set; } = true;
+    public bool MultiSigRequired { get; set; } = false;
 }
