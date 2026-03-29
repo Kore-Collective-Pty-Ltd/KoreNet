@@ -240,7 +240,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("api/v1/abnamro/payment/submit")]
         [AllowAnonymous]
-        public Task<IActionResult> AbnAmroPaymentSubmit([FromBody] AbnAmroPaymentRequest request)
+        public Task<IActionResult> AbnAmroPaymentSubmit([FromBody] AbnAmroSepaPaymentRequest request)
         {
             _logger.LogInformation(
                 "[ABN AMRO] Payment Submit: KoreId={KoreId} Amount={Amount} {Currency}",
@@ -338,7 +338,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("api/v1/abnamro/sepa/initiate")]
         [AllowAnonymous]
-        public Task<IActionResult> AbnAmroSepaInitiate([FromBody] AbnAmroPaymentRequest request)
+        public Task<IActionResult> AbnAmroSepaInitiate([FromBody] AbnAmroSepaPaymentRequest request)
         {
             _logger.LogInformation(
                 "[ABN AMRO] SEPA Initiate: KoreId={KoreId} Amount={Amount} {Currency}",
@@ -429,7 +429,7 @@ namespace KoreNet.API.Controllers
         public bool SovereignOverride { get; set; }
     }
 
-    public class AbnAmroPaymentRequest
+    public class AbnAmroSepaPaymentRequest
     {
         public string KoreId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
