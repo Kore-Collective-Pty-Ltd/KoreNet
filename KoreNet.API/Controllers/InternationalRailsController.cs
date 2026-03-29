@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/transfer/submit
         /// </summary>
         [HttpPost("api/v1/wise/transfer/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> WiseTransferSubmit([FromBody] WiseTransferRequest request)
         {
             _logger.LogInformation(
@@ -68,7 +67,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/quote
         /// </summary>
         [HttpPost("api/v1/wise/quote")]
-        [AllowAnonymous]
         public Task<IActionResult> WiseQuote([FromBody] WiseQuoteRequest request)
         {
             _logger.LogInformation(
@@ -105,7 +103,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/transfer/status
         /// </summary>
         [HttpPost("api/v1/wise/transfer/status")]
-        [AllowAnonymous]
         public Task<IActionResult> WiseTransferStatus([FromBody] TransferStatusRequest request)
         {
             _logger.LogInformation("[Wise] Status Check: TransferId={TransferId}", request.TransferId);
@@ -137,7 +134,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/revolut/payment/submit
         /// </summary>
         [HttpPost("api/v1/revolut/payment/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> RevolutPaymentSubmit([FromBody] RevolutPaymentRequest request)
         {
             _logger.LogInformation(
@@ -176,7 +172,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/revolut/payment/status
         /// </summary>
         [HttpPost("api/v1/revolut/payment/status")]
-        [AllowAnonymous]
         public Task<IActionResult> RevolutPaymentStatus([FromBody] TransferStatusRequest request)
         {
             _logger.LogInformation("[Revolut] Status Check: TransferId={TransferId}", request.TransferId);
@@ -204,7 +199,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/revolut/exchange/rate
         /// </summary>
         [HttpPost("api/v1/revolut/exchange/rate")]
-        [AllowAnonymous]
         public Task<IActionResult> RevolutExchangeRate([FromBody] ExchangeRateRequest request)
         {
             _logger.LogInformation(
@@ -239,7 +233,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/abnamro/payment/submit
         /// </summary>
         [HttpPost("api/v1/abnamro/payment/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> AbnAmroPaymentSubmit([FromBody] AbnAmroSepaPaymentRequest request)
         {
             _logger.LogInformation(
@@ -279,7 +272,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/abnamro/payment/status
         /// </summary>
         [HttpPost("api/v1/abnamro/payment/status")]
-        [AllowAnonymous]
         public Task<IActionResult> AbnAmroPaymentStatus([FromBody] TransferStatusRequest request)
         {
             _logger.LogInformation("[ABN AMRO] Status Check: TransferId={TransferId}", request.TransferId);
@@ -308,7 +300,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/abnamro/account/balance
         /// </summary>
         [HttpPost("api/v1/abnamro/account/balance")]
-        [AllowAnonymous]
         public Task<IActionResult> AbnAmroAccountBalance([FromBody] AccountBalanceRequest request)
         {
             _logger.LogInformation("[ABN AMRO] Balance: IBAN={Iban}", request.Iban);
@@ -337,7 +328,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/abnamro/sepa/initiate
         /// </summary>
         [HttpPost("api/v1/abnamro/sepa/initiate")]
-        [AllowAnonymous]
         public Task<IActionResult> AbnAmroSepaInitiate([FromBody] AbnAmroSepaPaymentRequest request)
         {
             _logger.LogInformation(
