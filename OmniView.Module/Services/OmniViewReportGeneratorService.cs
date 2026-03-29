@@ -541,7 +541,7 @@ namespace OmniView.Module.Services
                         c.Item().Text("Omni-View Visibility and Intelligence Suite").FontSize(12).FontColor(Colors.Grey.Darken1);
                     });
 
-                    row.ConstantItem(100).AlignRight().Text($"v7777.7.7").FontSize(10).FontColor(Colors.Grey.Medium);
+                    row.ConstantItem(100).AlignRight().Text($"v77.7.7").FontSize(10).FontColor(Colors.Grey.Medium);
                 });
 
                 column.Item().PaddingTop(10).LineHorizontal(1).LineColor(Colors.Blue.Darken2);

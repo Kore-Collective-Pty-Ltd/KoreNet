@@ -5,7 +5,7 @@ namespace KoreNet.Shared.Constants;
 /// </summary>
 public static class KoreNetConstants
 {
-    public const string Version = "77777.7.7";
+    public const string Version = "77.7.7";
     public const string ServicePrefix = "korenet";
     
     /// <summary>

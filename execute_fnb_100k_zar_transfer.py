@@ -112,7 +112,7 @@ PROOF_OF_FUNDS = {
         "verificationUrl": "https://verify.korenet.cloud/ledger/KORE-INV-DF5568C1",
         "ledgerType": "INVESTEC_NOSTRO_BANK_VERIFIABLE_LEDGER",
         "authorizedBy": "Bryan Wayne Maiden",
-        "system": "KoreNet Enterprise Vault v77777.7.7",
+        "system": "KoreNet Enterprise Vault v77.7.7",
     },
     "systemStatus": {
         "korenetApi": "OPERATIONAL",

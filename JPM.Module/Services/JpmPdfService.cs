@@ -32,7 +32,7 @@ namespace JPM.Module.Services
     {
         private readonly ILogger<JpmPdfService> _logger;
         private const string KORE_COLLECTIVE_REG = "2020/118214/07";
-        private const string VERSION = "77777.7.7";
+        private const string VERSION = "77.7.7";
 
         public JpmPdfService(ILogger<JpmPdfService> logger)
         {

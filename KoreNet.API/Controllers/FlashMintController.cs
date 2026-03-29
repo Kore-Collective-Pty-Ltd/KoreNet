@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// FlashMint Controller - Kore Coin (KORE) Flash Minting Operations
-    /// Version: 77777.7.7 - Production Grade
+    /// Version: 77.7.7 - Production Grade
     /// Implements flash minting for Kore native stablecoin with full audit trail and ULL broadcasting.
     /// </summary>
     [ApiController]
@@ -254,7 +254,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 module = "FlashMint",
-                version = "77777.7.7",
+                version = "77.7.7",
                 features = new
                 {
                     koreCoinMinting = true,
@@ -311,7 +311,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "FlashMint",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -331,7 +331,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "FlashMint",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

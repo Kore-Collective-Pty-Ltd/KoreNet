@@ -14,7 +14,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Regulator Hologram",
-        Version = "77777.7.7",
+        Version = "77.7.7",
         Description = "JPMorgan Chase Regulator Hologram - Comprehensive regulatory compliance, reporting, and multi-jurisdiction support",
         Contact = new OpenApiContact
         {
@@ -72,7 +72,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Regulator Hologram",
-    version = "77777.7.7",
+    version = "77.7.7",
     features = new[]
     {
         "Multi-Jurisdiction Compliance (SARB, BoA, AFRA, ACB, BIS, FED, ECB, BOE, HKMA, MAS)",

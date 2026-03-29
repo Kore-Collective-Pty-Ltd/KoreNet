@@ -264,7 +264,7 @@ class ServiceMeshManager:
             # Initialize Redis client
             if self.config.get("redis_enabled", True):
                 self.redis_client = await aioredis.from_url(
-                    self.config.get("redis_url", "redis://localhost:6379")
+                    self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
                 )
 
             logger.info("Service discovery backends initialized")
@@ -1310,7 +1310,7 @@ async def main():
             "consul_host": "localhost",
             "consul_port": 8500,
             "redis_enabled": True,
-            "redis_url": "redis://localhost:6379",
+            "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "jaeger_host": "localhost",
             "jaeger_port": 6831,
         }

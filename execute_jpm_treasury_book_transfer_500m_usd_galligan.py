@@ -49,7 +49,7 @@ This script implements:
 
 Author: Devin AI
 Date: 2025-12-16
-Version: 77777.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 Contract Reference: KORE-ZAH-JPM-001
 """
 

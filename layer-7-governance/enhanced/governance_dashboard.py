@@ -426,7 +426,7 @@ class GovernanceDashboard:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://localhost:6379")
+            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for dashboard sessions")
@@ -1460,7 +1460,7 @@ async def main():
         # Configuration
         config = {
             "database_url": "postgresql://localhost/korenet_governance",
-            "redis_url": "redis://localhost:6379",
+            "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "secret_key": "your-super-secret-key-change-in-production",
             "static_path": "static",
             "template_path": "templates",

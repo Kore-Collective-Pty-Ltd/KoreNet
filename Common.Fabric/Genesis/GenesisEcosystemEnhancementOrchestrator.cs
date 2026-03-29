@@ -21,7 +21,7 @@ namespace Common.Fabric.Genesis
 {
     /// <summary>
     /// Genesis Ecosystem Enhancement Orchestrator
-    /// Version: 777777.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 777.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Comprehensive 7-step workflow orchestration:
     /// 1. ENHANCE - Add comprehensive ecosystem integration
@@ -1155,7 +1155,7 @@ namespace Common.Fabric.Genesis
             {
                 await Task.Delay(10, ct);
 
-                result.ManifestVersion = "777777.7.7";
+                result.ManifestVersion = "777.7.7";
                 result.ServicesIncluded = AllKoreNetServices.Length;
                 result.BlockchainProtocolsIncluded = BlockchainProtocols.Length;
                 result.PaymentRailsIncluded = SovereignPaymentRails.Length;
@@ -1184,7 +1184,7 @@ namespace Common.Fabric.Genesis
                 await Task.Delay(10, ct);
 
                 result.ChartsValidated = AllKoreNetServices.Length;
-                result.ChartVersion = "777777.7.7";
+                result.ChartVersion = "777.7.7";
                 result.Success = true;
                 result.CompletedAt = DateTime.UtcNow;
                 result.Duration = result.CompletedAt - result.StartedAt;
@@ -1210,7 +1210,7 @@ namespace Common.Fabric.Genesis
                 await Task.Delay(10, ct);
 
                 result.ImagesValidated = AllKoreNetServices.Length;
-                result.ImageTag = "777777.7.7";
+                result.ImageTag = "777.7.7";
                 result.Registry = "korenetsacr.azurecr.io";
                 result.Success = true;
                 result.CompletedAt = DateTime.UtcNow;

@@ -2,9 +2,9 @@
 """
 STANDARD BANK TREASURY TO CIBC GUY VANDAL - USD 350,000 COMPREHENSIVE T+0
 ===========================================================================
-KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77777.7.7
+KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77.7.7
 
-Generate comprehensive Pay Pack PDF v77777.7.7 with Bank Request Slip for 
+Generate comprehensive Pay Pack PDF v77.7.7 with Bank Request Slip for 
 USD 350,000.00 SWIFT transfer from Standard Bank of South Africa Treasury to
 Canadian Imperial Bank of Commerce - GUY VANDAL (34 Knotsberry Bay, Winnipeg, MB)
 via Wells Fargo Bank N.A. (PNBPUS3NNYC) intermediary.
@@ -21,7 +21,7 @@ COMPREHENSIVE WORKFLOWS INCLUDED:
 - Post-Transfer Completion - 15-step comprehensive actions
 - Comprehensive Final Release with ULL broadcasts
 - Escrow Settlement with KESF smart contract
-- T+0 Pay Pack PDF 77777.7.7 with all supporting documents
+- T+0 Pay Pack PDF 77.7.7 with all supporting documents
 - Post-Settlement Monitoring with 6-tier Sentinel escalation
 - GBCC Monitoring for UETR visibility and correspondent chain validation
 - Nostro Reconciliation across all correspondent banks
@@ -258,7 +258,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77777.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -469,7 +469,7 @@ def generate_blackscreen(ids: Dict[str, str]) -> str:
         "╔══════════════════════════════════════════════════════════════════════════════════════════════════════╗",
         "║  USD 350,000 SWIFT TRANSFER - STANDARD BANK TO CIBC GUY VANDAL - COMPLETED SUCCESSFULLY            ║",
         f"║  Generated: {TIMESTAMP_ISO:<84} ║",
-        "║  KoreNet Enterprise System v77777.7.7 - Kore Collective (Pty) Ltd                                      ║",
+        "║  KoreNet Enterprise System v77.7.7 - Kore Collective (Pty) Ltd                                      ║",
         "╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝",
     ]
     
@@ -488,16 +488,16 @@ def generate_blackscreen(ids: Dict[str, str]) -> str:
 
 
 # ============================================================================
-# PAY PACK PDF V77777.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
+# PAY PACK PDF V77.7.7 GENERATION - 31-PAGE ECOSYSTEM STANDARD
 # ============================================================================
 
 def generate_pay_pack_v777(ids: Dict) -> str:
-    """Generate comprehensive Pay Pack v77777.7.7 PDF - SENDER BRANDED (Standard Bank)"""
+    """Generate comprehensive Pay Pack v77.7.7 PDF - SENDER BRANDED (Standard Bank)"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
 
-    print("[PDF] Generating Pay Pack v77777.7.7 (31 pages)...")
+    print("[PDF] Generating Pay Pack v77.7.7 (31 pages)...")
     
     pdf_filename = f"PAY_PACK_V777_USD350K_CIBC_GUY_VANDAL_{TIMESTAMP_STR}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
@@ -611,7 +611,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V77777.7.7 - T+0 SWIFT SETTLEMENT", styles["SubHeader"]))
+    story.append(Paragraph("PAY PACK V77.7.7 - T+0 SWIFT SETTLEMENT", styles["SubHeader"]))
     story.append(Paragraph(f"USD 350,000.00 SWIFT Transfer - Standard Bank to CIBC GUY VANDAL", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
@@ -885,7 +885,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     router_hash = hashlib.sha256(f"KROUTER-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     kr_data = [
         ["KORE ROUTER CONFIGURATION", ""],
-        ["Router Instance", "KoreRouter v77777.7.7 - Production"],
+        ["Router Instance", "KoreRouter v77.7.7 - Production"],
         ["Route Session ID", f"KR-{ids['gfo_session'][-8:]}"],
         ["Routing Algorithm", "SWIFT MT103 Optimal Path Selection"],
         ["Route Hash", router_hash[:32]],
@@ -921,7 +921,7 @@ def generate_pay_pack_v777(ids: Dict) -> str:
     orch_hash = hashlib.sha256(f"KORCH-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
     ko_data = [
         ["KORE ORCHESTRATOR SESSION", ""],
-        ["Orchestrator Instance", "KoreOrchestrator v77777.7.7 - Production"],
+        ["Orchestrator Instance", "KoreOrchestrator v77.7.7 - Production"],
         ["Session ID", f"KORCH-{ids['gfo_session'][-8:]}"],
         ["Orchestration Hash", orch_hash[:32]],
         ["", ""],
@@ -1885,7 +1885,7 @@ def save_execution_summary(ids: Dict, pdf_path: str, blackscreen_path: str,
         "execution": {
             "script": "execute_stdbank_350k_usd_cibc_guy_vandal_comprehensive_t0.py",
             "timestamp": TIMESTAMP_ISO,
-            "version": "77777.7.7",
+            "version": "77.7.7",
         },
         "transfer": {
             "transfer_id": ids["transfer_id"],
@@ -1947,7 +1947,7 @@ def save_execution_summary(ids: Dict, pdf_path: str, blackscreen_path: str,
         },
         "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
         "documentation": {
-            "template": "Pay Pack v77777.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
+            "template": "Pay Pack v77.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
             "pages_per_pdf": 31,
             "total_pdfs": 1,
             "pdf_path": str(Path(pdf_path).relative_to(SCRIPT_DIR)) if pdf_path else "",
@@ -1969,7 +1969,7 @@ def save_execution_summary(ids: Dict, pdf_path: str, blackscreen_path: str,
 def main():
     print("=" * 100)
     print("STANDARD BANK USD350K SWIFT TRANSFER TO CIBC GUY VANDAL - COMPREHENSIVE T+0")
-    print("PAY PACK PDF V77777.7.7 - ECOSYSTEM STANDARD WITH FULL WORKFLOWS")
+    print("PAY PACK PDF V77.7.7 - ECOSYSTEM STANDARD WITH FULL WORKFLOWS")
     print("=" * 100)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
@@ -1990,7 +1990,7 @@ def main():
     # Generate Pay Pack PDF
     pdf_path = generate_pay_pack_v777(ids)
     if pdf_path:
-        print(f"\n[PDF] Pay Pack v77777.7.7 generated: {pdf_path}")
+        print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
         print(f"  Transfer ID: {ids['transfer_id']}")
         print(f"  KoreID:      {ids['kore_id']}")
         print(f"  UETR:        {ids['uetr']}")

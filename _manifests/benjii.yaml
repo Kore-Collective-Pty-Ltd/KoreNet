@@ -8,7 +8,7 @@ metadata:
     helm.sh/chart: benjii-0.1.0
     app.kubernetes.io/name: benjii
     app.kubernetes.io/instance: benjii
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -30,7 +30,7 @@ metadata:
     helm.sh/chart: benjii-0.1.0
     app.kubernetes.io/name: benjii
     app.kubernetes.io/instance: benjii
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
@@ -58,7 +58,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/benjii:10.7.7"
+          image: "korenetsacr.azurecr.io/korenet/benjii:77.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -105,7 +105,7 @@ metadata:
     helm.sh/chart: benjii-0.1.0
     app.kubernetes.io/name: benjii
     app.kubernetes.io/instance: benjii
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"

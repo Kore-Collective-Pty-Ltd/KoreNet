@@ -1142,7 +1142,7 @@
           "Grpc.Net.ClientFactory": "[2.71.0, )",
           "HashiCorp.Vault": "[0.*, )",
           "JsonSchema.Net": "[5.*, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[9.0.9, )",
           "Microsoft.Data.SqlClient": "[5.2.2, )",
@@ -1179,7 +1179,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
@@ -1189,7 +1189,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "KoreNet.Common": "[10.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
@@ -1199,8 +1199,8 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Sovereign": "[7777.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Sovereign": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
@@ -1210,8 +1210,8 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
-          "KoreNet.Common": "[10.7.7, )",
-          "KoreNet.Sovereign": "[7777.7.7, )",
+          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Sovereign": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection": "[9.0.9, )",
           "Microsoft.Extensions.Logging": "[9.0.9, )",
           "System.Text.Json": "[9.0.0, )"
