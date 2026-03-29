@@ -170,17 +170,49 @@ PASA_RAIL_GATEWAYS = {
     }
 }
 
-# Source Treasury - loaded from environment (never hardcode financial credentials)
+# Closed / deactivated accounts — must NEVER be used as source
+CLOSED_ACCOUNTS = {
+    "1560706448",  # Capitec personal account — closed
+}
+
+# Source Treasury presets — select via SOURCE_TREASURY_TYPE env var
+# Valid options: "capitec_business" (default), "standard_bank"
+SOURCE_TREASURY_PRESETS = {
+    "capitec_business": {
+        "bank_name": "Capitec Business",
+        "swift_bic": "CABLZAJJ",
+        "branch_code": "470010",
+        "account_name": "Kore Collective Business Treasury",
+        "treasury_label": "Capitec Business Treasury (linked)",
+    },
+    "standard_bank": {
+        "bank_name": "Standard Bank",
+        "swift_bic": "SBZAZAJJ",
+        "branch_code": "051001",
+        "account_name": "Kore Collective Operational",
+        "treasury_label": "Standard Bank Operational Account",
+    },
+}
+
+_treasury_type = os.environ.get("SOURCE_TREASURY_TYPE", "capitec_business")
+if _treasury_type not in SOURCE_TREASURY_PRESETS:
+    logger.warning(f"Unknown SOURCE_TREASURY_TYPE '{_treasury_type}', defaulting to capitec_business")
+    _treasury_type = "capitec_business"
+_preset = SOURCE_TREASURY_PRESETS[_treasury_type]
+
+# Source Treasury - loaded from environment with preset defaults
+# Override any field via its env var; preset provides sensible defaults
 SOURCE_TREASURY = {
     "vault_id": os.environ.get("SOURCE_VAULT_ID", ""),
-    "bank_name": os.environ.get("SOURCE_BANK_NAME", ""),
-    "swift_bic": os.environ.get("SOURCE_SWIFT_BIC", ""),
-    "branch_code": os.environ.get("SOURCE_BRANCH_CODE", ""),
+    "bank_name": os.environ.get("SOURCE_BANK_NAME", _preset["bank_name"]),
+    "swift_bic": os.environ.get("SOURCE_SWIFT_BIC", _preset["swift_bic"]),
+    "branch_code": os.environ.get("SOURCE_BRANCH_CODE", _preset["branch_code"]),
     "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER", ""),
-    "account_name": os.environ.get("SOURCE_ACCOUNT_NAME", ""),
+    "account_name": os.environ.get("SOURCE_ACCOUNT_NAME", _preset["account_name"]),
     "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER", ""),
     "eft_participant": True,
     "treasury_type": "T0_SETTLEMENT",
+    "treasury_label": _preset["treasury_label"],
     "country": os.environ.get("SOURCE_COUNTRY", "ZA"),
 }
 
@@ -1801,9 +1833,22 @@ def _validate_required_config() -> List[str]:
         if not value:
             errors.append(f"Missing required env var: {name}")
 
+    # Block closed / deactivated accounts
+    source_acct = SOURCE_TREASURY["account_number"]
+    if source_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"SOURCE_ACCOUNT_NUMBER '{source_acct}' is a closed account and cannot be used. "
+            f"Use Capitec Business Treasury (linked) or Standard Bank operational account instead."
+        )
+    ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
+    if ben2_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"PAYMENT_2_ACCOUNT_NUMBER '{ben2_acct}' is a closed account and cannot be used."
+        )
+
     if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
         errors.append("Missing required env var: PAYMENT_1_PROXY")
-    if not PAYMENT_2_CONFIG["beneficiary"].get("account_number"):
+    if not ben2_acct:
         errors.append("Missing required env var: PAYMENT_2_ACCOUNT_NUMBER")
 
     if not JWT_SECRET and not JWT_BEARER:
@@ -2019,7 +2064,8 @@ def main():
     logger.info("\n" + "╔" + "═" * 78 + "╗")
     logger.info(f"║  {'KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE':<76}║")
     logger.info(f"║  {'Duration: ' + f'{duration:.1f}s':<76}║")
-    logger.info(f"║  {'Phases Completed: ' + f'{len(full_result[\"phases\"])}/13':<76}║")
+    phases_count = len(full_result["phases"])
+    logger.info(f"║  {'Phases Completed: ' + str(phases_count) + '/13':<76}║")
     logger.info(f"║  {'GlobalAutonomyState: ACTIVE':<76}║")
     logger.info(f"║  {'GODMODE: ACTIVE':<76}║")
     logger.info("╚" + "═" * 78 + "╝")
