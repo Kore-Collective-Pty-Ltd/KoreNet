@@ -28,7 +28,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/sovereignty/assert
         /// </summary>
         [HttpPost("api/v1/sovereignty/assert")]
-        [AllowAnonymous]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
@@ -59,7 +58,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/sovereignty/reassert
         /// </summary>
         [HttpPost("api/v1/sovereignty/reassert")]
-        [AllowAnonymous]
         public Task<IActionResult> SovereigntyReassert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Reassert: Mode={Mode}", request.Mode);
@@ -93,7 +91,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/fleet/deploy
         /// </summary>
         [HttpPost("api/v1/fleet/deploy")]
-        [AllowAnonymous]
         public Task<IActionResult> FleetDeploy([FromBody] FleetDeployRequest request)
         {
             _logger.LogInformation("[Fleet] Deploy: FleetSize={FleetSize}", request.FleetSize);
@@ -131,7 +128,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/genesis/execute
         /// </summary>
         [HttpPost("api/v1/genesis/execute")]
-        [AllowAnonymous]
         public Task<IActionResult> GenesisExecute([FromBody] GenesisRequest request)
         {
             _logger.LogInformation("[Genesis] Execute: Seal={Seal}", request.Seal);
@@ -167,7 +163,6 @@ namespace KoreNet.API.Controllers
         /// Supports: Infinity, Omega, Omega777, Global, KoreMeshDJ, Satellite
         /// </summary>
         [HttpPost("api/v1/mesh/activate")]
-        [AllowAnonymous]
         public Task<IActionResult> MeshActivate([FromBody] MeshActivateRequest request)
         {
             _logger.LogInformation("[Mesh] Activate: MeshType={MeshType}", request.MeshType);
@@ -203,7 +198,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/node/authority/enforce
         /// </summary>
         [HttpPost("api/v1/node/authority/enforce")]
-        [AllowAnonymous]
         public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
         {
             _logger.LogInformation("[NodeAuthority] Enforce: NodeType={NodeType}", request.NodeType);
@@ -238,7 +232,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/life/launch
         /// </summary>
         [HttpPost("api/v1/life/launch")]
-        [AllowAnonymous]
         public Task<IActionResult> LifeLaunch([FromBody] LifeLaunchRequest request)
         {
             _logger.LogInformation("[LIFE] Launch: GlobalScope={GlobalScope}", request.GlobalScope);
@@ -273,7 +266,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/resync/global
         /// </summary>
         [HttpPost("api/v1/resync/global")]
-        [AllowAnonymous]
         public Task<IActionResult> GlobalResync([FromBody] GlobalResyncRequest request)
         {
             _logger.LogInformation("[Resync] Global: ConvertSimulations={ConvertSimulations}", request.ConvertSimulations);
@@ -309,7 +301,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/kors/golive
         /// </summary>
         [HttpPost("api/v1/kors/golive")]
-        [AllowAnonymous]
         public Task<IActionResult> KorsGoLive([FromBody] KorsGoLiveRequest request)
         {
             _logger.LogInformation("[KORS] GoLive: SentinelArmed={SentinelArmed} GbccArmed={GbccArmed} KorsArmed={KorsArmed}",
@@ -348,7 +339,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/topology/validate
         /// </summary>
         [HttpPost("api/v1/topology/validate")]
-        [AllowAnonymous]
         public Task<IActionResult> TopologyValidate([FromBody] TopologyValidateRequest request)
         {
             _logger.LogInformation("[Topology] Validate: Broadcast={Broadcast}", request.Broadcast);
@@ -383,7 +373,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/uetr/repair
         /// </summary>
         [HttpPost("api/v1/uetr/repair")]
-        [AllowAnonymous]
         public Task<IActionResult> UetrRepair([FromBody] UetrRepairRequest request)
         {
             _logger.LogInformation("[UETR] Repair: Permanent={Permanent}", request.Permanent);
@@ -417,7 +406,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/rails/sync
         /// </summary>
         [HttpPost("api/v1/rails/sync")]
-        [AllowAnonymous]
         public Task<IActionResult> RailsSync([FromBody] RailsSyncRequest request)
         {
             _logger.LogInformation("[Rails] Sync: Permanent={Permanent}", request.Permanent);
@@ -452,7 +440,6 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/vault/sync
         /// </summary>
         [HttpPost("api/v1/vault/sync")]
-        [AllowAnonymous]
         public Task<IActionResult> VaultSync([FromBody] VaultSyncRequest request)
         {
             _logger.LogInformation("[Vault] Sync: Global={Global}", request.Global);
