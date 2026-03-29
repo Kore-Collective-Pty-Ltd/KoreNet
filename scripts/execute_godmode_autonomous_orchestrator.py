@@ -1824,10 +1824,9 @@ def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
 def _validate_required_config() -> List[str]:
     """Validate that required environment variables are set. Returns list of errors."""
     errors = []
+    # swift_bic and branch_code are provided by presets; only account_number requires an env var
     required_source = [
         ("SOURCE_ACCOUNT_NUMBER", SOURCE_TREASURY["account_number"]),
-        ("SOURCE_SWIFT_BIC", SOURCE_TREASURY["swift_bic"]),
-        ("SOURCE_BRANCH_CODE", SOURCE_TREASURY["branch_code"]),
     ]
     for name, value in required_source:
         if not value:
@@ -1839,6 +1838,11 @@ def _validate_required_config() -> List[str]:
         errors.append(
             f"SOURCE_ACCOUNT_NUMBER '{source_acct}' is a closed account and cannot be used. "
             f"Use Capitec Business Treasury (linked) or Standard Bank operational account instead."
+        )
+    ben1_acct = PAYMENT_1_CONFIG["beneficiary"].get("account_number", "")
+    if ben1_acct in CLOSED_ACCOUNTS:
+        errors.append(
+            f"PAYMENT_1_ACCOUNT_NUMBER '{ben1_acct}' is a closed account and cannot be used."
         )
     ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
     if ben2_acct in CLOSED_ACCOUNTS:
