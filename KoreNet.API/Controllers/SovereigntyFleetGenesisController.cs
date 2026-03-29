@@ -329,7 +329,7 @@ namespace KoreNet.API.Controllers
                     gbccArmed = request.GbccArmed,
                     korsArmed = request.KorsArmed,
                     globalAutonomyState = "ACTIVE",
-                    humanGate = false,
+                    humanGate = request.HumanGate,
                     godmode = request.Godmode,
                     goLiveAt = timestamp.ToString("O")
                 },
