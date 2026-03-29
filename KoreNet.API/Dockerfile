@@ -30,19 +30,22 @@ COPY ["Directory.Build.props", "./"]
 COPY ["Directory.Build.targets", "./"]
 COPY . .
 
-# Restore all projects (force-evaluate to pick up version pins from Directory.Build.props)
-RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" --force-evaluate
+# Remove stale packages.lock.json files that block restore with version mismatches
+RUN find . -name "packages.lock.json" -delete
+
+# Restore all projects (ignore lock files to ensure clean restore)
+RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false
 
 # Build Common.Fabric and Fabric.Data first (required dependencies)
 WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release
+RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false
 
 WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release
+RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false
 
 # Build the API (modules will be built as dependencies if needed)
 WORKDIR "/src/KoreNet.API"
-RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
+RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build -p:RestorePackagesWithLockFile=false
 
 FROM build AS publish
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
