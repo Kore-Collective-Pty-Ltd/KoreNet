@@ -2097,7 +2097,12 @@ def _validate_required_config() -> List[str]:
         if not value:
             errors.append(f"Missing required env var: {name}")
 
+    if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
+        errors.append("Missing required env var: PAYMENT_1_PROXY")
     ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
+    if not ben2_acct:
+        errors.append("Missing required env var: PAYMENT_2_ACCOUNT_NUMBER")
+
     # Validate new payment configs (0A-0D, 3-5)
     if not PAYMENT_5_CONFIG["beneficiary"].get("account_number"):
         errors.append("Missing required env var: PAYMENT_5_ACCOUNT_NUMBER")
