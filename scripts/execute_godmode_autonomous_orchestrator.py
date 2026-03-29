@@ -760,11 +760,13 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
     lick_sigs = apply_all_lick_signatures({"koreId": kore_id, "uetr": uetr, "amount": payment_config["amount"]})
     result["lick_signatures"] = len(lick_sigs)
 
-    # Step 10: Broadcast to all UV variants
+    # Step 10: Broadcast to all UV variants (event type reflects actual rail submission outcome)
     logger.info(f"[STEP 10] Broadcasting to all 31 UV variant channels")
+    uv_event_type = "PAYMENT_SUBMITTED" if not rail_submit.get("success", False) else "PAYMENT_COMPLETED"
+    uv_status = "SUBMITTED" if not settlement_result.get("success", False) else "SETTLED"
     uv_broadcasts = broadcast_all_uv_variants(
-        kore_id, uetr, "PAYMENT_COMPLETED",
-        {"amount": payment_config["amount"], "rail": rail.value, "status": "SETTLED"}
+        kore_id, uetr, uv_event_type,
+        {"amount": payment_config["amount"], "rail": rail.value, "status": uv_status}
     )
     result["uv_broadcasts"] = len(uv_broadcasts)
 
@@ -784,17 +786,19 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
 
     result["omnifinal_phases"] = omnifinal_results
 
-    # Step 12: ULL Hub Node Broadcasting
+    # Step 12: ULL Hub Node Broadcasting (visibility reflects actual crossing outcome)
     logger.info(f"[STEP 12] ULL hub node broadcasting")
+    ull_visibility = VisibilityState.SPENDABLE.value if crossing_result.get("success", False) else VisibilityState.PENDING.value
+    ull_event = "SETTLEMENT_COMPLETE" if settlement_result.get("success", False) else "PAYMENT_SUBMITTED"
     ull_payload = {
         "koreId": kore_id,
         "uetr": uetr,
-        "eventType": "SETTLEMENT_COMPLETE",
+        "eventType": ull_event,
         "amount": payment_config["amount"],
         "currency": payment_config["currency"],
         "rail": rail.value,
-        "visibility": VisibilityState.SPENDABLE.value,
-        "nodeDeskStatus": node_desk_final.name,
+        "visibility": ull_visibility,
+        "nodeDeskStatus": node_desk_final.name if crossing_result.get("success", False) else NodeDeskStatus.SUBMITTED_PENDING.name,
         "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"]
     }
     ull_result = api_call("POST", "ull/broadcast", ull_payload,
@@ -806,16 +810,40 @@ def execute_payment(payment_config: dict, payment_number: int) -> Dict[str, Any]
         "timestamp": datetime.now(timezone.utc).isoformat()
     })
 
-    # Final status
-    result["status"] = "COMPLETED"
-    result["settlement_status"] = "SETTLED"
-    result["visibility_state"] = VisibilityState.SPENDABLE.value
-    result["node_desk_status"] = node_desk_final.name
-    result["pasa_rail_crossed"] = True
+    # Determine final status based on critical API call outcomes
+    critical_steps = {
+        "rail_submission": rail_submit.get("success", False),
+        "settlement": settlement_result.get("success", False),
+        "node_desk_crossing": crossing_result.get("success", False),
+    }
+    all_critical_succeeded = all(critical_steps.values())
+    any_critical_succeeded = any(critical_steps.values())
+
+    if all_critical_succeeded:
+        result["status"] = "COMPLETED"
+        result["settlement_status"] = "SETTLED"
+        result["visibility_state"] = VisibilityState.SPENDABLE.value
+        result["node_desk_status"] = node_desk_final.name
+        result["pasa_rail_crossed"] = True
+    elif any_critical_succeeded:
+        result["status"] = "PARTIAL"
+        result["settlement_status"] = "PENDING_CONFIRMATION"
+        result["visibility_state"] = VisibilityState.AVAILABLE.value
+        result["node_desk_status"] = NodeDeskStatus.VERIFIED.name
+        result["pasa_rail_crossed"] = False
+    else:
+        result["status"] = "SUBMITTED"
+        result["settlement_status"] = "AWAITING_BACKEND"
+        result["visibility_state"] = VisibilityState.PENDING.value
+        result["node_desk_status"] = NodeDeskStatus.SUBMITTED_PENDING.name
+        result["pasa_rail_crossed"] = False
+
+    result["critical_api_results"] = critical_steps
     result["completed_at"] = datetime.now(timezone.utc).isoformat()
 
-    logger.info(f"[PAYMENT {payment_number}] COMPLETED - KoreID: {kore_id}, UETR: {uetr}, "
-                f"Status: SETTLED, Visibility: SPENDABLE, Node Desk: FINAL")
+    logger.info(f"[PAYMENT {payment_number}] {result['status']} - KoreID: {kore_id}, UETR: {uetr}, "
+                f"Settlement: {result['settlement_status']}, Visibility: {result['visibility_state']}, "
+                f"Node Desk: {result['node_desk_status']}, Critical APIs: {critical_steps}")
 
     return result
 
