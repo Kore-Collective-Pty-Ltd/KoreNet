@@ -11,6 +11,11 @@
     <OutputType>Library</OutputType>
   </PropertyGroup>
 
+  <!-- Exclude Program.cs when built as Library to avoid CS8805 (top-level statements require executable) -->
+  <ItemGroup>
+    <Compile Remove="Program.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3" />
