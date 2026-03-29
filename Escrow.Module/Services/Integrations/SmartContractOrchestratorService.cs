@@ -170,6 +170,7 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
 
 public class BlockchainTransactionResponse
 {
+    public bool Success { get; set; }
     public string TransactionHash { get; set; } = string.Empty;
     public string ContractAddress { get; set; } = string.Empty;
     public long BlockNumber { get; set; }
