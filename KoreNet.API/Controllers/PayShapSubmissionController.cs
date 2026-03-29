@@ -26,8 +26,7 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/payshap/submit
         /// </summary>
         [HttpPost("api/v1/payshap/submit")]
-        [AllowAnonymous]
-        public async Task<IActionResult> SubmitPayShap([FromBody] RailSubmissionRequest request)
+        public Task<IActionResult> SubmitPayShap([FromBody] RailSubmissionRequest request)
         {
             try
             {
@@ -38,7 +37,7 @@ namespace KoreNet.API.Controllers
                 var railReference = $"PS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var timestamp = DateTime.UtcNow;
 
-                return Ok(new
+                return Task.FromResult<IActionResult>(Ok(new
                 {
                     success = true,
                     data = new
@@ -60,12 +59,12 @@ namespace KoreNet.API.Controllers
                     },
                     service = "PayShap",
                     timestamp
-                });
+                }));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[PayShap] Submit failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "PayShap" });
+                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "PayShap" }));
             }
         }
 
@@ -74,8 +73,7 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/rtc/submit
         /// </summary>
         [HttpPost("api/v1/rtc/submit")]
-        [AllowAnonymous]
-        public async Task<IActionResult> SubmitRtc([FromBody] RailSubmissionRequest request)
+        public Task<IActionResult> SubmitRtc([FromBody] RailSubmissionRequest request)
         {
             try
             {
@@ -86,7 +84,7 @@ namespace KoreNet.API.Controllers
                 var railReference = $"RTC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var timestamp = DateTime.UtcNow;
 
-                return Ok(new
+                return Task.FromResult<IActionResult>(Ok(new
                 {
                     success = true,
                     data = new
@@ -107,12 +105,12 @@ namespace KoreNet.API.Controllers
                     },
                     service = "RTC",
                     timestamp
-                });
+                }));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[RTC] Submit failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "RTC" });
+                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "RTC" }));
             }
         }
 
