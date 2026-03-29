@@ -349,10 +349,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/quantum/validate", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<QuantumValidationResult>() ?? new QuantumValidationResult("Unknown", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
+                return await response.Content.ReadFromJsonAsync<QuantumValidationResult>() ?? new QuantumValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreGuard validation unavailable, returning default"); }
-        return new QuantumValidationResult("Unknown", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
+        return new QuantumValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<GlobalAuditResult> ExecuteGlobalAuditAsync(GlobalAuditRequest request)
