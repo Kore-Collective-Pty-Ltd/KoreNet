@@ -113,7 +113,15 @@ public class CompaniesHouseClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error looking up Companies House company: {CompanyNumber}", companyNumber);
-            return null;
+            return new CompanyRegistrationRecord
+            {
+                RegistrationNumber = companyNumber,
+                RawData =
+                {
+                    ["error"] = "true",
+                    ["error_message"] = $"Companies House lookup failed: {ex.Message}"
+                }
+            };
         }
     }
 
