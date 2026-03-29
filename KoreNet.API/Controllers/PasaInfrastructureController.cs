@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/pasa/nodedesk/submit
         /// </summary>
         [HttpPost("api/v1/pasa/nodedesk/submit")]
-        [AllowAnonymous]
         public Task<IActionResult> NodeDeskSubmit([FromBody] PasaNodeDeskRequest request)
         {
             _logger.LogInformation(
@@ -62,7 +61,6 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/pasa/acknowledgment/verify
         /// </summary>
         [HttpPost("api/v1/pasa/acknowledgment/verify")]
-        [AllowAnonymous]
         public Task<IActionResult> AcknowledgmentVerify([FromBody] PasaAcknowledgmentRequest request)
         {
             _logger.LogInformation(
@@ -97,7 +95,6 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/pasa/clearing/execute
         /// </summary>
         [HttpPost("api/v1/pasa/clearing/execute")]
-        [AllowAnonymous]
         public Task<IActionResult> ClearingExecute([FromBody] PasaClearingRequest request)
         {
             _logger.LogInformation(
@@ -136,7 +133,6 @@ namespace KoreNet.API.Controllers
         /// Called by the orchestrator at: POST api/v1/pasa/nodedesk/crossing/confirm
         /// </summary>
         [HttpPost("api/v1/pasa/nodedesk/crossing/confirm")]
-        [AllowAnonymous]
         public Task<IActionResult> NodeDeskCrossingConfirm([FromBody] PasaCrossingRequest request)
         {
             _logger.LogInformation(
