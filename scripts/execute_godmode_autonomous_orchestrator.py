@@ -46,13 +46,9 @@ import hashlib
 import uuid
 import time
 import logging
-import secrets
 from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, Tuple, List
-from dataclasses import dataclass, asdict, field
+from typing import Dict, Any, Tuple, List
 from enum import Enum
-from io import BytesIO
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 import jwt
@@ -61,12 +57,11 @@ import jwt
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import mm
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, Image
+    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -175,53 +170,53 @@ PASA_RAIL_GATEWAYS = {
     }
 }
 
-# Source Treasury - Capitec BW Maiden
+# Source Treasury - loaded from environment (never hardcode financial credentials)
 SOURCE_TREASURY = {
-    "vault_id": "VAULT-CAPITEC-BW-MAIDEN-ZAR-01",
-    "bank_name": "Capitec Bank",
-    "swift_bic": "CABLZAJJ",
-    "branch_code": "470010",
-    "account_number": "1560706447",
-    "account_name": "BW Maiden",
-    "account_holder": "BW Maiden",
+    "vault_id": os.environ.get("SOURCE_VAULT_ID", ""),
+    "bank_name": os.environ.get("SOURCE_BANK_NAME", ""),
+    "swift_bic": os.environ.get("SOURCE_SWIFT_BIC", ""),
+    "branch_code": os.environ.get("SOURCE_BRANCH_CODE", ""),
+    "account_number": os.environ.get("SOURCE_ACCOUNT_NUMBER", ""),
+    "account_name": os.environ.get("SOURCE_ACCOUNT_NAME", ""),
+    "account_holder": os.environ.get("SOURCE_ACCOUNT_HOLDER", ""),
     "eft_participant": True,
     "treasury_type": "T0_SETTLEMENT",
-    "country": "ZA"
+    "country": os.environ.get("SOURCE_COUNTRY", "ZA"),
 }
 
-# Payment 1 - R3,000 PayShap to 0607430003@FNB
+# Payment 1 - PayShap (beneficiary details from environment)
 PAYMENT_1_CONFIG = {
-    "amount": 3000.00,
+    "amount": float(os.environ.get("PAYMENT_1_AMOUNT", "3000.00")),
     "currency": "ZAR",
     "rail": PasaRail.PayShap,
     "settlement_type": "T+0",
     "beneficiary": {
-        "proxy": "0607430003",
-        "proxy_type": "MOBILE",
-        "bank_name": "First National Bank",
-        "swift_bic": "FIRNZAJJ",
-        "country": "ZA",
-        "name": "FNB Beneficiary (0607430003)"
+        "proxy": os.environ.get("PAYMENT_1_PROXY", ""),
+        "proxy_type": os.environ.get("PAYMENT_1_PROXY_TYPE", "MOBILE"),
+        "bank_name": os.environ.get("PAYMENT_1_BANK_NAME", ""),
+        "swift_bic": os.environ.get("PAYMENT_1_SWIFT_BIC", ""),
+        "country": os.environ.get("PAYMENT_1_COUNTRY", "ZA"),
+        "name": os.environ.get("PAYMENT_1_BENEFICIARY_NAME", ""),
     },
-    "reference": "KORENET-PAYSHAP-3000-FNB"
+    "reference": os.environ.get("PAYMENT_1_REFERENCE", "KORENET-PAYSHAP-FNB"),
 }
 
-# Payment 2 - R50,000 RTC to BW Maiden FNB cheques 63143136273
+# Payment 2 - RTC (beneficiary details from environment)
 PAYMENT_2_CONFIG = {
-    "amount": 50000.00,
+    "amount": float(os.environ.get("PAYMENT_2_AMOUNT", "50000.00")),
     "currency": "ZAR",
     "rail": PasaRail.RTC,
     "settlement_type": "T+0",
     "beneficiary": {
-        "name": "BW Maiden",
-        "bank_name": "First National Bank",
-        "swift_bic": "FIRNZAJJ",
-        "branch_code": "250655",
-        "account_number": "63143136273",
-        "account_type": "CHEQUES",
-        "country": "ZA"
+        "name": os.environ.get("PAYMENT_2_BENEFICIARY_NAME", ""),
+        "bank_name": os.environ.get("PAYMENT_2_BANK_NAME", ""),
+        "swift_bic": os.environ.get("PAYMENT_2_SWIFT_BIC", ""),
+        "branch_code": os.environ.get("PAYMENT_2_BRANCH_CODE", ""),
+        "account_number": os.environ.get("PAYMENT_2_ACCOUNT_NUMBER", ""),
+        "account_type": os.environ.get("PAYMENT_2_ACCOUNT_TYPE", "CHEQUES"),
+        "country": os.environ.get("PAYMENT_2_COUNTRY", "ZA"),
     },
-    "reference": "KORENET-RTC-50000-FNB-BWMAIDEN"
+    "reference": os.environ.get("PAYMENT_2_REFERENCE", "KORENET-RTC-FNB"),
 }
 
 # Multi-signature Configuration - 4 Signatories
@@ -852,16 +847,25 @@ def execute_phase_1_dual_payments() -> Dict[str, Any]:
     """Execute both payments: R3,000 PayShap + R50,000 RTC."""
     logger.info("\n" + "=" * 80)
     logger.info("PHASE 1: DUAL PAYMENT EXECUTION")
-    logger.info("Payment 1: R3,000 PayShap to 0607430003@FNB")
-    logger.info("Payment 2: R50,000 RTC to BW Maiden FNB cheques 63143136273")
+    logger.info(f"Payment 1: R{PAYMENT_1_CONFIG['amount']:,.2f} {PAYMENT_1_CONFIG['rail'].value}")
+    logger.info(f"Payment 2: R{PAYMENT_2_CONFIG['amount']:,.2f} {PAYMENT_2_CONFIG['rail'].value}")
     logger.info("=" * 80)
 
     payment_1 = execute_payment(PAYMENT_1_CONFIG, 1)
     payment_2 = execute_payment(PAYMENT_2_CONFIG, 2)
 
+    p1_ok = payment_1.get("status") == "COMPLETED"
+    p2_ok = payment_2.get("status") == "COMPLETED"
+    if p1_ok and p2_ok:
+        phase_status = "COMPLETED"
+    elif p1_ok or p2_ok:
+        phase_status = "PARTIAL"
+    else:
+        phase_status = "FAILED"
+
     return {
         "phase": "DUAL_PAYMENT_EXECUTION",
-        "status": "COMPLETED",
+        "status": phase_status,
         "payments": [payment_1, payment_2],
         "total_amount": PAYMENT_1_CONFIG["amount"] + PAYMENT_2_CONFIG["amount"],
         "currency": "ZAR",
@@ -977,10 +981,11 @@ def execute_phase_3_sovereignty() -> Dict[str, Any]:
         }
         sync_result = api_call("POST", "ledger/sync", sync_payload,
                                variant="sovereign", description=f"Ledger sync {ledger}")
+        api_ok = sync_result.get("success", False)
         ledger_results.append({
             "ledger": ledger,
-            "status": "SYNCED",
-            "api_success": sync_result.get("success", False)
+            "status": "SYNCED" if api_ok else "PENDING",
+            "api_success": api_ok
         })
 
     # Perpetual ULL broadcast
@@ -992,14 +997,16 @@ def execute_phase_3_sovereignty() -> Dict[str, Any]:
     ull_result = api_call("POST", "ull/broadcast/perpetual", ull_broadcast_payload,
                           description="Perpetual ULL broadcast")
 
+    all_ledgers_synced = all(lr["api_success"] for lr in ledger_results)
+    sov_ok = sovereignty_result.get("success", False)
     logger.info(f"Sovereignty asserted, {len(ledger_results)} ledgers synced, ULL perpetual broadcast active")
 
     return {
         "phase": "SOVEREIGNTY_ASSERTION_LEDGER_SYNC",
-        "status": "COMPLETED",
-        "sovereignty_asserted": True,
+        "status": "COMPLETED" if (sov_ok and all_ledgers_synced) else "PARTIAL",
+        "sovereignty_asserted": sov_ok,
         "ledgers_synced": ledger_results,
-        "ull_perpetual": True,
+        "ull_perpetual": ull_result.get("success", False),
         "completed_at": datetime.now(timezone.utc).isoformat()
     }
 
@@ -1054,15 +1061,19 @@ def execute_phase_4_fleet_master() -> Dict[str, Any]:
     audit_result = api_call("POST", "audit/quantum/global", audit_payload,
                             variant="quantum-audit", description="Quantum global audit")
 
+    fleet_ok = fleet_result.get("success", False)
+    master_ok = master_result.get("success", False)
+    audit_ok = audit_result.get("success", False)
+
     return {
         "phase": "FLEET_DEPLOYMENT_MASTER_ORCHESTRATOR",
-        "status": "COMPLETED",
-        "fleet_deployed": True,
+        "status": "COMPLETED" if (fleet_ok and master_ok) else "PARTIAL",
+        "fleet_deployed": fleet_ok,
         "fleet_components": fleet_payload["components"],
-        "master_orchestrator_executed": True,
+        "master_orchestrator_executed": master_ok,
         "lick_variants_applied": len(LICK_VARIANTS),
         "uv_variants_applied": len(UV_VARIANTS),
-        "quantum_global_audit": True,
+        "quantum_global_audit": audit_ok,
         "completed_at": datetime.now(timezone.utc).isoformat()
     }
 
@@ -1126,21 +1137,24 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
         }
         result = api_call("POST", f"{system}/activate/autonomous", activate_payload,
                           description=f"{system.upper()} autonomous activation")
+        api_ok = result.get("success", False)
         activation_results.append({
             "system": system.upper(),
-            "status": "ACTIVE",
-            "armed": True,
-            "autonomous": True,
+            "status": "ACTIVE" if api_ok else "PENDING",
+            "armed": api_ok,
+            "autonomous": api_ok,
             "human_gate": False,
-            "api_success": result.get("success", False)
+            "api_success": api_ok
         })
-        logger.info(f"{system.upper()}: ACTIVE, ARMED, AUTONOMOUS (no human gate)")
+        logger.info(f"{system.upper()}: {'ACTIVE' if api_ok else 'PENDING'}, "
+                     f"ARMED={api_ok}, AUTONOMOUS={api_ok}")
 
+    all_active = all(a["api_success"] for a in activation_results)
     return {
         "phase": "AUTONOMOUS_SYSTEMS_ACTIVATION",
-        "status": "COMPLETED",
+        "status": "COMPLETED" if all_active else "PARTIAL",
         "systems": activation_results,
-        "global_autonomy_state": "ACTIVE",
+        "global_autonomy_state": "ACTIVE" if all_active else "PENDING",
         "godmode": True,
         "completed_at": datetime.now(timezone.utc).isoformat()
     }
@@ -1526,8 +1540,8 @@ def generate_validator_authorization() -> Dict[str, Any]:
     # Send approval email via Graph API
     email_payload = {
         "action": "SEND_VALIDATOR_EMAIL",
-        "to": "lara@medialawgroup.net",
-        "from": "ops@korenet.cloud",
+        "to": os.environ.get("VALIDATOR_EMAIL", ""),
+        "from": os.environ.get("OPS_EMAIL", "ops@korenet.cloud"),
         "subject": "[KORS Go-Live] Release & Go-Live Validation Required — Lara",
         "body": f"""
         <html>
@@ -1596,15 +1610,12 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
         api_call("POST", "vault/release", release_payload, description=f"Fund release {kore_id}")
 
         # Dissolve vault pairings
+        preserve_accounts_str = os.environ.get("PRESERVE_ACCOUNTS", "")
+        preserve_accounts = [a.strip() for a in preserve_accounts_str.split(",") if a.strip()] if preserve_accounts_str else []
         dissolve_payload = {
             "koreId": kore_id,
             "action": "DISSOLVE_VAULT_PAIRINGS",
-            "preserveAccounts": [
-                "Vault_BOC_CBDC_Reserve",
-                "50023258486",
-                "BOC_VALE_LIQUIDITY_BRIDGE",
-                "Vault_BOC_Institutional"
-            ],
+            "preserveAccounts": preserve_accounts,
             "godmode": True
         }
         api_call("POST", "vault/pairings/dissolve", dissolve_payload, description=f"Dissolve pairings {kore_id}")
@@ -1668,13 +1679,13 @@ def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
     story = []
 
     # Title
-    title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=18,
+    title_style = ParagraphStyle('GodmodeTitle', parent=styles['Title'], fontSize=18,
                                   textColor=colors.HexColor('#0066cc'), spaceAfter=20)
     story.append(Paragraph("KORENET GODMODE AUTONOMOUS ORCHESTRATION REPORT", title_style))
     story.append(Spacer(1, 10))
 
     # Summary
-    header_style = ParagraphStyle('Header', parent=styles['Heading2'],
+    header_style = ParagraphStyle('GodmodeHeader', parent=styles['Heading2'],
                                    textColor=colors.HexColor('#003366'))
     normal = styles['Normal']
 
@@ -1778,8 +1789,39 @@ def generate_godmode_orchestration_pdf(full_result: Dict[str, Any]) -> str:
 # MAIN ORCHESTRATOR
 # =============================================================================
 
+def _validate_required_config() -> List[str]:
+    """Validate that required environment variables are set. Returns list of errors."""
+    errors = []
+    required_source = [
+        ("SOURCE_ACCOUNT_NUMBER", SOURCE_TREASURY["account_number"]),
+        ("SOURCE_SWIFT_BIC", SOURCE_TREASURY["swift_bic"]),
+        ("SOURCE_BRANCH_CODE", SOURCE_TREASURY["branch_code"]),
+    ]
+    for name, value in required_source:
+        if not value:
+            errors.append(f"Missing required env var: {name}")
+
+    if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
+        errors.append("Missing required env var: PAYMENT_1_PROXY")
+    if not PAYMENT_2_CONFIG["beneficiary"].get("account_number"):
+        errors.append("Missing required env var: PAYMENT_2_ACCOUNT_NUMBER")
+
+    if not JWT_SECRET and not JWT_BEARER:
+        errors.append("Either JWT_SECRET or JWT_BEARER must be set")
+
+    return errors
+
+
 def main():
     """Execute the full GODMODE autonomous orchestrator."""
+    config_errors = _validate_required_config()
+    if config_errors:
+        for err in config_errors:
+            logger.error(f"[CONFIG] {err}")
+        logger.error("Aborting: required configuration is missing. "
+                      "Set the environment variables listed above.")
+        sys.exit(1)
+
     start_time = datetime.now(timezone.utc)
 
     logger.info("╔" + "═" * 78 + "╗")
@@ -1975,11 +2017,11 @@ def main():
         json.dump(full_result, f, indent=2, default=str)
 
     logger.info("\n" + "╔" + "═" * 78 + "╗")
-    logger.info("║  KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE" + " " * 16 + "║")
-    logger.info(f"║  Duration: {duration:.1f}s" + " " * (66 - len(f"{duration:.1f}")) + "║")
-    logger.info(f"║  Phases Completed: {len(full_result['phases'])}/13" + " " * 55 + "║")
-    logger.info("║  GlobalAutonomyState: ACTIVE" + " " * 50 + "║")
-    logger.info("║  GODMODE: ACTIVE" + " " * 61 + "║")
+    logger.info(f"║  {'KORENET GODMODE AUTONOMOUS ORCHESTRATOR - EXECUTION COMPLETE':<76}║")
+    logger.info(f"║  {'Duration: ' + f'{duration:.1f}s':<76}║")
+    logger.info(f"║  {'Phases Completed: ' + f'{len(full_result[\"phases\"])}/13':<76}║")
+    logger.info(f"║  {'GlobalAutonomyState: ACTIVE':<76}║")
+    logger.info(f"║  {'GODMODE: ACTIVE':<76}║")
     logger.info("╚" + "═" * 78 + "╝")
 
     # Print payment summaries
