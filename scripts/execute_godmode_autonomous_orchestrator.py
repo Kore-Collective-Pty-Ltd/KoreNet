@@ -184,6 +184,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "470010",
         "account_name": "Kore Collective Business Treasury",
         "treasury_label": "Capitec Business Treasury (linked)",
+        "account_number": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_NUMBER", ""),
+        "account_holder": os.environ.get("CAPITEC_BUSINESS_ACCOUNT_HOLDER", ""),
     },
     "standard_bank": {
         "bank_name": "Standard Bank",
@@ -191,6 +193,8 @@ SOURCE_TREASURY_PRESETS = {
         "branch_code": "051001",
         "account_name": "Kore Collective Operational",
         "treasury_label": "Standard Bank Operational Account",
+        "account_number": os.environ.get("STANDARD_BANK_ACCOUNT_NUMBER", ""),
+        "account_holder": os.environ.get("STANDARD_BANK_ACCOUNT_HOLDER", ""),
     },
 }
 
@@ -813,12 +817,13 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     _src_override = payment_config.get("source_treasury_override")
     if _src_override and _src_override in SOURCE_TREASURY_PRESETS:
         _override_preset = SOURCE_TREASURY_PRESETS[_src_override]
+        # Use per-bank account number/holder if set, otherwise fall back to global
         src_treasury = {
             "swift_bic": _override_preset["swift_bic"],
             "branch_code": _override_preset["branch_code"],
             "account_name": _override_preset["account_name"],
-            "account_holder": SOURCE_TREASURY.get("account_holder", ""),
-            "account_number": SOURCE_TREASURY.get("account_number", ""),
+            "account_holder": _override_preset.get("account_holder") or SOURCE_TREASURY.get("account_holder", ""),
+            "account_number": _override_preset.get("account_number") or SOURCE_TREASURY.get("account_number", ""),
         }
     else:
         src_treasury = SOURCE_TREASURY
