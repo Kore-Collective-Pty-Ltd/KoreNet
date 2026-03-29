@@ -141,8 +141,8 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 //        var correlationId = Guid.NewGuid().ToString();
         // PRODUCTION: Correlation ID generation requires real KoreID service integration
         _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
-        _logger.LogWarning("Service integration pending; returning default value.");
-        return new E2EPaymentResponse { Success = true };
+        _msLogger.LogWarning("Service integration pending; returning default value.");
+        return new E2EPaymentResponse { Status = "PENDING", CurrentStage = "SERVICE_INTEGRATION_PENDING" };
         var response = new E2EPaymentResponse
         {
             KoreId = request.KoreId,
