@@ -95,7 +95,9 @@ public class EntityVerificationService : IEntityVerificationService
             r.OverallStatus == VerificationStatus.Unverified ||
             r.OverallStatus == VerificationStatus.Pending);
         summary.FailedEntities = summary.EntityReports.Count(r =>
-            r.OverallStatus == VerificationStatus.Failed);
+            r.OverallStatus == VerificationStatus.Failed ||
+            r.OverallStatus == VerificationStatus.Error ||
+            r.OverallStatus == VerificationStatus.NotFound);
 
         // Add global warnings
         if (summary.FailedEntities > 0)
