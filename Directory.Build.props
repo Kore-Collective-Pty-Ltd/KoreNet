@@ -5,4 +5,11 @@
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)'=='true'">true</ContinuousIntegrationBuild>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
+  <!-- Pin Microsoft.IdentityModel.Tokens to 8.17.0 to resolve CS1705 assembly version conflicts -->
+  <ItemGroup>
+    <PackageReference Update="Microsoft.IdentityModel.Tokens" Version="8.17.0" />
+    <PackageReference Update="Microsoft.IdentityModel.Abstractions" Version="8.17.0" />
+    <PackageReference Update="Microsoft.IdentityModel.JsonWebTokens" Version="8.17.0" />
+    <PackageReference Update="System.IdentityModel.Tokens.Jwt" Version="8.17.0" />
+  </ItemGroup>
 </Project>
