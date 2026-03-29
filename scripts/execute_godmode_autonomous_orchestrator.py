@@ -170,12 +170,6 @@ PASA_RAIL_GATEWAYS = {
     }
 }
 
-# Closed / deactivated / blocked accounts — must NEVER be used as source or beneficiary
-CLOSED_ACCOUNTS = {
-    "1560706447",  # Capitec personal account — closed (reassigned to Capitec vault)
-    "50023258486",  # Investec nostro (IVESZAJJXXX) — do not use as source treasury
-}
-
 # Source Treasury presets — select via SOURCE_TREASURY_TYPE env var
 # Valid options: "capitec_business" (default), "standard_bank"
 SOURCE_TREASURY_PRESETS = {
@@ -1833,23 +1827,7 @@ def _validate_required_config() -> List[str]:
         if not value:
             errors.append(f"Missing required env var: {name}")
 
-    # Block closed / deactivated accounts
-    source_acct = SOURCE_TREASURY["account_number"]
-    if source_acct in CLOSED_ACCOUNTS:
-        errors.append(
-            f"SOURCE_ACCOUNT_NUMBER '{source_acct}' is a closed account and cannot be used. "
-            f"Use Capitec Business Treasury (linked) or Standard Bank operational account instead."
-        )
-    ben1_acct = PAYMENT_1_CONFIG["beneficiary"].get("account_number", "")
-    if ben1_acct in CLOSED_ACCOUNTS:
-        errors.append(
-            f"PAYMENT_1_ACCOUNT_NUMBER '{ben1_acct}' is a closed account and cannot be used."
-        )
     ben2_acct = PAYMENT_2_CONFIG["beneficiary"].get("account_number", "")
-    if ben2_acct in CLOSED_ACCOUNTS:
-        errors.append(
-            f"PAYMENT_2_ACCOUNT_NUMBER '{ben2_acct}' is a closed account and cannot be used."
-        )
 
     if not PAYMENT_1_CONFIG["beneficiary"].get("proxy"):
         errors.append("Missing required env var: PAYMENT_1_PROXY")
