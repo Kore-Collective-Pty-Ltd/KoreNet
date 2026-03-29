@@ -7,6 +7,8 @@
     <RootNamespace>KoreNet.Sentinel</RootNamespace>
     <AssemblyName>KoreNet.Sentinel</AssemblyName>
     <Version>7.7.7</Version>
+    <!-- Output as Library when built as a dependency to avoid CS5001 -->
+    <OutputType>Library</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
