@@ -19,7 +19,7 @@ Beneficiaries:
 
 Author: Devin AI
 Date: 2025-12-09
-Version: 77777.7.7 - Omega Ultra Sovereign Celestial Edition
+Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition
 """
 
 import base64
@@ -454,7 +454,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "wise-usd-transfer",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,wise,usd,swift,pain001,omega-celestial",
-        "X-KoreNet-Client": "wise-usd-transfer/v77777.7.7",
+        "X-KoreNet-Client": "wise-usd-transfer/v77.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial": "true",
@@ -1355,7 +1355,7 @@ def generate_pdf_report(
     )
     elements.append(
         Paragraph(
-            f"Version: 77777.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            f"Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
     elements.append(Spacer(1, 30))
@@ -1620,7 +1620,7 @@ def generate_pdf_report(
     elements.append(Paragraph("Registration: 2020/118214/07", normal_style))
     elements.append(
         Paragraph(
-            "Version: 77777.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            "Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
 
@@ -1638,7 +1638,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("COMPREHENSIVE SWIFT pain.001 USD TRANSFERS")
-    logger.info("Omega Ultra Sovereign Celestial Edition v77777.7.7")
+    logger.info("Omega Ultra Sovereign Celestial Edition v77.7.7")
     logger.info("=" * 80)
     logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Source Vault: {SOURCE_VAULT}")

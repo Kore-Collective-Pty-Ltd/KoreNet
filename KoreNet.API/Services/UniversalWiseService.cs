@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             {
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
             }
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet-universal-lick/77777.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet-universal-lick/77.7.7");
         }
 
         public async Task<WiseTransferResult> ExecuteTransferAsync(WiseTransferRequest request)

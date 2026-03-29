@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Final Completed Genesis - Omega-Omega-Prime-Infinity+++ Universal Orchestrator
-Version: 77777.7.7
+Version: 77.7.7
 Classification: Final Completed Genesis - Celestial Sovereign Quantum Primeval Grandmaster
 
 This script provides the FINAL COMPLETED GENESIS orchestration across the entire KoreNet ecosystem:
@@ -64,7 +64,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_URL = os.getenv("KORENET_FABRIC_URL", "https://fabric.korenet.cloud")
 PRODUCTION_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION") == "PRODUCTION"
 BRIDGE_MODE = os.getenv("BRIDGE_MODE", "production")
-VERSION = "77777.7.7"
+VERSION = "77.7.7"
 
 
 class GenesisLevel(Enum):

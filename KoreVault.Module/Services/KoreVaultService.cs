@@ -314,7 +314,7 @@ public class KoreVaultAppService : IKoreVaultService
 
     public Task<HealthCheckResultDto> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResultDto(true, "77777.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResultDto(true, "77.7.7", DateTime.UtcNow));
     }
 
     private class MultiSigOperation

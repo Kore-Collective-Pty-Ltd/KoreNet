@@ -373,7 +373,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "PartnerPortal", version = "77777.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "PartnerPortal", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -411,7 +411,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "PartnerPortal",
                 status = "HEALTHY",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -424,7 +424,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "PartnerPortal",
-                version = "77777.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

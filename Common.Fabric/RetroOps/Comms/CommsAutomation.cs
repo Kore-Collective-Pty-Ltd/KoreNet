@@ -91,7 +91,7 @@ namespace Common.Fabric.RetroOps.Comms
             sb.AppendLine("  Reference: Run ID " + summary.RunId);
             sb.AppendLine();
             sb.AppendLine("================================================================================");
-            sb.AppendLine("This is an automated notice from KoreNet Omega Ultra v77777.7.7");
+            sb.AppendLine("This is an automated notice from KoreNet Omega Ultra v77.7.7");
             sb.AppendLine("================================================================================");
 
             _logger.LogInformation("Generated bank notice for run {RunId}", summary.RunId);

@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// LICK SERVICE - Ledger Integrity Cryptographic Key
-    /// Version: 7777.7.7
+    /// Version: 77.7.7
     /// 
     /// Provides cryptographic signatures for all ledger state transitions.
     /// Supports all LICK versions and operations required for:

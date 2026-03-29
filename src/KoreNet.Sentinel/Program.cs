@@ -18,7 +18,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KoreNet Sentinel API",
-        Version = "7777.7.7",
+        Version = "77.7.7",
         Description = "Phase 4-5: Autonomous anomaly detection and evidence capture. Supports Observer, Active, Forensic, and Autonomous modes."
     });
 });
@@ -95,7 +95,7 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapGrpcReflectionService();
 
-app.Logger.LogInformation("KoreNet Sentinel v7777.7.7 starting...");
+app.Logger.LogInformation("KoreNet Sentinel v77.7.7 starting...");
 app.Logger.LogInformation("Phase 4-5: Autonomous anomaly detection and evidence capture");
 app.Logger.LogInformation("Modes: Observer, Active, Forensic, Autonomous");
 

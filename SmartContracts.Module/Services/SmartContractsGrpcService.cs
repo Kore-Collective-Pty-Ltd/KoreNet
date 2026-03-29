@@ -25,7 +25,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "7777.7.7",
+            Version = "77.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }

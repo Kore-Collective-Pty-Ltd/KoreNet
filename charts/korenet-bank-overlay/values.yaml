@@ -10,7 +10,7 @@ global:
 image:
   registry: korenetsacr.azurecr.io
   pullPolicy: Always
-  tag: "7777.7.7"
+  tag: "77.7.7"
 
 banks:
   absa:
@@ -145,10 +145,10 @@ banks:
 
 s2siban:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: kores2siban
-    tag: "7777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -198,10 +198,10 @@ s2siban:
 
 swiftGateway:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: swift-gateway
-    tag: "7777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -224,10 +224,10 @@ swiftGateway:
 
 rtgsConnector:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: rtgs-connector
-    tag: "7777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -248,10 +248,10 @@ rtgsConnector:
 
 achProcessor:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: ach-processor
-    tag: "7777.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080

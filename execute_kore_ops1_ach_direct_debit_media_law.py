@@ -525,7 +525,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
         logger.info("=" * 80)
-        logger.info("KORENET v77777.7.7 - ACH DIRECT DEBIT EXECUTION")
+        logger.info("KORENET v77.7.7 - ACH DIRECT DEBIT EXECUTION")
         logger.info("=" * 80)
         logger.info(f"  KoreID:     {self.kore_id}")
         logger.info(f"  UETR:       {self.uetr}")
@@ -916,7 +916,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("-" * 60)
 
         manifest = {
-            "manifestVersion": "77777.7.7",
+            "manifestVersion": "77.7.7",
             "transferType": "ACH_DIRECT_DEBIT",
             "generatedAt": self.executed_at.isoformat(),
 
@@ -1009,7 +1009,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         status_label = "AUTHORISED | SETTLED" if self.ach_accepted else "REJECTED | NOT SETTLED"
         lines = [
             "================================================================================",
-            "  KORENET v77777.7.7 - ACH DIRECT DEBIT EXECUTION CONFIRMATION",
+            "  KORENET v77.7.7 - ACH DIRECT DEBIT EXECUTION CONFIRMATION",
             f"  Status: {status_label}",
             "================================================================================",
             "",

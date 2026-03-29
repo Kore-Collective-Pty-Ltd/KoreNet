@@ -803,7 +803,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
     def generate_comprehensive_pdf(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 8: PAY PACK PDF v77777.7.7 - LOCKED-IN TEMPLATE")
+        logger.info("PHASE 8: PAY PACK PDF v77.7.7 - LOCKED-IN TEMPLATE")
         logger.info("=" * 80)
 
         sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
@@ -850,10 +850,10 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             output_dir=str(self.output_dir),
         )
 
-        filename = f"HAMILTON_150M_PAY_PACK_v77777.7.7_{self.timestamp_str}.pdf"
+        filename = f"HAMILTON_150M_PAY_PACK_v77.7.7_{self.timestamp_str}.pdf"
         pdf_path = template.generate(filename=filename)
 
-        logger.info(f"  Pay Pack PDF v77777.7.7 generated: {pdf_path}")
+        logger.info(f"  Pay Pack PDF v77.7.7 generated: {pdf_path}")
         return pdf_path
 
     def save_execution_results(self) -> str:

@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Global Last Mile Closing Controller - System-wide end-of-day/end-of-period closing operations
     /// Coordinates closing operations across all jurisdictions with comprehensive documentation
-    /// Version 77777.7.7 - Production-ready implementation
+    /// Version 77.7.7 - Production-ready implementation
     /// </summary>
     [ApiController]
     [Route("api/global-last-mile-closing")]
@@ -524,7 +524,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GlobalLastMileClosingOrchestrator",
                 status = "healthy",
-                version = "77777.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 features = new[]
                 {
@@ -591,7 +591,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalLastMileClosing",
-                version = "77777.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
