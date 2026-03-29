@@ -6374,25 +6374,7 @@ namespace KoreNet.API.Controllers
         public string[] Signers { get; set; }
     }
 
-    public class OvexBitcoinPurchaseRequest
-    {
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = "BTC";
-        public string OperationType { get; set; } = "VAULT_TO_OVEX_PURCHASE";
-        public string VaultId { get; set; }
-        public string OvexOrderSide { get; set; } = "buy";
-        public string BlockchainMode { get; set; } = "PRODUCTION";
-        public string OperationId { get; set; }
-        public string DestinationAddress { get; set; }
-        public OvexAuthorizationRequest Authorization { get; set; }
-    }
-
-    public class OvexAuthorizationRequest
-    {
-        public string AuthorizedBy { get; set; }
-        public bool ComplianceCheck { get; set; } = true;
-        public bool MultiSigRequired { get; set; } = false;
-    }
+    // OvexBitcoinPurchaseRequest and OvexAuthorizationRequest defined in OvexController.cs
 
     public class DomesticEftTransferRequest
     {

@@ -135,7 +135,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("workflow-status")]
         public async Task<IActionResult> GetWorkflowStatus()
         {
-                        return new IActionResult { Success = true };
+                        return Ok(new { success = true });
         }
 
         [HttpGet("health")]
