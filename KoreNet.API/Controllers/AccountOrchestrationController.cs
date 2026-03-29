@@ -157,23 +157,6 @@ public class AccountOrchestrationController : ControllerBase
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
 
         [HttpPost("orchestrator/execute")]
-
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics()
-        {
-            return Ok(new
-            {
-                service = "AccountOrchestration",
-                version = "77.7.7",
-                uptime = "operational",
-                requestCount = 0,
-                errorCount = 0,
-                averageLatencyMs = 0,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
 
         [HttpGet("metrics")]
