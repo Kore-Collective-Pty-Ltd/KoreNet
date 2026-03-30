@@ -12,7 +12,7 @@ namespace KoreNet.Common.Services;
 public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 {
     private readonly ILogger<AzureServiceBusErrorEventBus> _logger;
-    private readonly string _connectionString;
+    private readonly string? _connectionString;
     private readonly string _topicName;
     private readonly object _initLock = new();
     private volatile object? _client;
@@ -26,11 +26,11 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 
     public AzureServiceBusErrorEventBus(
         ILogger<AzureServiceBusErrorEventBus> logger,
-        string connectionString,
+        string? connectionString,
         string topicName = "korenet-errors")
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+        _connectionString = connectionString;
         _topicName = topicName;
     }
 
@@ -50,8 +50,9 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         Console.Error.WriteLine(
             $"[{errorEvent.Timestamp:O}] [{errorEvent.Severity}] {errorEvent.ServiceName}/{errorEvent.Operation}: {errorEvent.ErrorMessage}");
 
-        // Step 3: ALWAYS send on the Azure Service Bus event bus - no exceptions
-        await SendToServiceBusAsync(errorEvent, cancellationToken);
+        // Step 3: Send on the Azure Service Bus event bus if configured
+        if (!string.IsNullOrWhiteSpace(_connectionString))
+            await SendToServiceBusAsync(errorEvent, cancellationToken);
     }
 
     public async Task PublishErrorAsync(Exception exception, string serviceName, string operation, CancellationToken cancellationToken = default)
@@ -78,8 +79,9 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         Console.Error.WriteLine(
             $"[{errorEvent.Timestamp:O}] [CRITICAL] {errorEvent.ServiceName}/{errorEvent.Operation}: {errorEvent.ErrorMessage}");
 
-        // Step 3: ALWAYS send on the Azure Service Bus event bus - no exceptions
-        await SendToServiceBusAsync(errorEvent, cancellationToken);
+        // Step 3: Send on the Azure Service Bus event bus if configured
+        if (!string.IsNullOrWhiteSpace(_connectionString))
+            await SendToServiceBusAsync(errorEvent, cancellationToken);
     }
 
     private async Task SendToServiceBusAsync(ErrorEvent errorEvent, CancellationToken cancellationToken)
