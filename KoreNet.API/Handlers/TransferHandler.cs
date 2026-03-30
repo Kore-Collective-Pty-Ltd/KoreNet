@@ -2037,7 +2037,7 @@ namespace KoreNet.API.Handlers
                     note = "Production transaction failed - no fallback hash generated"
                 });
 
-                Guid.NewGuid().ToString();
+                throw;
             }
         }
 

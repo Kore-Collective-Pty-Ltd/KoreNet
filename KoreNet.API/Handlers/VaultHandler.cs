@@ -1794,6 +1794,7 @@ namespace KoreNet.API.Handlers
         public string SwiftCode { get; set; } = string.Empty;
         public string Currency { get; set; } = string.Empty;
         public string VaultType { get; set; } = string.Empty;
+        public string? AccountNumber { get; set; }
         public string Error { get; set; } = string.Empty;
         public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
         public string CallableInsuranceBondId { get; set; } = string.Empty;

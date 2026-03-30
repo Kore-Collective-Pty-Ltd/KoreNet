@@ -329,7 +329,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating ERC7689 token for {Amount} {Currency}", request.Amount, request.Currency);
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new TokenGenerationResult { Success = true };
+            return new TokenGenerationResult();
         }
 
         private async Task<FedNowCreditResult> ProcessFedNowCreditAsync(UsdcToFedNowRequest request)
