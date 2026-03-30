@@ -54,6 +54,11 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         // Step 3: Send on the Azure Service Bus event bus if configured
         if (!string.IsNullOrWhiteSpace(_connectionString))
             await SendToServiceBusAsync(errorEvent, cancellationToken);
+        else
+            _logger.LogWarning(
+                "Error event {ErrorId} was NOT sent to Service Bus — connection string is not configured. " +
+                "This error is only available in local logs.",
+                errorEvent.ErrorId);
     }
 
     public async Task PublishErrorAsync(Exception exception, string serviceName, string operation, CancellationToken cancellationToken = default)
