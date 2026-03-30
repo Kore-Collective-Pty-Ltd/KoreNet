@@ -53,7 +53,8 @@ public static class ErrorEventBusExtensions
         var connectionString = configuration["AzureServiceBus:ConnectionString"]
             ?? configuration["ConnectionStrings:AzureServiceBus"]
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
         var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
 
