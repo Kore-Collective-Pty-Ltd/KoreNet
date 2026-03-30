@@ -171,6 +171,7 @@ namespace KoreVault.Master.Models
 
     public class PreApprovalResult
     {
+        public bool Success { get; set; }
         public bool IsApproved { get; set; }
         public string ApprovalLevel { get; set; } = string.Empty;
         public string DenialReason { get; set; } = string.Empty;
@@ -191,6 +192,7 @@ namespace KoreVault.Master.Models
 
     public class SettlementVerificationResult
     {
+        public bool Success { get; set; }
         public bool IsVerified { get; set; }
         public long BlockHeight { get; set; }
         public TimeSpan ConfirmationTime { get; set; }
@@ -407,6 +409,7 @@ namespace KoreVault.Master.Models
 
     public class QuantumKeyGenerationResult
     {
+        public bool Success { get; set; }
         public List<string> KeyIds { get; set; } = new();
         public string Algorithm { get; set; } = string.Empty;
         public string KeyStrength { get; set; } = string.Empty;
@@ -415,6 +418,7 @@ namespace KoreVault.Master.Models
 
     public class DualSigningSetupResult
     {
+        public bool Success { get; set; }
         public TimeSpan Period { get; set; }
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
@@ -432,6 +436,7 @@ namespace KoreVault.Master.Models
 
     public class KeyDistributionResult
     {
+        public bool Success { get; set; }
         public string Status { get; set; } = string.Empty;
         public int NodesUpdated { get; set; }
         public Dictionary<string, bool> DistributionResults { get; set; } = new();
@@ -440,6 +445,7 @@ namespace KoreVault.Master.Models
 
     public class KeyValidationResult
     {
+        public bool Success { get; set; }
         public string Status { get; set; } = string.Empty;
         public List<string> ValidationTests { get; set; } = new();
         public bool AllTestsPassed { get; set; }

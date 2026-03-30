@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -11,10 +12,13 @@ namespace KoreNet.API.Services
 
     public class AiFraudDetectionService : IAiFraudDetectionService
     {
+        private readonly ILogger<AiFraudDetectionService> _logger;
+        public AiFraudDetectionService(ILogger<AiFraudDetectionService> logger) { _logger = logger; }
+
         public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new AiFraudDetectionResult { Success = true };
+            return new AiFraudDetectionResult();
         }
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)

@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Validating document for claim {ClaimId}", request.ClaimId);
 
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new DocumentValidationResult { Success = true };
+            return new DocumentValidationResult();
         }
     }
 }
