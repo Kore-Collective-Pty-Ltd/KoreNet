@@ -4,7 +4,8 @@ namespace KoreNet.Common.Interfaces;
 
 /// <summary>
 /// Interface for the sovereign error event bus.
-/// All errors MUST be logged, shown, and sent on the Azure Service Bus event bus - no exceptions.
+/// All errors MUST be logged and shown. When configured, errors are also sent on the Azure Service Bus event bus.
+/// If the connection string is not available, the implementation gracefully degrades to local-only logging.
 /// </summary>
 public interface IErrorEventBus
 {
