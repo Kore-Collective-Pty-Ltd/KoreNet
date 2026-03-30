@@ -785,8 +785,8 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     # Step 1: Rail Selection & Validation
     logger.info(f"[STEP 1] Rail Selection: {rail_label}")
     if not is_swift:
-        if rail == PasaRail.PayShap and payment_config["amount"] > 50_000:
-            result["errors"].append("PayShap limit exceeded: R50,000 maximum")
+        if rail == PasaRail.PayShap and payment_config["amount"] > 3_000:
+            result["errors"].append("PayShap limit exceeded: R3,000 maximum")
             result["status"] = "FAILED"
             return result
         if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
