@@ -7,7 +7,8 @@ namespace KoreNet.Common.Extensions;
 
 /// <summary>
 /// DI extension methods for registering the sovereign error event bus.
-/// All errors MUST be logged, shown, and sent on the Azure Service Bus event bus - no exceptions.
+/// All errors MUST be logged and shown. When the connection string is available, errors are also sent
+/// on the Azure Service Bus event bus. If missing, the bus gracefully degrades to local-only logging.
 /// </summary>
 public static class ErrorEventBusExtensions
 {
@@ -19,7 +20,8 @@ public static class ErrorEventBusExtensions
     {
         var resolvedConnectionString = connectionString
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
         if (string.IsNullOrWhiteSpace(resolvedConnectionString) || resolvedConnectionString.Contains("${"))
         {
@@ -28,7 +30,7 @@ public static class ErrorEventBusExtensions
             {
                 var logger = sp.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>();
                 logger.LogWarning("Azure Service Bus connection string is not configured. Error events will be logged locally only. " +
-                    "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING to enable event bus.");
+                    "Set AZURE_SERVICEBUS_CONNECTION_STRING, KORENET_SERVICEBUS_CONNECTION_STRING, or SERVICEBUS_CONNECTION_STRING to enable event bus.");
                 return new AzureServiceBusErrorEventBus(logger, connectionString: null, topicName);
             });
             return services;
