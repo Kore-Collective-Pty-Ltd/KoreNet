@@ -333,10 +333,11 @@ PAYMENT_3_CONFIG = {
 
 # Payment 4 - R4B to BW Maiden FNB cheques 63143136273 from Capitec
 # Route: Capitec Business Treasury -> BW Maiden FNB
+# Note: R4B exceeds RTC R5M limit; routed via SAMOS (high-value RTGS, no R5M cap)
 PAYMENT_4_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_4_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": PasaRail.RTC,
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
@@ -353,10 +354,11 @@ PAYMENT_4_CONFIG = {
 
 # Payment 5 - R4B to Kore Chain in FNB from Capitec
 # Route: Capitec Business Treasury -> Kore Chain FNB (linked to treasury)
+# Note: R4B exceeds RTC R5M limit; routed via SAMOS (high-value RTGS, no R5M cap)
 PAYMENT_5_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_5_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": PasaRail.RTC,
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
@@ -789,8 +791,8 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             result["errors"].append("PayShap limit exceeded: R3,000 maximum")
             result["status"] = "FAILED"
             return result
-        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000_000_000:
-            result["errors"].append("RTC limit exceeded for GODMODE: sovereign override applied up to R5T")
+        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
+            result["errors"].append("RTC limit exceeded: R5,000,000 maximum")
             result["status"] = "FAILED"
             return result
 
