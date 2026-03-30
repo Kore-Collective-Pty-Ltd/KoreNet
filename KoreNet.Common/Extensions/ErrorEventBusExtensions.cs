@@ -23,10 +23,15 @@ public static class ErrorEventBusExtensions
 
         if (string.IsNullOrWhiteSpace(resolvedConnectionString) || resolvedConnectionString.Contains("${"))
         {
-            throw new InvalidOperationException(
-                "Azure Service Bus connection string is not configured. " +
-                "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING environment variable, " +
-                "or configure AzureServiceBus:ConnectionString / ConnectionStrings:AzureServiceBus in appsettings.");
+            // Gracefully degrade - register a no-op event bus that only logs locally
+            services.AddSingleton<IErrorEventBus>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>();
+                logger.LogWarning("Azure Service Bus connection string is not configured. Error events will be logged locally only. " +
+                    "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING to enable event bus.");
+                return new AzureServiceBusErrorEventBus(logger, connectionString: null, topicName);
+            });
+            return services;
         }
 
         services.AddSingleton<IErrorEventBus>(sp =>
