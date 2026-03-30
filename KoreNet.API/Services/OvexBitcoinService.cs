@@ -323,6 +323,9 @@ namespace KoreNet.API.Services
         public decimal BtcPrice { get; set; }
         public string TransactionHash { get; set; }
         public string Message { get; set; }
+        public string PurchaseId => OrderId;
+        public decimal BtcAmount => BtcAcquired;
+        public decimal ZarAmount => TotalCostZar;
     }
 
     public class OvexAccountBalance

@@ -324,6 +324,7 @@ namespace KoreVault.Master.Services
 
     public class PreApprovalResult
     {
+        public bool Success { get; set; }
         public bool IsApproved { get; set; }
         public string ApprovalLevel { get; set; } = string.Empty;
         public string DenialReason { get; set; } = string.Empty;
@@ -332,6 +333,7 @@ namespace KoreVault.Master.Services
 
     public class SettlementVerificationResult
     {
+        public bool Success { get; set; }
         public bool IsVerified { get; set; }
         public long BlockHeight { get; set; }
         public TimeSpan ConfirmationTime { get; set; }
