@@ -178,14 +178,12 @@ namespace KoreNet.API.Controllers
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
-}
+    }
 
     public class BankNotificationRequest
     {
         public string TransactionId { get; set; }
         public string NotificationType { get; set; }
         public string Message { get; set; }
-        }
-
     }
 }
