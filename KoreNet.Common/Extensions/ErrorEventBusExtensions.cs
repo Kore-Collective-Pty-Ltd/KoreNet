@@ -7,7 +7,8 @@ namespace KoreNet.Common.Extensions;
 
 /// <summary>
 /// DI extension methods for registering the sovereign error event bus.
-/// All errors MUST be logged, shown, and sent on the Azure Service Bus event bus - no exceptions.
+/// All errors MUST be logged and shown. When the connection string is available, errors are also sent
+/// on the Azure Service Bus event bus. If missing, the bus gracefully degrades to local-only logging.
 /// </summary>
 public static class ErrorEventBusExtensions
 {
@@ -19,14 +20,20 @@ public static class ErrorEventBusExtensions
     {
         var resolvedConnectionString = connectionString
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
         if (string.IsNullOrWhiteSpace(resolvedConnectionString) || resolvedConnectionString.Contains("${"))
         {
-            throw new InvalidOperationException(
-                "Azure Service Bus connection string is not configured. " +
-                "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING environment variable, " +
-                "or configure AzureServiceBus:ConnectionString / ConnectionStrings:AzureServiceBus in appsettings.");
+            // Gracefully degrade - register a no-op event bus that only logs locally
+            services.AddSingleton<IErrorEventBus>(sp =>
+            {
+                var logger = sp.GetRequiredService<ILogger<AzureServiceBusErrorEventBus>>();
+                logger.LogWarning("Azure Service Bus connection string is not configured. Error events will be logged locally only. " +
+                    "Set AZURE_SERVICEBUS_CONNECTION_STRING, KORENET_SERVICEBUS_CONNECTION_STRING, or SERVICEBUS_CONNECTION_STRING to enable event bus.");
+                return new AzureServiceBusErrorEventBus(logger, connectionString: null, topicName);
+            });
+            return services;
         }
 
         services.AddSingleton<IErrorEventBus>(sp =>
@@ -46,7 +53,8 @@ public static class ErrorEventBusExtensions
         var connectionString = configuration["AzureServiceBus:ConnectionString"]
             ?? configuration["ConnectionStrings:AzureServiceBus"]
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING");
+            ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
         var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
 

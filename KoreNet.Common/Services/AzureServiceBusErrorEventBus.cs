@@ -6,13 +6,14 @@ namespace KoreNet.Common.Services;
 
 /// <summary>
 /// Azure Service Bus implementation of the error event bus.
-/// All errors are logged, shown (console), and sent on the Azure Service Bus event bus - no exceptions.
-/// Production sovereign implementation - no fallbacks, no mocks, no stubs.
+/// All errors are logged and shown (console). When a valid connection string is provided,
+/// errors are also sent on the Azure Service Bus event bus.
+/// When the connection string is null (graceful degradation mode), errors are only logged locally.
 /// </summary>
 public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 {
     private readonly ILogger<AzureServiceBusErrorEventBus> _logger;
-    private readonly string _connectionString;
+    private readonly string? _connectionString;
     private readonly string _topicName;
     private readonly object _initLock = new();
     private volatile object? _client;
@@ -26,11 +27,11 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 
     public AzureServiceBusErrorEventBus(
         ILogger<AzureServiceBusErrorEventBus> logger,
-        string connectionString,
+        string? connectionString,
         string topicName = "korenet-errors")
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
+        _connectionString = connectionString;
         _topicName = topicName;
     }
 
@@ -50,8 +51,14 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         Console.Error.WriteLine(
             $"[{errorEvent.Timestamp:O}] [{errorEvent.Severity}] {errorEvent.ServiceName}/{errorEvent.Operation}: {errorEvent.ErrorMessage}");
 
-        // Step 3: ALWAYS send on the Azure Service Bus event bus - no exceptions
-        await SendToServiceBusAsync(errorEvent, cancellationToken);
+        // Step 3: Send on the Azure Service Bus event bus if configured
+        if (!string.IsNullOrWhiteSpace(_connectionString))
+            await SendToServiceBusAsync(errorEvent, cancellationToken);
+        else
+            _logger.LogWarning(
+                "Error event {ErrorId} was NOT sent to Service Bus — connection string is not configured. " +
+                "This error is only available in local logs.",
+                errorEvent.ErrorId);
     }
 
     public async Task PublishErrorAsync(Exception exception, string serviceName, string operation, CancellationToken cancellationToken = default)
@@ -78,8 +85,14 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
         Console.Error.WriteLine(
             $"[{errorEvent.Timestamp:O}] [CRITICAL] {errorEvent.ServiceName}/{errorEvent.Operation}: {errorEvent.ErrorMessage}");
 
-        // Step 3: ALWAYS send on the Azure Service Bus event bus - no exceptions
-        await SendToServiceBusAsync(errorEvent, cancellationToken);
+        // Step 3: Send on the Azure Service Bus event bus if configured
+        if (!string.IsNullOrWhiteSpace(_connectionString))
+            await SendToServiceBusAsync(errorEvent, cancellationToken);
+        else
+            _logger.LogCritical(
+                "CRITICAL error event {ErrorId} was NOT sent to Service Bus — connection string is not configured. " +
+                "This critical alert is only available in local logs. Set AZURE_SERVICEBUS_CONNECTION_STRING to enable event bus delivery.",
+                errorEvent.ErrorId);
     }
 
     private async Task SendToServiceBusAsync(ErrorEvent errorEvent, CancellationToken cancellationToken)
@@ -196,6 +209,9 @@ public class AzureServiceBusErrorEventBus : IErrorEventBus, IAsyncDisposable
 
     private async Task SendViaHttpAsync(string messageBody, ErrorEvent errorEvent, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(_connectionString))
+            throw new InvalidOperationException("Cannot send error to Service Bus via HTTP: connection string is not configured.");
+
         // Extract namespace from connection string for HTTP REST API
         var parts = _connectionString.Split(';');
         string? endpoint = null;
