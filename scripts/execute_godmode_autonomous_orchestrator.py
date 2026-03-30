@@ -333,11 +333,11 @@ PAYMENT_3_CONFIG = {
 
 # Payment 4 - R4B to BW Maiden FNB cheques 63143136273 from Capitec
 # Route: Capitec Business Treasury -> BW Maiden FNB
-# Note: R4B exceeds the RTC rail limit (R5M max), so routed via SWIFT
+# Note: R4B exceeds the RTC rail limit (R5M max), so routed via SAMOS
 PAYMENT_4_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_4_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": "SWIFT",
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
@@ -354,11 +354,11 @@ PAYMENT_4_CONFIG = {
 
 # Payment 5 - R4B to Kore Chain in FNB from Capitec
 # Route: Capitec Business Treasury -> Kore Chain FNB (linked to treasury)
-# Note: R4B exceeds the RTC rail limit (R5M max), so routed via SWIFT
+# Note: R4B exceeds the RTC rail limit (R5M max), so routed via SAMOS
 PAYMENT_5_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_5_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": "SWIFT",
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
