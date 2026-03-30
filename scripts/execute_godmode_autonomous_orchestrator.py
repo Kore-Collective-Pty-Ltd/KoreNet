@@ -789,8 +789,8 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             result["errors"].append("PayShap limit exceeded: R3,000 maximum")
             result["status"] = "FAILED"
             return result
-        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000_000_000:
-            result["errors"].append("RTC limit exceeded for GODMODE: sovereign override applied up to R5T")
+        if rail == PasaRail.RTC and payment_config["amount"] > 5_000_000:
+            result["errors"].append("RTC limit exceeded: R5,000,000 maximum")
             result["status"] = "FAILED"
             return result
 
