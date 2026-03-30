@@ -336,7 +336,7 @@ PAYMENT_3_CONFIG = {
 PAYMENT_4_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_4_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": PasaRail.RTC,
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
@@ -356,7 +356,7 @@ PAYMENT_4_CONFIG = {
 PAYMENT_5_CONFIG = {
     "amount": float(os.environ.get("PAYMENT_5_AMOUNT", "4000000000.00")),
     "currency": "ZAR",
-    "rail": PasaRail.RTC,
+    "rail": PasaRail.SAMOS,
     "settlement_type": "T+0",
     "source_treasury_override": "capitec_business",
     "beneficiary": {
