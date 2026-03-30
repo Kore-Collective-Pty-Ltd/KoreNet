@@ -269,7 +269,7 @@ namespace KoreNet.API.Controllers
                 koreLedgerStatus = "SYNCED",
                 glPosted = true,
                 postedAt = DateTime.UtcNow
-            });
+            }, HttpContext.RequestAborted);
         }
 
         // ==================================================================================
