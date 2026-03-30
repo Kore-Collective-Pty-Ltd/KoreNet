@@ -180,7 +180,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new MigrationWorkflowStatus { Success = true };
+            return new MigrationWorkflowStatus();
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]

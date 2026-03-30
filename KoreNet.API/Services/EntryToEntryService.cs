@@ -130,19 +130,19 @@ namespace KoreNet.API.Services
         public async Task<E2EProofResult> GenerateFreedomProofAsync(E2EProofRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new E2EProofResult { Success = true };
+            return new E2EProofResult();
         }
 
         public async Task<QuantumHandshakeResult> ExecuteQuantumHandshakeAsync(QuantumHandshakeRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new QuantumHandshakeResult { Success = true };
+            return new QuantumHandshakeResult();
         }
 
         public async Task<EndingSettlementResult> ProcessEndingSettlementAsync(EndingSettlementRequest request)
         {
             _logger.LogWarning("Service method not fully integrated; returning default value.");
-            return new EndingSettlementResult { Success = true };
+            return new EndingSettlementResult();
         }
 
         private decimal CalculateTotalAssetValue(Dictionary<string, object> assets)

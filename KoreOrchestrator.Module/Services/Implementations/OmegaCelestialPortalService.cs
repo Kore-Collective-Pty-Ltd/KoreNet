@@ -349,10 +349,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/quantum/validate", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<QuantumValidationResult>() ?? new QuantumValidationResult();
+                return await response.Content.ReadFromJsonAsync<QuantumValidationResult>() ?? new QuantumValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreGuard validation unavailable, returning default"); }
-        return new QuantumValidationResult();
+        return new QuantumValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<GlobalAuditResult> ExecuteGlobalAuditAsync(GlobalAuditRequest request)
@@ -364,10 +364,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/audit/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<GlobalAuditResult>() ?? new GlobalAuditResult();
+                return await response.Content.ReadFromJsonAsync<GlobalAuditResult>() ?? new GlobalAuditResult("none", "none", "none", DateTime.UtcNow, 0, 0, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ audit unavailable, returning default"); }
-        return new GlobalAuditResult();
+        return new GlobalAuditResult("none", "none", "none", DateTime.UtcNow, 0, 0, new Dictionary<string, object>());
     }
 
     public async Task<IEnumerable<AuditTrailEntry>> GetComprehensiveAuditTrailAsync(DateTime from, DateTime to)
@@ -394,10 +394,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<OneKoreOperationResult>() ?? new OneKoreOperationResult();
+                return await response.Content.ReadFromJsonAsync<OneKoreOperationResult>() ?? new OneKoreOperationResult("none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "OneKore unavailable, returning default"); }
-        return new OneKoreOperationResult();
+        return new OneKoreOperationResult("none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<KoreHQOperationResult> ExecuteKoreHQOperationAsync(KoreHQOperationRequest request)
@@ -409,10 +409,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreHQOperationResult>() ?? new KoreHQOperationResult();
+                return await response.Content.ReadFromJsonAsync<KoreHQOperationResult>() ?? new KoreHQOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ unavailable, returning default"); }
-        return new KoreHQOperationResult();
+        return new KoreHQOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<KoreNationOperationResult> ExecuteKoreNationOperationAsync(KoreNationOperationRequest request)
@@ -424,42 +424,43 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/operations/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreNationOperationResult>() ?? new KoreNationOperationResult();
+                return await response.Content.ReadFromJsonAsync<KoreNationOperationResult>() ?? new KoreNationOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreNation unavailable, returning default"); }
-        return new KoreNationOperationResult();
+        return new KoreNationOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<CitizenshipValidationResult> ValidateCitizenshipAsync(CitizenshipValidationRequest request)
     {
-        _logger.LogInformation("ValidateCitizenship: KoreId={KoreId}", request.KoreId);
+        _logger.LogInformation("ValidateCitizenship: CitizenId={CitizenId}", request.CitizenId);
         var client = _httpClientFactory.CreateClient();
         var endpoint = ModuleEndpoints["KoreNation"];
         try
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/citizenship/validate", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<CitizenshipValidationResult>() ?? new CitizenshipValidationResult();
+                return await response.Content.ReadFromJsonAsync<CitizenshipValidationResult>() ?? new CitizenshipValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreNation citizenship validation unavailable, returning default"); }
-        return new CitizenshipValidationResult();
+        return new CitizenshipValidationResult(false, "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<CrossModuleOperationResult> ExecuteCrossModuleOperationAsync(CrossModuleOperationRequest request)
     {
-        _logger.LogInformation("ExecuteCrossModuleOperation: SourceModule={Source} TargetModule={Target}", request.SourceModule, request.TargetModule);
+        _logger.LogInformation("ExecuteCrossModuleOperation: TargetModules={Targets}", string.Join(",", request.TargetModules));
         var client = _httpClientFactory.CreateClient();
-        if (ModuleEndpoints.TryGetValue(request.TargetModule, out var endpoint))
+        var targetModule = request.TargetModules.FirstOrDefault() ?? "Unknown";
+        if (ModuleEndpoints.TryGetValue(targetModule, out var endpoint))
         {
             try
             {
                 var response = await client.PostAsJsonAsync($"{endpoint}/api/cross-module/execute", request);
                 if (response.IsSuccessStatusCode)
-                    return await response.Content.ReadFromJsonAsync<CrossModuleOperationResult>() ?? new CrossModuleOperationResult();
+                    return await response.Content.ReadFromJsonAsync<CrossModuleOperationResult>() ?? new CrossModuleOperationResult("none", "none", DateTime.UtcNow, new Dictionary<string, ModuleOperationResult>());
             }
-            catch (Exception ex) { _logger.LogWarning(ex, "Cross-module operation to {Target} failed, returning default", request.TargetModule); }
+            catch (Exception ex) { _logger.LogWarning(ex, "Cross-module operation to {Target} failed, returning default", targetModule); }
         }
-        return new CrossModuleOperationResult();
+        return new CrossModuleOperationResult("none", "none", DateTime.UtcNow, new Dictionary<string, ModuleOperationResult>());
     }
 
     public async Task<TreasuryOperationResult> ExecuteTreasuryOperationAsync(TreasuryOperationRequest request)
@@ -471,10 +472,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/treasury/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<TreasuryOperationResult>() ?? new TreasuryOperationResult();
+                return await response.Content.ReadFromJsonAsync<TreasuryOperationResult>() ?? new TreasuryOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Treasury operation unavailable, returning default"); }
-        return new TreasuryOperationResult();
+        return new TreasuryOperationResult("none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<EscrowOperationResult> ExecuteEscrowOperationAsync(EscrowOperationRequest request)
@@ -486,25 +487,25 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/escrow/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<EscrowOperationResult>() ?? new EscrowOperationResult();
+                return await response.Content.ReadFromJsonAsync<EscrowOperationResult>() ?? new EscrowOperationResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Escrow operation unavailable, returning default"); }
-        return new EscrowOperationResult();
+        return new EscrowOperationResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<RoutingResult> ExecuteIntelligentRoutingAsync(RoutingRequest request)
     {
-        _logger.LogInformation("ExecuteIntelligentRouting: SourceCurrency={Currency}", request.SourceCurrency);
+        _logger.LogInformation("ExecuteIntelligentRouting: SourceModule={Source}", request.SourceModule);
         var client = _httpClientFactory.CreateClient();
         var endpoint = ModuleEndpoints["KoreRouter"];
         try
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/routing/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<RoutingResult>() ?? new RoutingResult();
+                return await response.Content.ReadFromJsonAsync<RoutingResult>() ?? new RoutingResult("none", "none", "none", 0.0, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreRouter unavailable, returning default"); }
-        return new RoutingResult();
+        return new RoutingResult("none", "none", "none", 0.0, new Dictionary<string, object>());
     }
 
     public async Task<OracleDataResult> GetOracleDataAsync(OracleDataRequest request)
@@ -516,10 +517,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/oracle/data", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<OracleDataResult>() ?? new OracleDataResult();
+                return await response.Content.ReadFromJsonAsync<OracleDataResult>() ?? new OracleDataResult("none", "none", new object(), DateTime.UtcNow, "none", new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreOracle unavailable, returning default"); }
-        return new OracleDataResult();
+        return new OracleDataResult("none", "none", new object(), DateTime.UtcNow, "none", new Dictionary<string, object>());
     }
 
     public async Task<PortalULLBroadcastResult> BroadcastToULLAsync(PortalULLBroadcastRequest request)
@@ -531,10 +532,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/ull/broadcast", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<PortalULLBroadcastResult>() ?? new PortalULLBroadcastResult();
+                return await response.Content.ReadFromJsonAsync<PortalULLBroadcastResult>() ?? new PortalULLBroadcastResult("none", "none", 0, DateTime.UtcNow, new Dictionary<string, string>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "ULL broadcast unavailable, returning default"); }
-        return new PortalULLBroadcastResult();
+        return new PortalULLBroadcastResult("none", "none", 0, DateTime.UtcNow, new Dictionary<string, string>());
     }
 
     public async Task<BlockchainOperationResult> ExecuteBlockchainOperationAsync(BlockchainOperationRequest request)
@@ -546,10 +547,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/blockchain/execute", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<BlockchainOperationResult>() ?? new BlockchainOperationResult();
+                return await response.Content.ReadFromJsonAsync<BlockchainOperationResult>() ?? new BlockchainOperationResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Blockchain operation unavailable, returning default"); }
-        return new BlockchainOperationResult();
+        return new BlockchainOperationResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceValidationRequest request)
@@ -561,10 +562,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/compliance/validate", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<ComplianceValidationResult>() ?? new ComplianceValidationResult();
+                return await response.Content.ReadFromJsonAsync<ComplianceValidationResult>() ?? new ComplianceValidationResult("none", false, "none", DateTime.UtcNow, Array.Empty<string>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Compliance validation unavailable, returning default"); }
-        return new ComplianceValidationResult();
+        return new ComplianceValidationResult("none", false, "none", DateTime.UtcNow, Array.Empty<string>(), new Dictionary<string, object>());
     }
 
     public async Task<OmegaReportResult> GenerateOmegaReportAsync(OmegaReportRequest request)
@@ -576,10 +577,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.PostAsJsonAsync($"{endpoint}/api/reports/generate", request);
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<OmegaReportResult>() ?? new OmegaReportResult();
+                return await response.Content.ReadFromJsonAsync<OmegaReportResult>() ?? new OmegaReportResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Report generation unavailable, returning default"); }
-        return new OmegaReportResult();
+        return new OmegaReportResult("none", "none", "none", "none", DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<GlobalAuditOverview> GetGlobalAuditOverviewAsync()
@@ -591,10 +592,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/api/audit/overview");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<GlobalAuditOverview>() ?? new GlobalAuditOverview();
+                return await response.Content.ReadFromJsonAsync<GlobalAuditOverview>() ?? new GlobalAuditOverview(0, 0, 0, 0, 0, 0.0, DateTime.UtcNow, new Dictionary<string, long>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Audit overview unavailable, returning default"); }
-        return new GlobalAuditOverview();
+        return new GlobalAuditOverview(0, 0, 0, 0, 0, 0.0, DateTime.UtcNow, new Dictionary<string, long>());
     }
 
     public async Task<OneKoreStatus> GetOneKoreStatusAsync()
@@ -606,10 +607,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<OneKoreStatus>() ?? new OneKoreStatus();
+                return await response.Content.ReadFromJsonAsync<OneKoreStatus>() ?? new OneKoreStatus("Unknown", "77.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "OneKore status unavailable, returning default"); }
-        return new OneKoreStatus();
+        return new OneKoreStatus("Unknown", "77.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<KoreHQDashboard> GetKoreHQDashboardAsync()
@@ -621,10 +622,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/api/dashboard");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreHQDashboard>() ?? new KoreHQDashboard();
+                return await response.Content.ReadFromJsonAsync<KoreHQDashboard>() ?? new KoreHQDashboard("Unknown", 0, 0, 0, 0m, new Dictionary<string, object>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreHQ dashboard unavailable, returning default"); }
-        return new KoreHQDashboard();
+        return new KoreHQDashboard("Unknown", 0, 0, 0, 0m, new Dictionary<string, object>(), new Dictionary<string, object>());
     }
 
     public async Task<KoreNationStatus> GetKoreNationStatusAsync()
@@ -636,10 +637,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreNationStatus>() ?? new KoreNationStatus();
+                return await response.Content.ReadFromJsonAsync<KoreNationStatus>() ?? new KoreNationStatus("Unknown", 0, 0, 0, 0, new Dictionary<string, long>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreNation status unavailable, returning default"); }
-        return new KoreNationStatus();
+        return new KoreNationStatus("Unknown", 0, 0, 0, 0, new Dictionary<string, long>(), new Dictionary<string, object>());
     }
 
     public async Task<TreasuryHubStatus> GetTreasuryHubStatusAsync()
@@ -651,10 +652,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<TreasuryHubStatus>() ?? new TreasuryHubStatus();
+                return await response.Content.ReadFromJsonAsync<TreasuryHubStatus>() ?? new TreasuryHubStatus("Unknown", 0m, new Dictionary<string, decimal>(), 0, 0, DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Treasury hub status unavailable, returning default"); }
-        return new TreasuryHubStatus();
+        return new TreasuryHubStatus("Unknown", 0m, new Dictionary<string, decimal>(), 0, 0, DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<EscrowContractStatus> GetEscrowContractStatusAsync()
@@ -666,10 +667,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<EscrowContractStatus>() ?? new EscrowContractStatus();
+                return await response.Content.ReadFromJsonAsync<EscrowContractStatus>() ?? new EscrowContractStatus("Unknown", 0, 0, 0m, new Dictionary<string, int>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Escrow contract status unavailable, returning default"); }
-        return new EscrowContractStatus();
+        return new EscrowContractStatus("Unknown", 0, 0, 0m, new Dictionary<string, int>(), new Dictionary<string, object>());
     }
 
     public async Task<KoreRouterStatus> GetKoreRouterStatusAsync()
@@ -681,10 +682,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreRouterStatus>() ?? new KoreRouterStatus();
+                return await response.Content.ReadFromJsonAsync<KoreRouterStatus>() ?? new KoreRouterStatus("Unknown", 0, 0, 0.0, new Dictionary<string, int>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreRouter status unavailable, returning default"); }
-        return new KoreRouterStatus();
+        return new KoreRouterStatus("Unknown", 0, 0, 0.0, new Dictionary<string, int>(), new Dictionary<string, object>());
     }
 
     public async Task<KoreOracleStatus> GetKoreOracleStatusAsync()
@@ -696,10 +697,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<KoreOracleStatus>() ?? new KoreOracleStatus();
+                return await response.Content.ReadFromJsonAsync<KoreOracleStatus>() ?? new KoreOracleStatus("Unknown", 0, 0, DateTime.UtcNow, new Dictionary<string, object>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "KoreOracle status unavailable, returning default"); }
-        return new KoreOracleStatus();
+        return new KoreOracleStatus("Unknown", 0, 0, DateTime.UtcNow, new Dictionary<string, object>(), new Dictionary<string, object>());
     }
 
     public async Task<ULLStatus> GetULLStatusAsync()
@@ -711,10 +712,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<ULLStatus>() ?? new ULLStatus();
+                return await response.Content.ReadFromJsonAsync<ULLStatus>() ?? new ULLStatus("Unknown", 0m, 0, 0, DateTime.UtcNow, new Dictionary<string, decimal>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "ULL status unavailable, returning default"); }
-        return new ULLStatus();
+        return new ULLStatus("Unknown", 0m, 0, 0, DateTime.UtcNow, new Dictionary<string, decimal>(), new Dictionary<string, object>());
     }
 
     public async Task<BlockchainNetworkStatus> GetBlockchainNetworkStatusAsync()
@@ -726,10 +727,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<BlockchainNetworkStatus>() ?? new BlockchainNetworkStatus();
+                return await response.Content.ReadFromJsonAsync<BlockchainNetworkStatus>() ?? new BlockchainNetworkStatus("Unknown", 0, 0, 0, DateTime.UtcNow, new Dictionary<string, NetworkStatus>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Blockchain network status unavailable, returning default"); }
-        return new BlockchainNetworkStatus();
+        return new BlockchainNetworkStatus("Unknown", 0, 0, 0, DateTime.UtcNow, new Dictionary<string, NetworkStatus>());
     }
 
     public async Task<ComplianceOverviewStatus> GetComplianceOverviewAsync()
@@ -741,10 +742,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/api/compliance/overview");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<ComplianceOverviewStatus>() ?? new ComplianceOverviewStatus();
+                return await response.Content.ReadFromJsonAsync<ComplianceOverviewStatus>() ?? new ComplianceOverviewStatus("Unknown", 0.0, 0, 0, 0, DateTime.UtcNow, new Dictionary<string, int>(), new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Compliance overview unavailable, returning default"); }
-        return new ComplianceOverviewStatus();
+        return new ComplianceOverviewStatus("Unknown", 0.0, 0, 0, 0, DateTime.UtcNow, new Dictionary<string, int>(), new Dictionary<string, object>());
     }
 
     public async Task<QuantumSecurityStatus> GetQuantumSecurityStatusAsync()
@@ -756,10 +757,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/api/quantum/status");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<QuantumSecurityStatus>() ?? new QuantumSecurityStatus();
+                return await response.Content.ReadFromJsonAsync<QuantumSecurityStatus>() ?? new QuantumSecurityStatus("Unknown", false, false, "none", "none", DateTime.UtcNow, DateTime.UtcNow, new Dictionary<string, bool>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Quantum security status unavailable, returning default"); }
-        return new QuantumSecurityStatus();
+        return new QuantumSecurityStatus("Unknown", false, false, "none", "none", DateTime.UtcNow, DateTime.UtcNow, new Dictionary<string, bool>());
     }
 
     public async Task<CrossModuleIntegrationStatus> GetCrossModuleIntegrationStatusAsync()
@@ -771,9 +772,9 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/api/integration/status");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<CrossModuleIntegrationStatus>() ?? new CrossModuleIntegrationStatus();
+                return await response.Content.ReadFromJsonAsync<CrossModuleIntegrationStatus>() ?? new CrossModuleIntegrationStatus("Unknown", 0, 0, 0, 0, new Dictionary<string, ModuleIntegrationStatus>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "Cross-module integration status unavailable, returning default"); }
-        return new CrossModuleIntegrationStatus();
+        return new CrossModuleIntegrationStatus("Unknown", 0, 0, 0, 0, new Dictionary<string, ModuleIntegrationStatus>());
     }
 }
