@@ -44,7 +44,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new AuthenticationResult { Success = true };
+            return new AuthenticationResult(true, null, null, null, null, null);
         }
 
         await _auditTrail.LogAsync("LickAuthenticationAttempt", new { request.Identifier });
@@ -95,7 +95,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new RefreshResult { Success = true };
+            return new RefreshResult(true, null, null, null, null);
         }
 
         await _auditTrail.LogAsync("LickTokenRefresh", new { });
@@ -115,7 +115,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new SignatureResult { Success = true };
+            return new SignatureResult("pending", "", "HMAC-SHA256", DateTime.UtcNow, request.KeyId);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -166,7 +166,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new MultiSigSession();
+            return new MultiSigSession("pending", request.DocumentHash, request.RequiredSignatures, 0, request.AuthorizedSigners, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, null);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -200,7 +200,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new MultiSigResult { Success = true };
+            return new MultiSigResult(sessionId, true, null, null, null);
         }
 
         await _auditTrail.LogAsync("LickMultiSigFinalized", new { sessionId });
@@ -235,7 +235,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new NotarizationSession();
+            return new NotarizationSession("pending", request.DocumentHash, request.DocumentType, NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -268,7 +268,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new NotarizationResult { Success = true };
+            return new NotarizationResult(sessionId, true, null, null, null);
         }
 
         await _auditTrail.LogAsync("LickNotarizationFinalized", new { sessionId });
@@ -304,7 +304,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new KeyPair();
+            return new KeyPair("pending", "", "", request.Algorithm, request.KeySize, DateTime.UtcNow, request.ExpiresAt);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -355,7 +355,7 @@ public class LICKModuleService : ILICKService
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
             _logger.LogWarning("Service integration pending; returning default value.");
-            return new Certificate();
+            return new Certificate("pending", request.Subject, "KoreCA", request.Type, DateTime.UtcNow, DateTime.UtcNow.Add(request.Validity), "pending", false);
         }
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
