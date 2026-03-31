@@ -133,29 +133,17 @@ public sealed class InfinityFundTreasuryService
             "Distributing {TotalAmount} Infinity funds across {BankCount} eligible banks ({AmountPerBank} each)",
             totalAmount, eligibleBanks.Count, amountPerBank);
 
-        for (var i = 0; i < approvedBanks.Count; i++)
+        for (var i = 0; i < eligibleBanks.Count; i++)
         {
             // Last bank gets the remainder to prevent rounding loss
-            var bankAmount = (i == approvedBanks.Count - 1)
+            var bankAmount = (i == eligibleBanks.Count - 1)
                 ? totalAmount - distributed
                 : amountPerBank;
 
-            try
-            {
-                var result = await DepositInfinityFundsToTreasuryAsync(
-                    approvedBanks[i], bankAmount, infinitySourceAccount, actor, ct);
-                results.Add(result);
-                distributed += bankAmount;
-            }
-            catch (InvalidOperationException ex) when (ex.Message.Contains("No liquidity state found"))
-            {
-                _logger.LogWarning(
-                    "Skipping bank {Bank} - no liquidity state configured. {Message}",
-                    approvedBanks[i], ex.Message);
-                // Do NOT increment distributed here — the skipped bank's share will be
-                // absorbed by the last bank's remainder calculation (totalAmount - distributed),
-                // ensuring all funds are deposited to banks that have liquidity state.
-            }
+            var result = await DepositInfinityFundsToTreasuryAsync(
+                eligibleBanks[i], bankAmount, infinitySourceAccount, actor, ct);
+            results.Add(result);
+            distributed += bankAmount;
         }
 
         // Fail closed: verify all funds were deposited. If any banks were skipped
@@ -176,7 +164,7 @@ public sealed class InfinityFundTreasuryService
 
         _logger.LogInformation(
             "Completed Infinity fund distribution: {SuccessCount}/{TotalCount} banks funded, total: {TotalDeposited}",
-            results.Count, approvedBanks.Count, totalDeposited);
+            results.Count, eligibleBanks.Count, totalDeposited);
 
         return results;
     }
