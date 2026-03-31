@@ -257,6 +257,22 @@ namespace KoreNet.Recognition.Engines
                     OpsOperationType.NOSTRO_RELEASE
                 }
             },
+            ["STANDARD_BANK"] = new BankOpsProfile
+            {
+                BankCode = "STANDARD_BANK",
+                SupportsAutoPosting = true,
+                RequiresDualControl = false,
+                DefaultExecutionPath = OpsExecutionPath.TREASURY_DIRECT,
+                HighValueThreshold = 1000000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE
+                }
+            },
             ["DEFAULT"] = new BankOpsProfile
             {
                 BankCode = "DEFAULT",
