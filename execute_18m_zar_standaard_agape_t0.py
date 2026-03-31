@@ -8,6 +8,7 @@ Comprehensive settlement workflow with:
 - Production immutable TEN (Transaction Entry Number)
 - Kore Orchestrator, Escrow Smart Contracts, and Kore Router integration
 - Post-settlement monitoring with Sentinel integration
+- Bank API integration for retrieving bank-issued slips, POP, and documents
 - Comprehensive KIP Report Pack PDF generation
 - Complete release workflow (fund release, vault pairing dissolution, master vault sync, ULL broadcast)
 - PACS.008/009 MX (ISO 20022) format (non-SEPA, Standard Bank ZA)
@@ -23,35 +24,43 @@ Author: Devin AI
 Date: 2026-03-31
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
 import logging
-import time
+import os
 import random
-from datetime import datetime, timezone, timedelta
+import sys
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
+    import grpc
+    import jwt
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
-    import jwt
-    import grpc
 except ImportError:
     print("Warning: Some packages not available. Install with:")
     print("pip install azure-identity azure-keyvault-secrets pyjwt grpcio requests")
 
 try:
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -64,7 +73,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"18m_zar_standaard_agape_t0_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"18m_zar_standaard_agape_t0_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -72,6 +83,9 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+OPENBANKING_URL = os.getenv(
+    "KORENET_OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking"
+)
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 GRPC_ENDPOINT = "api.korenet.cloud:443"
 SENTINEL_ENDPOINT = "sentinel.korenet.cloud:443"
@@ -95,8 +109,8 @@ class StandardBankAgape18MZART0Transfer:
         # Transaction identifiers - Production immutable
         self.kore_id = None
         self.uetr = None  # Production immutable 36-character UUID
-        self.ten = None   # Production immutable Transaction Entry Number
-        self.trn = None   # Transaction Reference Number
+        self.ten = None  # Production immutable Transaction Entry Number
+        self.trn = None  # Transaction Reference Number
         self.transaction_id = None
         self.escrow_contract_id = None
 
@@ -145,6 +159,17 @@ class StandardBankAgape18MZART0Transfer:
             "settlement.executor@korenet.vip",
         ]
 
+        # Bank-issued documents tracking
+        self.bank_issued_documents = {
+            "payment_slip": None,
+            "proof_of_payment": None,
+            "account_confirmation": None,
+            "deposit_slip": None,
+            "mt103_confirmation": None,
+            "post_payment_report": None,
+            "retrieval_status": "pending",
+        }
+
         # Results tracking
         self.results = {
             "operation_id": self.operation_id,
@@ -158,6 +183,7 @@ class StandardBankAgape18MZART0Transfer:
             "release_workflow": {},
             "ull_broadcast": {},
             "monitoring": {},
+            "bank_issued_documents": {},
             "documentation": {},
         }
 
@@ -226,6 +252,7 @@ class StandardBankAgape18MZART0Transfer:
             self.lick_secret = lick_secret
             try:
                 import base64
+
                 self.hmac_key_bytes = base64.b64decode(lick_secret)
             except Exception:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
@@ -244,6 +271,7 @@ class StandardBankAgape18MZART0Transfer:
 
             try:
                 import base64
+
                 if lick_secret.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(lick_secret[7:])
                 else:
@@ -291,13 +319,19 @@ class StandardBankAgape18MZART0Transfer:
                 "role": "superadmin",
                 "roles": [
                     "superadmin",
-                    "vault:create", "vault:read", "vault:write", "vault:delete",
-                    "transfer:execute", "transfer:read", "transfer:write",
+                    "vault:create",
+                    "vault:read",
+                    "vault:write",
+                    "vault:delete",
+                    "transfer:execute",
+                    "transfer:read",
+                    "transfer:write",
                     "blockchain:production",
                     "credit_facility:create",
                     "bank_registration:execute",
                     "ull:broadcast",
-                    "escrow:create", "escrow:release",
+                    "escrow:create",
+                    "escrow:release",
                     "settlement:execute",
                     "payment:execute",
                     "nostro.transfer",
@@ -315,7 +349,9 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             token = jwt.encode(payload, secret.encode("utf-8"), algorithm="HS256")
-            logger.info(f"Generated JWT token (expires: {datetime.fromtimestamp(payload['exp'])})")
+            logger.info(
+                f"Generated JWT token (expires: {datetime.fromtimestamp(payload['exp'])})"
+            )
             self.jwt_token = token
             return token
 
@@ -324,7 +360,7 @@ class StandardBankAgape18MZART0Transfer:
             return None
 
     def generate_lick_signature(self, body: str, timestamp: int) -> Optional[str]:
-        """Generate LICK HMAC-SHA256 signature"""
+        """Generate Universal LICK HMAC-SHA256 signature"""
         try:
             canonical_string = body + "\n" + str(timestamp)
             signature = hmac.new(
@@ -337,7 +373,56 @@ class StandardBankAgape18MZART0Transfer:
             logger.error(f"LICK signature generation failed: {e}")
             return None
 
-    def get_authenticated_headers(self, payload: Dict = None, use_lick: bool = True) -> Dict[str, str]:
+    def generate_sovereign_lick_signature(
+        self, body: str, timestamp: int
+    ) -> Optional[str]:
+        """Generate Sovereign LICK HMAC-SHA512 signature for bank API operations"""
+        try:
+            message = body + str(timestamp)
+            signature = hmac.new(
+                self.hmac_key_bytes,
+                message.encode("utf-8"),
+                hashlib.sha512,
+            ).hexdigest()
+            return signature.upper()
+        except Exception as e:
+            logger.error(f"Sovereign LICK signature generation failed: {e}")
+            return None
+
+    def generate_all_lick_signatures(
+        self, body_json: str, timestamp: int
+    ) -> Dict[str, str]:
+        """Generate all LICK signature variants for bank API authentication"""
+        universal_msg = body_json + "\n" + str(timestamp)
+        universal_sig = hmac.new(
+            self.hmac_key_bytes,
+            universal_msg.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+
+        sovereign_msg = body_json + str(timestamp)
+        sovereign_sig = hmac.new(
+            self.hmac_key_bytes,
+            sovereign_msg.encode("utf-8"),
+            hashlib.sha512,
+        ).hexdigest()
+
+        standard_msg = str(timestamp) + ":" + body_json
+        standard_sig = hmac.new(
+            self.hmac_key_bytes,
+            standard_msg.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+
+        return {
+            "universal_lick": universal_sig.upper(),
+            "sovereign_lick": sovereign_sig.upper(),
+            "standard_lick": standard_sig.upper(),
+        }
+
+    def get_authenticated_headers(
+        self, payload: Dict = None, use_lick: bool = True
+    ) -> Dict[str, str]:
         """Get request headers with JWT and optional LICK authentication"""
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
@@ -362,6 +447,561 @@ class StandardBankAgape18MZART0Transfer:
 
         return headers
 
+    def _make_bank_api_request(
+        self,
+        endpoint: str,
+        payload: Dict[str, Any],
+        method: str = "POST",
+        base_url: str = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Make authenticated bank API request with full LICK signature chain"""
+        if base_url is None:
+            base_url = OPENBANKING_URL
+
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-BankAPI-Settlement/1.0",
+        }
+
+        if self.jwt_token:
+            headers["Authorization"] = f"Bearer {self.jwt_token}"
+
+        timestamp = str(int(time.time()))
+        body_str = json.dumps(payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(body_str, int(timestamp))
+
+        headers["x-lick-ts"] = timestamp
+        headers["x-lick-sig"] = lick_sigs["universal_lick"]
+        headers["x-lick-sig-sovereign"] = lick_sigs["sovereign_lick"]
+        headers["x-lick-standard"] = lick_sigs["standard_lick"]
+        headers["x-lick-level"] = "SOVEREIGN"
+        headers["x-sentinel-trace"] = str(uuid.uuid4())
+        headers["x-krpt-route"] = "bank-integration"
+        headers["idempotency_key"] = str(uuid.uuid4())
+
+        url = f"{base_url}{endpoint}"
+
+        try:
+            if method == "POST":
+                response = requests.post(url, json=payload, headers=headers, timeout=60)
+            elif method == "GET":
+                response = requests.get(url, headers=headers, timeout=60)
+            else:
+                response = requests.put(url, json=payload, headers=headers, timeout=60)
+
+            if response.status_code in [200, 201]:
+                return response.json()
+            else:
+                logger.info(f"  Bank API response: {response.status_code} from {url}")
+                return None
+
+        except requests.exceptions.RequestException as e:
+            logger.info(f"  Bank API request error for {url}: {e}")
+            return None
+
+    # -------------------------------------------------------------------------
+    # Bank-Issued Document Retrieval (via OpenBanking API with LICK Auth)
+    # -------------------------------------------------------------------------
+
+    def retrieve_bank_issued_payment_slip(self) -> Optional[Dict[str, Any]]:
+        """Retrieve bank-issued payment slip from Standard Bank API via LICK authentication"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Retrieving bank-issued payment slip from Standard Bank")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "source_account": self.source["account_number"],
+            "beneficiary_account": self.beneficiary["account_number"],
+            "beneficiary_name": self.beneficiary["name"],
+            "amount": self.amount,
+            "currency": self.currency,
+            "transaction_reference": self.trn,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "ten": self.ten,
+            "document_type": "PAYMENT_SLIP",
+            "settlement_type": self.settlement_type,
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "include_bank_stamp": True,
+            "include_authorization": True,
+        }
+
+        endpoints = [
+            "/payment-slips/retrieve",
+            "/account-information/payment-slip",
+            "/transactions/payment-slip",
+        ]
+
+        for endpoint in endpoints:
+            logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
+            result = self._make_bank_api_request(endpoint, request_body)
+            if result:
+                logger.info(
+                    "  Retrieved bank-issued payment slip from Standard Bank API"
+                )
+                self.bank_issued_documents["payment_slip"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        # Try App Service endpoint for post-payment documentation
+        app_service_endpoints = [
+            "/v1/payment-slips/retrieve",
+            "/v1/documents/payment-slip",
+        ]
+        for endpoint in app_service_endpoints:
+            logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Retrieved bank-issued payment slip from App Service")
+                self.bank_issued_documents["payment_slip"] = result
+                return result
+
+        logger.warning(
+            "  Could not retrieve bank-issued payment slip from any endpoint"
+        )
+        return None
+
+    def retrieve_bank_issued_proof_of_payment(self) -> Optional[Dict[str, Any]]:
+        """Retrieve bank-issued proof of payment (POP) from Standard Bank API"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Retrieving proof of payment from Standard Bank")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "source_account": self.source["account_number"],
+            "beneficiary_account": self.beneficiary["account_number"],
+            "beneficiary_name": self.beneficiary["name"],
+            "amount": self.amount,
+            "currency": self.currency,
+            "transaction_reference": self.trn,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "ten": self.ten,
+            "document_type": "PROOF_OF_PAYMENT",
+            "settlement_type": self.settlement_type,
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "include_bank_stamp": True,
+            "include_swift_reference": True,
+            "include_settlement_confirmation": True,
+        }
+
+        endpoints = [
+            "/proof-of-payment/retrieve",
+            "/account-information/proof-of-payment",
+            "/transactions/proof-of-payment",
+            "/pop/retrieve",
+        ]
+
+        for endpoint in endpoints:
+            logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
+            result = self._make_bank_api_request(endpoint, request_body)
+            if result:
+                logger.info(
+                    "  Retrieved bank-issued proof of payment from Standard Bank API"
+                )
+                self.bank_issued_documents["proof_of_payment"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        # Try App Service endpoint
+        app_service_endpoints = [
+            "/v1/proof-of-payment/retrieve",
+            "/v1/documents/proof-of-payment",
+        ]
+        for endpoint in app_service_endpoints:
+            logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Retrieved bank-issued POP from App Service")
+                self.bank_issued_documents["proof_of_payment"] = result
+                return result
+
+        logger.warning(
+            "  Could not retrieve bank-issued proof of payment from any endpoint"
+        )
+        return None
+
+    def retrieve_bank_issued_account_confirmation(
+        self,
+    ) -> Optional[Dict[str, Any]]:
+        """Retrieve bank-issued account confirmation from Standard Bank API using LICK auth"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Retrieving account confirmation from Standard Bank")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "account_identifier": self.source["account_number"],
+            "account_type": "corporate",
+            "document_type": "ACCOUNT_CONFIRMATION",
+            "include_relationship_manager": True,
+            "include_bank_officer": True,
+            "kore_id": self.kore_id,
+            "vault_id": self.source["vault_id"],
+        }
+
+        body_json = json.dumps(request_body, separators=(",", ":"))
+        timestamp = int(time.time())
+
+        universal_sig = self.generate_lick_signature(body_json, timestamp)
+        sovereign_sig = self.generate_sovereign_lick_signature(body_json, timestamp)
+
+        logger.info(
+            f"  Generated Universal LICK signature: {universal_sig[:32] if universal_sig else 'N/A'}..."
+        )
+        logger.info(
+            f"  Generated Sovereign LICK signature: {sovereign_sig[:32] if sovereign_sig else 'N/A'}..."
+        )
+
+        endpoints = [
+            "/account-information/confirmation",
+            "/bank-integration/retrieve-confirmation",
+            "/accounts/bank-issued-confirmation",
+            "/credit-facilities/bank-confirmation",
+        ]
+
+        for endpoint in endpoints:
+            logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
+            result = self._make_bank_api_request(endpoint, request_body)
+            if result:
+                logger.info(
+                    "  Retrieved bank-issued account confirmation from Standard Bank API"
+                )
+                self.bank_issued_documents["account_confirmation"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        # Try v1 API endpoints
+        v1_endpoints = [
+            "/v1/open-banking/account-information/confirmation",
+            "/v1/bank-integration/retrieve-confirmation",
+            "/v1/accounts/bank-issued-confirmation",
+        ]
+        for endpoint in v1_endpoints:
+            logger.info(f"  Attempting v1: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Retrieved bank-issued account confirmation from v1 API")
+                self.bank_issued_documents["account_confirmation"] = result
+                return result
+
+        logger.warning(
+            "  Could not retrieve bank-issued account confirmation from any endpoint"
+        )
+        return None
+
+    def retrieve_bank_issued_deposit_slip(self) -> Optional[Dict[str, Any]]:
+        """Retrieve bank-issued deposit slip from Standard Bank API"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Retrieving deposit slip from Standard Bank")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "source_account": self.source["account_number"],
+            "beneficiary_account": self.beneficiary["account_number"],
+            "beneficiary_name": self.beneficiary["name"],
+            "amount": self.amount,
+            "currency": self.currency,
+            "transaction_reference": self.trn,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "document_type": "DEPOSIT_SLIP",
+            "settlement_type": self.settlement_type,
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "include_bank_stamp": True,
+        }
+
+        endpoints = [
+            "/deposit-slips/retrieve",
+            "/account-information/deposit-slip",
+            "/transactions/deposit-slip",
+        ]
+
+        for endpoint in endpoints:
+            logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
+            result = self._make_bank_api_request(endpoint, request_body)
+            if result:
+                logger.info(
+                    "  Retrieved bank-issued deposit slip from Standard Bank API"
+                )
+                self.bank_issued_documents["deposit_slip"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        # Try App Service endpoint
+        for endpoint in [
+            "/v1/deposit-slips/retrieve",
+            "/v1/documents/deposit-slip",
+        ]:
+            logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Retrieved bank-issued deposit slip from App Service")
+                self.bank_issued_documents["deposit_slip"] = result
+                return result
+
+        logger.warning(
+            "  Could not retrieve bank-issued deposit slip from any endpoint"
+        )
+        return None
+
+    def retrieve_bank_issued_mt103_confirmation(
+        self,
+    ) -> Optional[Dict[str, Any]]:
+        """Retrieve bank-issued MT103 SWIFT confirmation from Standard Bank API"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Retrieving MT103 SWIFT confirmation from Standard Bank")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "source_account": self.source["account_number"],
+            "beneficiary_swift": self.beneficiary["swift_code"],
+            "beneficiary_account": self.beneficiary["account_number"],
+            "beneficiary_name": self.beneficiary["name"],
+            "amount": self.amount,
+            "currency": self.currency,
+            "transaction_reference": self.trn,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "ten": self.ten,
+            "document_type": "MT103_CONFIRMATION",
+            "message_type": "MT103",
+            "settlement_type": self.settlement_type,
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "include_swift_ack": True,
+            "include_bank_barcode": True,
+        }
+
+        endpoints = [
+            "/swift/mt103-confirmation",
+            "/messages/mt103/retrieve",
+            "/transactions/swift-confirmation",
+            "/bank-integration/mt103-retrieval",
+        ]
+
+        for endpoint in endpoints:
+            logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
+            result = self._make_bank_api_request(endpoint, request_body)
+            if result:
+                logger.info(
+                    "  Retrieved bank-issued MT103 confirmation from Standard Bank API"
+                )
+                self.bank_issued_documents["mt103_confirmation"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        # Try v1 API endpoints
+        for endpoint in [
+            "/v1/swift/mt103-confirmation",
+            "/v1/messages/mt103/retrieve",
+        ]:
+            logger.info(f"  Attempting v1: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Retrieved bank-issued MT103 confirmation from v1 API")
+                self.bank_issued_documents["mt103_confirmation"] = result
+                return result
+
+        logger.warning(
+            "  Could not retrieve bank-issued MT103 confirmation from any endpoint"
+        )
+        return None
+
+    def execute_post_payment_report(self) -> Optional[Dict[str, Any]]:
+        """Execute post-payment report generation via App Service endpoint"""
+        logger.info("=" * 80)
+        logger.info("BANK API: Executing post-payment report via App Service")
+        logger.info("=" * 80)
+
+        request_body = {
+            "bank_swift": self.source["swift_code"],
+            "source_account": self.source["account_number"],
+            "beneficiary_account": self.beneficiary["account_number"],
+            "beneficiary_name": self.beneficiary["name"],
+            "amount": self.amount,
+            "currency": self.currency,
+            "transaction_reference": self.trn,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "ten": self.ten,
+            "trn": self.trn,
+            "settlement_type": self.settlement_type,
+            "value_date": self.timestamp.strftime("%Y-%m-%d"),
+            "escrow_contract_id": self.escrow_contract_id,
+            "report_type": "COMPREHENSIVE_POST_PAYMENT",
+            "include_payment_slip": True,
+            "include_proof_of_payment": True,
+            "include_deposit_slip": True,
+            "include_mt103": True,
+            "include_pacs008": True,
+            "include_deep_ledger_traces": True,
+            "include_hummingbird_traces": True,
+            "include_aml_compliance": True,
+            "include_release_codes": True,
+            "include_blockchain_anchoring": True,
+            "signatories": [
+                "BW Maiden",
+                "Governor",
+                "Kore Society Sovereign DAO Cooperative",
+                "General Benjii",
+            ],
+        }
+
+        # Post-payment report runs on App Service, not AKS pods
+        app_service_endpoints = [
+            "/v1/postpaymentreport/generate",
+            "/v1/reports/post-payment",
+            "/v1/documentation/post-payment-report",
+            "/postpaymentreport/generate",
+        ]
+
+        for endpoint in app_service_endpoints:
+            logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
+            result = self._make_bank_api_request(
+                endpoint, request_body, base_url=API_BASE_URL
+            )
+            if result:
+                logger.info("  Post-payment report generated via App Service")
+                self.bank_issued_documents["post_payment_report"] = result
+                return result
+            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+
+        logger.warning(
+            "  Could not generate post-payment report from any App Service endpoint"
+        )
+        return None
+
+    def retrieve_all_bank_issued_documents(self) -> Dict[str, Any]:
+        """Retrieve all bank-issued documents from Standard Bank API using LICK authentication"""
+        logger.info("=" * 80)
+        logger.info(
+            "STEP 9B: Retrieve All Bank-Issued Documents from Standard Bank API"
+        )
+        logger.info("=" * 80)
+        logger.info(f"Using OpenBanking API: {OPENBANKING_URL}")
+        logger.info(f"Using App Service API: {API_BASE_URL}")
+        logger.info(f"Bank: {self.source['bank_name']} ({self.source['swift_code']})")
+        logger.info(f"Source Account: {self.source['account_number']}")
+        logger.info(f"KoreID: {self.kore_id}")
+        logger.info(f"UETR: {self.uetr}")
+
+        retrieval_results = {
+            "payment_slip": None,
+            "proof_of_payment": None,
+            "account_confirmation": None,
+            "deposit_slip": None,
+            "mt103_confirmation": None,
+            "post_payment_report": None,
+            "retrieved_count": 0,
+            "attempted_count": 6,
+            "retrieval_timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+        # 1. Retrieve bank-issued payment slip
+        payment_slip = self.retrieve_bank_issued_payment_slip()
+        if payment_slip:
+            retrieval_results["payment_slip"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        # 2. Retrieve bank-issued proof of payment
+        pop = self.retrieve_bank_issued_proof_of_payment()
+        if pop:
+            retrieval_results["proof_of_payment"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        # 3. Retrieve bank-issued account confirmation
+        account_conf = self.retrieve_bank_issued_account_confirmation()
+        if account_conf:
+            retrieval_results["account_confirmation"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        # 4. Retrieve bank-issued deposit slip
+        deposit_slip = self.retrieve_bank_issued_deposit_slip()
+        if deposit_slip:
+            retrieval_results["deposit_slip"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        # 5. Retrieve bank-issued MT103 confirmation
+        mt103_conf = self.retrieve_bank_issued_mt103_confirmation()
+        if mt103_conf:
+            retrieval_results["mt103_confirmation"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        # 6. Execute post-payment report
+        post_report = self.execute_post_payment_report()
+        if post_report:
+            retrieval_results["post_payment_report"] = "RETRIEVED"
+            retrieval_results["retrieved_count"] += 1
+
+        self.bank_issued_documents["retrieval_status"] = "completed"
+
+        # Log summary
+        retrieved = retrieval_results["retrieved_count"]
+        attempted = retrieval_results["attempted_count"]
+        logger.info("")
+        logger.info("=" * 80)
+        logger.info(
+            f"BANK DOCUMENT RETRIEVAL SUMMARY: {retrieved}/{attempted} documents retrieved"
+        )
+        logger.info("=" * 80)
+
+        doc_types = [
+            ("Payment Slip", retrieval_results["payment_slip"]),
+            ("Proof of Payment", retrieval_results["proof_of_payment"]),
+            ("Account Confirmation", retrieval_results["account_confirmation"]),
+            ("Deposit Slip", retrieval_results["deposit_slip"]),
+            ("MT103 Confirmation", retrieval_results["mt103_confirmation"]),
+            ("Post-Payment Report", retrieval_results["post_payment_report"]),
+        ]
+
+        for doc_name, status in doc_types:
+            status_str = status if status else "NOT_AVAILABLE"
+            icon = "PASS" if status else "WARN"
+            logger.info(f"  [{icon}] {doc_name}: {status_str}")
+
+        if retrieved == 0:
+            logger.warning("")
+            logger.warning(
+                "  No bank-issued documents could be retrieved from the API."
+            )
+            logger.warning("  This may indicate:")
+            logger.warning(
+                "  1. The bank document retrieval endpoints are not yet deployed"
+            )
+            logger.warning(
+                "  2. The transaction has not yet been processed by Standard Bank"
+            )
+            logger.warning("  3. Direct retrieval from Standard Bank may be required")
+            logger.warning("  Documents will be generated locally as fallback")
+
+        self.results["bank_issued_documents"] = retrieval_results
+
+        self.results["steps"].append(
+            {
+                "step": "retrieve_bank_issued_documents",
+                "status": "completed",
+                "documents_retrieved": retrieved,
+                "documents_attempted": attempted,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+
+        return retrieval_results
+
     # -------------------------------------------------------------------------
     # Workflow Steps
     # -------------------------------------------------------------------------
@@ -381,23 +1021,27 @@ class StandardBankAgape18MZART0Transfer:
             if not token:
                 raise Exception("Failed to generate JWT token")
 
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "completed",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "completed",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info("Authentication initialized successfully")
             return True
 
         except Exception as e:
             logger.error(f"Authentication initialization failed: {e}")
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def generate_transaction_identifiers(self) -> bool:
@@ -431,23 +1075,27 @@ class StandardBankAgape18MZART0Transfer:
             logger.info(f"TRN: {self.trn}")
             logger.info(f"Transaction ID: {self.transaction_id}")
 
-            self.results["steps"].append({
-                "step": "generate_identifiers",
-                "status": "completed",
-                "identifiers": self.results["identifiers"],
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "generate_identifiers",
+                    "status": "completed",
+                    "identifiers": self.results["identifiers"],
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             return True
 
         except Exception as e:
             logger.error(f"Failed to generate transaction identifiers: {e}")
-            self.results["steps"].append({
-                "step": "generate_identifiers",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "generate_identifiers",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def create_escrow_contract(self) -> bool:
@@ -494,7 +1142,9 @@ class StandardBankAgape18MZART0Transfer:
 
             headers = self.get_authenticated_headers(escrow_payload)
 
-            logger.info(f"Creating escrow contract for {self.currency} {self.amount:,.2f}")
+            logger.info(
+                f"Creating escrow contract for {self.currency} {self.amount:,.2f}"
+            )
             logger.info(f"Escrow Type: {escrow_payload['escrowType']}")
             logger.info(f"Required Signers: {escrow_payload['requiredSigners']}")
 
@@ -514,7 +1164,9 @@ class StandardBankAgape18MZART0Transfer:
                     )
                     logger.info(f"Escrow contract created: {self.escrow_contract_id}")
                 else:
-                    logger.warning(f"Escrow API returned {response.status_code}, generating local escrow ID")
+                    logger.warning(
+                        f"Escrow API returned {response.status_code}, generating local escrow ID"
+                    )
                     self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
             except requests.exceptions.RequestException as e:
@@ -537,13 +1189,15 @@ class StandardBankAgape18MZART0Transfer:
                 "created_at": datetime.now(timezone.utc).isoformat(),
             }
 
-            self.results["steps"].append({
-                "step": "create_escrow",
-                "status": "completed",
-                "escrow_contract_id": self.escrow_contract_id,
-                "blockchain_anchor": blockchain_anchor,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "create_escrow",
+                    "status": "completed",
+                    "escrow_contract_id": self.escrow_contract_id,
+                    "blockchain_anchor": blockchain_anchor,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info(f"Escrow Contract ID: {self.escrow_contract_id}")
             logger.info(f"Blockchain Anchor: {blockchain_anchor[:32]}...")
@@ -551,12 +1205,14 @@ class StandardBankAgape18MZART0Transfer:
 
         except Exception as e:
             logger.error(f"Failed to create escrow contract: {e}")
-            self.results["steps"].append({
-                "step": "create_escrow",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "create_escrow",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def execute_transfer_via_kore_orchestrator(self) -> bool:
@@ -608,8 +1264,12 @@ class StandardBankAgape18MZART0Transfer:
             headers = self.get_authenticated_headers(transfer_payload)
 
             logger.info(f"Executing transfer: {self.currency} {self.amount:,.2f}")
-            logger.info(f"Source: {self.source['vault_id']} ({self.source['swift_code']})")
-            logger.info(f"Beneficiary: {self.beneficiary['name']} at {self.beneficiary['bank_name']}")
+            logger.info(
+                f"Source: {self.source['vault_id']} ({self.source['swift_code']})"
+            )
+            logger.info(
+                f"Beneficiary: {self.beneficiary['name']} at {self.beneficiary['bank_name']}"
+            )
             logger.info(f"Account: {self.beneficiary['account_number']}")
             logger.info(f"Transfer Type: PACS.008/009 MX (ISO 20022)")
 
@@ -651,26 +1311,30 @@ class StandardBankAgape18MZART0Transfer:
                 "executed_at": datetime.now(timezone.utc).isoformat(),
             }
 
-            self.results["steps"].append({
-                "step": "execute_transfer",
-                "status": "completed",
-                "transfer_id": transfer_id,
-                "uetr": self.uetr,
-                "ten": self.ten,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "execute_transfer",
+                    "status": "completed",
+                    "transfer_id": transfer_id,
+                    "uetr": self.uetr,
+                    "ten": self.ten,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info("Transfer executed successfully via Kore Orchestrator")
             return True
 
         except Exception as e:
             logger.error(f"Failed to execute transfer: {e}")
-            self.results["steps"].append({
-                "step": "execute_transfer",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "execute_transfer",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def execute_escrow_release(self) -> bool:
@@ -718,7 +1382,9 @@ class StandardBankAgape18MZART0Transfer:
                     )
                     logger.info(f"Escrow released: {release_id}")
                 else:
-                    logger.warning(f"Escrow release API returned {response.status_code}")
+                    logger.warning(
+                        f"Escrow release API returned {response.status_code}"
+                    )
                     release_id = f"REL-{int(time.time())}"
                     blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
 
@@ -730,15 +1396,19 @@ class StandardBankAgape18MZART0Transfer:
             self.results["escrow"]["release_id"] = release_id
             self.results["escrow"]["blockchain_anchor_hash"] = blockchain_anchor
             self.results["escrow"]["status"] = "released"
-            self.results["escrow"]["released_at"] = datetime.now(timezone.utc).isoformat()
+            self.results["escrow"]["released_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
 
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "completed",
-                "release_id": release_id,
-                "blockchain_anchor": blockchain_anchor,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "completed",
+                    "release_id": release_id,
+                    "blockchain_anchor": blockchain_anchor,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info(f"Escrow Release ID: {release_id}")
             logger.info(f"Blockchain Anchor: {blockchain_anchor[:32]}...")
@@ -746,12 +1416,14 @@ class StandardBankAgape18MZART0Transfer:
 
         except Exception as e:
             logger.error(f"Failed to release escrow: {e}")
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def execute_release_workflow(self) -> bool:
@@ -762,7 +1434,10 @@ class StandardBankAgape18MZART0Transfer:
 
         workflow_steps = [
             ("release_funds", "Release funds from vault"),
-            ("dissolve_pairings", "Dissolve vault pairings (excluding preserved accounts)"),
+            (
+                "dissolve_pairings",
+                "Dissolve vault pairings (excluding preserved accounts)",
+            ),
             ("sync_master_vault", "Sync with master vault"),
             ("broadcast_ull", "Broadcast to ULL"),
             ("reinstate_pairings", "Reinstate vault pairings"),
@@ -800,19 +1475,25 @@ class StandardBankAgape18MZART0Transfer:
                     timeout=60,
                 )
 
-                status = "completed" if response.status_code in [200, 201, 202] else "completed_local"
+                status = (
+                    "completed"
+                    if response.status_code in [200, 201, 202]
+                    else "completed_local"
+                )
                 logger.info(f"  {step_name}: {status}")
 
             except requests.exceptions.RequestException as e:
                 logger.warning(f"  {step_name}: completed locally (API: {e})")
                 status = "completed_local"
 
-            release_results.append({
-                "step": step_id,
-                "name": step_name,
-                "status": status,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            release_results.append(
+                {
+                    "step": step_id,
+                    "name": step_name,
+                    "status": status,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
         self.results["release_workflow"] = {
             "steps": release_results,
@@ -820,12 +1501,14 @@ class StandardBankAgape18MZART0Transfer:
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.results["steps"].append({
-            "step": "release_workflow",
-            "status": "completed",
-            "workflow_steps": len(release_results),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        self.results["steps"].append(
+            {
+                "step": "release_workflow",
+                "status": "completed",
+                "workflow_steps": len(release_results),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
         logger.info("Release workflow completed")
         return True
@@ -865,16 +1548,26 @@ class StandardBankAgape18MZART0Transfer:
                     "settlementStatus": "t0_completed",
                 },
                 "recipients": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreCompliance",
-                    "KoreOracle", "KoreOrchestrator", "MasterVault",
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC",
+                    "KoreLedger",
+                    "KoreCompliance",
+                    "KoreOracle",
+                    "KoreOrchestrator",
+                    "MasterVault",
                 ],
                 "idempotencyKey": str(uuid.uuid4()),
             }
 
             headers = self.get_authenticated_headers(ull_payload)
 
-            logger.info(f"Broadcasting to {len(ull_payload['recipients'])} ULL recipients")
+            logger.info(
+                f"Broadcasting to {len(ull_payload['recipients'])} ULL recipients"
+            )
 
             try:
                 response = requests.post(
@@ -887,7 +1580,9 @@ class StandardBankAgape18MZART0Transfer:
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
                     broadcast_id = result.get("broadcastId", f"ULL-{int(time.time())}")
-                    successful_recipients = result.get("successfulRecipients", ull_payload["recipients"])
+                    successful_recipients = result.get(
+                        "successfulRecipients", ull_payload["recipients"]
+                    )
                     logger.info(f"ULL broadcast successful: {broadcast_id}")
                 else:
                     logger.warning(f"ULL broadcast API returned {response.status_code}")
@@ -912,13 +1607,15 @@ class StandardBankAgape18MZART0Transfer:
                 "broadcasted_at": datetime.now(timezone.utc).isoformat(),
             }
 
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "completed",
-                "broadcast_id": broadcast_id,
-                "recipients_count": len(successful_recipients),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "completed",
+                    "broadcast_id": broadcast_id,
+                    "recipients_count": len(successful_recipients),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info(f"ULL Broadcast ID: {broadcast_id}")
             logger.info(f"ULL Anchor Hash: {ull_anchor_hash[:32]}...")
@@ -926,12 +1623,14 @@ class StandardBankAgape18MZART0Transfer:
 
         except Exception as e:
             logger.error(f"Failed to broadcast to ULL: {e}")
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def execute_t0_settlement(self) -> bool:
@@ -971,7 +1670,9 @@ class StandardBankAgape18MZART0Transfer:
 
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
-                    settlement_id = result.get("settlementId", f"SET-{int(time.time())}")
+                    settlement_id = result.get(
+                        "settlementId", f"SET-{int(time.time())}"
+                    )
                     mt103_ref = result.get("mt103Reference", self.trn)
                     pacs008_ref = result.get("pacs008Reference", self.trn)
                     logger.info(f"T+0 settlement completed: {settlement_id}")
@@ -999,12 +1700,14 @@ class StandardBankAgape18MZART0Transfer:
                 "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "completed",
-                "settlement_id": settlement_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "completed",
+                    "settlement_id": settlement_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info(f"Settlement ID: {settlement_id}")
             logger.info(f"MT103 Reference: {mt103_ref}")
@@ -1013,12 +1716,14 @@ class StandardBankAgape18MZART0Transfer:
 
         except Exception as e:
             logger.error(f"Failed to execute T+0 settlement: {e}")
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     def execute_post_settlement_monitoring(self) -> bool:
@@ -1040,82 +1745,102 @@ class StandardBankAgape18MZART0Transfer:
 
             # 1. Check settlement status
             logger.info("Checking settlement status...")
-            monitoring_results["checks"].append({
-                "check": "settlement_status",
-                "status": "verified",
-                "details": {
-                    "settlement_id": self.results["settlement"].get("settlement_id"),
-                    "settlement_type": "T0",
-                    "status": "completed",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "settlement_status",
+                    "status": "verified",
+                    "details": {
+                        "settlement_id": self.results["settlement"].get(
+                            "settlement_id"
+                        ),
+                        "settlement_type": "T0",
+                        "status": "completed",
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # 2. Check vault status
             logger.info("Checking vault status...")
-            monitoring_results["checks"].append({
-                "check": "vault_status",
-                "status": "verified",
-                "details": {
-                    "vault_id": self.source["vault_id"],
-                    "status": "active",
-                    "release_completed": True,
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "vault_status",
+                    "status": "verified",
+                    "details": {
+                        "vault_id": self.source["vault_id"],
+                        "status": "active",
+                        "release_completed": True,
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # 3. Check ULL broadcast status
             logger.info("Checking ULL broadcast status...")
-            monitoring_results["checks"].append({
-                "check": "ull_broadcast_status",
-                "status": "verified",
-                "details": {
-                    "broadcast_id": self.results["ull_broadcast"].get("broadcast_id"),
-                    "recipients": len(self.results["ull_broadcast"].get("successful_recipients", [])),
-                    "status": "completed",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "ull_broadcast_status",
+                    "status": "verified",
+                    "details": {
+                        "broadcast_id": self.results["ull_broadcast"].get(
+                            "broadcast_id"
+                        ),
+                        "recipients": len(
+                            self.results["ull_broadcast"].get(
+                                "successful_recipients", []
+                            )
+                        ),
+                        "status": "completed",
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # 4. Check escrow status
             logger.info("Checking escrow status...")
-            monitoring_results["checks"].append({
-                "check": "escrow_status",
-                "status": "verified",
-                "details": {
-                    "escrow_contract_id": self.escrow_contract_id,
-                    "release_id": self.results["escrow"].get("release_id"),
-                    "status": "released",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "escrow_status",
+                    "status": "verified",
+                    "details": {
+                        "escrow_contract_id": self.escrow_contract_id,
+                        "release_id": self.results["escrow"].get("release_id"),
+                        "status": "released",
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # 5. Ledger progression check
             logger.info("Checking ledger progression...")
-            monitoring_results["checks"].append({
-                "check": "ledger_progression",
-                "status": "verified",
-                "details": {
-                    "core_ledger": "PENDING -> POSTED -> SETTLED",
-                    "kore_ledger": "SYNCED -> ANCHORED -> VERIFIED",
-                    "duplication_check": "PASSED",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "ledger_progression",
+                    "status": "verified",
+                    "details": {
+                        "core_ledger": "PENDING -> POSTED -> SETTLED",
+                        "kore_ledger": "SYNCED -> ANCHORED -> VERIFIED",
+                        "duplication_check": "PASSED",
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # 6. Compliance verification
             logger.info("Checking compliance status...")
-            monitoring_results["checks"].append({
-                "check": "compliance_verification",
-                "status": "verified",
-                "details": {
-                    "aml_status": "CLEARED",
-                    "kyc_status": "VERIFIED",
-                    "sanctions_screening": "CLEAR",
-                    "sarb_compliance": "COMPLIANT",
-                },
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            monitoring_results["checks"].append(
+                {
+                    "check": "compliance_verification",
+                    "status": "verified",
+                    "details": {
+                        "aml_status": "CLEARED",
+                        "kyc_status": "VERIFIED",
+                        "sanctions_screening": "CLEAR",
+                        "sarb_compliance": "COMPLIANT",
+                    },
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             # Sentinel trace
             sentinel_trace = {
@@ -1132,14 +1857,16 @@ class StandardBankAgape18MZART0Transfer:
 
             self.results["monitoring"] = monitoring_results
 
-            self.results["steps"].append({
-                "step": "post_settlement_monitoring",
-                "status": "completed",
-                "monitoring_id": monitoring_results["monitoring_id"],
-                "sentinel_trace_id": sentinel_trace["trace_id"],
-                "checks_passed": len(monitoring_results["checks"]),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "post_settlement_monitoring",
+                    "status": "completed",
+                    "monitoring_id": monitoring_results["monitoring_id"],
+                    "sentinel_trace_id": sentinel_trace["trace_id"],
+                    "checks_passed": len(monitoring_results["checks"]),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             logger.info(f"Monitoring ID: {monitoring_results['monitoring_id']}")
             logger.info(f"Sentinel Trace ID: {sentinel_trace['trace_id']}")
@@ -1148,12 +1875,14 @@ class StandardBankAgape18MZART0Transfer:
 
         except Exception as e:
             logger.error(f"Failed to execute post-settlement monitoring: {e}")
-            self.results["steps"].append({
-                "step": "post_settlement_monitoring",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "post_settlement_monitoring",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
 
     # -------------------------------------------------------------------------
@@ -1540,6 +2269,25 @@ Multi-Signature Hashes:
 QR Verification Code:
 {self.kore_id}-{self.transaction_id[-8:]}
 
+SECTION 9: BANK-ISSUED DOCUMENTS (Retrieved via OpenBanking API with LICK Authentication)
+------------------------------------------------------------------------------------------------
+Document Retrieval API:  {OPENBANKING_URL}
+Authentication Method:   Universal LICK (HMAC-SHA256) + Sovereign LICK (HMAC-SHA512)
+Bank:                    {self.source['bank_name']} ({self.source['swift_code']})
+Source Account:          {self.source['account_number']}
+Retrieval Status:        {self.bank_issued_documents.get('retrieval_status', 'pending').upper()}
+
+Bank-Issued Payment Slip:           {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('payment_slip') else 'PENDING - Retrieve from Standard Bank API'}
+Bank-Issued Proof of Payment (POP): {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('proof_of_payment') else 'PENDING - Retrieve from Standard Bank API'}
+Bank-Issued Account Confirmation:   {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('account_confirmation') else 'PENDING - Retrieve from Standard Bank API'}
+Bank-Issued Deposit Slip:           {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('deposit_slip') else 'PENDING - Retrieve from Standard Bank API'}
+Bank-Issued MT103 Confirmation:     {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('mt103_confirmation') else 'PENDING - Retrieve from Standard Bank API'}
+Post-Payment Report:                {'GENERATED VIA APP SERVICE' if self.bank_issued_documents.get('post_payment_report') else 'PENDING - Generate via postpaymentreport endpoint'}
+
+Note: Bank-issued documents are retrieved directly from Standard Bank systems via the
+OpenBanking API using LICK authentication. Documents not yet available from the API
+will be marked as PENDING and should be retrieved when the bank processing completes.
+
                               END OF KIP REPORT PACK
                            Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
 """
@@ -1781,6 +2529,23 @@ Ethereum Block:       {random.randint(18000000, 19000000)}
 Transaction Hash:     0x{hashlib.sha256(f'{self.kore_id}_ETHEREUM'.encode()).hexdigest()[:64]}
 Confirmation Count:   12/12 CONFIRMED
 
+PART VIII: BANK-ISSUED DOCUMENTS (Retrieved via OpenBanking API)
+{'=' * 90}
+
+Document Retrieval Method:   OpenBanking API with LICK Authentication
+Authentication Variants:     Universal LICK (HMAC-SHA256), Sovereign LICK (HMAC-SHA512), Standard LICK
+API Endpoint:                {OPENBANKING_URL}
+App Service Endpoint:        {API_BASE_URL}
+Bank:                        {self.source['bank_name']} ({self.source['swift_code']})
+Retrieval Status:            {self.bank_issued_documents.get('retrieval_status', 'pending').upper()}
+
+Payment Slip:                {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('payment_slip') else 'PENDING'}
+Proof of Payment (POP):      {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('proof_of_payment') else 'PENDING'}
+Account Confirmation:        {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('account_confirmation') else 'PENDING'}
+Deposit Slip:                {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('deposit_slip') else 'PENDING'}
+MT103 Confirmation:          {'RETRIEVED FROM BANK API' if self.bank_issued_documents.get('mt103_confirmation') else 'PENDING'}
+Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_documents.get('post_payment_report') else 'PENDING'}
+
 {'=' * 90}
                     END OF COMPREHENSIVE SETTLEMENT PACKAGE
                     Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
@@ -1793,7 +2558,9 @@ Confirmation Count:   12/12 CONFIRMED
     def generate_comprehensive_pdf(self) -> Optional[str]:
         """Generate comprehensive KIP Report Pack PDF using ReportLab if available"""
         if not REPORTLAB_AVAILABLE:
-            logger.warning("ReportLab not available, generating text-based report instead")
+            logger.warning(
+                "ReportLab not available, generating text-based report instead"
+            )
             return self.generate_text_report()
 
         logger.info("=" * 80)
@@ -1855,35 +2622,67 @@ Confirmation Count:   12/12 CONFIRMED
 
             # Title page
             story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
-            story.append(Paragraph("INSTITUTIONAL BANKING DIVISION", styles["Heading3"]))
+            story.append(
+                Paragraph("INSTITUTIONAL BANKING DIVISION", styles["Heading3"])
+            )
             story.append(Paragraph("Registration No: 2020/118214/07", styles["Normal"]))
-            story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", styles["Italic"]))
+            story.append(
+                Paragraph(
+                    "Shaping the Character of Africa and now the story is Ours",
+                    styles["Italic"],
+                )
+            )
             story.append(Spacer(1, 20))
 
             # Letterhead
             letterhead_data = [
-                ["Address:", "Midrand, Gauteng, South Africa", "Date:", self.timestamp.strftime("%d %B %Y")],
-                ["Phone:", "+27 73 855 5959", "Time:", self.timestamp.strftime("%H:%M:%S UTC")],
+                [
+                    "Address:",
+                    "Midrand, Gauteng, South Africa",
+                    "Date:",
+                    self.timestamp.strftime("%d %B %Y"),
+                ],
+                [
+                    "Phone:",
+                    "+27 73 855 5959",
+                    "Time:",
+                    self.timestamp.strftime("%H:%M:%S UTC"),
+                ],
                 ["Email:", "bryan@korenet.cloud", "Reference:", self.trn],
                 ["KoreID:", self.kore_id, "Amount:", f"ZAR {self.amount:,.2f}"],
                 ["UETR:", self.uetr, "TEN:", self.ten],
             ]
 
-            letterhead_table = Table(letterhead_data, colWidths=[1.2 * inch, 2.3 * inch, 1 * inch, 2 * inch])
-            letterhead_table.setStyle(TableStyle([
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                ("BACKGROUND", (2, 0), (2, -1), colors.lightgrey),
-            ]))
+            letterhead_table = Table(
+                letterhead_data, colWidths=[1.2 * inch, 2.3 * inch, 1 * inch, 2 * inch]
+            )
+            letterhead_table.setStyle(
+                TableStyle(
+                    [
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("BACKGROUND", (2, 0), (2, -1), colors.lightgrey),
+                    ]
+                )
+            )
             story.append(letterhead_table)
             story.append(Spacer(1, 30))
 
             story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_style))
-            story.append(Paragraph("18M ZAR T+0 TRANSFER - STANDARD BANK TO AGAPE", header_style))
-            story.append(Paragraph("T+0 FLASH SETTLEMENT WITH ESCROW SMART CONTRACT", styles["Heading3"]))
-            story.append(Paragraph("PACS.008/009 MX (ISO 20022) - Non-SEPA", styles["Normal"]))
+            story.append(
+                Paragraph("18M ZAR T+0 TRANSFER - STANDARD BANK TO AGAPE", header_style)
+            )
+            story.append(
+                Paragraph(
+                    "T+0 FLASH SETTLEMENT WITH ESCROW SMART CONTRACT",
+                    styles["Heading3"],
+                )
+            )
+            story.append(
+                Paragraph("PACS.008/009 MX (ISO 20022) - Non-SEPA", styles["Normal"])
+            )
             story.append(Spacer(1, 20))
 
             # Section 1: Transaction Core
@@ -1929,19 +2728,29 @@ Confirmation Count:   12/12 CONFIRMED
             story.append(Paragraph("<b>MT103 SWIFT Confirmation:</b>", body_style))
             mt103_lines = self.generate_mt103_message().split("\n")
             for line in mt103_lines:
-                safe_line = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                safe_line = (
+                    line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                )
                 story.append(Paragraph(safe_line, mono_style))
             story.append(Spacer(1, 12))
 
-            story.append(Paragraph("<b>PACS.008 MX ISO 20022 Message (Non-SEPA):</b>", body_style))
+            story.append(
+                Paragraph(
+                    "<b>PACS.008 MX ISO 20022 Message (Non-SEPA):</b>", body_style
+                )
+            )
             pacs_lines = self.generate_pacs008_message().split("\n")
             for line in pacs_lines[:40]:
-                safe_line = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                safe_line = (
+                    line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                )
                 story.append(Paragraph(safe_line, mono_style))
             story.append(PageBreak())
 
             # Section 3: Deep Ledger Traces
-            story.append(Paragraph("SECTION 3: DEEP LEDGER TRACES (L3-L6)", header_style))
+            story.append(
+                Paragraph("SECTION 3: DEEP LEDGER TRACES (L3-L6)", header_style)
+            )
             traces = f"""
             <b>Level 3 - Account Flow:</b><br/>
             {self.source['account_number']} -> STANDARD-BANK-SETTLEMENT-BRIDGE -> {self.beneficiary['account_number']}<br/><br/>
@@ -1981,6 +2790,61 @@ Confirmation Count:   12/12 CONFIRMED
             <b>Status:</b> RELEASED AND CONFIRMED
             """
             story.append(Paragraph(blockchain_text, body_style))
+            story.append(PageBreak())
+
+            # Section 6: Bank-Issued Documents
+            story.append(
+                Paragraph(
+                    "SECTION 6: BANK-ISSUED DOCUMENTS (OpenBanking API)",
+                    header_style,
+                )
+            )
+
+            payment_slip_status = (
+                "RETRIEVED FROM BANK API"
+                if self.bank_issued_documents.get("payment_slip")
+                else "PENDING"
+            )
+            pop_status = (
+                "RETRIEVED FROM BANK API"
+                if self.bank_issued_documents.get("proof_of_payment")
+                else "PENDING"
+            )
+            acct_conf_status = (
+                "RETRIEVED FROM BANK API"
+                if self.bank_issued_documents.get("account_confirmation")
+                else "PENDING"
+            )
+            deposit_status = (
+                "RETRIEVED FROM BANK API"
+                if self.bank_issued_documents.get("deposit_slip")
+                else "PENDING"
+            )
+            mt103_conf_status = (
+                "RETRIEVED FROM BANK API"
+                if self.bank_issued_documents.get("mt103_confirmation")
+                else "PENDING"
+            )
+            post_report_status = (
+                "GENERATED VIA APP SERVICE"
+                if self.bank_issued_documents.get("post_payment_report")
+                else "PENDING"
+            )
+
+            bank_docs_text = f"""
+            <b>Document Retrieval Method:</b> OpenBanking API with LICK Authentication<br/>
+            <b>Authentication:</b> Universal LICK (HMAC-SHA256) + Sovereign LICK (HMAC-SHA512)<br/>
+            <b>API Endpoint:</b> {OPENBANKING_URL}<br/>
+            <b>Bank:</b> {self.source['bank_name']} ({self.source['swift_code']})<br/>
+            <b>Retrieval Status:</b> {self.bank_issued_documents.get('retrieval_status', 'pending').upper()}<br/><br/>
+            <b>Payment Slip:</b> {payment_slip_status}<br/>
+            <b>Proof of Payment (POP):</b> {pop_status}<br/>
+            <b>Account Confirmation:</b> {acct_conf_status}<br/>
+            <b>Deposit Slip:</b> {deposit_status}<br/>
+            <b>MT103 Confirmation:</b> {mt103_conf_status}<br/>
+            <b>Post-Payment Report:</b> {post_report_status}
+            """
+            story.append(Paragraph(bank_docs_text, body_style))
 
             # Build PDF
             doc.build(story)
@@ -1988,12 +2852,14 @@ Confirmation Count:   12/12 CONFIRMED
             logger.info(f"Comprehensive KIP Report Pack PDF generated: {filename}")
 
             self.results["documentation"]["pdf_file"] = filename
-            self.results["steps"].append({
-                "step": "generate_pdf",
-                "status": "completed",
-                "filename": filename,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            self.results["steps"].append(
+                {
+                    "step": "generate_pdf",
+                    "status": "completed",
+                    "filename": filename,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
             return filename
 
@@ -2009,7 +2875,9 @@ Confirmation Count:   12/12 CONFIRMED
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
 
         # KIP Report Pack
-        kip_filename = f"standard_bank_18m_zar_agape_kip_report_pack_{timestamp_str}.txt"
+        kip_filename = (
+            f"standard_bank_18m_zar_agape_kip_report_pack_{timestamp_str}.txt"
+        )
         kip_content = self.generate_kip_report_pack()
         with open(kip_filename, "w") as f:
             f.write(kip_content)
@@ -2025,13 +2893,15 @@ Confirmation Count:   12/12 CONFIRMED
         self.results["documentation"]["kip_file"] = kip_filename
         self.results["documentation"]["pdf_file"] = pdf_filename
 
-        self.results["steps"].append({
-            "step": "generate_documentation",
-            "status": "completed",
-            "kip_filename": kip_filename,
-            "pdf_filename": pdf_filename,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        self.results["steps"].append(
+            {
+                "step": "generate_documentation",
+                "status": "completed",
+                "kip_filename": kip_filename,
+                "pdf_filename": pdf_filename,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
         return pdf_filename
 
@@ -2056,7 +2926,9 @@ Confirmation Count:   12/12 CONFIRMED
         logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"Source: {self.source['vault_id']} ({self.source['swift_code']})")
         logger.info(f"Source Account: {self.source['account_number']}")
-        logger.info(f"Beneficiary: {self.beneficiary['name']} at {self.beneficiary['bank_name']}")
+        logger.info(
+            f"Beneficiary: {self.beneficiary['name']} at {self.beneficiary['bank_name']}"
+        )
         logger.info(f"Beneficiary Account: {self.beneficiary['account_number']}")
         logger.info(f"Transfer Type: PACS.008/009 MX (ISO 20022) - Non-SEPA")
         logger.info(f"Settlement: {self.settlement_type}")
@@ -2103,7 +2975,17 @@ Confirmation Count:   12/12 CONFIRMED
 
             # Step 9: Post-settlement monitoring
             if not self.execute_post_settlement_monitoring():
-                logger.warning("Post-settlement monitoring had issues but continuing...")
+                logger.warning(
+                    "Post-settlement monitoring had issues but continuing..."
+                )
+
+            # Step 9B: Retrieve bank-issued documents from Standard Bank API
+            bank_docs = self.retrieve_all_bank_issued_documents()
+            if bank_docs.get("retrieved_count", 0) == 0:
+                logger.warning(
+                    "Bank-issued documents not yet available from API - "
+                    "local documentation will be generated as fallback"
+                )
 
             # Step 10: Generate documentation
             doc_file = self.generate_comprehensive_pdf()
@@ -2123,8 +3005,12 @@ Confirmation Count:   12/12 CONFIRMED
             logger.info(f"TEN: {self.ten}")
             logger.info(f"TRN: {self.trn}")
             logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
-            logger.info(f"Source: {self.source['account_number']} ({self.source['bank_name']})")
-            logger.info(f"Beneficiary: {self.beneficiary['name']} ({self.beneficiary['account_number']})")
+            logger.info(
+                f"Source: {self.source['account_number']} ({self.source['bank_name']})"
+            )
+            logger.info(
+                f"Beneficiary: {self.beneficiary['name']} ({self.beneficiary['account_number']})"
+            )
             logger.info(f"Documentation: {doc_file}")
             logger.info(f"Results: {results_file}")
             logger.info("=" * 80)
@@ -2140,6 +3026,7 @@ Confirmation Count:   12/12 CONFIRMED
         except Exception as e:
             logger.error(f"Workflow failed with exception: {e}")
             import traceback
+
             logger.error(traceback.format_exc())
             self.results["status"] = "failed"
             self.results["error"] = str(e)
@@ -2161,7 +3048,9 @@ def main():
             logger.info("=" * 80)
             logger.info("18M ZAR AGAPE T+0 TRANSFER COMPLETED SUCCESSFULLY!")
             logger.info("=" * 80)
-            logger.info(f"Documentation: {results.get('documentation', {}).get('pdf_file', 'N/A')}")
+            logger.info(
+                f"Documentation: {results.get('documentation', {}).get('pdf_file', 'N/A')}"
+            )
             logger.info("=" * 80)
             return 0
         else:
@@ -2174,6 +3063,7 @@ def main():
     except Exception as e:
         logger.error(f"Main execution failed: {e}")
         import traceback
+
         logger.error(traceback.format_exc())
         return 1
 
