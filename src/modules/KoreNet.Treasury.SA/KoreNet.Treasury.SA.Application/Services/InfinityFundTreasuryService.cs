@@ -137,9 +137,25 @@ public sealed class InfinityFundTreasuryService
             }
         }
 
+        // Fail closed: verify all funds were deposited. If any banks were skipped
+        // (including the last bank absorbing remainder), the total deposited must
+        // equal the requested amount. Otherwise funds were silently lost.
+        var totalDeposited = results.Sum(r => r.Amount);
+        if (totalDeposited < totalAmount)
+        {
+            var shortfall = totalAmount - totalDeposited;
+            _logger.LogError(
+                "Infinity fund distribution incomplete: {Deposited} of {Total} deposited, shortfall: {Shortfall}",
+                totalDeposited, totalAmount, shortfall);
+            throw new InvalidOperationException(
+                $"Failed to distribute all Infinity funds. Deposited: {totalDeposited}, " +
+                $"Requested: {totalAmount}, Shortfall: {shortfall}. " +
+                $"Partial deposits were made to {results.Count} banks.");
+        }
+
         _logger.LogInformation(
-            "Completed Infinity fund distribution: {SuccessCount}/{TotalCount} banks funded",
-            results.Count, approvedBanks.Count);
+            "Completed Infinity fund distribution: {SuccessCount}/{TotalCount} banks funded, total: {TotalDeposited}",
+            results.Count, approvedBanks.Count, totalDeposited);
 
         return results;
     }
