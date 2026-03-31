@@ -388,17 +388,17 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
     /// Applies sender/nostro override for Infinity fund-sourced payment resync.
     /// Updates the payment sender to an approved bank and configures nostro account.
     /// </summary>
-    private async Task<RemediationStepResult> ApplySenderNostroOverride(
+    private Task<RemediationStepResult> ApplySenderNostroOverride(
         RemediationRequest request, CancellationToken ct)
     {
         if (request.SenderOverride is null)
         {
-            return new RemediationStepResult
+            return Task.FromResult(new RemediationStepResult
             {
                 StepNumber = 8, StepName = "SenderNostroOverride",
                 Passed = true,
                 Details = "No sender/nostro override configured. Using existing sender."
-            };
+            });
         }
 
         try
@@ -425,7 +425,7 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
                 request.SenderOverride.TreasuryAccountId,
                 request.SenderOverride.UseInfinityFunds);
 
-            return new RemediationStepResult
+            return Task.FromResult(new RemediationStepResult
             {
                 StepNumber = 8, StepName = "SenderNostroOverride",
                 Passed = true,
@@ -434,14 +434,14 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
                           $"treasury: {request.SenderOverride.TreasuryAccountId}, " +
                           $"Infinity funds: {request.SenderOverride.UseInfinityFunds}",
                 Evidence = evidence
-            };
+            });
         }
         catch (InvalidOperationException ex)
         {
             _logger.LogError(ex, "Sender/nostro override validation failed for {TxnId}",
                 request.TransactionId);
 
-            return new RemediationStepResult
+            return Task.FromResult(new RemediationStepResult
             {
                 StepNumber = 8, StepName = "SenderNostroOverride",
                 Passed = false,
@@ -452,7 +452,7 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
                     ["validation_error"] = ex.Message,
                     ["failed_at"] = DateTime.UtcNow.ToString("O")
                 }
-            };
+            });
         }
     }
 

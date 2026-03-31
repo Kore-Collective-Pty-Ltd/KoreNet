@@ -305,11 +305,14 @@ class HummingbirdRoutingEngine {
     // Check metadata first for explicit bank code
     if (node.metadata?.bankCode) return node.metadata.bankCode;
 
-    // Fall back to name-based extraction for known approved banks
+    // Fall back to name-based extraction for known approved banks.
+    // Use word boundary matching to avoid false positives (e.g. "BANKING" matching "ING").
     const name = (node.name || '').toUpperCase();
     for (const bank of APPROVED_INFINITY_SENDER_BANKS) {
       const bankNameNormalized = bank.replace(/_/g, ' ');
-      if (name.includes(bank) || name.includes(bankNameNormalized)) {
+      const bankPattern = new RegExp(`\\b${bank}\\b`);
+      const normalizedPattern = new RegExp(`\\b${bankNameNormalized}\\b`);
+      if (bankPattern.test(name) || normalizedPattern.test(name)) {
         return bank;
       }
     }
