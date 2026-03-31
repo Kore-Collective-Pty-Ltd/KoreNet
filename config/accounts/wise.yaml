@@ -1,0 +1,131 @@
+# Wise (TransferWise) - Account Profile
+# KoreNet Bank Account Configuration
+# Multi-currency treasury and payment operations
+
+bankCode: WISE
+bankName: "Wise Payments Limited"
+swiftCode: "TRWIGB2L"
+baseCurrency: "USD"
+ledgerModelType: "DIRECT"
+
+accounts:
+  - accountId: "WISE-TREASURY-MULTI"
+    accountName: "Wise Multi-Currency Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "USD"
+    glCode: "GL-WISE-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-TREASURY-MULTI-001"
+    visibilityState: "SPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-SETTLEMENT-USD"
+    accountName: "Wise Settlement USD Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "USD"
+    glCode: "GL-WISE-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-SETTLEMENT-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-SETTLEMENT-EUR"
+    accountName: "Wise Settlement EUR Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "EUR"
+    glCode: "GL-WISE-ST-EUR-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-SETTLEMENT-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-SETTLEMENT-GBP"
+    accountName: "Wise Settlement GBP Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "GBP"
+    glCode: "GL-WISE-ST-GBP-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-SETTLEMENT-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-SETTLEMENT-ZAR"
+    accountName: "Wise Settlement ZAR Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-WISE-ST-ZAR-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 10000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-ESCROW-USD"
+    accountName: "Wise Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "USD"
+    glCode: "GL-WISE-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-ESCROW-USD-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+  - accountId: "WISE-FEE-USD"
+    accountName: "Wise Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "USD"
+    glCode: "GL-WISE-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-WISE-FEE-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 500000000
+    kycStatus: "VERIFIED"
+    amlStatus: "CLEARED"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  lastReviewDate: "2026-02-20"
