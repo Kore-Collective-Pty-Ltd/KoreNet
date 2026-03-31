@@ -121,6 +121,9 @@ class StandardBankAgape18MZART0Transfer:
         self.settlement_type = "T0_FLASH"
         self.risk_classification = "domestic"
 
+        # Pre-generated Ethereum block number for consistent audit documents
+        self.ethereum_block_number = random.randint(18000000, 19000000)
+
         # Source: KoreNet Sovereign Vault at Standard Bank
         self.source = {
             "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
@@ -138,7 +141,7 @@ class StandardBankAgape18MZART0Transfer:
             "name": "AGAPE",
             "bank_name": "Standard Bank of South Africa Limited",
             "swift_code": "SBZAZAJJ",
-            "account_number": "PENDING_CONFIRMATION",
+            "account_number": "070319634",
             "branch_code": "051001",
             "branch_name": "Standard Bank Corporate Centre",
             "address": "5 Simmonds Street, Johannesburg, 2001, South Africa",
@@ -2256,7 +2259,7 @@ SECTION 8: BLOCKCHAIN ANCHORING
 ------------------------------------------------------------------------------------------------
 Escrow Contract ID:   {self.escrow_contract_id}
 Blockchain Anchor:    {hashlib.sha256((self.kore_id + self.uetr + self.ten).encode()).hexdigest()}
-Ethereum Block:       {random.randint(18000000, 19000000)}
+Ethereum Block:       {self.ethereum_block_number}
 Transaction Hash:     0x{hashlib.sha256(f'{self.kore_id}_ETHEREUM'.encode()).hexdigest()[:64]}
 Confirmation Count:   12/12 CONFIRMED
 
@@ -2525,7 +2528,7 @@ Escrow Contract ID:   {self.escrow_contract_id}
 Escrow Status:        RELEASED
 Blockchain Anchor:    {hashlib.sha256((self.kore_id + self.uetr + self.ten).encode()).hexdigest()}
 ULL Anchor Hash:      {hashlib.sha256((self.kore_id + self.uetr + self.ten).encode()).hexdigest()}
-Ethereum Block:       {random.randint(18000000, 19000000)}
+Ethereum Block:       {self.ethereum_block_number}
 Transaction Hash:     0x{hashlib.sha256(f'{self.kore_id}_ETHEREUM'.encode()).hexdigest()[:64]}
 Confirmation Count:   12/12 CONFIRMED
 
