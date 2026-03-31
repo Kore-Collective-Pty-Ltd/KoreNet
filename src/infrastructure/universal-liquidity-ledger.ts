@@ -52,7 +52,57 @@ export interface RoutingRequest {
     maxFee?: string;
     maxTime?: number;
   };
+  fundSource?: InfinityFundSource;
 }
+
+/**
+ * Infinity fund source configuration.
+ * When present, routes are weighted to prefer nodes backed by Infinity funds.
+ */
+export interface InfinityFundSource {
+  enabled: boolean;
+  infinityAccountId: string;
+  treasuryAccountId: string;
+  availableBalance: string;
+  approvedSenderBanks: string[];
+  nostroMappings: Record<string, string>;
+}
+
+/**
+ * Approved sender banks for Infinity fund-sourced payments.
+ */
+export const APPROVED_INFINITY_SENDER_BANKS = [
+  'ABN_AMRO',
+  'ING',
+  'WELLS_FARGO',
+  'STANDARD_BANK',
+  'WISE',
+  'CAPITEC_BIZ_OPS'
+] as const;
+
+/**
+ * Nostro account mappings for approved sender banks.
+ */
+export const INFINITY_NOSTRO_MAPPINGS: Record<string, string> = {
+  ABN_AMRO: 'ABN-NOSTRO-EUR',
+  ING: 'ING-NOSTRO-EUR',
+  WELLS_FARGO: 'WFC-NOSTRO-USD',
+  STANDARD_BANK: 'STD-NOSTRO-ZAR',
+  WISE: 'WISE-TREASURY-MULTI',
+  CAPITEC_BIZ_OPS: 'CAPITEC-BIZ-OPS-TREASURY-ZAR'
+};
+
+/**
+ * Treasury account mappings for approved sender banks.
+ */
+export const INFINITY_TREASURY_MAPPINGS: Record<string, string> = {
+  ABN_AMRO: 'ABN-TREASURY-EUR',
+  ING: 'ING-TREASURY-EUR',
+  WELLS_FARGO: 'WFC-TREASURY-USD',
+  STANDARD_BANK: 'STD-TREASURY-ZAR',
+  WISE: 'WISE-TREASURY-MULTI',
+  CAPITEC_BIZ_OPS: 'CAPITEC-BIZ-OPS-TREASURY-ZAR'
+};
 
 export interface RoutingResult {
   route: SettlementRoute;
@@ -114,7 +164,11 @@ class HummingbirdRoutingEngine {
     const graph = this._buildLiquidityGraph(request);
     
     // Calculate dynamic weights based on priority factors
-    const weightedGraph = this._applyDynamicWeights(graph, request.priorityFactors);
+    // When Infinity fund source is configured, nodes backed by approved
+    // sender banks receive a weight discount to prioritize Infinity funds.
+    const weightedGraph = this._applyDynamicWeights(
+      graph, request.priorityFactors, request.fundSource
+    );
     
     // Find primary route using modified Dijkstra
     const primaryRoute = await this._dijkstraWithConstraints(
@@ -181,7 +235,8 @@ class HummingbirdRoutingEngine {
 
   private _applyDynamicWeights(
     graph: Map<string, GraphNode>, 
-    priorityFactors: RoutingRequest['priorityFactors']
+    priorityFactors: RoutingRequest['priorityFactors'],
+    fundSource?: InfinityFundSource
   ): Map<string, GraphNode> {
     for (const [nodeId, graphNode] of graph) {
       for (const [edgeId, baseWeight] of graphNode.edges) {
@@ -194,17 +249,74 @@ class HummingbirdRoutingEngine {
         const reliabilityFactor = this._calculateReliabilityFactor(targetNode);
         const complianceFactor = this._calculateComplianceFactor(targetNode);
 
-        const dynamicWeight = 
+        let dynamicWeight = 
           (costFactor * priorityFactors.cost) +
           (timeFactor * priorityFactors.time) +
           (reliabilityFactor * priorityFactors.reliability) +
           (complianceFactor * priorityFactors.compliance);
+
+        // Apply Infinity fund priority discount:
+        // Nodes backed by Infinity funds via approved sender banks get
+        // a significant weight reduction (lower weight = preferred in Dijkstra).
+        if (fundSource?.enabled) {
+          const infinityDiscount = this._calculateInfinityFundDiscount(
+            targetNode, fundSource
+          );
+          dynamicWeight *= infinityDiscount;
+        }
 
         graphNode.edges.set(edgeId, baseWeight * dynamicWeight);
       }
     }
 
     return graph;
+  }
+
+  /**
+   * Calculate weight discount for nodes backed by Infinity funds.
+   * Returns a multiplier < 1.0 for preferred (Infinity-backed) nodes,
+   * and 1.0 for non-Infinity nodes (no discount).
+   */
+  private _calculateInfinityFundDiscount(
+    node: LiquidityNode,
+    fundSource: InfinityFundSource
+  ): number {
+    // Check if this node corresponds to an approved sender bank
+    const nodeBank = this._extractBankCode(node);
+    if (!nodeBank) return 1.0;
+
+    const isApprovedSender = fundSource.approvedSenderBanks.includes(nodeBank);
+    if (!isApprovedSender) return 1.0;
+
+    // Check if Infinity funds are available
+    const infinityBalance = BigInt(fundSource.availableBalance || '0');
+    if (infinityBalance <= BigInt(0)) return 1.0;
+
+    // Apply steep discount: 0.1 multiplier (10x weight reduction)
+    // for nodes backed by Infinity funds via approved sender banks.
+    // This ensures Dijkstra strongly prefers Infinity-funded routes.
+    return 0.1;
+  }
+
+  /**
+   * Extract bank code from a liquidity node's metadata or name.
+   */
+  private _extractBankCode(node: LiquidityNode): string | null {
+    // Check metadata first for explicit bank code
+    if (node.metadata?.bankCode) return node.metadata.bankCode;
+
+    // Fall back to name-based extraction for known approved banks.
+    // Use word boundary matching to avoid false positives (e.g. "BANKING" matching "ING").
+    const name = (node.name || '').toUpperCase();
+    for (const bank of APPROVED_INFINITY_SENDER_BANKS) {
+      const bankNameNormalized = bank.replace(/_/g, ' ');
+      const bankPattern = new RegExp(`\\b${bank}\\b`);
+      const normalizedPattern = new RegExp(`\\b${bankNameNormalized}\\b`);
+      if (bankPattern.test(name) || normalizedPattern.test(name)) {
+        return bank;
+      }
+    }
+    return null;
   }
 
   private async _dijkstraWithConstraints(

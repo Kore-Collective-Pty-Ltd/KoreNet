@@ -119,9 +119,23 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
             return BuildResult(request.TransactionId, blocker, steps, allEvidence);
         }
 
-        var step8 = new RemediationStepResult
+        // Step 8: Apply sender/nostro override if configured for Infinity fund sourcing
+        var step8 = await ApplySenderNostroOverride(request, ct);
+        steps.Add(step8);
+        if (!step8.Passed)
         {
-            StepNumber = 8, StepName = "VisibilityEnforcement",
+            blocker = step8.BlockerFound;
+            return BuildResult(request.TransactionId, blocker, steps, allEvidence);
+        }
+        if (step8.Evidence is Dictionary<string, string> overrideEvidence)
+        {
+            foreach (var kv in overrideEvidence)
+                allEvidence[kv.Key] = kv.Value;
+        }
+
+        var step9 = new RemediationStepResult
+        {
+            StepNumber = 9, StepName = "VisibilityEnforcement",
             Passed = true,
             Details = "All blockers clear. Transaction eligible for SPENDABLE enforcement.",
             Evidence = new Dictionary<string, string>
@@ -130,7 +144,7 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
                 ["enforced_at"] = DateTime.UtcNow.ToString("O")
             }
         };
-        steps.Add(step8);
+        steps.Add(step9);
 
         _logger.LogInformation("Remediation complete for {TxnId}: SPENDABLE", request.TransactionId);
         return new RemediationResult
@@ -368,6 +382,78 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
             StepNumber = 7, StepName = "ChannelSyncCheck", Passed = true,
             Details = "Channel sync OK or no mismatch."
         };
+    }
+
+    /// <summary>
+    /// Applies sender/nostro override for Infinity fund-sourced payment resync.
+    /// Updates the payment sender to an approved bank and configures nostro account.
+    /// </summary>
+    private Task<RemediationStepResult> ApplySenderNostroOverride(
+        RemediationRequest request, CancellationToken ct)
+    {
+        if (request.SenderOverride is null)
+        {
+            return Task.FromResult(new RemediationStepResult
+            {
+                StepNumber = 8, StepName = "SenderNostroOverride",
+                Passed = true,
+                Details = "No sender/nostro override configured. Using existing sender."
+            });
+        }
+
+        try
+        {
+            // Validate the override configuration - fails closed on invalid config
+            request.SenderOverride.Validate();
+
+            var evidence = new Dictionary<string, string>
+            {
+                ["override_sender_bank"] = request.SenderOverride.SenderBankCode,
+                ["override_nostro_account"] = request.SenderOverride.NostroAccountId,
+                ["override_treasury_account"] = request.SenderOverride.TreasuryAccountId,
+                ["infinity_fund_sourced"] = request.SenderOverride.UseInfinityFunds.ToString(),
+                ["infinity_source_account"] = request.SenderOverride.InfinitySourceAccount,
+                ["override_applied_at"] = DateTime.UtcNow.ToString("O")
+            };
+
+            _logger.LogInformation(
+                "Applying sender/nostro override for {TxnId}: sender={Sender}, nostro={Nostro}, " +
+                "treasury={Treasury}, infinityFunds={UseInfinity}",
+                request.TransactionId,
+                request.SenderOverride.SenderBankCode,
+                request.SenderOverride.NostroAccountId,
+                request.SenderOverride.TreasuryAccountId,
+                request.SenderOverride.UseInfinityFunds);
+
+            return Task.FromResult(new RemediationStepResult
+            {
+                StepNumber = 8, StepName = "SenderNostroOverride",
+                Passed = true,
+                Details = $"Sender overridden to {request.SenderOverride.SenderBankCode}, " +
+                          $"nostro: {request.SenderOverride.NostroAccountId}, " +
+                          $"treasury: {request.SenderOverride.TreasuryAccountId}, " +
+                          $"Infinity funds: {request.SenderOverride.UseInfinityFunds}",
+                Evidence = evidence
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogError(ex, "Sender/nostro override validation failed for {TxnId}",
+                request.TransactionId);
+
+            return Task.FromResult(new RemediationStepResult
+            {
+                StepNumber = 8, StepName = "SenderNostroOverride",
+                Passed = false,
+                BlockerFound = BlockerClassification.DataIntegrityError,
+                Details = $"Sender/nostro override validation failed: {ex.Message}",
+                Evidence = new Dictionary<string, string>
+                {
+                    ["validation_error"] = ex.Message,
+                    ["failed_at"] = DateTime.UtcNow.ToString("O")
+                }
+            });
+        }
     }
 
     private static RemediationResult BuildResult(Guid txnId, BlockerClassification? blocker,

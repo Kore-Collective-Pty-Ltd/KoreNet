@@ -175,6 +175,104 @@ namespace KoreNet.Recognition.Engines
                     OpsOperationType.VOSTRO_RELEASE
                 }
             },
+            ["ABN_AMRO"] = new BankOpsProfile
+            {
+                BankCode = "ABN_AMRO",
+                SupportsAutoPosting = true,
+                RequiresDualControl = true,
+                DefaultExecutionPath = OpsExecutionPath.NOSTRO_VOSTRO,
+                HighValueThreshold = 500000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE,
+                    OpsOperationType.VOSTRO_RELEASE
+                }
+            },
+            ["ING"] = new BankOpsProfile
+            {
+                BankCode = "ING",
+                SupportsAutoPosting = true,
+                RequiresDualControl = true,
+                DefaultExecutionPath = OpsExecutionPath.NOSTRO_VOSTRO,
+                HighValueThreshold = 500000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE,
+                    OpsOperationType.VOSTRO_RELEASE
+                }
+            },
+            ["WELLS_FARGO"] = new BankOpsProfile
+            {
+                BankCode = "WELLS_FARGO",
+                SupportsAutoPosting = true,
+                RequiresDualControl = true,
+                DefaultExecutionPath = OpsExecutionPath.NOSTRO_VOSTRO,
+                HighValueThreshold = 500000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE,
+                    OpsOperationType.VOSTRO_RELEASE
+                }
+            },
+            ["WISE"] = new BankOpsProfile
+            {
+                BankCode = "WISE",
+                SupportsAutoPosting = true,
+                RequiresDualControl = false,
+                DefaultExecutionPath = OpsExecutionPath.TREASURY_DIRECT,
+                HighValueThreshold = 250000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL
+                }
+            },
+            ["CAPITEC_BIZ_OPS"] = new BankOpsProfile
+            {
+                BankCode = "CAPITEC_BIZ_OPS",
+                SupportsAutoPosting = true,
+                RequiresDualControl = false,
+                DefaultExecutionPath = OpsExecutionPath.TREASURY_DIRECT,
+                HighValueThreshold = 500000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE
+                }
+            },
+            ["STANDARD_BANK"] = new BankOpsProfile
+            {
+                BankCode = "STANDARD_BANK",
+                SupportsAutoPosting = true,
+                RequiresDualControl = false,
+                DefaultExecutionPath = OpsExecutionPath.TREASURY_DIRECT,
+                HighValueThreshold = 1000000m,
+                SupportedOperations = new List<string>
+                {
+                    OpsOperationType.CREDIT_ENTRY,
+                    OpsOperationType.DEBIT_ENTRY,
+                    OpsOperationType.TRANSFER_INTERNAL,
+                    OpsOperationType.TRANSFER_EXTERNAL,
+                    OpsOperationType.NOSTRO_RELEASE
+                }
+            },
             ["DEFAULT"] = new BankOpsProfile
             {
                 BankCode = "DEFAULT",
