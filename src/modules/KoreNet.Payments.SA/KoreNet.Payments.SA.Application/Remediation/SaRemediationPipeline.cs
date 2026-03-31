@@ -122,6 +122,11 @@ public sealed class SaRemediationPipeline : ISaRemediationPipeline
         // Step 8: Apply sender/nostro override if configured for Infinity fund sourcing
         var step8 = await ApplySenderNostroOverride(request, ct);
         steps.Add(step8);
+        if (!step8.Passed)
+        {
+            blocker = step8.BlockerFound;
+            return BuildResult(request.TransactionId, blocker, steps, allEvidence);
+        }
         if (step8.Evidence is Dictionary<string, string> overrideEvidence)
         {
             foreach (var kv in overrideEvidence)

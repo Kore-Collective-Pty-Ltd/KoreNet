@@ -59,10 +59,19 @@ public sealed class InfinityFundTreasuryService
                 $"No liquidity state found for bank '{bankCode}'. " +
                 "Bank must be onboarded before Infinity fund operations.");
 
-        foreach (var state in bankStates)
+        // Distribute amount evenly across rail-specific states to avoid fund multiplication.
+        // Last state gets the remainder to prevent rounding loss.
+        var perStateAmount = Math.Round(amount / bankStates.Count, 4);
+        var distributed = 0m;
+
+        for (var i = 0; i < bankStates.Count; i++)
         {
-            state.DepositInfinityFunds(amount, infinitySourceAccount, treasuryAccountId, actor);
-            await _liquidityRepo.UpdateAsync(state, ct);
+            var stateAmount = (i == bankStates.Count - 1)
+                ? amount - distributed
+                : perStateAmount;
+            bankStates[i].DepositInfinityFunds(stateAmount, infinitySourceAccount, treasuryAccountId, actor);
+            await _liquidityRepo.UpdateAsync(bankStates[i], ct);
+            distributed += stateAmount;
         }
 
         await _liquidityRepo.SaveChangesAsync(ct);
@@ -97,24 +106,32 @@ public sealed class InfinityFundTreasuryService
         var approvedBanks = LiquidityState.ApprovedInfinitySenderBanks.ToList();
         var amountPerBank = Math.Round(totalAmount / approvedBanks.Count, 4);
         var results = new List<InfinityDepositResult>();
+        var distributed = 0m;
 
         _logger.LogInformation(
             "Distributing {TotalAmount} Infinity funds across {BankCount} approved banks ({AmountPerBank} each)",
             totalAmount, approvedBanks.Count, amountPerBank);
 
-        foreach (var bankCode in approvedBanks)
+        for (var i = 0; i < approvedBanks.Count; i++)
         {
+            // Last bank gets the remainder to prevent rounding loss
+            var bankAmount = (i == approvedBanks.Count - 1)
+                ? totalAmount - distributed
+                : amountPerBank;
+
             try
             {
                 var result = await DepositInfinityFundsToTreasuryAsync(
-                    bankCode, amountPerBank, infinitySourceAccount, actor, ct);
+                    approvedBanks[i], bankAmount, infinitySourceAccount, actor, ct);
                 results.Add(result);
+                distributed += bankAmount;
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("No liquidity state found"))
             {
                 _logger.LogWarning(
                     "Skipping bank {Bank} - no liquidity state configured. {Message}",
-                    bankCode, ex.Message);
+                    approvedBanks[i], ex.Message);
+                distributed += bankAmount;
             }
         }
 
