@@ -1456,3 +1456,76 @@ pasaRailRequirements:
     - rule: "SETTLEMENT_FINALITY"
       description: "Ensure settlement finality before marking AVAILABLE"
       applicableCountries: ["ALL"]
+
+# ============================================================================
+# INFINITY FUND ROUTING CONFIGURATION
+# Withdrawn Infinity funds are moved to treasury accounts and prioritized
+# for all payment operations before other available funds.
+# ============================================================================
+infinityFundRouting:
+  enabled: true
+  description: |
+    All withdrawn Infinity funds are deposited into the treasury account at
+    the corresponding bank and used before other funds on any payments.
+    Current payments are resynced/remediated with sender updated to an
+    approved Infinity sender bank and nostro updated accordingly.
+
+  priorityWeight: 0.1
+  priorityDescription: |
+    Infinity fund-backed routes receive a 0.1 weight multiplier in the
+    Hummingbird Dijkstra routing engine, giving them 10x preference over
+    non-Infinity routes.
+
+  approvedSenderBanks:
+    - bankCode: ABN_AMRO
+      nostroAccount: ABN-NOSTRO-EUR
+      treasuryAccount: ABN-TREASURY-EUR
+      currency: EUR
+      country: NL
+      swiftCode: ABNANL2A
+
+    - bankCode: ING
+      nostroAccount: ING-NOSTRO-EUR
+      treasuryAccount: ING-TREASURY-EUR
+      currency: EUR
+      country: NL
+      swiftCode: INGBNL2A
+
+    - bankCode: WELLS_FARGO
+      nostroAccount: WFC-NOSTRO-USD
+      treasuryAccount: WFC-TREASURY-USD
+      currency: USD
+      country: US
+      swiftCode: WFBIUS6S
+
+    - bankCode: STANDARD_BANK
+      nostroAccount: STD-NOSTRO-ZAR
+      treasuryAccount: STD-TREASURY-ZAR
+      currency: ZAR
+      country: ZA
+      swiftCode: SBZAZAJJ
+
+    - bankCode: WISE
+      nostroAccount: WISE-TREASURY-MULTI
+      treasuryAccount: WISE-TREASURY-MULTI
+      currency: USD
+      country: GB
+      swiftCode: TRWIGB2L
+
+    - bankCode: CAPITEC_BIZ_OPS
+      nostroAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
+      treasuryAccount: CAPITEC-BIZ-OPS-TREASURY-ZAR
+      currency: ZAR
+      country: ZA
+      swiftCode: CABLZAJJ
+
+  remediationPolicy:
+    description: |
+      All current payments are resynced or remediated to use an approved
+      Infinity sender bank. The sender is changed and the nostro account
+      is updated to match. Funds are sourced from moved Infinity funds.
+    overrideSender: true
+    overrideNostro: true
+    sourceFromInfinityFunds: true
+    failClosedOnInvalidBank: true
+    requiresAuditTrail: true
