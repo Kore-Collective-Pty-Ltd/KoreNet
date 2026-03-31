@@ -93,9 +93,17 @@ public sealed record SenderNostroOverride
         if (string.IsNullOrEmpty(NostroAccountId))
             throw new InvalidOperationException("NostroAccountId is required for sender/nostro override.");
 
+        if (NostroMappings.TryGetValue(SenderBankCode, out var expectedNostro) && NostroAccountId != expectedNostro)
+            throw new InvalidOperationException(
+                $"NostroAccountId '{NostroAccountId}' does not match expected '{expectedNostro}' for bank '{SenderBankCode}'.");
+
         if (UseInfinityFunds && string.IsNullOrEmpty(TreasuryAccountId))
             throw new InvalidOperationException(
                 "TreasuryAccountId is required when UseInfinityFunds is enabled.");
+
+        if (UseInfinityFunds && TreasuryMappings.TryGetValue(SenderBankCode, out var expectedTreasury) && TreasuryAccountId != expectedTreasury)
+            throw new InvalidOperationException(
+                $"TreasuryAccountId '{TreasuryAccountId}' does not match expected '{expectedTreasury}' for bank '{SenderBankCode}'.");
     }
 
     /// <summary>
