@@ -22,18 +22,20 @@ Write-Host "  Kore Collective (Pty) Ltd - Registration No: 2020/118214/07" -Fore
 Write-Host "================================================================" -ForegroundColor Blue
 
 # Environment Configuration
-$env:KORENET_API_URL = "https://api.korenet.cloud"
-$env:LICK_HMAC_SECRET = "S29yZU5ldC1MSUNLLUhNQUMtU2VjcmV0LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+$env:KORENET_API_URL = "https://api.korenet.cloud/api"
 
-# JWT Token from environment or use default
-if (-not $env:JWT_TOKEN) {
-    if ($env:JWT_BEARER) {
-        $env:JWT_TOKEN = $env:JWT_BEARER
-        Write-Host "   Using JWT_BEARER from environment" -ForegroundColor Green
-    } else {
-        $env:JWT_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrb3JlbmV0LXN5c3RlbSIsInNjb3BlcyI6WyJ2YXVsdDp3cml0ZSIsInRyYW5zZmVyOmV4ZWN1dGUiLCJsZWRnZXI6cmVhZCIsInNldHRsZW1lbnQ6d3JpdGUiLCJlbWVyZ2VuY3k6b3ZlcnJpZGUiLCJlc2Nyb3c6Y3JlYXRlIiwiZXNjcm93OnJlbGVhc2UiLCJ1bGw6YnJvYWRjYXN0Il0sImV4cCI6MTczMDI1MjAwMH0.KoreNetSecureSettlementTokenV2024Production"
-        Write-Host "   Using default JWT token" -ForegroundColor Yellow
-    }
+# LICK HMAC Key - must be provided via environment or Azure Key Vault
+if (-not $env:KORE_LICK_HMAC_KEY) {
+    Write-Host "   WARNING: KORE_LICK_HMAC_KEY not set - will attempt Azure Key Vault fetch" -ForegroundColor Yellow
+} else {
+    Write-Host "   KORE_LICK_HMAC_KEY loaded from environment" -ForegroundColor Green
+}
+
+# JWT credentials - sourced from environment (Python script generates JWT from JWT_SECRET)
+if ($env:JWT_SECRET) {
+    Write-Host "   JWT_SECRET loaded from environment" -ForegroundColor Green
+} else {
+    Write-Host "   WARNING: JWT_SECRET not set - will attempt Azure Key Vault fetch" -ForegroundColor Yellow
 }
 
 # Operation Summary
@@ -190,5 +192,5 @@ try {
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Blue
 Write-Host "  18M ZAR Standard Bank AGAPE T+0 Settlement Complete" -ForegroundColor Blue
-Write-Host "  Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')" -ForegroundColor Gray
+Write-Host "  Timestamp: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss')) UTC" -ForegroundColor Gray
 Write-Host "================================================================" -ForegroundColor Blue
