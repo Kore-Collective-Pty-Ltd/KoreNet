@@ -103,14 +103,35 @@ public sealed class InfinityFundTreasuryService
         if (totalAmount <= 0)
             throw new ArgumentException("Total amount must be positive.", nameof(totalAmount));
 
-        var approvedBanks = LiquidityState.ApprovedInfinitySenderBanks.ToList();
-        var amountPerBank = Math.Round(totalAmount / approvedBanks.Count, 4);
+        // Pre-filter to only banks that have liquidity state so the split is accurate.
+        // This prevents fund loss when intermediate banks are skipped.
+        var allStates = await _liquidityRepo.GetAllAsync(ct);
+        var eligibleBanks = LiquidityState.ApprovedInfinitySenderBanks
+            .Where(b => allStates.Any(s => s.Bank == b))
+            .ToList();
+
+        if (eligibleBanks.Count == 0)
+            throw new InvalidOperationException(
+                "No approved sender banks have liquidity state configured. " +
+                "At least one bank must be onboarded before Infinity fund distribution.");
+
+        var skippedBanks = LiquidityState.ApprovedInfinitySenderBanks
+            .Where(b => !eligibleBanks.Contains(b))
+            .ToList();
+        if (skippedBanks.Count > 0)
+        {
+            _logger.LogWarning(
+                "Excluding {SkippedCount} banks with no liquidity state from Infinity fund distribution: {Banks}",
+                skippedBanks.Count, string.Join(", ", skippedBanks));
+        }
+
+        var amountPerBank = Math.Round(totalAmount / eligibleBanks.Count, 4);
         var results = new List<InfinityDepositResult>();
         var distributed = 0m;
 
         _logger.LogInformation(
-            "Distributing {TotalAmount} Infinity funds across {BankCount} approved banks ({AmountPerBank} each)",
-            totalAmount, approvedBanks.Count, amountPerBank);
+            "Distributing {TotalAmount} Infinity funds across {BankCount} eligible banks ({AmountPerBank} each)",
+            totalAmount, eligibleBanks.Count, amountPerBank);
 
         for (var i = 0; i < approvedBanks.Count; i++)
         {
