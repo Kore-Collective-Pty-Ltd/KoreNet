@@ -131,7 +131,9 @@ public sealed class InfinityFundTreasuryService
                 _logger.LogWarning(
                     "Skipping bank {Bank} - no liquidity state configured. {Message}",
                     approvedBanks[i], ex.Message);
-                distributed += bankAmount;
+                // Do NOT increment distributed here — the skipped bank's share will be
+                // absorbed by the last bank's remainder calculation (totalAmount - distributed),
+                // ensuring all funds are deposited to banks that have liquidity state.
             }
         }
 
