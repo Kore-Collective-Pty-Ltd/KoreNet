@@ -14,17 +14,20 @@ namespace KoreNet.API.Controllers
     public class BankStatementController : ControllerBase
     {
         private readonly IBankStatementService _bankStatementService;
+        private readonly IBankStatementPdfService _bankStatementPdfService;
         private readonly ILickSignatureService _lickSignatureService;
         private readonly FabricDbContext _fabricDb;
         private readonly ILogger<BankStatementController> _logger;
 
         public BankStatementController(
             IBankStatementService bankStatementService,
+            IBankStatementPdfService bankStatementPdfService,
             ILickSignatureService lickSignatureService,
             FabricDbContext fabricDb,
             ILogger<BankStatementController> logger)
         {
             _bankStatementService = bankStatementService;
+            _bankStatementPdfService = bankStatementPdfService;
             _lickSignatureService = lickSignatureService;
             _fabricDb = fabricDb;
             _logger = logger;
@@ -180,6 +183,69 @@ namespace KoreNet.API.Controllers
                 {
                     error = "internal_error",
                     message = "Unable to generate comprehensive bank statement"
+                });
+            }
+        }
+
+        [HttpPost("comprehensive/pdf")]
+        [AllowAnonymous]
+        [Produces("application/pdf")]
+        [ProducesResponseType(typeof(FileContentResult), 200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> PullComprehensiveBankStatementAsPdf(
+            [FromBody] ComprehensiveBankStatementRequest request)
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                var lickVariant = Request.Headers["x-lick-variant"].FirstOrDefault();
+                var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
+
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                {
+                    _logger.LogWarning("[BANK-STATEMENT-PDF] LICK authentication headers missing");
+                    return Unauthorized(new
+                    {
+                        error = "lick_auth_required",
+                        message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required for bank statement PDF generation",
+                        required_headers = new[]
+                        {
+                            "x-lick-sig (HMAC-SHA256 signature)",
+                            "x-lick-ts (Unix timestamp)",
+                            "x-lick-variant (optional, defaults to LICK-UNIVERSAL)",
+                            "x-sentinel-trace (optional, UUID4 trace ID)"
+                        }
+                    });
+                }
+
+                var sanitizedAccountId = SanitizeLogInput(request.AccountId);
+                _logger.LogInformation(
+                    "[BANK-STATEMENT-PDF] 90-day PDF statement request for account {AccountId} " +
+                    "with LICK variant {LickVariant}, SentinelTrace {SentinelTrace}",
+                    sanitizedAccountId, lickVariant ?? "LICK-UNIVERSAL", sentinelTrace ?? "none");
+
+                var statement = await _bankStatementService.GenerateComprehensiveStatementAsync(
+                    request, lickSig, lickTs, lickVariant, sentinelTrace);
+
+                var pdfBytes = _bankStatementPdfService.GeneratePdf(statement);
+
+                var fileName = $"KoreNet_BankStatement_{SanitizeLogInput(request.AccountId)}_{statement.Period.FromDate:yyyyMMdd}_{statement.Period.ToDate:yyyyMMdd}_{statement.StatementId}.pdf";
+
+                _logger.LogInformation(
+                    "[BANK-STATEMENT-PDF] PDF generated for statement {StatementId}, size {Size} bytes",
+                    statement.StatementId, pdfBytes.Length);
+
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[BANK-STATEMENT-PDF] Error generating comprehensive bank statement PDF");
+                return StatusCode(500, new
+                {
+                    error = "internal_error",
+                    message = "Unable to generate comprehensive bank statement PDF"
                 });
             }
         }
