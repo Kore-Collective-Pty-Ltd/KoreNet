@@ -21,6 +21,7 @@ var (
 	forceProd               bool
 	confirm                 string
 	includeSystemNamespaces bool
+	allNamespaces           bool
 	namespaces              []string
 	namespaceInclude        string
 	namespaceExclude        string
@@ -29,12 +30,17 @@ var (
 func scanCmd(logger *zap.Logger) *cobra.Command {
 	return &cobra.Command{
 		Use:   "scan",
-		Short: "Diagnose missing and crashing pods (no mutations)",
+		Short: "Diagnose pending, crashing and image-pull pods (no mutations)",
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println("[DRY RUN] Scanning for incidents...")
 			engine := diagnosis.NewDiagnosisEngine()
-			allNamespaces := []string{"kore-api", "kore-fabric", "kube-system"}
-			targets := getTargetNamespaces(allNamespaces)
+			defaultNamespaces := []string{"kore-api", "kore-fabric", "kube-system"}
+			targets := getTargetNamespaces(defaultNamespaces)
+			if allNamespaces {
+				fmt.Println("Scanning all namespaces...")
+			} else {
+				fmt.Printf("Scanning namespace(s): %s\n", strings.Join(targets, ", "))
+			}
 			incidents, err := engine.ScanWorkloads(context.Background(), targets)
 			if err != nil {
 				logger.Error("diagnosis failed", zap.Error(err))
@@ -54,8 +60,8 @@ func podsCmd(logger *zap.Logger) *cobra.Command {
 		Short: "List all pods with their status and count summary",
 		Run: func(cmd *cobra.Command, args []string) {
 			engine := diagnosis.NewDiagnosisEngine()
-			allNamespaces := []string{"kore-api", "kore-fabric"}
-			targets := getTargetNamespaces(allNamespaces)
+			defaultNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(defaultNamespaces)
 
 			summary, err := engine.ListPods(context.Background(), targets)
 			if err != nil {
@@ -102,8 +108,8 @@ func repairCmd(logger *zap.Logger) *cobra.Command {
 			}
 
 			engine := diagnosis.NewDiagnosisEngine()
-			allNamespaces := []string{"kore-api", "kore-fabric"}
-			targets := getTargetNamespaces(allNamespaces)
+			defaultNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(defaultNamespaces)
 
 			incidents, err := engine.ScanWorkloads(context.Background(), targets)
 			if err != nil {
@@ -187,27 +193,36 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				}
 
 				var req struct {
-					Namespaces  []string `json:"namespaces"`
-					Parallelism int      `json:"parallel"`
-					DryRun      bool     `json:"dryRun"`
+					Namespaces   []string `json:"namespaces"`
+					AllNamespaces bool    `json:"allNamespaces"`
+					Parallelism  int      `json:"parallel"`
+					DryRun       bool     `json:"dryRun"`
 				}
 				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 					http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
 					return
 				}
 
-				if len(req.Namespaces) == 0 {
-					req.Namespaces = []string{"kore-api", "kore-fabric"}
+				// allNamespaces=true → pass nil to engine (scans every namespace).
+				// Otherwise fall back to explicit list or the default set.
+				var scanNamespaces []string
+				if !req.AllNamespaces {
+					if len(req.Namespaces) > 0 {
+						scanNamespaces = req.Namespaces
+					} else {
+						scanNamespaces = []string{"kore-api", "kore-fabric"}
+					}
 				}
 				if req.Parallelism <= 0 {
 					// DIAGNOSE_PARALLELISM env var overrides the default (40).
-					// Mirrors REPAIR_PARALLEL_CRASHING / REPAIR_PARALLEL_IMAGE_PULL for the repair endpoint.
+					// Unlike /api/repair which uses separate parallelism per bucket,
+					// diagnose applies a single concurrency value to all repair buckets.
 					req.Parallelism = envInt("DIAGNOSE_PARALLELISM", diagnosis.DefaultParallelDiagnose)
 				}
 
 				engine := diagnosis.NewDiagnosisEngine()
 
-				result, err := engine.DiagnoseAndRepair(r.Context(), req.Namespaces, req.Parallelism)
+				result, err := engine.DiagnoseAndRepair(r.Context(), scanNamespaces, req.Parallelism)
 				if err != nil {
 					logger.Error("diagnose API failed", zap.Error(err))
 					http.Error(w, `{"error":"diagnose failed"}`, http.StatusInternalServerError)
@@ -232,21 +247,25 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				}
 
 				type diagnoseResponse struct {
-					IncidentCount    int         `json:"incidentCount"`
+					IncidentCount    int                  `json:"incidentCount"`
+					PendingCount     int                  `json:"pendingCount"`
 					Incidents        []diagnosis.Incident `json:"incidents"`
-					CrashRepairs     []repairDTO `json:"crashRepairs"`
-					ImagePullRepairs []repairDTO `json:"imagePullRepairs"`
-					TotalRepairs     int         `json:"totalRepairs"`
-					Parallelism      int         `json:"parallelism"`
-					DryRun           bool        `json:"dryRun"`
+					CrashRepairs     []repairDTO          `json:"crashRepairs"`
+					ImagePullRepairs []repairDTO          `json:"imagePullRepairs"`
+					TotalRepairs     int                  `json:"totalRepairs"`
+					Parallelism      int                  `json:"parallelism"`
+					AllNamespaces    bool                 `json:"allNamespaces"`
+					DryRun           bool                 `json:"dryRun"`
 				}
 				resp := diagnoseResponse{
 					IncidentCount:    result.IncidentCount,
+					PendingCount:     result.PendingCount,
 					Incidents:        result.Incidents,
 					CrashRepairs:     toDTO(result.CrashRepairs),
 					ImagePullRepairs: toDTO(result.ImagePullRepairs),
 					TotalRepairs:     result.TotalRepairs,
 					Parallelism:      result.Parallelism,
+					AllNamespaces:    req.AllNamespaces,
 					DryRun:           req.DryRun,
 				}
 				if resp.Incidents == nil {
@@ -267,6 +286,7 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 
 				var req struct {
 					Namespaces        []string `json:"namespaces"`
+					AllNamespaces     bool     `json:"allNamespaces"`
 					ParallelCrashing  int      `json:"parallelCrashing"`
 					ParallelImagePull int      `json:"parallelImagePull"`
 					DryRun            bool     `json:"dryRun"`
@@ -276,8 +296,13 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 					return
 				}
 
-				if len(req.Namespaces) == 0 {
-					req.Namespaces = []string{"kore-api", "kore-fabric"}
+				var scanNamespaces []string
+				if !req.AllNamespaces {
+					if len(req.Namespaces) > 0 {
+						scanNamespaces = req.Namespaces
+					} else {
+						scanNamespaces = []string{"kore-api", "kore-fabric"}
+					}
 				}
 				if req.ParallelCrashing <= 0 {
 					req.ParallelCrashing = envInt("REPAIR_PARALLEL_CRASHING", diagnosis.DefaultParallelCrashing)
@@ -288,7 +313,7 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 
 				engine := diagnosis.NewDiagnosisEngine()
 
-				incidents, err := engine.ScanWorkloads(r.Context(), req.Namespaces)
+				incidents, err := engine.ScanWorkloads(r.Context(), scanNamespaces)
 				if err != nil {
 					logger.Error("repair API scan failed", zap.Error(err))
 					http.Error(w, `{"error":"scan failed"}`, http.StatusInternalServerError)
@@ -363,10 +388,12 @@ func diagnoseCmd(logger *zap.Logger) *cobra.Command {
 	var parallelism int
 	cmd := &cobra.Command{
 		Use:   "diagnose",
-		Short: "Diagnose then repair all incident types (CrashLoop + ImagePull) in a single pass",
-		Long: `diagnose scans all target namespaces for unhealthy pods, prints a full
-incident report, then repairs every discovered incident concurrently using the
-configured parallelism (default: 40).  Mutations require guardrails (--apply).`,
+		Short: "Diagnose then repair all incident types (Pending + CrashLoop + ImagePull) in a single pass",
+		Long: `diagnose scans all target namespaces for unhealthy pods — Pending (unschedulable),
+CrashLoopBackOff, and ImagePullBackOff — prints a full incident report, then repairs
+every actionable incident concurrently using the configured parallelism (default: 40).
+Pending-only incidents are reported but not mutated. Mutations require guardrails (--apply).
+Use -A / --all-namespaces to scan every namespace in the cluster.`,
 		Run: func(cmd *cobra.Command, args []string) {
 			dryRun := !guardrailsPassed()
 			if dryRun {
@@ -377,10 +404,15 @@ configured parallelism (default: 40).  Mutations require guardrails (--apply).`,
 			}
 
 			engine := diagnosis.NewDiagnosisEngine()
-			allNamespaces := []string{"kore-api", "kore-fabric"}
-			targets := getTargetNamespaces(allNamespaces)
+			defaultNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(defaultNamespaces)
 
-			fmt.Printf("Scanning %d namespace(s) with parallelism=%d...\n", len(targets), parallelism)
+			if allNamespaces || len(targets) == 0 {
+				fmt.Printf("Scanning all namespaces with parallelism=%d...\n", parallelism)
+			} else {
+				fmt.Printf("Scanning namespace(s) [%s] with parallelism=%d...\n",
+					strings.Join(targets, ", "), parallelism)
+			}
 
 			result, err := engine.DiagnoseAndRepair(context.Background(), targets, parallelism)
 			if err != nil {
@@ -389,7 +421,8 @@ configured parallelism (default: 40).  Mutations require guardrails (--apply).`,
 			}
 
 			// ── Incident summary ──────────────────────────────────────────────
-			fmt.Printf("\nFound %d incident(s):\n", result.IncidentCount)
+			fmt.Printf("\nFound %d incident(s) (%d pending, %d actionable):\n",
+				result.IncidentCount, result.PendingCount, result.IncidentCount-result.PendingCount)
 			for _, inc := range result.Incidents {
 				fmt.Printf("  [%s] %s/%s  bucket=%s\n",
 					inc.Severity, inc.Namespace, inc.OwnerName, inc.Bucket)
@@ -418,8 +451,20 @@ configured parallelism (default: 40).  Mutations require guardrails (--apply).`,
 				}
 			}
 
-			fmt.Printf("\nDiagnose complete: %d incident(s) found, %d repair(s) executed at parallelism=%d.\n",
-				result.IncidentCount, result.TotalRepairs, result.Parallelism)
+			if result.PendingCount > 0 {
+				fmt.Printf("\nPending pods (no repair — investigate scheduling):\n")
+				for _, inc := range result.Incidents {
+					if inc.Bucket != diagnosis.BucketPending {
+						continue
+					}
+					fmt.Printf("  [%s] %s/%s  reasons=%s\n",
+						inc.Severity, inc.Namespace, inc.OwnerName,
+						strings.Join(inc.Symptoms, ","))
+				}
+			}
+
+			fmt.Printf("\nDiagnose complete: %d incident(s) found (%d pending), %d repair(s) executed at parallelism=%d.\n",
+				result.IncidentCount, result.PendingCount, result.TotalRepairs, result.Parallelism)
 		},
 	}
 	cmd.Flags().IntVar(&parallelism, "parallel", diagnosis.DefaultParallelDiagnose,
@@ -452,6 +497,7 @@ func main() {
 	rootCmd.PersistentFlags().BoolVar(&forceProd, "force-prod", false, "Allow mutation in production context")
 	rootCmd.PersistentFlags().StringVar(&confirm, "confirm", "", "Confirmation string required for prod mutation")
 	rootCmd.PersistentFlags().BoolVar(&includeSystemNamespaces, "include-system-namespaces", false, "Include system namespaces for mutation (default: false)")
+	rootCmd.PersistentFlags().BoolVarP(&allNamespaces, "all-namespaces", "A", false, "Scan all namespaces in the cluster (overrides --namespace)")
 	rootCmd.PersistentFlags().StringSliceVar(&namespaces, "namespace", nil, "Target namespace(s) (repeatable)")
 	rootCmd.PersistentFlags().StringVar(&namespaceInclude, "namespace-include", "", "Namespace include pattern (glob or regex)")
 	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob or regex)")
@@ -469,15 +515,18 @@ func main() {
 	}
 }
 
-func getTargetNamespaces(allNamespaces []string) []string {
-	var targets []string
+func getTargetNamespaces(defaultNamespaces []string) []string {
+	// --all-namespaces / -A: pass nil to the engine; it will use metav1.NamespaceAll.
+	if allNamespaces {
+		return nil
+	}
 	if len(namespaces) > 0 {
-		targets = namespaces
-	} else {
-		for _, ns := range allNamespaces {
-			if isNamespaceAllowed(ns) {
-				targets = append(targets, ns)
-			}
+		return namespaces
+	}
+	var targets []string
+	for _, ns := range defaultNamespaces {
+		if isNamespaceAllowed(ns) {
+			targets = append(targets, ns)
 		}
 	}
 	return targets
