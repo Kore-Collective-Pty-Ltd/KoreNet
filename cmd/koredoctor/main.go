@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
+	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 	"github.com/yourorg/koredoctor/internal/diagnosis"
@@ -41,6 +43,42 @@ func scanCmd(logger *zap.Logger) *cobra.Command {
 			fmt.Printf("Found %d incidents.\n", len(incidents))
 			for _, inc := range incidents {
 				fmt.Printf("- [%s] %s/%s: %s\n", inc.Severity, inc.Namespace, inc.OwnerName, inc.Bucket)
+			}
+		},
+	}
+}
+
+func podsCmd(logger *zap.Logger) *cobra.Command {
+	return &cobra.Command{
+		Use:   "pods",
+		Short: "List all pods with their status and count summary",
+		Run: func(cmd *cobra.Command, args []string) {
+			engine := diagnosis.NewDiagnosisEngine()
+			allNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(allNamespaces)
+
+			summary, err := engine.ListPods(context.Background(), targets)
+			if err != nil {
+				logger.Error("list pods failed", zap.Error(err))
+				os.Exit(1)
+			}
+
+			// Print pod table.
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+			fmt.Fprintln(w, "NAMESPACE\tNAME\tSTATUS\tREADY\tRESTARTS\tAGE\tNODE")
+			for _, p := range summary.Pods {
+				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%d\t%s\t%s\n",
+					p.Namespace, p.Name, p.Status, p.Ready, p.Restarts, p.Age, p.Node)
+			}
+			w.Flush()
+
+			// Print count summary.
+			fmt.Printf("\nTotal: %d pod(s)\n", summary.Total)
+			if len(summary.CountByStatus) > 0 {
+				fmt.Println("\nCount by status:")
+				for status, count := range summary.CountByStatus {
+					fmt.Printf("  %-24s %d\n", status, count)
+				}
 			}
 		},
 	}
@@ -107,13 +145,36 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 	var listenAddr string
 	cmd := &cobra.Command{
 		Use:   "serve",
-		Short: "Start the repair API HTTP server (POST /api/repair, GET /api/health)",
+		Short: "Start the repair API HTTP server (GET /api/pods, POST /api/repair, GET /api/health)",
 		Run: func(cmd *cobra.Command, args []string) {
 			mux := http.NewServeMux()
 
 			mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			})
+
+			// GET /api/pods?namespace=kore-api&namespace=kore-fabric
+			mux.HandleFunc("/api/pods", func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet {
+					http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+					return
+				}
+
+				nsParam := r.URL.Query()["namespace"]
+				engine := diagnosis.NewDiagnosisEngine()
+
+				summary, err := engine.ListPods(r.Context(), nsParam)
+				if err != nil {
+					logger.Error("pods API list failed", zap.Error(err))
+					http.Error(w, `{"error":"list pods failed"}`, http.StatusInternalServerError)
+					return
+				}
+
+				w.Header().Set("Content-Type", "application/json")
+				if err := json.NewEncoder(w).Encode(summary); err != nil {
+					logger.Error("pods API encode failed", zap.Error(err))
+				}
 			})
 
 			mux.HandleFunc("/api/repair", func(w http.ResponseWriter, r *http.Request) {
@@ -137,10 +198,10 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 					req.Namespaces = []string{"kore-api", "kore-fabric"}
 				}
 				if req.ParallelCrashing <= 0 {
-					req.ParallelCrashing = diagnosis.DefaultParallelCrashing
+					req.ParallelCrashing = envInt("REPAIR_PARALLEL_CRASHING", diagnosis.DefaultParallelCrashing)
 				}
 				if req.ParallelImagePull <= 0 {
-					req.ParallelImagePull = diagnosis.DefaultParallelImagePull
+					req.ParallelImagePull = envInt("REPAIR_PARALLEL_IMAGE_PULL", diagnosis.DefaultParallelImagePull)
 				}
 
 				engine := diagnosis.NewDiagnosisEngine()
@@ -172,13 +233,21 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 					return out
 				}
 
-				resp := map[string]interface{}{
-					"incidentsFound":   len(incidents),
-					"crashRepairs":     toDTO(crashResults),
-					"imagePullRepairs": toDTO(imagePullResults),
-					"parallelCrashing":  req.ParallelCrashing,
-					"parallelImagePull": req.ParallelImagePull,
-					"dryRun":            req.DryRun,
+				type repairResponse struct {
+					IncidentsFound   int        `json:"incidentsFound"`
+					CrashRepairs     []resultDTO `json:"crashRepairs"`
+					ImagePullRepairs []resultDTO `json:"imagePullRepairs"`
+					ParallelCrashing  int        `json:"parallelCrashing"`
+					ParallelImagePull int        `json:"parallelImagePull"`
+					DryRun            bool       `json:"dryRun"`
+				}
+				resp := repairResponse{
+					IncidentsFound:    len(incidents),
+					CrashRepairs:      toDTO(crashResults),
+					ImagePullRepairs:  toDTO(imagePullResults),
+					ParallelCrashing:  req.ParallelCrashing,
+					ParallelImagePull: req.ParallelImagePull,
+					DryRun:            req.DryRun,
 				}
 
 				w.Header().Set("Content-Type", "application/json")
@@ -187,13 +256,13 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				}
 			})
 
-			logger.Info("starting koredoctor repair API", zap.String("addr", listenAddr))
+			logger.Info("starting koredoctor API", zap.String("addr", listenAddr))
 			if err := http.ListenAndServe(listenAddr, mux); err != nil {
-				logger.Fatal("repair API server error", zap.Error(err))
+				logger.Fatal("API server error", zap.Error(err))
 			}
 		},
 	}
-	cmd.Flags().StringVar(&listenAddr, "listen", ":8080", "HTTP listen address for the repair API")
+	cmd.Flags().StringVar(&listenAddr, "listen", ":8080", "HTTP listen address for the API")
 	return cmd
 }
 
@@ -238,6 +307,7 @@ func main() {
 	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob or regex)")
 
 	rootCmd.AddCommand(scanCmd(logger))
+	rootCmd.AddCommand(podsCmd(logger))
 	rootCmd.AddCommand(repairCmd(logger))
 	rootCmd.AddCommand(serveCmd(logger))
 	rootCmd.AddCommand(reportCmd(logger))
@@ -286,4 +356,15 @@ func isNamespaceAllowed(ns string) bool {
 func matchPattern(ns, pattern string) bool {
 	// TODO: Implement glob/regex matching
 	return true // placeholder
+}
+
+// envInt reads an integer from an environment variable, returning defaultVal if
+// the variable is absent or non-numeric.
+func envInt(key string, defaultVal int) int {
+	if s := os.Getenv(key); s != "" {
+		if v, err := strconv.Atoi(s); err == nil && v > 0 {
+			return v
+		}
+	}
+	return defaultVal
 }
