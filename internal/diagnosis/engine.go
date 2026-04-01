@@ -194,15 +194,22 @@ func formatAge(t time.Time) string {
 // ─── Workload scanning ────────────────────────────────────────────────────────
 
 // ScanWorkloads lists pods in each namespace and returns an Incident for every
-// pod whose containers are stuck in CrashLoopBackOff, ImagePullBackOff, or ErrImagePull.
+// pod whose containers are stuck in CrashLoopBackOff, ImagePullBackOff, ErrImagePull,
+// or whose phase is Pending (unschedulable / resource-insufficient).
+// An empty namespaces slice scans all namespaces (equivalent to kubectl … -A).
 func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string) ([]Incident, error) {
 	if e.client == nil {
 		return nil, nil
 	}
 
+	listNamespaces := namespaces
+	if len(listNamespaces) == 0 {
+		listNamespaces = []string{metav1.NamespaceAll}
+	}
+
 	var incidents []Incident
 
-	for _, ns := range namespaces {
+	for _, ns := range listNamespaces {
 		pods, err := e.client.CoreV1().Pods(ns).List(ctx, metav1.ListOptions{})
 		if err != nil {
 			return nil, fmt.Errorf("list pods in namespace %q: %w", ns, err)
@@ -222,6 +229,7 @@ func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string
 type DiagnoseResult struct {
 	Incidents        []Incident     `json:"incidents"`
 	IncidentCount    int            `json:"incidentCount"`
+	PendingCount     int            `json:"pendingCount"`
 	CrashRepairs     []RepairResult `json:"-"`
 	ImagePullRepairs []RepairResult `json:"-"`
 	TotalRepairs     int            `json:"totalRepairs"`
@@ -245,9 +253,17 @@ func (e *DiagnosisEngine) DiagnoseAndRepair(ctx context.Context, namespaces []st
 	crashRepairs := e.RepairCrashingPods(ctx, incidents, parallelism)
 	imagePullRepairs := e.RepairImagePullFailures(ctx, incidents, parallelism)
 
+	pendingCount := 0
+	for _, inc := range incidents {
+		if inc.Bucket == BucketPending {
+			pendingCount++
+		}
+	}
+
 	return DiagnoseResult{
 		Incidents:        incidents,
 		IncidentCount:    len(incidents),
+		PendingCount:     pendingCount,
 		CrashRepairs:     crashRepairs,
 		ImagePullRepairs: imagePullRepairs,
 		TotalRepairs:     len(crashRepairs) + len(imagePullRepairs),
@@ -371,8 +387,10 @@ func (e *DiagnosisEngine) repairImagePullFailure(ctx context.Context, inc Incide
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 // podToIncident inspects a pod's container statuses and returns an Incident if
-// any container is stuck in a repairable waiting state.
+// any container is stuck in a repairable waiting state, or if the pod is stuck
+// in Pending phase (unschedulable / resource-insufficient).
 func podToIncident(pod corev1.Pod) (Incident, bool) {
+	// First check container waiting states (CrashLoopBackOff, ImagePullBackOff).
 	for _, cs := range pod.Status.ContainerStatuses {
 		if cs.State.Waiting == nil {
 			continue
@@ -407,6 +425,40 @@ func podToIncident(pod corev1.Pod) (Incident, bool) {
 			}, true
 		}
 	}
+
+	// Detect pods stuck in Pending phase (unschedulable, resource pressure, etc.).
+	if pod.Status.Phase == corev1.PodPending && pod.DeletionTimestamp == nil {
+		var symptoms []string
+		var events []string
+		for _, cond := range pod.Status.Conditions {
+			if cond.Type == corev1.PodScheduled && cond.Status == corev1.ConditionFalse {
+				if cond.Reason != "" {
+					symptoms = append(symptoms, cond.Reason)
+				}
+				if cond.Message != "" {
+					events = append(events, cond.Message)
+				}
+			}
+		}
+		if len(symptoms) == 0 {
+			symptoms = []string{"Pending"}
+		}
+		return Incident{
+			ID:                 fmt.Sprintf("%s/%s", pod.Namespace, pod.Name),
+			Timestamp:          time.Now(),
+			Namespace:          pod.Namespace,
+			OwnerKind:          podOwnerKind(pod),
+			OwnerName:          podOwnerName(pod),
+			PodNames:           []string{pod.Name},
+			Severity:           SeverityMedium,
+			Bucket:             BucketPending,
+			Confidence:         80,
+			Symptoms:           symptoms,
+			Evidence:           Evidence{Events: events},
+			RecommendedActions: recommendedActions("Pending"),
+		}, true
+	}
+
 	return Incident{}, false
 }
 
@@ -430,6 +482,8 @@ func recommendedActions(reason string) []string {
 		return []string{"Check pod logs", "Inspect liveness/readiness probes", "Delete pod to restart"}
 	case "ImagePullBackOff", "ErrImagePull":
 		return []string{"Verify image name and tag", "Check image registry credentials", "Delete pod to trigger re-pull"}
+	case "Pending":
+		return []string{"Check node resources (CPU/memory)", "Inspect pod events with kubectl describe pod", "Check PVC binding status", "Review node taints and pod tolerations"}
 	}
 	return nil
 }
