@@ -88,7 +88,7 @@ namespace QuantumHandshake.Module.Services
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
                 request.Headers.Add("x-fapi-financial-id", "0015800001041REAAY");
                 request.Headers.Add("x-fapi-customer-ip-address", "104.25.212.99");
-                request.Headers.Add("x-fapi-interaction-id$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                request.Headers.Add("x-fapi-interaction-id", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}");
                 
                 AddUniversalLickHeaders(request, entityName);
 
@@ -214,7 +214,7 @@ namespace QuantumHandshake.Module.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-                var payload = $"{signerId}|{timestamp}|{nonce}";
+                var payload = $"{signerId}|{timestamp}|{generatedId}";
                 
                 var keyBytes = Convert.FromBase64String(_lickHmacKey);
                 using var hmac = new HMACSHA256(keyBytes);
@@ -223,7 +223,7 @@ namespace QuantumHandshake.Module.Services
 
                 request.Headers.Add("x-lick-ts", timestamp);
                 request.Headers.Add("x-lick-sig", signature);
-                request.Headers.Add("x-lick-nonce", nonce);
+                request.Headers.Add("x-lick-nonce", generatedId);
                 request.Headers.Add("x-lick-signer", signerId);
 
                 _logger.LogDebug("Added universal LICK authentication headers for signer {SignerId}", signerId);
