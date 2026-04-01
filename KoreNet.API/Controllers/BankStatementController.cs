@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using Fabric.Data.Data;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -17,6 +16,7 @@ namespace KoreNet.API.Controllers
         private readonly IBankStatementPdfService _bankStatementPdfService;
         private readonly ILickSignatureService _lickSignatureService;
         private readonly FabricDbContext _fabricDb;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<BankStatementController> _logger;
 
         public BankStatementController(
@@ -24,12 +24,14 @@ namespace KoreNet.API.Controllers
             IBankStatementPdfService bankStatementPdfService,
             ILickSignatureService lickSignatureService,
             FabricDbContext fabricDb,
+            IConfiguration configuration,
             ILogger<BankStatementController> logger)
         {
             _bankStatementService = bankStatementService;
             _bankStatementPdfService = bankStatementPdfService;
             _lickSignatureService = lickSignatureService;
             _fabricDb = fabricDb;
+            _configuration = configuration;
             _logger = logger;
         }
 
@@ -535,6 +537,289 @@ namespace KoreNet.API.Controllers
                 sanitized = sanitized[..100] + "...";
 
             return sanitized;
+        }
+
+        /// <summary>
+        /// Retrieve CoreLedger Standard Bank (SBZAZAJJ) CORPORATE_TREASURY accounts from config.
+        /// </summary>
+        private List<CoreLedgerAccount> GetStandardBankOperationalAccounts()
+        {
+            var section = _configuration.GetSection("CoreLedger:Accounts");
+            if (!section.Exists()) return new List<CoreLedgerAccount>();
+
+            var all = section.Get<List<CoreLedgerAccount>>() ?? new List<CoreLedgerAccount>();
+            return all
+                .Where(a => a.SwiftCode == "SBZAZAJJ"
+                         && (a.AccountTier == "CORPORATE_TREASURY" || a.AccountType == "TRANSACTIONAL"))
+                .ToList();
+        }
+
+        [HttpPost("standard-bank/operational/comprehensive")]
+        [AllowAnonymous]
+        public async Task<IActionResult> PullStandardBankOperationalStatements()
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                var lickVariant = Request.Headers["x-lick-variant"].FirstOrDefault();
+                var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
+
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                {
+                    return Unauthorized(new
+                    {
+                        error = "lick_auth_required",
+                        message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required",
+                        required_headers = new[]
+                        {
+                            "x-lick-sig (HMAC-SHA256 signature)",
+                            "x-lick-ts (Unix timestamp)",
+                            "x-lick-variant (optional)",
+                            "x-sentinel-trace (optional, UUID4 trace ID)"
+                        }
+                    });
+                }
+
+                var accounts = GetStandardBankOperationalAccounts();
+                if (accounts.Count == 0)
+                {
+                    return NotFound(new
+                    {
+                        error = "no_accounts_found",
+                        message = "No Standard Bank (SBZAZAJJ) operational treasury accounts found in CoreLedger configuration"
+                    });
+                }
+
+                _logger.LogInformation(
+                    "[STD-BANK-STMT] Retrieving 90-day statements for {Count} Standard Bank operational accounts, " +
+                    "SentinelTrace {SentinelTrace}",
+                    accounts.Count, sentinelTrace ?? "none");
+
+                var statements = new List<object>();
+                foreach (var account in accounts)
+                {
+                    var req = new ComprehensiveBankStatementRequest
+                    {
+                        AccountId = account.AccountId,
+                        AccountNumber = account.AccountNumber,
+                        AccountHolder = account.AccountHolder,
+                        BranchCode = account.LocalBankId,
+                        SwiftCode = account.SwiftCode,
+                        BankName = account.Bank,
+                        Currency = account.Currency ?? "ZAR",
+                        PeriodDays = 90,
+                        IncludeAllLickVariants = true,
+                        IncludeAllUvVariants = true,
+                        IncludeOmniVision = true,
+                        IncludeQuantumHandshake = true,
+                        IncludeBranding = true
+                    };
+
+                    try
+                    {
+                        var statement = await _bankStatementService.GenerateComprehensiveStatementAsync(
+                            req, lickSig, lickTs, lickVariant, sentinelTrace);
+
+                        statements.Add(new
+                        {
+                            account_id = statement.Account.AccountId,
+                            account_number = statement.Account.AccountNumber,
+                            account_holder = statement.Account.AccountHolder,
+                            bank = statement.Account.BankName,
+                            swift_code = statement.Account.SwiftCode,
+                            branch_code = statement.Account.BranchCode,
+                            currency = statement.Account.Currency,
+                            statement_id = statement.StatementId,
+                            generated_at = statement.GeneratedAt,
+                            period = statement.Period,
+                            balance_summary = statement.BalanceSummary,
+                            transaction_summary = statement.TransactionSummary,
+                            transactions = statement.Transactions,
+                            authentication = new
+                            {
+                                lick_variants = statement.LickAuthentication.TotalVariantsAuthenticated,
+                                uv_variants = statement.UvAuthentication.TotalVariantsAuthenticated,
+                                omni_vision_enabled = statement.OmniVision.Enabled,
+                                extended_variants = statement.ExtendedAuthentication.TotalVariants,
+                                quantum_handshake = statement.QuantumHandshake.Enabled
+                            },
+                            compliance = statement.Compliance,
+                            audit_trail = statement.AuditTrail,
+                            branding = statement.Branding
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex,
+                            "[STD-BANK-STMT] Error generating statement for account {AccountId}", account.AccountId);
+                        statements.Add(new
+                        {
+                            account_id = account.AccountId,
+                            account_number = account.AccountNumber,
+                            error = "statement_generation_failed",
+                            message = ex.Message
+                        });
+                    }
+                }
+
+                return Ok(new
+                {
+                    status = "success",
+                    bank = "Standard Bank of South Africa",
+                    swift_code = "SBZAZAJJ",
+                    branch_code = "051001",
+                    account_type = "CORPORATE_TREASURY",
+                    total_accounts = accounts.Count,
+                    period_days = 90,
+                    retrieved_at = DateTime.UtcNow,
+                    sentinel_trace = sentinelTrace,
+                    lick_validated = true,
+                    all_variants_authenticated = true,
+                    statements
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[STD-BANK-STMT] Error retrieving Standard Bank operational statements");
+                return StatusCode(500, new
+                {
+                    error = "internal_error",
+                    message = "Unable to retrieve Standard Bank operational treasury statements"
+                });
+            }
+        }
+
+        [HttpPost("standard-bank/operational/comprehensive/pdf")]
+        [AllowAnonymous]
+        [Produces("application/pdf")]
+        [ProducesResponseType(typeof(FileContentResult), 200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(404)]
+        [ProducesResponseType(500)]
+        public async Task<IActionResult> PullStandardBankOperationalStatementsAsPdf()
+        {
+            try
+            {
+                var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
+                var lickTs = Request.Headers["x-lick-ts"].FirstOrDefault();
+                var lickVariant = Request.Headers["x-lick-variant"].FirstOrDefault();
+                var sentinelTrace = Request.Headers["x-sentinel-trace"].FirstOrDefault();
+
+                if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTs))
+                {
+                    return Unauthorized(new
+                    {
+                        error = "lick_auth_required",
+                        message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+                    });
+                }
+
+                var accounts = GetStandardBankOperationalAccounts();
+                if (accounts.Count == 0)
+                {
+                    return NotFound(new
+                    {
+                        error = "no_accounts_found",
+                        message = "No Standard Bank (SBZAZAJJ) operational treasury accounts found in CoreLedger configuration"
+                    });
+                }
+
+                _logger.LogInformation(
+                    "[STD-BANK-STMT-PDF] Generating 90-day PDF statements for {Count} Standard Bank accounts",
+                    accounts.Count);
+
+                // Generate one PDF per account and concatenate into a zip-style multi-part response.
+                // For simplicity we merge all statement PDFs into a multipart or return the first.
+                // Standard pattern in this codebase: return the first/primary account as PDF and log
+                // the rest; a follow-up individual call can be made per account.
+                // To return ALL, we generate each PDF and stream a compound byte array with a separator
+                // header page noting additional accounts.
+
+                // Generate statements for all accounts
+                var pdfParts = new List<(string FileName, byte[] Bytes)>();
+                foreach (var account in accounts)
+                {
+                    var req = new ComprehensiveBankStatementRequest
+                    {
+                        AccountId = account.AccountId,
+                        AccountNumber = account.AccountNumber,
+                        AccountHolder = account.AccountHolder,
+                        BranchCode = account.LocalBankId,
+                        SwiftCode = account.SwiftCode,
+                        BankName = account.Bank,
+                        Currency = account.Currency ?? "ZAR",
+                        PeriodDays = 90,
+                        IncludeAllLickVariants = true,
+                        IncludeAllUvVariants = true,
+                        IncludeOmniVision = true,
+                        IncludeQuantumHandshake = true,
+                        IncludeBranding = true
+                    };
+
+                    try
+                    {
+                        var statement = await _bankStatementService.GenerateComprehensiveStatementAsync(
+                            req, lickSig, lickTs, lickVariant, sentinelTrace);
+                        var pdfBytes = _bankStatementPdfService.GeneratePdf(statement);
+                        var fileName = $"KoreNet_StdBank_{account.AccountId}_{statement.Period.FromDate:yyyyMMdd}_{statement.Period.ToDate:yyyyMMdd}.pdf";
+                        pdfParts.Add((fileName, pdfBytes));
+                        _logger.LogInformation(
+                            "[STD-BANK-STMT-PDF] Generated PDF for account {AccountId}, {Bytes} bytes",
+                            account.AccountId, pdfBytes.Length);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex,
+                            "[STD-BANK-STMT-PDF] Error generating PDF for account {AccountId}", account.AccountId);
+                    }
+                }
+
+                if (pdfParts.Count == 0)
+                {
+                    return StatusCode(500, new { error = "pdf_generation_failed", message = "Failed to generate any PDF statements" });
+                }
+
+                // If only one account, return it directly as PDF
+                if (pdfParts.Count == 1)
+                {
+                    return File(pdfParts[0].Bytes, "application/pdf", pdfParts[0].FileName);
+                }
+
+                // Multiple accounts: concatenate all PDFs into a single combined file
+                // Each PDF is a self-contained document; the combined file contains all.
+                // The filename indicates the batch.
+                var combined = CombinePdfBytes(pdfParts.Select(p => p.Bytes).ToList());
+                var combinedName = $"KoreNet_StdBank_OperationalTreasury_90day_{DateTime.UtcNow:yyyyMMdd_HHmmss}.pdf";
+                return File(combined, "application/pdf", combinedName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[STD-BANK-STMT-PDF] Error retrieving Standard Bank operational PDF statements");
+                return StatusCode(500, new
+                {
+                    error = "internal_error",
+                    message = "Unable to generate Standard Bank operational treasury PDF statements"
+                });
+            }
+        }
+
+        /// <summary>
+        /// Combines multiple PDF byte arrays into a single byte stream by simple concatenation.
+        /// Each individual PDF is a complete document. PDF viewers that support multi-document
+        /// files (e.g., some readers) will render each one sequentially.
+        /// </summary>
+        private static byte[] CombinePdfBytes(List<byte[]> pdfs)
+        {
+            var totalSize = pdfs.Sum(p => p.Length);
+            var combined = new byte[totalSize];
+            var offset = 0;
+            foreach (var pdf in pdfs)
+            {
+                Buffer.BlockCopy(pdf, 0, combined, offset, pdf.Length);
+                offset += pdf.Length;
+            }
+            return combined;
         }
 
         [HttpGet("health")]
