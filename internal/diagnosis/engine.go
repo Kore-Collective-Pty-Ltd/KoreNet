@@ -45,6 +45,151 @@ func NewDiagnosisEngineWithClient(client kubernetes.Interface) *DiagnosisEngine 
 	return &DiagnosisEngine{client: client}
 }
 
+// ─── Pod listing ─────────────────────────────────────────────────────────────
+
+// PodInfo carries the most useful fields about a single pod.
+type PodInfo struct {
+	Name          string    `json:"name"`
+	Namespace     string    `json:"namespace"`
+	Phase         string    `json:"phase"`
+	Status        string    `json:"status"`
+	Ready         string    `json:"ready"`
+	Restarts      int32     `json:"restarts"`
+	Node          string    `json:"node"`
+	Age           string    `json:"age"`
+	CreatedAt     time.Time `json:"createdAt"`
+}
+
+// PodSummary is returned by ListPods: the full pod list plus aggregated counts.
+type PodSummary struct {
+	Pods         []PodInfo      `json:"pods"`
+	Total        int            `json:"total"`
+	CountByPhase map[string]int `json:"countByPhase"`
+	CountByStatus map[string]int `json:"countByStatus"`
+}
+
+// ListPods returns all pods in the given namespaces together with counts by
+// phase and effective status.  An empty namespaces slice returns pods from all
+// namespaces (equivalent to kubectl get pods -A).
+func (e *DiagnosisEngine) ListPods(ctx context.Context, namespaces []string) (PodSummary, error) {
+	if e.client == nil {
+		return PodSummary{
+			Pods:          []PodInfo{},
+			CountByPhase:  map[string]int{},
+			CountByStatus: map[string]int{},
+		}, nil
+	}
+
+	var (
+		mu   sync.Mutex
+		pods []PodInfo
+	)
+
+	listNamespaces := namespaces
+	if len(listNamespaces) == 0 {
+		listNamespaces = []string{metav1.NamespaceAll}
+	}
+
+	for _, ns := range listNamespaces {
+		podList, err := e.client.CoreV1().Pods(ns).List(ctx, metav1.ListOptions{})
+		if err != nil {
+			return PodSummary{}, fmt.Errorf("list pods in namespace %q: %w", ns, err)
+		}
+		for _, p := range podList.Items {
+			info := podToInfo(p)
+			mu.Lock()
+			pods = append(pods, info)
+			mu.Unlock()
+		}
+	}
+
+	byPhase := make(map[string]int)
+	byStatus := make(map[string]int)
+	for _, p := range pods {
+		byPhase[p.Phase]++
+		byStatus[p.Status]++
+	}
+
+	if pods == nil {
+		pods = []PodInfo{}
+	}
+	return PodSummary{
+		Pods:          pods,
+		Total:         len(pods),
+		CountByPhase:  byPhase,
+		CountByStatus: byStatus,
+	}, nil
+}
+
+// podToInfo converts a corev1.Pod into a PodInfo summary.
+func podToInfo(pod corev1.Pod) PodInfo {
+	var (
+		totalRestarts int32
+		readyCount    int
+		totalCount    = len(pod.Spec.Containers)
+	)
+	for _, cs := range pod.Status.ContainerStatuses {
+		totalRestarts += cs.RestartCount
+		if cs.Ready {
+			readyCount++
+		}
+	}
+
+	status := podEffectiveStatus(pod)
+	age := formatAge(pod.CreationTimestamp.Time)
+
+	return PodInfo{
+		Name:      pod.Name,
+		Namespace: pod.Namespace,
+		Phase:     string(pod.Status.Phase),
+		Status:    status,
+		Ready:     fmt.Sprintf("%d/%d", readyCount, totalCount),
+		Restarts:  totalRestarts,
+		Node:      pod.Spec.NodeName,
+		Age:       age,
+		CreatedAt: pod.CreationTimestamp.Time,
+	}
+}
+
+// podEffectiveStatus mirrors kubectl's effective status column logic.
+func podEffectiveStatus(pod corev1.Pod) string {
+	if pod.DeletionTimestamp != nil {
+		return "Terminating"
+	}
+	for _, cs := range pod.Status.ContainerStatuses {
+		if cs.State.Waiting != nil && cs.State.Waiting.Reason != "" {
+			return cs.State.Waiting.Reason
+		}
+	}
+	if pod.Status.Reason != "" {
+		return pod.Status.Reason
+	}
+	if string(pod.Status.Phase) != "" {
+		return string(pod.Status.Phase)
+	}
+	return "Unknown"
+}
+
+// formatAge returns a human-readable duration string (e.g. "2d", "3h", "5m").
+func formatAge(t time.Time) string {
+	if t.IsZero() {
+		return "<unknown>"
+	}
+	d := time.Since(t)
+	switch {
+	case d >= 24*time.Hour:
+		return fmt.Sprintf("%dd", int(d.Hours()/24))
+	case d >= time.Hour:
+		return fmt.Sprintf("%dh", int(d.Hours()))
+	case d >= time.Minute:
+		return fmt.Sprintf("%dm", int(d.Minutes()))
+	default:
+		return fmt.Sprintf("%ds", int(d.Seconds()))
+	}
+}
+
+// ─── Workload scanning ────────────────────────────────────────────────────────
+
 // ScanWorkloads lists pods in each namespace and returns an Incident for every
 // pod whose containers are stuck in CrashLoopBackOff, ImagePullBackOff, or ErrImagePull.
 func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string) ([]Incident, error) {
@@ -52,10 +197,7 @@ func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string
 		return nil, nil
 	}
 
-	var (
-		mu        sync.Mutex
-		incidents []Incident
-	)
+	var incidents []Incident
 
 	for _, ns := range namespaces {
 		pods, err := e.client.CoreV1().Pods(ns).List(ctx, metav1.ListOptions{})
@@ -64,14 +206,14 @@ func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string
 		}
 		for _, pod := range pods.Items {
 			if inc, ok := podToIncident(pod); ok {
-				mu.Lock()
 				incidents = append(incidents, inc)
-				mu.Unlock()
 			}
 		}
 	}
 	return incidents, nil
 }
+
+// ─── Repair ───────────────────────────────────────────────────────────────────
 
 // RepairResult holds the outcome of a single repair attempt.
 type RepairResult struct {
@@ -183,6 +325,8 @@ func (e *DiagnosisEngine) repairImagePullFailure(ctx context.Context, inc Incide
 		ActionTaken: fmt.Sprintf("deleted %d image-pull-failed pod(s) in %s/%s to trigger re-pull", len(inc.PodNames), inc.Namespace, inc.OwnerName),
 	}
 }
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 // podToIncident inspects a pod's container statuses and returns an Incident if
 // any container is stuck in a repairable waiting state.
