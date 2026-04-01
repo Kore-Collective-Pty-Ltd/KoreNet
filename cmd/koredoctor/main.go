@@ -145,7 +145,8 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 	var listenAddr string
 	cmd := &cobra.Command{
 		Use:   "serve",
-		Short: "Start the repair API HTTP server (GET /api/pods, POST /api/repair, GET /api/health)",
+		Short: "Start the koredoctor API HTTP server",
+		Long:  "Start the HTTP server exposing GET /api/pods, POST /api/diagnose, POST /api/repair, and GET /api/health.",
 		Run: func(cmd *cobra.Command, args []string) {
 			mux := http.NewServeMux()
 
@@ -174,6 +175,87 @@ func serveCmd(logger *zap.Logger) *cobra.Command {
 				w.Header().Set("Content-Type", "application/json")
 				if err := json.NewEncoder(w).Encode(summary); err != nil {
 					logger.Error("pods API encode failed", zap.Error(err))
+				}
+			})
+
+			// POST /api/diagnose
+			// Body: {"namespaces":["kore-api"],"parallel":40,"dryRun":false}
+			mux.HandleFunc("/api/diagnose", func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost {
+					http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+					return
+				}
+
+				var req struct {
+					Namespaces  []string `json:"namespaces"`
+					Parallelism int      `json:"parallel"`
+					DryRun      bool     `json:"dryRun"`
+				}
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+					return
+				}
+
+				if len(req.Namespaces) == 0 {
+					req.Namespaces = []string{"kore-api", "kore-fabric"}
+				}
+				if req.Parallelism <= 0 {
+					// DIAGNOSE_PARALLELISM env var overrides the default (40).
+					// Mirrors REPAIR_PARALLEL_CRASHING / REPAIR_PARALLEL_IMAGE_PULL for the repair endpoint.
+					req.Parallelism = envInt("DIAGNOSE_PARALLELISM", diagnosis.DefaultParallelDiagnose)
+				}
+
+				engine := diagnosis.NewDiagnosisEngine()
+
+				result, err := engine.DiagnoseAndRepair(r.Context(), req.Namespaces, req.Parallelism)
+				if err != nil {
+					logger.Error("diagnose API failed", zap.Error(err))
+					http.Error(w, `{"error":"diagnose failed"}`, http.StatusInternalServerError)
+					return
+				}
+
+				type repairDTO struct {
+					IncidentID  string `json:"incidentId"`
+					ActionTaken string `json:"actionTaken,omitempty"`
+					Error       string `json:"error,omitempty"`
+				}
+				toDTO := func(results []diagnosis.RepairResult) []repairDTO {
+					out := make([]repairDTO, 0, len(results))
+					for _, res := range results {
+						d := repairDTO{IncidentID: res.Incident.ID, ActionTaken: res.ActionTaken}
+						if res.Error != nil {
+							d.Error = res.Error.Error()
+						}
+						out = append(out, d)
+					}
+					return out
+				}
+
+				type diagnoseResponse struct {
+					IncidentCount    int         `json:"incidentCount"`
+					Incidents        []diagnosis.Incident `json:"incidents"`
+					CrashRepairs     []repairDTO `json:"crashRepairs"`
+					ImagePullRepairs []repairDTO `json:"imagePullRepairs"`
+					TotalRepairs     int         `json:"totalRepairs"`
+					Parallelism      int         `json:"parallelism"`
+					DryRun           bool        `json:"dryRun"`
+				}
+				resp := diagnoseResponse{
+					IncidentCount:    result.IncidentCount,
+					Incidents:        result.Incidents,
+					CrashRepairs:     toDTO(result.CrashRepairs),
+					ImagePullRepairs: toDTO(result.ImagePullRepairs),
+					TotalRepairs:     result.TotalRepairs,
+					Parallelism:      result.Parallelism,
+					DryRun:           req.DryRun,
+				}
+				if resp.Incidents == nil {
+					resp.Incidents = []diagnosis.Incident{}
+				}
+
+				w.Header().Set("Content-Type", "application/json")
+				if err := json.NewEncoder(w).Encode(resp); err != nil {
+					logger.Error("diagnose API encode failed", zap.Error(err))
 				}
 			})
 
@@ -277,6 +359,74 @@ func reportCmd(logger *zap.Logger) *cobra.Command {
 	}
 }
 
+func diagnoseCmd(logger *zap.Logger) *cobra.Command {
+	var parallelism int
+	cmd := &cobra.Command{
+		Use:   "diagnose",
+		Short: "Diagnose then repair all incident types (CrashLoop + ImagePull) in a single pass",
+		Long: `diagnose scans all target namespaces for unhealthy pods, prints a full
+incident report, then repairs every discovered incident concurrently using the
+configured parallelism (default: 40).  Mutations require guardrails (--apply).`,
+		Run: func(cmd *cobra.Command, args []string) {
+			dryRun := !guardrailsPassed()
+			if dryRun {
+				logger.Warn("Guardrails not satisfied. Running in DRY RUN mode.")
+				fmt.Println("[DRY RUN] Diagnosis will run; repairs will be simulated but not applied.")
+			} else {
+				fmt.Println("[APPLY] Diagnosis will run and repairs will be applied.")
+			}
+
+			engine := diagnosis.NewDiagnosisEngine()
+			allNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(allNamespaces)
+
+			fmt.Printf("Scanning %d namespace(s) with parallelism=%d...\n", len(targets), parallelism)
+
+			result, err := engine.DiagnoseAndRepair(context.Background(), targets, parallelism)
+			if err != nil {
+				logger.Error("diagnose failed", zap.Error(err))
+				os.Exit(1)
+			}
+
+			// ── Incident summary ──────────────────────────────────────────────
+			fmt.Printf("\nFound %d incident(s):\n", result.IncidentCount)
+			for _, inc := range result.Incidents {
+				fmt.Printf("  [%s] %s/%s  bucket=%s\n",
+					inc.Severity, inc.Namespace, inc.OwnerName, inc.Bucket)
+			}
+
+			// ── Repair results ────────────────────────────────────────────────
+			fmt.Printf("\nCrash-loop repairs (%d):\n", len(result.CrashRepairs))
+			for _, r := range result.CrashRepairs {
+				if r.Error != nil {
+					logger.Error("crash repair failed",
+						zap.String("incident", r.Incident.ID), zap.Error(r.Error))
+					fmt.Printf("  [ERR] %s: %v\n", r.Incident.ID, r.Error)
+				} else {
+					fmt.Printf("  [OK]  %s\n", r.ActionTaken)
+				}
+			}
+
+			fmt.Printf("\nImage-pull repairs (%d):\n", len(result.ImagePullRepairs))
+			for _, r := range result.ImagePullRepairs {
+				if r.Error != nil {
+					logger.Error("image pull repair failed",
+						zap.String("incident", r.Incident.ID), zap.Error(r.Error))
+					fmt.Printf("  [ERR] %s: %v\n", r.Incident.ID, r.Error)
+				} else {
+					fmt.Printf("  [OK]  %s\n", r.ActionTaken)
+				}
+			}
+
+			fmt.Printf("\nDiagnose complete: %d incident(s) found, %d repair(s) executed at parallelism=%d.\n",
+				result.IncidentCount, result.TotalRepairs, result.Parallelism)
+		},
+	}
+	cmd.Flags().IntVar(&parallelism, "parallel", diagnosis.DefaultParallelDiagnose,
+		"Concurrency for all repair buckets (crash-loop + image-pull)")
+	return cmd
+}
+
 func guardrailsPassed() bool {
 	prodContexts := []string{"akskoreneet", "prod", "production", "main"}
 	ctx := strings.ToLower(contextName)
@@ -308,6 +458,7 @@ func main() {
 
 	rootCmd.AddCommand(scanCmd(logger))
 	rootCmd.AddCommand(podsCmd(logger))
+	rootCmd.AddCommand(diagnoseCmd(logger))
 	rootCmd.AddCommand(repairCmd(logger))
 	rootCmd.AddCommand(serveCmd(logger))
 	rootCmd.AddCommand(reportCmd(logger))
