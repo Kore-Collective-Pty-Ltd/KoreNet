@@ -26,6 +26,9 @@ const (
 	DefaultParallelCrashing = 20
 	// DefaultParallelImagePull is the default concurrency for image-pull repairs.
 	DefaultParallelImagePull = 30
+	// DefaultParallelDiagnose is the default concurrency used by DiagnoseAndRepair,
+	// applied uniformly to every repair bucket.
+	DefaultParallelDiagnose = 40
 	// maxParallelism is the upper bound accepted for any repair concurrency value.
 	maxParallelism = 256
 )
@@ -211,6 +214,45 @@ func (e *DiagnosisEngine) ScanWorkloads(ctx context.Context, namespaces []string
 		}
 	}
 	return incidents, nil
+}
+
+// ─── Diagnose-then-repair ─────────────────────────────────────────────────────
+
+// DiagnoseResult is the combined output of a DiagnoseAndRepair run.
+type DiagnoseResult struct {
+	Incidents        []Incident     `json:"incidents"`
+	IncidentCount    int            `json:"incidentCount"`
+	CrashRepairs     []RepairResult `json:"-"`
+	ImagePullRepairs []RepairResult `json:"-"`
+	TotalRepairs     int            `json:"totalRepairs"`
+	Parallelism      int            `json:"parallelism"`
+}
+
+// DiagnoseAndRepair runs a full scan of namespaces then repairs every discovered
+// incident (CrashLoopBackOff and ImagePullBackOff) concurrently, using the
+// same parallelism value for all repair buckets.  The default parallelism when
+// parallelism <= 0 is DefaultParallelDiagnose (40).
+func (e *DiagnosisEngine) DiagnoseAndRepair(ctx context.Context, namespaces []string, parallelism int) (DiagnoseResult, error) {
+	if parallelism <= 0 {
+		parallelism = DefaultParallelDiagnose
+	}
+
+	incidents, err := e.ScanWorkloads(ctx, namespaces)
+	if err != nil {
+		return DiagnoseResult{}, fmt.Errorf("diagnose scan: %w", err)
+	}
+
+	crashRepairs := e.RepairCrashingPods(ctx, incidents, parallelism)
+	imagePullRepairs := e.RepairImagePullFailures(ctx, incidents, parallelism)
+
+	return DiagnoseResult{
+		Incidents:        incidents,
+		IncidentCount:    len(incidents),
+		CrashRepairs:     crashRepairs,
+		ImagePullRepairs: imagePullRepairs,
+		TotalRepairs:     len(crashRepairs) + len(imagePullRepairs),
+		Parallelism:      parallelism,
+	}, nil
 }
 
 // ─── Repair ───────────────────────────────────────────────────────────────────
