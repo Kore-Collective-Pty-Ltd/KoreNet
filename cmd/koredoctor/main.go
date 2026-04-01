@@ -1,11 +1,12 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
-
-	"context"
 
 	"github.com/spf13/cobra"
 	"github.com/yourorg/koredoctor/internal/diagnosis"
@@ -30,7 +31,6 @@ func scanCmd(logger *zap.Logger) *cobra.Command {
 		Run: func(cmd *cobra.Command, args []string) {
 			fmt.Println("[DRY RUN] Scanning for incidents...")
 			engine := diagnosis.NewDiagnosisEngine()
-			// TODO: Replace with actual namespace discovery
 			allNamespaces := []string{"kore-api", "kore-fabric", "kube-system"}
 			targets := getTargetNamespaces(allNamespaces)
 			incidents, err := engine.ScanWorkloads(context.Background(), targets)
@@ -47,19 +47,154 @@ func scanCmd(logger *zap.Logger) *cobra.Command {
 }
 
 func repairCmd(logger *zap.Logger) *cobra.Command {
-	return &cobra.Command{
+	var (
+		parallelCrashing  int
+		parallelImagePull int
+	)
+	cmd := &cobra.Command{
 		Use:   "repair",
 		Short: "Diagnose and repair missing/crashing pods (mutations require guardrails)",
 		Run: func(cmd *cobra.Command, args []string) {
-			if !guardrailsPassed() {
+			dryRun := !guardrailsPassed()
+			if dryRun {
 				logger.Warn("Guardrails not satisfied. Running in DRY RUN mode.")
 				fmt.Println("[DRY RUN] Repairs would be planned, but not applied.")
 			} else {
 				fmt.Println("[APPLY] Repairs will be performed.")
 			}
-			// TODO: Implement repair logic
+
+			engine := diagnosis.NewDiagnosisEngine()
+			allNamespaces := []string{"kore-api", "kore-fabric"}
+			targets := getTargetNamespaces(allNamespaces)
+
+			incidents, err := engine.ScanWorkloads(context.Background(), targets)
+			if err != nil {
+				logger.Error("scan failed", zap.Error(err))
+				os.Exit(1)
+			}
+			fmt.Printf("Found %d incidents to repair.\n", len(incidents))
+
+			crashResults := engine.RepairCrashingPods(context.Background(), incidents, parallelCrashing)
+			for _, r := range crashResults {
+				if r.Error != nil {
+					logger.Error("crash repair failed", zap.String("incident", r.Incident.ID), zap.Error(r.Error))
+				} else {
+					fmt.Printf("[OK] %s\n", r.ActionTaken)
+				}
+			}
+
+			imagePullResults := engine.RepairImagePullFailures(context.Background(), incidents, parallelImagePull)
+			for _, r := range imagePullResults {
+				if r.Error != nil {
+					logger.Error("image pull repair failed", zap.String("incident", r.Incident.ID), zap.Error(r.Error))
+				} else {
+					fmt.Printf("[OK] %s\n", r.ActionTaken)
+				}
+			}
+
+			total := len(crashResults) + len(imagePullResults)
+			fmt.Printf("Repair complete: %d action(s) taken.\n", total)
 		},
 	}
+	cmd.Flags().IntVar(&parallelCrashing, "parallel-crashing", diagnosis.DefaultParallelCrashing,
+		"Parallelism for crashing pod repairs")
+	cmd.Flags().IntVar(&parallelImagePull, "parallel-image-pull", diagnosis.DefaultParallelImagePull,
+		"Parallelism for image pull failure repairs")
+	return cmd
+}
+
+func serveCmd(logger *zap.Logger) *cobra.Command {
+	var listenAddr string
+	cmd := &cobra.Command{
+		Use:   "serve",
+		Short: "Start the repair API HTTP server (POST /api/repair, GET /api/health)",
+		Run: func(cmd *cobra.Command, args []string) {
+			mux := http.NewServeMux()
+
+			mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+			})
+
+			mux.HandleFunc("/api/repair", func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost {
+					http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+					return
+				}
+
+				var req struct {
+					Namespaces        []string `json:"namespaces"`
+					ParallelCrashing  int      `json:"parallelCrashing"`
+					ParallelImagePull int      `json:"parallelImagePull"`
+					DryRun            bool     `json:"dryRun"`
+				}
+				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+					http.Error(w, `{"error":"invalid request body"}`, http.StatusBadRequest)
+					return
+				}
+
+				if len(req.Namespaces) == 0 {
+					req.Namespaces = []string{"kore-api", "kore-fabric"}
+				}
+				if req.ParallelCrashing <= 0 {
+					req.ParallelCrashing = diagnosis.DefaultParallelCrashing
+				}
+				if req.ParallelImagePull <= 0 {
+					req.ParallelImagePull = diagnosis.DefaultParallelImagePull
+				}
+
+				engine := diagnosis.NewDiagnosisEngine()
+
+				incidents, err := engine.ScanWorkloads(r.Context(), req.Namespaces)
+				if err != nil {
+					logger.Error("repair API scan failed", zap.Error(err))
+					http.Error(w, `{"error":"scan failed"}`, http.StatusInternalServerError)
+					return
+				}
+
+				crashResults := engine.RepairCrashingPods(r.Context(), incidents, req.ParallelCrashing)
+				imagePullResults := engine.RepairImagePullFailures(r.Context(), incidents, req.ParallelImagePull)
+
+				type resultDTO struct {
+					IncidentID  string `json:"incidentId"`
+					ActionTaken string `json:"actionTaken,omitempty"`
+					Error       string `json:"error,omitempty"`
+				}
+				toDTO := func(results []diagnosis.RepairResult) []resultDTO {
+					out := make([]resultDTO, 0, len(results))
+					for _, res := range results {
+						d := resultDTO{IncidentID: res.Incident.ID, ActionTaken: res.ActionTaken}
+						if res.Error != nil {
+							d.Error = res.Error.Error()
+						}
+						out = append(out, d)
+					}
+					return out
+				}
+
+				resp := map[string]interface{}{
+					"incidentsFound":   len(incidents),
+					"crashRepairs":     toDTO(crashResults),
+					"imagePullRepairs": toDTO(imagePullResults),
+					"parallelCrashing":  req.ParallelCrashing,
+					"parallelImagePull": req.ParallelImagePull,
+					"dryRun":            req.DryRun,
+				}
+
+				w.Header().Set("Content-Type", "application/json")
+				if err := json.NewEncoder(w).Encode(resp); err != nil {
+					logger.Error("repair API encode response failed", zap.Error(err))
+				}
+			})
+
+			logger.Info("starting koredoctor repair API", zap.String("addr", listenAddr))
+			if err := http.ListenAndServe(listenAddr, mux); err != nil {
+				logger.Fatal("repair API server error", zap.Error(err))
+			}
+		},
+	}
+	cmd.Flags().StringVar(&listenAddr, "listen", ":8080", "HTTP listen address for the repair API")
+	return cmd
 }
 
 func reportCmd(logger *zap.Logger) *cobra.Command {
@@ -104,6 +239,7 @@ func main() {
 
 	rootCmd.AddCommand(scanCmd(logger))
 	rootCmd.AddCommand(repairCmd(logger))
+	rootCmd.AddCommand(serveCmd(logger))
 	rootCmd.AddCommand(reportCmd(logger))
 
 	if err := rootCmd.Execute(); err != nil {
@@ -112,7 +248,6 @@ func main() {
 	}
 }
 
-// Namespace selection logic
 func getTargetNamespaces(allNamespaces []string) []string {
 	var targets []string
 	if len(namespaces) > 0 {
@@ -142,7 +277,6 @@ func isNamespaceAllowed(ns string) bool {
 	if namespaceExclude != "" && matchPattern(ns, namespaceExclude) {
 		return false
 	}
-	// Default: allow kore-* in akskoreneet context
 	if contextName == "akskoreneet" && !strings.HasPrefix(ns, "kore-") {
 		return false
 	}
