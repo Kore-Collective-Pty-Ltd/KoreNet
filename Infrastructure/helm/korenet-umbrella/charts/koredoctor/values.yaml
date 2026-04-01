@@ -19,19 +19,25 @@ ingress:
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/enable-grpc: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '600'
   hosts:
   - host: koredoctor.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
+  - host: api.korenet.cloud
+    paths:
+    - path: /api/repair
+      pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: korenetcloud
     hosts:
     - koredoctor.korenet.cloud
+    - api.korenet.cloud
   backend:
     service:
       name: '{{ include "koredoctor.fullname" . }}'
