@@ -139,6 +139,25 @@ namespace KoreNet.API.Controllers
                                 category = v.Category,
                                 validated = v.Validated
                             })
+                        },
+                        quantum_handshake = new
+                        {
+                            enabled = statement.QuantumHandshake.Enabled,
+                            handshake_id = statement.QuantumHandshake.HandshakeId,
+                            algorithm = statement.QuantumHandshake.Algorithm,
+                            key_strength = statement.QuantumHandshake.KeyStrength,
+                            status = statement.QuantumHandshake.Status,
+                            valid_until = statement.QuantumHandshake.ValidUntil,
+                            shared_secret_hash = statement.QuantumHandshake.SharedSecretHash,
+                            sessions = statement.QuantumHandshake.Sessions.Select(s => new
+                            {
+                                session_id = s.SessionId,
+                                source_node = s.SourceNode,
+                                target_node = s.TargetNode,
+                                protocol = s.Protocol,
+                                status = s.Status,
+                                initiated_at = s.InitiatedAt
+                            })
                         }
                     },
                     branding = statement.Branding,
@@ -146,10 +165,12 @@ namespace KoreNet.API.Controllers
                     audit_trail = statement.AuditTrail,
                     lick_validated = true,
                     all_variants_authenticated = true,
+                    quantum_handshake_completed = statement.QuantumHandshake.Enabled,
                     total_authentication_variants = statement.LickAuthentication.TotalVariantsAuthenticated
                         + statement.UvAuthentication.TotalVariantsAuthenticated
                         + statement.OmniVision.Variants.Count
                         + statement.ExtendedAuthentication.TotalVariants
+                        + (statement.QuantumHandshake.Enabled ? 1 : 0)
                 });
             }
             catch (Exception ex)
@@ -225,7 +246,14 @@ namespace KoreNet.API.Controllers
                     new { name = "TOTALITY-IMAX-GLOBAL-AUDIT", level = "GLOBAL_AUDIT", category = "totality" },
                     new { name = "NOVISION", level = "NOVISION", category = "novision" }
                 },
-                total_variant_count = 43,
+                quantum_handshake = new
+                {
+                    name = "QUANTUM-HANDSHAKE",
+                    algorithm = "CRYSTALS-Dilithium-5 / ECDH-nistP521",
+                    key_strength = 521,
+                    description = "Post-quantum resistant key exchange using ECDH nistP521 with CRYSTALS-Dilithium-5 signing"
+                },
+                total_variant_count = 44,
                 branding = new
                 {
                     entity = "Kore Collective (Pty) Ltd",
