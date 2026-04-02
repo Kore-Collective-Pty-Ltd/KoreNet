@@ -2,16 +2,16 @@
   "session_id": "BSUKI-KYC-1775121271",
   "timestamp": "2026-04-02T09:14:31.612085+00:00",
   "documents": {
-    "corporate_kyc": "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/Blackstone_UK_Corporate_Trade_KYC.pdf",
-    "personal_kyc": "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/Zaheer_Sheikh_Personal_Trade_KYC.pdf",
+    "corporate_kyc": "blackstone_uk_kyc_output/Blackstone_UK_Corporate_Trade_KYC.pdf",
+    "personal_kyc": "blackstone_uk_kyc_output/Zaheer_Sheikh_Personal_Trade_KYC.pdf",
     "ncd_final_packs": [
-      "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/NCD_Final_Pack_1_Barclays_Bank_PLC_GBP_GB00BSUKI0015.pdf",
-      "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/NCD_Final_Pack_2_Barclays_Bank_PLC_EUR_GB00BSUKI0023.pdf",
-      "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/NCD_Final_Pack_3_Hamilton_Reserve_Bank_USD_KN000HRBN0037.pdf",
-      "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/NCD_Final_Pack_4_Bank_Negara_Indonesia_BNI_USD_ID1000BNI0045.pdf"
+      "blackstone_uk_kyc_output/NCD_Final_Pack_1_Barclays_Bank_PLC_GBP_GB00BSUKI0015.pdf",
+      "blackstone_uk_kyc_output/NCD_Final_Pack_2_Barclays_Bank_PLC_EUR_GB00BSUKI0023.pdf",
+      "blackstone_uk_kyc_output/NCD_Final_Pack_3_Hamilton_Reserve_Bank_USD_KN000HRBN0037.pdf",
+      "blackstone_uk_kyc_output/NCD_Final_Pack_4_Bank_Negara_Indonesia_BNI_USD_ID1000BNI0045.pdf"
     ],
-    "corporate_blackscreen": "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/blackscreen_corporate_pof.png",
-    "individual_blackscreen": "/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output/blackscreen_individual_pof.png"
+    "corporate_blackscreen": "blackstone_uk_kyc_output/blackscreen_corporate_pof.png",
+    "individual_blackscreen": "blackstone_uk_kyc_output/blackscreen_individual_pof.png"
   },
   "entity": {
     "corporate": "Blackstone UK International Limited",

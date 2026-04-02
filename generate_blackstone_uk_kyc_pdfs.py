@@ -31,18 +31,16 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
-from reportlab.lib import colors
-from reportlab.lib.colors import HexColor, black, white
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.colors import HexColor, white
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch, mm
-from reportlab.platypus import HRFlowable
+from reportlab.lib.units import inch
 from reportlab.platypus import Image as RLImage
 from reportlab.platypus import (
     PageBreak,
@@ -66,7 +64,7 @@ LICK_HMAC_SECRET = os.environ.get(
     "LICK_HMAC_SECRET", "KoreNet-LICK-HMAC-Secret-2024-Production-Grade"
 )
 
-OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/blackstone_uk_kyc_output")
+OUTPUT_DIR = Path(__file__).resolve().parent / "blackstone_uk_kyc_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Branding colors
@@ -1170,7 +1168,7 @@ class SovereignTradeKYCGenerator:
                 ["Email", ZAHEER_SHEIKH["email"]],
                 ["Address", ZAHEER_SHEIKH["address"]],
                 ["Role", ZAHEER_SHEIKH["role"]],
-                ["UBO Status", "Yes - 100%% Ownership"],
+                ["UBO Status", "Yes - 100% Ownership"],
                 ["PEP Status", ZAHEER_SHEIKH["pep_status"]],
                 ["Sanctions Status", ZAHEER_SHEIKH["sanctions_status"]],
             ]
@@ -2398,8 +2396,8 @@ class SovereignTradeKYCGenerator:
         logger.info("=" * 70)
         logger.info(f"Corporate KYC: {corp_pdf}")
         logger.info(f"Personal KYC:  {indv_pdf}")
-        for np in ncd_pdfs:
-            logger.info(f"NCD Final Pack: {np}")
+        for ncd_pdf in ncd_pdfs:
+            logger.info(f"NCD Final Pack: {ncd_pdf}")
         logger.info(f"Output Dir:    {self.output_dir}")
 
         # Generate manifest
