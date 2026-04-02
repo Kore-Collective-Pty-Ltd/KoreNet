@@ -56,8 +56,8 @@ namespace KoreNet.API.Models
         public string DestinationAccount { get; set; } = string.Empty;
         public string DestinationBankSwift { get; set; } = string.Empty;
         public string BeneficiaryName { get; set; } = string.Empty;
-        public string NostroAccountOverride { get; set; } = string.Empty;
-        public string TreasuryAccountOverride { get; set; } = string.Empty;
+        public string? NostroAccountOverride { get; set; }
+        public string? TreasuryAccountOverride { get; set; }
         public string SettlementRail { get; set; } = "SAMOS";
         public string Actor { get; set; } = "SYSTEM";
         public bool RunPrePaymentTest { get; set; } = true;
