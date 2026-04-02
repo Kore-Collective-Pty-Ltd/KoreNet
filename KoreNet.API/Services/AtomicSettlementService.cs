@@ -1060,7 +1060,8 @@ namespace KoreNet.API.Services
                     if (request.PaymentAmounts.TryGetValue(paymentId, out var paymentAmount))
                         amount = paymentAmount;
 
-                    var allocation = await _infinityFundTreasury.AllocateForPaymentAsync(
+                    InfinityAllocationResult? allocation = null;
+                    allocation = await _infinityFundTreasury.AllocateForPaymentAsync(
                         bankCode, rail, amount, $"REMEDIATION:{request.Actor}", ct);
 
                     // Re-originate payment from active treasury account with production mode
@@ -1170,6 +1171,14 @@ namespace KoreNet.API.Services
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Failed to remediate payment {PaymentId}", paymentId);
+
+                    // Release allocated funds if allocation succeeded before the exception
+                    if (allocation != null)
+                    {
+                        await ReleaseAllocatedFundsAsync(bankCode, rail, allocation, $"REMED_GENERAL_FAIL:{paymentId}", ct);
+                        auditEntries.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds for payment {paymentId} reversed after general failure.");
+                    }
+
                     errors.Add($"Payment {paymentId}: {ex.Message}");
                     auditEntries.Add($"[{DateTime.UtcNow:O}] FAILED: Payment {paymentId} — {ex.Message}");
                 }
