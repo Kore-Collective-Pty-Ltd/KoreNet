@@ -255,4 +255,89 @@ namespace KoreNet.API.Models
         public string Status { get; set; } = string.Empty;
         public DateTime RemediatedAt { get; set; }
     }
+
+    // ── Bank Document Retrieval ──
+
+    /// <summary>
+    /// Request to retrieve bank-issued documents (POPs, slips, replies) for one or more payments
+    /// from the sender's bank connector. Documents are returned as raw bank-issued TXT files
+    /// and bank-branded PDF versions, zipped with folder structure:
+    /// /{receiving_bank}/{payment_id}/documents
+    /// </summary>
+    public class BankDocumentRetrievalRequest
+    {
+        public List<string> PaymentIds { get; set; } = new();
+        public string SenderBankCode { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public string BatchId { get; set; } = string.Empty;
+        public string RemediationId { get; set; } = string.Empty;
+        public bool IncludeProofOfPayment { get; set; } = true;
+        public bool IncludePaymentSlips { get; set; } = true;
+        public bool IncludeBankReplies { get; set; } = true;
+        public bool IncludeMT103Confirmation { get; set; } = true;
+        public bool IncludePacs008Confirmation { get; set; } = true;
+        public bool IncludeComplianceCertificate { get; set; } = true;
+        public bool IncludeSettlementConfirmation { get; set; } = true;
+        public string Actor { get; set; } = "SYSTEM";
+    }
+
+    /// <summary>
+    /// Result of bank document retrieval including ZIP archive bytes.
+    /// </summary>
+    public class BankDocumentRetrievalResult
+    {
+        public bool Success { get; set; }
+        public string RetrievalId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+        public int TotalPayments { get; set; }
+        public int DocumentsRetrieved { get; set; }
+        public int DocumentsFailed { get; set; }
+        public string ZipFileName { get; set; } = string.Empty;
+        public byte[] ZipArchiveBytes { get; set; } = Array.Empty<byte>();
+        public List<PaymentDocumentPackage> PaymentPackages { get; set; } = new();
+        public List<string> Errors { get; set; } = new();
+        public List<string> AuditTrail { get; set; } = new();
+        public DateTime RetrievedAt { get; set; }
+    }
+
+    /// <summary>
+    /// Document package for a single payment, organized by receiving bank.
+    /// </summary>
+    public class PaymentDocumentPackage
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string SenderBankCode { get; set; } = string.Empty;
+        public string SenderBankName { get; set; } = string.Empty;
+        public string ReceivingBankCode { get; set; } = string.Empty;
+        public string ReceivingBankName { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string FolderPath { get; set; } = string.Empty;
+        public List<BankDocument> Documents { get; set; } = new();
+    }
+
+    /// <summary>
+    /// A single bank-issued document in both raw TXT and branded PDF formats.
+    /// </summary>
+    public class BankDocument
+    {
+        public string DocumentId { get; set; } = string.Empty;
+        public string DocumentType { get; set; } = string.Empty;
+        public string DocumentName { get; set; } = string.Empty;
+        public string RawTextFileName { get; set; } = string.Empty;
+        public byte[] RawTextContent { get; set; } = Array.Empty<byte>();
+        public string BrandedPdfFileName { get; set; } = string.Empty;
+        public byte[] BrandedPdfContent { get; set; } = Array.Empty<byte>();
+        public string BankBranding { get; set; } = string.Empty;
+        public bool IsVerifiable { get; set; } = true;
+        public bool IsUntouched { get; set; } = true;
+        public string SourceHash { get; set; } = string.Empty;
+        public DateTime RetrievedAt { get; set; }
+    }
 }
