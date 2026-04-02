@@ -13,6 +13,7 @@ builder.Services.AddSingleton<IKrptEventStore, PostgresKrptEventStore>();
 builder.Services.AddSingleton<IOmniViewJobStore, PostgresOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
+builder.Services.AddHealthChecks();
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>
 {
@@ -38,6 +39,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.MapHealthChecks("/health");
 
 var krptIngestKey = Environment.GetEnvironmentVariable("SENTINEL_KRPT_INGEST_KEY")
     ?? builder.Configuration["Sentinel:KrptIngestKey"];
