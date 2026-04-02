@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Create Blackstone UK International Limited Treasury Accounts
+Create Blackstone UK Investments Limited Treasury Accounts
 =============================================================
 
 This script creates:
-1. Corporate Operational Treasury Account for Blackstone UK International Limited
+1. Corporate Operational Treasury Account for Blackstone UK Investments Limited
 2. Individual Operational Treasury Account for Zaheer Mohammed Sheikh
 
 Across 20 banks:
@@ -25,7 +25,7 @@ With:
 - ULL broadcast and Kore Ledger integration
 
 Entity Details:
-- Entity Name: Blackstone UK International Limited
+- Entity Name: Blackstone UK Investments Limited
 - Reg No: 09475253
 - Address: 1 Concord Business Centre, London, UK, W3 0TJ
 
@@ -109,7 +109,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # =============================================================================
 
 BLACKSTONE_UK_CONFIG = {
-    "entity_name": "Blackstone UK International Limited",
+    "entity_name": "Blackstone UK Investments Limited",
     "entity_type": "Private Limited Company",
     "trading_as": "BSUKI",
     "jurisdiction": "England and Wales",
@@ -908,7 +908,7 @@ class AccountNumberGenerator:
 
 class BlackstoneUKTreasuryOrchestrator:
     """
-    Orchestrator for creating Blackstone UK International Limited
+    Orchestrator for creating Blackstone UK Investments Limited
     corporate and individual treasury accounts across 20 banks
     with full KoreNet integration.
     """
@@ -1135,7 +1135,7 @@ class BlackstoneUKTreasuryOrchestrator:
                 "account_class": "INSTITUTIONAL",
                 "account_status": "ACTIVE",
                 "account_name": (
-                    f"Blackstone UK International Limited - "
+                    f"Blackstone UK Investments Limited - "
                     f"Corporate Treasury ({bank['bank_name']})"
                 ),
                 "entity": BLACKSTONE_UK_CONFIG,
@@ -2166,7 +2166,7 @@ class BlackstoneUKTreasuryOrchestrator:
         """Execute the complete treasury account creation workflow."""
         logger.info("\n" + "=" * 80)
         logger.info(
-            "BLACKSTONE UK INTERNATIONAL LIMITED - "
+            "BLACKSTONE UK INVESTMENTS LIMITED - "
             "COMPLETE TREASURY ACCOUNT CREATION WORKFLOW"
         )
         logger.info("=" * 80)
@@ -2278,7 +2278,7 @@ class BlackstoneUKTreasuryOrchestrator:
 def main():
     """Main entry point."""
     logger.info(
-        "Starting Blackstone UK International Limited " "Treasury Account Creation"
+        "Starting Blackstone UK Investments Limited " "Treasury Account Creation"
     )
 
     orchestrator = BlackstoneUKTreasuryOrchestrator()
