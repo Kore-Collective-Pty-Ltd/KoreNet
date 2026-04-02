@@ -19,6 +19,11 @@ spec:
         - name: globalmesh-dashboard
           image: "{{ .Values.globalmeshDashboard.image.repository }}:{{ .Values.globalmeshDashboard.image.tag }}"
           imagePullPolicy: "{{ .Values.globalmeshDashboard.image.pullPolicy }}"
+          envFrom:
+            - configMapRef:
+                name: korenet-config
+            - configMapRef:
+                name: korenet-topology-hydration
           ports:
             - containerPort: 80
           readinessProbe:

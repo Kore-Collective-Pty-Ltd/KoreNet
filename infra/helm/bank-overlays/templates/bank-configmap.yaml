@@ -5,6 +5,10 @@ metadata:
   labels:
     {{- include "bank-overlays.labels" . | nindent 4 }}
 data:
+  BANK_CONNECTORS_GLOBAL_ENABLED: {{ .Values.connectorConfig.globalEnabled | quote }}
+  S2SIBAN_CONNECTOR_ENABLED: {{ .Values.s2siban.enabled | quote }}
+  SWIFT_GATEWAY_CONNECTOR_ENABLED: {{ .Values.swiftGateway.enabled | quote }}
+  RTGS_CONNECTOR_ENABLED: {{ .Values.rtgsConnector.enabled | quote }}
   banks.json: |
     {
       "banks": [
@@ -48,6 +52,7 @@ data:
       "settlementWindow": "T+0",
       "cutoffTime": "16:00",
       "timezone": "Africa/Johannesburg",
+
       "maxTransactionAmount": 999999999999,
       "minTransactionAmount": 1
     }
@@ -60,3 +65,61 @@ data:
       "fileFormat": "NACHA",
       "returnProcessing": true
     }
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-connectors-global-config
+  labels:
+    {{- include "bank-overlays.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bank-connectors-global
+data:
+  BANK_CONNECTORS_GLOBAL_ENABLED: {{ .Values.connectorConfig.globalEnabled | quote }}
+  S2SIBAN_CONNECTOR_ENABLED: {{ .Values.s2siban.enabled | quote }}
+  SWIFT_GATEWAY_CONNECTOR_ENABLED: {{ .Values.swiftGateway.enabled | quote }}
+  RTGS_CONNECTOR_ENABLED: {{ .Values.rtgsConnector.enabled | quote }}
+  CONNECTOR_DEFAULT_REGION: {{ .Values.connectorConfig.defaultRegion | quote }}
+  CONNECTOR_DEFAULT_ENVIRONMENT: {{ .Values.global.env | quote }}
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: s2siban-connector-config
+  labels:
+    {{- include "bank-overlays.labels" . | nindent 4 }}
+    app.kubernetes.io/component: s2siban
+data:
+  CONNECTOR_NAME: "s2siban"
+  CONNECTOR_ENABLED: {{ .Values.s2siban.enabled | quote }}
+  CONNECTOR_GRPC_PORT: {{ .Values.s2siban.service.grpcPort | quote }}
+  CONNECTOR_HTTP_PORT: {{ .Values.s2siban.service.port | quote }}
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: swift-gateway-connector-config
+  labels:
+    {{- include "bank-overlays.labels" . | nindent 4 }}
+    app.kubernetes.io/component: swift-gateway
+data:
+  CONNECTOR_NAME: "swift-gateway"
+  CONNECTOR_ENABLED: {{ .Values.swiftGateway.enabled | quote }}
+  CONNECTOR_HTTP_PORT: {{ .Values.swiftGateway.service.port | quote }}
+  SWIFT_NETWORK: {{ .Values.global.env | quote }}
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rtgs-connector-config
+  labels:
+    {{- include "bank-overlays.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rtgs-connector
+data:
+  CONNECTOR_NAME: "rtgs-connector"
+  CONNECTOR_ENABLED: {{ .Values.rtgsConnector.enabled | quote }}
+  CONNECTOR_HTTP_PORT: {{ .Values.rtgsConnector.service.port | quote }}
+  RTGS_SETTLEMENT_WINDOW: "T+0"
