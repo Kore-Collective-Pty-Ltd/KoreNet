@@ -650,7 +650,7 @@ class BlackscreenPOFGenerator:
             self.font_bold = self.font
             self.font_header = self.font
 
-    def _new_image(self, height=2400):
+    def _new_image(self, height=6000):
         img = Image.new("RGB", (self.width, height), self.BG_COLOR)
         draw = ImageDraw.Draw(img)
         self.y_cursor = 10
