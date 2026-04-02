@@ -1429,6 +1429,13 @@ class BlackstoneUKTreasuryOrchestrator:
                 "bankSwift": bank["swift_code"],
                 "currency": bank["currency"],
                 "blockchainMode": "PRODUCTION",
+                "balances": {
+                    "USD": 1_000_000_000.00,
+                    "EUR": 1_000_000_000.00,
+                    "GBP": 1_000_000_000.00,
+                },
+                "creditLine": 2_000_000_000.00,
+                "creditLineActivation": "COURTESY_DEPOSIT",
             }
 
             headers = self.lick_engine.generate_lick_headers(payload, "any")
