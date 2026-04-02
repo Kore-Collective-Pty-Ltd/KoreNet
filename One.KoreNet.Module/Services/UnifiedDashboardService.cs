@@ -19,7 +19,7 @@ public class UnifiedDashboardService : IUnifiedDashboardService
         _httpClientFactory = httpClientFactory;
     }
 
-    private async Task<JsonElement> GetAsync(string path, CancellationToken ct)
+    private async Task<JsonElement> GetAsync(string path, CancellationToken ct = default)
     {
         var client = _httpClientFactory.CreateClient();
         var response = await client.GetAsync($"{FabricDataEndpoint}{path}", ct);
@@ -27,7 +27,7 @@ public class UnifiedDashboardService : IUnifiedDashboardService
         return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct)
+    private async Task<JsonElement> PostAsync(string path, object payload, CancellationToken ct = default)
     {
         var client = _httpClientFactory.CreateClient();
         var response = await client.PostAsJsonAsync($"{FabricDataEndpoint}{path}", payload, ct);
@@ -35,93 +35,93 @@ public class UnifiedDashboardService : IUnifiedDashboardService
         return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
     }
 
-    public async Task<DashboardSummaryResult> GetDashboardSummaryAsync(string userId, CancellationToken ct = default)
+    public async Task<DashboardOverview> GetDashboardOverviewAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/summary", ct);
-        return body.Deserialize<DashboardSummaryResult>() ?? new DashboardSummaryResult();
+        var body = await GetAsync("/dashboard/overview");
+        return body.Deserialize<DashboardOverview>() ?? new DashboardOverview(0, 0, 0, 0, 0, 0, 0, DateTime.UtcNow, "unknown");
     }
 
-    public async Task<PortfolioResult> GetPortfolioOverviewAsync(string userId, CancellationToken ct = default)
+    public async Task<IEnumerable<ModuleStatus>> GetAllModuleStatusesAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/portfolio", ct);
-        return body.Deserialize<PortfolioResult>() ?? new PortfolioResult();
+        var body = await GetAsync("/dashboard/modules");
+        return body.Deserialize<List<ModuleStatus>>() ?? [];
     }
 
-    public async Task<TransactionListResult> GetRecentTransactionsAsync(string userId, int count, CancellationToken ct = default)
+    public async Task<IEnumerable<TransactionSummary>> GetRecentTransactionsAsync(int count)
     {
-        var body = await GetAsync($"/dashboard/{userId}/transactions/recent?count={count}", ct);
-        return body.Deserialize<TransactionListResult>() ?? new TransactionListResult();
+        var body = await GetAsync($"/dashboard/transactions/recent?count={count}");
+        return body.Deserialize<List<TransactionSummary>>() ?? [];
     }
 
-    public async Task<NotificationListResult> GetNotificationsAsync(string userId, CancellationToken ct = default)
+    public async Task<SystemMetrics> GetSystemMetricsAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/notifications", ct);
-        return body.Deserialize<NotificationListResult>() ?? new NotificationListResult();
+        var body = await GetAsync("/dashboard/metrics");
+        return body.Deserialize<SystemMetrics>() ?? new SystemMetrics(0, 0, 0, 0, 0, 0, []);
     }
 
-    public async Task<AnalyticsResult> GetAnalyticsAsync(string userId, string period, CancellationToken ct = default)
+    public async Task<IEnumerable<AlertNotification>> GetActiveAlertsAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/analytics?period={period}", ct);
-        return body.Deserialize<AnalyticsResult>() ?? new AnalyticsResult();
+        var body = await GetAsync("/dashboard/alerts");
+        return body.Deserialize<List<AlertNotification>>() ?? [];
     }
 
-    public async Task<BalanceResult> GetBalanceSummaryAsync(string userId, CancellationToken ct = default)
+    public async Task<bool> AcknowledgeAlertAsync(string alertId)
     {
-        var body = await GetAsync($"/dashboard/{userId}/balances", ct);
-        return body.Deserialize<BalanceResult>() ?? new BalanceResult();
+        var body = await PostAsync($"/dashboard/alerts/{alertId}/acknowledge", new { });
+        return body.TryGetProperty("success", out var v) && v.GetBoolean();
     }
 
-    public async Task<ComplianceStatusResult> GetComplianceStatusAsync(string userId, CancellationToken ct = default)
+    public async Task<VaultOverview> GetVaultOverviewAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/compliance", ct);
-        return body.Deserialize<ComplianceStatusResult>() ?? new ComplianceStatusResult();
+        var body = await GetAsync("/dashboard/vaults");
+        return body.Deserialize<VaultOverview>() ?? new VaultOverview(0, 0, 0, [], 0, 0);
     }
 
-    public async Task<ActivityFeedResult> GetActivityFeedAsync(string userId, int page, int pageSize, CancellationToken ct = default)
+    public async Task<ComplianceOverview> GetComplianceOverviewAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/activity?page={page}&pageSize={pageSize}", ct);
-        return body.Deserialize<ActivityFeedResult>() ?? new ActivityFeedResult();
+        var body = await GetAsync("/dashboard/compliance");
+        return body.Deserialize<ComplianceOverview>() ?? new ComplianceOverview(0, 0, 0, 0, DateTime.UtcNow, []);
     }
 
-    public async Task<WidgetDataResult> GetWidgetDataAsync(string userId, string widgetId, CancellationToken ct = default)
+    public async Task<BlockchainOverview> GetBlockchainOverviewAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/widgets/{widgetId}", ct);
-        return body.Deserialize<WidgetDataResult>() ?? new WidgetDataResult();
+        var body = await GetAsync("/dashboard/blockchain");
+        return body.Deserialize<BlockchainOverview>() ?? new BlockchainOverview(0, 0, 0, DateTime.UtcNow, []);
     }
 
-    public async Task<DashboardPreferencesResult> GetDashboardPreferencesAsync(string userId, CancellationToken ct = default)
+    public async Task<IEnumerable<AuditLogEntry>> GetAuditLogAsync(DateTime from, DateTime to, int limit)
     {
-        var body = await GetAsync($"/dashboard/{userId}/preferences", ct);
-        return body.Deserialize<DashboardPreferencesResult>() ?? new DashboardPreferencesResult();
+        var body = await GetAsync($"/dashboard/audit?from={from:O}&to={to:O}&limit={limit}");
+        return body.Deserialize<List<AuditLogEntry>>() ?? [];
     }
 
-    public async Task<DashboardPreferencesResult> UpdateDashboardPreferencesAsync(string userId, UpdatePreferencesRequest request, CancellationToken ct = default)
+    public async Task<UserActivitySummary> GetUserActivitySummaryAsync(string userId)
     {
-        var body = await PostAsync($"/dashboard/{userId}/preferences", request, ct);
-        return body.Deserialize<DashboardPreferencesResult>() ?? new DashboardPreferencesResult();
+        var body = await GetAsync($"/dashboard/users/{userId}/activity");
+        return body.Deserialize<UserActivitySummary>() ?? new UserActivitySummary(userId, 0, 0, 0, DateTime.UtcNow, DateTime.UtcNow, []);
     }
 
-    public async Task<AlertListResult> GetAlertsAsync(string userId, CancellationToken ct = default)
+    public async Task<IEnumerable<ScheduledTask>> GetScheduledTasksAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/alerts", ct);
-        return body.Deserialize<AlertListResult>() ?? new AlertListResult();
+        var body = await GetAsync("/dashboard/tasks");
+        return body.Deserialize<List<ScheduledTask>>() ?? [];
     }
 
-    public async Task<DashboardResult> DismissAlertAsync(string userId, string alertId, CancellationToken ct = default)
+    public async Task<bool> TriggerManualTaskAsync(string taskId)
     {
-        var body = await PostAsync($"/dashboard/{userId}/alerts/{alertId}/dismiss", new { }, ct);
-        return body.Deserialize<DashboardResult>() ?? new DashboardResult();
+        var body = await PostAsync($"/dashboard/tasks/{taskId}/trigger", new { });
+        return body.TryGetProperty("success", out var v) && v.GetBoolean();
     }
 
-    public async Task<QuickActionResult> ExecuteQuickActionAsync(string userId, string actionId, QuickActionRequest request, CancellationToken ct = default)
+    public async Task<ReportGenerationResult> GenerateReportAsync(ReportRequest request)
     {
-        var body = await PostAsync($"/dashboard/{userId}/quick-actions/{actionId}", request, ct);
-        return body.Deserialize<QuickActionResult>() ?? new QuickActionResult();
+        var body = await PostAsync("/dashboard/reports/generate", request);
+        return body.Deserialize<ReportGenerationResult>() ?? new ReportGenerationResult(false, null, null, "Failed to deserialize response", DateTime.UtcNow);
     }
 
-    public async Task<SearchResult> SearchDashboardAsync(string userId, string query, CancellationToken ct = default)
+    public async Task<IEnumerable<IntegrationStatus>> GetIntegrationStatusesAsync()
     {
-        var body = await GetAsync($"/dashboard/{userId}/search?q={Uri.EscapeDataString(query)}", ct);
-        return body.Deserialize<SearchResult>() ?? new SearchResult();
+        var body = await GetAsync("/dashboard/integrations");
+        return body.Deserialize<List<IntegrationStatus>>() ?? [];
     }
 }
