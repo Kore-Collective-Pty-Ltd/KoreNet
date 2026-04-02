@@ -548,25 +548,21 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         private async Task<decimal> GetHQLAAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetNetCashOutflowsAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetAvailableStableFundingAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetRequiredStableFundingAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
     }

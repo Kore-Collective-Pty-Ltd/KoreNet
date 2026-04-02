@@ -1,5 +1,3 @@
-using System.Data;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
@@ -7,13 +5,11 @@ namespace KoreNet.Data.Migrator.Services;
 
 public class PreFlightValidator
 {
-    private readonly string _sqlCs;
     private readonly string _pgCs;
     private readonly ILogger<PreFlightValidator> _logger;
 
-    public PreFlightValidator(string sqlCs, string pgCs, ILogger<PreFlightValidator> logger)
+    public PreFlightValidator(string pgCs, ILogger<PreFlightValidator> logger)
     {
-        _sqlCs = sqlCs;
         _pgCs = pgCs;
         _logger = logger;
     }
@@ -21,14 +17,6 @@ public class PreFlightValidator
     public async Task<PreFlightResult> ValidateAsync(CancellationToken ct = default)
     {
         var result = new PreFlightResult();
-
-        result.SqlServerAccessible = await CheckSqlServerAsync(ct);
-        if (!result.SqlServerAccessible)
-        {
-            result.Error = "SQL Server is not accessible.";
-            _logger.LogError(result.Error);
-            return result;
-        }
 
         result.PostgresAccessible = await CheckPostgresAsync(ct);
         if (!result.PostgresAccessible)
@@ -48,33 +36,14 @@ public class PreFlightValidator
 
         await TakeSchemaSnapshot(result, ct);
 
-        result.Passed = result.SqlServerAccessible
-            && result.PostgresAccessible
+        result.Passed = result.PostgresAccessible
             && result.NoActiveMigrationJob
-            && result.SqlServerTableCount > 0;
+            && result.PostgresTableCount > 0;
 
         _logger.LogInformation("Pre-flight validation {Status}: {TableCount} tables, {TotalRows} total rows",
-            result.Passed ? "PASSED" : "FAILED", result.SqlServerTableCount, result.SqlServerTotalRows);
+            result.Passed ? "PASSED" : "FAILED", result.PostgresTableCount, result.PostgresTotalRows);
 
         return result;
-    }
-
-    private async Task<bool> CheckSqlServerAsync(CancellationToken ct)
-    {
-        try
-        {
-            await using var conn = new SqlConnection(_sqlCs);
-            await conn.OpenAsync(ct);
-            await using var cmd = new SqlCommand("SELECT 1", conn);
-            await cmd.ExecuteScalarAsync(ct);
-            _logger.LogInformation("SQL Server connection: OK");
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "SQL Server connection failed");
-            return false;
-        }
     }
 
     private async Task<bool> CheckPostgresAsync(CancellationToken ct)
@@ -130,30 +99,30 @@ public class PreFlightValidator
 
     private async Task TakeSchemaSnapshot(PreFlightResult result, CancellationToken ct)
     {
-        await using var conn = new SqlConnection(_sqlCs);
+        await using var conn = new NpgsqlConnection(_pgCs);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new SqlCommand(@"
-            SELECT
-                s.name + '.' + t.name AS table_name,
-                p.rows
-            FROM sys.tables t
-            INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
-            INNER JOIN sys.partitions p ON t.object_id = p.object_id AND p.index_id IN (0, 1)
-            WHERE t.type = 'U'
-            ORDER BY s.name, t.name", conn);
+        await using var cmd = new NpgsqlCommand(@"
+            SELECT table_schema || '.' || table_name AS table_name,
+                   (SELECT reltuples::bigint FROM pg_class c
+                    JOIN pg_namespace n ON n.oid = c.relnamespace
+                    WHERE n.nspname = t.table_schema AND c.relname = t.table_name) AS row_estimate
+            FROM information_schema.tables t
+            WHERE table_type = 'BASE TABLE'
+              AND table_schema NOT IN ('pg_catalog', 'information_schema')
+            ORDER BY table_schema, table_name", conn);
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             var tableName = reader.GetString(0);
-            var rowCount = reader.GetInt64(1);
+            var rowCount = reader.IsDBNull(1) ? 0L : reader.GetInt64(1);
             result.TableRowCounts[tableName] = rowCount;
-            result.SqlServerTotalRows += rowCount;
+            result.PostgresTotalRows += rowCount;
         }
 
-        result.SqlServerTableCount = result.TableRowCounts.Count;
-        _logger.LogInformation("SQL Server snapshot: {Count} tables, {Rows} total rows",
-            result.SqlServerTableCount, result.SqlServerTotalRows);
+        result.PostgresTableCount = result.TableRowCounts.Count;
+        _logger.LogInformation("PostgreSQL snapshot: {Count} tables, ~{Rows} estimated total rows",
+            result.PostgresTableCount, result.PostgresTotalRows);
     }
 }

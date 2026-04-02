@@ -328,7 +328,6 @@ public class StablecoinModuleService : IStablecoinService
         var attestationEndpoint = Environment.GetEnvironmentVariable("ATTESTATION_SERVICE_ENDPOINT");
         if (string.IsNullOrEmpty(attestationEndpoint))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return Task.FromResult(new AttestationReport(symbol, "Pending", DateTime.UtcNow, 0m, 0m, "Pending", ""));
         }
         

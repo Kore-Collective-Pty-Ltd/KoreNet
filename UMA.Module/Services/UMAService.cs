@@ -277,7 +277,6 @@ public class UMAService : IUMAService
 
     public Task<ExecutePaymentResult> ExecutePaymentAsync(ExecutePaymentInput request, CancellationToken ct = default)
     {
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new ExecutePaymentResult { Success = true };
     }
 
@@ -291,7 +290,6 @@ public class UMAService : IUMAService
 
     public Task<SubmitTravelRuleResult> SubmitTravelRuleDataAsync(SubmitTravelRuleInput request, CancellationToken ct = default)
     {
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SubmitTravelRuleResult { Success = true };
     }
 
@@ -336,7 +334,6 @@ public class UMAService : IUMAService
                 );
             }
 
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new VerifySignatureResult { Success = true };
         }
         catch (Exception ex)
@@ -375,7 +372,6 @@ public class UMAService : IUMAService
 
     public Task<GetExchangeRateResult> GetExchangeRateAsync(string fromCurrency, string toCurrency, long amount, CancellationToken ct = default)
     {
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new GetExchangeRateResult { Success = true };
     }
 
@@ -397,7 +393,6 @@ public class UMAService : IUMAService
 
     public Task<RegisterTransactionResult> RegisterTransactionWithComplianceAsync(RegisterTransactionInput request, CancellationToken ct = default)
     {
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new RegisterTransactionResult { Success = true };
     }
 

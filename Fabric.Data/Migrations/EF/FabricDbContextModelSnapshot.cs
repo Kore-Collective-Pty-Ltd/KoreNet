@@ -12937,6 +12937,87 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("treasury_override_posting", "treasury");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.LinkedBankAccountEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("account_name");
+
+                    b.Property<string>("AccountNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("account_number");
+
+                    b.Property<decimal>("AvailableBalance")
+                        .HasColumnType("numeric")
+                        .HasColumnName("available_balance");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("bank_name");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("currency");
+
+                    b.Property<bool>("IsReconciled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reconciled");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("kore_id");
+
+                    b.Property<DateTime>("LinkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("linked_at");
+
+                    b.Property<string>("LinkedBy")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("linked_by");
+
+                    b.Property<decimal>("PendingBalance")
+                        .HasColumnType("numeric")
+                        .HasColumnName("pending_balance");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("SwiftCode")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("swift_code");
+
+                    b.Property<string>("VaultId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("vault_id");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("linked_bank_accounts");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.MarketOrderEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14507,6 +14588,10 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("text")
                         .HasColumnName("account_number");
 
+                    b.Property<string>("AccountRole")
+                        .HasColumnType("text")
+                        .HasColumnName("account_role");
+
                     b.Property<string>("AuthorizedSigners")
                         .HasColumnType("text")
                         .HasColumnName("authorized_signers");
@@ -14560,6 +14645,10 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("Jurisdiction")
                         .HasColumnType("text")
                         .HasColumnName("jurisdiction");
+
+                    b.Property<string>("KoreId")
+                        .HasColumnType("text")
+                        .HasColumnName("kore_id");
 
                     b.Property<DateTime?>("LastReconciliationDate")
                         .HasColumnType("timestamp with time zone")

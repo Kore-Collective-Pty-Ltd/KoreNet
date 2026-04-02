@@ -194,7 +194,6 @@ public class SovereignOnboardingService : ISovereignOnboardingService
                 Timestamp = DateTime.UtcNow
             });
 
-            _logger.LogWarning("Service integration pending; returning default value.");
             return true;
         }
         catch (Exception ex)

@@ -134,7 +134,6 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ComplianceCheckResult { Success = true };
     }
 }

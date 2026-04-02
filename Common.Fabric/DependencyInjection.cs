@@ -100,6 +100,10 @@ namespace Common.Fabric
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
             services.AddScoped<IVaultBroadcastService, VaultBroadcastService>();
 
+            // Unified Account Balance Service — aggregates SLT + Nostro + Treasury into one view
+            services.AddScoped<Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
+                Common.Fabric.Services.UnifiedAccount.UnifiedAccountBalanceService>();
+
             services.AddScoped<IPolicyEngineService, PolicyEngineService>();
             services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
             services.AddScoped<IReportingService, ReportingService>();

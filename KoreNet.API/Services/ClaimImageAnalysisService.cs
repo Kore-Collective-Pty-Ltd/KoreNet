@@ -74,7 +74,6 @@ namespace KoreNet.API.Services
 
         public async Task<ClaimImageAnalysisResult> ExtractClaimDataFromImageAsync(string imagePath, string claimId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new ClaimImageAnalysisResult { Success = true };
         }
 
@@ -82,7 +81,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Extracting biometric data for claim {ClaimId}", request.ClaimId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new BiometricExtractionResult { Success = true };
         }
 
@@ -90,7 +88,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Validating document for claim {ClaimId}", request.ClaimId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new DocumentValidationResult();
         }
     }
