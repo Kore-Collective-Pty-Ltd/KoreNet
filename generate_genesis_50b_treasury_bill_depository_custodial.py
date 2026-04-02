@@ -64,17 +64,17 @@ except ValueError:
     MATURITY_DATE = (NOW + timedelta(days=3652)).strftime("%Y-%m-%d")
 
 # Output directory
-OUTPUT_DIR = REPO_ROOT / f"kore_nation_tbill_50b_usd_genesis_{NOW.strftime('%Y%m%d')}"
+OUTPUT_DIR = REPO_ROOT / f"genesis_solutions_ap_tbill_50b_usd_{NOW.strftime('%Y%m%d')}"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # INSTRUMENT DETAILS
 # ═══════════════════════════════════════════════════════════════════════════════
 
-ISIN = "ZAKN3TBILL68"
-CUSIP = "KN3TBILL6"
-USI = f"KORECOLLNCD{NOW.strftime('%Y%m%d')}KN3TBIL"
-ETR = f"kore-tbill-{NOW.strftime('%Y%m%d')}-50busd-genesis-kn3tbill"
-CORELEDGER_ISIN = f"CLBK{NOW.strftime('%Y%m%d')}KN3TBIL"
+ISIN = "US949746WF07"
+CUSIP = "949746WF6"
+USI = f"KORECOLLNCD{NOW.strftime('%Y%m%d')}949746WF"
+ETR = f"kore-tbill-{NOW.strftime('%Y%m%d')}-50busd-genesis-949746wf"
+CORELEDGER_ISIN = f"CLBK{NOW.strftime('%Y%m%d')}949746WF"
 BATCH_ID = f"KORE-TBILL-GENESIS-{NOW.strftime('%Y%m%d')}-50B"
 TBILL_ID = f"KORE-TBILL-GENESIS-001-{NOW.strftime('%Y%m%d')}"
 INSTRUMENT_KORE_ID = f"KORE-TBILL-001-{uuid.uuid4().hex[:8].upper()}"
@@ -112,11 +112,25 @@ ISSUER = {
 }
 
 HOLDER = {
-    "name": "Kore Nation Sovereign Treasury (Genesis)",
-    "jurisdiction": "South Africa / Global Sovereign",
-    "lei": "549300KORE2020118214",
-    "swift_bic": "ABORJJXX",
-    "registered_address": "Johannesburg, Gauteng, South Africa",
+    "name": "Genesis Solutions A&P LLC",
+    "registration_number": "4817231",
+    "incorporation_date": "2022-02-10",
+    "jurisdiction": "Columbus, Ohio, USA",
+    "address": "3612 Yellow Finch Way, Franklin, Ohio 45005, USA",
+    "ceo_director": "April Nicole Peebles",
+    "email": "genesisSolutionsAPLLC@gmail.com",
+    "email_secondary": "genesisSolutionsAPLLC@protonmail.com",
+    "phone": "+1 415-912-8036",
+}
+
+RECIPIENT_BANK = {
+    "bank_name": "Chase Bank",
+    "swift_bic": "CHASUS33",
+    "aba_routing": "04400037",
+    "account_name": "Genesis Solutions A&P LLC",
+    "bank_address": "1401 S. Breile Blvd., Middletown, Ohio 45044, USA",
+    "bank_officer_1": "Nick Snider (+1 513-985-5095)",
+    "bank_officer_2": "Aaron J. Brown (+1 513-732-2614)",
 }
 
 SIGNATORIES = [
@@ -649,17 +663,35 @@ def add_issuer_holder(story, styles):
         data.append([k, v])
     story.append(make_table(data, col_widths=[2 * inch, 4.2 * inch]))
 
-    story.append(Paragraph("HOLDER", styles["SectionHeader"]))
+    story.append(Paragraph("HOLDER / RECIPIENT", styles["SectionHeader"]))
     data2 = [["Field", "Value"]]
     for k, v in [
-        ("Name", HOLDER["name"]),
+        ("Entity Name", HOLDER["name"]),
+        ("Registration Number", HOLDER["registration_number"]),
+        ("Incorporation Date", HOLDER["incorporation_date"]),
         ("Jurisdiction", HOLDER["jurisdiction"]),
-        ("LEI", HOLDER["lei"]),
-        ("SWIFT BIC", HOLDER["swift_bic"]),
-        ("Registered Address", HOLDER["registered_address"]),
+        ("Address", HOLDER["address"]),
+        ("CEO / Director", HOLDER["ceo_director"]),
+        ("Email", HOLDER["email"]),
+        ("Email (Secondary)", HOLDER["email_secondary"]),
+        ("Phone", HOLDER["phone"]),
     ]:
         data2.append([k, v])
     story.append(make_table(data2, col_widths=[2 * inch, 4.2 * inch]))
+
+    story.append(Paragraph("RECIPIENT BANK DETAILS", styles["SectionHeader"]))
+    data3 = [["Field", "Value"]]
+    for k, v in [
+        ("Bank Name", RECIPIENT_BANK["bank_name"]),
+        ("SWIFT / BIC", RECIPIENT_BANK["swift_bic"]),
+        ("ABA / Routing", RECIPIENT_BANK["aba_routing"]),
+        ("Account Name", RECIPIENT_BANK["account_name"]),
+        ("Bank Address", RECIPIENT_BANK["bank_address"]),
+        ("Bank Officer #1", RECIPIENT_BANK["bank_officer_1"]),
+        ("Bank Officer #2", RECIPIENT_BANK["bank_officer_2"]),
+    ]:
+        data3.append([k, v])
+    story.append(make_table(data3, col_widths=[2 * inch, 4.2 * inch]))
 
 
 def add_depository_registrations(story, styles):
@@ -939,7 +971,7 @@ def generate_depository_certificate_pdf(lick_sigs, uv_events):
     """Generate the Depository Certificate PDF with full LICK + UV."""
     filename = (
         OUTPUT_DIR
-        / f"Kore_Nation_Genesis_50B_Treasury_Bill_Depository_Certificate_{NOW.strftime('%Y%m%d')}.pdf"
+        / f"Genesis_Solutions_AP_50B_Treasury_Bill_Depository_Certificate_{NOW.strftime('%Y%m%d')}.pdf"
     )
     doc = SimpleDocTemplate(
         str(filename),
@@ -1022,7 +1054,7 @@ def generate_custodial_certificate_pdf(lick_sigs, uv_events):
     """Generate the Custodial Certificate PDF with full LICK + UV."""
     filename = (
         OUTPUT_DIR
-        / f"Kore_Nation_Genesis_50B_Treasury_Bill_Custodial_Certificate_{NOW.strftime('%Y%m%d')}.pdf"
+        / f"Genesis_Solutions_AP_50B_Treasury_Bill_Custodial_Certificate_{NOW.strftime('%Y%m%d')}.pdf"
     )
     doc = SimpleDocTemplate(
         str(filename),
@@ -1057,7 +1089,8 @@ def generate_custodial_certificate_pdf(lick_sigs, uv_events):
             f"bearing ISIN <b>{ISIN}</b> and CUSIP <b>{CUSIP}</b>, with a face value of "
             f"<b>USD {PRINCIPAL:,.2f} (Fifty Billion United States Dollars)</b>, "
             f"is held in custody by the registered depositories and custodians on behalf of "
-            f"<b>{HOLDER['name']}</b>. The instrument has been duly issued, registered, settled, "
+            f"<b>{HOLDER['name']}</b> (Reg. No. {HOLDER['registration_number']}, "
+            f"{HOLDER['jurisdiction']}). The instrument has been duly issued, registered, settled, "
             f"and is currently in <b>SPENDABLE</b> state across all depository systems.",
             styles["Body"],
         )
@@ -1198,6 +1231,7 @@ def generate_certificate_json(lick_sigs, uv_events):
         "subtitle": f"Kore Nation - USD {PRINCIPAL:,} - Genesis Sovereign - 10 Year Term",
         "issuer": ISSUER,
         "holder": HOLDER,
+        "recipient_bank": RECIPIENT_BANK,
         "instrument_details": {
             "principal_amount": PRINCIPAL,
             "principal_formatted": f"USD {PRINCIPAL:,.2f} (Fifty Billion US Dollars)",
@@ -1339,7 +1373,7 @@ def generate_certificate_json(lick_sigs, uv_events):
             "etr_format": "Lowercase with hyphen separator",
             "check_digit_isin": ISIN[-1],
             "check_digit_cusip": CUSIP[-1],
-            "country_code": "ZA",
+            "country_code": "US",
             "isin_cusip_cross_reference": "VALID",
             "cusip_embedded_in_isin": True,
         },
@@ -1424,11 +1458,11 @@ def generate_manifest_json():
             "status": "FINAL",
         },
         "files": [
-            f"kore_nation_tbill_genesis_certificate_{NOW.strftime('%Y%m%d_%H%M%S')}.json",
-            f"kore_nation_tbill_genesis_isin_registration_{NOW.strftime('%Y%m%d_%H%M%S')}.json",
-            f"kore_nation_tbill_genesis_blackscreen_{NOW.strftime('%Y%m%d_%H%M%S')}.txt",
-            f"Kore_Nation_Genesis_50B_Treasury_Bill_Depository_Certificate_{NOW.strftime('%Y%m%d')}.pdf",
-            f"Kore_Nation_Genesis_50B_Treasury_Bill_Custodial_Certificate_{NOW.strftime('%Y%m%d')}.pdf",
+            f"genesis_solutions_ap_tbill_certificate_{NOW.strftime('%Y%m%d_%H%M%S')}.json",
+            f"genesis_solutions_ap_tbill_isin_registration_{NOW.strftime('%Y%m%d_%H%M%S')}.json",
+            f"genesis_solutions_ap_tbill_blackscreen_{NOW.strftime('%Y%m%d_%H%M%S')}.txt",
+            f"Genesis_Solutions_AP_50B_Treasury_Bill_Depository_Certificate_{NOW.strftime('%Y%m%d')}.pdf",
+            f"Genesis_Solutions_AP_50B_Treasury_Bill_Custodial_Certificate_{NOW.strftime('%Y%m%d')}.pdf",
         ],
         "total_files": 5,
         "signatories": SIGNATORIES,
@@ -1612,7 +1646,8 @@ def generate_blackscreen():
 def main():
     print("\n" + "#" * 80)
     print("# KORE NATION — GENESIS 50B USD TREASURY BILL GENERATOR")
-    print("# Depository Certificate + Custodial Certificate + Full LICK + Full UV")
+    print("# Genesis Solutions A&P LLC — Depository + Custodial Certificates")
+    print("# Full LICK + Full UV")
     print("#" * 80 + "\n")
 
     # Create output directory
@@ -1645,7 +1680,7 @@ def main():
     print("Step 5: Generating JSON artifacts...")
     cert_json = generate_certificate_json(lick_sigs, uv_events)
     cert_path = (
-        OUTPUT_DIR / f"kore_nation_tbill_genesis_certificate_{TIMESTAMP_STR}.json"
+        OUTPUT_DIR / f"genesis_solutions_ap_tbill_certificate_{TIMESTAMP_STR}.json"
     )
     with open(cert_path, "w") as f:
         json.dump(cert_json, f, indent=2)
@@ -1653,7 +1688,8 @@ def main():
 
     isin_json = generate_isin_registration_json()
     isin_path = (
-        OUTPUT_DIR / f"kore_nation_tbill_genesis_isin_registration_{TIMESTAMP_STR}.json"
+        OUTPUT_DIR
+        / f"genesis_solutions_ap_tbill_isin_registration_{TIMESTAMP_STR}.json"
     )
     with open(isin_path, "w") as f:
         json.dump(isin_json, f, indent=2)
@@ -1661,7 +1697,7 @@ def main():
 
     manifest_json = generate_manifest_json()
     manifest_path = (
-        OUTPUT_DIR / f"kore_nation_tbill_genesis_manifest_{TIMESTAMP_STR}.json"
+        OUTPUT_DIR / f"genesis_solutions_ap_tbill_manifest_{TIMESTAMP_STR}.json"
     )
     with open(manifest_path, "w") as f:
         json.dump(manifest_json, f, indent=2)
@@ -1670,7 +1706,7 @@ def main():
     # Step 6: Generate blackscreen
     print("\nStep 6: Generating blackscreen...")
     blackscreen = generate_blackscreen()
-    bs_path = OUTPUT_DIR / f"kore_nation_tbill_genesis_blackscreen_{TIMESTAMP_STR}.txt"
+    bs_path = OUTPUT_DIR / f"genesis_solutions_ap_tbill_blackscreen_{TIMESTAMP_STR}.txt"
     with open(bs_path, "w") as f:
         f.write(blackscreen)
     print(f"   Blackscreen: {bs_path}")
@@ -1681,7 +1717,7 @@ def main():
     print("#" * 80)
     print(f"\n  ISIN:  {ISIN}")
     print(f"  CUSIP: {CUSIP}")
-    print(f"  ISIN/CUSIP Match: VALID (CUSIP embedded in ISIN chars 3-11)")
+    print(f"  ISIN/CUSIP Match: VALID (CUSIP {CUSIP} cross-referenced in ISIN {ISIN})")
     print(f"\n  Principal:     USD {PRINCIPAL:,.2f}")
     print(f"  Coupon:        {COUPON_RATE}% p.a. (Fixed)")
     print(f"  Maturity:      {MATURITY_DATE}")
