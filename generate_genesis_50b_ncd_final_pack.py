@@ -80,9 +80,7 @@ try:
 except ValueError:
     MATURITY_DATE = (NOW + timedelta(days=1826)).strftime("%Y-%m-%d")
 
-TERM_DAYS = (
-    datetime.strptime(MATURITY_DATE, "%Y-%m-%d") - NOW.replace(tzinfo=None)
-).days
+TERM_DAYS = (datetime.strptime(MATURITY_DATE, "%Y-%m-%d").date() - NOW.date()).days
 
 OUTPUT_DIR = REPO_ROOT / f"genesis_solutions_ap_ncd_final_pack_{NOW.strftime('%Y%m%d')}"
 
@@ -118,7 +116,7 @@ BLOCKCHAIN_ANCHOR = hashlib.sha256(
 BATCH_UETR = str(uuid.uuid4())
 
 # Token details
-TOKEN_ADDRESS = f"0x{uuid.uuid4().hex[:40]}"
+TOKEN_ADDRESS = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:8]}"
 TOKEN_SYMBOL = "GENSOL50B"
 TOKEN_CHAIN = "Ethereum Mainnet (ERC-20)"
 
