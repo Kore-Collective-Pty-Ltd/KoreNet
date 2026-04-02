@@ -1373,7 +1373,7 @@ def generate_certificate_json(lick_sigs, uv_events):
             "etr_format": "Lowercase with hyphen separator",
             "check_digit_isin": ISIN[-1],
             "check_digit_cusip": CUSIP[-1],
-            "country_code": "ZA",
+            "country_code": "US",
             "isin_cusip_cross_reference": "VALID",
             "cusip_embedded_in_isin": True,
         },
