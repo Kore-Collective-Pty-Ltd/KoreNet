@@ -759,7 +759,8 @@ namespace KoreNet.API.Services
                 var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
                 var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
 
-                var testAllocation = await _infinityFundTreasury.AllocateForPaymentAsync(
+                InfinityAllocationResult? testAllocation = null;
+                testAllocation = await _infinityFundTreasury.AllocateForPaymentAsync(
                     bankCode, rail, request.TestAmount, $"PRE-PAY-TEST:{request.Actor}", ct);
 
                 validation.LiquidityCheckPassed = true;
@@ -894,6 +895,11 @@ namespace KoreNet.API.Services
 
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Pre-payment test result: {(allPassed ? "ALL_CHECKS_PASSED" : "CHECKS_FAILED")}");
 
+                // Always release test funds — this is a validation test, not a real payment.
+                // The real settlement will allocate its own funds separately.
+                await ReleaseAllocatedFundsAsync(bankCode, rail, testAllocation, $"PRE-PAY-TEST-COMPLETE:{request.ParentSettlementId}", ct);
+                auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Test funds ({testAllocation.FromInfinityFunds} Infinity + {testAllocation.FromAvailableFunds} Available) returned from Reserved");
+
                 return new PrePaymentTestResult
                 {
                     Success = allPassed,
@@ -912,6 +918,15 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Pre-payment test FAILED (fail-closed) for {ParentSettlement}", request.ParentSettlementId);
                 auditTrail.Add($"[{DateTime.UtcNow:O}] FAIL-CLOSED: {ex.Message}");
+
+                // Release test funds if allocation succeeded before the exception
+                if (testAllocation != null)
+                {
+                    var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
+                    var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
+                    await ReleaseAllocatedFundsAsync(bankCode, rail, testAllocation, $"PRE-PAY-TEST-FAILED:{request.ParentSettlementId}", ct);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Test funds returned from Reserved after failure");
+                }
 
                 return new PrePaymentTestResult
                 {
