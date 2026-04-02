@@ -3,9 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Auth;
-
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNation.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -31,6 +31,7 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddScoped<IKoreNationService, KoreNationService>();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();

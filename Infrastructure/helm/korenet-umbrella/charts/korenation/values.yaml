@@ -25,8 +25,8 @@ securityContext:
   readOnlyRootFilesystem: false
 service:
   type: ClusterIP
-  port: 5024
-  targetPort: 5024
+  port: 8080
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -65,13 +65,13 @@ resources:
 livenessProbe:
   httpGet:
     path: /health
-    port: 5024
+    port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
 readinessProbe:
   httpGet:
     path: /health
-    port: 5024
+    port: 8080
   initialDelaySeconds: 20
   periodSeconds: 10
 autoscaling:
@@ -88,7 +88,7 @@ env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
 - name: ASPNETCORE_URLS
-  value: http://+:5024
+  value: http://+:8080
 - name: JWT__SecretKey
   valueFrom:
     secretKeyRef:

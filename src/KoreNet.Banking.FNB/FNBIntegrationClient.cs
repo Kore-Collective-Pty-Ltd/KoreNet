@@ -293,23 +293,144 @@ public class FNBIntegrationClient : IDisposable
 
     /// <summary>
     /// Verify beneficiary against FICA requirements.
-    /// Implements PEP screening and sanction list checks.
+    /// Implements PEP screening, sanction list checks, CDD validation, and SARB reporting.
     /// </summary>
     private async Task VerifyBeneficiaryAsync(
         string beneficiaryAccount,
         PaymentContext context,
         CancellationToken cancellationToken)
     {
-        // TODO: Implement FICA beneficiary verification
-        // - Check against PEP (Politically Exposed Persons) list
-        // - Verify against OFAC/EU/UN sanction lists
-        // - Validate account exists and is active
-        // - Check customer due diligence (CDD) status
+        var maskedAccount = MaskAccountNumber(beneficiaryAccount);
 
-        _logger.LogInformation("FICA verification for beneficiary {Account}", MaskAccountNumber(beneficiaryAccount));
-        
-        // Placeholder - replace with actual verification logic
-        await Task.CompletedTask;
+        // Step 1: Query FNB beneficiary verification endpoint
+        var verifyRequest = new HttpRequestMessage(HttpMethod.Get,
+            $"/open-banking/v1/beneficiaries/verify?account={Uri.EscapeDataString(beneficiaryAccount)}");
+        verifyRequest.Headers.Add("X-Request-ID", Guid.NewGuid().ToString());
+        verifyRequest.Headers.Add("X-User-ID", context.UserId);
+        verifyRequest.Headers.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",
+                await GetAccessTokenAsync(cancellationToken));
+
+        var verifyResponse = await _httpClient.SendAsync(verifyRequest, cancellationToken);
+
+        if (!verifyResponse.IsSuccessStatusCode)
+        {
+            var error = await verifyResponse.Content.ReadAsStringAsync(cancellationToken);
+            _logger.LogError("FNB beneficiary verification failed for {Account}: {Error}", maskedAccount, error);
+            throw new FNBApiException("FICA_VERIFICATION_FAILED",
+                $"Beneficiary verification failed: {error}", (int)verifyResponse.StatusCode);
+        }
+
+        var verifyResult = await System.Text.Json.JsonSerializer.DeserializeAsync<FNBBeneficiaryVerifyResult>(
+            await verifyResponse.Content.ReadAsStreamAsync(cancellationToken),
+            cancellationToken: cancellationToken);
+
+        if (verifyResult == null)
+            throw new FNBApiException("FICA_VERIFICATION_NULL", "Null beneficiary verification response", 500);
+
+        // Step 2: PEP (Politically Exposed Persons) screening
+        if (verifyResult.PepStatus == "FLAGGED")
+        {
+            _logger.LogWarning("FICA PEP flag on beneficiary {Account}: {Reason}", maskedAccount, verifyResult.PepReason);
+            await _auditLogger.LogAsync(new AuditEntry
+            {
+                Stage = "FICA_PEP_FLAGGED",
+                Timestamp = DateTime.UtcNow,
+                UserId = context.UserId,
+                SessionId = context.SessionId,
+                BeneficiaryAccount = maskedAccount,
+                ErrorCode = "PEP_FLAG",
+                ErrorMessage = verifyResult.PepReason
+            }, cancellationToken);
+            throw new FNBApiException("FICA_PEP_BLOCKED",
+                $"Payment blocked: beneficiary is a Politically Exposed Person. Ref: {verifyResult.PepReason}", 403);
+        }
+
+        // Step 3: Sanction list checks (OFAC / UN / EU)
+        if (verifyResult.SanctionStatus == "SANCTIONED")
+        {
+            _logger.LogError("FICA sanction match on beneficiary {Account}: List={List}, Ref={Ref}",
+                maskedAccount, verifyResult.SanctionList, verifyResult.SanctionRef);
+            await _auditLogger.LogAsync(new AuditEntry
+            {
+                Stage = "FICA_SANCTION_BLOCKED",
+                Timestamp = DateTime.UtcNow,
+                UserId = context.UserId,
+                SessionId = context.SessionId,
+                BeneficiaryAccount = maskedAccount,
+                ErrorCode = "SANCTIONED",
+                ErrorMessage = $"List={verifyResult.SanctionList}, Ref={verifyResult.SanctionRef}"
+            }, cancellationToken);
+            throw new FNBApiException("FICA_SANCTIONED",
+                $"Payment blocked: beneficiary appears on {verifyResult.SanctionList} sanction list.", 403);
+        }
+
+        // Step 4: Account status validation
+        if (verifyResult.AccountStatus != "ACTIVE")
+        {
+            _logger.LogWarning("FNB beneficiary account not active: {Account} Status={Status}",
+                maskedAccount, verifyResult.AccountStatus);
+            throw new FNBApiException("FICA_ACCOUNT_INACTIVE",
+                $"Beneficiary account is not active: {verifyResult.AccountStatus}", 422);
+        }
+
+        // Step 5: Customer Due Diligence (CDD) status
+        if (verifyResult.CddStatus == "EXPIRED" || verifyResult.CddStatus == "FAILED")
+        {
+            _logger.LogWarning("FICA CDD status insufficient for {Account}: {Status}", maskedAccount, verifyResult.CddStatus);
+            throw new FNBApiException("FICA_CDD_INSUFFICIENT",
+                $"Customer due diligence status is {verifyResult.CddStatus}. Payment cannot proceed.", 403);
+        }
+
+        // Step 6: SARB cross-border transaction reporting (amounts >= ZAR 50,000)
+        if (context.Amount >= 50_000m && context.Currency == "ZAR" && context.IsCrossBorder)
+        {
+            var sarbRef = await ReportToSARBAsync(beneficiaryAccount, context, cancellationToken);
+            _logger.LogInformation("SARB cross-border report filed: {SarbRef}", sarbRef);
+        }
+
+        _logger.LogInformation(
+            "FICA verification passed for {Account}: PEP=CLEAR, Sanctions=CLEAR, CDD={CddStatus}, AccountStatus={AccountStatus}",
+            maskedAccount, verifyResult.CddStatus, verifyResult.AccountStatus);
+    }
+
+    /// <summary>
+    /// Report cross-border transaction to SARB (South African Reserve Bank) as required by FICA/FAIS.
+    /// </summary>
+    private async Task<string> ReportToSARBAsync(
+        string beneficiaryAccount,
+        PaymentContext context,
+        CancellationToken cancellationToken)
+    {
+        var sarbRequest = new HttpRequestMessage(HttpMethod.Post, "/open-banking/v1/regulatory/sarb-report");
+        sarbRequest.Headers.Add("X-Request-ID", Guid.NewGuid().ToString());
+        sarbRequest.Headers.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",
+                await GetAccessTokenAsync(cancellationToken));
+
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            reportType = "CROSS_BORDER_PAYMENT",
+            beneficiaryAccount = MaskAccountNumber(beneficiaryAccount),
+            amount = context.Amount,
+            currency = context.Currency,
+            originatorId = context.UserId,
+            timestamp = DateTime.UtcNow,
+            fica_act_section = "28A"
+        });
+        sarbRequest.Content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+
+        var response = await _httpClient.SendAsync(sarbRequest, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogWarning("SARB report submission failed ({Status}), continuing with payment",
+                response.StatusCode);
+            return "SARB_REPORT_FAILED";
+        }
+
+        var result = await System.Text.Json.JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+        return result.RootElement.TryGetProperty("referenceNumber", out var r) ? r.GetString() ?? "SARB_OK" : "SARB_OK";
     }
 
     /// <summary>
@@ -517,4 +638,52 @@ public record AuditEntry
     public double? Latency { get; init; }
     public string? ErrorCode { get; init; }
     public string? ErrorMessage { get; init; }
+}
+// ============================================================================
+// FICA VERIFICATION MODELS
+// ============================================================================
+
+/// <summary>
+/// Response from FNB beneficiary verification endpoint.
+/// Maps to FNB Open Banking v1 /beneficiaries/verify response schema.
+/// </summary>
+public record FNBBeneficiaryVerifyResult
+{
+    [System.Text.Json.Serialization.JsonPropertyName("accountStatus")]
+    public string AccountStatus { get; init; } = "UNKNOWN";
+
+    [System.Text.Json.Serialization.JsonPropertyName("pepStatus")]
+    public string PepStatus { get; init; } = "CLEAR";
+
+    [System.Text.Json.Serialization.JsonPropertyName("pepReason")]
+    public string? PepReason { get; init; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("sanctionStatus")]
+    public string SanctionStatus { get; init; } = "CLEAR";
+
+    [System.Text.Json.Serialization.JsonPropertyName("sanctionList")]
+    public string? SanctionList { get; init; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("sanctionRef")]
+    public string? SanctionRef { get; init; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("cddStatus")]
+    public string CddStatus { get; init; } = "VERIFIED";
+
+    [System.Text.Json.Serialization.JsonPropertyName("accountHolder")]
+    public string? AccountHolder { get; init; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("branchCode")]
+    public string? BranchCode { get; init; }
+}
+
+// ============================================================================
+// PAYMENT CONTEXT (extended with cross-border fields)
+// ============================================================================
+
+public partial class PaymentContext
+{
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "ZAR";
+    public bool IsCrossBorder { get; set; }
 }

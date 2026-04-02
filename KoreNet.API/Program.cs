@@ -61,8 +61,6 @@ using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
-QuestPDF.Settings.License = LicenseType.Community;
-
 var builder = WebApplication.CreateBuilder(args);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -721,7 +719,7 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     return new KoreChainHttpClient(http, opts);
 });
 
-builder.Services.AddKoreVaultMasterServices();
+// AddKoreVaultMasterServices already registered above
 builder.Services.AddUllServices(builder.Configuration);
 
 // RailSync Module - UETR Sync, Ledger Sync, Restriction Override, LICK, UV Services
@@ -769,7 +767,9 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
 
 builder.Services.AddControllers()
-    .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly);
+    .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
+    // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
+    .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE

@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace KoreOrchestrator.Module.Configuration;
@@ -98,10 +99,39 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
                 Description = "Comprehensive reporting, analytics, PDF/CSV export, and data visualization"
             });
 
-                        // TODO: Re-enable security definitions after migrating to OpenApi v2 types
-                        // options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { ... });
-                        // options.AddSecurityDefinition("LICK", new OpenApiSecurityScheme { ... });
-                        // options.AddSecurityRequirement(new OpenApiSecurityRequirement { ... });
+                        // Security definitions: JWT Bearer + LICK HMAC-SHA256
+                        options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+                        {
+                            Name = "Authorization",
+                            Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+                            Scheme = "bearer",
+                            BearerFormat = "JWT",
+                            In = Microsoft.OpenApi.ParameterLocation.Header,
+                            Description = "Enter 'Bearer {token}' — JWT issued by KoreNet Auth service"
+                        });
+
+                        options.AddSecurityDefinition("LICK", new Microsoft.OpenApi.OpenApiSecurityScheme
+                        {
+                            Name = "X-LICK-Signature",
+                            Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
+                            In = Microsoft.OpenApi.ParameterLocation.Header,
+                            Description = "LICK HMAC-SHA256 signature for high-value operations. Format: LICK {timestamp}.{nonce}.{hmac}"
+                        });
+
+                        options.AddSecurityRequirement(new Microsoft.OpenApi.OpenApiSecurityRequirement
+                        {
+                            {
+                                new Microsoft.OpenApi.OpenApiSecurityScheme
+                                {
+                                    Reference = new Microsoft.OpenApi.OpenApiReference
+                                    {
+                                        Type = Microsoft.OpenApi.ReferenceType.SecurityScheme,
+                                        Id = "Bearer"
+                                    }
+                                },
+                                Array.Empty<string>()
+                            }
+                        });
 
             var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -110,13 +140,8 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
                 options.IncludeXmlComments(xmlPath);
             }
 
-            // TODO: Re-enable after migrating filter classes to OpenApi v2 API
-            // options.OperationFilter<SwaggerDefaultValues>();
-            // options.OperationFilter<SwaggerExamplesFilter>();
-            // options.DocumentFilter<SwaggerTagDescriptionsFilter>();
-            // options.SchemaFilter<SwaggerSchemaExamplesFilter>();
-
-            // options.EnableAnnotations(); // Requires Swashbuckle.AspNetCore.Annotations package
+            options.OperationFilter<SwaggerDefaultValues>();
+            options.DocumentFilter<SwaggerTagDescriptionsFilter>();
 
             options.TagActionsBy(api => new[] { api.GroupName ?? api.ActionDescriptor.RouteValues["controller"] ?? "Default" });
             options.DocInclusionPredicate((docName, apiDesc) =>
@@ -139,91 +164,45 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
     }
 }
 
-// TODO: These Swagger filter classes use types from Microsoft.OpenApi.Models which was
-// removed in Microsoft.OpenApi 2.0.0 (used by Swashbuckle.AspNetCore 10.1.4).
-// They need to be migrated to the OpenApi v2 API surface before re-enabling.
-#if OPENAPI_V1_COMPAT
+/// <summary>
+/// Injects parameter descriptions from ApiDescription metadata into OpenAPI operations.
+/// Migrated to Swashbuckle.AspNetCore / Microsoft.OpenApi v2 API.
+/// </summary>
 public class SwaggerDefaultValues : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
         if (operation.Parameters == null) return;
-
         foreach (var parameter in operation.Parameters)
         {
             var description = context.ApiDescription.ParameterDescriptions
-                .First(p => p.Name == parameter.Name);
-
+                .FirstOrDefault(p => p.Name == parameter.Name);
+            if (description == null) continue;
             parameter.Description ??= description.ModelMetadata?.Description;
-
-            if (parameter.Schema.Default == null && description.DefaultValue != null)
-            {
-                parameter.Schema.Default = new Microsoft.OpenApi.Any.OpenApiString(description.DefaultValue.ToString());
-            }
-
             parameter.Required |= description.IsRequired;
         }
     }
 }
 
-public class SwaggerExamplesFilter : IOperationFilter
-{
-    public void Apply(OpenApiOperation operation, OperationFilterContext context)
-    {
-        if (operation.RequestBody?.Content != null)
-        {
-            foreach (var content in operation.RequestBody.Content)
-            {
-                if (content.Key == "application/json")
-                {
-                    content.Value.Example = GetExampleForSchema(content.Value.Schema, context);
-                }
-            }
-        }
-
-        foreach (var response in operation.Responses)
-        {
-            if (response.Value.Content != null)
-            {
-                foreach (var content in response.Value.Content)
-                {
-                    if (content.Key == "application/json")
-                    {
-                        content.Value.Example = GetExampleForSchema(content.Value.Schema, context);
-                    }
-                }
-            }
-        }
-    }
-
-    private Microsoft.OpenApi.Any.IOpenApiAny? GetExampleForSchema(OpenApiSchema schema, OperationFilterContext context)
-    {
-        return null;
-    }
-}
-
+/// <summary>
+/// Attaches rich tag descriptions to the generated OpenAPI document.
+/// </summary>
 public class SwaggerTagDescriptionsFilter : IDocumentFilter
 {
     public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
     {
         swaggerDoc.Tags = new List<OpenApiTag>
         {
-            new() { Name = "Dashboard", Description = "Real-time monitoring dashboards and system health metrics" },
-            new() { Name = "Reporting", Description = "Comprehensive reporting and analytics with PDF/CSV export" },
-            new() { Name = "OpenBanking", Description = "OpenBanking API v3.1 (AISP, PISP, CBPII)" },
-            new() { Name = "Swift", Description = "SWIFT messaging and payment processing" },
-            new() { Name = "SwiftCom", Description = "swift.com portal and API integration" },
-            new() { Name = "Orchestration", Description = "Core orchestration and workflow management" },
-            new() { Name = "Modules", Description = "Module integration and management" },
-            new() { Name = "Health", Description = "Health checks and diagnostics" }
+            new() { Name = "Dashboard",      Description = "Real-time monitoring dashboards and system health metrics" },
+            new() { Name = "Reporting",      Description = "Comprehensive reporting and analytics with PDF/CSV export" },
+            new() { Name = "OpenBanking",    Description = "OpenBanking API v3.1 (AISP, PISP, CBPII)" },
+            new() { Name = "Swift",          Description = "SWIFT messaging and payment processing" },
+            new() { Name = "SwiftCom",       Description = "swift.com portal and API integration" },
+            new() { Name = "Orchestration",  Description = "Core orchestration and workflow management" },
+            new() { Name = "Modules",        Description = "Module integration and management" },
+            new() { Name = "Health",         Description = "Health checks and diagnostics" },
+            new() { Name = "GAPA",           Description = "Governance, Attribution, Posting, Acknowledgement operations" },
+            new() { Name = "Certificates",   Description = "System Clearance Certificates and Invalidation Records" }
         };
     }
 }
-
-public class SwaggerSchemaExamplesFilter : ISchemaFilter
-{
-    public void Apply(OpenApiSchema schema, SchemaFilterContext context)
-    {
-    }
-}
-#endif
