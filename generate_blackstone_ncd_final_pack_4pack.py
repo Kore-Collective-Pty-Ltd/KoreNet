@@ -58,10 +58,10 @@ KORE_COLLECTIVE = {
 }
 
 HOLDER = {
-    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
-    "registration": "GB-BLKSTONE-001",
+    "name": "BLACKSTONE UK INTERNATIONAL LIMITED",
+    "registration": "09475253",
     "jurisdiction": "United Kingdom",
-    "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+    "address": "1 Concord Business Centre, London, UK, W3 0TJ",
     "account_gbp": "GBP:GB13TRWI23080192461400",
     "account_eur": "EUR:GB29NWBK60161331926819",
 }
