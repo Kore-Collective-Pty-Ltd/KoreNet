@@ -1,0 +1,53 @@
+{{- if .Values.topologyHydration.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-topology-hydration
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korenet-topology-hydration
+    app.kubernetes.io/component: topology
+    app.kubernetes.io/part-of: korenet
+    tier: topology-hydration
+data:
+  TOPOLOGY_HYDRATION_ENABLED: {{ .Values.topologyHydration.enabled | quote }}
+  UETR_SYNC_ENABLED: {{ .Values.topologyHydration.uetrSyncEnabled | quote }}
+  IUV_SYNC_ENABLED: {{ .Values.topologyHydration.iuvSyncEnabled | quote }}
+
+  RAIL_SWIFT_ENABLED: {{ .Values.topologyHydration.rails.swift | quote }}
+  RAIL_RTGS_ENABLED: {{ .Values.topologyHydration.rails.rtgs | quote }}
+  RAIL_EFT_ENABLED: {{ .Values.topologyHydration.rails.eft | quote }}
+  RAIL_ACH_ENABLED: {{ .Values.topologyHydration.rails.ach | quote }}
+  RAIL_SEPA_ENABLED: {{ .Values.topologyHydration.rails.sepa | quote }}
+  RAIL_FEDWIRE_ENABLED: {{ .Values.topologyHydration.rails.fedwire | quote }}
+  RAIL_TARGET2_ENABLED: {{ .Values.topologyHydration.rails.target2 | quote }}
+  RAIL_CHAPS_ENABLED: {{ .Values.topologyHydration.rails.chaps | quote }}
+  RAIL_FPS_ENABLED: {{ .Values.topologyHydration.rails.fps | quote }}
+  RAIL_BLOCKCHAIN_ENABLED: {{ .Values.topologyHydration.rails.blockchain | quote }}
+
+  CLEARING_REALTIME_ENABLED: {{ .Values.topologyHydration.clearingMethods.realTime | quote }}
+  CLEARING_SAMEDAY_ENABLED: {{ .Values.topologyHydration.clearingMethods.sameDay | quote }}
+  CLEARING_BATCH_ENABLED: {{ .Values.topologyHydration.clearingMethods.batch | quote }}
+
+  CORRIDOR_DOMESTIC_ENABLED: {{ .Values.topologyHydration.corridors.domestic | quote }}
+  CORRIDOR_CROSS_BORDER_ENABLED: {{ .Values.topologyHydration.corridors.crossBorder | quote }}
+  CORRIDOR_INTERNATIONAL_ENABLED: {{ .Values.topologyHydration.corridors.international | quote }}
+
+  SLA_DEFAULT_MINUTES: {{ .Values.topologyHydration.sla.defaultMinutes | quote }}
+  SLA_URGENT_MINUTES: {{ .Values.topologyHydration.sla.urgentMinutes | quote }}
+  SLA_HIGH_VALUE_MINUTES: {{ .Values.topologyHydration.sla.highValueMinutes | quote }}
+  SLA_CROSS_BORDER_MINUTES: {{ .Values.topologyHydration.sla.crossBorderMinutes | quote }}
+
+  PAYMENT_CLEARING_ALIGNED: {{ .Values.topologyHydration.settlement.paymentClearingAligned | quote }}
+  CLEARING_SETTLEMENT_ALIGNED: {{ .Values.topologyHydration.settlement.clearingSettlementAligned | quote }}
+  ATOMIC_SETTLEMENT_REQUIRED: {{ .Values.topologyHydration.settlement.atomicSettlementRequired | quote }}
+  TWO_PHASE_COMMIT_REQUIRED: {{ .Values.topologyHydration.settlement.twoPhaseCommitRequired | quote }}
+  FINALITY_PROOF_REQUIRED: {{ .Values.topologyHydration.settlement.finalityProofRequired | quote }}
+
+  ACCOUNTS_ALIGNED: {{ .Values.topologyHydration.domains.accountsAligned | quote }}
+  VAULTS_ALIGNED: {{ .Values.topologyHydration.domains.vaultsAligned | quote }}
+  INFINITY_MESH_ALIGNED: {{ .Values.topologyHydration.domains.infinityMeshAligned | quote }}
+  GLOBALMESH_ALIGNED: {{ .Values.topologyHydration.domains.globalMeshAligned | quote }}
+  KOREMESH_ALIGNED: {{ .Values.topologyHydration.domains.koreMeshAligned | quote }}
+  SATELLITE_NETWORK_ALIGNED: {{ .Values.topologyHydration.domains.satelliteNetworkAligned | quote }}
+{{- end }}
