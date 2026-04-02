@@ -438,11 +438,17 @@ namespace KoreNet.API.Services
                 authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE"
             });
 
+            InfinityAllocationResult? allocation = null;
+            string? resolvedBankCode = null;
+            PasaRailType? resolvedRail = null;
+
             try
             {
                 // Step 1: Resolve nearest active treasury account for the currency
                 var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
                 var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
+                resolvedBankCode = bankCode;
+                resolvedRail = rail;
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Resolved bank: {bankCode}, rail: {rail}");
 
                 // Step 2: Run preliminary 100K pre-payment test (same currency) — fail closed
@@ -504,7 +510,7 @@ namespace KoreNet.API.Services
                 // Step 3: Allocate Infinity funds from treasury — fail closed
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Allocating {request.Amount} {request.Currency} from Infinity treasury at {bankCode}/{rail}");
 
-                var allocation = await _infinityFundTreasury.AllocateForPaymentAsync(
+                allocation = await _infinityFundTreasury.AllocateForPaymentAsync(
                     bankCode, rail, request.Amount, request.Actor, ct);
 
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Allocated: {allocation.FromInfinityFunds} from Infinity, {allocation.FromAvailableFunds} from Available");
@@ -695,12 +701,20 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Infinity fund settlement FAILED (fail-closed) for {SettlementId}", request.SettlementId);
                 auditTrail.Add($"[{DateTime.UtcNow:O}] FAIL-CLOSED: {ex.Message}");
 
+                // Defensive fund release — if allocation succeeded before the exception, release funds
+                if (allocation != null && resolvedBankCode != null && resolvedRail != null)
+                {
+                    await ReleaseAllocatedFundsAsync(resolvedBankCode, resolvedRail.Value, allocation, $"CRITICAL_FAIL:{request.SettlementId}", ct);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds reversed after critical failure — {allocation.FromInfinityFunds} Infinity + {allocation.FromAvailableFunds} Available returned");
+                }
+
                 await _auditTrail.LogAsync("InfinityFundSettlementCriticalFailure", new
                 {
                     transactionId, uetr, koreId,
                     settlementId = request.SettlementId,
                     error = ex.Message,
-                    stackTrace = ex.StackTrace
+                    stackTrace = ex.StackTrace,
+                    fundsReleased = allocation != null
                 });
 
                 return new InfinityFundSettlementResult
