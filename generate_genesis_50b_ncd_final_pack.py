@@ -37,6 +37,7 @@ import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from xml.sax.saxutils import escape as _xml_escape
 
 import pytz
 from reportlab.lib import colors
@@ -457,22 +458,39 @@ def _wrap_cell(text, font="Helvetica", size=9, bold=False, color=None, align=TA_
         alignment=align,
         wordWrap="CJK",
     )
-    return Paragraph(str(text), style)
+    return Paragraph(_xml_escape(str(text)), style)
 
 
-def make_table(data, col_widths, header_row=False):
+def make_table(data, col_widths, header_row=False, data_font="Helvetica", data_size=9):
+    """Build a styled Table with word-wrapped Paragraph cells.
+
+    Args:
+        data: list of rows (each row is a list of cell values).
+        col_widths: list of column widths.
+        header_row: if True, first row gets DARK_BLUE background + white bold text.
+        data_font: font for non-header data cells (default Helvetica).
+        data_size: font size for non-header data cells (default 9).
+    """
     wrapped = []
     for r_idx, row in enumerate(data):
         new_row = []
         for c_idx, cell in enumerate(row):
             if r_idx == 0 and header_row:
                 new_row.append(
-                    _wrap_cell(cell, bold=True, color=colors.white, align=TA_CENTER)
+                    _wrap_cell(
+                        cell,
+                        bold=True,
+                        color=colors.white,
+                        align=TA_CENTER,
+                        size=data_size,
+                    )
                 )
             elif c_idx == 0:
-                new_row.append(_wrap_cell(cell, bold=True))
+                new_row.append(
+                    _wrap_cell(cell, bold=True, font=data_font, size=data_size)
+                )
             else:
-                new_row.append(_wrap_cell(cell))
+                new_row.append(_wrap_cell(cell, font=data_font, size=data_size))
         wrapped.append(new_row)
     t = Table(wrapped, colWidths=col_widths)
     style_cmds = [
@@ -1335,6 +1353,7 @@ def add_global_registrations(story, styles):
             val_data,
             col_widths=[1.8 * inch, 1.5 * inch, 1.2 * inch, 2.5 * inch],
             header_row=True,
+            data_size=7,
         )
     )
 
@@ -1451,6 +1470,8 @@ def add_lick_section(story, styles, lick_sigs):
             lick_rows,
             col_widths=[0.3 * inch, 1.8 * inch, 3.0 * inch, 1.9 * inch],
             header_row=True,
+            data_font="Courier",
+            data_size=7,
         )
     )
     story.append(Spacer(1, 0.1 * inch))
@@ -1483,6 +1504,8 @@ def add_uv_section(story, styles, uv_events):
             uv_rows,
             col_widths=[0.3 * inch, 2.0 * inch, 2.5 * inch, 2.2 * inch],
             header_row=True,
+            data_font="Courier",
+            data_size=7,
         )
     )
     story.append(Spacer(1, 0.1 * inch))
