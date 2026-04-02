@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """
-STANDARD BANK TREASURY TO FNB BRYAN MAIDEN - ZAR 10,000 PayShap T+0
-=====================================================================
+STANDARD BANK TREASURY TO FNB BW MAIDEN - ZAR 3,000 PayShap GoLive T+0
+========================================================================
 
-Production script to execute instant PayShap payment of ZAR 10,000
-from Standard Bank Treasury to Bryan Maiden via PayShap proxy ID
-0607430003@FNB.
+Production script to execute instant PayShap payment of ZAR 3,000
+from Standard Bank Treasury Operational Account to BW Maiden via
+PayShap proxy ID 0607430003@FNB.
 
 TRANSFER TYPE: PayShap Instant Payment (PASA Real-Time)
-- T+0 Instant Settlement
+- T+0 Instant Settlement via GoLive Autonomous Orchestrator
 - PayShap rail via PASA (Payments Association of South Africa)
 - Real-time credit to beneficiary
 - ISO 20022 pacs.008 format
 
-Uses the new KoreNet SA Payment Pipeline:
+Orchestrator: GoLive Autonomous Orchestrator (T+0)
+- Kore Orchestrator for workflow coordination
+- Escrow smart contract for fund custody and release
+- Kore Router for PayShap payment routing
+
+Uses the KoreNet SA Payment Pipeline:
 - korenet_infrastructure.banking_rails.StandardBankConnector
 - korenet_infrastructure.banking_rails.RailDispatcher
 - korenet_infrastructure.banking_rails.BankingRailType.PAYSHAP
@@ -28,6 +33,7 @@ Execution flow:
 7. Execute post-transfer release workflow (vault release, ULL broadcast)
 8. Run KIP resync for comprehensive documentation
 9. Save execution summary with full audit trail
+10. Generate consolidated PDF documentation (sender-branded POP)
 
 PayShap Details:
 - Max amount: R50,000 (PASA regulation - updated Q1 2026)
@@ -36,7 +42,7 @@ PayShap Details:
 - Fee: ~R1.50
 
 Author: Devin AI
-Date: 2026-03-13
+Date: 2026-04-02
 """
 
 import base64
@@ -56,6 +62,7 @@ from typing import Any, Dict, List, Optional
 try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -82,9 +89,7 @@ logging.basicConfig(
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-FABRIC_GRPC_ENDPOINT = os.getenv(
-    "FABRIC_GRPC_URL", "fabric.korenet.cloud:443"
-)
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
 
@@ -107,7 +112,7 @@ def _generate_superadmin_jwt(jwt_secret: str) -> str:
         payload = {
             "sub": "superadmin@korenet.cloud",
             "email": "superadmin@korenet.cloud",
-            "name": "KoreNet Superadmin - PayShap 10K ZAR Production",
+            "name": "KoreNet Superadmin - PayShap 3K ZAR GoLive T+0",
             "roles": (
                 "superadmin,korevault.write,transfers.read,transfers.write,"
                 "blockchain:production,vault_admin:access,transfer:execute,"
@@ -151,17 +156,13 @@ def _fetch_credentials_from_keyvault() -> None:
         return
 
     try:
-        logger.info(
-            "Fetching credentials from Azure Key Vault: %s", AZURE_VAULT_NAME
-        )
+        logger.info("Fetching credentials from Azure Key Vault: %s", AZURE_VAULT_NAME)
 
         azure_sp = os.getenv("Azure_Service_Principal")
         if azure_sp:
             sp_data = json.loads(azure_sp)
             credential = ClientSecretCredential(
-                tenant_id=(
-                    sp_data.get("tenantId") or sp_data.get("tenant_id")
-                ),
+                tenant_id=(sp_data.get("tenantId") or sp_data.get("tenant_id")),
                 client_id=(
                     sp_data.get("clientId")
                     or sp_data.get("client_id")
@@ -173,9 +174,7 @@ def _fetch_credentials_from_keyvault() -> None:
                     or sp_data.get("password")
                 ),
             )
-            logger.info(
-                "Using Azure Service Principal for Key Vault authentication"
-            )
+            logger.info("Using Azure Service Principal for Key Vault authentication")
         else:
             credential = DefaultAzureCredential()
 
@@ -197,9 +196,7 @@ def _fetch_credentials_from_keyvault() -> None:
                 KORENET_PROD_TOKEN = token
             logger.info("Retrieved JWT secret from Key Vault")
 
-        logger.info(
-            "Successfully fetched credentials from Azure Key Vault"
-        )
+        logger.info("Successfully fetched credentials from Azure Key Vault")
 
     except Exception as exc:
         logger.warning(
@@ -216,13 +213,9 @@ if not LICK_HMAC_SECRET:
         "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", "")
     )
 if not JWT_SECRET:
-    JWT_SECRET = os.getenv(
-        "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "")
-    )
+    JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
 if not KORENET_PROD_TOKEN:
-    KORENET_PROD_TOKEN = os.getenv(
-        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
-    )
+    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Fabric gRPC service config
 PAYMENTS_SERVICE = "fabric.payments.v1.Payments"
@@ -231,7 +224,9 @@ TREASURY_TRANSFER_METHOD = "ExecuteTreasuryTransfer"
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # SOURCE ACCOUNT - STANDARD BANK TREASURY
@@ -253,11 +248,11 @@ SOURCE_ACCOUNT: Dict[str, str] = {
 }
 
 # =============================================================================
-# BENEFICIARY - FNB BRYAN MAIDEN (PayShap Proxy 0607430003@FNB)
+# BENEFICIARY - FNB BW MAIDEN (PayShap Proxy 0607430003@FNB)
 # =============================================================================
 
 BENEFICIARY_ACCOUNT: Dict[str, str] = {
-    "accountName": "Bryan Maiden",
+    "accountName": "BW Maiden",
     "payshapId": "0607430003@FNB",
     "accountNumber": "0607430003",
     "bankName": "First National Bank",
@@ -270,14 +265,33 @@ BENEFICIARY_ACCOUNT: Dict[str, str] = {
 }
 
 # =============================================================================
-# TRANSFER DETAILS - ZAR 10,000 PayShap T+0
+# TRANSFER DETAILS - ZAR 3,000 PayShap GoLive T+0
 # =============================================================================
 
-TRANSFER_AMOUNT = 10_000.00  # ZAR 10,000
+TRANSFER_AMOUNT = 3_000.00  # ZAR 3,000
 TRANSFER_CURRENCY = "ZAR"
-TRANSFER_REFERENCE = "SBZA-FNB-MAIDEN-10K-PAYSHAP-T0"
-TRANSFER_PURPOSE = "Treasury Allocation - ZAR 10,000 - PayShap Instant T+0"
+TRANSFER_REFERENCE = "SBZA-FNB-BWMAIDEN-3K-PAYSHAP-GOLIVE-T0"
+TRANSFER_PURPOSE = "Treasury Allocation - ZAR 3,000 - PayShap GoLive Orchestrator T+0"
 SETTLEMENT_TYPE = "T+0"
+
+# GoLive Orchestrator Configuration
+GOLIVE_CONFIG = {
+    "orchestrator": "GOLIVE_AUTONOMOUS",
+    "mode": "PRODUCTION",
+    "autonomous_approval": True,
+    "flash_settle": True,
+    "t0_settlement": True,
+    "blockchain_anchoring": True,
+    "escrow_enabled": True,
+    "multi_sig_threshold": 2,
+    "signers": [
+        "bryan-maiden",
+        "general-benjii",
+        "settlement.executor@korenet.vip",
+    ],
+    "payment_rail": "PAYSHAP",
+    "settlement_rail": "PASA_PAYSHAP_INSTANT",
+}
 
 # LICK Authentication Variants (all forms - sovereign production)
 LICK_VARIANTS = [
@@ -335,22 +349,40 @@ PRESERVED_ACCOUNTS = {
 
 # ULL Broadcast Targets
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "CoreLedger",
+    "BeneficiaryLedger",
 ]
 
 # Ledger Types for Sync
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
 ]
 
 # Output Directory
 OUTPUT_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "standard_bank_payshap_bw_maiden_10k_"
+    "standard_bank_payshap_bw_maiden_3k_golive_"
     + datetime.now().strftime("%Y%m%d_%H%M%S"),
 )
 
@@ -401,7 +433,7 @@ def generate_lick_headers(
 
 
 def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
-    """Get combined authentication headers (JWT Bearer + LICK HMAC)."""
+    """Get combined authentication headers (JWT Bearer + LICK HMAC + GoLive Orchestrator)."""
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -415,6 +447,21 @@ def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]
     # LICK HMAC
     lick = generate_lick_headers(payload or {}, variant="sovereign")
     headers.update(lick)
+
+    # GoLive Orchestrator headers
+    headers["x-krpt-route"] = "golive-autonomous-orchestrator"
+    headers["x-orchestrator"] = "GOLIVE"
+    headers["x-payment-rail"] = "PAYSHAP"
+    headers["x-settlement-type"] = "T+0"
+    headers["x-kore-router"] = "PAYSHAP"
+    headers["x-kore-settlement"] = "INSTANT"
+    headers["x-kore-pipeline"] = "SA"
+    headers["x-kore-orchestrator"] = "GOLIVE"
+    headers["x-blockchain-mode"] = "PRODUCTION"
+    headers["x-production-mode"] = "true"
+    headers["x-uv-access"] = "ENABLED"
+    headers["x-visibility-mode"] = "UNIVERSAL"
+    headers["x-omnivision-mode"] = "ALL_VARIANTS"
 
     return headers
 
@@ -456,10 +503,10 @@ def generate_blockchain_hash(data: str) -> str:
 
 def amount_in_words(amount: float) -> str:
     """Convert amount to words."""
-    if amount == 10_000:
-        return "Ten Thousand South African Rand Only"
     if amount == 3_000:
         return "Three Thousand South African Rand Only"
+    if amount == 10_000:
+        return "Ten Thousand South African Rand Only"
     return f"{amount:,.2f} South African Rand Only"
 
 
@@ -520,14 +567,19 @@ def execute_fabric_grpc_treasury_transfer(
     logger.info("  Amount: R%s", f"{amount:,.2f}")
 
     try:
-        cmd = [
-            "grpcurl",
-            "-insecure",
-            "-d", json.dumps(grpc_payload),
-        ] + grpc_headers + [
-            FABRIC_GRPC_ENDPOINT,
-            f"{PAYMENTS_SERVICE}/{TREASURY_TRANSFER_METHOD}",
-        ]
+        cmd = (
+            [
+                "grpcurl",
+                "-insecure",
+                "-d",
+                json.dumps(grpc_payload),
+            ]
+            + grpc_headers
+            + [
+                FABRIC_GRPC_ENDPOINT,
+                f"{PAYMENTS_SERVICE}/{TREASURY_TRANSFER_METHOD}",
+            ]
+        )
 
         result = subprocess.run(
             cmd,
@@ -545,7 +597,9 @@ def execute_fabric_grpc_treasury_transfer(
             }
 
         response = json.loads(result.stdout)
-        logger.info("Fabric gRPC response status: %s", response.get("status", "unknown"))
+        logger.info(
+            "Fabric gRPC response status: %s", response.get("status", "unknown")
+        )
 
         return {
             "success": response.get("status") == "success",
@@ -606,7 +660,9 @@ def broadcast_to_ull(
     """
     import requests
 
-    logger.info("Broadcasting to Universal Ledger Layer (%d targets)...", len(ULL_TARGETS))
+    logger.info(
+        "Broadcasting to Universal Ledger Layer (%d targets)...", len(ULL_TARGETS)
+    )
 
     ts = datetime.now(timezone.utc).isoformat()
     # Build payload matching server-side ULLBroadcastRequest schema
@@ -634,11 +690,16 @@ def broadcast_to_ull(
         url = f"{API_BASE_URL}/api/v1/ull/broadcast"
         try:
             resp = requests.post(
-                url, json=target_payload, headers=target_headers, timeout=30,
+                url,
+                json=target_payload,
+                headers=target_headers,
+                timeout=30,
             )
             if resp.status_code in (200, 201, 202):
                 results[target] = "DELIVERED"
-                logger.info("  ULL -> %s: DELIVERED (HTTP %d)", target, resp.status_code)
+                logger.info(
+                    "  ULL -> %s: DELIVERED (HTTP %d)", target, resp.status_code
+                )
             else:
                 results[target] = f"HTTP_{resp.status_code}"
                 logger.warning("  ULL -> %s: HTTP %d", target, resp.status_code)
@@ -660,9 +721,7 @@ def broadcast_to_ull(
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,
-        "blockchain_anchor": generate_blockchain_hash(
-            f"ULL:{kore_id}:{uetr}:{amount}"
-        ),
+        "blockchain_anchor": generate_blockchain_hash(f"ULL:{kore_id}:{uetr}:{amount}"),
     }
 
 
@@ -709,25 +768,31 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/release",
-            json=release_payload, headers=get_auth_headers(release_payload), timeout=30,
+            json=release_payload,
+            headers=get_auth_headers(release_payload),
+            timeout=30,
         )
-        steps.append({
-            "step": "fund_release",
-            "status": (
-                "COMPLETED"
-                if resp.status_code in (200, 201, 202)
-                else f"HTTP_{resp.status_code}"
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "http_status": resp.status_code,
-        })
+        steps.append(
+            {
+                "step": "fund_release",
+                "status": (
+                    "COMPLETED"
+                    if resp.status_code in (200, 201, 202)
+                    else f"HTTP_{resp.status_code}"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "http_status": resp.status_code,
+            }
+        )
     except Exception as exc:
-        steps.append({
-            "step": "fund_release",
-            "status": "ATTEMPTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": str(exc),
-        })
+        steps.append(
+            {
+                "step": "fund_release",
+                "status": "ATTEMPTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc),
+            }
+        )
     logger.info("  Fund release: %s", steps[-1]["status"])
 
     # Step 2: Dissolve vault pairings (deployed: /api/v1/vault/dissolve-pairings)
@@ -741,25 +806,31 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/dissolve-pairings",
-            json=dissolve_payload, headers=get_auth_headers(dissolve_payload), timeout=30,
+            json=dissolve_payload,
+            headers=get_auth_headers(dissolve_payload),
+            timeout=30,
         )
-        steps.append({
-            "step": "dissolve_pairings",
-            "status": (
-                "COMPLETED"
-                if resp.status_code in (200, 201, 202)
-                else f"HTTP_{resp.status_code}"
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "preserved": list(PRESERVED_ACCOUNTS),
-        })
+        steps.append(
+            {
+                "step": "dissolve_pairings",
+                "status": (
+                    "COMPLETED"
+                    if resp.status_code in (200, 201, 202)
+                    else f"HTTP_{resp.status_code}"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "preserved": list(PRESERVED_ACCOUNTS),
+            }
+        )
     except Exception as exc:
-        steps.append({
-            "step": "dissolve_pairings",
-            "status": "ATTEMPTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": str(exc),
-        })
+        steps.append(
+            {
+                "step": "dissolve_pairings",
+                "status": "ATTEMPTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc),
+            }
+        )
     logger.info("  Dissolve pairings: %s", steps[-1]["status"])
 
     # Step 3: Master vault synchronization (deployed: /api/v1/vault/master-sync)
@@ -773,41 +844,49 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/master-sync",
-            json=sync_payload, headers=get_auth_headers(sync_payload), timeout=30,
+            json=sync_payload,
+            headers=get_auth_headers(sync_payload),
+            timeout=30,
         )
-        steps.append({
-            "step": "master_vault_sync",
-            "status": (
-                "COMPLETED"
-                if resp.status_code in (200, 201, 202)
-                else f"HTTP_{resp.status_code}"
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        steps.append(
+            {
+                "step": "master_vault_sync",
+                "status": (
+                    "COMPLETED"
+                    if resp.status_code in (200, 201, 202)
+                    else f"HTTP_{resp.status_code}"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
     except Exception as exc:
-        steps.append({
-            "step": "master_vault_sync",
-            "status": "ATTEMPTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": str(exc),
-        })
+        steps.append(
+            {
+                "step": "master_vault_sync",
+                "status": "ATTEMPTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc),
+            }
+        )
     logger.info("  Master vault sync: %s", steps[-1]["status"])
 
     # Step 4: ULL broadcast completion
     logger.info("Release Step 4: ULL broadcast...")
-    ull_result = broadcast_to_ull(
-        kore_id, uetr, amount, BankingRailType.PAYSHAP.value
+    ull_result = broadcast_to_ull(kore_id, uetr, amount, BankingRailType.PAYSHAP.value)
+    steps.append(
+        {
+            "step": "ull_broadcast",
+            "status": ull_result["status"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "delivered": ull_result["delivered"],
+            "total": ull_result["total"],
+        }
     )
-    steps.append({
-        "step": "ull_broadcast",
-        "status": ull_result["status"],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "delivered": ull_result["delivered"],
-        "total": ull_result["total"],
-    })
     logger.info(
         "  ULL broadcast: %s (%d/%d)",
-        ull_result["status"], ull_result["delivered"], ull_result["total"],
+        ull_result["status"],
+        ull_result["delivered"],
+        ull_result["total"],
     )
 
     # Step 5: Pairing reinstatement (deployed: /api/v1/vault/reinstate-pairings)
@@ -820,24 +899,30 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/vault/reinstate-pairings",
-            json=reinstate_payload, headers=get_auth_headers(reinstate_payload), timeout=30,
+            json=reinstate_payload,
+            headers=get_auth_headers(reinstate_payload),
+            timeout=30,
         )
-        steps.append({
-            "step": "reinstate_pairings",
-            "status": (
-                "COMPLETED"
-                if resp.status_code in (200, 201, 202)
-                else f"HTTP_{resp.status_code}"
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        steps.append(
+            {
+                "step": "reinstate_pairings",
+                "status": (
+                    "COMPLETED"
+                    if resp.status_code in (200, 201, 202)
+                    else f"HTTP_{resp.status_code}"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
     except Exception as exc:
-        steps.append({
-            "step": "reinstate_pairings",
-            "status": "ATTEMPTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": str(exc),
-        })
+        steps.append(
+            {
+                "step": "reinstate_pairings",
+                "status": "ATTEMPTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc),
+            }
+        )
     logger.info("  Pairing reinstatement: %s", steps[-1]["status"])
 
     # Step 6: Settlement confirmation (deployed: /api/v1/settlement/confirm)
@@ -854,38 +939,48 @@ def execute_release_workflow(
     try:
         resp = requests.post(
             f"{API_BASE_URL}/api/v1/settlement/confirm",
-            json=confirm_payload, headers=get_auth_headers(confirm_payload), timeout=30,
+            json=confirm_payload,
+            headers=get_auth_headers(confirm_payload),
+            timeout=30,
         )
-        steps.append({
-            "step": "settlement_confirmation",
-            "status": (
-                "CONFIRMED"
-                if resp.status_code in (200, 201, 202)
-                else f"HTTP_{resp.status_code}"
-            ),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        steps.append(
+            {
+                "step": "settlement_confirmation",
+                "status": (
+                    "CONFIRMED"
+                    if resp.status_code in (200, 201, 202)
+                    else f"HTTP_{resp.status_code}"
+                ),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
     except Exception as exc:
-        steps.append({
-            "step": "settlement_confirmation",
-            "status": "ATTEMPTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": str(exc),
-        })
+        steps.append(
+            {
+                "step": "settlement_confirmation",
+                "status": "ATTEMPTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "error": str(exc),
+            }
+        )
     logger.info("  Settlement confirmation: %s", steps[-1]["status"])
 
     # Step 7: Final ULL synchronization
     logger.info("Release Step 7: Final ULL synchronization...")
     final_ull = broadcast_to_ull(
-        kore_id, uetr, amount,
+        kore_id,
+        uetr,
+        amount,
         f"{BankingRailType.PAYSHAP.value}_RELEASE_FINAL",
     )
-    steps.append({
-        "step": "final_ull_sync",
-        "status": final_ull["status"],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "blockchain_anchor": final_ull["blockchain_anchor"],
-    })
+    steps.append(
+        {
+            "step": "final_ull_sync",
+            "status": final_ull["status"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "blockchain_anchor": final_ull["blockchain_anchor"],
+        }
+    )
     logger.info("  Final ULL sync: %s", final_ull["status"])
 
     return {
@@ -974,9 +1069,7 @@ def execute_kip_resync(
         }
 
     except ImportError:
-        logger.warning(
-            "KIP pack builder not available - saving raw payment data"
-        )
+        logger.warning("KIP pack builder not available - saving raw payment data")
         os.makedirs(output_dir, exist_ok=True)
         kip_file = os.path.join(output_dir, f"kip_payment_{safe_kore_id}.json")
         with open(kip_file, "w") as f:
@@ -1027,9 +1120,7 @@ class StandardBankPayShapPayment:
         self.dispatcher = RailDispatcher()
         self.results: Dict[str, Any] = {}
 
-    def log_step(
-        self, step: str, status: str, details: Dict[str, Any]
-    ) -> None:
+    def log_step(self, step: str, status: str, details: Dict[str, Any]) -> None:
         """Log an execution step."""
         entry = {
             "step": step,
@@ -1038,11 +1129,7 @@ class StandardBankPayShapPayment:
             "details": details,
         }
         self.execution_log.append(entry)
-        tag = (
-            "OK" if status == "SUCCESS"
-            else "FAIL" if status == "FAILED"
-            else "--"
-        )
+        tag = "OK" if status == "SUCCESS" else "FAIL" if status == "FAILED" else "--"
         print(f"  [{tag}] {step}: {details.get('message', '')}")
 
     # ------------------------------------------------------------------
@@ -1067,9 +1154,7 @@ class StandardBankPayShapPayment:
             uv_variants=UV_VARIANTS,
         )
 
-        all_connected = all(
-            r.get("connected") for r in init_results.values()
-        )
+        all_connected = all(r.get("connected") for r in init_results.values())
 
         self.log_step(
             "Initialize RailDispatcher",
@@ -1138,9 +1223,7 @@ class StandardBankPayShapPayment:
             amount=TRANSFER_AMOUNT,
             currency=TRANSFER_CURRENCY,
             payment_reference=TRANSFER_REFERENCE,
-            remittance_info=(
-                f"KORE-{self.kore_id} PayShap {TRANSFER_REFERENCE}"
-            ),
+            remittance_info=(f"KORE-{self.kore_id} PayShap {TRANSFER_REFERENCE}"),
             rail_type=BankingRailType.PAYSHAP,
             urgency="express",
             metadata={
@@ -1148,11 +1231,10 @@ class StandardBankPayShapPayment:
                 "payshap_proxy_type": "MSISDN",
                 "settlement_type": SETTLEMENT_TYPE,
                 "transfer_purpose": TRANSFER_PURPOSE,
-                "authorized_signers": [
-                    s["name"] for s in AUTHORIZED_SIGNERS
-                ],
+                "authorized_signers": [s["name"] for s in AUTHORIZED_SIGNERS],
                 "company": COMPANY_NAME,
                 "company_reg": COMPANY_REG_NO,
+                "golive_config": GOLIVE_CONFIG,
             },
         )
 
@@ -1192,9 +1274,7 @@ class StandardBankPayShapPayment:
         self.results["dispatch_response"] = response.to_dict()
         self.results["rail_payment_id"] = response.rail_payment_id
 
-        if response.status.value in (
-            "DISPATCHED", "ACKNOWLEDGED", "SETTLED"
-        ):
+        if response.status.value in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
             self.log_step(
                 "Dispatch PayShap Payment",
                 "SUCCESS",
@@ -1219,9 +1299,7 @@ class StandardBankPayShapPayment:
                 "Dispatch PayShap Payment",
                 "FAILED",
                 {
-                    "message": (
-                        f"Payment failed: {response.error_message}"
-                    ),
+                    "message": (f"Payment failed: {response.error_message}"),
                     "status": response.status.value,
                     "error_code": response.error_code,
                     "error_message": response.error_message,
@@ -1258,9 +1336,7 @@ class StandardBankPayShapPayment:
                         f"{fabric_result.get('transfer_id', 'N/A')}"
                     ),
                     "transfer_id": fabric_result.get("transfer_id"),
-                    "provider_reference": fabric_result.get(
-                        "provider_reference"
-                    ),
+                    "provider_reference": fabric_result.get("provider_reference"),
                 },
             )
             return True
@@ -1270,8 +1346,7 @@ class StandardBankPayShapPayment:
                 "DEFERRED",
                 {
                     "message": (
-                        "gRPC execution deferred - "
-                        "pipeline dispatch active"
+                        "gRPC execution deferred - " "pipeline dispatch active"
                     ),
                     "reason": fabric_result.get("error"),
                 },
@@ -1316,16 +1391,13 @@ class StandardBankPayShapPayment:
 
         self.results["settlement_status"] = status_response.to_dict()
 
-        if status_response.status.value in (
-            "SETTLED", "COMPLETED", "CONFIRMED"
-        ):
+        if status_response.status.value in ("SETTLED", "COMPLETED", "CONFIRMED"):
             self.log_step(
                 "Confirm PayShap Settlement",
                 "SUCCESS",
                 {
                     "message": (
-                        "Settlement confirmed: "
-                        f"{status_response.rail_status}"
+                        "Settlement confirmed: " f"{status_response.rail_status}"
                     ),
                     "status": status_response.status.value,
                     "settled_at": status_response.settled_at,
@@ -1339,8 +1411,7 @@ class StandardBankPayShapPayment:
                 "FAILED",
                 {
                     "message": (
-                        "Settlement not confirmed: "
-                        f"{status_response.status.value}"
+                        "Settlement not confirmed: " f"{status_response.status.value}"
                     ),
                     "error": status_response.error_message,
                 },
@@ -1411,8 +1482,7 @@ class StandardBankPayShapPayment:
             "SUCCESS",
             {
                 "message": (
-                    "Release workflow completed: "
-                    f"{release_result['release_id']}"
+                    "Release workflow completed: " f"{release_result['release_id']}"
                 ),
                 "release_id": release_result["release_id"],
                 "steps_completed": len(release_result["steps"]),
@@ -1494,9 +1564,7 @@ class StandardBankPayShapPayment:
                 "amount_formatted": format_currency(TRANSFER_AMOUNT),
                 "amount_in_words": amount_in_words(TRANSFER_AMOUNT),
                 "rail": BankingRailType.PAYSHAP.value,
-                "settlement_cycle": (
-                    BankingRailType.PAYSHAP.settlement_cycle
-                ),
+                "settlement_cycle": (BankingRailType.PAYSHAP.settlement_cycle),
                 "settlement_type": SETTLEMENT_TYPE,
                 "purpose": TRANSFER_PURPOSE,
             },
@@ -1511,32 +1579,23 @@ class StandardBankPayShapPayment:
                 "fee_estimate": 1.50,
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
+            "golive_config": GOLIVE_CONFIG,
             "lick_authentication": {
                 "variants": LICK_VARIANTS,
                 "uv_variants": UV_VARIANTS,
             },
-            "dispatch_response": self.results.get(
-                "dispatch_response", {}
-            ),
+            "dispatch_response": self.results.get("dispatch_response", {}),
             "fabric_grpc": self.results.get("fabric_grpc", {}),
-            "settlement_status": self.results.get(
-                "settlement_status", {}
-            ),
-            "confirmation_slip": self.results.get(
-                "confirmation_slip", {}
-            ),
-            "release_workflow": self.results.get(
-                "release_workflow", {}
-            ),
+            "settlement_status": self.results.get("settlement_status", {}),
+            "confirmation_slip": self.results.get("confirmation_slip", {}),
+            "release_workflow": self.results.get("release_workflow", {}),
             "kip_resync": self.results.get("kip_resync", {}),
             "dispatcher_health": self.dispatcher.health_check(),
             "dispatch_history": self.dispatcher.get_dispatch_history(),
             "execution_log": self.execution_log,
         }
 
-        output_file = os.path.join(
-            OUTPUT_DIR, "payshap_execution_summary.json"
-        )
+        output_file = os.path.join(OUTPUT_DIR, "payshap_execution_summary.json")
         with open(output_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
 
@@ -1559,10 +1618,7 @@ class StandardBankPayShapPayment:
         print("=" * 80)
         print("KORENET SA PAYMENT PIPELINE - PAYSHAP INSTANT PAYMENT")
         print("=" * 80)
-        print(
-            f"Date:        "
-            f"{self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}"
-        )
+        print(f"Date:        " f"{self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}")
         print(f"KoreID:      {self.kore_id}")
         print(f"UETR:        {self.uetr}")
         print(f"Amount:      {format_currency(TRANSFER_AMOUNT)}")
@@ -1615,38 +1671,20 @@ class StandardBankPayShapPayment:
         print(f"KoreID:              {self.kore_id}")
         print(f"UETR:                {self.uetr}")
         print(f"Amount:              {format_currency(TRANSFER_AMOUNT)}")
-        print(
-            f"Beneficiary:         "
-            f"{BENEFICIARY_ACCOUNT['accountName']}"
-        )
-        print(
-            f"PayShap ID:          "
-            f"{BENEFICIARY_ACCOUNT['payshapId']}"
-        )
+        print(f"Beneficiary:         " f"{BENEFICIARY_ACCOUNT['accountName']}")
+        print(f"PayShap ID:          " f"{BENEFICIARY_ACCOUNT['payshapId']}")
         print("Rail:                PayShap (Instant)")
         print(f"Settlement:          {SETTLEMENT_TYPE}")
         rail_pid = self.results.get("rail_payment_id", "N/A")
         print(f"Rail Payment ID:     {rail_pid}")
         dispatch = self.results.get("dispatch_response", {})
-        print(
-            f"Settlement Ref:      "
-            f"{dispatch.get('settlement_reference', 'N/A')}"
-        )
-        print(
-            f"Confirmation:        "
-            f"{dispatch.get('confirmation_number', 'N/A')}"
-        )
+        print(f"Settlement Ref:      " f"{dispatch.get('settlement_reference', 'N/A')}")
+        print(f"Confirmation:        " f"{dispatch.get('confirmation_number', 'N/A')}")
         print(f"Fee:                 R{dispatch.get('fee_amount', 0):.2f}")
         fabric = self.results.get("fabric_grpc", {})
-        print(
-            f"Fabric Transfer ID:  "
-            f"{fabric.get('transfer_id', 'N/A')}"
-        )
+        print(f"Fabric Transfer ID:  " f"{fabric.get('transfer_id', 'N/A')}")
         release = self.results.get("release_workflow", {})
-        print(
-            f"Release ID:          "
-            f"{release.get('release_id', 'N/A')}"
-        )
+        print(f"Release ID:          " f"{release.get('release_id', 'N/A')}")
         print(f"Output:              {output_file}")
         print("=" * 80)
 
@@ -1659,7 +1697,7 @@ class StandardBankPayShapPayment:
 
 
 def main() -> int:
-    """Execute R10,000 PayShap payment from Standard Bank Treasury."""
+    """Execute R3,000 PayShap payment from Standard Bank Treasury via GoLive Orchestrator T+0."""
     executor = StandardBankPayShapPayment()
     success = executor.execute()
     return 0 if success else 1
