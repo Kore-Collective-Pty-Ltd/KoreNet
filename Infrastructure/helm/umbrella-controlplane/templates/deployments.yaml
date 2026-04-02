@@ -32,6 +32,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
           {{- if .Values.keyVault.enabled }}
           env:
             {{- range .Values.keyVault.objects }}
@@ -102,6 +106,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
           resources:
             {{- toYaml .Values.resources.dashboard | nindent 12 }}
           livenessProbe:
@@ -149,6 +157,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
           {{- if .Values.keyVault.enabled }}
           env:
             {{- range .Values.keyVault.objects }}
@@ -219,6 +231,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: umbrella-config
+            {{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+            - configMapRef:
+                name: umbrella-bank-connectors-config
+            {{- end }}
           {{- if .Values.keyVault.enabled }}
           env:
             {{- range .Values.keyVault.objects }}
