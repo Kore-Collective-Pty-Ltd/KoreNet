@@ -553,7 +553,7 @@ def retry_request(
             backoff *= BACKOFF_MULTIPLIER
 
     # All retries exhausted
-    last_status = attempts[-1].get("http_status", "N/A") if attempts else "N/A"
+    last_status = attempts[-1].get("http_status") if attempts else None
     logger.error(
         "  %s: FAILED after %d attempts (last HTTP: %s)",
         step_name,
