@@ -115,7 +115,7 @@ BLACKSTONE_UK_CONFIG = {
     "jurisdiction": "England and Wales",
     "country_code": "GB",
     "registration_number": "09475253",
-    "date_of_incorporation": "2015-03-09",
+    "date_of_incorporation": "2015-03-06",
     "registered_address": {
         "street": "1 Concord Business Centre",
         "city": "London",
@@ -929,7 +929,7 @@ class BlackstoneUKTreasuryOrchestrator:
         self.operations_log: List[Dict[str, Any]] = []
 
         logger.info("=" * 80)
-        logger.info("BLACKSTONE UK INTERNATIONAL LIMITED - TREASURY ACCOUNT CREATION")
+        logger.info("BLACKSTONE UK INVESTMENTS LIMITED - TREASURY ACCOUNT CREATION")
         logger.info("=" * 80)
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"KoreID: {self.kore_id}")
