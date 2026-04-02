@@ -2,8 +2,8 @@
   "certificate_type": "TREASURY_BILL",
   "certificate_subtype": "GENESIS_COUPON_BEARING",
   "instrument_class": "SOVEREIGN_GENESIS_TREASURY_BILL",
-  "document_id_depository": "TBILL-DEP-CERT-8B1F552F98C6",
-  "document_id_custodial": "TBILL-CUS-CERT-0696E66BC242",
+  "document_id_depository": "TBILL-DEP-CERT-15F2DE41F96F",
+  "document_id_custodial": "TBILL-CUS-CERT-A11A80048D93",
   "tbill_id": "KORE-TBILL-GENESIS-001-20260402",
   "batch_id": "KORE-TBILL-GENESIS-20260402-50B",
   "bill_number": 1,
@@ -14,7 +14,7 @@
   "etr": "kore-tbill-20260402-50busd-genesis-kn3tbill",
   "coreledger_isin": "CLBK20260402KN3TBIL",
   "issue_number": "KORE-TBILL-20260402-001",
-  "instrument_kore_id": "KORE-TBILL-001-22BCD8A5",
+  "instrument_kore_id": "KORE-TBILL-001-C8C6EC3A",
   "title": "GENESIS TREASURY BILL",
   "subtitle": "Kore Nation - USD 50,000,000,000 - Genesis Sovereign - 10 Year Term",
   "issuer": {
@@ -133,124 +133,124 @@
     "custody_status": "IN_CUSTODY"
   },
   "release_codes": {
-    "certificate_hash": "3aa6bbf28f3b822565c4fbac883563e3e7f2776647b725838b0a799cfec9a450",
-    "settlement_transaction_id": "KESF-TBILL-SETTLE-001-a7727306",
-    "release_id": "REL-TBILL-001-bd6395eb",
-    "compliance_certificate_number": "CC-TBILL-001-a2db0ed6",
+    "certificate_hash": "80746d9ea6d9152b497c67c921015210222460e3844bfc6d5bcfdfdf901dabe3",
+    "settlement_transaction_id": "KESF-TBILL-SETTLE-001-45c26e81",
+    "release_id": "REL-TBILL-001-971582ab",
+    "compliance_certificate_number": "CC-TBILL-001-850ebc55",
     "pid_primary": "PID-TBILL-001-PRIMARY",
     "pid_secondary": "PID-TBILL-001-SECONDARY",
-    "verification_hash": "e8b1b12cfa15fd4a50e825e579c9de2214d0906b6d35131d224b615db8d0b57a"
+    "verification_hash": "54e880507c34343556318f5f3df10d629ad71a79c7433ca58f46be18cb56ce09"
   },
   "lick_authentication": {
     "total_variants": 27,
     "all_validated": true,
     "variants": {
       "standard": {
-        "signature": "3b0083875613606eab06cd04110f84eecb3420a767761614632851bb4753b2e6",
+        "signature": "1ff5d17b3c8218a2388ca4cc721316aa111ea3a935101176c735daacbc40b63d",
         "validated": true
       },
       "uv": {
-        "signature": "3b0083875613606eab06cd04110f84eecb3420a767761614632851bb4753b2e6",
+        "signature": "6f5a1dc58c3beba041d6270b751ba9bebce7299a8a346de70e0f92b5e904e9e5",
         "validated": true
       },
       "omniVision": {
-        "signature": "3b0083875613606eab06cd04110f84eecb3420a767761614632851bb4753b2e6",
+        "signature": "5f1a0b638605d9af0396dddce1e3bb662d8280b0a1e33a29509845ebe6be4510",
         "validated": true
       },
       "omegaCelestial": {
-        "signature": "3b0083875613606eab06cd04110f84eecb3420a767761614632851bb4753b2e6",
+        "signature": "614113344923d6bc66c9db199ff57dba7dc7602db909fc5d8bc7141119dc95e7",
         "validated": true
       },
       "omegaUltraPrimeInfinity": {
-        "signature": "3b0083875613606eab06cd04110f84eecb3420a767761614632851bb4753b2e6",
+        "signature": "e432466fe16500ad9d6ccc39c0861795e877997f651c03d9cd4d933df0b8f33a",
         "validated": true
       },
       "omegaCelestialSovereign0": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "084c04c2826c5a1d6ca01c90604b4abf7156a83346203e3463577350f11d72c7",
         "validated": true
       },
       "universal": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "283af465e09b662dd3ca464d791a087edff3fae991e5ec4598a497bf3a05129f",
         "validated": true
       },
       "sovereign": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "be4843fbac23dd8bfe14b0d1ba19b4a0dd6b602ecc9fbbcfd9db90d05f82191b",
         "validated": true
       },
       "quantum": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "49c8030df7b9a8b36bc0a0ceb573674274f979386af3011cd2cf466fd731653f",
         "validated": true
       },
       "audit": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "c79739aa752b469bcd9d8348fdb0988192af157e4dbeb6499c618df4b715569c",
         "validated": true
       },
       "global": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "13c91c215b539d7cb8aa6b6c55a619dd1bfede999f1183a408730fc62368361e",
         "validated": true
       },
       "omegaUltraInfinityPrime": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "82317417cc7cfd5be5cd252db25b633f83f78969d56216ccfb314f79e9a8964b",
         "validated": true
       },
       "infinite": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "ad8a38c4eb4dea750c54c1df1d1af9fe57a3034f9f2f9fcd73b6cc14a65036b2",
         "validated": true
       },
       "passport": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "c38cb8f69286a397c0cdbe79409de49c4f12ddb9770f42e5b50acb10eb383c49",
         "validated": true
       },
       "symbolic": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "a70ff89d12e3a93c87d834ce55e8affe418602471fd064b4cdb89f5cfc1d7943",
         "validated": true
       },
       "koreHQ": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "61ff02871edf0a57c2baf5df7f3bbd900c08f0830610c7abc66d43895af2fc7d",
         "validated": true
       },
       "kesf": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "907f4e10fa3df9f031cb037e07c3fae5356d5335c5c500128905deb59f89ddaa",
         "validated": true
       },
       "genesisCelestialUltraPrime": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "e19a99576a3ed3a68aa01c3be75e2040446aa9472fb280450adb4d15ee08f0a4",
         "validated": true
       },
       "genesisCelestialQuantum": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "06a2da51d0afd58213d7d8b72ecf5f1487289461cb53c89bfebd09261ed7bd76",
         "validated": true
       },
       "genesisCelestialSovereign": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "b52d7151fe831e1ef9ea370fedb7a8903de018207b1fa7e17d33c645b765a611",
         "validated": true
       },
       "genesisCelestialAudit": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "238167b1658508dc22ea95ddfd4efe1b94e3ddcf4203abeea611117f6792ff56",
         "validated": true
       },
       "genesisCelestialPassport": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "7f8acb1cfa7a43bfe49146fd263de49087c8ef1a54ca3d47fd9ceaac2fab514f",
         "validated": true
       },
       "genesisCelestialSymbolic": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "03a427d90a927980b6faca3efb76967847f8e16c69d0d8f26da9ee531ee7a7a9",
         "validated": true
       },
       "ultraPrimeAuditQuantum": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "03f55dc67ddfe316f17b4692e9fbf8eb892b41907ea4697c229d6916225063a8",
         "validated": true
       },
       "omegaPassportSymbolic": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "db5e1e1ca381269d55e93e4a04641287627cc316e488dfe169d6ea8a6b84d638",
         "validated": true
       },
       "transcendental": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "af3fe43115b6448eab3d1e00e06d8f9feca93537aed77026fc7aef0503de225a",
         "validated": true
       },
       "apexSovereign": {
-        "signature": "1b24d9d99ef80364dcce9ab5c960ba4e9244d8bea1d72e4592eb871e1f20f1e0",
+        "signature": "801437dd29e4c68519f95ccdcce7daba1aa3583a3fb1f3f494e24cb1979e2d2d",
         "validated": true
       }
     }
@@ -276,55 +276,55 @@
         "mode": "uv_standard",
         "depth": 1,
         "status": "EMITTED",
-        "event_id": "UV-902C529905D24E6A"
+        "event_id": "UV-FC5DD6761981469A"
       },
       {
         "mode": "uv_enhanced",
         "depth": 2,
         "status": "EMITTED",
-        "event_id": "UV-2E0080E4AB994CF1"
+        "event_id": "UV-64E527EAEE184CCE"
       },
       {
         "mode": "uv_omnivision",
         "depth": 3,
         "status": "EMITTED",
-        "event_id": "UV-453F1843F8FC4F24"
+        "event_id": "UV-A2BD6A3A2E384B45"
       },
       {
         "mode": "uv_celestial",
         "depth": 4,
         "status": "EMITTED",
-        "event_id": "UV-5C01E0C8B55D4DFE"
+        "event_id": "UV-FCAE0A6F7BCA4146"
       },
       {
         "mode": "uv_quantum",
         "depth": 5,
         "status": "EMITTED",
-        "event_id": "UV-BA91B6EDE9C2481A"
+        "event_id": "UV-6BABCA4D181B439F"
       },
       {
         "mode": "uv_sovereign",
         "depth": 6,
         "status": "EMITTED",
-        "event_id": "UV-A9AB1E8843EA4C0C"
+        "event_id": "UV-8371BBCBED41431F"
       },
       {
         "mode": "uv_global",
         "depth": 7,
         "status": "EMITTED",
-        "event_id": "UV-3308BF13FF2D4DD4"
+        "event_id": "UV-644C103187E847CE"
       },
       {
         "mode": "uv_military",
         "depth": 8,
         "status": "EMITTED",
-        "event_id": "UV-6828F1A12E334B66"
+        "event_id": "UV-A5B5CB1847894754"
       },
       {
         "mode": "novision",
         "depth": 0,
         "status": "EMITTED",
-        "event_id": "UV-7E159F321A1A4439"
+        "event_id": "UV-CDD670FCEBA44FDE"
       }
     ]
   },
@@ -354,10 +354,10 @@
       "date": "2026-04-02"
     }
   ],
-  "blockchain_anchor": "e8018127cdc4e07016f96ab3b865bb94ae4dd4cdbfbf8f7808a241b5096190be",
-  "uetr": "19a98c79b0df4238b08195bf72abc01f",
-  "batch_uetr": "29b5e184da83419495d0b510f3edf20e",
-  "escrow_id": "KESF-TBILL-001-87b34d15",
+  "blockchain_anchor": "332386eda4e113666821c9a72a333dc82f8dfa1677ae7c2e6777803e94a0f081",
+  "uetr": "8c7b8515057e4cf09f52610ae58417c0",
+  "batch_uetr": "62a99d17c2c2410e98ec5b77165db97f",
+  "escrow_id": "KESF-TBILL-001-41ec78be",
   "validation": {
     "isin_valid": true,
     "isin_format": "ISO 6166 Compliant",
@@ -373,7 +373,7 @@
     "isin_cusip_cross_reference": "VALID",
     "cusip_embedded_in_isin": true
   },
-  "created_at": "2026-04-02T09:20:48.207363+00:00",
+  "created_at": "2026-04-02T09:27:02.321663+00:00",
   "visibility_state": "SPENDABLE",
   "node_desk_status": "FINAL",
   "truthful_pipeline": true,

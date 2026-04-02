@@ -7,7 +7,7 @@
 SYSTEM:       KoreNet Sovereign Treasury v7.7.7 Omega Ultra
 TERMINAL:     KORE-TREASURY-ZA-TERMINAL-001
 OPERATOR:     BW Maiden Governor
-SESSION:      2026-04-02T09:20:48.207363+00:00
+SESSION:      2026-04-02T09:27:02.321663+00:00
 STATUS:       LIVE | PRODUCTION | FINAL | GENESIS
 
 ================================================================================
@@ -142,12 +142,12 @@ SETTLEMENT CONFIRMED: YES
   BLOCKCHAIN & SECURITY
 ================================================================================
 
-BLOCKCHAIN ANCHOR:  e8018127cdc4e07016f96ab3b865bb94ae4dd4cdbfbf8f7808a241b5096190be
-BATCH UETR:         29b5e184da83419495d0b510f3edf20e
-BILL UETR:          19a98c79b0df4238b08195bf72abc01f
-ESCROW ID:          KESF-TBILL-001-87b34d15
-CERTIFICATE HASH:   3aa6bbf28f3b822565c4fbac883563e3e7f2776647b725838b0a799cfec9a450
-VERIFICATION HASH:  e8b1b12cfa15fd4a50e825e579c9de2214d0906b6d35131d224b615db8d0b57a
+BLOCKCHAIN ANCHOR:  332386eda4e113666821c9a72a333dc82f8dfa1677ae7c2e6777803e94a0f081
+BATCH UETR:         62a99d17c2c2410e98ec5b77165db97f
+BILL UETR:          8c7b8515057e4cf09f52610ae58417c0
+ESCROW ID:          KESF-TBILL-001-41ec78be
+CERTIFICATE HASH:   80746d9ea6d9152b497c67c921015210222460e3844bfc6d5bcfdfdf901dabe3
+VERIFICATION HASH:  54e880507c34343556318f5f3df10d629ad71a79c7433ca58f46be18cb56ce09
 
 ================================================================================
   SIGNATORIES
@@ -167,5 +167,5 @@ GFO STATUS:        COMPLETED
 LAST MILE:         CLOSED
 TRUTHFUL PIPELINE: TRUE
 ================================================================================
-BLACKSCREEN CAPTURE COMPLETE | 2026-04-02T09:20:48.207363+00:00
+BLACKSCREEN CAPTURE COMPLETE | 2026-04-02T09:27:02.321663+00:00
 ================================================================================
