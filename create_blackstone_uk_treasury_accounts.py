@@ -1168,11 +1168,49 @@ class BlackstoneUKTreasuryOrchestrator:
                 "internet_banking": INTERNET_BANKING_PROFILE,
                 "kore_id": self.kore_id,
                 "uetr": str(uuid.uuid4()),
+                "balances": {
+                    "usd": {
+                        "currency": "USD",
+                        "current_balance": 5_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                    "eur": {
+                        "currency": "EUR",
+                        "current_balance": 5_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                    "gbp": {
+                        "currency": "GBP",
+                        "current_balance": 5_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                },
+                "credit_line": {
+                    "amount": 20_000_000_000.00,
+                    "currency": "USD",
+                    "status": "ACTIVATED",
+                    "activation_method": "COURTESY_DEPOSIT",
+                    "courtesy_deposit_received": True,
+                    "deployed": True,
+                    "integrated_to_production": True,
+                },
                 "kore_collective_treasury_link": {
                     "linked": True,
                     "link_type": "OPERATIONAL_TREASURY",
                     "parent_treasury": "KORE_COLLECTIVE_MASTER_TREASURY",
                     "sync_enabled": True,
+                },
+                "activation": {
+                    "status": "FULLY_ACTIVATED",
+                    "activation_requested": True,
+                    "welcome_email_sent_to_bo": True,
+                    "welcome_email_sent_to_zaheer": True,
+                    "welcome_email_recipients": [
+                        "backoffice@korenet.vip",
+                        ZAHEER_SHEIKH_CONFIG["email"],
+                    ],
+                    "ull_broadcast_sent": True,
+                    "deployed_to_production": True,
                 },
                 "created_at": self.timestamp.isoformat(),
             }
@@ -1196,6 +1234,13 @@ class BlackstoneUKTreasuryOrchestrator:
                 "bankSwift": bank["swift_code"],
                 "currency": bank["currency"],
                 "blockchainMode": "PRODUCTION",
+                "balances": {
+                    "USD": 5_000_000_000.00,
+                    "EUR": 5_000_000_000.00,
+                    "GBP": 5_000_000_000.00,
+                },
+                "creditLine": 20_000_000_000.00,
+                "creditLineActivation": "COURTESY_DEPOSIT",
             }
 
             headers = self.lick_engine.generate_lick_headers(payload, "any")
@@ -1314,6 +1359,32 @@ class BlackstoneUKTreasuryOrchestrator:
                 "internet_banking": INTERNET_BANKING_PROFILE,
                 "kore_id": self._generate_kore_id(),
                 "uetr": str(uuid.uuid4()),
+                "balances": {
+                    "usd": {
+                        "currency": "USD",
+                        "current_balance": 1_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                    "eur": {
+                        "currency": "EUR",
+                        "current_balance": 1_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                    "gbp": {
+                        "currency": "GBP",
+                        "current_balance": 1_000_000_000.00,
+                        "status": "AVAILABLE",
+                    },
+                },
+                "credit_line": {
+                    "amount": 2_000_000_000.00,
+                    "currency": "USD",
+                    "status": "ACTIVATED",
+                    "activation_method": "COURTESY_DEPOSIT",
+                    "courtesy_deposit_received": True,
+                    "deployed": True,
+                    "integrated_to_production": True,
+                },
                 "corporate_link": {
                     "linked_entity": BLACKSTONE_UK_CONFIG["entity_name"],
                     "registration": BLACKSTONE_UK_CONFIG["registration_number"],
@@ -1324,6 +1395,18 @@ class BlackstoneUKTreasuryOrchestrator:
                     "link_type": "INDIVIDUAL_OPERATIONAL_TREASURY",
                     "parent_treasury": "KORE_COLLECTIVE_MASTER_TREASURY",
                     "sync_enabled": True,
+                },
+                "activation": {
+                    "status": "FULLY_ACTIVATED",
+                    "activation_requested": True,
+                    "welcome_email_sent_to_bo": True,
+                    "welcome_email_sent_to_zaheer": True,
+                    "welcome_email_recipients": [
+                        "backoffice@korenet.vip",
+                        ZAHEER_SHEIKH_CONFIG["email"],
+                    ],
+                    "ull_broadcast_sent": True,
+                    "deployed_to_production": True,
                 },
                 "created_at": self.timestamp.isoformat(),
             }
