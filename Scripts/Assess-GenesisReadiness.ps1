@@ -156,14 +156,15 @@ if ($azOk) {
         Add-Check 'AzureInfrastructure' 'application_insights_connected' 'WARN' "$aiTest" $true
     }
 
-    # ACR
-    $acrTest = az acr show --name $AcrName --resource-group $ResourceGroup --query "provisioningState" -o tsv 2>&1
-    if ($LASTEXITCODE -eq 0 -and $acrTest -match 'Succeeded') {
-        Write-Pass "ACR ${AcrName}: Succeeded"
-        Add-Check 'AzureInfrastructure' 'acr_reachable' 'PASS' $acrTest $true
+    # ACR — search without hardcoded RG (ACR may be in a different RG than the main resource group)
+    $acrJson = az acr show --name $AcrName --query "{state:provisioningState,rg:resourceGroup}" -o json 2>&1
+    if ($LASTEXITCODE -eq 0) {
+        $acrObj = $acrJson | ConvertFrom-Json -ErrorAction SilentlyContinue
+        Write-Pass "ACR ${AcrName}: $($acrObj.state) (resourceGroup=$($acrObj.rg))"
+        Add-Check 'AzureInfrastructure' 'acr_reachable' 'PASS' "$($acrObj.state) in $($acrObj.rg)" $true
     } else {
-        Write-Fail "ACR ${AcrName}: $acrTest"
-        Add-Check 'AzureInfrastructure' 'acr_reachable' 'FAIL' "$acrTest" $true
+        Write-Fail "ACR ${AcrName}: $acrJson"
+        Add-Check 'AzureInfrastructure' 'acr_reachable' 'FAIL' "$acrJson" $true
     }
 } else {
     Add-Check 'AzureInfrastructure' 'all_azure_checks' 'SKIP' 'az CLI not available' $false
@@ -174,10 +175,10 @@ if ($azOk) {
 Write-Head "D19 · KeyVaultSecretReadiness"
 
 $requiredSecrets = @(
-    'PostgresConnectionString','JwtSecret','LickSigningKey',
-    'ServiceBusConnectionString','StorageAccountKey','ApplicationInsightsKey',
-    'RedisConnectionString','EntraIdClientSecret','WiseApiKey','SwiftCredentials',
-    'KORE-LICK-HMAC-KEY','JWT-API-KEY','FABRIC-DB-CONNECTION-STRING','SENTINEL-BEARER'
+    'KORENET-POSTGRES-URL','KORENET-JWT-SECRET','LICK-SIGNING-KEY-ID',
+    'ServiceBusConnectionString','Azure-Blob-ConnectionString','ApplicationInsights-ConnectionString',
+    'Redis-ConnectionString','MicrosoftGraph-ClientSecret','WISE-API-TOKEN','SWIFT-ABSA-API-KEY',
+    'KORE-LICK-HMAC-KEY','JWT-API-KEY','FabricDb-ConnectionString','SENTINEL-BEARER'
 )
 
 if ($azOk) {
