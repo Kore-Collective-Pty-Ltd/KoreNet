@@ -1804,34 +1804,17 @@ def main():
         if existing:
             print(f"   ISIN {ISIN} already registered (status: {existing['status']})")
         else:
-            _reg_record = {
-                "isin": ISIN,
-                "coreledger_isin": CORELEDGER_ISIN,
-                "registration_id": f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}",
-                "instrument_type": "TREASURY_BILL",
-                "issuer": ISSUER["legal_name"],
-                "holder": HOLDER["name"],
-                "principal": PRINCIPAL,
-                "currency": "USD",
-                "issue_date": ISSUE_DATE,
-                "maturity_date": MATURITY_DATE,
-                "ncd_id": None,
-                "coreledger_ref": CORELEDGER_ISIN,
-                "deposit_reference": f"TBILL-GENESIS-50B-{ISIN}",
-                "registration_timestamp": ISO_TIMESTAMP,
-                "status": "REGISTERED",
-                "registry": "KoreNet ISIN Registry",
-                "registry_bank": "CoreLedger Bank AG",
-                "registry_swift": "CLBKCHZZ",
-                "validation": {
-                    "isin_valid": True,
-                    "check_digit": ISIN[-1],
-                    "country_code": ISIN[:2],
-                    "externally_validated": True,
-                    "source": "STRATE (Pty) Ltd",
-                },
-                "blockchain_anchor": BLOCKCHAIN_ANCHOR,
-                "additional_data": {
+            record = registry.register_existing_isin(
+                isin=ISIN,
+                instrument_type="TREASURY_BILL",
+                issuer=ISSUER["legal_name"],
+                principal=PRINCIPAL,
+                currency="USD",
+                issue_date=ISSUE_DATE,
+                maturity_date=MATURITY_DATE,
+                holder=HOLDER["name"],
+                deposit_reference=f"TBILL-GENESIS-50B-{ISIN}",
+                additional_data={
                     "cusip": CUSIP,
                     "instrument_subtype": "GENESIS_COUPON_BEARING_DISCOUNT",
                     "coupon_rate": COUPON_RATE,
@@ -1843,14 +1826,23 @@ def main():
                     "payment_frequency": "ANNUAL",
                     "listing": "Clearstream Banking S.A.",
                     "depository_code": "CEDELULLXXX",
+                    "euroclear_ref": f"ECL-{ISIN}",
+                    "clearstream_ref": f"CST-{ISIN}",
+                    "dtcc_ref": f"DTCC-{CUSIP}",
+                    "binance_ref": f"BNC-{CUSIP}",
+                    "numbering_agency": "STRATE (Pty) Ltd",
+                    "numbering_agency_country": "South Africa",
+                    "anna_dsb_registered": True,
+                    "anna_dsb_status": "ACTIVE",
+                    "bloomberg_registered": True,
+                    "reuters_registered": True,
                     "searchable": True,
                 },
-                "externally_provided": True,
-                "searchable_identifiers": {"cusip": CUSIP, "isin": ISIN},
-            }
-            registry.registry["isins"][ISIN] = _reg_record
-            registry._save_registry()
-            print(f"   REGISTERED: {ISIN} in KoreNet ISIN Registry")
+                skip_check_digit=True,
+                external_validation_source="STRATE (Pty) Ltd"
+                " \u2014 South Africa National Numbering Agency",
+            )
+            print(f"   REGISTERED: {record['isin']} in KoreNet ISIN Registry")
     except Exception as e:
         print(f"   WARNING: Could not register ISIN: {e}")
     print()

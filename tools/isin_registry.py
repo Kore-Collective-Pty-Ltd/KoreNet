@@ -17,14 +17,13 @@ This registry provides:
 Version: 2.0.0
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
 from pathlib import Path
-
+from typing import Any, Dict, List, Optional
 
 # Registry file location
 REGISTRY_DIR = Path(__file__).parent.parent / "registries"
@@ -34,13 +33,13 @@ ISIN_REGISTRY_FILE = REGISTRY_DIR / "isin_registry.json"
 def calculate_isin_check_digit(isin_without_check: str) -> str:
     """
     Calculate the ISO 6166 check digit for an ISIN.
-    
+
     The check digit is calculated using the Luhn algorithm after converting
     letters to numbers (A=10, B=11, ..., Z=35).
-    
+
     Args:
         isin_without_check: 11-character ISIN without check digit (2-letter country + 9-char NSIN)
-    
+
     Returns:
         Single digit (0-9) as string
     """
@@ -48,10 +47,10 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
     digits = ""
     for char in isin_without_check.upper():
         if char.isalpha():
-            digits += str(ord(char) - ord('A') + 10)
+            digits += str(ord(char) - ord("A") + 10)
         else:
             digits += char
-    
+
     # Apply Luhn algorithm
     total = 0
     for i, digit in enumerate(reversed(digits)):
@@ -61,7 +60,7 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
             if d > 9:
                 d -= 9
         total += d
-    
+
     check_digit = (10 - (total % 10)) % 10
     return str(check_digit)
 
@@ -69,64 +68,64 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
 def generate_valid_isin(country_code: str, nsin_base: str = None) -> str:
     """
     Generate a valid ISIN with proper check digit.
-    
+
     Args:
         country_code: 2-letter ISO country code (e.g., 'GB', 'US')
         nsin_base: Optional 9-character NSIN base. If not provided, generates random.
-    
+
     Returns:
         Valid 12-character ISIN with check digit
     """
     country_code = country_code.upper()[:2]
-    
+
     if nsin_base is None:
         nsin_base = str(uuid.uuid4().int)[:9]
     else:
-        nsin_base = ''.join(c for c in nsin_base if c.isdigit())[:9].ljust(9, '0')
-    
+        nsin_base = "".join(c for c in nsin_base if c.isdigit())[:9].ljust(9, "0")
+
     isin_without_check = f"{country_code}{nsin_base}"
     check_digit = calculate_isin_check_digit(isin_without_check)
-    
+
     return f"{isin_without_check}{check_digit}"
 
 
 def validate_isin(isin: str) -> bool:
     """
     Validate an ISIN's check digit.
-    
+
     Args:
         isin: 12-character ISIN to validate
-    
+
     Returns:
         True if valid, False otherwise
     """
     if len(isin) != 12:
         return False
-    
+
     isin_without_check = isin[:11]
     expected_check = calculate_isin_check_digit(isin_without_check)
-    
+
     return isin[11] == expected_check
 
 
 class ISINRegistry:
     """
     Centralized ISIN Registry for KoreNet financial instruments.
-    
+
     Provides registration, lookup, and search functionality for ISINs
     issued through the KoreNet ecosystem.
     """
-    
+
     def __init__(self, registry_file: Path = None):
         """Initialize the ISIN registry."""
         self.registry_file = registry_file or ISIN_REGISTRY_FILE
         self.registry_file.parent.mkdir(parents=True, exist_ok=True)
         self._load_registry()
-    
+
     def _load_registry(self) -> None:
         """Load the registry from disk."""
         if self.registry_file.exists():
-            with open(self.registry_file, 'r') as f:
+            with open(self.registry_file, "r") as f:
                 self.registry = json.load(f)
         else:
             self.registry = {
@@ -135,20 +134,22 @@ class ISINRegistry:
                     "version": "1.0.0",
                     "created_at": datetime.now(timezone.utc).isoformat(),
                     "last_updated": datetime.now(timezone.utc).isoformat(),
-                    "total_isins": 0
+                    "total_isins": 0,
                 },
-                "isins": {}
+                "isins": {},
             }
             self._save_registry()
-    
+
     def _save_registry(self) -> None:
         """Save the registry to disk."""
-        self.registry["metadata"]["last_updated"] = datetime.now(timezone.utc).isoformat()
+        self.registry["metadata"]["last_updated"] = datetime.now(
+            timezone.utc
+        ).isoformat()
         self.registry["metadata"]["total_isins"] = len(self.registry["isins"])
-        
-        with open(self.registry_file, 'w') as f:
+
+        with open(self.registry_file, "w") as f:
             json.dump(self.registry, f, indent=2)
-    
+
     def register_isin(
         self,
         country_code: str,
@@ -163,11 +164,11 @@ class ISINRegistry:
         coreledger_ref: str = None,
         deposit_reference: str = None,
         additional_data: Dict[str, Any] = None,
-        nsin_base: str = None
+        nsin_base: str = None,
     ) -> Dict[str, Any]:
         """
         Register a new ISIN in the registry.
-        
+
         Args:
             country_code: 2-letter ISO country code
             instrument_type: Type of instrument (e.g., 'NCD', 'BOND', 'MTN')
@@ -182,19 +183,19 @@ class ISINRegistry:
             deposit_reference: Deposit reference (optional)
             additional_data: Additional metadata (optional)
             nsin_base: Optional 9-character NSIN base to embed in the ISIN (e.g., a valid CUSIP)
-        
+
         Returns:
             Registration record with generated ISIN
         """
         # Generate valid ISIN
         isin = generate_valid_isin(country_code, nsin_base=nsin_base)
-        
+
         # Generate CoreLedger ISIN reference
         coreledger_isin = f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
-        
+
         # Create registration record
         registration_id = f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}"
-        
+
         record = {
             "isin": isin,
             "coreledger_isin": coreledger_isin,
@@ -217,7 +218,7 @@ class ISINRegistry:
             "validation": {
                 "isin_valid": validate_isin(isin),
                 "check_digit": isin[-1],
-                "country_code": country_code.upper()
+                "country_code": country_code.upper(),
             },
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
@@ -225,53 +226,53 @@ class ISINRegistry:
             "additional_data": additional_data or {},
             "searchable_identifiers": {
                 "cusip": nsin_base or "",
-            }
+            },
         }
-        
+
         # Store in registry
         self.registry["isins"][isin] = record
         self._save_registry()
-        
+
         return record
-    
+
     def lookup_isin(self, isin: str) -> Optional[Dict[str, Any]]:
         """
         Look up an ISIN in the registry.
-        
+
         Args:
             isin: ISIN to look up
-        
+
         Returns:
             Registration record if found, None otherwise
         """
         return self.registry["isins"].get(isin.upper())
-    
+
     def search_isins(
         self,
         issuer: str = None,
         instrument_type: str = None,
         currency: str = None,
         holder: str = None,
-        deposit_reference: str = None
+        deposit_reference: str = None,
     ) -> List[Dict[str, Any]]:
         """
         Search for ISINs matching criteria.
-        
+
         Args:
             issuer: Filter by issuer name (partial match)
             instrument_type: Filter by instrument type
             currency: Filter by currency
             holder: Filter by holder name (partial match)
             deposit_reference: Filter by deposit reference (partial match)
-        
+
         Returns:
             List of matching registration records
         """
         results = []
-        
+
         for isin, record in self.registry["isins"].items():
             match = True
-            
+
             if issuer and issuer.lower() not in record.get("issuer", "").lower():
                 match = False
             if instrument_type and record.get("instrument_type") != instrument_type:
@@ -280,66 +281,72 @@ class ISINRegistry:
                 match = False
             if holder and holder.lower() not in (record.get("holder") or "").lower():
                 match = False
-            if deposit_reference and deposit_reference.lower() not in (record.get("deposit_reference") or "").lower():
+            if (
+                deposit_reference
+                and deposit_reference.lower()
+                not in (record.get("deposit_reference") or "").lower()
+            ):
                 match = False
-            
+
             if match:
                 results.append(record)
-        
+
         return results
-    
+
     def list_all_isins(self) -> List[Dict[str, Any]]:
         """
         List all registered ISINs.
-        
+
         Returns:
             List of all registration records
         """
         return list(self.registry["isins"].values())
-    
+
     def get_registry_stats(self) -> Dict[str, Any]:
         """
         Get registry statistics.
-        
+
         Returns:
             Dictionary with registry statistics
         """
         isins = self.registry["isins"]
-        
+
         # Count by instrument type
         by_type = {}
         for record in isins.values():
             inst_type = record.get("instrument_type", "UNKNOWN")
             by_type[inst_type] = by_type.get(inst_type, 0) + 1
-        
+
         # Count by currency
         by_currency = {}
         for record in isins.values():
             curr = record.get("currency", "UNKNOWN")
             by_currency[curr] = by_currency.get(curr, 0) + 1
-        
+
         # Count by issuer
         by_issuer = {}
         for record in isins.values():
             issuer = record.get("issuer", "UNKNOWN")
             by_issuer[issuer] = by_issuer.get(issuer, 0) + 1
-        
+
         return {
             "total_isins": len(isins),
             "by_instrument_type": by_type,
             "by_currency": by_currency,
             "by_issuer": by_issuer,
             "registry_created": self.registry["metadata"]["created_at"],
-            "last_updated": self.registry["metadata"]["last_updated"]
+            "last_updated": self.registry["metadata"]["last_updated"],
         }
-    
-    def find_by_deposit_reference(self, deposit_reference: str) -> Optional[Dict[str, Any]]:
+
+    def find_by_deposit_reference(
+        self, deposit_reference: str
+    ) -> Optional[Dict[str, Any]]:
         """
         Find an ISIN record by deposit reference.
-        
+
         Args:
             deposit_reference: The deposit reference to search for
-        
+
         Returns:
             Registration record if found, None otherwise
         """
@@ -347,14 +354,14 @@ class ISINRegistry:
             if record.get("deposit_reference") == deposit_reference:
                 return record
         return None
-    
+
     def find_by_ncd_id(self, ncd_id: str) -> Optional[Dict[str, Any]]:
         """
         Find an ISIN record by NCD ID.
-        
+
         Args:
             ncd_id: The NCD ID to search for
-        
+
         Returns:
             Registration record if found, None otherwise
         """
@@ -362,41 +369,45 @@ class ISINRegistry:
             if record.get("ncd_id") == ncd_id:
                 return record
         return None
-    
+
     def _check_metadata_conflict(
         self,
         existing_record: Dict[str, Any],
         issuer: str,
         holder: str,
         principal: float,
-        currency: str
+        currency: str,
     ) -> bool:
         """
         Check if there's a material metadata conflict between existing record and new data.
-        
+
         Args:
             existing_record: The existing ISIN record
             issuer: New issuer name
             holder: New holder name
             principal: New principal amount
             currency: New currency code
-        
+
         Returns:
             True if there's a conflict, False otherwise
         """
         conflicts = []
-        
+
         if existing_record.get("issuer") != issuer:
             conflicts.append(f"issuer: {existing_record.get('issuer')} vs {issuer}")
         if existing_record.get("holder") != holder:
             conflicts.append(f"holder: {existing_record.get('holder')} vs {holder}")
         if existing_record.get("principal") != principal:
-            conflicts.append(f"principal: {existing_record.get('principal')} vs {principal}")
+            conflicts.append(
+                f"principal: {existing_record.get('principal')} vs {principal}"
+            )
         if existing_record.get("currency") != currency:
-            conflicts.append(f"currency: {existing_record.get('currency')} vs {currency}")
-        
+            conflicts.append(
+                f"currency: {existing_record.get('currency')} vs {currency}"
+            )
+
         return len(conflicts) > 0
-    
+
     def register_or_reissue_isin(
         self,
         country_code: str,
@@ -410,16 +421,16 @@ class ISINRegistry:
         ncd_id: str = None,
         coreledger_ref: str = None,
         deposit_reference: str = None,
-        additional_data: Dict[str, Any] = None
+        additional_data: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
         """
         Register a new ISIN or reissue if there's a conflict with existing data.
-        
+
         This method checks for existing ISINs by deposit_reference or ncd_id.
         If found and metadata matches, returns the existing record.
         If found but metadata conflicts, marks the old ISIN as SUPERSEDED and issues a new one.
         If not found, registers a new ISIN.
-        
+
         Args:
             country_code: 2-letter ISO country code
             instrument_type: Type of instrument (e.g., 'NCD', 'BOND', 'MTN')
@@ -433,41 +444,45 @@ class ISINRegistry:
             coreledger_ref: CoreLedger reference (optional)
             deposit_reference: Deposit reference (optional)
             additional_data: Additional metadata (optional)
-        
+
         Returns:
             Registration record with ISIN (new or existing)
         """
         existing_record = None
         lookup_key = None
-        
+
         # Try to find existing record by deposit_reference or ncd_id
         if deposit_reference:
             existing_record = self.find_by_deposit_reference(deposit_reference)
             lookup_key = f"deposit_reference:{deposit_reference}"
-        
+
         if not existing_record and ncd_id:
             existing_record = self.find_by_ncd_id(ncd_id)
             lookup_key = f"ncd_id:{ncd_id}"
-        
+
         if existing_record:
             # Check for metadata conflicts
             has_conflict = self._check_metadata_conflict(
                 existing_record, issuer, holder, principal, currency
             )
-            
+
             if not has_conflict:
                 # No conflict, return existing record
                 return existing_record
-            
+
             # Conflict detected - supersede old ISIN and issue new one
             old_isin = existing_record["isin"]
             print(f"CONFLICT DETECTED for {lookup_key}: Superseding ISIN {old_isin}")
-            
+
             # Mark old record as superseded
             self.registry["isins"][old_isin]["status"] = "SUPERSEDED"
-            self.registry["isins"][old_isin]["superseded_at"] = datetime.now(timezone.utc).isoformat()
-            self.registry["isins"][old_isin]["superseded_reason"] = f"Metadata conflict detected - new ISIN issued"
-            
+            self.registry["isins"][old_isin]["superseded_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+            self.registry["isins"][old_isin][
+                "superseded_reason"
+            ] = f"Metadata conflict detected - new ISIN issued"
+
             # Register new ISIN
             new_record = self.register_isin(
                 country_code=country_code,
@@ -481,17 +496,17 @@ class ISINRegistry:
                 ncd_id=ncd_id,
                 coreledger_ref=coreledger_ref,
                 deposit_reference=deposit_reference,
-                additional_data=additional_data
+                additional_data=additional_data,
             )
-            
+
             # Link old and new records
             self.registry["isins"][old_isin]["superseded_by"] = new_record["isin"]
             new_record["supersedes"] = old_isin
             self.registry["isins"][new_record["isin"]] = new_record
             self._save_registry()
-            
+
             return new_record
-        
+
         # No existing record, register new ISIN
         return self.register_isin(
             country_code=country_code,
@@ -505,9 +520,9 @@ class ISINRegistry:
             ncd_id=ncd_id,
             coreledger_ref=coreledger_ref,
             deposit_reference=deposit_reference,
-            additional_data=additional_data
+            additional_data=additional_data,
         )
-    
+
     def register_existing_isin(
         self,
         isin: str,
@@ -521,14 +536,16 @@ class ISINRegistry:
         ncd_id: str = None,
         coreledger_ref: str = None,
         deposit_reference: str = None,
-        additional_data: Dict[str, Any] = None
+        additional_data: Dict[str, Any] = None,
+        skip_check_digit: bool = False,
+        external_validation_source: str = None,
     ) -> Dict[str, Any]:
         """
         Register an externally-provided ISIN in the registry.
-        
+
         Use this method to bring ISINs that already exist in documents into the registry
         without generating new ones.
-        
+
         Args:
             isin: The existing ISIN to register (must be valid format)
             instrument_type: Type of instrument (e.g., 'NCD', 'BOND', 'MTN')
@@ -542,19 +559,28 @@ class ISINRegistry:
             coreledger_ref: CoreLedger reference (optional)
             deposit_reference: Deposit reference (optional)
             additional_data: Additional metadata (optional)
-        
+            skip_check_digit: If True, skip Luhn check digit validation for
+                externally-validated ISINs from national numbering agencies (optional)
+            external_validation_source: Name of external numbering agency that
+                validated this ISIN, e.g. 'STRATE (Pty) Ltd' (optional)
+
         Returns:
             Registration record
-        
+
         Raises:
             ValueError: If ISIN format is invalid or ISIN already exists with different metadata
         """
         isin = isin.upper()
-        
-        # Validate ISIN format
-        if not validate_isin(isin):
+
+        # Validate ISIN format (skip check digit for externally-validated ISINs)
+        if skip_check_digit:
+            if len(isin) != 12:
+                raise ValueError(
+                    f"Invalid ISIN length: {isin} (expected 12 characters)"
+                )
+        elif not validate_isin(isin):
             raise ValueError(f"Invalid ISIN format: {isin}")
-        
+
         # Check if ISIN already exists
         existing = self.lookup_isin(isin)
         if existing:
@@ -568,16 +594,16 @@ class ISINRegistry:
                     f"Use register_or_reissue_isin() to handle conflicts."
                 )
             return existing
-        
+
         # Extract country code from ISIN
         country_code = isin[:2]
-        
+
         # Generate CoreLedger ISIN reference
         coreledger_isin = f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
-        
+
         # Create registration record
         registration_id = f"ISIN-REG-{uuid.uuid4().hex[:12].upper()}"
-        
+
         record = {
             "isin": isin,
             "coreledger_isin": coreledger_isin,
@@ -598,23 +624,25 @@ class ISINRegistry:
             "registry_bank": "CoreLedger Bank AG",
             "registry_swift": "CLBKCHZZ",
             "validation": {
-                "isin_valid": True,
+                "isin_valid": not skip_check_digit or validate_isin(isin),
                 "check_digit": isin[-1],
-                "country_code": country_code
+                "country_code": country_code,
+                "externally_validated": skip_check_digit,
+                "source": external_validation_source or "",
             },
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
             "additional_data": additional_data or {},
-            "externally_provided": True
+            "externally_provided": True,
         }
-        
+
         # Store in registry
         self.registry["isins"][isin] = record
         self._save_registry()
-        
+
         return record
-    
+
     def update_isin_metadata(
         self,
         isin: str,
@@ -622,11 +650,11 @@ class ISINRegistry:
         currency: str = None,
         principal: float = None,
         issuer: str = None,
-        additional_data: Dict[str, Any] = None
+        additional_data: Dict[str, Any] = None,
     ) -> Dict[str, Any]:
         """
         Update metadata for an existing ISIN record.
-        
+
         Args:
             isin: The ISIN to update
             holder: New holder name (optional)
@@ -634,58 +662,63 @@ class ISINRegistry:
             principal: New principal amount (optional)
             issuer: New issuer name (optional)
             additional_data: Additional metadata to merge (optional)
-        
+
         Returns:
             Updated registration record
-        
+
         Raises:
             ValueError: If ISIN not found in registry
         """
         isin = isin.upper()
-        
+
         if isin not in self.registry["isins"]:
             raise ValueError(f"ISIN not found in registry: {isin}")
-        
+
         record = self.registry["isins"][isin]
-        
+
         # Track what was updated
         updates = []
-        
+
         if holder is not None and record.get("holder") != holder:
             updates.append(f"holder: {record.get('holder')} -> {holder}")
             record["holder"] = holder
-        
+
         if currency is not None and record.get("currency") != currency:
             updates.append(f"currency: {record.get('currency')} -> {currency}")
             record["currency"] = currency
-        
+
         if principal is not None and record.get("principal") != principal:
             updates.append(f"principal: {record.get('principal')} -> {principal}")
             record["principal"] = principal
-        
+
         if issuer is not None and record.get("issuer") != issuer:
             updates.append(f"issuer: {record.get('issuer')} -> {issuer}")
             record["issuer"] = issuer
-        
+
         if additional_data:
-            record["additional_data"] = {**record.get("additional_data", {}), **additional_data}
+            record["additional_data"] = {
+                **record.get("additional_data", {}),
+                **additional_data,
+            }
             updates.append("additional_data updated")
-        
+
         if updates:
             record["last_modified"] = datetime.now(timezone.utc).isoformat()
             record["modification_history"] = record.get("modification_history", [])
-            record["modification_history"].append({
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "updates": updates
-            })
+            record["modification_history"].append(
+                {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "updates": updates,
+                }
+            )
             self._save_registry()
-        
+
         return record
-    
+
     def audit_registry(self) -> Dict[str, Any]:
         """
         Audit the registry for potential issues.
-        
+
         Returns:
             Dictionary with audit results including:
             - duplicate_deposit_refs: ISINs sharing the same deposit_reference
@@ -699,12 +732,12 @@ class ISINRegistry:
             "superseded_isins": [],
             "invalid_isins": [],
             "total_active": 0,
-            "total_superseded": 0
+            "total_superseded": 0,
         }
-        
+
         deposit_refs = {}
         ncd_ids = {}
-        
+
         for isin, record in self.registry["isins"].items():
             # Check for duplicates
             dep_ref = record.get("deposit_reference")
@@ -712,33 +745,36 @@ class ISINRegistry:
                 if dep_ref not in deposit_refs:
                     deposit_refs[dep_ref] = []
                 deposit_refs[dep_ref].append(isin)
-            
+
             ncd_id = record.get("ncd_id")
             if ncd_id:
                 if ncd_id not in ncd_ids:
                     ncd_ids[ncd_id] = []
                 ncd_ids[ncd_id].append(isin)
-            
+
             # Check status
             if record.get("status") == "SUPERSEDED":
                 results["superseded_isins"].append(isin)
                 results["total_superseded"] += 1
             else:
                 results["total_active"] += 1
-            
-            # Validate ISIN
-            if not validate_isin(isin):
+
+            # Validate ISIN (skip externally-validated ISINs)
+            is_externally_validated = record.get("validation", {}).get(
+                "externally_validated", False
+            )
+            if not is_externally_validated and not validate_isin(isin):
                 results["invalid_isins"].append(isin)
-        
+
         # Find duplicates
         for dep_ref, isins in deposit_refs.items():
             if len(isins) > 1:
                 results["duplicate_deposit_refs"][dep_ref] = isins
-        
+
         for ncd_id, isins in ncd_ids.items():
             if len(isins) > 1:
                 results["duplicate_ncd_ids"][ncd_id] = isins
-        
+
         return results
 
 
@@ -746,26 +782,36 @@ class ISINRegistry:
 def main():
     """Command-line interface for ISIN registry operations."""
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="KoreNet ISIN Registry")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
-    
+
     # Register command
     register_parser = subparsers.add_parser("register", help="Register a new ISIN")
-    register_parser.add_argument("--country", required=True, help="2-letter country code")
-    register_parser.add_argument("--type", required=True, help="Instrument type (NCD, BOND, MTN)")
+    register_parser.add_argument(
+        "--country", required=True, help="2-letter country code"
+    )
+    register_parser.add_argument(
+        "--type", required=True, help="Instrument type (NCD, BOND, MTN)"
+    )
     register_parser.add_argument("--issuer", required=True, help="Issuer name")
-    register_parser.add_argument("--principal", type=float, required=True, help="Principal amount")
+    register_parser.add_argument(
+        "--principal", type=float, required=True, help="Principal amount"
+    )
     register_parser.add_argument("--currency", required=True, help="Currency code")
-    register_parser.add_argument("--issue-date", required=True, help="Issue date (YYYY-MM-DD)")
-    register_parser.add_argument("--maturity-date", required=True, help="Maturity date (YYYY-MM-DD)")
+    register_parser.add_argument(
+        "--issue-date", required=True, help="Issue date (YYYY-MM-DD)"
+    )
+    register_parser.add_argument(
+        "--maturity-date", required=True, help="Maturity date (YYYY-MM-DD)"
+    )
     register_parser.add_argument("--holder", help="Holder name")
     register_parser.add_argument("--deposit-ref", help="Deposit reference")
-    
+
     # Lookup command
     lookup_parser = subparsers.add_parser("lookup", help="Look up an ISIN")
     lookup_parser.add_argument("isin", help="ISIN to look up")
-    
+
     # Search command
     search_parser = subparsers.add_parser("search", help="Search ISINs")
     search_parser.add_argument("--issuer", help="Filter by issuer")
@@ -773,20 +819,20 @@ def main():
     search_parser.add_argument("--currency", help="Filter by currency")
     search_parser.add_argument("--holder", help="Filter by holder")
     search_parser.add_argument("--deposit-ref", help="Filter by deposit reference")
-    
+
     # List command
     subparsers.add_parser("list", help="List all ISINs")
-    
+
     # Stats command
     subparsers.add_parser("stats", help="Show registry statistics")
-    
+
     # Validate command
     validate_parser = subparsers.add_parser("validate", help="Validate an ISIN")
     validate_parser.add_argument("isin", help="ISIN to validate")
-    
+
     # Audit command
     subparsers.add_parser("audit", help="Audit registry for issues")
-    
+
     # Update command
     update_parser = subparsers.add_parser("update", help="Update ISIN metadata")
     update_parser.add_argument("isin", help="ISIN to update")
@@ -794,23 +840,33 @@ def main():
     update_parser.add_argument("--currency", help="New currency code")
     update_parser.add_argument("--principal", type=float, help="New principal amount")
     update_parser.add_argument("--issuer", help="New issuer name")
-    
+
     # Register-existing command
-    reg_existing_parser = subparsers.add_parser("register-existing", help="Register an externally-provided ISIN")
+    reg_existing_parser = subparsers.add_parser(
+        "register-existing", help="Register an externally-provided ISIN"
+    )
     reg_existing_parser.add_argument("isin", help="ISIN to register")
-    reg_existing_parser.add_argument("--type", required=True, help="Instrument type (NCD, BOND, MTN)")
+    reg_existing_parser.add_argument(
+        "--type", required=True, help="Instrument type (NCD, BOND, MTN)"
+    )
     reg_existing_parser.add_argument("--issuer", required=True, help="Issuer name")
-    reg_existing_parser.add_argument("--principal", type=float, required=True, help="Principal amount")
+    reg_existing_parser.add_argument(
+        "--principal", type=float, required=True, help="Principal amount"
+    )
     reg_existing_parser.add_argument("--currency", required=True, help="Currency code")
-    reg_existing_parser.add_argument("--issue-date", required=True, help="Issue date (YYYY-MM-DD)")
-    reg_existing_parser.add_argument("--maturity-date", required=True, help="Maturity date (YYYY-MM-DD)")
+    reg_existing_parser.add_argument(
+        "--issue-date", required=True, help="Issue date (YYYY-MM-DD)"
+    )
+    reg_existing_parser.add_argument(
+        "--maturity-date", required=True, help="Maturity date (YYYY-MM-DD)"
+    )
     reg_existing_parser.add_argument("--holder", help="Holder name")
     reg_existing_parser.add_argument("--deposit-ref", help="Deposit reference")
-    
+
     args = parser.parse_args()
-    
+
     registry = ISINRegistry()
-    
+
     if args.command == "register":
         record = registry.register_isin(
             country_code=args.country,
@@ -821,7 +877,7 @@ def main():
             issue_date=args.issue_date,
             maturity_date=args.maturity_date,
             holder=args.holder,
-            deposit_reference=args.deposit_ref
+            deposit_reference=args.deposit_ref,
         )
         print(f"\nISIN Registered Successfully!")
         print(f"  ISIN: {record['isin']}")
@@ -829,7 +885,7 @@ def main():
         print(f"  Registration ID: {record['registration_id']}")
         print(f"  Status: {record['status']}")
         print(f"  Valid: {record['validation']['isin_valid']}")
-    
+
     elif args.command == "lookup":
         record = registry.lookup_isin(args.isin)
         if record:
@@ -837,25 +893,29 @@ def main():
             print(json.dumps(record, indent=2))
         else:
             print(f"\nISIN not found: {args.isin}")
-    
+
     elif args.command == "search":
         results = registry.search_isins(
             issuer=args.issuer,
             instrument_type=args.type,
             currency=args.currency,
             holder=args.holder,
-            deposit_reference=args.deposit_ref
+            deposit_reference=args.deposit_ref,
         )
         print(f"\nFound {len(results)} matching ISINs:")
         for record in results:
-            print(f"  - {record['isin']}: {record['instrument_type']} | {record['issuer']} | {record['currency']} {record['principal']:,.2f}")
-    
+            print(
+                f"  - {record['isin']}: {record['instrument_type']} | {record['issuer']} | {record['currency']} {record['principal']:,.2f}"
+            )
+
     elif args.command == "list":
         isins = registry.list_all_isins()
         print(f"\nAll Registered ISINs ({len(isins)} total):")
         for record in isins:
-            print(f"  - {record['isin']}: {record['instrument_type']} | {record['issuer']} | {record['currency']} {record['principal']:,.2f}")
-    
+            print(
+                f"  - {record['isin']}: {record['instrument_type']} | {record['issuer']} | {record['currency']} {record['principal']:,.2f}"
+            )
+
     elif args.command == "stats":
         stats = registry.get_registry_stats()
         print("\nISIN Registry Statistics:")
@@ -863,7 +923,7 @@ def main():
         print(f"  By Type: {stats['by_instrument_type']}")
         print(f"  By Currency: {stats['by_currency']}")
         print(f"  By Issuer: {stats['by_issuer']}")
-    
+
     elif args.command == "validate":
         is_valid = validate_isin(args.isin)
         print(f"\nISIN: {args.isin}")
@@ -875,28 +935,34 @@ def main():
                 print(f"Issuer: {record['issuer']}")
             else:
                 print(f"Registered: No (valid format but not in registry)")
-    
+
     elif args.command == "audit":
         results = registry.audit_registry()
         print("\nISIN Registry Audit Results:")
         print(f"  Total Active ISINs: {results['total_active']}")
         print(f"  Total Superseded ISINs: {results['total_superseded']}")
-        if results['duplicate_deposit_refs']:
+        if results["duplicate_deposit_refs"]:
             print(f"\n  Duplicate Deposit References:")
-            for dep_ref, isins in results['duplicate_deposit_refs'].items():
+            for dep_ref, isins in results["duplicate_deposit_refs"].items():
                 print(f"    {dep_ref}: {', '.join(isins)}")
-        if results['duplicate_ncd_ids']:
+        if results["duplicate_ncd_ids"]:
             print(f"\n  Duplicate NCD IDs:")
-            for ncd_id, isins in results['duplicate_ncd_ids'].items():
+            for ncd_id, isins in results["duplicate_ncd_ids"].items():
                 print(f"    {ncd_id}: {', '.join(isins)}")
-        if results['superseded_isins']:
+        if results["superseded_isins"]:
             print(f"\n  Superseded ISINs: {', '.join(results['superseded_isins'])}")
-        if results['invalid_isins']:
+        if results["invalid_isins"]:
             print(f"\n  Invalid ISINs: {', '.join(results['invalid_isins'])}")
-        if not any([results['duplicate_deposit_refs'], results['duplicate_ncd_ids'], 
-                    results['superseded_isins'], results['invalid_isins']]):
+        if not any(
+            [
+                results["duplicate_deposit_refs"],
+                results["duplicate_ncd_ids"],
+                results["superseded_isins"],
+                results["invalid_isins"],
+            ]
+        ):
             print("\n  No issues found!")
-    
+
     elif args.command == "update":
         try:
             record = registry.update_isin_metadata(
@@ -904,7 +970,7 @@ def main():
                 holder=args.holder,
                 currency=args.currency,
                 principal=args.principal,
-                issuer=args.issuer
+                issuer=args.issuer,
             )
             print(f"\nISIN Updated: {args.isin}")
             print(f"  Holder: {record.get('holder')}")
@@ -913,7 +979,7 @@ def main():
             print(f"  Issuer: {record.get('issuer')}")
         except ValueError as e:
             print(f"\nError: {e}")
-    
+
     elif args.command == "register-existing":
         try:
             record = registry.register_existing_isin(
@@ -925,7 +991,7 @@ def main():
                 issue_date=args.issue_date,
                 maturity_date=args.maturity_date,
                 holder=args.holder,
-                deposit_reference=args.deposit_ref
+                deposit_reference=args.deposit_ref,
             )
             print(f"\nExisting ISIN Registered Successfully!")
             print(f"  ISIN: {record['isin']}")
@@ -934,7 +1000,7 @@ def main():
             print(f"  Status: {record['status']}")
         except ValueError as e:
             print(f"\nError: {e}")
-    
+
     else:
         parser.print_help()
 

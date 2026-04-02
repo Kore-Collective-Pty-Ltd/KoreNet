@@ -7195,7 +7195,7 @@
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
-        "isin_valid": true,
+        "isin_valid": false,
         "check_digit": "7",
         "country_code": "US",
         "externally_validated": true,
