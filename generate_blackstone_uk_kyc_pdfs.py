@@ -64,7 +64,8 @@ LICK_HMAC_SECRET = os.environ.get(
     "LICK_HMAC_SECRET", "KoreNet-LICK-HMAC-Secret-2024-Production-Grade"
 )
 
-OUTPUT_DIR = Path(__file__).resolve().parent / "blackstone_uk_kyc_output"
+REPO_ROOT = Path(__file__).resolve().parent
+OUTPUT_DIR = REPO_ROOT / "blackstone_uk_kyc_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # KoreNation assets
@@ -2720,18 +2721,21 @@ class SovereignTradeKYCGenerator:
             logger.info(f"NCD Final Pack: {ncd_pdf}")
         logger.info(f"Output Dir:    {self.output_dir}")
 
-        # Generate manifest
+        # Generate manifest (use relative paths for portability)
+        def _rel(abs_path):
+            return str(Path(abs_path).relative_to(REPO_ROOT))
+
         manifest = {
             "session_id": SESSION_ID,
             "timestamp": TIMESTAMP.isoformat(),
             "documents": {
-                "corporate_kyc": corp_pdf,
-                "personal_kyc": indv_pdf,
-                "ncd_final_packs": ncd_pdfs,
-                "corporate_blackscreen": str(
+                "corporate_kyc": _rel(corp_pdf),
+                "personal_kyc": _rel(indv_pdf),
+                "ncd_final_packs": [_rel(p) for p in ncd_pdfs],
+                "corporate_blackscreen": _rel(
                     self.output_dir / "blackscreen_corporate_pof.png"
                 ),
-                "individual_blackscreen": str(
+                "individual_blackscreen": _rel(
                     self.output_dir / "blackscreen_individual_pof.png"
                 ),
             },
