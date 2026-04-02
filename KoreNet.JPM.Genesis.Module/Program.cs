@@ -14,6 +14,7 @@ using Fabric.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services

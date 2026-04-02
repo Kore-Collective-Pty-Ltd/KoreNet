@@ -5,6 +5,7 @@ using Sentinel.Core.Models;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
