@@ -2293,7 +2293,6 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
@@ -2423,10 +2422,27 @@
           "OpenTelemetry.Api": "[1.10.*, )"
         }
       },
+      "korenet.treasury.sa.application": {
+        "type": "Project",
+        "dependencies": {
+          "FluentValidation": "[11.11.0, )",
+          "KoreNet.Treasury.SA.Core": "[7.7.7, )"
+        }
+      },
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Persistence.Postgres": "[7.7.7, )"
+        }
+      },
+      "korenet.treasury.sa.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Treasury.SA.Application": "[7.7.7, )",
+          "KoreNet.Treasury.SA.Core": "[7.7.7, )",
+          "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
