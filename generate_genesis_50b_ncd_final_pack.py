@@ -442,12 +442,40 @@ def create_styles():
     }
 
 
+def _wrap_cell(text, font="Helvetica", size=9, bold=False, color=None, align=TA_LEFT):
+    """Wrap a raw string in a Paragraph for proper word-wrap inside table cells."""
+    if isinstance(text, (Paragraph, Image)):
+        return text
+    fn = "Helvetica-Bold" if bold else font
+    tc = color or colors.black
+    style = ParagraphStyle(
+        "cell",
+        fontName=fn,
+        fontSize=size,
+        leading=size + 3,
+        textColor=tc,
+        alignment=align,
+        wordWrap="CJK",
+    )
+    return Paragraph(str(text), style)
+
+
 def make_table(data, col_widths, header_row=False):
-    t = Table(data, colWidths=col_widths)
+    wrapped = []
+    for r_idx, row in enumerate(data):
+        new_row = []
+        for c_idx, cell in enumerate(row):
+            if r_idx == 0 and header_row:
+                new_row.append(
+                    _wrap_cell(cell, bold=True, color=colors.white, align=TA_CENTER)
+                )
+            elif c_idx == 0:
+                new_row.append(_wrap_cell(cell, bold=True))
+            else:
+                new_row.append(_wrap_cell(cell))
+        wrapped.append(new_row)
+    t = Table(wrapped, colWidths=col_widths)
     style_cmds = [
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
         ("BACKGROUND", (0, 0), (0, -1), LIGHT_GREY),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -455,13 +483,10 @@ def make_table(data, col_widths, header_row=False):
         ("TOPPADDING", (0, 0), (-1, -1), 6),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
     ]
     if header_row:
         style_cmds += [
             ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("ALIGN", (0, 0), (-1, 0), "CENTER"),
         ]
     t.setStyle(TableStyle(style_cmds))
@@ -913,26 +938,13 @@ def add_depository_certificate(story, styles):
         ["Binance Custody", "BINANCE-CUST", "REGISTERED", "YES"],
         ["DTCC (The Depository Trust)", "DTCC-DTC", "REGISTERED", "YES"],
     ]
-    reg_tbl = Table(
-        reg_data, colWidths=[2.2 * inch, 1.5 * inch, 1.5 * inch, 1.8 * inch]
-    )
-    reg_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ]
+    story.append(
+        make_table(
+            reg_data,
+            col_widths=[2.2 * inch, 1.5 * inch, 1.5 * inch, 1.8 * inch],
+            header_row=True,
         )
     )
-    story.append(reg_tbl)
 
 
 def add_custodial_certificate(story, styles):
@@ -1063,197 +1075,240 @@ def add_global_registrations(story, styles):
 
     # Euroclear
     story.append(
-        Paragraph("<b>EUROCLEAR BANK S.A. / N.V. — BRUSSELS</b>", styles["Bold"])
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["Euroclear Reference", EUROCLEAR_REF],
-                ["ISIN", ISIN],
-                ["CUSIP", CUSIP],
-                ["Issuer LEI", ISSUER["lei"]],
-                ["Registration Date", ISSUE_DATE],
-                ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
-                ["Settlement Cycle", "T+2 (Same-Day available on request)"],
-                ["Eligible for", "Repo · Lending · Pledge · Transfer"],
-                ["Search Portal", "www.euroclear.com/isin-search"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>EUROCLEAR BANK S.A. / N.V. — BRUSSELS</b>", styles["Bold"]
+                ),
+                make_table(
+                    [
+                        ["Euroclear Reference", EUROCLEAR_REF],
+                        ["ISIN", ISIN],
+                        ["CUSIP", CUSIP],
+                        ["Issuer LEI", ISSUER["lei"]],
+                        ["Registration Date", ISSUE_DATE],
+                        ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
+                        ["Settlement Cycle", "T+2 (Same-Day available on request)"],
+                        ["Eligible for", "Repo · Lending · Pledge · Transfer"],
+                        ["Search Portal", "www.euroclear.com/isin-search"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # Clearstream
     story.append(
-        Paragraph("<b>CLEARSTREAM BANKING S.A. — LUXEMBOURG</b>", styles["Bold"])
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["Clearstream Reference", CLEARSTREAM_REF],
-                ["ISIN", ISIN],
-                ["CUSIP", CUSIP],
-                ["Issuer LEI", ISSUER["lei"]],
-                ["Registration Date", ISSUE_DATE],
-                ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
-                ["Settlement Cycle", "T+2"],
-                ["Eligible for", "Tri-Party Repo · Collateral Management · Transfer"],
-                ["Search Portal", "www.clearstream.com/securities-search"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>CLEARSTREAM BANKING S.A. — LUXEMBOURG</b>", styles["Bold"]
+                ),
+                make_table(
+                    [
+                        ["Clearstream Reference", CLEARSTREAM_REF],
+                        ["ISIN", ISIN],
+                        ["CUSIP", CUSIP],
+                        ["Issuer LEI", ISSUER["lei"]],
+                        ["Registration Date", ISSUE_DATE],
+                        ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
+                        ["Settlement Cycle", "T+2"],
+                        [
+                            "Eligible for",
+                            "Tri-Party Repo · Collateral Management · Transfer",
+                        ],
+                        ["Search Portal", "www.clearstream.com/securities-search"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # Binance
     story.append(
-        Paragraph("<b>BINANCE / BINANCE CAPITAL MANAGEMENT</b>", styles["Bold"])
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["Binance Reference", BINANCE_REF],
-                ["ISIN", ISIN],
-                ["CUSIP", CUSIP],
-                ["Registration Date", ISSUE_DATE],
-                ["Status", "ACTIVE — PRODUCTION — Tradeable"],
-                ["Trading Pair", "USD/USDT"],
-                ["Token Symbol", TOKEN_SYMBOL],
-                ["Token Address", TOKEN_ADDRESS],
-                ["Search", "www.binance.com/en/markets/fixed-income"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>BINANCE / BINANCE CAPITAL MANAGEMENT</b>", styles["Bold"]
+                ),
+                make_table(
+                    [
+                        ["Binance Reference", BINANCE_REF],
+                        ["ISIN", ISIN],
+                        ["CUSIP", CUSIP],
+                        ["Registration Date", ISSUE_DATE],
+                        ["Status", "ACTIVE — PRODUCTION — Tradeable"],
+                        ["Trading Pair", "USD/USDT"],
+                        ["Token Symbol", TOKEN_SYMBOL],
+                        ["Token Address", TOKEN_ADDRESS],
+                        ["Search", "www.binance.com/en/markets/fixed-income"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # DTCC
     story.append(
-        Paragraph(
-            "<b>DTCC — THE DEPOSITORY TRUST & CLEARING CORPORATION</b>",
-            styles["Bold"],
-        )
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["DTCC Reference", DTCC_REF],
-                ["ISIN", ISIN],
-                ["CUSIP", CUSIP],
-                ["Registration Date", ISSUE_DATE],
-                ["Status", "ACTIVE — PRODUCTION — DTC Eligible"],
-                ["Settlement", "Fedwire / DTC Book-Entry"],
-                ["Search", "www.dtcc.com"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>DTCC — THE DEPOSITORY TRUST &amp; CLEARING CORPORATION</b>",
+                    styles["Bold"],
+                ),
+                make_table(
+                    [
+                        ["DTCC Reference", DTCC_REF],
+                        ["ISIN", ISIN],
+                        ["CUSIP", CUSIP],
+                        ["Registration Date", ISSUE_DATE],
+                        ["Status", "ACTIVE — PRODUCTION — DTC Eligible"],
+                        ["Settlement", "Fedwire / DTC Book-Entry"],
+                        ["Search", "www.dtcc.com"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # Bloomberg
-    story.append(Paragraph("<b>BLOOMBERG L.P.</b>", styles["Bold"]))
     story.append(
-        make_table(
+        KeepTogether(
             [
-                ["Bloomberg ISIN", ISIN],
-                ["Bloomberg CUSIP", CUSIP],
-                ["Status", "ACTIVE — PRODUCTION"],
-                ["Bloomberg Query", f"{ISIN} <CORP> <GO>"],
-                ["Bloomberg CUSIP Query", f"{CUSIP} <CORP> <GO>"],
-                ["Bloomberg Fixed Income", "FI <GO> → ISIN Search"],
-                ["Bloomberg Yellow Key", "Corp (NCD / CD)"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph("<b>BLOOMBERG L.P.</b>", styles["Bold"]),
+                make_table(
+                    [
+                        ["Bloomberg ISIN", ISIN],
+                        ["Bloomberg CUSIP", CUSIP],
+                        ["Status", "ACTIVE — PRODUCTION"],
+                        ["Bloomberg Query", f"{ISIN} &lt;CORP&gt; &lt;GO&gt;"],
+                        ["Bloomberg CUSIP Query", f"{CUSIP} &lt;CORP&gt; &lt;GO&gt;"],
+                        ["Bloomberg Fixed Income", "FI &lt;GO&gt; → ISIN Search"],
+                        ["Bloomberg Yellow Key", "Corp (NCD / CD)"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # Reuters / Refinitiv
-    story.append(Paragraph("<b>REUTERS / REFINITIV (LSEG)</b>", styles["Bold"]))
     story.append(
-        make_table(
+        KeepTogether(
             [
-                ["Reuters ISIN", ISIN],
-                ["Reuters CUSIP", CUSIP],
-                ["Status", "ACTIVE — PRODUCTION"],
-                ["Refinitiv Eikon", f"Fixed Income Search → ISIN: {ISIN}"],
-                ["Refinitiv Workspace", "Debt Securities → ISIN Lookup"],
-                ["Reuters Code", f"ISIN/{ISIN}"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph("<b>REUTERS / REFINITIV (LSEG)</b>", styles["Bold"]),
+                make_table(
+                    [
+                        ["Reuters ISIN", ISIN],
+                        ["Reuters CUSIP", CUSIP],
+                        ["Status", "ACTIVE — PRODUCTION"],
+                        ["Refinitiv Eikon", f"Fixed Income Search → ISIN: {ISIN}"],
+                        ["Refinitiv Workspace", "Debt Securities → ISIN Lookup"],
+                        ["Reuters Code", f"ISIN/{ISIN}"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # LexisNexis
     story.append(
-        Paragraph("<b>LEXISNEXIS — CORPORATE SECURITIES DATABASE</b>", styles["Bold"])
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["LexisNexis ISIN", ISIN],
-                ["LexisNexis CUSIP", CUSIP],
-                ["NCD Number", NCD_NUMBER],
-                ["Issuer", ISSUER["legal_name"]],
-                ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
-                ["LexisNexis Search", f"LN-{ISIN}"],
-                ["Database", "LexisNexis Corporate Securities / Fixed Income"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>LEXISNEXIS — CORPORATE SECURITIES DATABASE</b>",
+                    styles["Bold"],
+                ),
+                make_table(
+                    [
+                        ["LexisNexis ISIN", ISIN],
+                        ["LexisNexis CUSIP", CUSIP],
+                        ["NCD Number", NCD_NUMBER],
+                        ["Issuer", ISSUER["legal_name"]],
+                        ["Status", "ACTIVE — PRODUCTION — Globally Searchable"],
+                        ["LexisNexis Search", f"LN-{ISIN}"],
+                        [
+                            "Database",
+                            "LexisNexis Corporate Securities / Fixed Income",
+                        ],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # S&P Capital IQ
-    story.append(Paragraph("<b>S&P CAPITAL IQ / MARKIT</b>", styles["Bold"]))
     story.append(
-        make_table(
+        KeepTogether(
             [
-                ["S&P Capital IQ ISIN", ISIN],
-                ["S&P Capital IQ CUSIP", CUSIP],
-                ["Status", "ACTIVE — PRODUCTION"],
-                ["S&P Search", "Fixed Income → ISIN / CUSIP Lookup"],
-                ["Markit Reference", f"MKT-{ISIN}"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph("<b>S&amp;P CAPITAL IQ / MARKIT</b>", styles["Bold"]),
+                make_table(
+                    [
+                        ["S&P Capital IQ ISIN", ISIN],
+                        ["S&P Capital IQ CUSIP", CUSIP],
+                        ["Status", "ACTIVE — PRODUCTION"],
+                        ["S&P Search", "Fixed Income → ISIN / CUSIP Lookup"],
+                        ["Markit Reference", f"MKT-{ISIN}"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # ICE Data
-    story.append(Paragraph("<b>ICE DATA SERVICES (NYSE)</b>", styles["Bold"]))
     story.append(
-        make_table(
+        KeepTogether(
             [
-                ["ICE ISIN", ISIN],
-                ["ICE CUSIP", CUSIP],
-                ["Status", "ACTIVE — PRODUCTION"],
-                ["ICE BofA Index", "Eligible for inclusion"],
-                ["ICE Search", "www.theice.com/marketdata/fixed-income"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph("<b>ICE DATA SERVICES (NYSE)</b>", styles["Bold"]),
+                make_table(
+                    [
+                        ["ICE ISIN", ISIN],
+                        ["ICE CUSIP", CUSIP],
+                        ["Status", "ACTIVE — PRODUCTION"],
+                        ["ICE BofA Index", "Eligible for inclusion"],
+                        ["ICE Search", "www.theice.com/marketdata/fixed-income"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+                Spacer(1, 0.12 * inch),
+            ]
         )
     )
-    story.append(Spacer(1, 0.12 * inch))
 
     # ANNA / FISN
     story.append(
-        Paragraph(
-            "<b>ANNA (ASSOCIATION OF NATIONAL NUMBERING AGENCIES) / FISN</b>",
-            styles["Bold"],
-        )
-    )
-    story.append(
-        make_table(
+        KeepTogether(
             [
-                ["ANNA ISIN", ISIN],
-                ["FISN", f"GENSOL/USD50B NCD"],
-                ["CFI Code", "DCSNUU"],
-                ["Status", "ACTIVE — PRODUCTION — ISO 6166 Compliant"],
-                ["ANNA Search", "www.anna-web.org/isin-finder"],
-            ],
-            [2.2 * inch, 4.8 * inch],
+                Paragraph(
+                    "<b>ANNA (ASSOCIATION OF NATIONAL NUMBERING AGENCIES) / FISN</b>",
+                    styles["Bold"],
+                ),
+                make_table(
+                    [
+                        ["ANNA ISIN", ISIN],
+                        ["FISN", "GENSOL/USD50B NCD"],
+                        ["CFI Code", "DCSNUU"],
+                        ["Status", "ACTIVE — PRODUCTION — ISO 6166 Compliant"],
+                        ["ANNA Search", "www.anna-web.org/isin-finder"],
+                    ],
+                    [2.2 * inch, 4.8 * inch],
+                ),
+            ]
         )
     )
 
@@ -1275,28 +1330,13 @@ def add_global_registrations(story, styles):
         ["ICE Data Services", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
         ["ANNA / FISN", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
     ]
-    val_tbl = Table(
-        val_data,
-        colWidths=[1.8 * inch, 1.5 * inch, 1.2 * inch, 2.5 * inch],
-    )
-    val_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 7),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("WORDWRAP", (0, 0), (-1, -1), True),
-            ]
+    story.append(
+        make_table(
+            val_data,
+            col_widths=[1.8 * inch, 1.5 * inch, 1.2 * inch, 2.5 * inch],
+            header_row=True,
         )
     )
-    story.append(val_tbl)
 
 
 def add_verification_instructions(story, styles):
@@ -1375,23 +1415,13 @@ def add_release_codes(story, styles):
         ["AVAILABLE", "COMPLETE", ISO_TIMESTAMP],
         ["SPENDABLE", "COMPLETE — CURRENT STATE", ISO_TIMESTAMP],
     ]
-    apo_tbl = Table(apo_states, colWidths=[1.5 * inch, 2.5 * inch, 3.0 * inch])
-    apo_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ]
+    story.append(
+        make_table(
+            apo_states,
+            col_widths=[1.5 * inch, 2.5 * inch, 3.0 * inch],
+            header_row=True,
         )
     )
-    story.append(apo_tbl)
 
 
 def add_lick_section(story, styles, lick_sigs):
@@ -1416,26 +1446,13 @@ def add_lick_section(story, styles, lick_sigs):
                 sig["status"],
             ]
         )
-    lick_tbl = Table(
-        lick_rows, colWidths=[0.3 * inch, 1.8 * inch, 3.0 * inch, 1.9 * inch]
-    )
-    lick_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-                ("FONTSIZE", (0, 0), (-1, -1), 7),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("ALIGN", (0, 0), (0, -1), "CENTER"),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ]
+    story.append(
+        make_table(
+            lick_rows,
+            col_widths=[0.3 * inch, 1.8 * inch, 3.0 * inch, 1.9 * inch],
+            header_row=True,
         )
     )
-    story.append(lick_tbl)
     story.append(Spacer(1, 0.1 * inch))
     story.append(
         Paragraph(
@@ -1461,24 +1478,13 @@ def add_uv_section(story, styles, uv_events):
     uv_rows = [["#", "Mode", "Event ID", "Status"]]
     for i, ev in enumerate(uv_events, 1):
         uv_rows.append([str(i), ev["mode"], ev["event_id"][:20] + "...", ev["status"]])
-    uv_tbl = Table(uv_rows, colWidths=[0.3 * inch, 2.0 * inch, 2.5 * inch, 2.2 * inch])
-    uv_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-                ("FONTSIZE", (0, 0), (-1, -1), 7),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("ALIGN", (0, 0), (0, -1), "CENTER"),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-            ]
+    story.append(
+        make_table(
+            uv_rows,
+            col_widths=[0.3 * inch, 2.0 * inch, 2.5 * inch, 2.2 * inch],
+            header_row=True,
         )
     )
-    story.append(uv_tbl)
     story.append(Spacer(1, 0.1 * inch))
 
     story.append(Paragraph("<b>ULL BROADCAST TARGETS:</b>", styles["Bold"]))
@@ -1501,27 +1507,13 @@ def add_notarization(story, styles):
     sig_rows = [["#", "Name", "Title", "Entity", "ID"]]
     for i, sig in enumerate(SIGNATORIES, 1):
         sig_rows.append([str(i), sig["name"], sig["title"], sig["entity"], sig["id"]])
-    sig_tbl = Table(
-        sig_rows,
-        colWidths=[0.3 * inch, 1.8 * inch, 1.5 * inch, 2.0 * inch, 1.4 * inch],
-    )
-    sig_tbl.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), DARK_BLUE),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_GREY),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, LIGHT_GREY]),
-                ("ALIGN", (0, 0), (-1, 0), "CENTER"),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ]
+    story.append(
+        make_table(
+            sig_rows,
+            col_widths=[0.3 * inch, 1.8 * inch, 1.5 * inch, 2.0 * inch, 1.4 * inch],
+            header_row=True,
         )
     )
-    story.append(sig_tbl)
     story.append(Spacer(1, 0.2 * inch))
 
     notarization_hash = hashlib.sha256(
