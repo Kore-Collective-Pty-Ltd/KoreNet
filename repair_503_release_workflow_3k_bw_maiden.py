@@ -293,16 +293,27 @@ def generate_lick_headers(
     if not key_bytes:
         return {}
 
-    ts = str(int(time.time() * 1000))
-    body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
-    canonical = body_json + "\n" + ts
-    sig = hmac_mod.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
+    ts = str(int(time.time()))
+    nonce = uuid.uuid4().hex[:16]
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+
+    if not key_bytes:
+        return {
+            "x-lick-ts": ts,
+            "x-lick-variant": variant,
+            "x-lick-nonce": nonce,
+        }
+
+    message = f"{canonical}\n{ts}"
+    sig = hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
 
     return {
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": variant,
+        "x-lick-nonce": nonce,
         "x-sentinel-trace": str(uuid.uuid4()),
+        "idempotency_key": str(uuid.uuid4()),
     }
 
 
