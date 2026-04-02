@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"text/tabwriter"
 
 	"github.com/spf13/cobra"
-	"github.com/yourorg/koredoctor/internal/diagnosis"
+	"github.com/Kore-Collective-Pty-Ltd/koredoctor/internal/diagnosis"
 	"go.uber.org/zap"
 )
 
@@ -499,8 +500,8 @@ func main() {
 	rootCmd.PersistentFlags().BoolVar(&includeSystemNamespaces, "include-system-namespaces", false, "Include system namespaces for mutation (default: false)")
 	rootCmd.PersistentFlags().BoolVarP(&allNamespaces, "all-namespaces", "A", false, "Scan all namespaces in the cluster (overrides --namespace)")
 	rootCmd.PersistentFlags().StringSliceVar(&namespaces, "namespace", nil, "Target namespace(s) (repeatable)")
-	rootCmd.PersistentFlags().StringVar(&namespaceInclude, "namespace-include", "", "Namespace include pattern (glob or regex)")
-	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob or regex)")
+	rootCmd.PersistentFlags().StringVar(&namespaceInclude, "namespace-include", "", "Namespace include pattern (glob, e.g. 'kore-*')")
+	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob, e.g. 'kube-*')")
 
 	rootCmd.AddCommand(scanCmd(logger))
 	rootCmd.AddCommand(podsCmd(logger))
@@ -554,8 +555,14 @@ func isNamespaceAllowed(ns string) bool {
 }
 
 func matchPattern(ns, pattern string) bool {
-	// TODO: Implement glob/regex matching
-	return true // placeholder
+	if pattern == "" {
+		return true
+	}
+	matched, err := filepath.Match(pattern, ns)
+	if err != nil {
+		return strings.Contains(ns, pattern)
+	}
+	return matched
 }
 
 // envInt reads an integer from an environment variable, returning defaultVal if
