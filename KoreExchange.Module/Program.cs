@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
