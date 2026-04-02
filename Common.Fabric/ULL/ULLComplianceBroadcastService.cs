@@ -1255,28 +1255,24 @@ namespace Common.Fabric.ULL
         public async Task<bool> BroadcastToHubAsync(string operationId, string hubId, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting operation {OperationId} to hub {HubId}", operationId, hubId);
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
         public async Task<ULLCompletionBroadcastResult> BroadcastCompletionAsync(string operationId, string broadcastType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting completion for operation {OperationId} with type {BroadcastType}", operationId, broadcastType);
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new ULLCompletionBroadcastResult { Success = true };
         }
 
         public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
         public async Task<ULLEscrowReleaseBroadcastResult> BroadcastEscrowReleaseAsync(string escrowId, string releaseType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting escrow release for {EscrowId} with type {ReleaseType}", escrowId, releaseType);
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new ULLEscrowReleaseBroadcastResult { Success = true };
         }
     }

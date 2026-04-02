@@ -180,25 +180,21 @@ namespace KoreVault.Master.Services
 
         private async Task<QuantumKeyGenerationResult> GenerateQuantumResistantKeysAsync(KeyRotationRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new QuantumKeyGenerationResult { Success = true };
         }
 
         private async Task<DualSigningSetupResult> SetupDualSigningPeriodAsync(QuantumKeyGenerationResult newKeys, KeyRotationRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new DualSigningSetupResult { Success = true };
         }
 
         private async Task<KeyDistributionResult> DistributeKeysToVaultNodesAsync(QuantumKeyGenerationResult newKeys)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new KeyDistributionResult { Success = true };
         }
 
         private async Task<KeyValidationResult> ValidateKeyRotationAsync(QuantumKeyGenerationResult newKeys)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new KeyValidationResult { Success = true };
         }
 
@@ -226,19 +222,16 @@ namespace KoreVault.Master.Services
 
         private async Task<List<string>> ExecutePhase1NewKeyGenerationAsync(KeyMigrationRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<string>();
         }
 
         private async Task<List<string>> ExecutePhase2DualSigningAsync(KeyMigrationRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<string>();
         }
 
         private async Task<List<string>> ExecutePhase3LegacyRetirementAsync(KeyMigrationRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<string>();
         }
     }

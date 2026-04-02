@@ -28,7 +28,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         private static readonly string[] DistributedNodes = new[]
         {
-            "ULL", "UBL", "UAL", "KoreChain", "CoreLedger", "KoreLedger",
+            "ULL", "UBL", "UAL", "KoreChain", "KoreLedger",
             "MasterVault", "BALKC", "NostroLedger", "SettlementLedger"
         };
 

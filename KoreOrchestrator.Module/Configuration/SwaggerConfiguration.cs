@@ -118,18 +118,11 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
                             Description = "LICK HMAC-SHA256 signature for high-value operations. Format: LICK {timestamp}.{nonce}.{hmac}"
                         });
 
-                        options.AddSecurityRequirement(new Microsoft.OpenApi.OpenApiSecurityRequirement
+                        options.AddSecurityRequirement(doc => new Microsoft.OpenApi.OpenApiSecurityRequirement
                         {
                             {
-                                new Microsoft.OpenApi.OpenApiSecurityScheme
-                                {
-                                    Reference = new Microsoft.OpenApi.OpenApiReference
-                                    {
-                                        Type = Microsoft.OpenApi.ReferenceType.SecurityScheme,
-                                        Id = "Bearer"
-                                    }
-                                },
-                                Array.Empty<string>()
+                                new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", doc),
+                                new List<string>()
                             }
                         });
 
@@ -170,7 +163,7 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
 /// </summary>
 public class SwaggerDefaultValues : IOperationFilter
 {
-    public void Apply(OpenApiOperation operation, OperationFilterContext context)
+    public void Apply(Microsoft.OpenApi.OpenApiOperation operation, OperationFilterContext context)
     {
         if (operation.Parameters == null) return;
         foreach (var parameter in operation.Parameters)
@@ -179,7 +172,7 @@ public class SwaggerDefaultValues : IOperationFilter
                 .FirstOrDefault(p => p.Name == parameter.Name);
             if (description == null) continue;
             parameter.Description ??= description.ModelMetadata?.Description;
-            parameter.Required |= description.IsRequired;
+            if (parameter is Microsoft.OpenApi.OpenApiParameter p) p.Required |= description.IsRequired;
         }
     }
 }
@@ -189,9 +182,9 @@ public class SwaggerDefaultValues : IOperationFilter
 /// </summary>
 public class SwaggerTagDescriptionsFilter : IDocumentFilter
 {
-    public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
+    public void Apply(Microsoft.OpenApi.OpenApiDocument swaggerDoc, DocumentFilterContext context)
     {
-        swaggerDoc.Tags = new List<OpenApiTag>
+        swaggerDoc.Tags = new HashSet<Microsoft.OpenApi.OpenApiTag>
         {
             new() { Name = "Dashboard",      Description = "Real-time monitoring dashboards and system health metrics" },
             new() { Name = "Reporting",      Description = "Comprehensive reporting and analytics with PDF/CSV export" },

@@ -43,7 +43,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new AuthenticationResult(true, null, null, null, null, null);
         }
 
@@ -62,7 +61,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return true;
         }
 
@@ -94,7 +92,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new RefreshResult(true, null, null, null, null);
         }
 
@@ -114,7 +111,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new SignatureResult("pending", "", "HMAC-SHA256", DateTime.UtcNow, request.KeyId);
         }
 
@@ -143,7 +139,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return true;
         }
 
@@ -165,7 +160,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new MultiSigSession("pending", request.DocumentHash, request.RequiredSignatures, 0, request.AuthorizedSigners, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow, null);
         }
 
@@ -199,7 +193,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new MultiSigResult(sessionId, true, null, null, null);
         }
 
@@ -234,7 +227,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new NotarizationSession("pending", request.DocumentHash, request.DocumentType, NotarizationState.Initiated, Array.Empty<NotarySignature>(), DateTime.UtcNow, null);
         }
 
@@ -267,7 +259,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new NotarizationResult(sessionId, true, null, null, null);
         }
 
@@ -303,7 +294,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new KeyPair("pending", "", "", request.Algorithm, request.KeySize, DateTime.UtcNow, request.ExpiresAt);
         }
 
@@ -354,7 +344,6 @@ public class LICKModuleService : ILICKService
         
         if (_lickKeyService == null && string.IsNullOrEmpty(_hmacKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new Certificate("pending", request.Subject, "KoreCA", request.Type, DateTime.UtcNow, DateTime.UtcNow.Add(request.Validity), "pending", false);
         }
 

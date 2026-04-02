@@ -134,7 +134,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/revolut/payment/submit
         /// </summary>
         [HttpPost("api/v1/revolut/payment/submit")]
-        public Task<IActionResult> RevolutPaymentSubmit([FromBody] RevolutPaymentRequest request)
+        public Task<IActionResult> RevolutPaymentSubmit([FromBody] RevolutBusinessPaymentRequest request)
         {
             _logger.LogInformation(
                 "[Revolut] Payment Submit: KoreId={KoreId} Amount={Amount} {Currency}",
@@ -404,7 +404,7 @@ namespace KoreNet.API.Controllers
         public string TargetCurrency { get; set; } = "EUR";
     }
 
-    public class RevolutPaymentRequest
+    public class RevolutBusinessPaymentRequest
     {
         public string KoreId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;

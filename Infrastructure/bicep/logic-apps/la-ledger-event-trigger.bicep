@@ -3,6 +3,8 @@ param location string = resourceGroup().location
 param sentinelEnforceEndpoint string = 'https://sentinel-enforce.korenet.cloud/api/enforce'
 param forensicPackEndpoint string = 'https://forensic.korenet.cloud/api/generate'
 param treasuryAssertEndpoint string = 'https://treasury-assert.korenet.cloud/api/assert'
+param serviceBusConnectionId string
+param serviceBusApiId string
 
 resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: 'korenet-la-identity'
@@ -213,6 +215,17 @@ resource logicApp 'Microsoft.Logic/workflows@2019-05-01' = {
             }
           }
           runAfter: { log_event_processing: [ 'Succeeded' ] }
+        }
+      }
+    }
+    parameters: {
+      '$connections': {
+        value: {
+          servicebus: {
+            connectionId: serviceBusConnectionId
+            connectionName: 'korenet-servicebus-connection'
+            id: serviceBusApiId
+          }
         }
       }
     }

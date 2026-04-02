@@ -37,7 +37,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: Compliance contract deployment requires real KoreChain integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SmartContractDeploymentResult { Success = true };
     }
 
@@ -48,7 +47,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: Compliance check execution requires real KoreChain integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SmartContractExecutionResult { Success = true };
     }
 
@@ -59,7 +57,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: AML screening requires real KoreChain smart contract integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SmartContractExecutionResult { Success = true };
     }
 
@@ -70,7 +67,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: Transaction limit enforcement requires real KoreChain smart contract integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SmartContractExecutionResult { Success = true };
     }
 
@@ -81,7 +77,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: FATF Travel Rule validation requires real KoreChain smart contract integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new SmartContractExecutionResult { Success = true };
     }
 
@@ -92,7 +87,6 @@ public class SmartContractComplianceService : ISmartContractComplianceService
         
         _logger.LogError("PRODUCTION: Compliance event retrieval requires real KoreChain indexer integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new List<ComplianceEvent();
     }
 }

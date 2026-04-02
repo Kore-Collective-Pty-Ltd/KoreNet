@@ -26,7 +26,7 @@ namespace Common.Fabric.LedgerLayers.Orchestrator
         private static readonly string[] BroadcastTargets = new[]
         {
             "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "MasterVault", "CoreLedger", "KoreLedger",
+            "KoreSettlement", "MasterVault", "KoreLedger",
             "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
             "ULL-GLOBAL-NETWORK", "KoreChain.Validators", "GBCC"
         };

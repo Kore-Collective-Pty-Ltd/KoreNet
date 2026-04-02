@@ -1,5 +1,6 @@
 using System.Globalization;
 using KoreNet.API.Models;
+using QuestPDF.Elements.Table;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -160,11 +161,11 @@ namespace KoreNet.API.Services
                         c.RelativeColumn(3);
                     });
 
-                    void LabelCell(TableCellDescriptor cell, string text) =>
+                    void LabelCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Grey.Lighten4).Padding(4)
                             .Text(text).Bold().FontSize(8);
 
-                    void ValueCell(TableCellDescriptor cell, string text) =>
+                    void ValueCell(ITableCellContainer cell, string text) =>
                         cell.Padding(4).Text(text).FontSize(8);
 
                     LabelCell(table.Cell(), "Account Holder");
@@ -203,11 +204,11 @@ namespace KoreNet.API.Services
                         c.RelativeColumn(3);
                     });
 
-                    void LabelCell(TableCellDescriptor cell, string text) =>
+                    void LabelCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Grey.Lighten4).Padding(4)
                             .Text(text).Bold().FontSize(8);
 
-                    void ValueCell(TableCellDescriptor cell, string text) =>
+                    void ValueCell(ITableCellContainer cell, string text) =>
                         cell.Padding(4).Text(text).FontSize(8);
 
                     LabelCell(table.Cell(), "From Date");
@@ -236,11 +237,11 @@ namespace KoreNet.API.Services
                         c.RelativeColumn(3);
                     });
 
-                    void LabelCell(TableCellDescriptor cell, string text) =>
+                    void LabelCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Grey.Lighten4).Padding(4)
                             .Text(text).Bold().FontSize(8);
 
-                    void AmountCell(TableCellDescriptor cell, decimal amount, bool highlight = false)
+                    void AmountCell(ITableCellContainer cell, decimal amount, bool highlight = false)
                     {
                         var txt = $"{statement.BalanceSummary.Currency} {amount:N2}";
                         if (highlight)
@@ -275,11 +276,11 @@ namespace KoreNet.API.Services
                         c.RelativeColumn(2);
                     });
 
-                    void HeaderCell(TableCellDescriptor cell, string text) =>
+                    void HeaderCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Blue.Darken2).Padding(5)
                             .Text(text).Bold().FontSize(8).FontColor(Colors.White);
 
-                    void DataCell(TableCellDescriptor cell, string text) =>
+                    void DataCell(ITableCellContainer cell, string text) =>
                         cell.BorderBottom(0.3f).BorderColor(Colors.Grey.Lighten2)
                             .Padding(4).Text(text).FontSize(8);
 
@@ -319,7 +320,7 @@ namespace KoreNet.API.Services
                     });
 
                     // Table header
-                    void HeaderCell(TableCellDescriptor cell, string text) =>
+                    void HeaderCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Blue.Darken2).Padding(4)
                             .Text(text).Bold().FontSize(7.5f).FontColor(Colors.White).AlignCenter();
 
@@ -409,7 +410,7 @@ namespace KoreNet.API.Services
                             c.ConstantColumn(45);
                         });
 
-                        void HeaderCell(TableCellDescriptor cell, string text) =>
+                        void HeaderCell(ITableCellContainer cell, string text) =>
                             cell.Background(Colors.Blue.Darken2).Padding(3)
                                 .Text(text).Bold().FontSize(7).FontColor(Colors.White);
 
@@ -540,11 +541,11 @@ namespace KoreNet.API.Services
                         c.RelativeColumn(3);
                     });
 
-                    void LabelCell(TableCellDescriptor cell, string text) =>
+                    void LabelCell(ITableCellContainer cell, string text) =>
                         cell.Background(Colors.Grey.Lighten4).Padding(4)
                             .Text(text).Bold().FontSize(8);
 
-                    void ValueCell(TableCellDescriptor cell, string text, bool ok = true) =>
+                    void ValueCell(ITableCellContainer cell, string text, bool ok = true) =>
                         cell.Padding(4).Text(text).FontSize(8)
                             .FontColor(ok ? Colors.Green.Darken1 : Colors.Red.Darken1);
 

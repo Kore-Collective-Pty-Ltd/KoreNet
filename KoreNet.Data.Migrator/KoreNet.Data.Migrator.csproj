@@ -8,11 +8,10 @@
     <RootNamespace>KoreNet.Data.Migrator</RootNamespace>
     <AssemblyName>KoreNet.Data.Migrator</AssemblyName>
     <Version>77.7.7</Version>
-    <Description>KoreNet SQL Server to PostgreSQL data migration tool - table-by-table, hash-validated, idempotent</Description>
+    <Description>KoreNet PostgreSQL schema audit and drift-detection tool - schema snapshot, hash validation, idempotent</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
     <PackageReference Include="Npgsql" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />

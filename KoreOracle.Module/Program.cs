@@ -57,4 +57,4 @@ app.UseAuthorization();
 app.MapGrpcReflectionService();
 app.MapGrpcService<OracleDataService>();
 
-app.RunAsync();
+await app.RunAsync();
