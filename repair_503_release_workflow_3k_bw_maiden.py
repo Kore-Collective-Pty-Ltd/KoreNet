@@ -286,16 +286,15 @@ def _get_lick_key_bytes() -> bytes:
 
 
 def generate_lick_headers(
-    payload: Dict[str, Any], variant: str = "sovereign"
+    payload: Dict[str, Any],
+    variant: str = "sovereign",
+    idempotency_key: Optional[str] = None,
 ) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 authentication headers."""
     key_bytes = _get_lick_key_bytes()
-    if not key_bytes:
-        return {}
-
     ts = str(int(time.time()))
     nonce = uuid.uuid4().hex[:16]
-    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    idem_key = idempotency_key or str(uuid.uuid4())
 
     if not key_bytes:
         return {
@@ -304,6 +303,7 @@ def generate_lick_headers(
             "x-lick-nonce": nonce,
         }
 
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     message = f"{canonical}\n{ts}"
     sig = hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
 
@@ -313,11 +313,14 @@ def generate_lick_headers(
         "x-lick-variant": variant,
         "x-lick-nonce": nonce,
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency_key": str(uuid.uuid4()),
+        "idempotency_key": idem_key,
     }
 
 
-def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+def get_auth_headers(
+    payload: Optional[Dict[str, Any]] = None,
+    idempotency_key: Optional[str] = None,
+) -> Dict[str, str]:
     """Build complete auth headers with JWT + LICK + GoLive Orchestrator."""
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
@@ -329,7 +332,9 @@ def get_auth_headers(payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
 
-    lick = generate_lick_headers(payload or {}, variant="sovereign")
+    lick = generate_lick_headers(
+        payload or {}, variant="sovereign", idempotency_key=idempotency_key
+    )
     headers.update(lick)
 
     # GoLive Orchestrator headers
@@ -381,6 +386,10 @@ def retry_request(
     """
     backoff = INITIAL_BACKOFF_SECONDS
     attempts: List[Dict[str, Any]] = []
+    # Stable idempotency key across all retries for the same logical step
+    step_idempotency_key = hashlib.sha256(
+        f"{step_name}:{json.dumps(payload, separators=(',', ':'), sort_keys=True)}".encode()
+    ).hexdigest()
 
     for attempt in range(1, MAX_RETRIES + 1):
         logger.info(
@@ -391,8 +400,8 @@ def retry_request(
             url,
         )
 
-        # Re-sign with fresh LICK headers each attempt
-        headers = get_auth_headers(payload)
+        # Re-sign with fresh LICK headers each attempt, stable idempotency key
+        headers = get_auth_headers(payload, idempotency_key=step_idempotency_key)
 
         try:
             if method.upper() == "POST":
