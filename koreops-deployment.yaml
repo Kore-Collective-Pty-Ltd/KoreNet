@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: koreops-integration
+  namespace: korenet
   labels:
     app: koreops
 spec:
@@ -25,6 +26,8 @@ spec:
                 name: koreops-secrets
             - configMapRef:
                 name: koreops-config
+            - configMapRef:
+                name: korenet-gbcc-config
           livenessProbe:
             httpGet:
               path: /healthz
