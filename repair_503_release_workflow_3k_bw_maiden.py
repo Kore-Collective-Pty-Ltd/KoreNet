@@ -605,7 +605,7 @@ def execute_repair() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     repair_id = (
-        f"REPAIR-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
+        f"REPAIR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-"
         f"{uuid.uuid4().hex[:12].upper()}"
     )
     started_at = datetime.now(timezone.utc).isoformat()
