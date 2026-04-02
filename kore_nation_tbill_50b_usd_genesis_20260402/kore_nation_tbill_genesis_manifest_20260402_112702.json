@@ -14,13 +14,13 @@
     "currency": "USD",
     "issue_date": "2026-04-02",
     "maturity_date": "2036-04-02",
-    "created_at": "2026-04-02T09:20:48.207363+00:00",
+    "created_at": "2026-04-02T09:27:02.321663+00:00",
     "status": "FINAL"
   },
   "files": [
-    "kore_nation_tbill_genesis_certificate_20260402_112048.json",
-    "kore_nation_tbill_genesis_isin_registration_20260402_112048.json",
-    "kore_nation_tbill_genesis_blackscreen_20260402_112048.txt",
+    "kore_nation_tbill_genesis_certificate_20260402_112702.json",
+    "kore_nation_tbill_genesis_isin_registration_20260402_112702.json",
+    "kore_nation_tbill_genesis_blackscreen_20260402_112702.txt",
     "Kore_Nation_Genesis_50B_Treasury_Bill_Depository_Certificate_20260402.pdf",
     "Kore_Nation_Genesis_50B_Treasury_Bill_Custodial_Certificate_20260402.pdf"
   ],
@@ -51,8 +51,8 @@
       "date": "2026-04-02"
     }
   ],
-  "blockchain_anchor": "e8018127cdc4e07016f96ab3b865bb94ae4dd4cdbfbf8f7808a241b5096190be",
-  "batch_uetr": "29b5e184da83419495d0b510f3edf20e",
+  "blockchain_anchor": "332386eda4e113666821c9a72a333dc82f8dfa1677ae7c2e6777803e94a0f081",
+  "batch_uetr": "62a99d17c2c2410e98ec5b77165db97f",
   "lick_variants_count": 27,
   "uv_modes_count": 9
 }

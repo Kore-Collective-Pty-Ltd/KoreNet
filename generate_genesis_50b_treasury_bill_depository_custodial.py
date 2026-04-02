@@ -17,13 +17,14 @@ Parameters:
 - Signatories: BW Maiden Governor, Kore Society Sovereign DAO, General Benjii, Notary Public
 """
 
+import base64
 import hashlib
 import hmac
 import json
 import os
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytz
@@ -56,7 +57,11 @@ TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 ISO_TIMESTAMP = NOW.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f+00:00")
 DATE_DISPLAY = NOW.strftime("%d %B %Y")
 ISSUE_DATE = NOW.strftime("%Y-%m-%d")
-MATURITY_DATE = NOW.replace(year=NOW.year + 10).strftime("%Y-%m-%d")
+try:
+    MATURITY_DATE = NOW.replace(year=NOW.year + 10).strftime("%Y-%m-%d")
+except ValueError:
+    # Handle Feb 29 leap year edge case
+    MATURITY_DATE = (NOW + timedelta(days=3652)).strftime("%Y-%m-%d")
 
 # Output directory
 OUTPUT_DIR = REPO_ROOT / f"kore_nation_tbill_50b_usd_genesis_{NOW.strftime('%Y%m%d')}"
@@ -223,13 +228,12 @@ def generate_lick_signature(payload: str, variant: str) -> dict:
     signer_id = f"korenet-genesis-tbill-{variant}"
 
     # Classic LICK
-    classic_msg = f"{payload}\n{ts}"
+    classic_msg = f"{payload}\n{ts}\n{signer_id}"
     classic_sig = hmac.new(
         LICK_HMAC_KEY.encode(), classic_msg.encode(), hashlib.sha256
     ).hexdigest()
 
     # Universal LICK
-    import base64
 
     universal_msg = f"{payload}|{ts}|{nonce}|{signer_id}"
     universal_sig = base64.b64encode(
