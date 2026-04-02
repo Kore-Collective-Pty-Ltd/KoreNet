@@ -31,6 +31,7 @@ using KoreNet.Common.Extensions;
 using PaymentFinality.Module;
 
 using KoreNet.Teams.Extensions;
+using KoreNet.Treasury.SA.Infrastructure;
 
 using NetEscapades.Configuration.Yaml;
 using global::Common.Fabric.Configuration;
@@ -283,7 +284,10 @@ builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, Ko
 builder.Services.AddScoped<UCC.Module.Services.IUCCDeedService, UCC.Module.Services.UCCDeedService>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastService, global::Common.Fabric.ULL.ULLComplianceBroadcastService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService, global::Common.Fabric.Services.GlobalContextService>();
+// Treasury SA Infrastructure - InfinityFundTreasuryService + repositories
+builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IValidationPipelineService, global::Common.Fabric.Services.ValidationPipelineService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IMonitoringEventService, global::Common.Fabric.Services.MonitoringEventService>();
