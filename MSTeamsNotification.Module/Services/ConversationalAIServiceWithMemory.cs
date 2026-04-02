@@ -70,15 +70,14 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
             if (!history.Any())
             {
                 var systemPrompt = BuildSystemPrompt(persona);
-                var systemMessage = new SystemChatMessage(systemPrompt);
-                history.Add(systemMessage);
-                await _memoryService.AddMessageAsync(conversationId, persona.Name, systemMessage);
+                history.Add(new SystemChatMessage(systemPrompt));
+                await _memoryService.AddMessageAsync(conversationId, persona.Name, "system", systemPrompt);
             }
 
             // Add user message to history
-            var userMsg = new UserChatMessage($"[User: {userName}]\n{userMessage}");
-            history.Add(userMsg);
-            await _memoryService.AddMessageAsync(conversationId, persona.Name, userMsg);
+            var userText = $"[User: {userName}]\n{userMessage}";
+            history.Add(new UserChatMessage(userText));
+            await _memoryService.AddMessageAsync(conversationId, persona.Name, "user", userText);
 
             var options = new ChatCompletionOptions
             {
@@ -93,8 +92,8 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
             var response = completion.Value.Content[0].Text;
 
             // Add assistant response to history
-            var assistantMsg = new AssistantChatMessage(response);
-            await _memoryService.AddMessageAsync(conversationId, persona.Name, assistantMsg);
+            history.Add(new AssistantChatMessage(response));
+            await _memoryService.AddMessageAsync(conversationId, persona.Name, "assistant", response);
 
             _logger.LogInformation("[{Persona}] AI response generated ({Length} chars), conversation has {MessageCount} messages", 
                 persona.Name, response.Length, history.Count + 1);
@@ -157,18 +156,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
                $"In the meantime, try **help** to see my command capabilities or **status** for a system check.";
     }
 
-    // Legacy compatibility
+    // Legacy interface implementation — routes through full memory path with a per-call conversation ID
     Task<string> IConversationalAIService.GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken)
-    {
-        // Use a default conversation ID for legacy calls
-        return GetResponseAsync(persona, userMessage, userName, $"legacy-{Guid.NewGuid()}", cancellationToken);
-    }
-
-    /// <summary>
-    /// New method with conversation ID support for full memory
-    /// </summary>
-    public Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default)
-    {
-        return GetResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
-    }
+        => GetResponseAsync(persona, userMessage, userName, $"legacy:{Guid.NewGuid():N}", cancellationToken);
 }
