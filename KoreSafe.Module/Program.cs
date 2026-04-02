@@ -2,6 +2,7 @@ using KoreSafe.Module.Services;
 using Common.Fabric;
 using KoreChain.Validators.Services;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
