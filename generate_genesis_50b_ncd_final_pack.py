@@ -626,8 +626,10 @@ def add_cover_page(story, styles):
                 "CoverAmt",
                 fontName="Helvetica-Bold",
                 fontSize=22,
+                leading=28,
                 alignment=TA_CENTER,
                 textColor=MID_BLUE,
+                spaceAfter=4,
             ),
         )
     )
