@@ -635,6 +635,10 @@ class ISINRegistry:
             ).hexdigest(),
             "additional_data": additional_data or {},
             "externally_provided": True,
+            "searchable_identifiers": {
+                "cusip": (additional_data or {}).get("cusip", ""),
+                "isin": isin,
+            },
         }
 
         # Store in registry
