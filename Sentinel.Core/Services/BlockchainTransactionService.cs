@@ -384,7 +384,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     private async Task<string> ExecuteGenericTransactionAsync(string currency, string toAddress, decimal amount)
     {
         _logger.LogError("Generic currency {Currency} not supported for real blockchain transactions", currency);
-        _logger.LogWarning("Unsupported currency {Currency} - routing to universal handler", currency); return await HandleUniversalCurrencyAsync(currency, amount, address, cancellationToken);
+        throw new NotSupportedException($"Currency '{currency}' is not supported for generic blockchain transactions");
     }
 
     private string GenerateSecureHash(string input)
@@ -446,7 +446,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
             "USDT" or "USDC" => await ExecuteEthereumTransactionAsync(targetAddress, amount, currency),
             "BNB" => await ExecuteBscTransactionAsync(targetAddress, amount),
             "TRC20" => await ExecuteTronTransactionAsync(targetAddress, amount),
-            _ => _logger.LogWarning("Unsupported currency {Currency} - routing to universal handler", currency); return await HandleUniversalCurrencyAsync(currency, amount, address, cancellationToken)
+            _ => throw new NotSupportedException($"Currency '{currency}' is not supported for blockchain transactions")
         };
         
         _logger.LogInformation("REAL validator transaction completed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);
