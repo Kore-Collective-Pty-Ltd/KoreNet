@@ -1,0 +1,58 @@
+{
+  "manifest": {
+    "document_type": "GENESIS_TREASURY_BILL_BATCH_MANIFEST",
+    "batch_id": "KORE-TBILL-GENESIS-20260402-50B",
+    "isin": "ZAKN3TBILL68",
+    "cusip": "KN3TBILL6",
+    "issuer": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "holder": "Kore Nation Sovereign Treasury (Genesis)",
+    "total_bills": 1,
+    "denomination": 50000000000,
+    "total_value": 50000000000,
+    "coupon": "5.0%",
+    "currency": "USD",
+    "issue_date": "2026-04-02",
+    "maturity_date": "2036-04-02",
+    "created_at": "2026-04-02T09:20:48.207363+00:00",
+    "status": "FINAL"
+  },
+  "files": [
+    "kore_nation_tbill_genesis_certificate_20260402_112048.json",
+    "kore_nation_tbill_genesis_isin_registration_20260402_112048.json",
+    "kore_nation_tbill_genesis_blackscreen_20260402_112048.txt",
+    "Kore_Nation_Genesis_50B_Treasury_Bill_Depository_Certificate_20260402.pdf",
+    "Kore_Nation_Genesis_50B_Treasury_Bill_Custodial_Certificate_20260402.pdf"
+  ],
+  "total_files": 5,
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization",
+      "status": "SIGNED",
+      "date": "2026-04-02"
+    }
+  ],
+  "blockchain_anchor": "e8018127cdc4e07016f96ab3b865bb94ae4dd4cdbfbf8f7808a241b5096190be",
+  "batch_uetr": "29b5e184da83419495d0b510f3edf20e",
+  "lick_variants_count": 27,
+  "uv_modes_count": 9
+}
