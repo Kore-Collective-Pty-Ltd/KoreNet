@@ -140,6 +140,29 @@ public sealed class LiquidityState : BaseEntity
     }
 
     /// <summary>
+    /// Releases previously allocated funds back from Reserved to Infinity/Available.
+    /// This is the compensating operation for AllocateWithInfinityPriority when
+    /// the settlement rail fails or rejects the payment.
+    /// </summary>
+    public void ReleaseAllocation(decimal fromInfinity, decimal fromAvailable, string actor)
+    {
+        var totalRelease = fromInfinity + fromAvailable;
+        if (totalRelease <= 0)
+            throw new InvalidOperationException("Release amount must be positive.");
+
+        if (Reserved < totalRelease)
+            throw new InvalidOperationException(
+                $"Cannot release {totalRelease:N4} from Reserved ({Reserved:N4}). " +
+                "Reserved balance is insufficient for release.");
+
+        InfinityFunds = Math.Round(InfinityFunds + fromInfinity, 4);
+        Available = Math.Round(Available + fromAvailable, 4);
+        Reserved = Math.Round(Reserved - totalRelease, 4);
+        UpdatedAt = DateTime.UtcNow;
+        SetAudit(actor);
+    }
+
+    /// <summary>
     /// Gets the nostro account for the current bank. Fails closed if not configured.
     /// </summary>
     public string GetNostroAccount()
