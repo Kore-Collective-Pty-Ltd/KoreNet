@@ -1597,6 +1597,8 @@ builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncServic
 // 5. Provides public API for credential retrieval, BIC lookups, BIN lookups
 // Production credentials from: master_credentials_*, infrastructure_credentials_*, card_credentials_*
 // ═══════════════════════════════════════════════════════════════════════════════
+// Run EF Core migrations before CredentialRegistryService queries the credential_registry table
+builder.Services.AddHostedService<KoreNet.Persistence.Postgres.DbMigratorHostedService<Fabric.Data.Data.FabricDbContext>>();
 builder.Services.AddHostedService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICredentialRegistryService>(provider =>
     provider.GetRequiredService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>());
