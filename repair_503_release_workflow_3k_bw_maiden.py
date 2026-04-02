@@ -913,4 +913,4 @@ def execute_repair() -> Dict[str, Any]:
 if __name__ == "__main__":
     result = execute_repair()
     status = result["repair_result"]["overall_status"]
-    sys.exit(0 if status in ("ALL_REPAIRED", "PARTIAL_REPAIR") else 1)
+    sys.exit(0 if status == "ALL_REPAIRED" else 1)
