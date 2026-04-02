@@ -107,3 +107,6 @@ public record IdentityVerificationRequest(string DocumentType, string DocumentNu
 public record IdentityVerificationResult(bool IsVerified, double ConfidenceScore, IEnumerable<string> VerificationSteps, string? FailureReason);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int RegisteredNations, int ActiveAgreements);
+
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);
