@@ -1,0 +1,272 @@
+{
+  "repair_metadata": {
+    "repair_id": "REPAIR-20260402091305-98DBBDE39415",
+    "original_release_id": "REL-20260402085219-2E2440E91E5F",
+    "mode": "GFO-REPLAY:MODE=PATCH",
+    "txn_scope": "FAILED_ONLY",
+    "started_at": "2026-04-02T09:13:05.411730+00:00",
+    "completed_at": "2026-04-02T09:31:19.206089+00:00",
+    "max_retries_per_step": 5,
+    "backoff_initial": 2.0,
+    "backoff_multiplier": 2.0
+  },
+  "transaction_identifiers": {
+    "kore_id": "02042601/d3ab022c-a1fa-4221-bdcd-3d9b85fe7135",
+    "uetr": "2A74BDD0-631A-49DE-97EE-F4B179F0FAE7",
+    "rail_payment_id": "SA-PAYSHAP-71B139199CA54E8D",
+    "settlement_reference": "PSHP-20260402105219-22D390",
+    "confirmation_number": "CNF-087F22D980"
+  },
+  "payment_details": {
+    "amount": 3000.0,
+    "currency": "ZAR",
+    "beneficiary": "BW Maiden",
+    "payshap_id": "0607430003@FNB",
+    "rail": "PAYSHAP",
+    "settlement_type": "T+0"
+  },
+  "repair_steps": [
+    {
+      "step": "fund_release",
+      "status": "FAILED_AFTER_5_RETRIES",
+      "timestamp": "2026-04-02T09:13:36.650487+00:00",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:05.681372+00:00"
+        },
+        {
+          "attempt": 2,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:07.911268+00:00"
+        },
+        {
+          "attempt": 3,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:12.166289+00:00"
+        },
+        {
+          "attempt": 4,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:20.397756+00:00"
+        },
+        {
+          "attempt": 5,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:36.650112+00:00"
+        }
+      ],
+      "final_http_status": 503,
+      "repaired": false
+    },
+    {
+      "step": "dissolve_pairings",
+      "status": "FAILED_AFTER_5_RETRIES",
+      "timestamp": "2026-04-02T09:14:07.878961+00:00",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:36.881724+00:00"
+        },
+        {
+          "attempt": 2,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:39.131744+00:00"
+        },
+        {
+          "attempt": 3,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:43.381651+00:00"
+        },
+        {
+          "attempt": 4,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:13:51.630500+00:00"
+        },
+        {
+          "attempt": 5,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:07.878583+00:00"
+        }
+      ],
+      "final_http_status": 503,
+      "repaired": false
+    },
+    {
+      "step": "master_vault_sync",
+      "status": "FAILED_AFTER_5_RETRIES",
+      "timestamp": "2026-04-02T09:14:39.163196+00:00",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:08.124049+00:00"
+        },
+        {
+          "attempt": 2,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:10.371584+00:00"
+        },
+        {
+          "attempt": 3,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:14.622066+00:00"
+        },
+        {
+          "attempt": 4,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:22.874960+00:00"
+        },
+        {
+          "attempt": 5,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:14:39.162727+00:00"
+        }
+      ],
+      "final_http_status": 503,
+      "repaired": false
+    },
+    {
+      "step": "ull_broadcast",
+      "status": "FAILED",
+      "timestamp": "2026-04-02T09:22:27.922209+00:00",
+      "delivered": 0,
+      "total": 15,
+      "repaired": false
+    },
+    {
+      "step": "reinstate_pairings",
+      "status": "FAILED_AFTER_5_RETRIES",
+      "timestamp": "2026-04-02T09:22:59.173018+00:00",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:28.169669+00:00"
+        },
+        {
+          "attempt": 2,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:30.419621+00:00"
+        },
+        {
+          "attempt": 3,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:34.673829+00:00"
+        },
+        {
+          "attempt": 4,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:42.920795+00:00"
+        },
+        {
+          "attempt": 5,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:59.172648+00:00"
+        }
+      ],
+      "final_http_status": 503,
+      "repaired": false
+    },
+    {
+      "step": "settlement_confirmation",
+      "status": "FAILED_AFTER_5_RETRIES",
+      "timestamp": "2026-04-02T09:23:30.412037+00:00",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:22:59.420879+00:00"
+        },
+        {
+          "attempt": 2,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:23:01.671833+00:00"
+        },
+        {
+          "attempt": 3,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:23:05.928107+00:00"
+        },
+        {
+          "attempt": 4,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:23:14.179091+00:00"
+        },
+        {
+          "attempt": 5,
+          "http_status": 503,
+          "timestamp": "2026-04-02T09:23:30.411667+00:00"
+        }
+      ],
+      "final_http_status": 503,
+      "repaired": false
+    },
+    {
+      "step": "final_ull_sync",
+      "status": "FAILED",
+      "timestamp": "2026-04-02T09:31:19.206001+00:00",
+      "delivered": 0,
+      "total": 15,
+      "blockchain_anchor": "c2c5d6000c83e6016ab91d9c22078d780dc65a0acb4cba089e82ba7078ac8788",
+      "repaired": false
+    }
+  ],
+  "repair_result": {
+    "total_steps": 7,
+    "repaired_steps": 0,
+    "failed_steps": 7,
+    "overall_status": "REPAIR_FAILED"
+  },
+  "ull_broadcast_result": {
+    "first_broadcast": {
+      "delivered": 0,
+      "total": 15,
+      "results": {
+        "KoreNetwork": "FAILED_AFTER_5_RETRIES",
+        "KorePulse": "FAILED_AFTER_5_RETRIES",
+        "KoreGuard": "FAILED_AFTER_5_RETRIES",
+        "KoreRouter": "FAILED_AFTER_5_RETRIES",
+        "KoreSettlement": "FAILED_AFTER_5_RETRIES",
+        "MasterVault": "FAILED_AFTER_5_RETRIES",
+        "BALKC": "FAILED_AFTER_5_RETRIES",
+        "KoreChain.Validators": "FAILED_AFTER_5_RETRIES",
+        "EscrowRegistry": "FAILED_AFTER_5_RETRIES",
+        "ComplianceEngine": "FAILED_AFTER_5_RETRIES",
+        "KoreLedger": "FAILED_AFTER_5_RETRIES",
+        "KoreOracle": "FAILED_AFTER_5_RETRIES",
+        "KoreOrchestrator": "FAILED_AFTER_5_RETRIES",
+        "CoreLedger": "FAILED_AFTER_5_RETRIES",
+        "BeneficiaryLedger": "FAILED_AFTER_5_RETRIES"
+      }
+    },
+    "final_broadcast": {
+      "delivered": 0,
+      "total": 15,
+      "results": {
+        "KoreNetwork": "FAILED_AFTER_5_RETRIES",
+        "KorePulse": "FAILED_AFTER_5_RETRIES",
+        "KoreGuard": "FAILED_AFTER_5_RETRIES",
+        "KoreRouter": "FAILED_AFTER_5_RETRIES",
+        "KoreSettlement": "FAILED_AFTER_5_RETRIES",
+        "MasterVault": "FAILED_AFTER_5_RETRIES",
+        "BALKC": "FAILED_AFTER_5_RETRIES",
+        "KoreChain.Validators": "FAILED_AFTER_5_RETRIES",
+        "EscrowRegistry": "FAILED_AFTER_5_RETRIES",
+        "ComplianceEngine": "FAILED_AFTER_5_RETRIES",
+        "KoreLedger": "FAILED_AFTER_5_RETRIES",
+        "KoreOracle": "FAILED_AFTER_5_RETRIES",
+        "KoreOrchestrator": "FAILED_AFTER_5_RETRIES",
+        "CoreLedger": "FAILED_AFTER_5_RETRIES",
+        "BeneficiaryLedger": "FAILED_AFTER_5_RETRIES"
+      }
+    }
+  },
+  "broadcast_verify": {
+    "mode": "BROADCAST_VERIFY:ULL=ALL",
+    "ull_hubs_checked": 15,
+    "blockchain_anchor": "c66304026dba4ee4701028485e74a9b91490d124c2780606faf2acd66b7fea57"
+  }
+}
