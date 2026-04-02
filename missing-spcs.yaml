@@ -1,0 +1,498 @@
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-approvals-spc
+  namespace: korenet
+  labels:
+    app: korenet-approvals
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-approvals-env
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-bankserv-sa-spc
+  namespace: korenet
+  labels:
+    app: korenet-bankserv-sa
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-bankserv-sa-env
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-cases-spc
+  namespace: korenet
+  labels:
+    app: korenet-cases
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-cases-secrets
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-channel-sa-spc
+  namespace: korenet
+  labels:
+    app: korenet-channel-sa
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-channel-sa-secrets
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-payments-sa-secrets
+  namespace: korenet
+  labels:
+    app: korenet-payments-sa
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-payments-sa-env
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-visibility-engine-sa-spc
+  namespace: korenet
+  labels:
+    app: korenet-visibility-engine-sa
+    version: "77.7.7"
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+          objectAlias: DB_CONNECTION_STRING
+        - |
+          objectName: ServiceBus-ConnectionString
+          objectType: secret
+          objectAlias: SERVICEBUS_CONNECTION_STRING
+        - |
+          objectName: MicrosoftGraph-TenantId
+          objectType: secret
+          objectAlias: GRAPH_TENANT_ID
+        - |
+          objectName: MicrosoftGraph-ClientId
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_ID
+        - |
+          objectName: MicrosoftGraph-ClientSecret
+          objectType: secret
+          objectAlias: GRAPH_CLIENT_SECRET
+        - |
+          objectName: ApplicationInsights-ConnectionString
+          objectType: secret
+          objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+          objectAlias: REDIS_CONNECTION_STRING
+        - |
+          objectName: JWT-API-KEY
+          objectType: secret
+          objectAlias: JWT_SECRET_KEY
+        - |
+          objectName: Encryption-Key
+          objectType: secret
+          objectAlias: ENCRYPTION_KEY
+        - |
+          objectName: Azure-Blob-ConnectionString
+          objectType: secret
+          objectAlias: AZURE_BLOB_CONNECTION_STRING
+  secretObjects:
+    - secretName: korenet-visibility-engine-sa-secrets
+      type: Opaque
+      data:
+        - key: DB_CONNECTION_STRING
+          objectName: DB_CONNECTION_STRING
+        - key: SERVICEBUS_CONNECTION_STRING
+          objectName: SERVICEBUS_CONNECTION_STRING
+        - key: GRAPH_TENANT_ID
+          objectName: GRAPH_TENANT_ID
+        - key: GRAPH_CLIENT_ID
+          objectName: GRAPH_CLIENT_ID
+        - key: GRAPH_CLIENT_SECRET
+          objectName: GRAPH_CLIENT_SECRET
+        - key: APPLICATIONINSIGHTS_CONNECTION_STRING
+          objectName: APPLICATIONINSIGHTS_CONNECTION_STRING
+        - key: REDIS_CONNECTION_STRING
+          objectName: REDIS_CONNECTION_STRING
+        - key: JWT_SECRET_KEY
+          objectName: JWT_SECRET_KEY
+        - key: ENCRYPTION_KEY
+          objectName: ENCRYPTION_KEY
+        - key: AZURE_BLOB_CONNECTION_STRING
+          objectName: AZURE_BLOB_CONNECTION_STRING

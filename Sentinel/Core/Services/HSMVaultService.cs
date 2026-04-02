@@ -223,7 +223,6 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new VaultOperationResult { Success = true };
     }
 

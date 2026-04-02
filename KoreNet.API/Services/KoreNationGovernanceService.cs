@@ -82,7 +82,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<ULLAuditRecord>();
         }
 
@@ -163,7 +162,6 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
     }

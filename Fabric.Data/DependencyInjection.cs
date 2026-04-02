@@ -8,6 +8,7 @@ using Fabric.Data.Repositories.Impl;
 using Fabric.Data.Services;
 using Fabric.Data.Services.SettlementAuthority;
 using Common.Fabric;
+using Common.Fabric.Services.UnifiedAccount;
 
 namespace Fabric.Data
 {
@@ -37,6 +38,7 @@ namespace Fabric.Data
             services.AddScoped<IULLRepository, ULLRepository>();
             services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
             services.AddScoped<INostroRepository, NostroRepository>();
+            services.AddScoped<ILinkedBankAccountStore, LinkedBankAccountStore>();
 
             services.AddScoped<VaultGrpcService>();
             services.AddScoped<IdentityGrpcService>();

@@ -164,4 +164,4 @@ if (args.Length > 0 && args[0] == "banks")
 
 app.Logger.LogInformation("KoreNet Accounts Orchestrator Module starting on ports 8081 (HTTP) and 50051 (gRPC)");
 
-await app.RunAsync();
+await await app.RunAsync();

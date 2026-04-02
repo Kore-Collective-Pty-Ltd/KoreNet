@@ -37,17 +37,11 @@ services:
     environment:
       <<: *common-env
       ASPNETCORE_URLS: "http://+:80;https://+:443"
-      ConnectionStrings__DefaultConnection: "Host=postgres;Database=korenet;Username=korenet;Password=${DB_PASSWORD}"
-      ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD}"
-      RabbitMQ__Host: "rabbitmq"
-      RabbitMQ__Username: "korenet"
-      RabbitMQ__Password: "${RABBITMQ_PASSWORD}"
+      ConnectionStrings__DefaultConnection: "${AZURE_POSTGRESQL_CONNECTION}"
+      ConnectionStrings__Redis: "${AZURE_REDIS_CONNECTION}"
+      AZURE_SERVICEBUS_CONNECTION: "${AZURE_SERVICEBUS_CONNECTION}"
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
+      korenet-api:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
@@ -175,10 +169,10 @@ services:
       - "50051:50051"
     environment:
       <<: *common-env
-      ConnectionStrings__FabricDb: "Host=postgres;Database=fabric;Username=korenet;Password=${DB_PASSWORD}"
+      ConnectionStrings__FabricDb: "${AZURE_POSTGRESQL_CONNECTION_FABRIC}"
       GRPC_PORT: "50051"
     depends_on:
-      postgres:
+      korenet-api:
         condition: service_healthy
     healthcheck:
       <<: *healthcheck-defaults
@@ -247,78 +241,10 @@ services:
       - korenet-network
     restart: unless-stopped
 
-  # === Infrastructure ===
-  postgres:
-    image: postgres:16-alpine
-    container_name: korenet-postgres
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_DB: korenet
-      POSTGRES_USER: korenet
-      POSTGRES_PASSWORD: "${DB_PASSWORD}"
-      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U korenet -d korenet"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    labels:
-      <<: *common-labels
-      component: postgres
-    networks:
-      - korenet-network
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          cpus: "2.0"
-          memory: 4G
-
-  redis:
-    image: redis:7-alpine
-    container_name: korenet-redis
-    ports:
-      - "6379:6379"
-    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 2gb --maxmemory-policy allkeys-lru
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    labels:
-      <<: *common-labels
-      component: redis
-    networks:
-      - korenet-network
-    restart: unless-stopped
-
-  rabbitmq:
-    image: rabbitmq:3.13-management-alpine
-    container_name: korenet-rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: korenet
-      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-    labels:
-      <<: *common-labels
-      component: rabbitmq
-    networks:
-      - korenet-network
-    restart: unless-stopped
+  # === Infrastructure (Azure Managed Services) ===
+  # PostgreSQL: korenetprog.postgres.database.azure.com — set AZURE_POSTGRESQL_CONNECTION in .env
+  # Redis:      korenet-redis.redis.cache.windows.net:6380 (SSL) — set AZURE_REDIS_CONNECTION in .env
+  # ServiceBus: korenet-servicebus.servicebus.windows.net — set AZURE_SERVICEBUS_CONNECTION in .env
 
   # === Nginx Reverse Proxy (Ingress Controller) ===
   nginx:
@@ -349,12 +275,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  postgres-data:
-    driver: local
-  redis-data:
-    driver: local
-  rabbitmq-data:
-    driver: local
   nginx-certs:
     driver: local
 

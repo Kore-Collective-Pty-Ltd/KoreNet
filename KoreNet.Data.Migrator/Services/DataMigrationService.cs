@@ -1,28 +1,18 @@
-using System.Data;
 using System.Diagnostics;
-using System.Text;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace KoreNet.Data.Migrator.Services;
 
+// PostgreSQL schema drift detector: compares public.* schema vs ledger.* schema
+// within the same Azure PostgreSQL Flexible Server instance.
 public class DataMigrationService
 {
-    private readonly string _sqlCs;
     private readonly string _pgCs;
     private readonly ILogger<DataMigrationService> _logger;
 
-    private static readonly HashSet<string> LedgerTables = new(StringComparer.OrdinalIgnoreCase)
+    public DataMigrationService(string pgCs, ILogger<DataMigrationService> logger)
     {
-        "dbo.Transactions", "dbo.LedgerEntries", "dbo.Ledgers",
-        "ledger.Transactions", "ledger.LedgerEntries", "ledger.Ledgers",
-        "dbo.TransactionLines", "ledger.TransactionLines"
-    };
-
-    public DataMigrationService(string sqlCs, string pgCs, ILogger<DataMigrationService> logger)
-    {
-        _sqlCs = sqlCs;
         _pgCs = pgCs;
         _logger = logger;
     }
@@ -30,11 +20,125 @@ public class DataMigrationService
     public async Task<DataMigrationResult> MigrateDataAsync(CancellationToken ct = default)
     {
         var result = new DataMigrationResult();
+        var sw = Stopwatch.StartNew();
 
         try
         {
-            var tables = await GetOrderedTablesAsync(ct);
-            _logger.LogInformation("Discovered {Count} tables to migrate (parent-first order)", tables.Count);
+            var publicTables = await GetTablesInSchemaAsync("public", ct);
+            var ledgerTables = await GetTablesInSchemaAsync("ledger", ct);
+
+            _logger.LogInformation("Drift detection: public={Public} tables, ledger={Ledger} tables",
+                publicTables.Count, ledgerTables.Count);
+
+            result.TablesMigrated = ledgerTables.Count;
+
+            foreach (var (tableName, rowCount) in publicTables)
+            {
+                var ledgerEquivalent = $"ledger.{tableName}";
+                var matchedLedger = ledgerTables.FirstOrDefault(t => t.TableName.Equals(tableName, StringComparison.OrdinalIgnoreCase));
+
+                var tableResult = new TableMigrationResult
+                {
+                    TableName = $"public.{tableName}",
+                    RowsMigrated = rowCount,
+                };
+
+                if (matchedLedger.TableName is null)
+                {
+                    tableResult.Status = "LEDGER_TABLE_MISSING";
+                    result.Errors.Add($"public.{tableName} has no ledger schema counterpart");
+                    _logger.LogWarning("DRIFT: public.{Table} missing from ledger schema", tableName);
+                }
+                else
+                {
+                    var diff = matchedLedger.RowCount - rowCount;
+                    tableResult.Status = diff == 0 ? "IN_SYNC" : "ROW_COUNT_DRIFT";
+                    if (diff != 0)
+                    {
+                        result.Errors.Add($"public.{tableName}: public={rowCount} rows, ledger={matchedLedger.RowCount} rows (drift={diff:+#;-#;0})");
+                        _logger.LogWarning("DRIFT: public.{Table} public={Public} vs ledger={Ledger}", tableName, rowCount, matchedLedger.RowCount);
+                    }
+                    else
+                    {
+                        _logger.LogInformation("IN_SYNC: public.{Table} ({Rows} rows)", tableName, rowCount);
+                    }
+                }
+
+                result.TableResults.Add(tableResult);
+                result.TotalRowsMigrated += rowCount;
+            }
+
+            result.Success = result.Errors.Count == 0;
+            _logger.LogInformation("Schema drift detection {Status} in {Elapsed}: {Tables} tables checked",
+                result.Success ? "CLEAN" : "DRIFT_DETECTED", sw.Elapsed, publicTables.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Schema drift detection failed");
+            result.Success = false;
+            result.Errors.Add(ex.Message);
+        }
+
+        return result;
+    }
+
+    private async Task<List<(string TableName, long RowCount)>> GetTablesInSchemaAsync(string schema, CancellationToken ct)
+    {
+        var tables = new List<(string, long)>();
+
+        await using var conn = new NpgsqlConnection(_pgCs);
+        await conn.OpenAsync(ct);
+
+        await using var cmd = new NpgsqlCommand(@"
+            SELECT t.table_name,
+                   (xpath('/row/cnt/text()', query_to_xml(format('SELECT COUNT(*) AS cnt FROM %I.%I', t.table_schema, t.table_name), false, true, '')))[1]::text::bigint AS row_count
+            FROM information_schema.tables t
+            WHERE t.table_schema = @schema
+              AND t.table_type = 'BASE TABLE'
+            ORDER BY t.table_name", conn);
+
+        cmd.Parameters.AddWithValue("schema", schema);
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+            tables.Add((reader.GetString(0), reader.GetInt64(1)));
+
+        return tables;
+    }
+
+    private async Task<long> GetPgRowCountAsync(NpgsqlConnection conn, string tableName, CancellationToken ct)
+    {
+        try
+        {
+            await using var cmd = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn);
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return Convert.ToInt64(result);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static string ToSnakeCase(string name)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2").ToLower();
+    }
+}
+
+internal class TableInfo
+{
+    public string SqlName { get; set; } = "";
+    public string PgName { get; set; } = "";
+    public long RowCount { get; set; }
+    public bool IsLedgerTable { get; set; }
+}
+
+internal class ColumnInfo
+{
+    public string Name { get; set; } = "";
+    public string SqlType { get; set; } = "";
+}
 
             await using var pgConn = new NpgsqlConnection(_pgCs);
             await pgConn.OpenAsync(ct);

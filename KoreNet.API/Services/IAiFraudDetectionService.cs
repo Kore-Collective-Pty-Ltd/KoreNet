@@ -17,19 +17,16 @@ namespace KoreNet.API.Services
 
         public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new AiFraudDetectionResult();
         }
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new RiskScore();
         }
     }

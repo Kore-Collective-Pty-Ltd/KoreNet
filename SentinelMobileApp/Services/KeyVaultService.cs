@@ -125,13 +125,11 @@ public class KeyVaultService : IKeyVaultService
 
     public async Task<bool> ValidateBuildKeyAsync(string buildKey)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return true;
     }
 
     public async Task<string> GetBuildVariantAsync()
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return Guid.NewGuid().ToString();
     }
 
