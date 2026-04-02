@@ -797,7 +797,7 @@ class BlackscreenPOFGenerator:
 
     def generate_corporate_blackscreen(self, banks, output_path):
         """Generate corporate blackscreen POF image."""
-        img, draw = self._new_image(height=4200)
+        img, draw = self._new_image(height=6000)
         self._draw_separator(draw, "=", self.HEADER_GOLD)
         self._draw_line(
             draw,
@@ -869,7 +869,7 @@ class BlackscreenPOFGenerator:
 
     def generate_individual_blackscreen(self, banks, output_path):
         """Generate individual blackscreen POF image."""
-        img, draw = self._new_image(height=4200)
+        img, draw = self._new_image(height=6000)
         self._draw_separator(draw, "=", self.HEADER_GOLD)
         self._draw_line(
             draw,
