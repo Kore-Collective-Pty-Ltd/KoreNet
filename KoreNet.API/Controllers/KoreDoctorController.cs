@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Common.Fabric.SettlementTruth;
 using System;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -12,61 +15,112 @@ namespace KoreNet.API.Controllers
     public partial class KoreDoctorController : ControllerBase
     {
         private readonly ILogger<KoreDoctorController> _logger;
+        private readonly IKoreDoctorService _koreDoctorService;
+        private readonly IKoreDoctorGatewayResolver _gatewayResolver;
 
-        public KoreDoctorController(ILogger<KoreDoctorController> logger)
+        public KoreDoctorController(
+            ILogger<KoreDoctorController> logger,
+            IKoreDoctorService koreDoctorService,
+            IKoreDoctorGatewayResolver gatewayResolver)
         {
             _logger = logger;
+            _koreDoctorService = koreDoctorService;
+            _gatewayResolver = gatewayResolver;
         }
 
         [HttpPost("diagnose")]
-        public async Task<IActionResult> Diagnose([FromBody] DiagnoseRequest request)
+        public async Task<IActionResult> Diagnose([FromBody] DiagnoseRequest request, CancellationToken ct)
         {
+            _logger.LogInformation("[KoreDoctor] Diagnose requested for target={Target}", request.Target);
+
+            var result = await _koreDoctorService.DiagnoseConnectivityAsync(ct);
+
             return Ok(new
             {
                 success = true,
-                diagnosisId = $"DIAG-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                diagnosisId = result.DiagnosisId,
                 target = request.Target,
-                findings = new[]
+                overallStatus = result.OverallStatus,
+                recommendedAction = result.RecommendedAction,
+                gatewayDiagnostics = result.GatewayDiagnostics.Select(g => new
                 {
-                    new { component = "database", status = "HEALTHY", latencyMs = 5 },
-                    new { component = "redis", status = "HEALTHY", latencyMs = 2 },
-                    new { component = "serviceBus", status = "HEALTHY", latencyMs = 12 },
-                    new { component = "keyVault", status = "HEALTHY", latencyMs = 8 },
-                    new { component = "koreChain", status = "HEALTHY", latencyMs = 25 }
-                },
-                overallStatus = "HEALTHY",
+                    rail = g.Key,
+                    hostname = g.Value.Hostname,
+                    gatewayUrl = g.Value.GatewayUrl,
+                    operatorName = g.Value.Operator,
+                    protocol = g.Value.Protocol,
+                    isHealthy = g.Value.IsHealthy,
+                    isOperational = g.Value.IsOperational,
+                    dnsResolution = new { g.Value.DnsResolution.Success, g.Value.DnsResolution.Detail, g.Value.DnsResolution.DurationMs },
+                    tcpConnectivity = new { g.Value.TcpConnectivity.Success, g.Value.TcpConnectivity.Detail, g.Value.TcpConnectivity.DurationMs },
+                    tlsHandshake = new { g.Value.TlsHandshake.Success, g.Value.TlsHandshake.Detail, g.Value.TlsHandshake.DurationMs },
+                    httpReachability = new { g.Value.HttpReachability.Success, g.Value.HttpReachability.Detail, g.Value.HttpReachability.DurationMs, g.Value.HttpReachability.HttpStatusCode },
+                    diagnosisDurationMs = g.Value.DiagnosisDurationMs
+                }),
+                environmentChecks = result.EnvironmentChecks.Select(e => new
+                {
+                    checkName = e.CheckName,
+                    isPresent = e.IsPresent,
+                    detail = e.Detail
+                }),
+                sponsoringBankDiagnostics = result.SponsoringBankDiagnostics.Select(s => new
+                {
+                    endpoint = s.Endpoint,
+                    bank = s.Bank,
+                    isReachable = s.IsReachable,
+                    httpStatusCode = s.HttpStatusCode,
+                    latencyMs = s.LatencyMs
+                }),
+                startedAt = result.StartedAt.ToString("O"),
+                completedAt = result.CompletedAt.ToString("O"),
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
         [HttpPost("heal")]
-        public async Task<IActionResult> Heal([FromBody] HealRequest request)
+        public async Task<IActionResult> Heal([FromBody] HealRequest request, CancellationToken ct)
         {
+            _logger.LogInformation("[KoreDoctor] Heal requested for component={Component} action={Action}",
+                request.Component, request.Action);
+
+            var result = await _koreDoctorService.DiagnoseAndResolveAsync(ct);
+
             return Ok(new
             {
-                success = true,
-                healId = $"HEAL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                success = result.ResolutionSuccess ?? (result.OverallStatus == "HEALTHY"),
+                healId = result.ResolutionId ?? result.DiagnosisId,
                 component = request.Component,
-                action = request.Action ?? "RESTART",
-                status = "HEALED",
-                previousState = "DEGRADED",
-                newState = "HEALTHY",
+                action = request.Action ?? "DIAGNOSE_AND_RESOLVE",
+                previousState = result.OverallStatus,
+                newState = result.PostResolutionStatus ?? result.OverallStatus,
+                resolutionApplied = result.ResolutionApplied,
+                gatewayState = _gatewayResolver.GetCurrentState(),
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
 
         [HttpGet("report")]
-        public async Task<IActionResult> GetReport()
+        public async Task<IActionResult> GetReport(CancellationToken ct)
         {
+            var diagnosis = await _koreDoctorService.DiagnoseConnectivityAsync(ct);
+            var gatewayState = _koreDoctorService.GetCurrentGatewayState();
+
+            var healthyCount = diagnosis.GatewayDiagnostics.Values.Count(g => g.IsHealthy);
+            var totalCount = diagnosis.GatewayDiagnostics.Count;
+
             return Ok(new
             {
                 success = true,
-                reportId = $"RPT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                systemHealth = "GREEN",
-                componentsChecked = 12,
-                issuesFound = 0,
-                lastFullScan = DateTime.UtcNow.AddMinutes(-5).ToString("O"),
-                uptime = "99.99%",
+                reportId = diagnosis.DiagnosisId,
+                systemHealth = diagnosis.OverallStatus,
+                componentsChecked = totalCount,
+                healthyComponents = healthyCount,
+                unhealthyComponents = totalCount - healthyCount,
+                recommendedAction = diagnosis.RecommendedAction,
+                gatewayMode = gatewayState.Mode,
+                activeOverrides = gatewayState.Overrides.Count,
+                environmentChecks = diagnosis.EnvironmentChecks.Count,
+                lastFullScan = diagnosis.CompletedAt.ToString("O"),
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -95,9 +149,12 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
+            var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                service = "KoreDoctor", status = "HEALTHY", version = "77.7.7",
+                service = "KoreDoctor", status = "HEALTHY", version = "7.7.7",
+                gatewayMode = gatewayState.Mode,
+                activeOverrides = gatewayState.Overrides.Count,
                 crossIntegration = new { sentinel = true, lick = true, uv = true, korePulse = true, koreGuard = true, watchdog = true },
                 monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
                 timestamp = DateTime.UtcNow.ToString("O")
@@ -106,11 +163,14 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct)
         {
+            var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                ready = true, service = "KoreDoctor", version = "77.7.7",
+                ready = true, service = "KoreDoctor", version = "7.7.7",
+                gatewayMode = gatewayState.Mode,
+                defaultGateways = gatewayState.DefaultGateways.Count,
                 dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -120,11 +180,43 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Metrics()
         {
+            var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                service = "KoreDoctor", version = "77.7.7", uptime = "operational",
+                service = "KoreDoctor", version = "7.7.7", uptime = "operational",
+                gatewayMode = gatewayState.Mode,
+                activeOverrides = gatewayState.Overrides.Count,
                 requestCount = 0, errorCount = 0, averageLatencyMs = 0,
                 diagnosesRun = 0, issuesHealed = 0,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpGet("gateway-state")]
+        public IActionResult GetGatewayState()
+        {
+            var state = _koreDoctorService.GetCurrentGatewayState();
+            return Ok(new
+            {
+                success = true,
+                mode = state.Mode,
+                overrides = state.Overrides,
+                defaultGateways = state.DefaultGateways,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("gateway-state/clear")]
+        public IActionResult ClearGatewayOverrides()
+        {
+            _logger.LogInformation("[KoreDoctor] Clearing all gateway overrides");
+            _gatewayResolver.ClearAllOverrides();
+            var state = _gatewayResolver.GetCurrentState();
+            return Ok(new
+            {
+                success = true,
+                mode = state.Mode,
+                overrides = state.Overrides,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
