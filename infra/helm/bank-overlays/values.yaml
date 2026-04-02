@@ -7,6 +7,10 @@ global:
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
 
+connectorConfig:
+  globalEnabled: "true"
+  defaultRegion: "GLOBAL"
+
 image:
   registry: korenetsacr.azurecr.io
   pullPolicy: Always

@@ -263,6 +263,49 @@ global:
     rpcPassword: korenet-bitcoin-rpc-password
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
+
+topologyHydration:
+  enabled: true
+  uetrSyncEnabled: true
+  iuvSyncEnabled: true
+  rails:
+    swift: true
+    rtgs: true
+    eft: true
+    ach: true
+    sepa: true
+    fedwire: true
+    target2: true
+    chaps: true
+    fps: true
+    blockchain: true
+  clearingMethods:
+    realTime: true
+    sameDay: true
+    batch: true
+  corridors:
+    domestic: true
+    crossBorder: true
+    international: true
+  sla:
+    defaultMinutes: 60
+    urgentMinutes: 15
+    highValueMinutes: 30
+    crossBorderMinutes: 1440
+  settlement:
+    paymentClearingAligned: true
+    clearingSettlementAligned: true
+    atomicSettlementRequired: true
+    twoPhaseCommitRequired: true
+    finalityProofRequired: true
+  domains:
+    accountsAligned: true
+    vaultsAligned: true
+    infinityMeshAligned: true
+    globalMeshAligned: true
+    koreMeshAligned: true
+    satelliteNetworkAligned: true
+
 common-fabric:
   enabled: true
 kcsa:
