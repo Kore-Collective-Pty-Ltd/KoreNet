@@ -71,6 +71,27 @@ korenetApi:
       value: "true"
     - name: LICK__ValidityHours
       value: "24"
+    # GAPA Suite — internal service endpoints for patch operations
+    - name: KORENET_GOVERNANCE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/governance"
+    - name: KORENET_LEDGER_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/ledger"
+    - name: KORENET_POSTING_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/posting"
+    - name: KORENET_CORRESPONDENT_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/correspondent"
+    - name: KORENET_UTILISATION_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/utilisation"
+    - name: KORENET_FUNDSTATE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/fundstate"
+    - name: KORENET_COMPLIANCE_ENDPOINT
+      value: "http://korenet-api.korenet.svc.cluster.local:8080/api/compliance"
+    # GAPA SLA monitoring — interval in seconds between SLA monitoring cycles
+    - name: GAPA_SLA_MONITOR_INTERVAL_SECONDS
+      value: "60"
+    # GAPA SCC chain anchor — enable KoreChain anchoring for all certificates
+    - name: GAPA_SCC_CHAIN_ANCHOR_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 2000m

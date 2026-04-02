@@ -176,6 +176,9 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
           volumeMounts:
+            - name: akv-secrets
+              mountPath: /mnt/akv-secrets
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: var-log
@@ -188,6 +191,12 @@ spec:
               drop:
                 - ALL
       volumes:
+        - name: akv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: korenet-api-secret-provider
         - name: tmp
           emptyDir: {}
         - name: var-log

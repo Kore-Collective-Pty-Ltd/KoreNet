@@ -17,8 +17,20 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
-builder.Services.AddSingleton<IConversationalAIService, ConversationalAIService>();
-builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
+
+// Conversation memory — Redis-backed for persistence across pod restarts and multi-replica deployments
+var redisCs = builder.Configuration.GetConnectionString("Redis")
+    ?? builder.Configuration["ConnectionStrings__Redis"]
+    ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
+    ?? string.Empty;
+if (!string.IsNullOrEmpty(redisCs))
+    builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
+else
+    builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
+builder.Services.AddSingleton<IConversationalAIService, ConversationalAIServiceWithMemory>();
+builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -43,9 +55,15 @@ app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapte
     await adapter.ProcessAsync(context.Request, context.Response, bot);
 });
 
-app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory) =>
+app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory, IConfiguration config) =>
 {
-    // Send to MS Teams webhook for korenet.cloud
+    var webhookUrl = config["Teams:WebhookUrl"]
+        ?? config["MSTEAMS_WEBHOOK_URL"]
+        ?? Environment.GetEnvironmentVariable("MSTEAMS_WEBHOOK_URL");
+
+    if (string.IsNullOrEmpty(webhookUrl))
+        return Results.Problem("Teams webhook URL not configured. Set Teams:WebhookUrl or MSTEAMS_WEBHOOK_URL.", statusCode: 503);
+
     var client = httpClientFactory.CreateClient();
     var payload = new
     {
@@ -53,11 +71,8 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
         title = req.Title ?? "KoreNet Notification",
         themeColor = req.Level == "error" ? "FF0000" : req.Level == "warning" ? "FFA500" : "00FF00"
     };
-    var response = await client.PostAsJsonAsync(
-        Environment.GetEnvironmentVariable("MSTEAMS_WEBHOOK_URL") ?? "https://korenet.webhook.office.com/webhookb2/korenet-notifications",
-        payload
-    );
-    return Results.Ok(new { sent = response.IsSuccessStatusCode });
+    var response = await client.PostAsJsonAsync(webhookUrl, payload);
+    return Results.Ok(new { sent = response.IsSuccessStatusCode, statusCode = (int)response.StatusCode });
 });
 
 
