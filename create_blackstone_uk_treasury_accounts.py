@@ -212,7 +212,7 @@ BANK_CONFIGS = [
     {
         "bank_name": "Bank Negara Indonesia (BNI)",
         "bank_code": "BNI",
-        "swift_code": "BABORCHZ",
+        "swift_code": "BNINIDJA",
         "country": "Indonesia",
         "country_code": "ID",
         "currency": "USD",
@@ -355,7 +355,7 @@ BANK_CONFIGS = [
     {
         "bank_name": "Emirates NBD Bank PJSC",
         "bank_code": "EMIRATES_NBD",
-        "swift_code": "ABORCHZZ",
+        "swift_code": "EBILAEAD",
         "country": "United Arab Emirates",
         "country_code": "AE",
         "currency": "AED",
@@ -369,7 +369,7 @@ BANK_CONFIGS = [
     {
         "bank_name": "Emirates Islamic Bank PJSC",
         "bank_code": "EMIRATES_ISLAMIC",
-        "swift_code": "MABORCHZZ",
+        "swift_code": "MEBLAEAD",
         "country": "United Arab Emirates",
         "country_code": "AE",
         "currency": "AED",
