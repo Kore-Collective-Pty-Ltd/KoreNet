@@ -10,7 +10,7 @@ BEGIN;
 -- Rename column ULLSnapshots.Timestamp -> SnapshotAt
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='ULLSnapshots' AND column_name='Timestamp') THEN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name='ULLSnapshots' AND column_name='Timestamp') THEN
     ALTER TABLE "ULLSnapshots" RENAME COLUMN "Timestamp" TO "SnapshotAt";
   END IF;
 END $$;
@@ -116,11 +116,11 @@ ON CONFLICT DO NOTHING;
 
 -- === Migration 3: AddLinkedBankAccounts ===
 
--- Add kore_id to nostro_accounts
-ALTER TABLE "nostro_accounts" ADD COLUMN IF NOT EXISTS kore_id text;
-
 -- Add account_role to nostro_accounts
 ALTER TABLE "nostro_accounts" ADD COLUMN IF NOT EXISTS account_role text;
+
+-- Add kore_id to nostro_accounts
+ALTER TABLE "nostro_accounts" ADD COLUMN IF NOT EXISTS kore_id text;
 
 -- Create linked_bank_accounts
 CREATE TABLE IF NOT EXISTS linked_bank_accounts (

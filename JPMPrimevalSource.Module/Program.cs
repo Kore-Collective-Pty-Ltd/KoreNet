@@ -34,18 +34,7 @@ builder.Services.AddScoped<IKRPTPrimevalEvents, KRPTPrimevalEvents>();
 builder.Services.AddScoped<ISentinelPrimevalGovernance, SentinelPrimevalGovernance>();
 
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenAnyIP(8080, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
-    });
-    
-    options.ListenAnyIP(50051, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
+// Kestrel endpoints configured via appsettings.json Kestrel:Endpoints section
 
 var app = builder.Build();
 
