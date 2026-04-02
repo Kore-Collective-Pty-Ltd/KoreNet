@@ -758,7 +758,7 @@ class TreasuryBillCertificateGenerator:
         _add_branded_header(
             elements,
             "DEPOSITORY CERTIFICATE",
-            "$50,000,000,000.00 USD Treasury Bill",
+            "$50,000,000,000.00 USD Treasury Bill | 5% Coupon",
             s,
         )
 
@@ -808,7 +808,9 @@ class TreasuryBillCertificateGenerator:
             ["Issuer", ISSUER["treasury_entity"]],
             ["Issuer Registration", ISSUER["registration_number"]],
             ["Tenor", "Perpetual — No Maturity (Sovereign Grant)"],
-            ["Interest Rate", "0.00% (Grant Instrument)"],
+            ["Coupon Rate", "5.00% per annum"],
+            ["Coupon Type", "Fixed Rate"],
+            ["Coupon Frequency", "Semi-Annual"],
             ["Callable", "Yes — By Holder at any time"],
             ["Puttable", "Yes — By Holder at any time"],
             ["Transferable", "Yes — Freely transferable"],
@@ -958,7 +960,7 @@ class TreasuryBillCertificateGenerator:
         _add_branded_header(
             elements,
             "CUSTODIAL CERTIFICATE",
-            "$50,000,000,000.00 USD Treasury Bill",
+            "$50,000,000,000.00 USD Treasury Bill | 5% Coupon",
             s,
         )
 
@@ -1004,13 +1006,15 @@ class TreasuryBillCertificateGenerator:
             ["Field", "Value"],
             [
                 "Asset Description",
-                "Sovereign Treasury Bill — $50B USD Grant Instrument",
+                "Sovereign Treasury Bill — $50B USD | 5% Coupon",
             ],
             ["Asset Value (USD)", f"USD {TREASURY_BILL_AMOUNT_USD:,.2f}"],
             ["Amount in Words", TREASURY_BILL_AMOUNT_WORDS],
             ["Instrument Type", "Sovereign Treasury Bill"],
             ["Tenor", "Perpetual — No Maturity (Sovereign Grant)"],
-            ["Interest Rate", "0.00% (Grant Instrument)"],
+            ["Coupon Rate", "5.00% per annum"],
+            ["Coupon Type", "Fixed Rate"],
+            ["Coupon Frequency", "Semi-Annual"],
             ["Callable", "Yes — By Holder at any time"],
             ["Puttable", "Yes — By Holder at any time"],
             ["Transferable", "Yes — Freely transferable"],
