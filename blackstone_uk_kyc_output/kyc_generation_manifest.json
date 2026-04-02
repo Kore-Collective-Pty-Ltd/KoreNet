@@ -1,6 +1,6 @@
 {
-  "session_id": "BSUKI-KYC-1775121271",
-  "timestamp": "2026-04-02T09:14:31.612085+00:00",
+  "session_id": "BSUKI-KYC-1775126740",
+  "timestamp": "2026-04-02T10:45:40.184257+00:00",
   "documents": {
     "corporate_kyc": "blackstone_uk_kyc_output/Blackstone_UK_Corporate_Trade_KYC.pdf",
     "personal_kyc": "blackstone_uk_kyc_output/Zaheer_Sheikh_Personal_Trade_KYC.pdf",
@@ -14,7 +14,7 @@
     "individual_blackscreen": "blackstone_uk_kyc_output/blackscreen_individual_pof.png"
   },
   "entity": {
-    "corporate": "Blackstone UK International Limited",
+    "corporate": "Blackstone UK Investments Limited",
     "individual": "Zaheer Mohammed Sheikh",
     "registration": "09475253",
     "passport": "142121063"
