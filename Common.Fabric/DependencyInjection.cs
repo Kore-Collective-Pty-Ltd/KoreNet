@@ -311,6 +311,12 @@ namespace Common.Fabric
             // Features: Formal email generation, outreach logging, SLA tracking, escalation workflow, Sentinel notification
             services.AddHttpClient<ITreasuryOpsContactService, TreasuryOpsContactService>();
 
+            // KoreDoctor - Production-grade connectivity diagnosis and self-healing for PASA financial rails
+            // Diagnoses DNS, TCP, TLS, and HTTP reachability for SAMOS, EFT, RTC, PayShap, SASWITCH gateways
+            // Resolves unhealthy gateways through ABSA sponsoring bank API or internal PASA bridge fallback
+            services.AddSingleton<IKoreDoctorGatewayResolver, KoreDoctorGatewayResolver>();
+            services.AddHttpClient<IKoreDoctorService, KoreDoctorService>();
+
             // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
             // Version 777.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
             // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
