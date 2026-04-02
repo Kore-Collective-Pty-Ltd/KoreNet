@@ -1,4 +1,4 @@
-module github.com/yourorg/koredoctor
+module github.com/Kore-Collective-Pty-Ltd/koredoctor
 
 go 1.21
 
