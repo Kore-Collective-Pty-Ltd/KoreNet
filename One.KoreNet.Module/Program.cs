@@ -7,6 +7,8 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric;
+using One.KoreNet.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -35,6 +37,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IUnifiedDashboardService, UnifiedDashboardService>();
+builder.Services.AddCommonFabric(builder.Configuration);
 
 
 builder.WebHost.ConfigureKestrel(options =>
