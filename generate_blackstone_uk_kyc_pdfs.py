@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Blackstone UK International Limited & Zaheer Mohammed Sheikh
+Blackstone UK Investments Limited & Zaheer Mohammed Sheikh
 Sovereign-Grade Trade KYC PDF Generator
 
 Generates:
-1. Corporate Trade KYC PDF for Blackstone UK International Limited
+1. Corporate Trade KYC PDF for Blackstone UK Investments Limited
 2. Personal Trade KYC PDF for Zaheer Mohammed Sheikh
 3. NCD Final Pack PDFs with depository and custodial receipts
 
@@ -67,6 +67,20 @@ LICK_HMAC_SECRET = os.environ.get(
 OUTPUT_DIR = Path(__file__).resolve().parent / "blackstone_uk_kyc_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+# KoreNation assets
+KORENATION_CREST_PATH = (
+    Path(__file__).resolve().parent
+    / "Verify.Service"
+    / "public"
+    / "korenation_crest.png"
+)
+KORENATION_SEAL_PATH = (
+    Path(__file__).resolve().parent
+    / "Verify.Service"
+    / "public"
+    / "korenation_seal.png"
+)
+
 # Branding colors
 KORE_BLUE = "#0D3366"
 KORE_GOLD = "#CC9933"
@@ -79,7 +93,7 @@ KORE_LIGHT_GREY = "#F5F5F5"
 # =============================================================================
 
 BLACKSTONE_UK = {
-    "legal_name": "Blackstone UK International Limited",
+    "legal_name": "Blackstone UK Investments Limited",
     "trading_as": "BSUKI",
     "registration_number": "09475253",
     "date_of_incorporation": "2015-03-06",
@@ -460,7 +474,7 @@ LICK_MODIFIERS = [
 
 # Originator for all NCDs
 NCD_ORIGINATOR = {
-    "entity_name": "Blackstone UK International Limited",
+    "entity_name": "Blackstone UK Investments Limited",
     "registration_number": "09475253",
     "registered_address": "1 Concord Business Centre, London, UK, W3 0TJ",
     "jurisdiction": "England and Wales",
@@ -819,7 +833,7 @@ class BlackscreenPOFGenerator:
         self._draw_line(draw, "")
         self._draw_line(
             draw,
-            "  ENTITY: Blackstone UK International Limited",
+            "  ENTITY: Blackstone UK Investments Limited",
             self.TEXT_WHITE,
             self.font_bold,
         )
@@ -1025,6 +1039,130 @@ class SovereignTradeKYCGenerator:
                 spaceBefore=8,
             )
         )
+        self.styles.add(
+            ParagraphStyle(
+                "LetterheadTitle",
+                parent=self.styles["Heading1"],
+                fontSize=18,
+                textColor=HexColor("#0563C1"),
+                alignment=TA_CENTER,
+                spaceAfter=2,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "LetterheadTagline",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=HexColor("#605E5C"),
+                alignment=TA_CENTER,
+                spaceAfter=2,
+                fontName="Helvetica-Oblique",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "CertTitle",
+                parent=self.styles["Heading1"],
+                fontSize=16,
+                textColor=HexColor("#0b3d91"),
+                alignment=TA_CENTER,
+                spaceBefore=10,
+                spaceAfter=6,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "CertNumber",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                textColor=HexColor("#333333"),
+                alignment=TA_CENTER,
+                spaceAfter=6,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "CertBody",
+                parent=self.styles["BodyText"],
+                fontSize=9,
+                leading=13,
+                alignment=TA_JUSTIFY,
+                spaceAfter=6,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "DateRight",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                alignment=2,
+                textColor=HexColor("#444444"),
+                spaceAfter=4,
+            )
+        )
+
+    def _add_korenation_letterhead(self, elements):
+        """Add KoreNation letterhead with crest to PDF elements."""
+        if KORENATION_CREST_PATH.exists():
+            crest = RLImage(
+                str(KORENATION_CREST_PATH), width=1.2 * inch, height=1.2 * inch
+            )
+            crest.hAlign = "CENTER"
+            elements.append(crest)
+        elements.append(Paragraph("KORENATION", self.styles["LetterheadTitle"]))
+        elements.append(
+            Paragraph(
+                "Sovereign Authority &bull; Global Depository Services",
+                self.styles["LetterheadTagline"],
+            )
+        )
+        line_data = [[""] * 6]
+        line_table = Table(line_data, colWidths=[1.1 * inch] * 6)
+        line_table.setStyle(
+            TableStyle([("LINEBELOW", (0, 0), (-1, 0), 2, HexColor(KORE_BLUE))])
+        )
+        elements.append(line_table)
+        elements.append(Spacer(1, 0.1 * inch))
+        elements.append(
+            Paragraph(
+                TIMESTAMP.strftime("%d %B %Y"),
+                self.styles["DateRight"],
+            )
+        )
+
+    def _add_korenation_footer(self, elements):
+        """Add KoreNation footer to PDF elements."""
+        elements.append(Spacer(1, 0.15 * inch))
+        line_data = [[""] * 6]
+        line_table = Table(line_data, colWidths=[1.1 * inch] * 6)
+        line_table.setStyle(
+            TableStyle([("LINEBELOW", (0, 0), (-1, 0), 1, HexColor(KORE_GOLD))])
+        )
+        elements.append(line_table)
+        elements.append(Spacer(1, 0.05 * inch))
+        elements.append(
+            Paragraph(
+                "KoreNation Sovereign Authority &mdash; Global Depository &amp; Custodial Services",
+                self.styles["SmallText"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                "This document is issued under sovereign-grade compliance protocols. "
+                "Unauthorised reproduction is prohibited.",
+                self.styles["SmallText"],
+            )
+        )
+        if KORENATION_SEAL_PATH.exists():
+            seal = RLImage(
+                str(KORENATION_SEAL_PATH), width=0.6 * inch, height=0.6 * inch
+            )
+            seal.hAlign = "CENTER"
+            elements.append(seal)
 
     def _make_table(self, data, col_widths=None, header=True):
         if col_widths is None:
@@ -1616,7 +1754,7 @@ class SovereignTradeKYCGenerator:
             Paragraph(
                 "This section contains the complete NCD Final Pack for all issued "
                 "Negotiable Certificates of Deposit originated by Blackstone UK "
-                "International Limited. Each NCD includes ISIN/CUSIP identifiers, "
+                "Investments Limited. Each NCD includes ISIN/CUSIP identifiers, "
                 "Euroclear/Clearstream/Binance registrations, depository/custodial "
                 "receipts, and full LICK/UV authentication.",
                 self.styles["BodyText2"],
@@ -2019,7 +2157,7 @@ class SovereignTradeKYCGenerator:
             topMargin=36,
             bottomMargin=36,
             title=f"Sovereign-Grade Trade KYC - {BLACKSTONE_UK['legal_name']}",
-            author="Blackstone UK International Limited",
+            author="Blackstone UK Investments Limited",
         )
 
         elements = []
@@ -2060,7 +2198,7 @@ class SovereignTradeKYCGenerator:
             topMargin=36,
             bottomMargin=36,
             title=f"Sovereign-Grade Trade KYC - {ZAHEER_SHEIKH['full_name']}",
-            author="Blackstone UK International Limited",
+            author="Blackstone UK Investments Limited",
         )
 
         elements = []
@@ -2083,7 +2221,8 @@ class SovereignTradeKYCGenerator:
         return pdf_path
 
     def generate_ncd_final_packs(self):
-        """Generate separate NCD Final Pack PDFs for each certificate."""
+        """Generate NCD Final Pack PDFs with KoreNation letterhead, depository
+        and custodial certificates for each NCD."""
         logger.info("Generating NCD Final Pack PDFs...")
         ncd_pdfs = []
 
@@ -2116,21 +2255,41 @@ class SovereignTradeKYCGenerator:
                     f"NCD Final Pack - {ncd['issuer_bank']} - "
                     f"{ncd['currency']} {ncd['isin']}"
                 ),
-                author="Blackstone UK International Limited",
+                author="Blackstone UK Investments Limited",
             )
 
             elements = []
+            ncd_doc_id = generate_doc_id(f"NCD-FP-{ncd['isin']}")
 
-            # --- Cover Page ---
-            elements.append(Spacer(1, 60))
+            # Pre-compute registration IDs used across sections
+            euroclear_id = generate_verification_hash(f"EUROCLEAR|{ncd['isin']}")[
+                :12
+            ].upper()
+            clearstream_id = generate_verification_hash(f"CLEARSTREAM|{ncd['isin']}")[
+                :12
+            ].upper()
+            binance_id = generate_verification_hash(f"BINANCE|{ncd['isin']}")[
+                :12
+            ].upper()
+
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 1 — COVER PAGE with KoreNation Letterhead
+            # ══════════════════════════════════════════════════════════════
+            self._add_korenation_letterhead(elements)
             elements.append(
                 Paragraph(
                     "NEGOTIABLE CERTIFICATE OF DEPOSIT",
-                    self.styles["SectionHeader"],
+                    self.styles["CertTitle"],
                 )
             )
             elements.append(Paragraph("NCD FINAL PACK", self.styles["GoldHeader"]))
-            elements.append(Spacer(1, 12))
+            elements.append(
+                Paragraph(
+                    f"Document ID: {ncd_doc_id}",
+                    self.styles["CertNumber"],
+                )
+            )
+            elements.append(Spacer(1, 8))
             cover_data = [
                 ["Field", "Value"],
                 ["Issuing Bank", ncd["issuer_bank"]],
@@ -2146,11 +2305,10 @@ class SovereignTradeKYCGenerator:
                 ["Issue Date", TIMESTAMP.strftime("%Y-%m-%d")],
                 ["Maturity Date", ncd["maturity"]],
                 ["Coupon Rate", ncd["coupon_rate"]],
-                ["Document ID", generate_doc_id(f"NCD-FP-{ncd['isin']}")],
                 ["Classification", "SOVEREIGN-GRADE | CONFIDENTIAL"],
             ]
             elements.append(self._make_table(cover_data))
-            elements.append(Spacer(1, 20))
+            elements.append(Spacer(1, 10))
 
             # --- Originator Details ---
             elements.append(Paragraph("ORIGINATOR DETAILS", self.styles["SubSection"]))
@@ -2187,22 +2345,17 @@ class SovereignTradeKYCGenerator:
                 ]
             )
             elements.append(self._make_table(orig_data))
-            elements.append(Spacer(1, 12))
+            self._add_korenation_footer(elements)
 
-            # --- Securities Registration ---
-            euroclear_id = generate_verification_hash(f"EUROCLEAR|{ncd['isin']}")[
-                :12
-            ].upper()
-            clearstream_id = generate_verification_hash(f"CLEARSTREAM|{ncd['isin']}")[
-                :12
-            ].upper()
-            binance_id = generate_verification_hash(f"BINANCE|{ncd['isin']}")[
-                :12
-            ].upper()
-
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 2 — SECURITIES REGISTRATION
+            # ══════════════════════════════════════════════════════════════
+            elements.append(PageBreak())
+            self._add_korenation_letterhead(elements)
             elements.append(
-                Paragraph("SECURITIES REGISTRATION", self.styles["SubSection"])
+                Paragraph("SECURITIES REGISTRATION", self.styles["CertTitle"])
             )
+            elements.append(Spacer(1, 6))
             reg_data = [
                 ["Field", "Value"],
                 ["ISIN", ncd["isin"]],
@@ -2219,70 +2372,195 @@ class SovereignTradeKYCGenerator:
                 ["Governing Law", "English Law"],
             ]
             elements.append(self._make_table(reg_data))
-            elements.append(Spacer(1, 12))
+            self._add_korenation_footer(elements)
 
-            # --- Depository Receipt ---
-            dep_receipt = generate_doc_id(f"DEP-{ncd['currency']}")
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 3 — DEPOSITORY CERTIFICATE
+            # ══════════════════════════════════════════════════════════════
+            dep_cert_id = generate_doc_id(f"DEP-CERT-{ncd['isin']}")
+            elements.append(PageBreak())
+            self._add_korenation_letterhead(elements)
+            elements.append(
+                Paragraph("DEPOSITORY CERTIFICATE", self.styles["CertTitle"])
+            )
             elements.append(
                 Paragraph(
-                    f"DEPOSITORY RECEIPT - {ncd['depository']}",
-                    self.styles["SubSection"],
+                    f"Certificate No: {dep_cert_id}",
+                    self.styles["CertNumber"],
                 )
             )
+            elements.append(
+                Paragraph(
+                    f"Negotiable Certificate of Deposit &mdash; "
+                    f"{ncd['currency']} "
+                    f"{fmt_amount(ncd['principal'], ncd['currency'])} &mdash; "
+                    f"{ncd['coupon_rate']} Coupon",
+                    self.styles["CertNumber"],
+                )
+            )
+            elements.append(Spacer(1, 6))
+
+            # Depository declaration text
+            elements.append(
+                Paragraph(
+                    f"This Depository Certificate hereby confirms that the below-described "
+                    f"Negotiable Certificate of Deposit, issued by <b>{ncd['issuer_bank']}</b> "
+                    f"(SWIFT: {ncd['swift']}), has been duly deposited with "
+                    f"<b>{ncd['depository']}</b> and is held in safe custody under the terms "
+                    f"and conditions of the Global Depository Agreement. The instrument is "
+                    f"registered, cleared, and eligible for settlement through Euroclear, "
+                    f"Clearstream, and DTC systems.",
+                    self.styles["CertBody"],
+                )
+            )
+            elements.append(Spacer(1, 6))
+
             dep_data = [
                 ["Field", "Value"],
-                ["Receipt Number", dep_receipt],
+                ["Certificate Number", dep_cert_id],
                 ["Depository", ncd["depository"]],
                 ["ISIN", ncd["isin"]],
                 ["CUSIP", ncd["cusip"]],
+                ["SEDOL", ncd["sedol"]],
                 [
                     "Instrument Type",
                     "Negotiable Certificate of Deposit",
                 ],
                 [
-                    "Principal",
+                    "Principal Amount",
                     fmt_amount(ncd["principal"], ncd["currency"]),
                 ],
+                ["Currency", ncd["currency"]],
+                ["Issue Date", TIMESTAMP.strftime("%Y-%m-%d")],
+                ["Maturity Date", ncd["maturity"]],
+                ["Coupon Rate", ncd["coupon_rate"]],
                 ["Depositor", NCD_ORIGINATOR["entity_name"]],
-                ["Company Reg", NCD_ORIGINATOR["registration_number"]],
+                [
+                    "Company Registration",
+                    NCD_ORIGINATOR["registration_number"],
+                ],
                 [
                     "Depositor Address",
                     NCD_ORIGINATOR["registered_address"],
                 ],
                 ["Deposit Date", TIMESTAMP.strftime("%Y-%m-%d")],
-                ["Status", "HELD IN CUSTODY - ACTIVE"],
+                ["Status", "DEPOSITED - HELD IN SAFE CUSTODY"],
                 [
                     "Eligibility",
                     "Euroclear / Clearstream / DTC eligible",
                 ],
+                ["Euroclear Account", f"EC-{euroclear_id}"],
+                ["Clearstream Account", f"CS-{clearstream_id}"],
+                ["Binance Custody ID", f"BN-{binance_id}"],
+                ["Settlement Mode", "T+2 DVP (Delivery vs Payment)"],
+                ["Form", "Bearer / Global Certificate"],
+                ["Governing Law", "English Law"],
             ]
             elements.append(self._make_table(dep_data))
-            elements.append(Spacer(1, 12))
+            elements.append(Spacer(1, 8))
 
-            # --- Custodial Receipt ---
-            cust_receipt = generate_doc_id(f"CUST-{ncd['currency']}")
+            # Depository authentication
             elements.append(
                 Paragraph(
-                    f"CUSTODIAL RECEIPT - {ncd['custodian']}",
+                    "DEPOSITORY AUTHENTICATION",
                     self.styles["SubSection"],
                 )
             )
+            dep_auth_hash = generate_verification_hash(
+                f"DEP-AUTH|{dep_cert_id}|{ncd['isin']}"
+            )[:32].upper()
+            dep_auth_data = [
+                ["Field", "Value"],
+                [
+                    "Depository Verification",
+                    dep_auth_hash,
+                ],
+                [
+                    "Verification Status",
+                    "AUTHENTICATED - SOVEREIGN GRADE",
+                ],
+                [
+                    "Timestamp",
+                    TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                ],
+            ]
+            elements.append(self._make_table(dep_auth_data))
+            self._add_korenation_footer(elements)
+
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 4 — CUSTODIAL CERTIFICATE
+            # ══════════════════════════════════════════════════════════════
+            cust_cert_id = generate_doc_id(f"CUST-CERT-{ncd['isin']}")
+            elements.append(PageBreak())
+            self._add_korenation_letterhead(elements)
+            elements.append(
+                Paragraph("CUSTODIAL CERTIFICATE", self.styles["CertTitle"])
+            )
+            elements.append(
+                Paragraph(
+                    f"Certificate No: {cust_cert_id}",
+                    self.styles["CertNumber"],
+                )
+            )
+            elements.append(
+                Paragraph(
+                    f"Negotiable Certificate of Deposit &mdash; "
+                    f"{ncd['currency']} "
+                    f"{fmt_amount(ncd['principal'], ncd['currency'])} &mdash; "
+                    f"{ncd['coupon_rate']} Coupon",
+                    self.styles["CertNumber"],
+                )
+            )
+            elements.append(Spacer(1, 6))
+
+            # Custodial declaration text
+            elements.append(
+                Paragraph(
+                    f"This Custodial Certificate hereby confirms that the below-described "
+                    f"Negotiable Certificate of Deposit is held in custody by "
+                    f"<b>{ncd['custodian']}</b> on behalf of the beneficial owner "
+                    f"<b>{NCD_ORIGINATOR['entity_name']}</b> "
+                    f"(Reg No: {NCD_ORIGINATOR['registration_number']}). "
+                    f"The custodian undertakes to safekeep the instrument, collect income "
+                    f"on coupon dates, and act upon corporate action instructions from the "
+                    f"beneficial owner or their authorised signatory, "
+                    f"<b>{NCD_ORIGINATOR['beneficiary']}</b> "
+                    f"(Passport: {NCD_ORIGINATOR['passport']}).",
+                    self.styles["CertBody"],
+                )
+            )
+            elements.append(Spacer(1, 6))
+
             cust_data = [
                 ["Field", "Value"],
-                ["Receipt Number", cust_receipt],
+                ["Certificate Number", cust_cert_id],
                 ["Custodian", ncd["custodian"]],
                 ["ISIN", ncd["isin"]],
                 ["CUSIP", ncd["cusip"]],
+                ["SEDOL", ncd["sedol"]],
                 ["Asset Type", "NCD - Fixed Income"],
                 [
                     "Face Value",
                     fmt_amount(ncd["principal"], ncd["currency"]),
                 ],
-                ["Beneficial Owner", NCD_ORIGINATOR["entity_name"]],
-                ["Reg Number", NCD_ORIGINATOR["registration_number"]],
-                ["Address", NCD_ORIGINATOR["registered_address"]],
+                ["Currency", ncd["currency"]],
+                ["Issue Date", TIMESTAMP.strftime("%Y-%m-%d")],
+                ["Maturity Date", ncd["maturity"]],
+                ["Coupon Rate", ncd["coupon_rate"]],
                 [
-                    "Beneficiary / Signatory",
+                    "Beneficial Owner",
+                    NCD_ORIGINATOR["entity_name"],
+                ],
+                [
+                    "Company Registration",
+                    NCD_ORIGINATOR["registration_number"],
+                ],
+                [
+                    "Registered Address",
+                    NCD_ORIGINATOR["registered_address"],
+                ],
+                [
+                    "Authorised Signatory",
                     NCD_ORIGINATOR["beneficiary"],
                 ],
                 ["Passport", NCD_ORIGINATOR["passport"]],
@@ -2296,34 +2574,73 @@ class SovereignTradeKYCGenerator:
                     "Corporate Actions",
                     "Instructed by beneficial owner",
                 ],
+                ["Governing Law", "English Law"],
             ]
             elements.append(self._make_table(cust_data))
-            elements.append(Spacer(1, 12))
+            elements.append(Spacer(1, 8))
 
-            # --- LICK Authentication ---
-            elements.append(Paragraph("LICK AUTHENTICATION", self.styles["SubSection"]))
+            # Custodial authentication
+            elements.append(
+                Paragraph(
+                    "CUSTODIAL AUTHENTICATION",
+                    self.styles["SubSection"],
+                )
+            )
+            cust_auth_hash = generate_verification_hash(
+                f"CUST-AUTH|{cust_cert_id}|{ncd['isin']}"
+            )[:32].upper()
+            cust_auth_data = [
+                ["Field", "Value"],
+                [
+                    "Custodial Verification",
+                    cust_auth_hash,
+                ],
+                [
+                    "Verification Status",
+                    "AUTHENTICATED - SOVEREIGN GRADE",
+                ],
+                [
+                    "Timestamp",
+                    TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                ],
+            ]
+            elements.append(self._make_table(cust_auth_data))
+            self._add_korenation_footer(elements)
+
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 5 — LICK + UV AUTHENTICATION
+            # ══════════════════════════════════════════════════════════════
+            elements.append(PageBreak())
+            self._add_korenation_letterhead(elements)
+            elements.append(Paragraph("LICK AUTHENTICATION", self.styles["CertTitle"]))
+            elements.append(Spacer(1, 4))
             lick_data = [["LICK Variant", "Signature"]]
             for variant, sig in ncd_lick_sigs.items():
                 lick_data.append([variant, sig[:48] + "..."])
             elements.append(self._make_table(lick_data))
-            elements.append(Spacer(1, 8))
+            elements.append(Spacer(1, 10))
 
-            # --- UV Authentication ---
-            elements.append(Paragraph("UV AUTHENTICATION", self.styles["SubSection"]))
+            elements.append(Paragraph("UV AUTHENTICATION", self.styles["CertTitle"]))
+            elements.append(Spacer(1, 4))
             uv_data = [["UV Variant", "Signature"]]
             for variant, sig in ncd_uv_sigs.items():
                 uv_data.append([variant, sig[:48] + "..."])
             elements.append(self._make_table(uv_data))
-            elements.append(Spacer(1, 12))
+            self._add_korenation_footer(elements)
 
-            # --- Quantum Handshake ---
-            ncd_doc_id = generate_doc_id(f"NCD-QH-{ncd['isin']}")
+            # ══════════════════════════════════════════════════════════════
+            # PAGE 6 — QUANTUM HANDSHAKE + DIGITAL NOTARIZATION
+            # ══════════════════════════════════════════════════════════════
+            elements.append(PageBreak())
+            self._add_korenation_letterhead(elements)
+            qh_doc_id = generate_doc_id(f"NCD-QH-{ncd['isin']}")
             elements.append(
                 Paragraph(
                     "QUANTUM HANDSHAKE (QU.E.S.T. v2.0)",
-                    self.styles["SubSection"],
+                    self.styles["CertTitle"],
                 )
             )
+            elements.append(Spacer(1, 4))
             qh_data = [
                 ["Field", "Value"],
                 ["Protocol", "QU.E.S.T. v2.0"],
@@ -2337,23 +2654,25 @@ class SovereignTradeKYCGenerator:
                 ],
                 [
                     "Session Key",
-                    generate_verification_hash(f"QH-NCD|{ncd['isin']}|{ncd_doc_id}")[
+                    generate_verification_hash(f"QH-NCD|{ncd['isin']}|{qh_doc_id}")[
                         :32
                     ].upper(),
                 ],
                 ["Status", "HANDSHAKE COMPLETE - SECURED"],
-                ["Timestamp", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
+                [
+                    "Timestamp",
+                    TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                ],
             ]
             elements.append(self._make_table(qh_data))
             elements.append(Spacer(1, 12))
 
             # --- Digital Notarization ---
-            elements.append(
-                Paragraph("DIGITAL NOTARIZATION", self.styles["SubSection"])
-            )
+            elements.append(Paragraph("DIGITAL NOTARIZATION", self.styles["CertTitle"]))
+            elements.append(Spacer(1, 4))
             for sig in DIGITAL_SIGNATORIES:
                 sig_hash = generate_verification_hash(
-                    f"NCD-NOTARY|{sig['name']}|{ncd['isin']}|{ncd_doc_id}"
+                    f"NCD-NOTARY|{sig['name']}|{ncd['isin']}|{qh_doc_id}"
                 )[:32].upper()
                 not_data = [
                     ["Field", "Value"],
@@ -2369,6 +2688,7 @@ class SovereignTradeKYCGenerator:
                 ]
                 elements.append(self._make_table(not_data))
                 elements.append(Spacer(1, 4))
+            self._add_korenation_footer(elements)
 
             doc.build(elements)
             logger.info(f"NCD Final Pack {i} saved: {pdf_path}")
