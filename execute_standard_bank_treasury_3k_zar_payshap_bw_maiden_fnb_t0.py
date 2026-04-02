@@ -33,7 +33,6 @@ Execution flow:
 7. Execute post-transfer release workflow (vault release, ULL broadcast)
 8. Run KIP resync for comprehensive documentation
 9. Save execution summary with full audit trail
-10. Generate consolidated PDF documentation (sender-branded POP)
 
 PayShap Details:
 - Max amount: R50,000 (PASA regulation - updated Q1 2026)
