@@ -1,18 +1,20 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OpenAI.Chat;
 
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
-/// Manages conversation history and memory for each Teams conversation thread.
-/// Provides full conversation context to enable seamless multi-turn dialogues with agents.
+/// Manages conversation history for each Teams conversation thread.
+/// Redis-backed for persistence across pod restarts and multi-replica deployments.
 /// </summary>
 public interface IConversationMemoryService
 {
     Task<List<ChatMessage>> GetConversationHistoryAsync(string conversationId, string personaName);
-    Task AddMessageAsync(string conversationId, string personaName, ChatMessage message);
+    Task AddMessageAsync(string conversationId, string personaName, string role, string content);
     Task ClearConversationAsync(string conversationId);
     Task<ConversationMetadata> GetMetadataAsync(string conversationId);
 }
@@ -20,133 +22,207 @@ public interface IConversationMemoryService
 public class ConversationMemoryService : IConversationMemoryService
 {
     private readonly ILogger<ConversationMemoryService> _logger;
-    private readonly ConcurrentDictionary<string, ConversationThread> _conversations = new();
-    private readonly int _maxMessagesPerThread = 50; // Configurable
-    private readonly TimeSpan _conversationTimeout = TimeSpan.FromHours(24);
+    private readonly IDistributedCache _cache;
+    private readonly int _maxMessagesPerThread;
+    private static readonly TimeSpan ConversationTtl = TimeSpan.FromHours(24);
 
-    public ConversationMemoryService(ILogger<ConversationMemoryService> logger)
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = false,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
+    public ConversationMemoryService(
+        ILogger<ConversationMemoryService> logger,
+        IDistributedCache cache,
+        IConfiguration configuration)
     {
         _logger = logger;
+        _cache = cache;
+        _maxMessagesPerThread = configuration.GetValue("TeamsMemory:MaxMessages", 50);
     }
 
-    public Task<List<ChatMessage>> GetConversationHistoryAsync(string conversationId, string personaName)
+    public async Task<List<ChatMessage>> GetConversationHistoryAsync(string conversationId, string personaName)
     {
-        var key = GetKey(conversationId, personaName);
-        
-        if (!_conversations.TryGetValue(key, out var thread))
+        var key = GetThreadKey(conversationId, personaName);
+        try
         {
-            _logger.LogInformation("Creating new conversation thread: {ConversationId} for {Persona}", conversationId, personaName);
-            thread = new ConversationThread
+            var json = await _cache.GetStringAsync(key);
+            if (string.IsNullOrEmpty(json))
             {
-                ConversationId = conversationId,
-                PersonaName = personaName,
-                Messages = new List<ChatMessage>(),
-                CreatedAt = DateTime.UtcNow,
-                LastActivityAt = DateTime.UtcNow
-            };
-            _conversations[key] = thread;
-        }
-        else
-        {
-            // Check if conversation expired
-            if (DateTime.UtcNow - thread.LastActivityAt > _conversationTimeout)
-            {
-                _logger.LogInformation("Conversation expired, resetting: {ConversationId}", conversationId);
-                thread.Messages.Clear();
-                thread.CreatedAt = DateTime.UtcNow;
+                _logger.LogInformation("New conversation thread {ConversationId}/{Persona}", conversationId, personaName);
+                return new List<ChatMessage>();
             }
-            
-            thread.LastActivityAt = DateTime.UtcNow;
-        }
 
-        var history = thread.Messages.ToList();
-        _logger.LogDebug("Retrieved {Count} messages for conversation {ConversationId}", history.Count, conversationId);
-        
-        return Task.FromResult(history);
+            var thread = JsonSerializer.Deserialize<StoredThread>(json, JsonOptions);
+            if (thread == null) return new List<ChatMessage>();
+
+            if (DateTime.UtcNow - thread.LastActivityAt > ConversationTtl)
+            {
+                _logger.LogInformation("Conversation {ConversationId}/{Persona} expired, resetting", conversationId, personaName);
+                await _cache.RemoveAsync(key);
+                return new List<ChatMessage>();
+            }
+
+            return thread.Messages.Select(ToMessage).ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to read conversation history {ConversationId}/{Persona}", conversationId, personaName);
+            return new List<ChatMessage>();
+        }
     }
 
-    public Task AddMessageAsync(string conversationId, string personaName, ChatMessage message)
+    public async Task AddMessageAsync(string conversationId, string personaName, string role, string content)
     {
-        var key = GetKey(conversationId, personaName);
-        
-        if (!_conversations.TryGetValue(key, out var thread))
+        var key = GetThreadKey(conversationId, personaName);
+        try
         {
-            thread = new ConversationThread
+            StoredThread thread;
+            var existing = await _cache.GetStringAsync(key);
+            if (!string.IsNullOrEmpty(existing))
+                thread = JsonSerializer.Deserialize<StoredThread>(existing, JsonOptions)
+                    ?? new StoredThread { ConversationId = conversationId, PersonaName = personaName };
+            else
+                thread = new StoredThread { ConversationId = conversationId, PersonaName = personaName, CreatedAt = DateTime.UtcNow };
+
+            thread.Messages.Add(new StoredMessage(role, content));
+            thread.LastActivityAt = DateTime.UtcNow;
+            thread.MessageCount++;
+
+            // Always retain the system prompt + most recent conversation turns
+            if (thread.Messages.Count > _maxMessagesPerThread)
+            {
+                var systemMsgs = thread.Messages.Where(m => m.Role == "system").ToList();
+                var recent = thread.Messages
+                    .Where(m => m.Role != "system")
+                    .TakeLast(_maxMessagesPerThread - systemMsgs.Count)
+                    .ToList();
+                thread.Messages = [.. systemMsgs, .. recent];
+                _logger.LogDebug("Trimmed {ConversationId}/{Persona} to {Count} messages", conversationId, personaName, thread.Messages.Count);
+            }
+
+            await _cache.SetStringAsync(key, JsonSerializer.Serialize(thread, JsonOptions),
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = ConversationTtl });
+
+            await UpdatePersonaIndexAsync(conversationId, personaName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to persist message to {ConversationId}/{Persona}", conversationId, personaName);
+        }
+    }
+
+    public async Task ClearConversationAsync(string conversationId)
+    {
+        var indexKey = GetIndexKey(conversationId);
+        try
+        {
+            var indexJson = await _cache.GetStringAsync(indexKey);
+            var personas = string.IsNullOrEmpty(indexJson)
+                ? new HashSet<string>()
+                : JsonSerializer.Deserialize<HashSet<string>>(indexJson, JsonOptions) ?? new HashSet<string>();
+
+            foreach (var persona in personas)
+                await _cache.RemoveAsync(GetThreadKey(conversationId, persona));
+
+            await _cache.RemoveAsync(indexKey);
+            _logger.LogInformation("Cleared conversation {ConversationId} ({Count} persona threads)", conversationId, personas.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to clear conversation {ConversationId}", conversationId);
+        }
+    }
+
+    public async Task<ConversationMetadata> GetMetadataAsync(string conversationId)
+    {
+        var indexKey = GetIndexKey(conversationId);
+        try
+        {
+            var indexJson = await _cache.GetStringAsync(indexKey);
+            var personas = string.IsNullOrEmpty(indexJson)
+                ? new HashSet<string>()
+                : JsonSerializer.Deserialize<HashSet<string>>(indexJson, JsonOptions) ?? new HashSet<string>();
+
+            var threads = new List<StoredThread>();
+            foreach (var persona in personas)
+            {
+                var json = await _cache.GetStringAsync(GetThreadKey(conversationId, persona));
+                if (!string.IsNullOrEmpty(json))
+                {
+                    var t = JsonSerializer.Deserialize<StoredThread>(json, JsonOptions);
+                    if (t != null) threads.Add(t);
+                }
+            }
+
+            return new ConversationMetadata
             {
                 ConversationId = conversationId,
-                PersonaName = personaName,
-                Messages = new List<ChatMessage>(),
-                CreatedAt = DateTime.UtcNow,
-                LastActivityAt = DateTime.UtcNow
+                ThreadCount = threads.Count,
+                TotalMessages = threads.Sum(t => t.MessageCount),
+                Personas = threads.Select(t => t.PersonaName).ToList(),
+                CreatedAt = threads.Count > 0 ? threads.Min(t => t.CreatedAt) : DateTime.UtcNow,
+                LastActivityAt = threads.Count > 0 ? threads.Max(t => t.LastActivityAt) : DateTime.UtcNow
             };
-            _conversations[key] = thread;
         }
-
-        thread.Messages.Add(message);
-        thread.LastActivityAt = DateTime.UtcNow;
-        thread.MessageCount++;
-
-        // Trim old messages if exceeding max
-        if (thread.Messages.Count > _maxMessagesPerThread)
+        catch (Exception ex)
         {
-            // Keep system message + recent messages
-            var systemMessages = thread.Messages.Where(m => m is SystemChatMessage).ToList();
-            var recentMessages = thread.Messages.Skip(thread.Messages.Count - _maxMessagesPerThread + systemMessages.Count).ToList();
-            
-            thread.Messages.Clear();
-            thread.Messages.AddRange(systemMessages.Concat(recentMessages.Where(m => m is not SystemChatMessage)));
-            
-            _logger.LogInformation("Trimmed conversation to {Count} messages", thread.Messages.Count);
+            _logger.LogError(ex, "Failed to get metadata for conversation {ConversationId}", conversationId);
+            return new ConversationMetadata { ConversationId = conversationId };
         }
-
-        _logger.LogDebug("Added message to conversation {ConversationId}, total: {Count}", conversationId, thread.Messages.Count);
-        return Task.CompletedTask;
     }
 
-    public Task ClearConversationAsync(string conversationId)
+    private async Task UpdatePersonaIndexAsync(string conversationId, string personaName)
     {
-        var keysToRemove = _conversations.Keys.Where(k => k.StartsWith($"{conversationId}:")).ToList();
-        
-        foreach (var key in keysToRemove)
+        var indexKey = GetIndexKey(conversationId);
+        try
         {
-            _conversations.TryRemove(key, out _);
+            var indexJson = await _cache.GetStringAsync(indexKey);
+            var personas = string.IsNullOrEmpty(indexJson)
+                ? new HashSet<string>()
+                : JsonSerializer.Deserialize<HashSet<string>>(indexJson, JsonOptions) ?? new HashSet<string>();
+
+            if (personas.Add(personaName))
+            {
+                await _cache.SetStringAsync(indexKey,
+                    JsonSerializer.Serialize(personas, JsonOptions),
+                    new DistributedCacheEntryOptions
+                    {
+                        AbsoluteExpirationRelativeToNow = ConversationTtl.Add(TimeSpan.FromHours(1))
+                    });
+            }
         }
-
-        _logger.LogInformation("Cleared {Count} conversation threads for {ConversationId}", keysToRemove.Count, conversationId);
-        return Task.CompletedTask;
-    }
-
-    public Task<ConversationMetadata> GetMetadataAsync(string conversationId)
-    {
-        var threads = _conversations.Values
-            .Where(t => t.ConversationId == conversationId)
-            .ToList();
-
-        var metadata = new ConversationMetadata
+        catch (Exception ex)
         {
-            ConversationId = conversationId,
-            ThreadCount = threads.Count,
-            TotalMessages = threads.Sum(t => t.MessageCount),
-            Personas = threads.Select(t => t.PersonaName).ToList(),
-            CreatedAt = threads.Any() ? threads.Min(t => t.CreatedAt) : DateTime.UtcNow,
-            LastActivityAt = threads.Any() ? threads.Max(t => t.LastActivityAt) : DateTime.UtcNow
-        };
-
-        return Task.FromResult(metadata);
+            _logger.LogWarning(ex, "Failed to update persona index for {ConversationId}", conversationId);
+        }
     }
 
-    private static string GetKey(string conversationId, string personaName) 
-        => $"{conversationId}:{personaName}";
+    private static string GetThreadKey(string conversationId, string personaName)
+        => $"korenet:teams:thread:{conversationId}:{personaName}";
 
-    private class ConversationThread
+    private static string GetIndexKey(string conversationId)
+        => $"korenet:teams:index:{conversationId}";
+
+    private static ChatMessage ToMessage(StoredMessage m) => m.Role switch
+    {
+        "system"    => new SystemChatMessage(m.Text),
+        "assistant" => new AssistantChatMessage(m.Text),
+        _           => new UserChatMessage(m.Text)
+    };
+
+    private class StoredThread
     {
         public string ConversationId { get; set; } = string.Empty;
         public string PersonaName { get; set; } = string.Empty;
-        public List<ChatMessage> Messages { get; set; } = new();
-        public DateTime CreatedAt { get; set; }
-        public DateTime LastActivityAt { get; set; }
+        public List<StoredMessage> Messages { get; set; } = new();
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime LastActivityAt { get; set; } = DateTime.UtcNow;
         public int MessageCount { get; set; }
     }
+
+    private record StoredMessage(string Role, string Text);
 }
 
 public record ConversationMetadata

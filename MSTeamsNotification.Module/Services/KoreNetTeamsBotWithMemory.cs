@@ -20,7 +20,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     private readonly ITeamsNotificationService _notificationService;
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
-    private readonly IConversationMemoryService? _memoryService;
+    private readonly IConversationMemoryService _memoryService;
 
     public KoreNetTeamsBotWithMemory(
         ILogger<KoreNetTeamsBotWithMemory> logger,
@@ -28,7 +28,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
-        IConversationMemoryService? memoryService = null)
+        IConversationMemoryService memoryService)
     {
         _logger = logger;
         _configuration = configuration;
@@ -65,7 +65,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         }
 
         // Handle memory management commands
-        if (text.StartsWith("memory ") && _memoryService != null)
+        if (text.StartsWith("memory "))
         {
             var memoryCmd = text[7..].Trim();
             var memoryResponse = await HandleMemoryCommandAsync(memoryCmd, conversationId, persona, cancellationToken);
@@ -74,13 +74,14 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         }
 
         // Handle conversation reset
-        if ((text == "reset" || text == "clear" || text == "clear conversation") && _memoryService != null)
+        if (text == "reset" || text == "clear" || text == "clear conversation")
         {
             await _memoryService.ClearConversationAsync(conversationId);
-            var response = CreateAdaptiveCard(
-                $"{persona.Name} - Memory Cleared",
-                $"✅ Conversation memory has been reset.\n\nI'll start fresh from here. What can I help you with?");
-            await turnContext.SendActivityAsync(response, cancellationToken);
+            await turnContext.SendActivityAsync(
+                CreateAdaptiveCard(
+                    $"{persona.Name} - Memory Cleared",
+                    $"\u2705 Conversation memory has been reset.\n\nI'll start fresh from here. What can I help you with?"),
+                cancellationToken);
             return;
         }
 
@@ -98,25 +99,16 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
             _ => null // Route to conversational AI with memory
         };
 
-        // For unrecognized commands, use conversational AI with full memory
+        // For all other input, route to conversational AI with full persistent memory
         if (response == null)
         {
             var userName = turnContext.Activity.From?.Name ?? "User";
             var originalText = turnContext.Activity.Text ?? text;
-            
-            // Get AI response with conversation memory
-            string aiResponse;
-            if (_aiService is ConversationalAIServiceWithMemory memoryAiService)
-            {
-                aiResponse = await memoryAiService.GetResponseAsync(persona, originalText, userName, conversationId, cancellationToken);
-            }
-            else
-            {
-                // Fallback to legacy service without memory
-                _logger.LogWarning("Using AI service without memory support for {Persona}", persona.Name);
-                aiResponse = await _aiService.GetResponseAsync(persona, originalText, userName, cancellationToken);
-            }
-            
+
+            // Show typing indicator while AI processes
+            await turnContext.SendActivityAsync(Activity.CreateTypingActivity(), cancellationToken);
+
+            var aiResponse = await _aiService.GetResponseAsync(persona, originalText, userName, conversationId, cancellationToken);
             response = CreateAdaptiveCard(persona.Name, aiResponse);
         }
 
@@ -153,9 +145,6 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     /// </summary>
     private async Task<IActivity> HandleMemoryCommandAsync(string command, string conversationId, AgentPersona persona, CancellationToken cancellationToken)
     {
-        if (_memoryService == null)
-            return CreateTextResponse("❌ Memory management is not available.");
-
         return command.ToLowerInvariant() switch
         {
             "clear" or "reset" => await ClearMemoryAsync(conversationId, persona),
@@ -169,7 +158,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
     private async Task<IActivity> ClearMemoryAsync(string conversationId, AgentPersona persona)
     {
-        await _memoryService!.ClearConversationAsync(conversationId);
+        await _memoryService.ClearConversationAsync(conversationId);
         return CreateAdaptiveCard(
             $"{persona.Name} - Memory Cleared",
             "✅ Conversation memory has been reset successfully.\n\n" +
@@ -178,12 +167,12 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
     private async Task<IActivity> GetMemoryStatsAsync(string conversationId)
     {
-        var metadata = await _memoryService!.GetMetadataAsync(conversationId);
+        var metadata = await _memoryService.GetMetadataAsync(conversationId);
         var stats = $"""
             **Conversation Memory Statistics**
             
             📊 **Overview**
-            - **Thread ID:** `{metadata.ConversationId[..20]}...`
+            - **Thread ID:** `{metadata.ConversationId[..Math.Min(20, metadata.ConversationId.Length)]}...`
             - **Active Personas:** {metadata.ThreadCount}
             - **Total Messages:** {metadata.TotalMessages}
             
@@ -196,9 +185,9 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
             {string.Join("\n", metadata.Personas.Select(p => $"- {p}"))}
             
             💡 **Memory Features:**
-            - ✅ Full conversation context maintained
+            - ✅ Full conversation context maintained (Redis-backed)
             - ✅ Multi-turn dialogue support
-            - ✅ Cross-message reference tracking
+            - ✅ Cross-pod persistence
             - ✅ Automatic context preservation
             
             Type `memory clear` to reset conversation memory.
@@ -247,15 +236,13 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
     private Task<IActivity> GetPersonaStatusResponseAsync(AgentPersona persona, CancellationToken cancellationToken)
     {
-        var memoryStatus = _memoryService != null ? "✅ Enabled" : "❌ Disabled";
-        
         var card = CreateAdaptiveCard($"{persona.Name} - Status",
             $"**Agent:** {persona.Name}\n" +
             $"**Role:** {persona.Title}\n" +
             $"**System:** KoreNet v8.0.0\n" +
             $"**Environment:** {_configuration["ASPNETCORE_ENVIRONMENT"] ?? "Production"}\n" +
             $"**Teams Integration:** ✅ Active\n" +
-            $"**Conversation Memory:** {memoryStatus}\n" +
+            $"**Conversation Memory:** ✅ Enabled (Redis-backed)\n" +
             $"**Service Bus:** {(!string.IsNullOrEmpty(_configuration["ServiceBus__ConnectionString"]) ? "✅ Connected" : "⚠️ Not Configured")}\n" +
             $"**Graph API:** {(!string.IsNullOrEmpty(_configuration["Teams__Graph__ClientId"]) ? "✅ Configured" : "⚠️ Not Configured")}\n" +
             $"**Timestamp:** {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}");

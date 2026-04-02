@@ -1243,6 +1243,12 @@ namespace Common.Fabric
             services.AddScoped<IAliePolicyEnforcementService, AliePolicyEnforcementService>();
             services.AddScoped<IAlieEngineService, AlieEngineService>();
 
+            // GAPA SLA Monitoring BackgroundService
+            // Version 777.7.7 - Runs LocalPostingExecutionTracker.RunSlaMonitoringCycleAsync and
+            // PostCertificateExecutionService.CheckAndEscalateOverdueExecutionsAsync on configurable interval
+            // Default: every 60 seconds (GAPA_SLA_MONITOR_INTERVAL_SECONDS env var)
+            services.AddHostedService<GAPA.GapaSlaMonitoringService>();
+
                                     return services;
         }
     }
