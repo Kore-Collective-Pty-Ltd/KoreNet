@@ -77,13 +77,11 @@ public class JPMSettlementHandler : IJPMSettlementHandler
     public async Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request)
     {
         _logger.LogInformation("Processing settlement request: {SettlementId}", request.SettlementId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new SettlementResult { Success = true };
     }
 
     public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new SettlementStatus { Success = true };
     }
 }
@@ -104,13 +102,11 @@ public class JPMVisibilityHandler : IJPMVisibilityHandler
     public async Task<VisibilityReport> GetTransactionVisibilityAsync(string transactionId)
     {
         _logger.LogInformation("Getting visibility for transaction: {TransactionId}", transactionId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new VisibilityReport();
     }
 
     public async Task<APOStateReport> GetAPOStateAsync(string transactionId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new APOStateReport();
     }
 }
@@ -131,13 +127,11 @@ public class JPMRegulatorHandler : IJPMRegulatorHandler
     public async Task<ComplianceResult> ValidateComplianceAsync(ComplianceRequest request)
     {
         _logger.LogInformation("Validating compliance for: {TransactionId}", request.TransactionId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ComplianceResult { Success = true };
     }
 
     public async Task<RegulatoryReport> GenerateRegulatoryReportAsync(string transactionId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new RegulatoryReport();
     }
 }

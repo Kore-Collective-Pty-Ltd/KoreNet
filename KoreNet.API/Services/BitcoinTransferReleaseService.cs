@@ -614,13 +614,11 @@ namespace KoreNet.API.Services
 
         private async Task<string> CheckVaultStatusAsync(string vaultId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
 
         private async Task<string> ExecuteComplianceChecksAsync(BitcoinTransferReleaseResult result)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
 

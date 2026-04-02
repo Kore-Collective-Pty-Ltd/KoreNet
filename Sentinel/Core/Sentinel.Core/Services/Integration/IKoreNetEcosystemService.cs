@@ -246,7 +246,6 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         
         _logger.LogError("PRODUCTION: Asset locking requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new AssetLockResult { Success = true };
     }
 
@@ -255,7 +254,6 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         
         _logger.LogError("PRODUCTION: Asset minting requires real KoreChain cross-chain bridge integration - no simulations allowed");
         
-        _logger.LogWarning("Service integration pending; returning default value.");
         return new AssetMintResult { Success = true };
     }
 

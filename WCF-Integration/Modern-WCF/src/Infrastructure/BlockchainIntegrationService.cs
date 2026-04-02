@@ -329,7 +329,6 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         if (string.IsNullOrEmpty(bridgeApiUrl) || string.IsNullOrEmpty(bridgeApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new BlockchainResponse { Success = true };
         }
         

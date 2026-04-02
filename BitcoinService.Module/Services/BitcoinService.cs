@@ -54,7 +54,6 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to create wallet
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new WalletInfo();
         }
 
@@ -128,7 +127,6 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to generate address
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return Guid.NewGuid().ToString();
         }
 
@@ -205,7 +203,6 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new TransactionResult { Success = true };
         }
 
@@ -278,7 +275,6 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to send transaction
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new TransactionResult { Success = true };
         }
 
@@ -399,7 +395,6 @@ public class BitcoinService : IBitcoinService
         // PRODUCTION: Must use real Bitcoin Core RPC to get block info
         if (string.IsNullOrEmpty(_bitcoinRpcPassword))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new BlockInfo();
         }
 

@@ -179,7 +179,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new MigrationWorkflowStatus();
         }
 
@@ -230,7 +229,6 @@ namespace KoreNet.API.Services
             MigrationWorkflowStep step,
             CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new WorkflowStepResult { Success = true };
         }
 

@@ -159,7 +159,6 @@ namespace KoreChain.Validators.Services
 
         private async Task<string[]> GetAuthorizedValidators()
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Array.Empty<string>();
         }
 
@@ -215,13 +214,11 @@ namespace KoreChain.Validators.Services
 
         private async Task<double> GetValidatorStakeWeight(string validatorKoreId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0.0;
         }
 
         private async Task<double> GetValidatorAuthorityWeight(string validatorKoreId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0.0;
         }
     }

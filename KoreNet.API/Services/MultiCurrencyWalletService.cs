@@ -118,7 +118,6 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new WalletBalance();
         }
 

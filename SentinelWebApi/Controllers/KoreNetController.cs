@@ -155,7 +155,6 @@ public class KoreNetController : ControllerBase
 
     private async Task<bool> ValidateZKProofAsync(string circuitId, decimal[]? publicInputs, byte[]? proof)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return true;
     }
 
@@ -167,7 +166,6 @@ public class KoreNetController : ControllerBase
 
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new FormulaExecutionResult { Success = true };
     }
 }

@@ -23,10 +23,6 @@ public class Program
         var logger = loggerFactory.CreateLogger<Program>();
         logger.LogInformation("KoreNet Data Migrator v77.7.7 starting...");
 
-        var sqlCs = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-            ?? configuration.GetConnectionString("SqlServer")
-            ?? throw new InvalidOperationException("[MIGRATOR] SQL_CONNECTION_STRING is required.");
-
         var pgCs = Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? configuration.GetConnectionString("PostgreSQL")
@@ -38,7 +34,6 @@ public class Program
         var report = new MigrationReport
         {
             StartedAt = DateTime.UtcNow,
-            SqlServerConnectionHash = HashHelper.Sha256(sqlCs.Split(';').FirstOrDefault(s => s.Contains("Server", StringComparison.OrdinalIgnoreCase)) ?? ""),
             PostgresConnectionHash = HashHelper.Sha256(pgCs.Split(';').FirstOrDefault(s => s.Contains("Host", StringComparison.OrdinalIgnoreCase)) ?? "")
         };
 
@@ -46,7 +41,7 @@ public class Program
         {
             // PHASE 1: Pre-flight validation
             logger.LogInformation("=== PHASE 1: PRE-FLIGHT VALIDATION ===");
-            var preflight = new PreFlightValidator(sqlCs, pgCs, loggerFactory.CreateLogger<PreFlightValidator>());
+            var preflight = new PreFlightValidator(pgCs, loggerFactory.CreateLogger<PreFlightValidator>());
             var preflightResult = await preflight.ValidateAsync();
             report.PreFlightResult = preflightResult;
 
@@ -72,23 +67,9 @@ public class Program
                 return 2;
             }
 
-            // PHASE 3: Data migration
-            logger.LogInformation("=== PHASE 3: DATA MIGRATION ===");
-            var dataMigrator = new DataMigrationService(sqlCs, pgCs, loggerFactory.CreateLogger<DataMigrationService>());
-            var dataResult = await dataMigrator.MigrateDataAsync();
-            report.DataMigrationResult = dataResult;
-
-            if (!dataResult.Success)
-            {
-                logger.LogError("Data migration FAILED. Check error log.");
-                report.Status = "ABORTED_DATA_MIGRATION";
-                await WriteReport(report, reportDir);
-                return 3;
-            }
-
-            // PHASE 4: Ledger hash validation
+            // PHASE 3: Ledger hash validation (intra-PostgreSQL ledger schema consistency check)
             logger.LogInformation("=== PHASE 4: LEDGER VALIDATION ===");
-            var ledgerValidator = new LedgerHashValidator(sqlCs, pgCs, loggerFactory.CreateLogger<LedgerHashValidator>());
+            var ledgerValidator = new LedgerHashValidator(pgCs, loggerFactory.CreateLogger<LedgerHashValidator>());
             var hashResult = await ledgerValidator.ValidateAsync();
             report.HashValidationResult = hashResult;
 

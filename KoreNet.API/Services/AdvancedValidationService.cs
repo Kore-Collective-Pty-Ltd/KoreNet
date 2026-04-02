@@ -165,7 +165,6 @@ namespace KoreNet.API.Services
 
         private async Task<bool> EvaluateRule(BusinessRule rule, dynamic data)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
     }

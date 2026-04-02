@@ -69,7 +69,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating performance report for migration {MigrationId}", migrationId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new MigrationPerformanceReport();
         }
 

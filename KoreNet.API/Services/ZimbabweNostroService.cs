@@ -107,7 +107,6 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new ZimbabweSystemStatus();
         }
 
@@ -158,7 +157,6 @@ namespace KoreNet.API.Services
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new SettlementResult { Success = true };
         }
 

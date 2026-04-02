@@ -31,7 +31,7 @@ $images = @(
     @{ Image = 'koreswiftnet:7.7.7';                   Context = '.'; File = 'KoreSwiftNet.Module/Dockerfile' },
     @{ Image = 'ledger-monitor:7.7.9';                 Context = '.'; File = 'Sentinel.LedgerFinality/Dockerfile' },
     @{ Image = 'lick-autofix:7.7.7';                   Context = 'Infrastructure/docker/lick-autofix'; File = $null },
-    @{ Image = 'omniview:7.7.7';                       Context = 'OmniView'; File = 'OmniView.KrptListener/Dockerfile' }
+    @{ Image = 'omniview:7.7.7';                       Context = 'OmniView'; File = 'OmniView/OmniView.KrptListener/Dockerfile' }
 )
 
 # ── Workloads to restart after push ──────────────────────────
@@ -108,6 +108,8 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
                 param($acr, $img, $ctx, $file)
                 $env:PYTHONUTF8       = '1'
                 $env:PYTHONIOENCODING = 'utf-8'
+                [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+                $OutputEncoding = [System.Text.Encoding]::UTF8
                 $acrArgs = @('acr','build','--registry',$acr,'--image',$img,
                              '--build-arg','BUILDKIT_INLINE_CACHE=1',
                              '--no-logs',
