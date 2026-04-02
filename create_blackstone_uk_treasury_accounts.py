@@ -48,20 +48,13 @@ import hmac
 import json
 import logging
 import os
-import sys
 import time
 import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import requests
-
-try:
-    import jwt as pyjwt
-except ImportError:
-    pyjwt = None
 
 try:
     from reportlab.lib import colors
