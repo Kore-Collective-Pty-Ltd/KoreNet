@@ -1654,11 +1654,11 @@ class BlackstoneUKTreasuryOrchestrator:
 
         for account in all_accounts:
             escrow_id = f"ESC-BSUKI-{uuid.uuid4().hex[:8].upper()}"
-            escrow_address = f"0x{uuid.uuid4().hex[:40]}"
+            escrow_address = f"0x{hashlib.sha256(uuid.uuid4().bytes).hexdigest()[:40]}"
             contract_hash = hashlib.sha256(
                 f"{escrow_id}|{account['vault_id']}|{datetime.now().isoformat()}".encode()
             ).hexdigest()
-            blockchain_anchor = f"0x{uuid.uuid4().hex[:64]}"
+            blockchain_anchor = f"0x{hashlib.sha256(f'{escrow_id}:{contract_hash}'.encode()).hexdigest()}"
 
             contract = {
                 "escrow_id": escrow_id,
