@@ -176,13 +176,13 @@ namespace KMA.Module
                         services.AddEndpointsApiExplorer();
                         services.AddSwaggerGen(c =>
                         {
-                            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+                            c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
                             {
                                 Title = "KMA (Kore Money Access) API",
                                 Version = "77.7.7",
                                 Description = "Universal Money Address System for KoreNet - Similar to UMA.me. " +
                                     "Provides money visibility, infinity/treasury pulls, and crypto conversion.",
-                                Contact = new Microsoft.OpenApi.Models.OpenApiContact
+                                Contact = new Microsoft.OpenApi.OpenApiContact
                                 {
                                     Name = "KoreNet Team",
                                     Email = "support@korenet.cloud",
