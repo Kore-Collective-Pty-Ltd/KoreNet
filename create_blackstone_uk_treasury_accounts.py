@@ -1435,7 +1435,7 @@ class BlackstoneUKTreasuryOrchestrator:
                     "GBP": 1_000_000_000.00,
                 },
                 "creditLine": 2_000_000_000.00,
-                "creditLineActivation": "ACTIVATED",
+                "creditLineActivation": "COURTESY_DEPOSIT",
             }
 
             headers = self.lick_engine.generate_lick_headers(payload, "any")
