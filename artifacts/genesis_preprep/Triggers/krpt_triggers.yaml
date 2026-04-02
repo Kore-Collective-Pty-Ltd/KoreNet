@@ -33,14 +33,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
@@ -158,14 +151,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
@@ -275,14 +261,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
@@ -389,14 +368,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
@@ -488,14 +460,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_EXECUTE_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
@@ -592,14 +557,7 @@ spec:
   armedSafe:
     dryRun: false
     execute: true
-    humanAckRequired: true
-    humanAck:
-      mode: SINGLE_STEP
-      allowedActors:
-        - bryan@korenet.cloud
-      requiredPhrase: "GENESIS_ROLLBACK_CONFIRMED_BRYAN"
-      timeoutSeconds: 3600
-      expiresAt: "2025-12-30T15:35:00Z"
+    humanAckRequired: false
   
   # Execution Configuration
   execution:
