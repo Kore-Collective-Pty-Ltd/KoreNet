@@ -460,6 +460,16 @@ LICK_MODIFIERS = [
 # NCD CONFIGURATIONS
 # =============================================================================
 
+# Originator for all NCDs
+NCD_ORIGINATOR = {
+    "entity_name": "Blackstone UK International Limited",
+    "registration_number": "09475253",
+    "registered_address": "1 Concord Business Centre, London, UK, W3 0TJ",
+    "jurisdiction": "England and Wales",
+    "beneficiary": "Zaheer Mohammed Sheikh",
+    "passport": "142121063",
+}
+
 NCD_CONFIGS = [
     {
         "issuer_bank": "Barclays Bank PLC",
@@ -473,97 +483,57 @@ NCD_CONFIGS = [
         "coupon_rate": "5.25%",
         "depository": "Euroclear Bank SA/NV",
         "custodian": "BNY Mellon",
+        "originating_iban": "GB29BARC20000054832194",
+        "originating_account": "54832194",
+        "originating_sort_code": "20-00-00",
+        "originating_bank_branch": "Barclays Corporate Banking, 1 Churchill Place, London E14 5HP",
     },
     {
-        "issuer_bank": "HSBC UK Bank PLC",
-        "swift": "HBUKGB4B",
-        "currency": "GBP",
-        "principal": Decimal("5000000000.00"),
+        "issuer_bank": "Barclays Bank PLC",
+        "swift": "BARCGB22",
+        "currency": "EUR",
+        "principal": Decimal("3000000000.00"),
         "isin": "GB00BSUKI0023",
         "cusip": "054833AB9",
         "sedol": "BSUK023",
         "maturity": "2027-06-06",
-        "coupon_rate": "5.15%",
+        "coupon_rate": "4.85%",
         "depository": "Clearstream Banking S.A.",
         "custodian": "State Street Bank",
-    },
-    {
-        "issuer_bank": "Lloyds Banking Group PLC",
-        "swift": "LOYDGB2L",
-        "currency": "GBP",
-        "principal": Decimal("5000000000.00"),
-        "isin": "GB00BSUKI0031",
-        "cusip": "054833AC7",
-        "sedol": "BSUK031",
-        "maturity": "2027-09-06",
-        "coupon_rate": "5.10%",
-        "depository": "Euroclear Bank SA/NV",
-        "custodian": "JPMorgan Chase Bank",
-    },
-    {
-        "issuer_bank": "NatWest Group PLC",
-        "swift": "NWBKGB2L",
-        "currency": "GBP",
-        "principal": Decimal("5000000000.00"),
-        "isin": "GB00BSUKI0049",
-        "cusip": "054833AD5",
-        "sedol": "BSUK049",
-        "maturity": "2027-12-06",
-        "coupon_rate": "5.20%",
-        "depository": "Clearstream Banking S.A.",
-        "custodian": "Citibank N.A.",
-    },
-    {
-        "issuer_bank": "Deutsche Bank AG",
-        "swift": "DEUTDEFF",
-        "currency": "EUR",
-        "principal": Decimal("3000000000.00"),
-        "isin": "DE000BSUKI056",
-        "cusip": "054833AE3",
-        "sedol": "BSUK056",
-        "maturity": "2027-03-06",
-        "coupon_rate": "4.75%",
-        "depository": "Clearstream Banking S.A.",
-        "custodian": "Deutsche Bank Trust Company Americas",
-    },
-    {
-        "issuer_bank": "Banco Santander SA",
-        "swift": "BSCHESMM",
-        "currency": "EUR",
-        "principal": Decimal("3000000000.00"),
-        "isin": "ES0BSUKI00064",
-        "cusip": "054833AF0",
-        "sedol": "BSUK064",
-        "maturity": "2027-06-06",
-        "coupon_rate": "4.85%",
-        "depository": "Euroclear Bank SA/NV",
-        "custodian": "BNY Mellon",
+        "originating_iban": "GB65BARC20000074916258",
+        "originating_account": "74916258",
+        "originating_sort_code": "20-00-00",
+        "originating_bank_branch": "Barclays Corporate Banking, 1 Churchill Place, London E14 5HP",
     },
     {
         "issuer_bank": "Hamilton Reserve Bank",
         "swift": "HRBNKNKN",
         "currency": "USD",
-        "principal": Decimal("5000000000.00"),
-        "isin": "US054833AG88",
-        "cusip": "054833AG8",
-        "sedol": "BSUK072",
-        "maturity": "2027-03-06",
+        "principal": Decimal("500000000.00"),
+        "isin": "KN000HRBN0037",
+        "cusip": "054833AC7",
+        "sedol": "BSUK037",
+        "maturity": "2027-09-06",
         "coupon_rate": "5.50%",
         "depository": "The Depository Trust Company (DTC)",
         "custodian": "Bank of New York Mellon",
+        "originating_account": "HRB-BSUKI-001-7294853",
+        "originating_bank_branch": "Hamilton Reserve Bank, Main Street, Charlestown, Nevis, Saint Kitts and Nevis",
     },
     {
         "issuer_bank": "Bank Negara Indonesia (BNI)",
         "swift": "BNINIDJA",
         "currency": "USD",
         "principal": Decimal("500000000.00"),
-        "isin": "US054833AH61",
-        "cusip": "054833AH6",
-        "sedol": "BSUK080",
-        "maturity": "2027-06-06",
+        "isin": "ID1000BNI0045",
+        "cusip": "054833AD5",
+        "sedol": "BSUK045",
+        "maturity": "2027-12-06",
         "coupon_rate": "5.75%",
         "depository": "The Depository Trust Company (DTC)",
         "custodian": "JPMorgan Chase Bank",
+        "originating_account": "0946385127",
+        "originating_bank_branch": "BNI Main Branch, Jl. Jend. Sudirman Kav. 1, Jakarta 10220, Indonesia",
     },
 ]
 
@@ -1647,22 +1617,20 @@ class SovereignTradeKYCGenerator:
         elements.append(
             Paragraph(
                 "This section contains the complete NCD Final Pack for all issued "
-                "Negotiable Certificates of Deposit, including ISIN/CUSIP identifiers, "
-                "Euroclear/Clearstream/Binance registrations, and depository/custodial receipts.",
+                "Negotiable Certificates of Deposit originated by Blackstone UK "
+                "International Limited. Each NCD includes ISIN/CUSIP identifiers, "
+                "Euroclear/Clearstream/Binance registrations, depository/custodial "
+                "receipts, and full LICK/UV authentication.",
                 self.styles["BodyText2"],
             )
         )
         elements.append(Spacer(1, 6))
 
+        # Generate LICK/UV signatures for NCD pack
+        ncd_lick_sigs = generate_all_lick_signatures("NCD-FINAL-PACK")
+        ncd_uv_sigs = generate_all_uv_signatures("NCD-FINAL-PACK")
+
         for i, ncd in enumerate(NCD_CONFIGS, 1):
-            acct_num = generate_account_number(ncd["swift"], "CORP")
-            iban = (
-                generate_iban("GB", ncd["swift"], "CORP")
-                if ncd["currency"] == "GBP"
-                else None
-            )
-            if ncd["currency"] == "EUR":
-                iban = generate_iban("DE", ncd["swift"], "CORP")
             euroclear_id = generate_verification_hash(f"EUROCLEAR|{ncd['isin']}")[
                 :12
             ].upper()
@@ -1683,6 +1651,7 @@ class SovereignTradeKYCGenerator:
                 )
             )
 
+            # --- NCD Instrument Details ---
             detail = [
                 ["Field", "Value"],
                 ["Issuer", ncd["issuer_bank"]],
@@ -1695,15 +1664,24 @@ class SovereignTradeKYCGenerator:
                 ["Maturity Date", ncd["maturity"]],
                 ["Coupon Rate", ncd["coupon_rate"]],
                 ["Issue Date", TIMESTAMP.strftime("%Y-%m-%d")],
-                ["Originating Account", acct_num],
             ]
-            if iban:
-                detail.append(["Originating IBAN", iban])
+            # Originating account details
+            detail.append(["Originating Account", ncd["originating_account"]])
+            if "originating_iban" in ncd:
+                detail.append(["Originating IBAN", ncd["originating_iban"]])
+            if "originating_sort_code" in ncd:
+                detail.append(["Sort Code", ncd["originating_sort_code"]])
+            detail.append(["Originating Bank Branch", ncd["originating_bank_branch"]])
+
+            # Originator / Blackstone UK details
             detail.extend(
                 [
-                    ["Originating Entity", BLACKSTONE_UK["legal_name"]],
-                    ["Company Registration", BLACKSTONE_UK["registration_number"]],
-                    ["Registered Address", BLACKSTONE_UK["registered_address"]],
+                    ["Originating Entity", NCD_ORIGINATOR["entity_name"]],
+                    ["Company Registration", NCD_ORIGINATOR["registration_number"]],
+                    ["Registered Address", NCD_ORIGINATOR["registered_address"]],
+                    ["Jurisdiction", NCD_ORIGINATOR["jurisdiction"]],
+                    ["Beneficiary / Signatory", NCD_ORIGINATOR["beneficiary"]],
+                    ["Passport", NCD_ORIGINATOR["passport"]],
                     ["Depository", ncd["depository"]],
                     ["Custodian", ncd["custodian"]],
                     ["Euroclear Account", f"EC-{euroclear_id}"],
@@ -1720,7 +1698,33 @@ class SovereignTradeKYCGenerator:
             elements.append(self._make_table(detail))
             elements.append(Spacer(1, 6))
 
-            # Depository Receipt
+            # --- LICK Authentication per NCD ---
+            elements.append(
+                Paragraph(
+                    f"LICK Authentication - NCD {i}",
+                    self.styles["SubSection"],
+                )
+            )
+            ncd_lick_data = [["LICK Variant", "Signature"]]
+            for variant, sig in ncd_lick_sigs.items():
+                ncd_lick_data.append([variant, sig[:48] + "..."])
+            elements.append(self._make_table(ncd_lick_data))
+            elements.append(Spacer(1, 4))
+
+            # --- UV Authentication per NCD ---
+            elements.append(
+                Paragraph(
+                    f"UV Authentication - NCD {i}",
+                    self.styles["SubSection"],
+                )
+            )
+            ncd_uv_data = [["UV Variant", "Signature"]]
+            for variant, sig in ncd_uv_sigs.items():
+                ncd_uv_data.append([variant, sig[:48] + "..."])
+            elements.append(self._make_table(ncd_uv_data))
+            elements.append(Spacer(1, 6))
+
+            # --- Depository Receipt ---
             elements.append(
                 Paragraph(
                     f'Depository Receipt - {ncd["depository"]}',
@@ -1735,7 +1739,9 @@ class SovereignTradeKYCGenerator:
                 ["CUSIP", ncd["cusip"]],
                 ["Instrument Type", "Negotiable Certificate of Deposit"],
                 ["Principal", fmt_amount(ncd["principal"], ncd["currency"])],
-                ["Depositor", BLACKSTONE_UK["legal_name"]],
+                ["Depositor", NCD_ORIGINATOR["entity_name"]],
+                ["Company Reg", NCD_ORIGINATOR["registration_number"]],
+                ["Depositor Address", NCD_ORIGINATOR["registered_address"]],
                 ["Deposit Date", TIMESTAMP.strftime("%Y-%m-%d")],
                 ["Status", "HELD IN CUSTODY - ACTIVE"],
                 ["Eligibility", "Euroclear / Clearstream / DTC eligible"],
@@ -1743,7 +1749,7 @@ class SovereignTradeKYCGenerator:
             elements.append(self._make_table(dep_data))
             elements.append(Spacer(1, 4))
 
-            # Custodial Receipt
+            # --- Custodial Receipt ---
             elements.append(
                 Paragraph(
                     f'Custodial Receipt - {ncd["custodian"]}',
@@ -1758,9 +1764,11 @@ class SovereignTradeKYCGenerator:
                 ["CUSIP", ncd["cusip"]],
                 ["Asset Type", "NCD - Fixed Income"],
                 ["Face Value", fmt_amount(ncd["principal"], ncd["currency"])],
-                ["Beneficial Owner", BLACKSTONE_UK["legal_name"]],
-                ["Reg Number", BLACKSTONE_UK["registration_number"]],
-                ["Address", BLACKSTONE_UK["registered_address"]],
+                ["Beneficial Owner", NCD_ORIGINATOR["entity_name"]],
+                ["Reg Number", NCD_ORIGINATOR["registration_number"]],
+                ["Address", NCD_ORIGINATOR["registered_address"]],
+                ["Beneficiary / Signatory", NCD_ORIGINATOR["beneficiary"]],
+                ["Passport", NCD_ORIGINATOR["passport"]],
                 ["Custody Date", TIMESTAMP.strftime("%Y-%m-%d")],
                 ["Custody Status", "ACTIVE - SAFEKEEPING"],
                 ["Income Collection", "Automatic - credited on coupon dates"],
