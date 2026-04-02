@@ -274,15 +274,14 @@ OUTPUT_DIR = os.path.join(
 
 
 def _get_lick_key_bytes() -> bytes:
-    """Get LICK HMAC key bytes matching C# LickKeyService."""
+    """Get LICK HMAC key bytes matching original script derivation."""
     secret = LICK_HMAC_SECRET or JWT_SECRET
     if not secret:
         return b""
     try:
-        raw = base64.b64decode(secret)
-        return hashlib.sha256(raw).digest()
+        return base64.b64decode(secret, validate=True)
     except Exception:
-        return hashlib.sha256(secret.encode()).digest()
+        return secret.encode("utf-8")
 
 
 def generate_lick_headers(
@@ -301,6 +300,8 @@ def generate_lick_headers(
             "x-lick-ts": ts,
             "x-lick-variant": variant,
             "x-lick-nonce": nonce,
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "idempotency_key": idem_key,
         }
 
     canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
@@ -430,6 +431,39 @@ def retry_request(
                     "attempts": attempts,
                     "final_http_status": resp.status_code,
                     "repaired": True,
+                }
+
+            # 409 Conflict = operation already completed from prior attempt
+            if resp.status_code == 409:
+                logger.info(
+                    "  [Attempt %d] %s: HTTP 409 Conflict - operation already completed",
+                    attempt,
+                    step_name,
+                )
+                return {
+                    "step": step_name,
+                    "status": "ALREADY_COMPLETED",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "attempts": attempts,
+                    "final_http_status": 409,
+                    "repaired": True,
+                }
+
+            # 4xx client errors (except 409) are not retryable
+            if 400 <= resp.status_code < 500:
+                logger.error(
+                    "  [Attempt %d] %s: HTTP %d (non-retryable client error)",
+                    attempt,
+                    step_name,
+                    resp.status_code,
+                )
+                return {
+                    "step": step_name,
+                    "status": f"CLIENT_ERROR_{resp.status_code}",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "attempts": attempts,
+                    "final_http_status": resp.status_code,
+                    "repaired": False,
                 }
 
             if attempt < MAX_RETRIES:
