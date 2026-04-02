@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Blackstone UK International Limited & Zaheer Mohammed Sheikh
+Blackstone UK Investments Limited & Zaheer Mohammed Sheikh
 Sovereign-Grade Trade KYC PDF Generator
 
 Generates:
-1. Corporate Trade KYC PDF for Blackstone UK International Limited
+1. Corporate Trade KYC PDF for Blackstone UK Investments Limited
 2. Personal Trade KYC PDF for Zaheer Mohammed Sheikh
 3. NCD Final Pack PDFs with depository and custodial receipts
 
@@ -79,7 +79,7 @@ KORE_LIGHT_GREY = "#F5F5F5"
 # =============================================================================
 
 BLACKSTONE_UK = {
-    "legal_name": "Blackstone UK International Limited",
+    "legal_name": "Blackstone UK Investments Limited",
     "trading_as": "BSUKI",
     "registration_number": "09475253",
     "date_of_incorporation": "2015-03-06",
@@ -460,7 +460,7 @@ LICK_MODIFIERS = [
 
 # Originator for all NCDs
 NCD_ORIGINATOR = {
-    "entity_name": "Blackstone UK International Limited",
+    "entity_name": "Blackstone UK Investments Limited",
     "registration_number": "09475253",
     "registered_address": "1 Concord Business Centre, London, UK, W3 0TJ",
     "jurisdiction": "England and Wales",
@@ -819,7 +819,7 @@ class BlackscreenPOFGenerator:
         self._draw_line(draw, "")
         self._draw_line(
             draw,
-            "  ENTITY: Blackstone UK International Limited",
+            "  ENTITY: Blackstone UK Investments Limited",
             self.TEXT_WHITE,
             self.font_bold,
         )
@@ -1616,7 +1616,7 @@ class SovereignTradeKYCGenerator:
             Paragraph(
                 "This section contains the complete NCD Final Pack for all issued "
                 "Negotiable Certificates of Deposit originated by Blackstone UK "
-                "International Limited. Each NCD includes ISIN/CUSIP identifiers, "
+                "Investments Limited. Each NCD includes ISIN/CUSIP identifiers, "
                 "Euroclear/Clearstream/Binance registrations, depository/custodial "
                 "receipts, and full LICK/UV authentication.",
                 self.styles["BodyText2"],
@@ -2019,7 +2019,7 @@ class SovereignTradeKYCGenerator:
             topMargin=36,
             bottomMargin=36,
             title=f"Sovereign-Grade Trade KYC - {BLACKSTONE_UK['legal_name']}",
-            author="Blackstone UK International Limited",
+            author="Blackstone UK Investments Limited",
         )
 
         elements = []
@@ -2060,7 +2060,7 @@ class SovereignTradeKYCGenerator:
             topMargin=36,
             bottomMargin=36,
             title=f"Sovereign-Grade Trade KYC - {ZAHEER_SHEIKH['full_name']}",
-            author="Blackstone UK International Limited",
+            author="Blackstone UK Investments Limited",
         )
 
         elements = []
@@ -2116,7 +2116,7 @@ class SovereignTradeKYCGenerator:
                     f"NCD Final Pack - {ncd['issuer_bank']} - "
                     f"{ncd['currency']} {ncd['isin']}"
                 ),
-                author="Blackstone UK International Limited",
+                author="Blackstone UK Investments Limited",
             )
 
             elements = []
