@@ -382,7 +382,7 @@
     "etr_format": "Lowercase with hyphen separator",
     "check_digit_isin": "7",
     "check_digit_cusip": "6",
-    "country_code": "ZA",
+    "country_code": "US",
     "isin_cusip_cross_reference": "VALID",
     "cusip_embedded_in_isin": true
   },
