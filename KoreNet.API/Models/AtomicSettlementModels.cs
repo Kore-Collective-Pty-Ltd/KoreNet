@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace KoreNet.API.Models
 {
@@ -294,6 +295,7 @@ namespace KoreNet.API.Models
         public int DocumentsRetrieved { get; set; }
         public int DocumentsFailed { get; set; }
         public string ZipFileName { get; set; } = string.Empty;
+        [JsonIgnore]
         public byte[] ZipArchiveBytes { get; set; } = Array.Empty<byte>();
         public List<PaymentDocumentPackage> PaymentPackages { get; set; } = new();
         public List<string> Errors { get; set; } = new();
@@ -331,8 +333,10 @@ namespace KoreNet.API.Models
         public string DocumentType { get; set; } = string.Empty;
         public string DocumentName { get; set; } = string.Empty;
         public string RawTextFileName { get; set; } = string.Empty;
+        [JsonIgnore]
         public byte[] RawTextContent { get; set; } = Array.Empty<byte>();
         public string BrandedPdfFileName { get; set; } = string.Empty;
+        [JsonIgnore]
         public byte[] BrandedPdfContent { get; set; } = Array.Empty<byte>();
         public string BankBranding { get; set; } = string.Empty;
         public bool IsVerifiable { get; set; } = true;
