@@ -105,6 +105,9 @@
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj" />
     <ProjectReference Include="../KoreNet.Teams/KoreNet.Teams.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Application/KoreNet.Treasury.SA.Application.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Core/KoreNet.Treasury.SA.Core.csproj" />
+    <ProjectReference Include="../src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
