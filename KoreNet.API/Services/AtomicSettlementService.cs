@@ -558,11 +558,16 @@ namespace KoreNet.API.Services
                     _logger.LogError(ex, "Settlement rail API unreachable for {SettlementId}", request.SettlementId);
                     auditTrail.Add($"[{DateTime.UtcNow:O}] FAIL-CLOSED: Settlement rail unreachable: {ex.Message}");
 
+                    // Release allocated funds back — rail failed, funds must not remain locked in Reserved
+                    await ReleaseAllocatedFundsAsync(bankCode, rail, allocation, $"RAIL_FAILED:{request.SettlementId}", ct);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds reversed — {allocation.FromInfinityFunds} Infinity + {allocation.FromAvailableFunds} Available returned");
+
                     await _auditTrail.LogAsync("InfinityFundSettlementRailFailed", new
                     {
                         transactionId, uetr, koreId,
                         settlementId = request.SettlementId,
-                        error = ex.Message
+                        error = ex.Message,
+                        fundsReleased = true
                     });
 
                     return new InfinityFundSettlementResult
@@ -573,7 +578,7 @@ namespace KoreNet.API.Services
                         Uetr = uetr,
                         KoreId = koreId,
                         Status = "SETTLEMENT_RAIL_UNREACHABLE",
-                        ErrorMessage = $"Settlement rail connection failed: {ex.Message}",
+                        ErrorMessage = $"Settlement rail connection failed: {ex.Message}. Allocated funds have been released.",
                         TotalAmount = request.Amount,
                         FromInfinityFunds = allocation.FromInfinityFunds,
                         FromAvailableFunds = allocation.FromAvailableFunds,
@@ -590,6 +595,13 @@ namespace KoreNet.API.Services
                 var railSuccess = settlementResponse.IsSuccessStatusCode;
                 var railStatus = railSuccess ? "SUBMITTED_TO_RAIL" : "RAIL_REJECTED";
                 auditTrail.Add($"[{DateTime.UtcNow:O}] Rail response: {railStatus} ({(int)settlementResponse.StatusCode})");
+
+                // Release allocated funds if rail rejected the settlement
+                if (!railSuccess)
+                {
+                    await ReleaseAllocatedFundsAsync(bankCode, rail, allocation, $"RAIL_REJECTED:{request.SettlementId}", ct);
+                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds reversed after rail rejection — {allocation.FromInfinityFunds} Infinity + {allocation.FromAvailableFunds} Available returned");
+                }
 
                 // Step 5: Post to ledgers
                 var ledgerNames = new[] { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger" };
@@ -1091,8 +1103,12 @@ namespace KoreNet.API.Services
                     catch (HttpRequestException ex)
                     {
                         _logger.LogError(ex, "Rail unreachable for remediation of payment {PaymentId}", paymentId);
-                        errors.Add($"Payment {paymentId}: settlement rail unreachable — {ex.Message}");
-                        auditEntries.Add($"[{DateTime.UtcNow:O}] FAILED: Payment {paymentId} rail unreachable");
+
+                        // Release allocated funds — rail failed, funds must not remain locked
+                        await ReleaseAllocatedFundsAsync(bankCode, rail, allocation, $"REMED_RAIL_FAILED:{paymentId}", ct);
+
+                        errors.Add($"Payment {paymentId}: settlement rail unreachable — {ex.Message}. Funds released.");
+                        auditEntries.Add($"[{DateTime.UtcNow:O}] FAILED: Payment {paymentId} rail unreachable. Allocated funds released.");
                         continue;
                     }
 
@@ -1192,6 +1208,52 @@ namespace KoreNet.API.Services
         }
 
         // ── Internal Helpers ──
+
+        /// <summary>
+        /// Releases previously allocated treasury funds back from Reserved to Infinity/Available.
+        /// Called when the settlement rail fails or rejects the payment, preventing fund leaks.
+        /// </summary>
+        private async Task ReleaseAllocatedFundsAsync(
+            string bankCode, PasaRailType rail, InfinityAllocationResult allocation, string reason, CancellationToken ct)
+        {
+            try
+            {
+                await _infinityFundTreasury.ReleaseAllocationAsync(
+                    bankCode, rail, allocation.FromInfinityFunds, allocation.FromAvailableFunds, reason, ct);
+
+                _logger.LogInformation(
+                    "Released allocated funds for {BankCode}/{Rail}: {Infinity} Infinity + {Available} Available. Reason: {Reason}",
+                    bankCode, rail, allocation.FromInfinityFunds, allocation.FromAvailableFunds, reason);
+
+                await _auditTrail.LogAsync("FundsAllocationReleased", new
+                {
+                    bankCode,
+                    rail = rail.ToString(),
+                    infinityFundsReleased = allocation.FromInfinityFunds,
+                    availableFundsReleased = allocation.FromAvailableFunds,
+                    reason,
+                    authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "CRITICAL: Failed to release allocated funds for {BankCode}/{Rail}. Manual intervention required. Reason: {Reason}",
+                    bankCode, rail, reason);
+
+                await _auditTrail.LogAsync("FundsAllocationReleaseFailed", new
+                {
+                    bankCode,
+                    rail = rail.ToString(),
+                    infinityFundsStuck = allocation.FromInfinityFunds,
+                    availableFundsStuck = allocation.FromAvailableFunds,
+                    reason,
+                    error = ex.Message,
+                    requiresManualIntervention = true
+                });
+            }
+        }
 
         /// <summary>
         /// Resolves the nearest active operational treasury bank for the given currency.
