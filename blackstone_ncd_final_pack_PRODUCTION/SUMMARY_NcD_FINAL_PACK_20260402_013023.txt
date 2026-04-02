@@ -2,12 +2,12 @@
 BLACKSTONE UK INVESTMENTS LIMITED — NcD FINAL PACK SUMMARY
 ================================================================================
 
-Generated:         02 April 2026 01:09:34 UTC
+Generated:         02 April 2026 01:30:23 UTC
 Total Instruments: 4
 Total GBP Value:   £5,000,000,000  (5.0B GBP)
 Total EUR Value:   €4,000,000,000  (4.0B EUR)
-Holder:            BLACKSTONE UK INVESTMENTS LIMITED
-Holder Address:    40 Berkeley Square, London W1J 5AL, United Kingdom
+Holder:            BLACKSTONE UK INTERNATIONAL LIMITED
+Holder Address:    1 Concord Business Centre, London, UK, W3 0TJ
 
 
 NcD #1: Barclays Bank UK PLC
@@ -97,9 +97,9 @@ Document Hash:    fdf166129bc3e4d033065fff5f6fcd6fdda0dcf9d83a42f9fa774406346f1e
 ================================================================================
 PDF FILES GENERATED
 ================================================================================
-  • BLACKSTONE_UK_NcD_FINAL_PACK_ALL_4_INSTRUMENTS_20260402_010934.pdf
-  • BLACKSTONE_UK_NcD_FINAL_PACK_5B_GBP_BARCLAYS_UK_20260402_010934.pdf
-  • BLACKSTONE_UK_NcD_FINAL_PACK_3B_EUR_BARCLAYS_UK_20260402_010934.pdf
-  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_HAMILTON_RESERVE_20260402_010934.pdf
-  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_BNI_20260402_010934.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_ALL_4_INSTRUMENTS_20260402_013023.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_5B_GBP_BARCLAYS_UK_20260402_013023.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_3B_EUR_BARCLAYS_UK_20260402_013023.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_HAMILTON_RESERVE_20260402_013023.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_BNI_20260402_013023.pdf
 ================================================================================
