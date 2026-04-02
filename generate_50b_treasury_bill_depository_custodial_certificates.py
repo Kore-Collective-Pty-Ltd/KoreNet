@@ -26,18 +26,17 @@ import json
 import os
 import time
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm, inch, mm
+from reportlab.lib.units import cm, inch
 from reportlab.platypus import (
     Flowable,
     HRFlowable,
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -915,7 +914,7 @@ class TreasuryBillCertificateGenerator:
             ["Chain", "KoreChain — Immutable Audit"],
             [
                 "Block",
-                f"#{abs(hash(self.depository_cert_id)) % 10_000_000}",
+                f"#{int(hashlib.sha256(self.depository_cert_id.encode()).hexdigest(), 16) % 10_000_000}",
             ],
             ["Timestamp", self.timestamp.isoformat()],
             ["Status", "ANCHORED — PERMANENT"],
@@ -1171,7 +1170,7 @@ class TreasuryBillCertificateGenerator:
             ["Chain", "KoreChain — Immutable Audit"],
             [
                 "Block",
-                f"#{abs(hash(self.custodial_cert_id)) % 10_000_000}",
+                f"#{int(hashlib.sha256(self.custodial_cert_id.encode()).hexdigest(), 16) % 10_000_000}",
             ],
             ["Timestamp", self.timestamp.isoformat()],
             ["Status", "ANCHORED — PERMANENT"],
