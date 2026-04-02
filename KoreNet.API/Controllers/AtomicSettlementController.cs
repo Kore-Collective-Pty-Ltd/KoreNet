@@ -17,10 +17,14 @@ namespace KoreNet.API.Controllers
     public class AtomicSettlementController : ControllerBase
     {
         private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly IBankDocumentRetrievalService _bankDocumentRetrievalService;
 
-        public AtomicSettlementController(IAtomicSettlementService atomicSettlementService)
+        public AtomicSettlementController(
+            IAtomicSettlementService atomicSettlementService,
+            IBankDocumentRetrievalService bankDocumentRetrievalService)
         {
             _atomicSettlementService = atomicSettlementService;
+            _bankDocumentRetrievalService = bankDocumentRetrievalService;
         }
 
         // ── Rail-Specific Settlement ──
@@ -117,6 +121,81 @@ namespace KoreNet.API.Controllers
             return result.Success ? Ok(result) : StatusCode(207, result);
         }
 
+        // ── Bank Document Retrieval ──
+
+        /// <summary>
+        /// Retrieve bank-issued documents (POPs, slips, replies) for specified payments from the sender's
+        /// bank connector. Returns raw bank-issued TXT files (verifiable, untouched) and bank-branded PDFs
+        /// packaged in a ZIP with folder structure: /{receiving_bank}/{payment_id}/documents.
+        /// </summary>
+        [HttpPost("documents/retrieve")]
+        public async Task<IActionResult> RetrievePaymentDocuments(
+            [FromBody] BankDocumentRetrievalRequest request, CancellationToken ct)
+        {
+            var result = await _bankDocumentRetrievalService.RetrievePaymentDocumentsAsync(request, ct);
+            if (!result.Success)
+                return StatusCode(207, result);
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Download bank documents as a ZIP archive for the specified payments.
+        /// Returns the ZIP file directly as application/zip for download.
+        /// </summary>
+        [HttpPost("documents/download")]
+        public async Task<IActionResult> DownloadPaymentDocuments(
+            [FromBody] BankDocumentRetrievalRequest request, CancellationToken ct)
+        {
+            var result = await _bankDocumentRetrievalService.RetrievePaymentDocumentsAsync(request, ct);
+            if (result.ZipArchiveBytes.Length == 0)
+                return StatusCode(502, new { error = "Failed to build document archive", details = result.Errors });
+
+            return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
+        }
+
+        /// <summary>
+        /// Retrieve and download bank documents for a specific settlement by ID.
+        /// </summary>
+        [HttpGet("documents/settlement/{settlementId}")]
+        public async Task<IActionResult> DownloadSettlementDocuments(
+            string settlementId, [FromQuery] string senderBankCode, CancellationToken ct)
+        {
+            var result = await _bankDocumentRetrievalService.RetrieveSettlementDocumentsAsync(settlementId, senderBankCode, ct);
+            if (result.ZipArchiveBytes.Length == 0)
+                return StatusCode(502, new { error = "Failed to build document archive", details = result.Errors });
+
+            return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
+        }
+
+        /// <summary>
+        /// Retrieve and download bank documents for a specific batch by ID.
+        /// </summary>
+        [HttpGet("documents/batch/{batchId}")]
+        public async Task<IActionResult> DownloadBatchDocuments(
+            string batchId, [FromQuery] string senderBankCode, CancellationToken ct)
+        {
+            var result = await _bankDocumentRetrievalService.RetrieveBatchDocumentsAsync(batchId, senderBankCode, ct);
+            if (result.ZipArchiveBytes.Length == 0)
+                return StatusCode(502, new { error = "Failed to build document archive", details = result.Errors });
+
+            return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
+        }
+
+        /// <summary>
+        /// Retrieve and download bank documents for a specific remediation by ID.
+        /// </summary>
+        [HttpGet("documents/remediation/{remediationId}")]
+        public async Task<IActionResult> DownloadRemediationDocuments(
+            string remediationId, [FromQuery] string senderBankCode, CancellationToken ct)
+        {
+            var result = await _bankDocumentRetrievalService.RetrieveRemediationDocumentsAsync(remediationId, senderBankCode, ct);
+            if (result.ZipArchiveBytes.Length == 0)
+                return StatusCode(502, new { error = "Failed to build document archive", details = result.Errors });
+
+            return File(result.ZipArchiveBytes, "application/zip", result.ZipFileName);
+        }
+
         // ── Health / Readiness / Metrics ──
 
         [HttpGet("health")]
@@ -132,6 +211,7 @@ namespace KoreNet.API.Controllers
                 infinityFundIntegration = true,
                 prePaymentTestEnabled = true,
                 remediationEnabled = true,
+                bankDocumentRetrieval = true,
                 authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true, treasury = true },
                 timestamp = DateTime.UtcNow.ToString("O")
@@ -176,7 +256,10 @@ namespace KoreNet.API.Controllers
                     prePaymentTest = true,
                     batchSettlement = true,
                     paymentRemediation = true,
-                    simToProductionConversion = true
+                    simToProductionConversion = true,
+                    bankDocumentRetrieval = true,
+                    documentFormats = new[] { "raw_txt", "bank_branded_pdf" },
+                    zipPackaging = true
                 },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
