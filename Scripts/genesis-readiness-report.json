@@ -1,0 +1,457 @@
+{
+  "blockerCount": 20,
+  "score": 58.3,
+  "skipped": 0,
+  "blockers": [
+    "[AzureInfrastructure] sb_topic/treasury-journals — not found in namespace",
+    "[AzureInfrastructure] sb_topic/treasury-settlement-tests — not found in namespace",
+    "[AzureInfrastructure] sb_topic/treasury-confirmations — not found in namespace",
+    "[AzureInfrastructure] acr_reachable — ERROR: (ResourceNotFound) The Resource 'Microsoft.ContainerRegistry/registries/korenetsacr' under resource group 'korenetprod' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix Code: ResourceNotFound Message: The Resource 'Microsoft.ContainerRegistry/registries/korenetsacr' under resource group 'korenetprod' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix",
+    "[KeyVaultSecretReadiness] secret_present/PostgresConnectionString — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/JwtSecret — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/LickSigningKey — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/StorageAccountKey — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/ApplicationInsightsKey — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/RedisConnectionString — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/EntraIdClientSecret — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/WiseApiKey — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/SwiftCredentials — not found in either vault",
+    "[KeyVaultSecretReadiness] secret_present/FABRIC-DB-CONNECTION-STRING — not found in either vault",
+    "[ApiReadiness] acr_image/korebridge:7.7.7 — not found in korenetsacr",
+    "[ApiReadiness] acr_image/ledger-monitor:7.7.7 — not found in korenetsacr",
+    "[BackgroundWorkerReadiness] deployment/korenet-azureaifoundry — 0/2 — not fully ready",
+    "[BackgroundWorkerReadiness] deployment/korenation — 0/2 — not fully ready",
+    "[BackgroundWorkerReadiness] deployment/korenet-umbrella-omnifinal-mx — 0/2 — not fully ready",
+    "[BackgroundWorkerReadiness] no_crash_pods — 19 pods: korenation-5589dc56f9-4lw5r                              0/1   CrashLoopBackOff             20 (3m45s ago)   82m"
+  ],
+  "passed": 35,
+  "total": 60,
+  "classification": "NotReady (0)",
+  "failed": 20,
+  "runId": "GENESIS-ASSESS-20260402-095800",
+  "checks": [
+    {
+      "Detail": "Succeeded",
+      "Check": "keyvault_reachable/koreconfigsa",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "Succeeded",
+      "Check": "keyvault_reachable/korenet-kv",
+      "IsBlocker": false,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "Active",
+      "Check": "service_bus_namespace_active",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "3 topics",
+      "Check": "dlq_within_threshold",
+      "IsBlocker": false,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "exists",
+      "Check": "sb_topic/korenet.genesis.reconcile",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "not found in namespace",
+      "Check": "sb_topic/treasury-journals",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "not found in namespace",
+      "Check": "sb_topic/treasury-settlement-tests",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "not found in namespace",
+      "Check": "sb_topic/treasury-confirmations",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "available",
+      "Check": "storage_account_reachable",
+      "IsBlocker": false,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "not found",
+      "Check": "application_insights_connected",
+      "IsBlocker": true,
+      "Status": "WARN",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "ERROR: (ResourceNotFound) The Resource 'Microsoft.ContainerRegistry/registries/korenetsacr' under resource group 'korenetprod' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix Code: ResourceNotFound Message: The Resource 'Microsoft.ContainerRegistry/registries/korenetsacr' under resource group 'korenetprod' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix",
+      "Check": "acr_reachable",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "230 secrets",
+      "Check": "keyvault_list/koreconfigsa",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "30 secrets",
+      "Check": "keyvault_list/korenet-kv",
+      "IsBlocker": false,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/PostgresConnectionString",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/JwtSecret",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/LickSigningKey",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "present",
+      "Check": "secret_present/ServiceBusConnectionString",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/StorageAccountKey",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/ApplicationInsightsKey",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/RedisConnectionString",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/EntraIdClientSecret",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/WiseApiKey",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/SwiftCredentials",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "present",
+      "Check": "secret_present/KORE-LICK-HMAC-KEY",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "present",
+      "Check": "secret_present/JWT-API-KEY",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "not found in either vault",
+      "Check": "secret_present/FABRIC-DB-CONNECTION-STRING",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "present",
+      "Check": "secret_present/SENTINEL-BEARER",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "KeyVaultSecretReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/korenet-api:7.7.15",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/azureaifoundry:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/korecard:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/korenation:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/kma:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/koreoracle:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/koreswiftnet:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/omniview:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/lick-autofix:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/credit-reconciler:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/credit-settlement:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "not found in korenetsacr",
+      "Check": "acr_image/korebridge:7.7.7",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "not found in korenetsacr",
+      "Check": "acr_image/ledger-monitor:7.7.7",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "present in ACR",
+      "Check": "acr_image/korenet-payment-reconciliation:7.7.7",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "ApiReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/korenet-api",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "0/2 — not fully ready",
+      "Check": "deployment/korenet-azureaifoundry",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/kma",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/korecard",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "0/2 — not fully ready",
+      "Check": "deployment/korenation",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/korenet-koreoracle",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "0/2 — not fully ready",
+      "Check": "deployment/korenet-umbrella-omnifinal-mx",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/koreswiftnet",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/omniview",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "2/2",
+      "Check": "deployment/kore-jpm-gateway-v2",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "19 pods: korenation-5589dc56f9-4lw5r                              0/1   CrashLoopBackOff             20 (3m45s ago)   82m",
+      "Check": "no_crash_pods",
+      "IsBlocker": true,
+      "Status": "FAIL",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "6 Pending pods",
+      "Check": "no_pending_pods",
+      "IsBlocker": false,
+      "Status": "WARN",
+      "Domain": "BackgroundWorkerReadiness"
+    },
+    {
+      "Detail": "key not detected in secret data",
+      "Check": "pg_connection_string_in_secret",
+      "IsBlocker": true,
+      "Status": "WARN",
+      "Domain": "PostgreSqlReadiness"
+    },
+    {
+      "Detail": "not found",
+      "Check": "app_insights_provisioned",
+      "IsBlocker": true,
+      "Status": "WARN",
+      "Domain": "TelemetryObservability"
+    },
+    {
+      "Detail": "count=8 state=Succeeded",
+      "Check": "aks_nodepool/nodepool1",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "AzureInfrastructure"
+    },
+    {
+      "Detail": "AcrPull role present",
+      "Check": "aks_acr_attachment",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "SecurityAccessControl"
+    },
+    {
+      "Detail": "exists",
+      "Check": "namespace/korenet",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "GoLiveControl"
+    },
+    {
+      "Detail": "not found",
+      "Check": "namespace/korenet-validators",
+      "IsBlocker": false,
+      "Status": "WARN",
+      "Domain": "GoLiveControl"
+    },
+    {
+      "Detail": "8/8",
+      "Check": "cluster_nodes_ready",
+      "IsBlocker": true,
+      "Status": "PASS",
+      "Domain": "GoLiveControl"
+    }
+  ],
+  "generatedAt": "2026-04-02T07:58:00Z",
+  "environment": "prod",
+  "warnings": 5
+}

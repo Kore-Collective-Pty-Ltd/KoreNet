@@ -1,7 +1,7 @@
 @description('Deploy all KoreNet Logic Apps — SA remediation, sentinel triggers, regulator pack, and SWIFT dispatch')
 param location string = resourceGroup().location
 param apiBaseUrl string
-param serviceBusConnectionString string = ''
+param serviceBusConnectionString string
 param keyVaultName string = 'koreconfigsa'
 
 // Sentinel / enforcement endpoints
@@ -19,6 +19,16 @@ param korenetCallbackToken string = ''
 param swiftApiEndpoint string = 'https://api.swift.com'
 param korenetCallbackUrl string = 'https://api.korenet.cloud/api/settlement/callback/logicapps'
 
+// ── Shared Service Bus API Connection ─────────────────────────────────────────
+
+module serviceBusConn 'la-servicebus-connection.bicep' = {
+  name: 'deploy-la-servicebus-connection'
+  params: {
+    location: location
+    serviceBusConnectionString: serviceBusConnectionString
+  }
+}
+
 // ── SA Remediation Logic Apps ─────────────────────────────────────────────────
 
 module dailySweep 'la-sa-daily-sweep.bicep' = {
@@ -33,7 +43,12 @@ module backlogSweep 'la-sa-backlog-sweep.bicep' = {
 
 module bankservIngest 'la-sa-bankserv-event-ingest.bicep' = {
   name: 'deploy-la-sa-bankserv-event-ingest'
-  params: { location: location; apiBaseUrl: apiBaseUrl; serviceBusConnectionString: serviceBusConnectionString }
+  params: {
+    location: location
+    apiBaseUrl: apiBaseUrl
+    serviceBusConnectionId: serviceBusConn.outputs.connectionId
+    serviceBusApiId: serviceBusConn.outputs.apiId
+  }
 }
 
 module complianceSlaWatch 'la-sa-compliance-sla-watch.bicep' = {
@@ -48,7 +63,12 @@ module postingEscalation 'la-sa-posting-escalation.bicep' = {
 
 module evidencePackAuto 'la-sa-evidencepack-auto.bicep' = {
   name: 'deploy-la-sa-evidencepack-auto'
-  params: { location: location; apiBaseUrl: apiBaseUrl }
+  params: {
+    location: location
+    apiBaseUrl: apiBaseUrl
+    serviceBusConnectionId: serviceBusConn.outputs.connectionId
+    serviceBusApiId: serviceBusConn.outputs.apiId
+  }
 }
 
 // ── Sentinel / Event Logic Apps ───────────────────────────────────────────────
@@ -61,6 +81,8 @@ module sentinelEscalation 'la-sentinel-escalation.bicep' = {
     forensicPackEndpoint: forensicPackEndpoint
     teamsWebhookUrl: teamsWebhookUrl
     humanGateEmail: humanGateEmail
+    serviceBusConnectionId: serviceBusConn.outputs.connectionId
+    serviceBusApiId: serviceBusConn.outputs.apiId
   }
 }
 
@@ -71,6 +93,8 @@ module ledgerEventTrigger 'la-ledger-event-trigger.bicep' = {
     sentinelEnforceEndpoint: sentinelEnforceEndpoint
     forensicPackEndpoint: forensicPackEndpoint
     treasuryAssertEndpoint: treasuryAssertEndpoint
+    serviceBusConnectionId: serviceBusConn.outputs.connectionId
+    serviceBusApiId: serviceBusConn.outputs.apiId
   }
 }
 
@@ -80,6 +104,8 @@ module regulatorPack 'la-regulator-pack.bicep' = {
     location: location
     forensicPackEndpoint: forensicPackEndpoint
     teamsWebhookUrl: teamsWebhookUrl
+    serviceBusConnectionId: serviceBusConn.outputs.connectionId
+    serviceBusApiId: serviceBusConn.outputs.apiId
   }
 }
 
@@ -110,3 +136,4 @@ output allLogicApps array = [
 ]
 
 output swiftDispatchTriggerUrl string = swiftTreasuryDispatch.outputs.triggerUrl
+output serviceBusConnectionId string = serviceBusConn.outputs.connectionId

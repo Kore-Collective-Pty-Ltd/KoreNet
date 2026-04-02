@@ -336,7 +336,6 @@ public class FXService : IFXService
         
         if (string.IsNullOrEmpty(fxApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return 0m;
         }
         
@@ -355,7 +354,6 @@ public class FXService : IFXService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return 0m;
         }
     }

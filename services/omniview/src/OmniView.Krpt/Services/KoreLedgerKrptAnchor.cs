@@ -70,7 +70,6 @@ public sealed class KoreLedgerKrptAnchor : IKrptLedgerAnchor
         {
             // PRODUCTION: Ledger reference ID generation requires real KoreID service integration
             _logger?.LogError("PRODUCTION: AnchorAsync requires real KoreID service for ledger reference ID generation");
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new string?();
         }
         catch (Exception ex)

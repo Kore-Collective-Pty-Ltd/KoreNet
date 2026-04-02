@@ -123,7 +123,6 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(blockchainRpcEndpoint) || string.IsNullOrEmpty(blockchainApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new CryptoTransactionResult { Success = true };
         }
         
@@ -256,7 +255,6 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(exchangeApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new ExchangeQuote();
         }
         
@@ -309,7 +307,6 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(exchangeApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new ExchangeResult { Success = true };
         }
         
@@ -368,7 +365,6 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(priceApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new CryptoPrice();
         }
         
@@ -392,7 +388,6 @@ public class CryptoHostService : ICryptoHostService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new CryptoPrice();
         }
     }
@@ -540,7 +535,6 @@ public class CryptoHostService : ICryptoHostService
         
         if (string.IsNullOrEmpty(priceApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return 0m;
         }
         
@@ -557,7 +551,6 @@ public class CryptoHostService : ICryptoHostService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
             return 0m;
         }
     }

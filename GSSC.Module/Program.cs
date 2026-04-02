@@ -114,4 +114,4 @@ app.MapGet("/health/live", () => Results.Ok(new
     version = "77.7.7"
 }));
 
-await app.RunAsync();
+await await app.RunAsync();

@@ -49,7 +49,7 @@ app.MapGet("/api/v1/sources", () => Results.Ok(new {
 
 app.MapGet("/api/v1/restrictions/active", async (
     [FromQuery] string? entityId,
-    [FromServices] RegulatoryDataService service,
+    RegulatoryDataService service,
     HttpContext context) =>
 {
     var host = context.Request.Host.Host;
@@ -75,7 +75,7 @@ app.MapGet("/api/v1/restrictions/active", async (
 
 app.MapGet("/api/v1/sanctions/active", async (
     [FromQuery] string? entityId,
-    [FromServices] RegulatoryDataService service) =>
+    RegulatoryDataService service) =>
 {
     var restrictions = await service.GetRestrictionsAsync("OFAC", entityId);
     return Results.Ok(restrictions);

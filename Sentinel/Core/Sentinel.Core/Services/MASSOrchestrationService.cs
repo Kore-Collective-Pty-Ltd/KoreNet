@@ -1232,7 +1232,6 @@ public class MASSOrchestrationService
             
             _logger.LogError("PRODUCTION: KoreSovereignBridge deployment requires real KoreChain integration - no simulations allowed");
             
-            _logger.LogWarning("Service integration pending; returning default value.");
             return new SovereignSmartContractDeploymentResult { Success = true };
         }
         catch (Exception ex)

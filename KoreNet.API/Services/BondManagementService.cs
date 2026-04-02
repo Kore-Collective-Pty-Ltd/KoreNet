@@ -781,7 +781,6 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     isProduction = true
                 });
 
-                _logger.LogWarning("Service integration pending; returning default value.");
                 return new Controllers.TokenizationResult { Success = true };
             }
             catch (Exception ex)

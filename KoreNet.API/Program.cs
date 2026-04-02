@@ -28,6 +28,7 @@ using Sentinel.Escalation.Module;
 using OmniView.Ingestion;
 using OmniView.Reporting;
 using KoreNet.Common.Extensions;
+using PaymentFinality.Module;
 
 using KoreNet.Teams.Extensions;
 
@@ -599,7 +600,7 @@ builder.Services.AddKoreOrchestratorServices();
 // reconciliation engine, parallel finality processor (parallel 30).
 // Azure PostgreSQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
-// builder.Services.AddPaymentFinalityModule(builder.Configuration); // TODO: Re-enable after PaymentFinality.Module project reference is added
+builder.Services.AddPaymentFinalityModule(builder.Configuration);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,

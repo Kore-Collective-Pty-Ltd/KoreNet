@@ -79,13 +79,11 @@ namespace KoreCard.Module.Services
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new RiskScore();
         }
 

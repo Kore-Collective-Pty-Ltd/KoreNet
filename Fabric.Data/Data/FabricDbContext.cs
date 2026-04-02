@@ -64,6 +64,7 @@ namespace Fabric.Data.Data
         public DbSet<UccFilingRecord> UccFilings { get; set; }
 
         public DbSet<NostroAccountEntity> NostroAccounts { get; set; }
+        public DbSet<LinkedBankAccountEntity> LinkedBankAccounts { get; set; }
         public DbSet<NostroPaymentAuthorizationEntity> NostroPaymentAuthorizations { get; set; }
         public DbSet<NostroTransactionEntity> NostroTransactions { get; set; }
         public DbSet<VaultForcedCreditEntity> VaultForcedCredits { get; set; }

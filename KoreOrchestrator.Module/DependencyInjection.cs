@@ -52,6 +52,8 @@ public static class DependencyInjection
 
         services.AddSingleton<IOmegaCelestialPortalService, OmegaCelestialPortalService>();
 
+        services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
+
         return services;
     }
 }

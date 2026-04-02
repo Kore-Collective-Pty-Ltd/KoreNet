@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Azure.Identity;
@@ -29,6 +30,7 @@ namespace KoreNet.API.Services
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _fabricClient;
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IMonitoringIntegrationService _monitoringService;
+        private readonly ServiceBusClient _serviceBusClient;
 
         public VaultToCardFundingService(
             IVaultHandler vaultHandler,
@@ -38,7 +40,8 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             Fabric.Data.Protos.FabricData.FabricDataClient fabricClient,
             INotificationOrchestrationService notificationService,
-            IMonitoringIntegrationService monitoringService)
+            IMonitoringIntegrationService monitoringService,
+            ServiceBusClient serviceBusClient)
         {
             _vaultHandler = vaultHandler;
             _auditTrail = auditTrail;
@@ -48,6 +51,7 @@ namespace KoreNet.API.Services
             _fabricClient = fabricClient;
             _notificationService = notificationService;
             _monitoringService = monitoringService;
+            _serviceBusClient = serviceBusClient;
         }
 
         public async Task<VaultToCardTransactionResult> ProcessVaultToCardTransactionAsync(VaultToCardTransactionRequest request)
@@ -254,21 +258,11 @@ namespace KoreNet.API.Services
 
             try
             {
-                var messageBusConnection = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING");
-                if (!string.IsNullOrEmpty(messageBusConnection))
-                {
-                    var factory = new RabbitMQ.Client.ConnectionFactory { Uri = new Uri(messageBusConnection) };
-                    using var connection = factory.CreateConnection();
-                    using var channel = connection.CreateModel();
-                    channel.QueueDeclare("staged-transactions", durable: true, exclusive: false, autoDelete: false, arguments: null);
-                    var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
-                    channel.BasicPublish(exchange: "", routingKey: "staged-transactions", mandatory: false, basicProperties: null, body: body);
-                    _logger.LogInformation("Staged transaction published to message bus for {TransactionId}", transactionId);
-                }
-                else
-                {
-                    _logger.LogWarning("RABBITMQ_CONNECTION_STRING not configured, staged transaction recorded to audit trail only");
-                }
+                var sender = _serviceBusClient.CreateSender("staged-transactions");
+                await using var _ = sender;
+                var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(ledgerEntry));
+                await sender.SendMessageAsync(new ServiceBusMessage(body));
+                _logger.LogInformation("Staged transaction published to service bus for {TransactionId}", transactionId);
             }
             catch (Exception ex)
             {

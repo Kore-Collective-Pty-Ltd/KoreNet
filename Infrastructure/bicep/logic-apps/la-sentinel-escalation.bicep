@@ -4,6 +4,8 @@ param sentinelEnforceEndpoint string = 'https://sentinel-enforce.korenet.cloud/a
 param forensicPackEndpoint string = 'https://forensic.korenet.cloud/api/generate'
 param teamsWebhookUrl string
 param humanGateEmail string = 'bryan@korenet.cloud'
+param serviceBusConnectionId string
+param serviceBusApiId string
 
 resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: 'korenet-la-identity'
@@ -424,6 +426,17 @@ resource logicApp 'Microsoft.Logic/workflows@2019-05-01' = {
             }
           }
           runAfter: { switch_on_tier: [ 'Succeeded'; 'Failed'; 'Skipped' ] }
+        }
+      }
+    }
+    parameters: {
+      '$connections': {
+        value: {
+          servicebus: {
+            connectionId: serviceBusConnectionId
+            connectionName: 'korenet-servicebus-connection'
+            id: serviceBusApiId
+          }
         }
       }
     }
