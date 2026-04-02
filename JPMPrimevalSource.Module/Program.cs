@@ -4,6 +4,7 @@ using Fabric.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
