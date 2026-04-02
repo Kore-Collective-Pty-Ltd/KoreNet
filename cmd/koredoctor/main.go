@@ -500,8 +500,8 @@ func main() {
 	rootCmd.PersistentFlags().BoolVar(&includeSystemNamespaces, "include-system-namespaces", false, "Include system namespaces for mutation (default: false)")
 	rootCmd.PersistentFlags().BoolVarP(&allNamespaces, "all-namespaces", "A", false, "Scan all namespaces in the cluster (overrides --namespace)")
 	rootCmd.PersistentFlags().StringSliceVar(&namespaces, "namespace", nil, "Target namespace(s) (repeatable)")
-	rootCmd.PersistentFlags().StringVar(&namespaceInclude, "namespace-include", "", "Namespace include pattern (glob or regex)")
-	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob or regex)")
+	rootCmd.PersistentFlags().StringVar(&namespaceInclude, "namespace-include", "", "Namespace include pattern (glob, e.g. 'kore-*')")
+	rootCmd.PersistentFlags().StringVar(&namespaceExclude, "namespace-exclude", "", "Namespace exclude pattern (glob, e.g. 'kube-*')")
 
 	rootCmd.AddCommand(scanCmd(logger))
 	rootCmd.AddCommand(podsCmd(logger))
