@@ -11,6 +11,8 @@ mnmbm
 # Exclude compressed tar archives
 # Exclude production MT199 PDFs
 # Exclude tgz files from all PRs
+# Blackstone NcD Final Pack — timestamped test-run directories (not production)
+blackstone_ncd_final_pack_4pack_*/
 # Execution logs and production artifacts
 # Generated escrow settlement documentation
 # Large binary files
