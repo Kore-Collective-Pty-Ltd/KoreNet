@@ -1233,6 +1233,7 @@ class StandardBankPayShapPayment:
                 "authorized_signers": [s["name"] for s in AUTHORIZED_SIGNERS],
                 "company": COMPANY_NAME,
                 "company_reg": COMPANY_REG_NO,
+                "golive_config": GOLIVE_CONFIG,
             },
         )
 
@@ -1577,6 +1578,7 @@ class StandardBankPayShapPayment:
                 "fee_estimate": 1.50,
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
+            "golive_config": GOLIVE_CONFIG,
             "lick_authentication": {
                 "variants": LICK_VARIANTS,
                 "uv_variants": UV_VARIANTS,
