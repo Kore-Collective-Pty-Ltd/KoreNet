@@ -412,13 +412,21 @@ def retry_request(
                     "repaired": True,
                 }
 
-            logger.warning(
-                "  [Attempt %d] %s: HTTP %d - retrying in %.1fs",
-                attempt,
-                step_name,
-                resp.status_code,
-                backoff,
-            )
+            if attempt < MAX_RETRIES:
+                logger.warning(
+                    "  [Attempt %d] %s: HTTP %d - retrying in %.1fs",
+                    attempt,
+                    step_name,
+                    resp.status_code,
+                    backoff,
+                )
+            else:
+                logger.warning(
+                    "  [Attempt %d] %s: HTTP %d - no retries remaining",
+                    attempt,
+                    step_name,
+                    resp.status_code,
+                )
 
         except requests.exceptions.ConnectionError as exc:
             attempts.append(
@@ -428,12 +436,19 @@ def retry_request(
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
-            logger.warning(
-                "  [Attempt %d] %s: ConnectionError - retrying in %.1fs",
-                attempt,
-                step_name,
-                backoff,
-            )
+            if attempt < MAX_RETRIES:
+                logger.warning(
+                    "  [Attempt %d] %s: ConnectionError - retrying in %.1fs",
+                    attempt,
+                    step_name,
+                    backoff,
+                )
+            else:
+                logger.warning(
+                    "  [Attempt %d] %s: ConnectionError - no retries remaining",
+                    attempt,
+                    step_name,
+                )
         except requests.exceptions.Timeout:
             attempts.append(
                 {
@@ -442,12 +457,19 @@ def retry_request(
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
-            logger.warning(
-                "  [Attempt %d] %s: Timeout - retrying in %.1fs",
-                attempt,
-                step_name,
-                backoff,
-            )
+            if attempt < MAX_RETRIES:
+                logger.warning(
+                    "  [Attempt %d] %s: Timeout - retrying in %.1fs",
+                    attempt,
+                    step_name,
+                    backoff,
+                )
+            else:
+                logger.warning(
+                    "  [Attempt %d] %s: Timeout - no retries remaining",
+                    attempt,
+                    step_name,
+                )
         except Exception as exc:
             attempts.append(
                 {
@@ -456,13 +478,21 @@ def retry_request(
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
-            logger.error(
-                "  [Attempt %d] %s: %s - retrying in %.1fs",
-                attempt,
-                step_name,
-                exc,
-                backoff,
-            )
+            if attempt < MAX_RETRIES:
+                logger.error(
+                    "  [Attempt %d] %s: %s - retrying in %.1fs",
+                    attempt,
+                    step_name,
+                    exc,
+                    backoff,
+                )
+            else:
+                logger.error(
+                    "  [Attempt %d] %s: %s - no retries remaining",
+                    attempt,
+                    step_name,
+                    exc,
+                )
 
         if attempt < MAX_RETRIES:
             time.sleep(backoff)
