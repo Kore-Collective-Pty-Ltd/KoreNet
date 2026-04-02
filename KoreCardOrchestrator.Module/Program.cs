@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();

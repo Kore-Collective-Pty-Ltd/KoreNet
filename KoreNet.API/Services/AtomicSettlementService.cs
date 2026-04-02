@@ -767,13 +767,13 @@ namespace KoreNet.API.Services
                 authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE"
             });
 
+            var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
+            var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
+            InfinityAllocationResult? testAllocation = null;
+
             try
             {
                 // Check 1: Liquidity — allocate test amount from Infinity funds
-                var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
-                var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
-
-                InfinityAllocationResult? testAllocation = null;
                 testAllocation = await _infinityFundTreasury.AllocateForPaymentAsync(
                     bankCode, rail, request.TestAmount, $"PRE-PAY-TEST:{request.Actor}", ct);
 
@@ -936,8 +936,6 @@ namespace KoreNet.API.Services
                 // Release test funds if allocation succeeded before the exception
                 if (testAllocation != null)
                 {
-                    var bankCode = ResolveNearestActiveTreasuryBank(request.SourceBankCode, request.Currency);
-                    var rail = ResolveSettlementRail(request.SettlementRail, request.Currency);
                     await ReleaseAllocatedFundsAsync(bankCode, rail, testAllocation, $"PRE-PAY-TEST-FAILED:{request.ParentSettlementId}", ct);
                     auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Test funds returned from Reserved after failure");
                 }
@@ -1070,26 +1068,24 @@ namespace KoreNet.API.Services
 
             foreach (var paymentId in request.PaymentIds)
             {
+                var currency = request.DefaultCurrency;
+                if (request.PaymentCurrencies.TryGetValue(paymentId, out var paymentCurrency))
+                    currency = paymentCurrency;
+
+                var bankCode = ResolveNearestActiveTreasuryBank(request.DefaultBankCode, currency);
+                var rail = ResolveSettlementRail("SAMOS", currency);
+                var treasuryAccount = LiquidityState.TreasuryAccountMappings.GetValueOrDefault(bankCode, string.Empty);
+                var nostroAccount = LiquidityState.NostroAccountMappings.GetValueOrDefault(bankCode, string.Empty);
+                var amount = request.DefaultAmount;
+                if (request.PaymentAmounts.TryGetValue(paymentId, out var paymentAmount))
+                    amount = paymentAmount;
+                InfinityAllocationResult? allocation = null;
+
                 try
                 {
-                    // Resolve nearest active treasury for this payment's currency
-                    var currency = request.DefaultCurrency;
-                    if (request.PaymentCurrencies.TryGetValue(paymentId, out var paymentCurrency))
-                        currency = paymentCurrency;
-
-                    var bankCode = ResolveNearestActiveTreasuryBank(request.DefaultBankCode, currency);
-                    var rail = ResolveSettlementRail("SAMOS", currency);
-                    var treasuryAccount = LiquidityState.TreasuryAccountMappings.GetValueOrDefault(bankCode, string.Empty);
-                    var nostroAccount = LiquidityState.NostroAccountMappings.GetValueOrDefault(bankCode, string.Empty);
-
                     auditEntries.Add($"[{DateTime.UtcNow:O}] Remediating payment {paymentId}: {currency} via {bankCode} treasury={treasuryAccount}");
 
                     // Allocate Infinity funds for this payment
-                    var amount = request.DefaultAmount;
-                    if (request.PaymentAmounts.TryGetValue(paymentId, out var paymentAmount))
-                        amount = paymentAmount;
-
-                    InfinityAllocationResult? allocation = null;
                     allocation = await _infinityFundTreasury.AllocateForPaymentAsync(
                         bankCode, rail, amount, $"REMEDIATION:{request.Actor}", ct);
 

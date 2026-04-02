@@ -3,6 +3,7 @@ using Common.Fabric;
 using OpenTelemetry.Trace;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);

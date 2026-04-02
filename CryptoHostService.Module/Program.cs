@@ -2,6 +2,7 @@ using CryptoHostService.Module.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 
