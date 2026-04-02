@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
             {
                 var cacheKey = $"health_check_{migrationId}";
                 await _cachingService.SetCachedMigrationStateAsync(cacheKey, DateTime.UtcNow.ToString("O"), TimeSpan.FromSeconds(10));
-                var value = await _cachingService.GetCachedMigrationStateCachedMigrationStateAsync<string>(cacheKey);
+                var value = await _cachingService.GetCachedMigrationStateAsync<string>(cacheKey);
                 return new Models.HealthCheck
                 {
                     Name = "Cache",
