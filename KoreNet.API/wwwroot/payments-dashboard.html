@@ -108,6 +108,27 @@
             .grid-4 { grid-template-columns: 1fr 1fr; }
             .nav-links { overflow-x: auto; }
         }
+        /* ── Enhanced Payment Initiation Form ── */
+        .pay-form-section { background: rgba(0,0,0,0.22); border-radius: 6px; padding: 13px 15px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); }
+        .pay-form-section-title { color: var(--accent); font-size: 0.76em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(72,187,120,0.2); }
+        .form-group { margin-bottom: 9px; }
+        .form-label { color: #8b9dc3; font-size: 0.74em; display: block; margin-bottom: 3px; font-weight: 500; }
+        .form-label .req { color: #fc8181; margin-left: 2px; }
+        .form-input, .form-select, .form-textarea { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; padding: 7px 10px; border-radius: 5px; font-size: 0.82em; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(72,187,120,0.12); }
+        .form-select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%238b9dc3' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+        .form-textarea { resize: vertical; min-height: 58px; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .pay-amount-wrap { position: relative; }
+        .pay-amount-prefix { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 0.82em; font-weight: 600; pointer-events: none; min-width: 26px; }
+        .pay-amount-wrap .form-input { padding-left: 46px; }
+        .form-input::placeholder, .form-textarea::placeholder { color: rgba(139,157,195,0.45); }
+        .pay-form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .pay-form-status { margin-top: 10px; font-size: 0.78em; min-height: 1.2em; }
+        @media (max-width: 768px) {
+            .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -245,6 +266,219 @@
                 <div class="quest-item" style="background:rgba(236,201,75,0.2);color:#ecc94b;">Trust<br>VERIFIED</div>
             </div>
                     <div class="metric"><span class="metric-label">General Benjii</span><span class="metric-value green">QU.E.S.T. Commander Active</span></div>                    <div class="metric"><span class="metric-label">Admiral Togo</span><span class="metric-value green">Fleet Operations Active</span></div>                    <div class="metric"><span class="metric-label">Captain Benton</span><span class="metric-value green">Tactical Recon Active</span></div>                    <div class="metric"><span class="metric-label">King Kong</span><span class="metric-value green">Domain Power Active</span></div>                    <div class="metric"><span class="metric-label">Hachiko</span><span class="metric-value green">Loyalty Protocol Active</span></div>                    <div class="metric"><span class="metric-label">MASS</span><span class="metric-value green">Surveillance Active</span></div>                    <div class="metric"><span class="metric-label">QuantumSatelliteMesh</span><span class="metric-value green">Quantum Link Active</span></div>                    <div class="metric"><span class="metric-label">KoreMesh</span><span class="metric-value green">Mesh Network Active</span></div>
+        </div>
+
+        <h2 class="section-title">Initiate Payment <span class="badge badge-ok">LIVE</span></h2>
+        <div class="card">
+            <h2>Enhanced Payment Form <span class="badge badge-info">MT103 / SEPA / Fedwire / RTP</span></h2>
+
+            <!-- ── A. Originator Treasury ── -->
+            <div class="pay-form-section">
+                <p class="pay-form-section-title">A — Originator Treasury</p>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-treasury">Treasury Account <span class="req">*</span></label>
+                        <select class="form-select" id="pay-treasury">
+                            <option value="">— Select originating treasury —</option>
+                            <option value="KORETREAS-ZAR-001">KoreNet Treasury ZAR — Primary (KORETREAS-ZAR-001)</option>
+                            <option value="KORETREAS-USD-001">KoreNet Treasury USD — Primary (KORETREAS-USD-001)</option>
+                            <option value="KORETREAS-EUR-001">KoreNet Treasury EUR — Primary (KORETREAS-EUR-001)</option>
+                            <option value="KORETREAS-GBP-001">KoreNet Treasury GBP — Primary (KORETREAS-GBP-001)</option>
+                            <option value="KOREESCROW-USD-001">KoreNet Escrow USD (KOREESCROW-USD-001)</option>
+                            <option value="KOREESCROW-ZAR-001">KoreNet Escrow ZAR (KOREESCROW-ZAR-001)</option>
+                            <option value="KORECOLLECTIVE-USD-001">Kore Collective USD (KORECOLLECTIVE-USD-001)</option>
+                            <option value="KORECOLLECTIVE-ZAR-001">Kore Collective ZAR (KORECOLLECTIVE-ZAR-001)</option>
+                            <option value="KOREMESH-SETTLEMENT-001">KoreMesh Settlement Pool (KOREMESH-SETTLEMENT-001)</option>
+                            <option value="KORETUNNEL-SWIFT-001">KoreTunnel SWIFT Settlement (KORETUNNEL-SWIFT-001)</option>
+                            <option value="KORELICK-GFO-001">LICK GFO Reserve (KORELICK-GFO-001)</option>
+                            <option value="KOREGUARD-OPS-001">KoreGuard Operations (KOREGUARD-OPS-001)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-rail">Payment Rail <span class="req">*</span></label>
+                        <select class="form-select" id="pay-rail">
+                            <option value="">— Select rail —</option>
+                            <option value="SWIFT_MT103">SWIFT MT103 (Cross-border)</option>
+                            <option value="SWIFT_MT202">SWIFT MT202 (Bank-to-bank)</option>
+                            <option value="SEPA_INSTANT">SEPA Instant</option>
+                            <option value="SEPA_CT">SEPA Credit Transfer</option>
+                            <option value="FEDWIRE">Fedwire (USD)</option>
+                            <option value="CHAPS">CHAPS (GBP)</option>
+                            <option value="RTP">RTP (Real-Time Payments)</option>
+                            <option value="TARGET2">TARGET2 (EUR)</option>
+                            <option value="KOREPAY">KorePayX Internal</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── B. Beneficiary Bank Details ── -->
+            <div class="pay-form-section">
+                <p class="pay-form-section-title">B — Beneficiary Bank Details</p>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-name">Beneficiary Name <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-bene-name" placeholder="Full legal name of beneficiary" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-bank-name">Beneficiary Bank Name <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-bene-bank-name" placeholder="e.g. First National Bank" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-swift-bic">SWIFT / BIC <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-swift-bic" placeholder="e.g. FIRNZAJJ" maxlength="11" autocomplete="off" style="text-transform:uppercase">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-account">Account Number <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-bene-account" placeholder="Account / BBAN" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-iban">IBAN</label>
+                        <input class="form-input" type="text" id="pay-iban" placeholder="e.g. DE89370400440532013000" maxlength="34" autocomplete="off" style="text-transform:uppercase">
+                    </div>
+                </div>
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-routing">Routing / ABA / Sort Code</label>
+                        <input class="form-input" type="text" id="pay-routing" placeholder="e.g. 021000021" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-city">Beneficiary City <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-bene-city" placeholder="City" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-country">Beneficiary Country <span class="req">*</span></label>
+                        <select class="form-select" id="pay-bene-country">
+                            <option value="">— Country —</option>
+                            <option value="ZA">South Africa</option>
+                            <option value="US">United States</option>
+                            <option value="GB">United Kingdom</option>
+                            <option value="DE">Germany</option>
+                            <option value="FR">France</option>
+                            <option value="NL">Netherlands</option>
+                            <option value="AE">UAE</option>
+                            <option value="SG">Singapore</option>
+                            <option value="HK">Hong Kong</option>
+                            <option value="JP">Japan</option>
+                            <option value="AU">Australia</option>
+                            <option value="CA">Canada</option>
+                            <option value="CH">Switzerland</option>
+                            <option value="NG">Nigeria</option>
+                            <option value="KE">Kenya</option>
+                            <option value="CN">China</option>
+                            <option value="IN">India</option>
+                            <option value="BR">Brazil</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-bene-address">Bank Address</label>
+                        <input class="form-input" type="text" id="pay-bene-address" placeholder="Street address of beneficiary bank" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-correspondent">Correspondent Bank (if applicable)</label>
+                        <input class="form-input" type="text" id="pay-correspondent" placeholder="Correspondent bank name / SWIFT BIC" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── C. Payment Details ── -->
+            <div class="pay-form-section">
+                <p class="pay-form-section-title">C — Payment Details</p>
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-currency">Currency <span class="req">*</span></label>
+                        <select class="form-select" id="pay-currency" onchange="updateCurrencyPrefix()">
+                            <option value="">— CCY —</option>
+                            <option value="ZAR">ZAR — South African Rand</option>
+                            <option value="USD">USD — US Dollar</option>
+                            <option value="EUR">EUR — Euro</option>
+                            <option value="GBP">GBP — British Pound</option>
+                            <option value="JPY">JPY — Japanese Yen</option>
+                            <option value="AED">AED — UAE Dirham</option>
+                            <option value="CHF">CHF — Swiss Franc</option>
+                            <option value="AUD">AUD — Australian Dollar</option>
+                            <option value="CAD">CAD — Canadian Dollar</option>
+                            <option value="SGD">SGD — Singapore Dollar</option>
+                            <option value="HKD">HKD — Hong Kong Dollar</option>
+                            <option value="CNY">CNY — Chinese Yuan</option>
+                            <option value="NGN">NGN — Nigerian Naira</option>
+                            <option value="KES">KES — Kenyan Shilling</option>
+                            <option value="INR">INR — Indian Rupee</option>
+                            <option value="BRL">BRL — Brazilian Real</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-amount">Amount <span class="req">*</span></label>
+                        <div class="pay-amount-wrap">
+                            <span class="pay-amount-prefix" id="pay-amount-prefix">—</span>
+                            <input class="form-input" type="number" id="pay-amount" placeholder="0.00" min="0.01" step="0.01" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-value-date">Value Date</label>
+                        <input class="form-input" type="date" id="pay-value-date">
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="pay-reason-code">Reason Code (ISO 20022 Purpose) <span class="req">*</span></label>
+                        <select class="form-select" id="pay-reason-code">
+                            <option value="">— Select purpose code —</option>
+                            <optgroup label="Commercial">
+                                <option value="SUPP">SUPP — Supplier / Trade Payment</option>
+                                <option value="TRAD">TRAD — Trade Settlement</option>
+                                <option value="CORT">CORT — Corporate Trade</option>
+                                <option value="BEXP">BEXP — Business Expenses</option>
+                                <option value="COMM">COMM — Commission</option>
+                                <option value="ROYA">ROYA — Royalties</option>
+                            </optgroup>
+                            <optgroup label="Financial">
+                                <option value="INTC">INTC — Intra-Company Transfer</option>
+                                <option value="DIVI">DIVI — Dividend Payment</option>
+                                <option value="LOAN">LOAN — Loan Drawdown / Repayment</option>
+                                <option value="CAPI">CAPI — Capital Injection</option>
+                                <option value="SECU">SECU — Securities Settlement</option>
+                                <option value="HEDG">HEDG — Hedging / FX</option>
+                            </optgroup>
+                            <optgroup label="Payroll / Benefits">
+                                <option value="SALA">SALA — Salary Payment</option>
+                                <option value="PENS">PENS — Pension Payment</option>
+                                <option value="BENE">BENE — Benefit Payment</option>
+                            </optgroup>
+                            <optgroup label="Government / Tax">
+                                <option value="GOVT">GOVT — Government Payment</option>
+                                <option value="TAXS">TAXS — Tax Payment</option>
+                            </optgroup>
+                            <optgroup label="Other">
+                                <option value="CHAR">CHAR — Charitable Donation</option>
+                                <option value="OTHR">OTHR — Other</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-reference">Payment Reference / End-to-End ID <span class="req">*</span></label>
+                        <input class="form-input" type="text" id="pay-reference" placeholder="e.g. INV-2025-00123" maxlength="35" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="pay-description">Remittance / Description / Narrative <span class="req">*</span></label>
+                    <textarea class="form-textarea" id="pay-description" placeholder="Payment details, invoice references, instruction notes… (max 140 characters)" maxlength="140"></textarea>
+                </div>
+            </div>
+
+            <!-- ── D. Actions ── -->
+            <div class="pay-form-actions">
+                <button class="btn" onclick="submitPayment()">Submit Payment</button>
+                <button class="btn btn-outline" onclick="saveDraft()">Save Draft</button>
+                <button class="btn btn-outline" onclick="loadDraft()">Load Draft</button>
+                <button class="btn btn-danger" onclick="clearPaymentForm()">Clear Form</button>
+            </div>
+            <div class="pay-form-status" id="pay-form-status"></div>
         </div>
 
         <h2 class="section-title">Orchestration Controls <span class="admin-only badge badge-warn">ADMIN</span></h2>
@@ -471,6 +705,158 @@
             if (d) logActivity('API connected: ' + JSON.stringify(d).substring(0,80), 'success');
             else logActivity('API offline - using cached data', 'warn');
         })();
+
+        // ── Set default value date to today ──
+        document.addEventListener('DOMContentLoaded', () => {
+            const vd = document.getElementById('pay-value-date');
+            if (vd) vd.valueAsDate = new Date();
+            loadDraft();
+        });
+
+        function updateCurrencyPrefix() {
+            const ccy = document.getElementById('pay-currency').value || '—';
+            const el = document.getElementById('pay-amount-prefix');
+            if (el) el.textContent = ccy;
+        }
+
+        function setPayFormStatus(msg, level) {
+            const el = document.getElementById('pay-form-status');
+            if (!el) return;
+            const colors = { success: '#48bb78', error: '#fc8181', warn: '#ecc94b', info: '#63b3ed' };
+            el.style.color = colors[level] || '#e2e8f0';
+            el.textContent = msg;
+        }
+
+        function getPaymentFormData() {
+            return {
+                treasury:      document.getElementById('pay-treasury').value,
+                rail:          document.getElementById('pay-rail').value,
+                beneficiaryName:       document.getElementById('pay-bene-name').value.trim(),
+                beneficiaryBankName:   document.getElementById('pay-bene-bank-name').value.trim(),
+                swiftBic:      document.getElementById('pay-swift-bic').value.trim().toUpperCase(),
+                accountNumber: document.getElementById('pay-bene-account').value.trim(),
+                iban:          document.getElementById('pay-iban').value.trim().toUpperCase(),
+                routing:       document.getElementById('pay-routing').value.trim(),
+                city:          document.getElementById('pay-bene-city').value.trim(),
+                country:       document.getElementById('pay-bene-country').value,
+                bankAddress:   document.getElementById('pay-bene-address').value.trim(),
+                correspondent: document.getElementById('pay-correspondent').value.trim(),
+                currency:      document.getElementById('pay-currency').value,
+                amount:        parseFloat(document.getElementById('pay-amount').value) || 0,
+                valueDate:     document.getElementById('pay-value-date').value,
+                reasonCode:    document.getElementById('pay-reason-code').value,
+                reference:     document.getElementById('pay-reference').value.trim(),
+                description:   document.getElementById('pay-description').value.trim()
+            };
+        }
+
+        function validatePaymentForm(d) {
+            const errors = [];
+            if (!d.treasury)        errors.push('Originator treasury is required');
+            if (!d.rail)            errors.push('Payment rail is required');
+            if (!d.beneficiaryName) errors.push('Beneficiary name is required');
+            if (!d.beneficiaryBankName) errors.push('Beneficiary bank name is required');
+            if (!d.swiftBic)        errors.push('SWIFT/BIC is required');
+            if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(d.swiftBic)) errors.push('SWIFT/BIC format invalid (8 or 11 characters)');
+            if (!d.accountNumber)   errors.push('Account number is required');
+            if (!d.city)            errors.push('Beneficiary city is required');
+            if (!d.country)         errors.push('Beneficiary country is required');
+            if (!d.currency)        errors.push('Currency is required');
+            if (!d.amount || d.amount <= 0) errors.push('Amount must be greater than 0');
+            if (!d.reasonCode)      errors.push('Reason code is required');
+            if (!d.reference)       errors.push('Payment reference is required');
+            if (!d.description)     errors.push('Remittance description is required');
+            return errors;
+        }
+
+        async function submitPayment() {
+            const d = getPaymentFormData();
+            const errors = validatePaymentForm(d);
+            if (errors.length > 0) {
+                setPayFormStatus('Validation: ' + errors[0], 'error');
+                logActivity('Payment validation failed: ' + errors[0], 'error');
+                return;
+            }
+            setPayFormStatus('Submitting payment…', 'info');
+            logActivity('Payment submission initiated: ' + d.currency + ' ' + d.amount + ' → ' + d.beneficiaryName, 'info');
+            try {
+                const resp = await fetch(API_BASE + '/payments/initiate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(d),
+                    signal: AbortSignal.timeout(15000)
+                });
+                if (resp.ok) {
+                    const result = await resp.json();
+                    const txId = result.transactionId || result.id || 'N/A';
+                    setPayFormStatus('Payment submitted — TxID: ' + txId, 'success');
+                    logActivity('Payment accepted: TxID=' + txId + ' ' + d.currency + ' ' + d.amount + ' → ' + d.beneficiaryName, 'success');
+                } else {
+                    const body = await resp.text();
+                    setPayFormStatus('Submission failed (' + resp.status + '): ' + body.substring(0, 120), 'error');
+                    logActivity('Payment rejected ' + resp.status + ': ' + body.substring(0, 80), 'error');
+                }
+            } catch (e) {
+                setPayFormStatus('Network error — ' + e.message, 'warn');
+                logActivity('Payment network error: ' + e.message, 'warn');
+            }
+        }
+
+        function saveDraft() {
+            const d = getPaymentFormData();
+            try {
+                localStorage.setItem('korenet_pay_draft', JSON.stringify(d));
+                setPayFormStatus('Draft saved to local storage', 'success');
+                logActivity('Payment draft saved', 'info');
+            } catch (e) {
+                setPayFormStatus('Could not save draft: ' + e.message, 'error');
+            }
+        }
+
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem('korenet_pay_draft');
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                const set = (id, val) => { const el = document.getElementById(id); if (el && val != null) el.value = val; };
+                set('pay-treasury', d.treasury);
+                set('pay-rail', d.rail);
+                set('pay-bene-name', d.beneficiaryName);
+                set('pay-bene-bank-name', d.beneficiaryBankName);
+                set('pay-swift-bic', d.swiftBic);
+                set('pay-bene-account', d.accountNumber);
+                set('pay-iban', d.iban);
+                set('pay-routing', d.routing);
+                set('pay-bene-city', d.city);
+                set('pay-bene-country', d.country);
+                set('pay-bene-address', d.bankAddress);
+                set('pay-correspondent', d.correspondent);
+                set('pay-currency', d.currency);
+                set('pay-amount', d.amount > 0 ? d.amount : '');
+                set('pay-value-date', d.valueDate);
+                set('pay-reason-code', d.reasonCode);
+                set('pay-reference', d.reference);
+                set('pay-description', d.description);
+                updateCurrencyPrefix();
+                setPayFormStatus('Draft loaded', 'info');
+            } catch (e) { /* ignore corrupt draft */ }
+        }
+
+        function clearPaymentForm() {
+            ['pay-treasury','pay-rail','pay-bene-name','pay-bene-bank-name','pay-swift-bic',
+             'pay-bene-account','pay-iban','pay-routing','pay-bene-city','pay-bene-country',
+             'pay-bene-address','pay-correspondent','pay-currency','pay-amount',
+             'pay-reason-code','pay-reference','pay-description'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const vd = document.getElementById('pay-value-date');
+            if (vd) vd.valueAsDate = new Date();
+            const prefix = document.getElementById('pay-amount-prefix');
+            if (prefix) prefix.textContent = '—';
+            setPayFormStatus('Form cleared', 'info');
+            logActivity('Payment form cleared', 'info');
+        }
     </script>
 </body>
 </html>

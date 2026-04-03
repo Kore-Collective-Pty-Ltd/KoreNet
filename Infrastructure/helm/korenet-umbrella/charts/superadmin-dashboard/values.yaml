@@ -56,10 +56,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: one.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: superadmin.korenet.cloud
     paths:
     - path: /
