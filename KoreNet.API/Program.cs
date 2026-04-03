@@ -289,6 +289,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.A
 builder.Services.AddHttpClient<KoreNet.API.Services.IWellsFargoAchService, KoreNet.API.Services.WellsFargoAchService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
+builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
@@ -865,7 +866,17 @@ builder.Services.AddSwaggerGen(c =>
     {
         Title = "KoreNet Bank Vault Registration API",
         Version = "v1",
-        Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks."
+        Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks.",
+        Contact = new OpenApiContact
+        {
+            Name = "KoreNet Platform Support",
+            Email = "support@korenet.cloud",
+            Url = new Uri("https://korenet.cloud")
+        },
+        License = new OpenApiLicense
+        {
+            Name = "KoreNet Proprietary License"
+        }
     });
     c.SwaggerDoc("openbanking", new OpenApiInfo
     {
@@ -879,6 +890,12 @@ builder.Services.AddSwaggerGen(c =>
             Url = new Uri("https://openbanking.korenet.cloud")
         }
     });
+
+    // Include XML documentation comments in Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
 
     c.CustomSchemaIds(t => t.FullName);
     c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
@@ -1822,6 +1839,11 @@ app.UseSwaggerUI(c =>
     c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
     c.EnableDeepLinking();
     c.DisplayRequestDuration();
+    c.EnableFilter();
+    c.EnableTryItOutByDefault();
+    c.ShowExtensions();
+    c.ShowCommonExtensions();
+    c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
 });
 
 app.UseHttpsRedirection();

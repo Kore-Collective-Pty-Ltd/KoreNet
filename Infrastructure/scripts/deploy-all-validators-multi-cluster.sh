@@ -14,8 +14,6 @@ NETWORKS=("Bitcoin" "Ethereum" "Polygon" "BSC" "Arbitrum" "Avalanche" "Tron")
 
 # cluster_name:context
 CLUSTERS=(
-  "akskoreneet:eastus"
-  "akskoreneet-eastus2:eastus2"
   "akskoreneet-westeurope:westeurope"
   "akskoreneet-southafricanorth:southafricanorth"
   "akskoreneet-westus:westus"
@@ -41,8 +39,8 @@ CLUSTERS=(
   "akskoreneet-mexicocentral:mexicocentral"
 )
 
-PRIMARY_CLUSTER_NAME="akskoreneet"
-PRIMARY_CONTEXT="eastus"
+PRIMARY_CLUSTER_NAME="akskoreneet-australiaeast"
+PRIMARY_CONTEXT="australiaeast"
 
 # Function to deploy validators for a specific network
 deploy_network_validators() {

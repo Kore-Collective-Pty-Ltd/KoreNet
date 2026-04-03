@@ -22,7 +22,6 @@ $clusters = @(
 
 # ── Legacy clusters to clean (old korenet/korenet releases at v7.7.7) ──────────
 $legacyClusters = @(
-    [pscustomobject]@{ ctx = "akskoreneet-eastus";     releaseName = "korenet"; ns = "korenet" },
     [pscustomobject]@{ ctx = "akskoreneet-westus";     releaseName = "korenet"; ns = "korenet" },
     [pscustomobject]@{ ctx = "akskoreneet-westeurope"; releaseName = "korenet"; ns = "korenet" }
 )
@@ -42,11 +41,6 @@ foreach ($lc in $legacyClusters) {
         Write-Warn "$($lc.ctx): $result"
     }
 }
-# Also delete failed umbrella-controlplane on eastus
-$r = helm delete umbrella-controlplane -n korenet-umbrella --kube-context akskoreneet-eastus 2>&1
-if ($r -match "uninstalled|not found") { Write-OK "eastus: umbrella-controlplane gone" }
-else { Write-Warn "eastus umbrella-controlplane: $r" }
-
 # ── STEP 2: Delete existing korenet-umbrella from all 10 production clusters ───
 Write-Section "STEP 2: Removing korenet-umbrella from 10 production clusters"
 foreach ($c in $clusters) {

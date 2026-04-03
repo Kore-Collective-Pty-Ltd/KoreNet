@@ -38,7 +38,7 @@ data:
           "ai_models": {
             "primary": "gpt-4-turbo",
             "fallback": "claude-3-opus",
-            "specialized": "nemotron-4-340b-instruct"
+            "specialized": "llama-3.1-nemotron-ultra-253b-v1"
           },
           "decision_authority": "highest",
           "priority": "critical",
@@ -60,7 +60,7 @@ data:
           "ai_models": {
             "primary": "claude-3-opus",
             "fallback": "gpt-4-turbo",
-            "specialized": "llama-3-70b-instruct"
+            "specialized": "llama-3.3-70b-instruct"
           },
           "decision_authority": "high",
           "priority": "critical",
@@ -81,8 +81,8 @@ data:
           ],
           "ai_models": {
             "primary": "gpt-4-turbo",
-            "fallback": "mistral-large-2407",
-            "specialized": "mixtral-8x22b-instruct"
+            "fallback": "mistral-large-2411",
+            "specialized": "llama-3.1-nemotron-70b-instruct"
           },
           "decision_authority": "high",
           "priority": "critical",
@@ -104,7 +104,7 @@ data:
           "ai_models": {
             "primary": "claude-3-sonnet",
             "fallback": "gpt-4",
-            "specialized": "codellama-34b-instruct"
+            "specialized": "codestral-22b-instruct"
           },
           "decision_authority": "high",
           "priority": "critical",
@@ -126,7 +126,7 @@ data:
           "ai_models": {
             "primary": "gpt-4",
             "fallback": "claude-3-sonnet",
-            "specialized": "codellama-34b-instruct"
+            "specialized": "codestral-22b-instruct"
           },
           "decision_authority": "medium",
           "priority": "high",
@@ -148,7 +148,7 @@ data:
           "ai_models": {
             "primary": "claude-3-sonnet",
             "fallback": "gpt-4",
-            "specialized": "mistral-large-2407"
+            "specialized": "mistral-large-2411"
           },
           "decision_authority": "medium",
           "priority": "medium",
@@ -170,7 +170,7 @@ data:
           "ai_models": {
             "primary": "gpt-4",
             "fallback": "claude-3-sonnet",
-            "specialized": "codellama-34b-instruct"
+            "specialized": "codestral-22b-instruct"
           },
           "decision_authority": "medium",
           "priority": "high",
@@ -192,7 +192,7 @@ data:
           "ai_models": {
             "primary": "claude-3-sonnet",
             "fallback": "gpt-4",
-            "specialized": "mistral-large-2407"
+            "specialized": "mistral-large-2411"
           },
           "decision_authority": "high",
           "priority": "high",

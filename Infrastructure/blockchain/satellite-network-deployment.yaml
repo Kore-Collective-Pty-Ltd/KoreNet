@@ -17,7 +17,6 @@ data:
           enabled: true
           constellation: starlink-gen2
           ground_stations:
-            - eastus
             - westeurope
             - southafricanorth
             - australiaeast

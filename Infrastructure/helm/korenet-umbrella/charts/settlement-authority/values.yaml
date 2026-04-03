@@ -48,10 +48,6 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: settlement.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: settlement-authority.korenet.cloud
     paths:
     - path: /
@@ -59,7 +55,6 @@ ingress:
   tls:
   - secretName: korenetcloud
     hosts:
-    - settlement.korenet.cloud
     - settlement-authority.korenet.cloud
 grpcIngress:
   enabled: true
