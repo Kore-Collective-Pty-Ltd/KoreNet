@@ -8,6 +8,28 @@ service:
   port: 80
   targetPort: 80
   name: http
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: controlcenter.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+      backend:
+        service:
+          name: frontend-server
+          port:
+            number: 80
+  tls:
+  - hosts:
+    - controlcenter.korenet.cloud
+    secretName: korenet-wildcard-tls
 resources:
   limits:
     cpu: 100m
