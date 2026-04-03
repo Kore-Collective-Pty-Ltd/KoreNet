@@ -21,6 +21,14 @@ namespace QuantumHandshake.Module.Controllers
             _cardNetworkService = cardNetworkService;
         }
 
+        /// <summary>
+        /// Check Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public async Task<IActionResult> CheckHealth()
         {
@@ -46,6 +54,14 @@ namespace QuantumHandshake.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Visa.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("visa/validate")]
         public async Task<IActionResult> ValidateVisa()
         {
@@ -61,6 +77,14 @@ namespace QuantumHandshake.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Master Card.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("mastercard/validate")]
         public async Task<IActionResult> ValidateMasterCard()
         {
@@ -76,6 +100,14 @@ namespace QuantumHandshake.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Amex.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("amex/validate")]
         public async Task<IActionResult> ValidateAmex()
         {

@@ -25,7 +25,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet Posting API",
         Version = "77.7.7",
         Description = "Phase 2: Posting Engine - Debit/Credit Admissibility and Balance Reconciliation"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddScoped<IPostingEngine, PostingEngine>();

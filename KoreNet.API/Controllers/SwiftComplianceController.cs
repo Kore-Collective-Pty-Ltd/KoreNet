@@ -22,6 +22,15 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Validate Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate")]
         [ProducesResponseType(typeof(SwiftComplianceResult), 200)]
         [ProducesResponseType(400)]
@@ -43,6 +52,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Csp Attestation.
+        /// </summary>
+        /// <param name="institutionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("csp-attestation/{institutionId}")]
         [ProducesResponseType(typeof(CspAttestationResult), 200)]
         [ProducesResponseType(404)]
@@ -64,6 +82,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Api Compliance.
+        /// </summary>
+        /// <param name="apiVersion">The apiVersion parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api-compliance/{apiVersion}")]
         [ProducesResponseType(typeof(ApiComplianceResult), 200)]
         [ProducesResponseType(404)]
@@ -85,6 +112,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Gpi Compliance.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("gpi-compliance/{transactionId}")]
         [ProducesResponseType(typeof(GpiComplianceResult), 200)]
         [ProducesResponseType(404)]
@@ -106,6 +142,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Compliance Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [ProducesResponseType(typeof(SwiftComplianceMetrics), 200)]
         [ProducesResponseType(500)]
@@ -126,6 +170,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Compliance Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         [AllowAnonymous]
         [ProducesResponseType(200)]
@@ -166,16 +218,49 @@ namespace KoreNet.API.Controllers
         // Demo/test endpoints are not allowed in production systems
         // Use the authenticated /validate endpoint with real transaction data
     
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "SwiftCompliance", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "SwiftCompliance", checks = new[] { "database", "cache", "messaging" } });
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "SwiftCompliance", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -183,6 +268,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "SwiftCompliance", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -190,6 +284,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "SwiftCompliance", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -198,12 +301,30 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SwiftCompliance", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {

@@ -109,7 +109,7 @@ data "azurerm_client_config" "current" {}
 variable "location" {
   description = "Azure region for resources"
   type        = string
-  default     = "East US"
+  default     = "australiaeast"
 }
 
 

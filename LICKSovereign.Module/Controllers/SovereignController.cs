@@ -28,6 +28,15 @@ namespace LICKSovereign.Module.Controllers
             _postmanGenerator = postmanGenerator;
         }
 
+        /// <summary>
+        /// Register Sovereign.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("register")]
         public async Task<ActionResult<SovereignRegistrationResponse>> RegisterSovereign(
             [FromBody] SovereignRegistrationRequest request)
@@ -52,6 +61,16 @@ namespace LICKSovereign.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Documents.
+        /// </summary>
+        /// <param name="sovereignId">The unique identifier.</param>
+        /// <param name="documents">The documents parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{sovereignId}/documents/validate")]
         public async Task<ActionResult<bool>> ValidateDocuments(
             string sovereignId,
@@ -71,6 +90,17 @@ namespace LICKSovereign.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Get SLA Metrics.
+        /// </summary>
+        /// <param name="sovereignId">The unique identifier.</param>
+        /// <param name="startDate">The date value.</param>
+        /// <param name="endDate">The date value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{sovereignId}/sla/metrics")]
         public async Task<ActionResult<SLAMetrics>> GetSLAMetrics(
             string sovereignId,
@@ -91,6 +121,15 @@ namespace LICKSovereign.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Generate Postman Collection.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("postman/collection")]
         public async Task<ActionResult<string>> GeneratePostmanCollection(
             [FromBody] Dictionary<string, string> request)
@@ -114,6 +153,15 @@ namespace LICKSovereign.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Generate Postman Environment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("postman/environment")]
         public async Task<ActionResult<string>> GeneratePostmanEnvironment(
             [FromBody] Dictionary<string, string> request)

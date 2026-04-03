@@ -19,6 +19,15 @@ public class SovereignUpgradeController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Execute Sovereign Upgrade.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     public async Task<ActionResult<SovereignUpgradeResult>> ExecuteSovereignUpgrade(
         [FromBody] SovereignUpgradeRequest request)
@@ -46,6 +55,15 @@ public class SovereignUpgradeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Sovereign Upgrade.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<ActionResult> ValidateSovereignUpgrade(
         [FromBody] SovereignUpgradeRequest request)
@@ -71,6 +89,14 @@ public class SovereignUpgradeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Sovereign Upgrade Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public async Task<ActionResult> GetSovereignUpgradeStatus()
     {
@@ -121,6 +147,15 @@ public class SovereignUpgradeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Preflight Checks.
+    /// </summary>
+    /// <param name="scripts">The scripts parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deploy/preflight")]
     public async Task<ActionResult> ExecutePreflightChecks(
         [FromBody] List<PreflightScript> scripts)
@@ -158,6 +193,15 @@ public class SovereignUpgradeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deploy Po SA Consensus.
+    /// </summary>
+    /// <param name="consensusUpgrade">The consensusUpgrade parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deploy/consensus")]
     public async Task<ActionResult> DeployPoSAConsensus(
         [FromBody] ConsensusUpgrade consensusUpgrade)
@@ -193,6 +237,15 @@ public class SovereignUpgradeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deploy Kore Sovereign Bridge.
+    /// </summary>
+    /// <param name="bridgeConfig">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deploy/bridge")]
     public async Task<ActionResult> DeployKoreSovereignBridge(
         [FromBody] KoreSovereignBridge bridgeConfig)

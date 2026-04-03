@@ -82,7 +82,7 @@ data:
       },
       "BridgeClusters": [
         "akskoreneet",
-        "akskoreneet-eastus2",
+        "akskoreneet-australiasoutheast",
         "akskoreneet-southafricanorth",
         "akskoreneet-spaincentral",
         "akskoreneet-italynorth",
@@ -107,7 +107,7 @@ data:
       ],
       "ValidatorClusters": [
         "akskoreneet",
-        "akskoreneet-eastus2",
+        "akskoreneet-australiasoutheast",
         "akskoreneet-westeurope",
         "akskoreneet-southafricanorth",
         "akskoreneet-westus",

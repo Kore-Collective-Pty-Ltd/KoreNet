@@ -25,6 +25,14 @@ public class BarclaysController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Get Vault Pairings.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("vault-pairings")]
     public async Task<ActionResult<List<BarclaysVaultPairing>>> GetVaultPairings()
     {
@@ -40,6 +48,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Vault Pairing.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault-pairings")]
     public async Task<ActionResult<BarclaysVaultPairing>> CreateVaultPairing([FromBody] CreateVaultPairingRequest request)
     {
@@ -59,6 +76,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Quantum Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("quantum-transfer")]
     public async Task<IActionResult> QuantumTransfer([FromBody] QuantumTransferRequest request)
     {
@@ -101,6 +127,15 @@ public class BarclaysController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Pair Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pair-vault")]
     public async Task<IActionResult> PairVault([FromBody] VaultPairingRequest request)
     {
@@ -125,6 +160,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Trace MT103.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mt103/trace")]
     public async Task<ActionResult<MT103TraceResult>> TraceMT103([FromBody] MT103TraceRequest request)
     {
@@ -143,6 +187,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Quantum Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("payments/quantum")]
     public async Task<ActionResult<QuantumPaymentResult>> ProcessQuantumPayment([FromBody] QuantumPaymentRequest request)
     {
@@ -176,6 +229,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Vault Balance.
+    /// </summary>
+    /// <param name="vaultId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("vaults/{vaultId}/balance")]
     public async Task<ActionResult<VaultBalance>> GetVaultBalance(string vaultId)
     {
@@ -191,6 +253,15 @@ public class BarclaysController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Signatures.
+    /// </summary>
+    /// <param name="signatures">The signatures parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("signatures/validate")]
     public async Task<ActionResult<bool>> ValidateSignatures([FromBody] List<QuantumSignature> signatures)
     {

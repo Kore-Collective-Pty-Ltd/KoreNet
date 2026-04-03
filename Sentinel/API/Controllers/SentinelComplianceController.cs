@@ -23,6 +23,15 @@ public class SentinelComplianceController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Review Sovereign Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("review-sovereign-transfer")]
     public async Task<IActionResult> ReviewSovereignTransfer([FromBody] ComplianceReviewRequest request)
     {
@@ -80,6 +89,14 @@ public class SentinelComplianceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pending Reviews.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending-reviews")]
     public async Task<IActionResult> GetPendingReviews()
     {

@@ -33,6 +33,15 @@ namespace KoreNet.API.Controllers
             _httpClient = new HttpClient();
         }
 
+        /// <summary>
+        /// Execute Blockchain Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteBlockchainTransfer([FromBody] BlockchainTransferRequest request)
@@ -396,6 +405,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -410,6 +427,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -423,6 +448,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -440,6 +473,15 @@ namespace KoreNet.API.Controllers
 
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -447,6 +489,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -454,6 +505,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -461,18 +521,45 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate Address.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-address")]
         [AllowAnonymous]
         public IActionResult ValidateAddress([FromBody] BlockchainAddressValidationRequest request)
@@ -483,6 +570,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, address = request.Address, network, valid, asset = request.Asset, timestamp = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Bridge Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bridge")]
         public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request)
         {
@@ -491,6 +587,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, bridgeId = $"BRG-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "BRIDGING", estimatedTime = "5-15 minutes", initiatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Atomic Swap.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("atomic-swap")]
         public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request)
         {
@@ -498,14 +603,38 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", giveAsset = request.GiveAsset, giveAmount = request.GiveAmount, receiveAsset = request.ReceiveAsset, estimatedReceiveAmount = request.GiveAmount, hashLock = $"0x{Guid.NewGuid():N}", status = "INITIATED", expiresAt = DateTime.UtcNow.AddMinutes(30).ToString("O"), initiatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Get Validators.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("validators")]
         [AllowAnonymous]
         public IActionResult GetValidators() => Ok(new { success = true, validators = new object[] { new { network = "Bitcoin", status = "ACTIVE" }, new { network = "Ethereum", status = "ACTIVE" }, new { network = "Tron", status = "ACTIVE" }, new { network = "Polygon", status = "ACTIVE" }, new { network = "BSC", status = "ACTIVE" }, new { network = "Avalanche", status = "ACTIVE" }, new { network = "Arbitrum", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Get Supported Networks.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("networks")]
         [AllowAnonymous]
         public IActionResult GetSupportedNetworks() => Ok(new { success = true, networks = new object[] { new { name = "Bitcoin", assets = new[] { "BTC" } }, new { name = "Ethereum", assets = new[] { "ETH", "USDT", "USDC" } }, new { name = "Tron", assets = new[] { "TRX", "USDT" } }, new { name = "Polygon", assets = new[] { "MATIC", "USDT", "USDC" } }, new { name = "BSC", assets = new[] { "BNB", "USDT" } }, new { name = "Avalanche", assets = new[] { "AVAX", "USDT" } }, new { name = "Solana", assets = new[] { "SOL", "USDT" } } }, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Get Gas Estimates.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("gas-estimates")]
         [AllowAnonymous]
         public IActionResult GetGasEstimates() => Ok(new { success = true, estimates = new object[] { new { network = "Ethereum", gasPrice = "30 gwei", estimatedFee = "0.005 ETH" }, new { network = "Tron", gasPrice = "420 SUN", estimatedFee = "10 TRX" }, new { network = "Bitcoin", gasPrice = "20 sat/vB", estimatedFee = "0.0001 BTC" }, new { network = "Polygon", gasPrice = "100 gwei", estimatedFee = "0.01 MATIC" } }, timestamp = DateTime.UtcNow.ToString("O") });

@@ -20,7 +20,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet Forensics API",
         Version = "77.7.7",
         Description = "Phase 4-5: Append-only forensic ledger and evidence bundle generation. Generates forensics-report.pdf, event-timeline.json, and hash-proof.txt."
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddGrpc();

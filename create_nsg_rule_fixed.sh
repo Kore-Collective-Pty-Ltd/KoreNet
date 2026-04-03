@@ -13,7 +13,7 @@ fi
 
 echo "✅ Detected public IP: $CURRENT_IP"
 
-RESOURCE_GROUP="MC_korenet_korenet-cluster_eastus"
+RESOURCE_GROUP="MC_korenet_korenet-cluster_australiaeast"
 NSG_NAME="aks-agentpool-30761937-nsg"
 
 RULE_NAME="allow-ubuntu-client-$(date +%s)"

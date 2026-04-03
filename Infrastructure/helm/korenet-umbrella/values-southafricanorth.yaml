@@ -254,9 +254,9 @@ replication:
 
   regions:
 
-    - "eastus"
+    - "australiaeast"
 
-    - "eastus2"
+    - "australiasoutheast"
 
     - "westeurope"
 

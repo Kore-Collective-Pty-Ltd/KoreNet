@@ -24,6 +24,15 @@ public class KoreNetRegistrationController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Register VIP.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("register-vip")]
     public async Task<IActionResult> RegisterVIP([FromBody] VIPRegistrationRequest request)
     {
@@ -65,6 +74,15 @@ public class KoreNetRegistrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Submit KYC.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("kyc-verification")]
     public async Task<IActionResult> SubmitKYC([FromBody] KYCSubmissionRequest request)
     {
@@ -90,6 +108,15 @@ public class KoreNetRegistrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Signature Requirements.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("signature-requirements/{koreId}")]
     public async Task<IActionResult> GetSignatureRequirements(string koreId)
     {
@@ -117,6 +144,15 @@ public class KoreNetRegistrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Persona Signature.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-signature")]
     [Authorize]
     public async Task<IActionResult> GeneratePersonaSignature([FromBody] SignatureGenerationRequest request)

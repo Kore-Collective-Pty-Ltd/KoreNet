@@ -14,6 +14,14 @@ public class ComplianceController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Pci Dss Compliance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pci-dss")]
     public IActionResult GetPciDssCompliance()
     {
@@ -66,6 +74,14 @@ public class ComplianceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Gdpr Compliance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("gdpr")]
     public IActionResult GetGdprCompliance()
     {
@@ -122,6 +138,14 @@ public class ComplianceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Banking Compliance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("banking")]
     public IActionResult GetBankingCompliance()
     {
@@ -194,6 +218,15 @@ public class ComplianceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Compliance.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateCompliance([FromBody] ComplianceValidationRequest request)
     {
@@ -221,6 +254,16 @@ public class ComplianceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Audit Trail.
+    /// </summary>
+    /// <param name="startDate">The date value.</param>
+    /// <param name="endDate">The date value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("audit-trail")]
     public IActionResult GetAuditTrail([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate)
     {

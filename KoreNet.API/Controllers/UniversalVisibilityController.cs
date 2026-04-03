@@ -22,6 +22,15 @@ namespace KoreNet.API.Controllers
             _uvService = uvService;
         }
 
+        /// <summary>
+        /// Query Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("query")]
         public async Task<IActionResult> QueryVisibility([FromBody] UvQueryRequest request)
         {
@@ -66,6 +75,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omni Vision.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omnivision")]
         public async Task<IActionResult> OmniVision([FromBody] UvQueryRequest request)
         {
@@ -89,6 +107,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Transaction Visibility.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("transaction/{transactionId}")]
         public async Task<IActionResult> GetTransactionVisibility(string transactionId)
         {
@@ -115,6 +142,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Account Visibility.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("account/{accountId}")]
         public async Task<IActionResult> GetAccountVisibility(string accountId)
         {
@@ -134,6 +170,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Escrow Visibility.
+        /// </summary>
+        /// <param name="escrowId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow/{escrowId}")]
         public async Task<IActionResult> GetEscrowVisibility(string escrowId)
         {
@@ -153,6 +198,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Broadcast Verify.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("broadcast-verify")]
         public async Task<IActionResult> BroadcastVerify([FromBody] BroadcastVerifyRequest request)
         {
@@ -175,6 +229,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Apex Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apex")]
         public async Task<IActionResult> ApexVisibility([FromBody] UvQueryRequest request)
         {
@@ -210,6 +273,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Genesis Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("genesis")]
         public async Task<IActionResult> GenesisVisibility([FromBody] UvQueryRequest request)
         {
@@ -225,6 +297,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Sovereign Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sovereign")]
         public async Task<IActionResult> SovereignVisibility([FromBody] UvQueryRequest request)
         {
@@ -241,6 +322,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Quantum Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum")]
         public async Task<IActionResult> QuantumVisibility([FromBody] UvQueryRequest request)
         {
@@ -256,6 +346,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Military Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("military")]
         public async Task<IActionResult> MilitaryVisibility([FromBody] UvQueryRequest request)
         {
@@ -272,6 +371,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Transcendental Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("transcendental")]
         public async Task<IActionResult> TranscendentalVisibility([FromBody] UvQueryRequest request)
         {
@@ -288,6 +396,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Infinity Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("infinity")]
         public async Task<IActionResult> InfinityVisibility([FromBody] UvQueryRequest request)
         {
@@ -304,6 +421,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// World Expert Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("world-expert")]
         public async Task<IActionResult> WorldExpertVisibility([FromBody] UvQueryRequest request)
         {
@@ -319,6 +445,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Primeval Grandmaster Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("primeval-grandmaster")]
         public async Task<IActionResult> PrimevalGrandmasterVisibility([FromBody] UvQueryRequest request)
         {
@@ -335,6 +470,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Celestial Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("celestial")]
         public async Task<IActionResult> CelestialVisibility([FromBody] UvQueryRequest request)
         {
@@ -350,6 +494,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omega Prime Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omega-prime")]
         public async Task<IActionResult> OmegaPrimeVisibility([FromBody] UvQueryRequest request)
         {
@@ -365,6 +518,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Passport Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("passport")]
         public async Task<IActionResult> PassportVisibility([FromBody] UvQueryRequest request)
         {
@@ -382,6 +544,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Symbolic Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("symbolic")]
         public async Task<IActionResult> SymbolicVisibility([FromBody] UvQueryRequest request)
         {
@@ -397,6 +568,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Ultra Global Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ultra-global")]
         public async Task<IActionResult> UltraGlobalVisibility([FromBody] UvQueryRequest request)
         {
@@ -413,6 +593,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Full Spectrum Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("full-spectrum")]
         public async Task<IActionResult> FullSpectrumVisibility([FromBody] UvQueryRequest request)
         {
@@ -453,6 +642,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// List Modes.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("modes")]
         [AllowAnonymous]
         public async Task<IActionResult> ListModes()
@@ -487,6 +684,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health()
@@ -517,6 +722,15 @@ namespace KoreNet.API.Controllers
     }
 
     
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -524,6 +738,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "UniversalVisibility", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -531,6 +754,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UniversalVisibility", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -539,12 +771,30 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UniversalVisibility", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {
@@ -552,6 +802,16 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Mode_thermal.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/thermal/{transactionId}")]
     public async Task<IActionResult> Mode_thermal(string transactionId, CancellationToken ct)
     {
@@ -559,6 +819,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "thermal", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_xray.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/xray/{transactionId}")]
     public async Task<IActionResult> Mode_xray(string transactionId, CancellationToken ct)
     {
@@ -566,6 +836,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "xray", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_spectral.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/spectral/{transactionId}")]
     public async Task<IActionResult> Mode_spectral(string transactionId, CancellationToken ct)
     {
@@ -573,6 +853,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "spectral", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_deep.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/deep/{transactionId}")]
     public async Task<IActionResult> Mode_deep(string transactionId, CancellationToken ct)
     {
@@ -580,6 +870,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "deep", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_surface.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/surface/{transactionId}")]
     public async Task<IActionResult> Mode_surface(string transactionId, CancellationToken ct)
     {
@@ -587,6 +887,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "surface", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_forensic.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/forensic/{transactionId}")]
     public async Task<IActionResult> Mode_forensic(string transactionId, CancellationToken ct)
     {
@@ -594,6 +904,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "forensic", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_regulatory.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/regulatory/{transactionId}")]
     public async Task<IActionResult> Mode_regulatory(string transactionId, CancellationToken ct)
     {
@@ -601,6 +921,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "regulatory", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_compliance.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/compliance/{transactionId}")]
     public async Task<IActionResult> Mode_compliance(string transactionId, CancellationToken ct)
     {
@@ -608,6 +938,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "compliance", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_realtime.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/realtime/{transactionId}")]
     public async Task<IActionResult> Mode_realtime(string transactionId, CancellationToken ct)
     {
@@ -615,6 +955,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "realtime", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_historical.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/historical/{transactionId}")]
     public async Task<IActionResult> Mode_historical(string transactionId, CancellationToken ct)
     {
@@ -622,6 +972,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "historical", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_predictive.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/predictive/{transactionId}")]
     public async Task<IActionResult> Mode_predictive(string transactionId, CancellationToken ct)
     {
@@ -629,6 +989,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "predictive", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_comparative.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/comparative/{transactionId}")]
     public async Task<IActionResult> Mode_comparative(string transactionId, CancellationToken ct)
     {
@@ -636,6 +1006,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "comparative", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_differential.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/differential/{transactionId}")]
     public async Task<IActionResult> Mode_differential(string transactionId, CancellationToken ct)
     {
@@ -643,6 +1023,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "differential", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_holographic.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/holographic/{transactionId}")]
     public async Task<IActionResult> Mode_holographic(string transactionId, CancellationToken ct)
     {
@@ -650,6 +1040,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "holographic", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_multidimensional.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/multidimensional/{transactionId}")]
     public async Task<IActionResult> Mode_multidimensional(string transactionId, CancellationToken ct)
     {
@@ -657,6 +1057,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "multidimensional", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Mode_crystalline.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mode/crystalline/{transactionId}")]
     public async Task<IActionResult> Mode_crystalline(string transactionId, CancellationToken ct)
     {
@@ -664,6 +1074,14 @@ namespace KoreNet.API.Controllers
         return Ok(new { mode = "crystalline", transactionId, status = "VERIFIED", apo_state = "SPENDABLE", timestamp = DateTime.UtcNow });
     }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -685,6 +1103,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()

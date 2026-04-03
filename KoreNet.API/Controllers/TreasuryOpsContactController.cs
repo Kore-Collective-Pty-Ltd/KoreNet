@@ -24,6 +24,14 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Endpoint: initiate-outreach.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate-outreach")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsOutreachResult), 200)]
@@ -95,6 +103,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Register Contact.
+        /// </summary>
+        /// <param name="registration">The registration parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("register-contact")]
         [ProducesResponseType(typeof(TreasuryOpsContactResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
@@ -174,6 +192,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Endpoint: verify-contact.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("verify-contact")]
         [ProducesResponseType(typeof(TreasuryOpsContactResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
@@ -252,6 +278,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Endpoint: escalate-outreach.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escalate-outreach")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(TreasuryOpsEscalationResult), 200)]
@@ -329,6 +363,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Endpoint: mark-ops-risk.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("mark-ops-risk")]
         [ProducesResponseType(typeof(TreasuryOpsContactResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
@@ -405,6 +447,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Endpoint: process-response.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("process-response")]
         [ProducesResponseType(typeof(TreasuryOpsOutreachResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
@@ -482,6 +532,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Contact.
+        /// </summary>
+        /// <param name="contactId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("contact/{contactId}")]
         [ProducesResponseType(typeof(TreasuryOpsContactEntry), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 404)]
@@ -517,6 +577,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Contacts By Country.
+        /// </summary>
+        /// <param name="country">The country parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("contacts/country/{country}")]
         [ProducesResponseType(typeof(List<TreasuryOpsContactEntry>), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -540,6 +610,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Contacts By Institution.
+        /// </summary>
+        /// <param name="institutionName">The name value.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("contacts/institution/{institutionName}")]
         [ProducesResponseType(typeof(List<TreasuryOpsContactEntry>), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -563,6 +643,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Contacts By Status.
+        /// </summary>
+        /// <param name="status">The status value.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("contacts/status/{status}")]
         [ProducesResponseType(typeof(List<TreasuryOpsContactEntry>), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -586,6 +676,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Outreach Logs.
+        /// </summary>
+        /// <param name="contactId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("outreach-logs/{contactId}")]
         [ProducesResponseType(typeof(List<TreasuryOpsOutreachEntry>), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -609,6 +709,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Pending Outreaches.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("pending-outreaches")]
         [ProducesResponseType(typeof(List<TreasuryOpsOutreachEntry>), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -631,6 +740,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Check Sla Breaches.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("check-sla-breaches")]
         [ProducesResponseType(typeof(TreasuryOpsSlaCheckResult), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -661,6 +779,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Visibility Report.
+        /// </summary>
+        /// <param name="country">The country parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("visibility-report/{country}")]
         [ProducesResponseType(typeof(TreasuryOpsVisibilityReport), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 500)]
@@ -693,6 +821,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Generate Email Preview.
+        /// </summary>
+        /// <param name="country">The country parameter.</param>
+        /// <param name="institutionName">The name value.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("generate-email-preview")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(EmailPreviewResponse), 200)]
@@ -748,6 +886,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Endpoint: notify-sentinel.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("notify-sentinel")]
         [ProducesResponseType(typeof(SentinelNotificationResponse), 200)]
         [ProducesResponseType(typeof(TreasuryOpsErrorResponse), 400)]
@@ -823,6 +969,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -830,6 +985,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "TreasuryOpsContact", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -837,6 +1001,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "TreasuryOpsContact", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -844,26 +1017,68 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "TreasuryOpsContact", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TreasuryOpsContact", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "TreasuryOpsContact", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "TreasuryOpsContact", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryOpsContact", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "TreasuryOpsContact", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });

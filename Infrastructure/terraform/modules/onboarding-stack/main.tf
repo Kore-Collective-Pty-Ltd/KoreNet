@@ -10,7 +10,7 @@ terraform {
 variable "location" {
   description = "Azure region for onboarding resources"
   type        = string
-  default     = "East US"
+  default     = "australiaeast"
 }
 
 variable "environment" {

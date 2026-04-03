@@ -19,6 +19,16 @@ namespace KoreVault.Master.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Post Transaction.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="transaction">The transaction parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/transactions")]
         public async Task<IActionResult> PostTransaction(string vaultId, [FromBody] object transaction)
         {
@@ -56,6 +66,15 @@ namespace KoreVault.Master.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Vault.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{vaultId}")]
         public async Task<IActionResult> GetVault(string vaultId)
         {

@@ -30,6 +30,14 @@ namespace KoreVault.Master.Controllers
             _arbitrageService = arbitrageService;
         }
 
+        /// <summary>
+        /// Get System Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("system-status")]
         public async Task<IActionResult> GetSystemStatus()
         {
@@ -37,6 +45,15 @@ namespace KoreVault.Master.Controllers
             return Ok(status);
         }
 
+        /// <summary>
+        /// Initialize Master Vault.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("initialize-master-vault")]
         public async Task<IActionResult> InitializeMasterVault([FromBody] MasterVaultRequest request)
         {
@@ -44,6 +61,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Arbitrage.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-arbitrage")]
         public async Task<IActionResult> ExecuteArbitrage([FromBody] ArbitrageRequest request)
         {
@@ -51,6 +77,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Validate Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-compliance")]
         public async Task<IActionResult> ValidateCompliance([FromBody] ComplianceRequest request)
         {
@@ -58,6 +93,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process MT103.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("swift/mt103")]
         public async Task<IActionResult> ProcessMT103([FromBody] SwiftMT103Request request)
         {
@@ -65,6 +109,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process MX.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("swift/mx")]
         public async Task<IActionResult> ProcessMX([FromBody] SwiftMXRequest request)
         {
@@ -72,6 +125,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Route Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("swift/route-payment")]
         public async Task<IActionResult> RoutePayment([FromBody] SwiftRoutingRequest request)
         {
@@ -79,6 +141,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Key Rotation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum/key-rotation")]
         public async Task<IActionResult> ExecuteKeyRotation([FromBody] KeyRotationRequest request)
         {
@@ -86,6 +157,14 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Rotation Schedule.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("quantum/rotation-schedule")]
         public async Task<IActionResult> GetRotationSchedule()
         {
@@ -93,6 +172,15 @@ namespace KoreVault.Master.Controllers
             return Ok(schedule);
         }
 
+        /// <summary>
+        /// Execute Key Migration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum/key-migration")]
         public async Task<IActionResult> ExecuteKeyMigration([FromBody] KeyMigrationRequest request)
         {
@@ -100,6 +188,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Detect Arbitrage Opportunity.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("arbitrage/detect-opportunity")]
         public async Task<IActionResult> DetectArbitrageOpportunity([FromBody] ArbitrageDetectionRequest request)
         {
@@ -107,6 +204,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Arbitrage Operation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("arbitrage/execute")]
         public async Task<IActionResult> ExecuteArbitrageOperation([FromBody] ArbitrageExecutionRequest request)
         {
@@ -114,6 +220,15 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Assess Arbitrage Risk.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("arbitrage/assess-risk")]
         public async Task<IActionResult> AssessArbitrageRisk([FromBody] ArbitrageRiskRequest request)
         {
@@ -121,6 +236,14 @@ namespace KoreVault.Master.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Omniversal Manifest.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("omniversal-manifest")]
         public async Task<IActionResult> GetOmniversalManifest()
         {
@@ -293,6 +416,14 @@ namespace KoreVault.Master.Controllers
             return Ok(manifest);
         }
 
+        /// <summary>
+        /// Validate System.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("system/validate")]
         public async Task<IActionResult> ValidateSystem([FromQuery] string modules = "all", [FromQuery] string compliance = "strict")
         {
@@ -318,6 +449,15 @@ namespace KoreVault.Master.Controllers
             return Ok(validationReport);
         }
 
+        /// <summary>
+        /// Execute Force Credit.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/v1/transfer/force-credit")]
         [Authorize]
         public async Task<IActionResult> ExecuteForceCredit([FromBody] ForceCreditRequest request)
