@@ -102,6 +102,8 @@ config:
   signingRequired: "true"
   ledgerEventStreamUrl: "http://korenet-ledger-stream.korenet.svc.cluster.local:8080"
   auditStoreUrl: "http://korenet-audit-store.korenet.svc.cluster.local:8080"
+  connectorDefaultRegion: "EU-WEST"
+  connectorDefaultEnvironment: "PRODUCTION"
 
 host:
   enabled: true
@@ -128,7 +130,9 @@ pdb:
 workloadIdentity:
   enabled: true
   clientId: ""
-  tenantId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  useVMManagedIdentity: "true"
+  userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
 
 keyVault:
   enabled: true

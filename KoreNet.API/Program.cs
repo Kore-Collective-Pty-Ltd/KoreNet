@@ -86,6 +86,13 @@ static bool IsMissingOrPlaceholder(string? value)
            trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
 }
 
+static string? GetFirstReal(params string?[] candidates)
+{
+    foreach (var v in candidates)
+        if (!IsMissingOrPlaceholder(v)) return v;
+    return null;
+}
+
 var sentinelConfigBasePath = builder.Configuration["Sentinel:ConfigBasePath"];
 if (string.IsNullOrWhiteSpace(sentinelConfigBasePath))
 {
@@ -129,16 +136,19 @@ if (!string.Equals(builder.Environment.EnvironmentName, "Production", StringComp
 
 if (string.Equals(builder.Environment.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
 {
-    var serviceBusConnectionString =
-        builder.Configuration.GetConnectionString("ServiceBus") ??
-        builder.Configuration["ConnectionStrings:ServiceBus"] ??
-        builder.Configuration["Messaging:ServiceBus:ConnectionString"] ??
-        builder.Configuration["AzureServiceBus:ConnectionString"] ??
-        builder.Configuration["MessageBus:ConnectionString"] ??
-        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus") ??
-        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString") ??
-        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") ??
-        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
+    // Use GetFirstReal() to skip #{...}# and ${...} placeholder values from appsettings files
+    // and fall through to real env vars injected by Kubernetes secrets.
+
+    var serviceBusConnectionString = GetFirstReal(
+        builder.Configuration.GetConnectionString("ServiceBus"),
+        builder.Configuration["ConnectionStrings:ServiceBus"],
+        builder.Configuration["Messaging:ServiceBus:ConnectionString"],
+        builder.Configuration["AzureServiceBus:ConnectionString"],
+        builder.Configuration["MessageBus:ConnectionString"],
+        Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus"),
+        Environment.GetEnvironmentVariable("ServiceBus__ConnectionString"),
+        Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING"),
+        Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING"));
 
     if (IsMissingOrPlaceholder(serviceBusConnectionString))
     {
@@ -148,9 +158,9 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
             "MessageBus:ConnectionString, SERVICEBUS_CONNECTION_STRING, or AZURE_SERVICEBUS_CONNECTION_STRING.");
     }
 
-    var graphTenantId = builder.Configuration["MicrosoftGraph:TenantId"] ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
-    var graphClientId = builder.Configuration["MicrosoftGraph:ClientId"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
-    var graphClientSecret = builder.Configuration["MicrosoftGraph:ClientSecret"] ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+    var graphTenantId = GetFirstReal(builder.Configuration["MicrosoftGraph:TenantId"], Environment.GetEnvironmentVariable("AZURE_TENANT_ID"));
+    var graphClientId = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientId"], Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
+    var graphClientSecret = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientSecret"], Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
 
     if (IsMissingOrPlaceholder(graphTenantId) ||
         IsMissingOrPlaceholder(graphClientId) ||
@@ -247,6 +257,9 @@ builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.Services.IbanParcelService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
+builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
@@ -323,26 +336,23 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
-var koreNetDbCs = builder.Configuration.GetConnectionString("KoreNetDb")
-    ?? builder.Configuration.GetConnectionString("FabricDb")
-    ?? builder.Configuration["PostgreSQL:ConnectionString"]
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING")
-    ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
-    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
-if (string.IsNullOrWhiteSpace(koreNetDbCs) || koreNetDbCs.StartsWith("${") || koreNetDbCs.StartsWith("#{"))
-{
-    koreNetDbCs = Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
-        ?? Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb")
-        ?? Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString")
-        ?? Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING");
-}
+var koreNetDbCs = GetFirstReal(
+    builder.Configuration.GetConnectionString("KoreNetDb"),
+    builder.Configuration.GetConnectionString("FabricDb"),
+    builder.Configuration["PostgreSQL:ConnectionString"],
+    Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
+    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
+    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
+    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
         "[DB-CONNECTION] No PostgreSQL connection string found. " +
         "Checked: ConnectionStrings:KoreNetDb, ConnectionStrings:FabricDb (appsettings), " +
-        "FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
+        "DB_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING, AZURE_POSTGRESQL_CONNECTION_STRING, " +
         "ConnectionStrings__FabricDb, ConnectionStrings__KoreNetDb (env vars). " +
         "Set one of these to a valid Npgsql connection string: " +
         "Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require");

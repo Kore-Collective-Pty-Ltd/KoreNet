@@ -13,4 +13,6 @@ data:
   SWIFT_GATEWAY_CONNECTOR_ENABLED: {{ .Values.config.swiftGatewayConnectorEnabled | quote }}
   RTGS_CONNECTOR_ENABLED: {{ .Values.config.rtgsConnectorEnabled | quote }}
   CONNECTOR_BANK_SCOPE: {{ .Values.config.banks | quote }}
+  CONNECTOR_DEFAULT_REGION: {{ .Values.config.connectorDefaultRegion | quote }}
+  CONNECTOR_DEFAULT_ENVIRONMENT: {{ .Values.config.connectorDefaultEnvironment | quote }}
 {{- end }}
