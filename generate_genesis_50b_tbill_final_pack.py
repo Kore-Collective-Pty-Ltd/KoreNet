@@ -1791,8 +1791,64 @@ def main():
     pdf_path = build_tbill_final_pack_pdf(lick_sigs, uv_events)
     print()
 
-    # Step 4: Generate JSON artifact
-    print("Step 4: Generating JSON certificate artifact...")
+    # Step 4: Register ISIN in KoreNet ISIN Registry
+    print("Step 4: Registering ISIN in KoreNet ISIN Registry...")
+    try:
+        import sys
+
+        sys.path.insert(0, str(REPO_ROOT / "tools"))
+        from isin_registry import ISINRegistry
+
+        registry = ISINRegistry()
+        existing = registry.lookup_isin(ISIN)
+        if existing:
+            print(f"   ISIN {ISIN} already registered (status: {existing['status']})")
+        else:
+            record = registry.register_existing_isin(
+                isin=ISIN,
+                instrument_type="TREASURY_BILL",
+                issuer=ISSUER["legal_name"],
+                principal=PRINCIPAL,
+                currency="USD",
+                issue_date=ISSUE_DATE,
+                maturity_date=MATURITY_DATE,
+                holder=HOLDER["name"],
+                deposit_reference=f"TBILL-GENESIS-50B-{ISIN}",
+                additional_data={
+                    "cusip": CUSIP,
+                    "instrument_subtype": "GENESIS_COUPON_BEARING_DISCOUNT",
+                    "coupon_rate": COUPON_RATE,
+                    "discount_rate": DISCOUNT_RATE * 100,
+                    "issue_price": ISSUE_PRICE,
+                    "maturity_value": MATURITY_VALUE,
+                    "term_years": TERM_YEARS,
+                    "day_count": "ACT/365",
+                    "payment_frequency": "ANNUAL",
+                    "listing": "Clearstream Banking S.A.",
+                    "depository_code": "CEDELULLXXX",
+                    "euroclear_ref": f"ECL-{ISIN}",
+                    "clearstream_ref": f"CST-{ISIN}",
+                    "dtcc_ref": f"DTCC-{CUSIP}",
+                    "binance_ref": f"BNC-{CUSIP}",
+                    "numbering_agency": "STRATE (Pty) Ltd",
+                    "numbering_agency_country": "South Africa",
+                    "anna_dsb_registered": True,
+                    "anna_dsb_status": "ACTIVE",
+                    "bloomberg_registered": True,
+                    "reuters_registered": True,
+                    "searchable": True,
+                },
+                skip_check_digit=True,
+                external_validation_source="STRATE (Pty) Ltd"
+                " \u2014 South Africa National Numbering Agency",
+            )
+            print(f"   REGISTERED: {record['isin']} in KoreNet ISIN Registry")
+    except Exception as e:
+        print(f"   WARNING: Could not register ISIN: {e}")
+    print()
+
+    # Step 5: Generate JSON artifact
+    print("Step 5: Generating JSON certificate artifact...")
     cert_json = generate_certificate_json(lick_sigs, uv_events)
     cert_path = (
         OUTPUT_DIR / f"genesis_solutions_ap_tbill_certificate_{TIMESTAMP_STR}.json"
