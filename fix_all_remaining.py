@@ -15,16 +15,17 @@ logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
 log = logging.getLogger()
 
 ROOT = r"c:\Code\KoreNetFinal\KoreNet"
-CONN = (
-    "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;"
-    "Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;Trust Server Certificate=true"
-)
+CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get("DATABASE_CONNECTION_STRING")
+if not CONN:
+    raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")
+import urllib.parse as _up
+_p = {k: v for part in CONN.split(";") if "=" in part for k, v in [part.split("=", 1)]}
 DB_KW = {
-    "host": "korenetprog.postgres.database.azure.com",
-    "user": "bryanadmin",
-    "password": "S!exy!@#12345",
-    "dbname": "korenet_fabric",
-    "port": 5432,
+    "host": _p.get("Host", _p.get("host", "")),
+    "user": _p.get("Username", _p.get("username", "")),
+    "password": _p.get("Password", _p.get("password", "")),
+    "dbname": _p.get("Database", _p.get("database", "")),
+    "port": int(_p.get("Port", _p.get("port", 5432))),
     "sslmode": "require",
 }
 
