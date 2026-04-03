@@ -25,7 +25,8 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("LedgerFinalityDb")
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger_finality;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
