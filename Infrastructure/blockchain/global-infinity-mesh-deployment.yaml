@@ -20,8 +20,6 @@ data:
         target_cpu_utilization: 70
         target_memory_utilization: 80
       regions:
-        - eastus
-        - eastus2
         - westeurope
         - southafricanorth
         - westus

@@ -28,7 +28,7 @@ variable "resource_group_name" {
 variable "location" {
   description = "Azure region for resources"
   type        = string
-  default     = "eastus"
+  default     = "australiaeast"
 }
 
 variable "logic_app_name" {
