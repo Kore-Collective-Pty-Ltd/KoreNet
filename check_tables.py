@@ -1,11 +1,16 @@
 import psycopg2
 
+import os as _os
+_cs = _os.environ.get("POSTGRES_CONNECTION_STRING", "")
+_p = {k: v for part in _cs.split(";") if "=" in part for k, v in [part.split("=", 1)]}
+if not _p.get("Password", _p.get("password")):
+    raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")
 conn = psycopg2.connect(
-    host='korenetprog.postgres.database.azure.com',
-    port=5432,
-    dbname='korenet_fabric',
-    user='bryanadmin',
-    password='S!exy!@#12345',
+    host=_p.get("Host", _p.get("host")),
+    port=int(_p.get("Port", _p.get("port", 5432))),
+    dbname=_p.get("Database", _p.get("database")),
+    user=_p.get("Username", _p.get("username")),
+    password=_p.get("Password", _p.get("password")),
     sslmode='require'
 )
 cur = conn.cursor()

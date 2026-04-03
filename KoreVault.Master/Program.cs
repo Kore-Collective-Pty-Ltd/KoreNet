@@ -8,9 +8,10 @@ using KoreNet.Common.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 
 // Always use Azure PostgreSQL
-var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ?? 
-    builder.Configuration.GetConnectionString("KoreVaultDb") ?? 
-    $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fabric;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ??
+    builder.Configuration.GetConnectionString("KoreVaultDb") ??
+    Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ??
+    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, or POSTGRES_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));

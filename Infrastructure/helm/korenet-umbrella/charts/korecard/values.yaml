@@ -103,8 +103,10 @@ env:
 - name: ASPNETCORE_URLS
   value: http://+:8080
 - name: ConnectionStrings__FabricDb
-  value: Host=korenetprog.postgres.database.azure.com;Port=5432;Database=koreops;Username=bryanadmin;Password=S!exy!@#12345;Ssl
-    Mode=Require;Trust Server Certificate=true
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: ConnectionStrings__FabricDb
 - name: Redis__ConnectionString
   value: redis-service.default.svc.cluster.local:6379
 - name: Jwt__Key
