@@ -15,7 +15,9 @@ logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
 log = logging.getLogger()
 
 ROOT = r"c:\Code\KoreNetFinal\KoreNet"
-CONN = "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;Trust Server Certificate=true"
+CONN = os.environ.get("POSTGRES_CONNECTION_STRING") or os.environ.get("DATABASE_CONNECTION_STRING")
+if not CONN:
+    raise RuntimeError("Set POSTGRES_CONNECTION_STRING before running this script.")
 
 # Set env for design-time factories
 env = os.environ.copy()
