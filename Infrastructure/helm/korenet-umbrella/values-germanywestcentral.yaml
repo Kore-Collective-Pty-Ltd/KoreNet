@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "germanywestcentral"
+  imageTag: "77.7.11"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-germanywestcentral.korenet.cloud"
+    command: "command-germanywestcentral.korenet.cloud"
+    treasury: "treasury-germanywestcentral.korenet.cloud"
+    vault: "vault-germanywestcentral.korenet.cloud"
+    settlement: "settlement-germanywestcentral.korenet.cloud"
+    openbanking: "openbanking-germanywestcentral.korenet.cloud"
+    bond: "bond-germanywestcentral.korenet.cloud"
+    crypto: "crypto-germanywestcentral.korenet.cloud"
+    one: "one-germanywestcentral.korenet.cloud"
+    globalmesh: "globalmesh-germanywestcentral.korenet.cloud"
+    governance: "governance-germanywestcentral.korenet.cloud"
+    compliance: "compliance-germanywestcentral.korenet.cloud"
+    security: "security-germanywestcentral.korenet.cloud"

@@ -285,8 +285,7 @@ namespace Common.Fabric.Validators
         {
             var azureRegions = new Dictionary<string, string>
             {
-                ["eastus"] = "westus2",
-                ["westus2"] = "eastus",
+                ["westus2"] = "westus",
                 ["northeurope"] = "westeurope",
                 ["westeurope"] = "northeurope",
                 ["eastasia"] = "southeastasia",
@@ -319,7 +318,7 @@ namespace Common.Fabric.Validators
                 ["southafricawest"] = "southafricanorth",
                 ["centralus"] = "eastus2",
                 ["eastus2"] = "centralus",
-                ["westus"] = "eastus",
+                ["westus"] = "westus2",
                 ["northcentralus"] = "southcentralus",
                 ["westcentralus"] = "westus2"
             };

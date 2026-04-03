@@ -20,23 +20,23 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: partners.korenet.cloud
+  - host: partners-portal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  - host: assets.korenet.cloud
+  - host: assets-portal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  - host: entities.korenet.cloud
+  - host: entities-portal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  - host: entitires.korenet.cloud
+  - host: entitires-portal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  - host: korenation.korenet.cloud
+  - host: korenation-portal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -44,11 +44,11 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - banks.korenet.cloud
-    - partners.korenet.cloud
-    - assets.korenet.cloud
-    - entities.korenet.cloud
-    - entitires.korenet.cloud
-    - korenation.korenet.cloud
+    - partners-portal.korenet.cloud
+    - assets-portal.korenet.cloud
+    - entities-portal.korenet.cloud
+    - entitires-portal.korenet.cloud
+    - korenation-portal.korenet.cloud
 resources:
   limits:
     cpu: '1'

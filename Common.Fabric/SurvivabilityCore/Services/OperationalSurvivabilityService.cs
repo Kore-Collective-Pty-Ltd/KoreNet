@@ -131,8 +131,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
             EventStoreLocations = new List<string>
             {
                 "azure-southafrica-north",
-                "azure-westeurope",
-                "azure-eastus"
+                "azure-westeurope"
             }
         };
     }

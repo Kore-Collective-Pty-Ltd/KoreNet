@@ -1248,7 +1248,7 @@ app.get('/api/orchestrator/mesh-tunnel', (req, res) => {
     },
     global_mesh: {
       status: 'OPERATIONAL',
-      regions: ['eastus', 'westeurope', 'southafricanorth', 'eastasia', 'australiaeast'],
+      regions: ['westeurope', 'southafricanorth', 'eastasia', 'australiaeast'],
       nodes: 50
     },
     api_mesh: {
