@@ -20,6 +20,15 @@ public class BondController : ControllerBase
         _bondIssuanceService = bondIssuanceService;
     }
 
+    /// <summary>
+    /// Force Bond Call.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("force-call")]
     public async Task<IActionResult> ForceBondCall([FromBody] BondCallRequest request)
     {
@@ -35,6 +44,14 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Active Bonds.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("active")]
     public async Task<IActionResult> GetActiveBonds()
     {
@@ -50,6 +67,15 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Bond.
+    /// </summary>
+    /// <param name="bondId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate/{bondId}")]
     public async Task<IActionResult> ValidateBond(Guid bondId)
     {
@@ -65,6 +91,15 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Issue Bond.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("issue-bond")]
     public async Task<IActionResult> IssueBond([FromBody] BondIssuanceRequest request)
     {
@@ -92,6 +127,15 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Callable Bond.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create-callable-bond")]
     public async Task<IActionResult> CreateCallableBond([FromBody] CallableBondRequest request)
     {
@@ -121,6 +165,14 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Sovereign Surety Bonds.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create-sovereign-surety-bonds")]
     public async Task<IActionResult> CreateSovereignSuretyBonds()
     {
@@ -199,6 +251,14 @@ public class BondController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Sovereign Bond Drawdowns.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-sovereign-drawdowns")]
     public async Task<IActionResult> ExecuteSovereignBondDrawdowns()
     {

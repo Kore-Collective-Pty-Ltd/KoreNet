@@ -22,7 +22,7 @@ on:
         type: choice
         options:
           - akskoreneet
-          - akskoreneet-eastus
+          - akskoreneet-australiaeast
           - akskoreneet-southafricanorth
       deployment_mode:
         description: 'Deployment mode'

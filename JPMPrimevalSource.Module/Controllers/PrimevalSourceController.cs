@@ -60,6 +60,14 @@ namespace JPMPrimevalSource.Module.Controllers
             _valuePrecursorEngine = valuePrecursorEngine;
         }
 
+        /// <summary>
+        /// Get Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         public IActionResult GetStatus()
         {
@@ -87,6 +95,16 @@ namespace JPMPrimevalSource.Module.Controllers
             });
         }
 
+        /// <summary>
+        /// Initialize Flow.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("flow/initialize")]
         public async Task<IActionResult> InitializeFlow([FromBody] InitializeFlowRequest request, CancellationToken ct)
         {
@@ -94,6 +112,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(instance);
         }
 
+        /// <summary>
+        /// Execute Flow.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("flow/{flowInstanceId}/execute")]
         public async Task<IActionResult> ExecuteFlow(string flowInstanceId, CancellationToken ct)
         {
@@ -101,6 +129,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Flow Instance.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("flow/{flowInstanceId}")]
         public async Task<IActionResult> GetFlowInstance(string flowInstanceId, CancellationToken ct)
         {
@@ -108,6 +146,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(instance);
         }
 
+        /// <summary>
+        /// Pause Flow.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("flow/{flowInstanceId}/pause")]
         public async Task<IActionResult> PauseFlow(string flowInstanceId, CancellationToken ct)
         {
@@ -115,6 +163,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Resume Flow.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("flow/{flowInstanceId}/resume")]
         public async Task<IActionResult> ResumeFlow(string flowInstanceId, CancellationToken ct)
         {
@@ -122,6 +180,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Get Phases.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("phases")]
         public async Task<IActionResult> GetPhases(CancellationToken ct)
         {
@@ -129,6 +196,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(phases);
         }
 
+        /// <summary>
+        /// Get Steps For Phase.
+        /// </summary>
+        /// <param name="phaseNumber">The phaseNumber parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("phases/{phaseNumber}/steps")]
         public async Task<IActionResult> GetStepsForPhase(int phaseNumber, CancellationToken ct)
         {
@@ -136,6 +213,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(steps);
         }
 
+        /// <summary>
+        /// Generate All Volumes.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("binder/generate")]
         public async Task<IActionResult> GenerateAllVolumes([FromBody] GenerateBinderRequest request, CancellationToken ct)
         {
@@ -143,6 +230,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Generate Volume.
+        /// </summary>
+        /// <param name="volumeNumber">The volumeNumber parameter.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("binder/volume/{volumeNumber}")]
         public async Task<IActionResult> GenerateVolume(int volumeNumber, [FromBody] GenerateBinderRequest request, CancellationToken ct)
         {
@@ -150,6 +248,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { volumeNumber, path });
         }
 
+        /// <summary>
+        /// Get Volume Definitions.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("binder/volumes")]
         public async Task<IActionResult> GetVolumeDefinitions(CancellationToken ct)
         {
@@ -157,6 +264,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(volumes);
         }
 
+        /// <summary>
+        /// Get Book Definitions.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("binder/books")]
         public async Task<IActionResult> GetBookDefinitions(CancellationToken ct)
         {
@@ -164,6 +280,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(books);
         }
 
+        /// <summary>
+        /// Generate Regulator Pack.
+        /// </summary>
+        /// <param name="regulatorCode">The regulatorCode parameter.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("regulator/{regulatorCode}/pack")]
         public async Task<IActionResult> GenerateRegulatorPack(string regulatorCode, [FromBody] GenerateRegulatorPackRequest request, CancellationToken ct)
         {
@@ -171,6 +298,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(pack);
         }
 
+        /// <summary>
+        /// Generate All Regulator Packs.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("regulator/all/packs")]
         public async Task<IActionResult> GenerateAllRegulatorPacks([FromBody] GenerateRegulatorPackRequest request, CancellationToken ct)
         {
@@ -178,6 +315,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(packs);
         }
 
+        /// <summary>
+        /// Generate Regulator Pack PDF.
+        /// </summary>
+        /// <param name="packId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("regulator/pack/{packId}/pdf")]
         public async Task<IActionResult> GenerateRegulatorPackPDF(string packId, [FromBody] GenerateBinderRequest request, CancellationToken ct)
         {
@@ -186,6 +334,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { packId, path });
         }
 
+        /// <summary>
+        /// Get Supported Regulators.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("regulator/supported")]
         public async Task<IActionResult> GetSupportedRegulators(CancellationToken ct)
         {
@@ -193,6 +350,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(regulators);
         }
 
+        /// <summary>
+        /// Get Omni View Report.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("omniview/{flowInstanceId}")]
         public async Task<IActionResult> GetOmniViewReport(string flowInstanceId, CancellationToken ct)
         {
@@ -200,6 +367,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Get Authenticated Omni View Report.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omniview/{flowInstanceId}/authenticated")]
         public async Task<IActionResult> GetAuthenticatedOmniViewReport(string flowInstanceId, [FromBody] LickAuthRequest request, CancellationToken ct)
         {
@@ -207,6 +385,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Get Primeval Dashboard.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("omniview/dashboard")]
         public async Task<IActionResult> GetPrimevalDashboard(CancellationToken ct)
         {
@@ -214,6 +401,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(dashboard);
         }
 
+        /// <summary>
+        /// Broadcast Visibility.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omniview/{flowInstanceId}/broadcast")]
         public async Task<IActionResult> BroadcastVisibility(string flowInstanceId, CancellationToken ct)
         {
@@ -221,6 +418,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> Authenticate([FromBody] LickAuthenticateRequest request, CancellationToken ct)
         {
@@ -228,6 +435,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Generate Signature.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/sign")]
         public async Task<IActionResult> GenerateSignature([FromBody] LickSignRequest request, CancellationToken ct)
         {
@@ -235,6 +452,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { signature });
         }
 
+        /// <summary>
+        /// Validate Multi Signature.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/multisig/validate")]
         public async Task<IActionResult> ValidateMultiSignature([FromBody] MultiSigValidateRequest request, CancellationToken ct)
         {
@@ -242,6 +469,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { valid = result });
         }
 
+        /// <summary>
+        /// Get Authorized Signers.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("lick/signers")]
         public async Task<IActionResult> GetAuthorizedSigners(CancellationToken ct)
         {
@@ -249,6 +485,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(signers);
         }
 
+        /// <summary>
+        /// Get Primeval Key Domains.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("lick/domains")]
         public async Task<IActionResult> GetPrimevalKeyDomains(CancellationToken ct)
         {
@@ -256,6 +501,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(domains);
         }
 
+        /// <summary>
+        /// Emit Event.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("krpt/emit")]
         public async Task<IActionResult> EmitEvent([FromBody] EmitEventRequest request, CancellationToken ct)
         {
@@ -263,6 +518,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(krptEvent);
         }
 
+        /// <summary>
+        /// Get Flow Events.
+        /// </summary>
+        /// <param name="flowInstanceId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("krpt/flow/{flowInstanceId}/events")]
         public async Task<IActionResult> GetFlowEvents(string flowInstanceId, CancellationToken ct)
         {
@@ -270,6 +535,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Events By Type.
+        /// </summary>
+        /// <param name="eventType">The type classification.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("krpt/events/{eventType}")]
         public async Task<IActionResult> GetEventsByType(string eventType, [FromQuery] int limit = 100, CancellationToken ct = default)
         {
@@ -277,6 +552,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Event Statistics.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("krpt/statistics")]
         public async Task<IActionResult> GetEventStatistics(CancellationToken ct)
         {
@@ -284,6 +568,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(stats);
         }
 
+        /// <summary>
+        /// Request Governance Approval.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sentinel/request")]
         public async Task<IActionResult> RequestGovernanceApproval([FromBody] GovernanceRequest request, CancellationToken ct)
         {
@@ -291,6 +585,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(decision);
         }
 
+        /// <summary>
+        /// Approve Decision.
+        /// </summary>
+        /// <param name="decisionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sentinel/decision/{decisionId}/approve")]
         public async Task<IActionResult> ApproveDecision(string decisionId, [FromBody] ApprovalRequest request, CancellationToken ct)
         {
@@ -298,6 +603,17 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Deny Decision.
+        /// </summary>
+        /// <param name="decisionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sentinel/decision/{decisionId}/deny")]
         public async Task<IActionResult> DenyDecision(string decisionId, [FromBody] ApprovalRequest request, CancellationToken ct)
         {
@@ -305,6 +621,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Get Decision.
+        /// </summary>
+        /// <param name="decisionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("sentinel/decision/{decisionId}")]
         public async Task<IActionResult> GetDecision(string decisionId, CancellationToken ct)
         {
@@ -312,6 +638,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(decision);
         }
 
+        /// <summary>
+        /// Get Pending Decisions.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("sentinel/pending")]
         public async Task<IActionResult> GetPendingDecisions(CancellationToken ct)
         {
@@ -319,6 +654,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(decisions);
         }
 
+        /// <summary>
+        /// Execute Governance Action.
+        /// </summary>
+        /// <param name="decisionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sentinel/decision/{decisionId}/execute")]
         public async Task<IActionResult> ExecuteGovernanceAction(string decisionId, CancellationToken ct)
         {
@@ -326,6 +671,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(new { success = result });
         }
 
+        /// <summary>
+        /// Get Governance Metrics.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("sentinel/metrics")]
         public async Task<IActionResult> GetGovernanceMetrics(CancellationToken ct)
         {
@@ -333,6 +687,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(metrics);
         }
 
+        /// <summary>
+        /// Initialize Field.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("field/initialize")]
         public async Task<IActionResult> InitializeField([FromBody] InitializeFieldRequest request, CancellationToken ct)
         {
@@ -340,6 +704,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(field);
         }
 
+        /// <summary>
+        /// Get Active Fields.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("field/active")]
         public async Task<IActionResult> GetActiveFields(CancellationToken ct)
         {
@@ -347,6 +720,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(fields);
         }
 
+        /// <summary>
+        /// Create Harmonic.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("harmonic/create")]
         public async Task<IActionResult> CreateHarmonic([FromBody] CreateHarmonicRequest request, CancellationToken ct)
         {
@@ -354,6 +737,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(harmonic);
         }
 
+        /// <summary>
+        /// Get Active Harmonics.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("harmonic/active")]
         public async Task<IActionResult> GetActiveHarmonics(CancellationToken ct)
         {
@@ -361,6 +753,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(harmonics);
         }
 
+        /// <summary>
+        /// Create Lattice Node.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lattice/node")]
         public async Task<IActionResult> CreateLatticeNode([FromBody] CreateLatticeNodeRequest request, CancellationToken ct)
         {
@@ -368,6 +770,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(node);
         }
 
+        /// <summary>
+        /// Get Lattice Nodes.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("lattice/nodes")]
         public async Task<IActionResult> GetLatticeNodes(CancellationToken ct)
         {
@@ -375,6 +786,16 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(nodes);
         }
 
+        /// <summary>
+        /// Create Value Precursor.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("value/precursor")]
         public async Task<IActionResult> CreateValuePrecursor([FromBody] CreateValuePrecursorRequest request, CancellationToken ct)
         {
@@ -382,6 +803,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(precursor);
         }
 
+        /// <summary>
+        /// Get Active Precursors.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("value/precursors")]
         public async Task<IActionResult> GetActivePrecursors(CancellationToken ct)
         {
@@ -389,6 +819,15 @@ namespace JPMPrimevalSource.Module.Controllers
             return Ok(precursors);
         }
 
+        /// <summary>
+        /// Get Value Distribution.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("value/distribution")]
         public async Task<IActionResult> GetValueDistribution(CancellationToken ct)
         {

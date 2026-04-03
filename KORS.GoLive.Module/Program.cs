@@ -45,7 +45,16 @@ builder.Services.AddSwaggerGen(c =>
         Version = "v77.7.7",
         Description = "16-Section Go-Live Execution Pipeline for the Kore Ecosystem. " +
                       "LICK-signed, audit-anchored, FAIL CLOSED on any validation failure."
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme.",

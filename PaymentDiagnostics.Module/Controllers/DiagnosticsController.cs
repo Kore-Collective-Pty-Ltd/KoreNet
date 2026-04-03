@@ -20,6 +20,14 @@ public class DiagnosticsController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Get Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public IActionResult GetStatus()
     {
@@ -39,6 +47,14 @@ public class DiagnosticsController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Get Endpoints.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("endpoints")]
     public IActionResult GetEndpoints()
     {
@@ -51,6 +67,15 @@ public class DiagnosticsController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Run Diagnostic Check.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("check")]
     public async Task<IActionResult> RunDiagnosticCheck([FromBody] DiagnosticCheckRequest request)
     {

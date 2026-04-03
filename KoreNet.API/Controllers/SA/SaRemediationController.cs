@@ -21,6 +21,16 @@ public sealed class SaRemediationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Run Remediation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("run")]
     [ProducesResponseType(typeof(RemediationResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> RunRemediation([FromBody] RemediationRequest request, CancellationToken ct)
@@ -34,6 +44,16 @@ public sealed class SaRemediationController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Run Sweep.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sweep")]
     [ProducesResponseType(typeof(SweepResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> RunSweep([FromBody] SweepRequest request, CancellationToken ct)

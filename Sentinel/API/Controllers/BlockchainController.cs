@@ -19,6 +19,15 @@ public class BlockchainController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Transfer Bitcoin.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bitcoin/transfer")]
     public async Task<IActionResult> TransferBitcoin([FromBody] BitcoinTransferRequest request)
     {
@@ -34,6 +43,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Ethereum.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ethereum/transfer")]
     public async Task<IActionResult> TransferEthereum([FromBody] EthereumTransferRequest request)
     {
@@ -49,6 +67,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer BNB.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bnb/transfer")]
     public async Task<IActionResult> TransferBNB([FromBody] BNBTransferRequest request)
     {
@@ -64,6 +91,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Solana.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("solana/transfer")]
     public async Task<IActionResult> TransferSolana([FromBody] SolanaTransferRequest request)
     {
@@ -79,6 +115,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer XRP.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("xrp/transfer")]
     public async Task<IActionResult> TransferXRP([FromBody] XRPTransferRequest request)
     {
@@ -94,6 +139,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Cardano.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cardano/transfer")]
     public async Task<IActionResult> TransferCardano([FromBody] CardanoTransferRequest request)
     {
@@ -109,6 +163,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Polkadot.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("polkadot/transfer")]
     public async Task<IActionResult> TransferPolkadot([FromBody] PolkadotTransferRequest request)
     {
@@ -124,6 +187,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Polygon.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("polygon/transfer")]
     public async Task<IActionResult> TransferPolygon([FromBody] PolygonTransferRequest request)
     {
@@ -139,6 +211,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer USDT.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("stablecoin/usdt")]
     public async Task<IActionResult> TransferUSDT([FromBody] StablecoinTransferRequest request)
     {
@@ -154,6 +235,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer USDC.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("stablecoin/usdc")]
     public async Task<IActionResult> TransferUSDC([FromBody] StablecoinTransferRequest request)
     {
@@ -169,6 +259,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer DAI.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("stablecoin/dai")]
     public async Task<IActionResult> TransferDAI([FromBody] StablecoinTransferRequest request)
     {
@@ -184,6 +283,15 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer CBDC.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cbdc/transfer")]
     public async Task<IActionResult> TransferCBDC([FromBody] CBDCTransferRequest request)
     {
@@ -199,6 +307,14 @@ public class BlockchainController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health()
     {

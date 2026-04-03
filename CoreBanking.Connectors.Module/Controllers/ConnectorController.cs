@@ -17,6 +17,15 @@ public class ConnectorController : ControllerBase
         _registry = registry;
     }
 
+    /// <summary>
+    /// Check All Health.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public async Task<IActionResult> CheckAllHealth(CancellationToken ct)
     {
@@ -25,6 +34,14 @@ public class ConnectorController : ControllerBase
         return allHealthy ? Ok(results) : StatusCode(503, results);
     }
 
+    /// <summary>
+    /// List Connectors.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     public IActionResult ListConnectors()
     {
@@ -33,6 +50,16 @@ public class ConnectorController : ControllerBase
         return Ok(connectors);
     }
 
+    /// <summary>
+    /// Check Health.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{connectorId}/health")]
     public async Task<IActionResult> CheckHealth(string connectorId, CancellationToken ct)
     {
@@ -42,6 +69,17 @@ public class ConnectorController : ControllerBase
         return result.IsHealthy ? Ok(result) : StatusCode(503, result);
     }
 
+    /// <summary>
+    /// Discover Accounts.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/accounts/discover")]
     public async Task<IActionResult> DiscoverAccounts(
         string connectorId, [FromBody] AccountDiscoveryRequest request, CancellationToken ct)
@@ -52,6 +90,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Query Ledger State.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/ledger/state")]
     public async Task<IActionResult> QueryLedgerState(
         string connectorId, [FromBody] LedgerStateRequest request, CancellationToken ct)
@@ -62,6 +111,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Retrieve Transactions.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/transactions")]
     public async Task<IActionResult> RetrieveTransactions(
         string connectorId, [FromBody] TransactionRetrievalRequest request, CancellationToken ct)
@@ -72,6 +132,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Query Posting Status.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/posting/status")]
     public async Task<IActionResult> QueryPostingStatus(
         string connectorId, [FromBody] PostingStatusRequest request, CancellationToken ct)
@@ -82,6 +153,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Retrieve Artifacts.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/artifacts")]
     public async Task<IActionResult> RetrieveArtifacts(
         string connectorId, [FromBody] ArtifactRetrievalRequest request, CancellationToken ct)
@@ -92,6 +174,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Execute Posting.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/posting/execute")]
     public async Task<IActionResult> ExecutePosting(
         string connectorId, [FromBody] PostingExecutionRequest request, CancellationToken ct)
@@ -102,6 +195,17 @@ public class ConnectorController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Query Nostro.
+    /// </summary>
+    /// <param name="connectorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{connectorId}/nostro")]
     public async Task<IActionResult> QueryNostro(
         string connectorId, [FromBody] NostroQueryRequest request, CancellationToken ct)

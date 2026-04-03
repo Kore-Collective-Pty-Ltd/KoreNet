@@ -29,6 +29,15 @@ public class ISO20022BridgeController : ControllerBase
         _orchestrationService = orchestrationService;
     }
 
+    /// <summary>
+    /// Map Json To ISO.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("map-json-to-iso")]
     public async Task<IActionResult> MapJsonToISO([FromBody] BitcoinSwiftBridgeRequest request)
     {
@@ -57,6 +66,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Map ISO To Json.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("map-iso-to-json")]
     public async Task<IActionResult> MapISOToJson([FromBody] ISOXmlRequest request)
     {
@@ -80,6 +98,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate ISO Message.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-iso-message")]
     public async Task<IActionResult> ValidateISOMessage([FromBody] ISOValidationRequest request)
     {
@@ -104,6 +131,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate PACS008.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-pacs008")]
     public async Task<IActionResult> GeneratePACS008([FromBody] PACS008GenerationRequest request)
     {
@@ -136,6 +172,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate PACS002.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-pacs002")]
     public async Task<IActionResult> GeneratePACS002([FromBody] PACS002GenerationRequest request)
     {
@@ -165,6 +210,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Bridge.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-bridge")]
     public async Task<IActionResult> ValidateBridge([FromBody] BridgeValidationRequest request)
     {
@@ -197,6 +251,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Bridge Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("process-bridge-transfer")]
     public async Task<IActionResult> ProcessBridgeTransfer([FromBody] BitcoinSwiftBridgeRequest request)
     {
@@ -225,6 +288,14 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pending Reconciliations.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending-reconciliations")]
     public async Task<IActionResult> GetPendingReconciliations()
     {
@@ -249,6 +320,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Reconcile Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("reconcile-transfer")]
     public async Task<IActionResult> ReconcileTransfer([FromBody] ReconciliationRequest request)
     {
@@ -275,6 +355,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Audit Hash.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-audit-hash")]
     public async Task<IActionResult> GenerateAuditHash([FromBody] AuditHashRequest request)
     {
@@ -306,6 +395,15 @@ public class ISO20022BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Orchestrate Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate-payment")]
     public async Task<IActionResult> OrchestratePayment([FromBody] ISO20022OrchestrationRequest request)
     {

@@ -27,6 +27,15 @@ public class EmergencyOverrideController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Manual Credit.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("manual-credit")]
     public async Task<IActionResult> ManualCredit([FromBody] ManualCreditRequest request)
     {
@@ -88,6 +97,15 @@ public class EmergencyOverrideController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retry Failed Credits.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("retry-failed")]
     public async Task<IActionResult> RetryFailedCredits([FromBody] RetryFailedRequest request)
     {
@@ -131,6 +149,15 @@ public class EmergencyOverrideController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Lock Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lock-vault")]
     public async Task<IActionResult> LockVault([FromBody] LockVaultRequest request)
     {
@@ -158,6 +185,15 @@ public class EmergencyOverrideController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Unlock Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("unlock-vault")]
     public async Task<IActionResult> UnlockVault([FromBody] UnlockVaultRequest request)
     {
@@ -184,6 +220,14 @@ public class EmergencyOverrideController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Uncredited Transactions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("uncredited-transactions")]
     public async Task<IActionResult> GetUncreditedTransactions([FromQuery] int limit = 100)
     {

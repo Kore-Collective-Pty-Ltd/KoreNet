@@ -17,6 +17,15 @@ public class BridgeController : ControllerBase
         _bridgeService = bridgeService;
     }
 
+    /// <summary>
+    /// Deploy Bridge.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deploy")]
     public async Task<IActionResult> DeployBridge([FromBody] BridgeDeploymentRequest request)
     {
@@ -32,6 +41,14 @@ public class BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Supported Mainnets.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mainnets")]
     public async Task<IActionResult> GetSupportedMainnets()
     {
@@ -47,6 +64,15 @@ public class BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Validators.
+    /// </summary>
+    /// <param name="chainName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("validators/{chainName}")]
     public async Task<IActionResult> GetValidators(string chainName)
     {
@@ -62,6 +88,15 @@ public class BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deploy Node.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deploy-node")]
     public async Task<IActionResult> DeployNode([FromBody] BridgeNodeRequest request)
     {
@@ -77,6 +112,15 @@ public class BridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Bridge.
+    /// </summary>
+    /// <param name="contractAddress">The contractAddress parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate/{contractAddress}")]
     public async Task<IActionResult> ValidateBridge(string contractAddress)
     {

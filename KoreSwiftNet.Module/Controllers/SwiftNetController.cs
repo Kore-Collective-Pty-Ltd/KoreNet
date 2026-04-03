@@ -20,6 +20,15 @@ public class SwiftNetController : ControllerBase
         _swiftNetService = swiftNetService;
     }
 
+    /// <summary>
+    /// Process Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("payment")]
     [ProducesResponseType(typeof(SwiftNetResponse), 200)]
     [ProducesResponseType(400)]
@@ -37,6 +46,15 @@ public class SwiftNetController : ControllerBase
             return BadRequest(result);
     }
 
+    /// <summary>
+    /// Process Pain001.
+    /// </summary>
+    /// <param name="pain001Xml">The pain001Xml parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pain001")]
     [Consumes("application/xml", "text/xml")]
     [ProducesResponseType(typeof(SwiftNetResponse), 200)]
@@ -53,6 +71,14 @@ public class SwiftNetController : ControllerBase
             return BadRequest(result);
     }
 
+    /// <summary>
+    /// Endpoint: pacs008.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pacs008")]
     [AllowAnonymous] // Allow internal operations without authentication
     [Consumes("application/xml", "text/xml")]
@@ -73,6 +99,15 @@ public class SwiftNetController : ControllerBase
             return BadRequest(result);
     }
 
+    /// <summary>
+    /// Transform Pain001To Pacs008.
+    /// </summary>
+    /// <param name="pain001Xml">The pain001Xml parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transform")]
     [Consumes("application/xml", "text/xml")]
     [Produces("application/xml")]
@@ -86,6 +121,15 @@ public class SwiftNetController : ControllerBase
         return Content(pacs008Xml, "application/xml");
     }
 
+    /// <summary>
+    /// Validate Iban.
+    /// </summary>
+    /// <param name="iban">The iban parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("validate-iban/{iban}")]
     [ProducesResponseType(typeof(bool), 200)]
     public async Task<IActionResult> ValidateIban(string iban)
@@ -94,6 +138,15 @@ public class SwiftNetController : ControllerBase
         return Ok(new { iban, isValid });
     }
 
+    /// <summary>
+    /// Trace Transaction.
+    /// </summary>
+    /// <param name="uetr">The uetr parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("trace/{uetr}")]
     [ProducesResponseType(typeof(object), 200)]
     [ProducesResponseType(404)]
@@ -104,6 +157,14 @@ public class SwiftNetController : ControllerBase
         return Ok(new { uetr, status = "tracing_not_implemented" });
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health()

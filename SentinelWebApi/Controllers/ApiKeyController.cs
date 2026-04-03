@@ -22,6 +22,15 @@ public class ApiKeyController : ControllerBase
         _lickValidation = lickValidation;
     }
 
+    /// <summary>
+    /// Create Api Key.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create")]
     public async Task<IActionResult> CreateApiKey([FromBody] CreateApiKeyRequest request)
     {
@@ -37,6 +46,15 @@ public class ApiKeyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Api Keys For Module.
+    /// </summary>
+    /// <param name="module">The module parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("module/{module}")]
     public async Task<IActionResult> GetApiKeysForModule(string module)
     {
@@ -52,6 +70,16 @@ public class ApiKeyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Revoke Api Key.
+    /// </summary>
+    /// <param name="keyId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("revoke/{keyId}")]
     public async Task<IActionResult> RevokeApiKey(Guid keyId, [FromBody] RevokeApiKeyRequest request)
     {
@@ -73,6 +101,15 @@ public class ApiKeyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Api Key.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateApiKey([FromBody] ValidateApiKeyRequest request)
     {

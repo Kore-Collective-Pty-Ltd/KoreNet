@@ -316,8 +316,8 @@ namespace Common.Fabric.Validators
                 ["uaecentral"] = "uaenorth",
                 ["southafricanorth"] = "southafricawest",
                 ["southafricawest"] = "southafricanorth",
-                ["centralus"] = "eastus2",
-                ["eastus2"] = "centralus",
+                ["centralus"] = "australiasoutheast",
+                ["australiasoutheast"] = "centralus",
                 ["westus"] = "westus2",
                 ["northcentralus"] = "southcentralus",
                 ["westcentralus"] = "westus2"

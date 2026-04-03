@@ -54,6 +54,15 @@ namespace KoreNet.API.Onboarding.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Create Case.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("case")]
         public async Task<IActionResult> CreateCase([FromBody] CreateOnboardingCaseRequest request)
         {
@@ -99,6 +108,16 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Submit Case.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{caseId}/submit")]
         public async Task<IActionResult> SubmitCase(string caseId, [FromBody] SubmitCaseRequest request)
         {
@@ -144,6 +163,15 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Status.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{caseId}/status")]
         public async Task<IActionResult> GetStatus(string caseId)
         {
@@ -212,6 +240,16 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Approve Case.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{caseId}/approve")]
         public async Task<IActionResult> ApproveCase(string caseId, [FromBody] ApproveCaseRequest request)
         {
@@ -271,6 +309,16 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Negotiate Case.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{caseId}/negotiate")]
         public async Task<IActionResult> NegotiateCase(string caseId, [FromBody] NegotiateCaseRequest request)
         {
@@ -319,6 +367,16 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Provision Case.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{caseId}/provision")]
         public async Task<IActionResult> ProvisionCase(string caseId, [FromBody] ProvisionCaseRequest request)
         {
@@ -385,6 +443,16 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Rollback Case.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{caseId}/rollback")]
         public async Task<IActionResult> RollbackCase(string caseId, [FromBody] RollbackCaseRequest request)
         {
@@ -426,6 +494,15 @@ namespace KoreNet.API.Onboarding.Controllers
             });
         }
 
+        /// <summary>
+        /// Negotiate Cross Integration.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/negotiate")]
         public async Task<IActionResult> NegotiateCrossIntegration([FromBody] CrossIntegrationRequest request)
         {
@@ -440,6 +517,16 @@ namespace KoreNet.API.Onboarding.Controllers
             }
         }
 
+        /// <summary>
+        /// Accept Cross Integration.
+        /// </summary>
+        /// <param name="contractId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/{contractId}/accept")]
         public async Task<IActionResult> AcceptCrossIntegration(
             string contractId, [FromBody] AcceptCrossIntegrationRequest request)
@@ -456,6 +543,14 @@ namespace KoreNet.API.Onboarding.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Pipeline Kpis.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("pipeline/kpis")]
         public async Task<IActionResult> GetPipelineKpis()
         {
@@ -463,6 +558,15 @@ namespace KoreNet.API.Onboarding.Controllers
             return Ok(new { success = true, kpis });
         }
 
+        /// <summary>
+        /// Get Integration Health.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{caseId}/integration-health")]
         public async Task<IActionResult> GetIntegrationHealth(string caseId)
         {
@@ -477,6 +581,15 @@ namespace KoreNet.API.Onboarding.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Go Live Readiness.
+        /// </summary>
+        /// <param name="caseId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{caseId}/go-live-readiness")]
         public async Task<IActionResult> GetGoLiveReadiness(string caseId)
         {
@@ -491,6 +604,14 @@ namespace KoreNet.API.Onboarding.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         public async Task<IActionResult> GetMetrics()
         {
@@ -498,6 +619,14 @@ namespace KoreNet.API.Onboarding.Controllers
             return Ok(new { success = true, metrics });
         }
 
+        /// <summary>
+        /// Get Pending Review.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("pending-review")]
         public async Task<IActionResult> GetPendingReview()
         {

@@ -16,12 +16,12 @@ spec:
         prefix: /globalmesh
     route:
     - destination:
-        host: globalmesh-eastus.korenet.cloud
+        host: globalmesh-australiaeast.korenet.cloud
         port:
           number: 443
       weight: 40
     - destination:
-        host: globalmesh-eastus2.korenet.cloud
+        host: globalmesh-australiasoutheast.korenet.cloud
         port:
           number: 443
       weight: 20
@@ -53,10 +53,10 @@ spec:
   - match:
     - headers:
         region:
-          exact: eastus
+          exact: australiaeast
     route:
     - destination:
-        host: api-eastus.korenet.cloud
+        host: api-australiaeast.korenet.cloud
         port:
           number: 443
       weight: 100
@@ -64,10 +64,10 @@ spec:
   - match:
     - headers:
         region:
-          exact: eastus2
+          exact: australiasoutheast
     route:
     - destination:
-        host: api-eastus2.korenet.cloud
+        host: api-australiasoutheast.korenet.cloud
         port:
           number: 443
       weight: 100
@@ -107,12 +107,12 @@ spec:
   
   - route:
     - destination:
-        host: api-eastus.korenet.cloud
+        host: api-australiaeast.korenet.cloud
         port:
           number: 443
       weight: 40
     - destination:
-        host: api-eastus2.korenet.cloud
+        host: api-australiasoutheast.korenet.cloud
         port:
           number: 443
       weight: 20
@@ -204,20 +204,20 @@ metadata:
 data:
   mesh-config.yaml: |
     regions:
-      - name: eastus
+      - name: australiaeast
         primary: true
         weight: 40
         endpoints:
-          api: api-eastus.korenet.cloud
-          globalmesh: globalmesh-eastus.korenet.cloud
-          vault: vault-eastus.korenet.cloud
-      - name: eastus2
+          api: api-australiaeast.korenet.cloud
+          globalmesh: globalmesh-australiaeast.korenet.cloud
+          vault: vault-australiaeast.korenet.cloud
+      - name: australiasoutheast
         primary: false
         weight: 20
         endpoints:
-          api: api-eastus2.korenet.cloud
-          globalmesh: globalmesh-eastus2.korenet.cloud
-          vault: vault-eastus2.korenet.cloud
+          api: api-australiasoutheast.korenet.cloud
+          globalmesh: globalmesh-australiasoutheast.korenet.cloud
+          vault: vault-australiasoutheast.korenet.cloud
       - name: westeurope
         primary: false
         weight: 20
@@ -242,17 +242,17 @@ data:
     
     investec_hub:
       enabled: true
-      primary_region: eastus
+      primary_region: australiaeast
       backup_regions:
-        - eastus2
+        - australiasoutheast
         - westeurope
       
     vaele_bridge:
       enabled: true
       liquidity_pools:
-        - region: eastus
+        - region: australiaeast
           capacity: "500B_EUR"
-        - region: eastus2
+        - region: australiasoutheast
           capacity: "200B_EUR"
         - region: westeurope
           capacity: "300B_EUR"

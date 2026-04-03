@@ -138,6 +138,14 @@ public class PaystackController : ControllerBase
         catch (Exception ex) { _logger.LogError(ex, "Paystack ListBanks failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
 
+    /// <summary>
+    /// Endpoint: health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Paystack", version = "77.7.7", timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "Paystack", checks = new[] { "api", "bearer", "endpoint" }, timestamp = DateTime.UtcNow });
     [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Paystack", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });

@@ -25,6 +25,15 @@ namespace OmniView.Module.Controllers
             _visibilityEngine = visibilityEngine;
         }
 
+        /// <summary>
+        /// Get Dashboard.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("dashboard")]
         public async Task<ActionResult<VisibilityDashboard>> GetDashboard(CancellationToken ct)
         {
@@ -33,6 +42,17 @@ namespace OmniView.Module.Controllers
             return Ok(dashboard);
         }
 
+        /// <summary>
+        /// Reconstruct Visibility.
+        /// </summary>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reconstruct")]
         public async Task<ActionResult<VisibilityReconstructionResult>> ReconstructVisibility(
             [FromQuery] DateTime fromDate,
@@ -44,6 +64,18 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Consolidated Ledger Events.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ledger-events")]
         public async Task<ActionResult> GetConsolidatedLedgerEvents(
             [FromQuery] string vaultId,
@@ -56,6 +88,16 @@ namespace OmniView.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Missing Postings.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("missing-postings")]
         public async Task<ActionResult> GetMissingPostings(
             [FromQuery] string vaultId,
@@ -66,6 +108,16 @@ namespace OmniView.Module.Controllers
             return Ok(postings);
         }
 
+        /// <summary>
+        /// Get Correction Suggestions.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("corrections")]
         public async Task<ActionResult> GetCorrectionSuggestions(
             [FromQuery] string entityId,
@@ -76,6 +128,17 @@ namespace OmniView.Module.Controllers
             return Ok(suggestions);
         }
 
+        /// <summary>
+        /// Anchor Confirmed State.
+        /// </summary>
+        /// <param name="entityId">The unique identifier.</param>
+        /// <param name="entityType">The type classification.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("anchor")]
         public async Task<ActionResult<ChainAnchorResult>> AnchorConfirmedState(
             [FromQuery] string entityId,
@@ -87,6 +150,15 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get System Health.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public async Task<ActionResult<SystemHealthSummary>> GetSystemHealth(CancellationToken ct)
         {

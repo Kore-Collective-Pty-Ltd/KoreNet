@@ -3,15 +3,15 @@
 
 set -euo pipefail
 
-REGIONS=("eastus" "eastus2" "westeurope" "southafricanorth" "westus")
+REGIONS=("australiaeast" "australiasoutheast" "westeurope" "southafricanorth" "westus")
 NODE_COUNT=19
 VM_SIZE_PRIMARY="Standard_B2s"      # 2 vCPUs, fits in quota constraints
 VM_SIZE_FALLBACK="Standard_D2s_v3"  # 2 vCPUs, alternative option
 VM_SIZE_TERTIARY="Standard_DS2_v2"  # 2 vCPUs, legacy option
 
 declare -A REGION_NODE_TARGETS
-REGION_NODE_TARGETS["eastus"]=23        # Current 15 + 8 more B2s (16 vCPUs available in BS family)
-REGION_NODE_TARGETS["eastus2"]=5        # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max
+REGION_NODE_TARGETS["australiaeast"]=23        # Current 15 + 8 more B2s (16 vCPUs available in BS family)
+REGION_NODE_TARGETS["australiasoutheast"]=5        # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max
 REGION_NODE_TARGETS["westeurope"]=5     # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max  
 REGION_NODE_TARGETS["southafricanorth"]=5  # Current 2 + 3 more (6 vCPUs available in BS family)
 REGION_NODE_TARGETS["westus"]=5         # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max
@@ -117,7 +117,7 @@ create_aks_cluster() {
     local target_nodes=${REGION_NODE_TARGETS[$region]}
     
     case $region in
-        "eastus") 
+        "australiaeast") 
             cluster_name="akskoreneet"
             rg_name="korenetprod"
             ;;
@@ -149,7 +149,7 @@ create_aks_cluster() {
             additional_nodes=$((target_nodes - current_nodes))
             log "Need to add $additional_nodes more nodes to reach target of $target_nodes"
             
-            if [ "$region" = "eastus" ]; then
+            if [ "$region" = "australiaeast" ]; then
                 log "Adding B2s nodepool to utilize available BS family quota (16 vCPUs available)..."
                 
                 if az aks nodepool show --resource-group "$rg_name" --cluster-name "$cluster_name" --name nodepool2 >/dev/null 2>&1; then
@@ -251,7 +251,7 @@ deploy_koredoctor() {
     local namespace="korenet"
     
     case $region in
-        "eastus") 
+        "australiaeast") 
             cluster_name="akskoreneet"
             ;;
         "southafricanorth") 
@@ -346,7 +346,7 @@ deploy_umbrella_chart() {
     local values_file="values-$region.yaml"
     
     case $region in
-        "eastus") 
+        "australiaeast") 
             cluster_name="akskoreneet"
             ;;
         "southafricanorth") 
@@ -414,7 +414,7 @@ verify_deployment() {
     local namespace="korenet"
     
     case $region in
-        "eastus") 
+        "australiaeast") 
             cluster_name="akskoreneet"
             ;;
         "southafricanorth") 
@@ -491,7 +491,7 @@ main() {
     for region in "${REGIONS[@]}"; do
         local cluster_name
         case $region in
-            "eastus") cluster_name="akskoreneet" ;;
+            "australiaeast") cluster_name="akskoreneet" ;;
             "southafricanorth") cluster_name="akskoreneet-southafrica" ;;
             "westus") cluster_name="akskoreneet-westus" ;;
             *) cluster_name="akskoreneet-$region" ;;

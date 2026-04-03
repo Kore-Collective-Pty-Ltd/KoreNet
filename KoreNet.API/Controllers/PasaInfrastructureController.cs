@@ -164,6 +164,14 @@ namespace KoreNet.API.Controllers
             return Task.FromResult(result);
         }
 
+        /// <summary>
+        /// Pasa Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/pasa/health")]
         [AllowAnonymous]
         public IActionResult PasaHealth() => Ok(new
@@ -175,6 +183,14 @@ namespace KoreNet.API.Controllers
             timestamp = DateTime.UtcNow
         });
 
+        /// <summary>
+        /// Pasa Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/pasa/readiness")]
         [AllowAnonymous]
         public IActionResult PasaReadiness() => Ok(new { ready = true, service = "PasaInfrastructure", version = "77.7.7", timestamp = DateTime.UtcNow });

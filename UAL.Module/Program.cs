@@ -26,7 +26,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "UAL - Universal Abstraction Layer API",
         Version = "77.7.7",
         Description = "Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services. Military-Sovereign Omniversal Universal Integration."
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 // Add module services

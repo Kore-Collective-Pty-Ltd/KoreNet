@@ -45,6 +45,14 @@ public class CorridorManagementController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Corridors.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     [AllowAnonymous]
     public IActionResult GetCorridors()
@@ -53,6 +61,16 @@ public class CorridorManagementController : ControllerBase
         return Ok(CorridorRegistry.Keys.ToList());
     }
 
+    /// <summary>
+    /// Get Ledger Layer State.
+    /// </summary>
+    /// <param name="corridor">The unique identifier.</param>
+    /// <param name="layer">The layer parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{corridor}/ledger-state/{layer}")]
     [AllowAnonymous]
     public IActionResult GetLedgerLayerState(string corridor, string layer)
@@ -84,6 +102,16 @@ public class CorridorManagementController : ControllerBase
         return Ok(state);
     }
 
+    /// <summary>
+    /// Activate Corridor.
+    /// </summary>
+    /// <param name="corridor">The unique identifier.</param>
+    /// <param name="body">The body parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{corridor}/activate")]
     public IActionResult ActivateCorridor(string corridor, [FromBody] JsonElement body)
     {

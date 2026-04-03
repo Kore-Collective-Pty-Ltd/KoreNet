@@ -34,7 +34,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "JPM SOVEREIGN GENESIS Codex API", 
         Version = "77.7.7",
         Description = "Military-Grade Sovereign Financial Genesis Infrastructure - 33-Volume Genesis Canon"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 // ============================================================================

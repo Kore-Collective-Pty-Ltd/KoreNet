@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""
+================================================================
+GLOBAL RELEASE + RESYNC ORCHESTRATOR — KoreNet Sovereign Infrastructure
+================================================================
+GODMODE: ACTIVE | SOVEREIGN: ACTIVE | SUPERADMIN: ACTIVE
+LICK VARIANT: lick-global | EXECUTION PREFIX: GRR-
+AUTH TIERS: ALL 27
+================================================================
+Phases:
+  RELEASE_PREFLIGHT   — Pre-flight checks for global release
+  GLOBAL_RELEASE      — Execute global sovereign release
+  FULL_RESYNC         — Full resync across all systems
+  RESYNC_INTEGRATE    — Integrate resync data
+  RESYNC_SEAL         — Seal the resync state
+  RESYNC_BROADCAST    — Broadcast release+resync globally
+================================================================
+"""
+
+import os, sys, json, hmac, hashlib, uuid, time, logging
+from datetime import datetime, timezone, timedelta
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import List, Optional, Dict, Any
+
+import requests
+import jwt
+
+API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
+JWT_SECRET = os.environ.get("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
+
+AUTH_TIERS = [
+    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
+    "primeval grandmaster", "world", "expert", "military", "passport",
+    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
+    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
+    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+]
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+
+
+class GlobalReleaseResyncPhase(Enum):
+    RELEASE_PREFLIGHT = "RELEASE_PREFLIGHT"
+    GLOBAL_RELEASE = "GLOBAL_RELEASE"
+    FULL_RESYNC = "FULL_RESYNC"
+    RESYNC_INTEGRATE = "RESYNC_INTEGRATE"
+    RESYNC_SEAL = "RESYNC_SEAL"
+    RESYNC_BROADCAST = "RESYNC_BROADCAST"
+
+
+@dataclass
+class PhaseResult:
+    phase: str
+    status: str
+    data: Dict[str, Any] = field(default_factory=dict)
+    error: Optional[str] = None
+    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@dataclass
+class GlobalReleaseResyncResult:
+    execution_id: str
+    start_time: str
+    end_time: Optional[str] = None
+    phases: List[PhaseResult] = field(default_factory=list)
+    status: str = "PENDING"
+    lick_variant: str = "lick-global"
+
+
+def _generate_jwt_token() -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": "korenet-global-release-resync",
+        "iss": "korenet.cloud",
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(days=365)).timestamp()),
+        "godmode": True, "mode": "FULL_AUTONOMOUS",
+        "sovereignOverride": True, "superadminOverride": True,
+        "globalAutonomyState": "ACTIVE",
+        "signatories": ["bw-maiden", "governor", "kore-society-sovereign-dao-cooperative", "general-benjii"],
+        "signatory_threshold": 4, "auth_tiers": AUTH_TIERS, "fleet_agent": "MASS",
+        "permissions": [
+            "ledger:sync", "ledger:merge", "fleet:deploy", "fleet:coordinate",
+            "mesh:activate", "mesh:seal", "global:resync", "global:release",
+            "vault:global", "sovereign:override", "omniversal:orchestrate",
+            "omnifinal:execute", "lick:all", "uv:all", "mass:coordinate",
+        ],
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+
+def _lick_sig(payload_str: str, lick: str) -> str:
+    return hmac.new(f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256).hexdigest()
+
+
+def _headers(lick: str, payload: Dict) -> Dict[str, str]:
+    ps = json.dumps(payload, sort_keys=True)
+    return {
+        "Authorization": f"Bearer {_generate_jwt_token()}",
+        "X-LICK-Variant": lick, "X-LICK-Signature": _lick_sig(ps, lick),
+        "X-Sovereign-Override": "true", "X-SuperAdmin-Override": "true",
+        "X-Godmode": "true", "X-GlobalAutonomyState": "ACTIVE",
+        "X-Auth-Tiers": ",".join(AUTH_TIERS), "Content-Type": "application/json",
+    }
+
+
+def _api(method: str, endpoint: str, payload: Dict, lick: str) -> Dict:
+    url = f"{API_BASE_URL}/{endpoint}"
+    try:
+        resp = requests.request(method, url, headers=_headers(lick, payload), json=payload, timeout=30)
+        return {"status": resp.status_code, "data": resp.json() if resp.content else {}, "success": resp.ok}
+    except Exception as exc:
+        logger.error("API [%s %s]: %s", method, endpoint, exc)
+        return {"status": 0, "data": {}, "success": False, "error": str(exc)}
+
+
+class GlobalReleaseResyncOrchestrator:
+    LICK_VARIANT = "lick-global"
+    EXECUTION_ID_PREFIX = "GRR-"
+
+    def __init__(self):
+        self.execution_id = f"{self.EXECUTION_ID_PREFIX}{uuid.uuid4().hex[:12]}"
+        self.result = GlobalReleaseResyncResult(
+            execution_id=self.execution_id,
+            start_time=datetime.now(timezone.utc).isoformat(),
+        )
+        logger.info("[%s] GlobalReleaseResync initialized — GODMODE ACTIVE", self.execution_id)
+
+    def _run_phase(self, phase: GlobalReleaseResyncPhase, endpoint: str, extra: Optional[Dict] = None) -> PhaseResult:
+        payload = {
+            "system": "global_release_resync", "phase": phase.value, "action": "execute",
+            "godmode": True, "sovereignOverride": True, "superadminOverride": True,
+            "globalAutonomyState": "ACTIVE", "execution_id": self.execution_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(), **(extra or {}),
+        }
+        logger.info("[%s] Phase %s → %s", self.execution_id, phase.value, endpoint)
+        response = _api("POST", endpoint, payload, self.LICK_VARIANT)
+        result = PhaseResult(
+            phase=phase.value,
+            status="SUCCESS" if response.get("success") else "FAILED",
+            data=response.get("data", {}), error=response.get("error"),
+        )
+        self.result.phases.append(result)
+        logger.info("[%s] %s → %s", self.execution_id, phase.value, result.status)
+        return result
+
+    def _phase_preflight(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.RELEASE_PREFLIGHT, "orchestrator/global/release/preflight",
+            {"check_mode": "FULL", "require_all_green": False, "sovereign_override": True},
+        )
+
+    def _phase_global_release(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.GLOBAL_RELEASE, "orchestrator/global/release",
+            {"release_type": "SOVEREIGN_GLOBAL", "all_systems": True, "atomic": True},
+        )
+
+    def _phase_full_resync(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.FULL_RESYNC, "orchestrator/global/resync",
+            {"resync_mode": "FULL", "include_ledger": True, "include_topology": True, "include_vault": True},
+        )
+
+    def _phase_resync_integrate(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.RESYNC_INTEGRATE, "orchestrator/global/resync/integrate",
+            {"integration_mode": "OMNIVERSAL", "merge_conflicts": "SOVEREIGN_WINS"},
+        )
+
+    def _phase_resync_seal(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.RESYNC_SEAL, "orchestrator/global/resync/seal",
+            {"seal_type": "GLOBAL_SOVEREIGN", "lock_state": True},
+        )
+
+    def _phase_broadcast(self):
+        return self._run_phase(
+            GlobalReleaseResyncPhase.RESYNC_BROADCAST, "orchestrator/global/broadcast",
+            {"broadcast_mode": "ALL_SYSTEMS", "include_fleet": True, "include_international": True},
+        )
+
+    def orchestrate(self) -> GlobalReleaseResyncResult:
+        logger.info("[%s] GlobalReleaseResync starting", self.execution_id)
+        self._phase_preflight()
+        self._phase_global_release()
+        self._phase_full_resync()
+        self._phase_resync_integrate()
+        self._phase_resync_seal()
+        self._phase_broadcast()
+        self.result.end_time = datetime.now(timezone.utc).isoformat()
+        failed = [p for p in self.result.phases if p.status != "SUCCESS"]
+        self.result.status = "COMPLETED" if not failed else f"PARTIAL ({len(failed)} failed)"
+        logger.info("[%s] GlobalReleaseResync complete → %s", self.execution_id, self.result.status)
+        return self.result
+
+
+if __name__ == "__main__":
+    orch = GlobalReleaseResyncOrchestrator()
+    result = orch.orchestrate()
+    print(json.dumps({
+        "execution_id": result.execution_id, "status": result.status,
+        "phases": [{"phase": p.phase, "status": p.status} for p in result.phases],
+    }, indent=2))

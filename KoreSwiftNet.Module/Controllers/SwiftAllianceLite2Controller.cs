@@ -24,6 +24,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         _stablecoinService = stablecoinService;
     }
 
+    /// <summary>
+    /// Convert Swift To Json.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("convert")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(SwiftAllianceLite2JsonResult), 200)]
@@ -39,6 +48,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Convert Swift File.
+    /// </summary>
+    /// <param name="file">The file parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("convert-file")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(SwiftAllianceLite2JsonResult), 200)]
@@ -55,6 +73,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Generate Hash.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("hash")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(HashResult), 200)]
@@ -76,6 +103,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Interact Stablecoin.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("interact")]
     [ProducesResponseType(typeof(StablecoinInteractionResult), 200)]
     [ProducesResponseType(400)]
@@ -88,6 +124,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Broadcast To Endpoint.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast")]
     [ProducesResponseType(typeof(StablecoinBroadcastResult), 200)]
     [ProducesResponseType(400)]
@@ -102,6 +147,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Incorporate Wallet.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("incorporate-wallet")]
     [ProducesResponseType(typeof(WalletIncorporationResult), 200)]
     [ProducesResponseType(400)]
@@ -116,6 +170,15 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Execute Full Pipeline.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("full-pipeline")]
     [ProducesResponseType(typeof(FullPipelineResult), 200)]
     [ProducesResponseType(400)]
@@ -207,6 +270,14 @@ public class SwiftAllianceLite2Controller : ControllerBase
         return Ok(pipelineResult);
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health()

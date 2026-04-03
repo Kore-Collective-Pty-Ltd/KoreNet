@@ -24,7 +24,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet Activation API",
         Version = "77.7.7",
         Description = "Phase 2: Activation State Machine and Posting Enforcement API"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddScoped<KoreNet.Activation.Services.IActivationService, KoreNet.Activation.Services.ActivationService>();

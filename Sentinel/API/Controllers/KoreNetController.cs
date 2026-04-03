@@ -24,6 +24,15 @@ public class KoreNetController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Validate Formula.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     [AllowAnonymous]
     public async Task<IActionResult> ValidateFormula([FromBody] FormulaValidationRequest request)
@@ -89,6 +98,15 @@ public class KoreNetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Formula.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("internal/execute")]
     [Authorize(Policy = "HSM-MFA")]
     public async Task<IActionResult> ExecuteFormula([FromBody] FormulaExecutionRequest request)

@@ -35,6 +35,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             _regulatorService = regulatorService;
         }
 
+        /// <summary>
+        /// Initiate Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> InitiatePayment(
@@ -54,6 +64,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process Swift Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("swift")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> ProcessSwiftPayment(
@@ -73,6 +93,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process Fedwire Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("fedwire")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> ProcessFedwirePayment(
@@ -92,6 +122,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process ACH Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ach")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> ProcessACHPayment(
@@ -111,6 +151,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Process RTP Payment.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("rtp")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> ProcessRTPPayment(
@@ -130,6 +180,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Payment Status.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/status")]
         public async Task<ActionResult<JPMPaymentStatus>> GetPaymentStatus(
             string paymentId,
@@ -141,6 +201,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(status);
         }
 
+        /// <summary>
+        /// Cancel Payment.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/cancel")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<JPMPaymentResult>> CancelPayment(
@@ -160,6 +231,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Batch Process Payments.
+        /// </summary>
+        /// <param name="requests">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("batch")]
         [Authorize(Policy = "JPMSovereign")]
         public async Task<ActionResult<List<JPMPaymentResult>>> BatchProcessPayments(
@@ -172,6 +253,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(results);
         }
 
+        /// <summary>
+        /// Get Payment Visibility.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/visibility")]
         [Authorize(Policy = "OmniViewGodMode")]
         public async Task<ActionResult<OmniViewVisibilityResult>> GetPaymentVisibility(
@@ -184,6 +275,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(visibility);
         }
 
+        /// <summary>
+        /// Get Payment Trace.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/trace")]
         [Authorize(Policy = "OmniViewGodMode")]
         public async Task<ActionResult<OmniViewTraceResult>> GetPaymentTrace(
@@ -197,6 +298,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(trace);
         }
 
+        /// <summary>
+        /// Get APO State.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/apo-state")]
         [Authorize(Policy = "OmniViewGodMode")]
         public async Task<ActionResult<OmniViewAPOStateResult>> GetAPOState(
@@ -209,6 +320,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(apoState);
         }
 
+        /// <summary>
+        /// Generate Cinematic Report.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/cinematic-report")]
         [Authorize(Policy = "OmniViewGodMode")]
         public async Task<ActionResult<OmniViewCinematicResult>> GenerateCinematicReport(
@@ -223,6 +345,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Authorize Payment.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/uvlick/authorize")]
         [Authorize(Policy = "UVLICKEnforcement")]
         public async Task<ActionResult<UVLICKAuthorizationResult>> AuthorizePayment(
@@ -238,6 +371,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Sign Payment.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/uvlick/sign")]
         [Authorize(Policy = "UVLICKEnforcement")]
         public async Task<ActionResult<UVLICKSignatureResult>> SignPayment(
@@ -251,6 +395,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Sovereign Override.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/uvlick/sovereign-override")]
         [Authorize(Policy = "UVLICKEnforcement")]
         public async Task<ActionResult<UVLICKSovereignOverrideResult>> ExecuteSovereignOverride(
@@ -271,6 +426,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Regulator Matrix.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/regulator/matrix")]
         [Authorize(Policy = "RegulatorAccess")]
         public async Task<ActionResult<RegulatorMatrixResult>> GetRegulatorMatrix(
@@ -283,6 +448,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(matrix);
         }
 
+        /// <summary>
+        /// Generate Regulator Report.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/regulator/report")]
         [Authorize(Policy = "RegulatorAccess")]
         public async Task<ActionResult<RegulatorReportResult>> GenerateRegulatorReport(
@@ -298,6 +474,17 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(report);
         }
 
+        /// <summary>
+        /// Submit To Regulator.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="submission">The submission parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{paymentId}/regulator/submit")]
         [Authorize(Policy = "RegulatorAccess")]
         public async Task<ActionResult<RegulatorSubmissionResult>> SubmitToRegulator(
@@ -313,6 +500,16 @@ namespace KoreNet.JPM.Gateway.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Regulator Hologram.
+        /// </summary>
+        /// <param name="paymentId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{paymentId}/regulator/hologram")]
         [Authorize(Policy = "RegulatorAccess")]
         public async Task<ActionResult<RegulatorHologramResult>> GetRegulatorHologram(
