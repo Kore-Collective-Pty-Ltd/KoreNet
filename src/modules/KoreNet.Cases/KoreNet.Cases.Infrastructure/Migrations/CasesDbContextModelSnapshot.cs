@@ -17,7 +17,7 @@ namespace KoreNet.Cases.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.3")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -29,8 +29,10 @@ namespace KoreNet.Cases.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("CaseType")
-                        .HasColumnType("integer")
+                    b.Property<string>("CaseType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("case_type");
 
                     b.Property<DateTime>("CreatedAt")
@@ -53,16 +55,20 @@ namespace KoreNet.Cases.Infrastructure.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("owner");
 
-                    b.Property<int>("Severity")
-                        .HasColumnType("integer")
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("severity");
 
                     b.Property<DateTime?>("SlaDueAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("sla_due_at");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("status");
 
                     b.Property<Guid>("TenantId")
