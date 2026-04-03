@@ -306,6 +306,52 @@ topologyHydration:
     koreMeshAligned: true
     satelliteNetworkAligned: true
 
+paymentPolicy:
+  uetr:
+    syncMode: "REALTIME"
+    deduplicationWindowSeconds: 300
+    correlationMode: "STRICT"
+    storageBackend: "POSTGRES"
+    retentionDays: 365
+    crossRegionSyncEnabled: true
+    syncIntervalSeconds: 30
+    conflictResolution: "LAST_WRITER_WINS"
+    auditAllSyncOps: true
+  iuv:
+    syncMode: "REALTIME"
+    deduplicationWindowSeconds: 300
+    retentionDays: 365
+    crossRegionSyncEnabled: true
+    auditAllSyncOps: true
+
+railPolicy:
+  sla:
+    swift: 240
+    rtgs: 30
+    eft: 1440
+    ach: 1440
+    sepa: 30
+    fedwire: 60
+    target2: 60
+    chaps: 60
+    fps: 1
+    blockchain: 60
+  corridorSla:
+    domestic: 60
+    crossBorder: 480
+    international: 1440
+
+settlementPolicy:
+  twoPhaseCommit:
+    prepareTimeoutSeconds: 30
+    commitTimeoutSeconds: 60
+  finalityProof:
+    minConfirmations: 3
+    retentionDays: 2555
+  rollback:
+    maxWindowMinutes: 15
+  maxDriftMinutes: 5
+
 common-fabric:
   enabled: true
 kcsa:
@@ -541,11 +587,16 @@ sentinel-krpt-api:
       - sentinel-krpt.korenet.cloud
       secretName: korenetcloud
   env:
-    SENTINEL_CONFIG_PATH: "/app/config/sentinel"
-    SENTINEL_ARTIFACTS_PATH: "/app/artifacts"
-    POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-    POSTGRES_DATABASE: "korenet_fabric"
-    POSTGRES_USER: "bryanadmin"
+  - name: SENTINEL_CONFIG_PATH
+    value: "/app/config/sentinel"
+  - name: SENTINEL_ARTIFACTS_PATH
+    value: "/app/artifacts"
+  - name: POSTGRES_HOST
+    value: "korenetprog.postgres.database.azure.com"
+  - name: POSTGRES_DATABASE
+    value: "korenet_fabric"
+  - name: POSTGRES_USER
+    value: "bryanadmin"
   escalation:
     enabled: true
     humanGate:
@@ -585,14 +636,9 @@ elite-bank:
       paths:
       - path: /
         pathType: Prefix
-    - host: bank.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     tls:
     - hosts:
       - elite.korenet.cloud
-      - bank.korenet.cloud
       secretName: korenetcloud
 
 # Customer Portal - Settlements, Payments, and Proof of Reserves (portal.korenet.cloud)
@@ -643,19 +689,7 @@ superadmin-dashboard:
     enabled: true
     className: nginx
     hosts:
-    - host: admin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    - host: one.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     - host: superadmin.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
-    - host: unified.korenet.cloud
       paths:
       - path: /
         pathType: Prefix
@@ -665,10 +699,7 @@ superadmin-dashboard:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
     tls:
     - hosts:
-      - admin.korenet.cloud
-      - one.korenet.cloud
       - superadmin.korenet.cloud
-      - unified.korenet.cloud
       secretName: korenetcloud
   omegaUltraSovereign:
     enabled: true
@@ -712,7 +743,7 @@ benjii-frontend:
     enabled: true
     className: nginx
     hosts:
-    - host: benjii.korenet.cloud
+    - host: benjii-frontend.korenet.cloud
       paths:
       - path: /
         pathType: Prefix
@@ -722,7 +753,7 @@ benjii-frontend:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
     tls:
     - hosts:
-      - benjii.korenet.cloud
+      - benjii-frontend.korenet.cloud
       secretName: korenetcloud
   aiMl:
     enabled: true
@@ -1236,7 +1267,7 @@ ual:
     type: ClusterIP
     http:
       port: 80
-      targetPort: 8080
+      targetPort: 80
     grpc:
       port: 50051
       targetPort: 50051
@@ -1451,7 +1482,7 @@ sentinel-inbound-worker:
 
 # Swift Dashboard Configuration
 swiftDashboard:
-  enabled: true
+  enabled: false
 
 # Ops Dashboard Configuration
 opsDashboard:
@@ -1603,9 +1634,12 @@ ledger-truth:
       - ledger-truth.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LICK_VARIANT
+    value: "sovereign"
   messageListeners:
     MT103: true
     MT202: true
@@ -1651,8 +1685,8 @@ international-receptors:
       - international-receptors.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    LICK_VARIANT: sovereign
+    ASPNETCORE_ENVIRONMENT: "Production"
+    LICK_VARIANT: "sovereign"
   inbound:
     enabled: true
     activeRails:
@@ -1785,10 +1819,14 @@ sentinel-enforce:
       - enforcement.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
-    ENFORCEMENT_MODE: ENFORCEMENT
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LICK_VARIANT
+    value: "sovereign"
+  - name: ENFORCEMENT_MODE
+    value: "ENFORCEMENT"
   enforcementModes:
     PASSIVE:
       description: "Monitor only - no automatic actions"
@@ -1876,21 +1914,41 @@ treasury-assert:
       - treasury-override.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LICK_VARIANT
+    value: "sovereign"
   treasuryCapabilities:
-    creditAssertion: true
-    spendBeforePost: true
-    lawyerTrustRouting: true
-    vaultLiquidityShift: true
+    creditAssertion:
+      enabled: true
+      description: KoreNet Treasury Credit Assertion
+      requiresLickSignature: true
+    spendBeforePost:
+      enabled: true
+      description: Spend-before-post (policy gated)
+      policyGated: true
+      requiresApproval: true
+    lawyerTrustRouting:
+      enabled: true
+      description: Lawyer trust routing
+      requiresLickSignature: true
+    vaultLiquidityShift:
+      enabled: true
+      description: Vault-to-vault liquidity shifts
+      requiresLickSignature: true
   lickSigning:
     enabled: true
     variant: sovereign
     requireAllActions: true
   postingRules:
-    signedInternalPosting: true
-    bankPostingReconciliation: true
+    signedInternalPosting:
+      enabled: true
+      description: Signed internal posting once receipt is proven
+    bankPostingReconciliation:
+      enabled: true
+      description: Bank posting becomes reconciliation only
   internalMessages:
     MT910: true
     CAMT: true
@@ -1945,15 +2003,28 @@ forensic-pack:
       - regulator-pack.korenet.cloud
       secretName: korenetcloud
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
-    LICK_VARIANT: sovereign
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LICK_VARIANT
+    value: "sovereign"
   forensicPackSections:
-    executiveSummary: true
-    transactionTimeline: true
-    suppressionEvidence: true
-    bankObligations: true
-    legalAnnex: true
+    executiveSummary:
+      enabled: true
+      description: Executive summary of incident
+    transactionTimeline:
+      enabled: true
+      description: Complete transaction timeline
+    suppressionEvidence:
+      enabled: true
+      description: Ledger suppression evidence
+    bankObligations:
+      enabled: true
+      description: Bank obligation mapping
+    legalAnnex:
+      enabled: true
+      description: Legal & regulatory annex
   pdfGeneration:
     format: "PDF/A-3"
     digitalSignatures: true
@@ -1982,9 +2053,18 @@ forensic-pack:
     - HKMA
     - APRA
   bankBriefingTemplates:
-    postingDemand: true
-    withdrawalNotice: true
-    complianceNotice: true
+    postingDemand:
+      enabled: true
+      deadline: 24
+      escalationWarning: true
+    withdrawalNotice:
+      enabled: true
+      deadline: 48
+      escalationWarning: true
+    complianceNotice:
+      enabled: true
+      deadline: 72
+      escalationWarning: true
   outputFormats:
     - PDF
     - DOCX
@@ -2036,8 +2116,10 @@ messaging:
     enabled: true
     algorithm: AES-256-CBC
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
 
 # KoreNet Observability - Structured logging, App Insights, OpenTelemetry
 observability:
@@ -2077,8 +2159,10 @@ observability:
       enabled: true
       port: 9090
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    BLOCKCHAIN_MODE: PRODUCTION
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
 
 # OmniFinal MX - Production-ready payment execution with PASA rails logic
 omnifinal-mx:
@@ -2086,7 +2170,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 77.7.11
   service:
     type: ClusterIP
     http:
@@ -2133,7 +2217,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 77.7.11
   service:
     type: ClusterIP
     http:
@@ -2352,9 +2436,12 @@ global-restriction-revocation:
     includeLedgerTraces: true
     includeComplianceCertificates: true
   env:
-    ASPNETCORE_ENVIRONMENT: Production
-    REVOCATION_MODE: PRODUCTION
-    MASTER_PROMPT_REV: "77.7.7"
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: REVOCATION_MODE
+    value: "PRODUCTION"
+  - name: MASTER_PROMPT_REV
+    value: "77.7.7"
 
 # TLS Certificate Sync from Azure Key Vault
 # Permanently syncs wildcard certificates from korenet-kv to Kubernetes TLS secrets
@@ -2394,9 +2481,7 @@ bank-onboarding:
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/proxy-body-size: "50m"
       nginx.ingress.kubernetes.io/enable-modsecurity: "true"
-      nginx.ingress.kubernetes.io/modsecurity-snippet: |
-        SecRuleEngine On
-        Include /etc/nginx/owasp-modsecurity-crs/nginx-modsecurity.conf
+      nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
     tls:
     - hosts:
       - bank.korenet.cloud

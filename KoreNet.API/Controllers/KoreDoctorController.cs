@@ -254,10 +254,32 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreDoctor", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("gateway-override")]
+        public IActionResult SetGatewayOverride([FromBody] GatewayOverrideRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Rail) || string.IsNullOrWhiteSpace(request.Url))
+                return BadRequest(new { success = false, error = "Rail and Url are required" });
+
+            _gatewayResolver.SetGatewayOverride(request.Rail, request.Url, "MANUAL");
+            var state = _gatewayResolver.GetCurrentState();
+            _logger.LogInformation("[KoreDoctor] Gateway override set: Rail={Rail} Url={Url}", request.Rail, request.Url);
+
+            return Ok(new
+            {
+                success = true,
+                rail = request.Rail,
+                url = request.Url,
+                method = "MANUAL",
+                activeOverrides = state.Overrides.Count,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 }
 
     public class DiagnoseRequest { public string Target { get; set; } = "all"; }
     public class HealRequest { public string Component { get; set; } = string.Empty; public string? Action { get; set; } }
+    public class GatewayOverrideRequest { public string Rail { get; set; } = string.Empty; public string Url { get; set; } = string.Empty; }
     public class ScheduleCheckRequest { public string Target { get; set; } = "all"; public int IntervalMinutes { get; set; } 
     }
 }

@@ -20,7 +20,7 @@ Payment Details:
   Settlement    : T+0 Instant
 
 Endpoints used (in order):
-  POST /api/PasaBridge/submit/PayShap   ← primary bank connector
+  POST /api/PasaBridge/submit            ← primary bank connector (body-based, Rail=PayShap)
   POST /api/PasaBridge/submit           ← fallback (body-based rail)
   GET  /api/PasaBridge/health           ← pre-flight health check
   GET  /api/PasaBridge/status/{id}      ← post-submission status poll
@@ -358,41 +358,47 @@ def main():
         logger.info("         Status  : %s", body.get("overallStatus", body.get("OverallStatus", "—")))
         logger.info("         Healthy : %s/%s rails", body.get("healthyRails", "?"), body.get("totalRails", "?"))
 
-    # ── Step 1: submit via bank connector (rail in path) ─────────────────────
-    logger.info("\n[STEP 1] POST /api/PasaBridge/submit/PayShap — bank connector")
+    # ── Step 1: submit via bank connector (rail in body — avoids ToUpperInvariant bug) ──────────
+    logger.info("\n[STEP 1] POST /api/PasaBridge/submit — bank connector (body-based, Rail=PayShap)")
     payload = build_payshap_request(kore_id, uetr)
     logger.info("         Payload: %s", json.dumps(payload, indent=2))
 
-    r1 = call("POST", "/api/PasaBridge/submit/PayShap", payload,
-               label="POST /api/PasaBridge/submit/PayShap")
-    results["steps"].append({"step": 1, "label": "pasa_bridge_submit_path", **r1})
+    r1 = call("POST", "/api/PasaBridge/submit", payload,
+               label="POST /api/PasaBridge/submit")
+    results["steps"].append({"step": 1, "label": "pasa_bridge_submit_body", **r1})
 
     submission_id = None
     if r1["ok"]:
         body = r1["body"]
-        submission_id  = (
-            body.get("submissionId") or
-            body.get("SubmissionId") or
-            (body.get("data") or {}).get("submissionId")
-        )
-        rail_reference = (
-            body.get("railReference") or
-            body.get("RailReference") or
-            (body.get("data") or {}).get("railReference")
-        )
-        results["submission_id"]  = submission_id
-        results["rail_reference"] = rail_reference
-        logger.info("  ✅ Bank connector accepted")
-        logger.info("     SubmissionId  : %s", submission_id)
-        logger.info("     RailReference : %s", rail_reference)
+        body_success = body.get("success", body.get("Success", True))
+        error_msg    = body.get("errorMessage") or body.get("ErrorMessage")
+        if not body_success:
+            logger.error("  ❌ Service rejected submission: %s", error_msg or "unknown error")
+            results["error"] = error_msg
+        else:
+            submission_id  = (
+                body.get("submissionId") or
+                body.get("SubmissionId") or
+                (body.get("data") or {}).get("submissionId")
+            )
+            rail_reference = (
+                body.get("railReference") or
+                body.get("RailReference") or
+                (body.get("data") or {}).get("railReference")
+            )
+            results["submission_id"]  = submission_id
+            results["rail_reference"] = rail_reference
+            logger.info("  ✅ Bank connector accepted")
+            logger.info("     SubmissionId  : %s", submission_id)
+            logger.info("     RailReference : %s", rail_reference)
     else:
-        logger.warning("     Primary path returned HTTP %d — trying body-based fallback", r1["status"])
+        logger.error("  ❌ Bank connector returned HTTP %d", r1["status"])
+        results["error"] = f"HTTP {r1['status']}"
 
-        # ── Step 1b: fallback — submit with rail in body ──────────────────────
-        logger.info("\n[STEP 1b] POST /api/PasaBridge/submit — body-based fallback")
+    if False:  # kept for reference — fallback no longer needed (endpoint is already body-based)
+        # ── Step 1b (retired) ─────────────────────────────────────────────────
         r1b = call("POST", "/api/PasaBridge/submit", payload,
                    label="POST /api/PasaBridge/submit")
-        results["steps"].append({"step": "1b", "label": "pasa_bridge_submit_body", **r1b})
         if r1b["ok"]:
             body = r1b["body"]
             submission_id  = (
@@ -438,8 +444,8 @@ def main():
     logger.info("\n" + "=" * 90)
     logger.info("BANK CONNECTOR EXECUTION SUMMARY")
     logger.info("=" * 90)
-    bridge_ok = any(s.get("ok") for s in results["steps"] if s.get("label","").startswith("pasa_bridge_submit"))
-    status_icon = "✅ SUBMITTED VIA BANK CONNECTOR" if bridge_ok else "⚠️  CONNECTOR UNREACHABLE — CHECK CREDENTIALS / NETWORK"
+    bridge_ok = bool(results.get("submission_id"))
+    status_icon = "✅ SUBMITTED VIA BANK CONNECTOR" if bridge_ok else f"❌ SUBMISSION FAILED — {results.get('error', 'check logs')}"
     logger.info("Result      : %s", status_icon)
     logger.info("KoreID      : %s", kore_id)
     logger.info("UETR        : %s", uetr)

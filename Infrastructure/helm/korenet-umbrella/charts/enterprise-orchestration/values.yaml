@@ -21,14 +21,14 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-  - host: orchestration.korenet.cloud
+  - host: enterprise-orchestration.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
   - secretName: korenet-api-tls
     hosts:
-    - orchestration.korenet.cloud
+    - enterprise-orchestration.korenet.cloud
   backend:
     service:
       name: '{{ include "enterprise-orchestration.fullname" . }}'
