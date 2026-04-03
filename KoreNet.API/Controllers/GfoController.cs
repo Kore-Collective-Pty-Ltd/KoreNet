@@ -21,15 +21,47 @@ public class GfoController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", controller = "GfoController", operations = 21, timestamp = DateTime.UtcNow });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, controller = "GfoController" });
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { controller = "GfoController", operations = 21, lick_variants = 35, uv_modes = 20 });
 
+    /// <summary>
+    /// List Operations.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("operations")]
     public IActionResult ListOperations() => Ok(new {
         total = 21,
@@ -38,6 +70,16 @@ public class GfoController : ControllerBase
         operations = new[] { "GFO_INITIATE", "GFO_VALIDATE", "GFO_AUTHORIZE", "GFO_EXECUTE", "GFO_CONFIRM", "GFO_RECONCILE", "GFO_AUDIT", "GFO_BROADCAST", "GFO_VERIFY", "GFO_FINALIZE", "GFO_SEAL", "GFO_ANCHOR", "GFO_ARCHIVE", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE", "GFO_NOTIFY", "GFO_ESCALATE", "GFO_COMPLETE", "GFO_REPLAY", "BROADCAST_VERIFY" }
     });
 
+    /// <summary>
+    /// Gfo Initiate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-initiate")]
     public async Task<IActionResult> GfoInitiate([FromBody] object request, CancellationToken ct)
     {
@@ -57,6 +99,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Validate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-validate")]
     public async Task<IActionResult> GfoValidate([FromBody] object request, CancellationToken ct)
     {
@@ -76,6 +128,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Authorize.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-authorize")]
     public async Task<IActionResult> GfoAuthorize([FromBody] object request, CancellationToken ct)
     {
@@ -95,6 +157,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-execute")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct)
     {
@@ -114,6 +186,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Confirm.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-confirm")]
     public async Task<IActionResult> GfoConfirm([FromBody] object request, CancellationToken ct)
     {
@@ -133,6 +215,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Reconcile.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-reconcile")]
     public async Task<IActionResult> GfoReconcile([FromBody] object request, CancellationToken ct)
     {
@@ -152,6 +244,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Audit.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-audit")]
     public async Task<IActionResult> GfoAudit([FromBody] object request, CancellationToken ct)
     {
@@ -171,6 +273,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Broadcast.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-broadcast")]
     public async Task<IActionResult> GfoBroadcast([FromBody] object request, CancellationToken ct)
     {
@@ -190,6 +302,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Verify.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-verify")]
     public async Task<IActionResult> GfoVerify([FromBody] object request, CancellationToken ct)
     {
@@ -209,6 +331,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Finalize.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-finalize")]
     public async Task<IActionResult> GfoFinalize([FromBody] object request, CancellationToken ct)
     {
@@ -228,6 +360,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Seal.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-seal")]
     public async Task<IActionResult> GfoSeal([FromBody] object request, CancellationToken ct)
     {
@@ -247,6 +389,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Anchor.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-anchor")]
     public async Task<IActionResult> GfoAnchor([FromBody] object request, CancellationToken ct)
     {
@@ -266,6 +418,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Archive.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-archive")]
     public async Task<IActionResult> GfoArchive([FromBody] object request, CancellationToken ct)
     {
@@ -285,6 +447,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Forced Index Reset.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/forced-index-reset")]
     public async Task<IActionResult> ForcedIndexReset([FromBody] object request, CancellationToken ct)
     {
@@ -304,6 +476,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Forced Node Recalibrate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/forced-node-recalibrate")]
     public async Task<IActionResult> ForcedNodeRecalibrate([FromBody] object request, CancellationToken ct)
     {
@@ -323,6 +505,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Forced Finalize.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/forced-finalize")]
     public async Task<IActionResult> ForcedFinalize([FromBody] object request, CancellationToken ct)
     {
@@ -342,6 +534,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Notify.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-notify")]
     public async Task<IActionResult> GfoNotify([FromBody] object request, CancellationToken ct)
     {
@@ -361,6 +563,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Escalate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-escalate")]
     public async Task<IActionResult> GfoEscalate([FromBody] object request, CancellationToken ct)
     {
@@ -380,6 +592,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Complete.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-complete")]
     public async Task<IActionResult> GfoComplete([FromBody] object request, CancellationToken ct)
     {
@@ -399,6 +621,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Gfo Replay.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/gfo-replay")]
     public async Task<IActionResult> GfoReplay([FromBody] object request, CancellationToken ct)
     {
@@ -418,6 +650,16 @@ public class GfoController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Broadcast Verify.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute/broadcast-verify")]
     public async Task<IActionResult> BroadcastVerify([FromBody] object request, CancellationToken ct)
     {
@@ -437,6 +679,15 @@ public class GfoController : ControllerBase
         });
     }
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -444,6 +695,15 @@ public class GfoController : ControllerBase
             return Ok(new { authenticated = true, variants = variants.Length, service = "Gfo", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -451,9 +711,27 @@ public class GfoController : ControllerBase
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Gfo", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Gfo", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Gfo", timestamp = DateTime.UtcNow });
 

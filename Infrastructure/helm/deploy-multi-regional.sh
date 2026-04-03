@@ -4,7 +4,7 @@
 set -e
 
 echo "=== KORENET MULTI-REGIONAL CLUSTER DEPLOYMENT ==="
-echo "Target: 17 nodes across 4 regions (eastus:6, westeurope:5, southafricanorth:3, eastus2:3)"
+echo "Target: 17 nodes across 4 regions (australiaeast:6, westeurope:5, southafricanorth:3, australiasoutheast:3)"
 echo "Note: Limited by vCPU quotas - will scale up after quota increases"
 
 echo "=== AUTHENTICATING WITH AZURE ==="
@@ -18,11 +18,11 @@ az login --service-principal \
 
 az account set --subscription "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 
-echo "=== CREATING CLUSTER 1: EASTUS (6 NODES) ==="
+echo "=== CREATING CLUSTER 1: australiaeast (6 NODES) ==="
 az aks create \
   --resource-group korenetprod \
-  --name akskoreneet-eastus \
-  --location eastus \
+  --name akskoreneet-australiaeast \
+  --location australiaeast \
   --node-count 6 \
   --min-count 6 \
   --max-count 20 \
@@ -69,11 +69,11 @@ az aks create \
   --tier standard \
   --no-wait
 
-echo "=== CREATING CLUSTER 4: EASTUS2 (3 NODES) ==="
+echo "=== CREATING CLUSTER 4: australiasoutheast (3 NODES) ==="
 az aks create \
   --resource-group korenetprod \
-  --name akskoreneet-eastus2 \
-  --location eastus2 \
+  --name akskoreneet-australiasoutheast \
+  --location australiasoutheast \
   --node-count 3 \
   --min-count 3 \
   --max-count 20 \
@@ -89,28 +89,28 @@ az aks create \
 echo "=== WAITING FOR ALL CLUSTERS TO BE CREATED ==="
 echo "This may take 10-15 minutes..."
 
-az aks wait --resource-group korenetprod --name akskoreneet-eastus --created --timeout 1800
+az aks wait --resource-group korenetprod --name akskoreneet-australiaeast --created --timeout 1800
 az aks wait --resource-group korenetprod --name akskoreneet-westeurope --created --timeout 1800
 az aks wait --resource-group korenetprod --name akskoreneet-southafricanorth --created --timeout 1800
-az aks wait --resource-group korenetprod --name akskoreneet-eastus2 --created --timeout 1800
+az aks wait --resource-group korenetprod --name akskoreneet-australiasoutheast --created --timeout 1800
 
 echo "=== ALL CLUSTERS CREATED SUCCESSFULLY ==="
 echo "Total nodes deployed: 17 (6+5+3+3)"
 
 echo "=== GETTING CLUSTER CREDENTIALS ==="
-az aks get-credentials --resource-group korenetprod --name akskoreneet-eastus --overwrite-existing
+az aks get-credentials --resource-group korenetprod --name akskoreneet-australiaeast --overwrite-existing
 az aks get-credentials --resource-group korenetprod --name akskoreneet-westeurope --overwrite-existing
 az aks get-credentials --resource-group korenetprod --name akskoreneet-southafricanorth --overwrite-existing
-az aks get-credentials --resource-group korenetprod --name akskoreneet-eastus2 --overwrite-existing
+az aks get-credentials --resource-group korenetprod --name akskoreneet-australiasoutheast --overwrite-existing
 
 echo "=== VERIFYING CLUSTER NODE COUNTS ==="
-echo "Eastus cluster nodes:"
-kubectl --context akskoreneet-eastus get nodes --no-headers | wc -l
+echo "australiaeast cluster nodes:"
+kubectl --context akskoreneet-australiaeast get nodes --no-headers | wc -l
 echo "Westeurope cluster nodes:"
 kubectl --context akskoreneet-westeurope get nodes --no-headers | wc -l
 echo "Southafricanorth cluster nodes:"
 kubectl --context akskoreneet-southafricanorth get nodes --no-headers | wc -l
-echo "Eastus2 cluster nodes:"
-kubectl --context akskoreneet-eastus2 get nodes --no-headers | wc -l
+echo "australiasoutheast cluster nodes:"
+kubectl --context akskoreneet-australiasoutheast get nodes --no-headers | wc -l
 
 echo "=== MULTI-REGIONAL CLUSTER DEPLOYMENT COMPLETE ==="

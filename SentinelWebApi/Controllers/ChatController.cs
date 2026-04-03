@@ -22,6 +22,15 @@ public class ChatController : ControllerBase
         _environment = environment;
     }
 
+    /// <summary>
+    /// Send Message.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("send")]
     public async Task<IActionResult> SendMessage([FromBody] ChatRequest request)
     {
@@ -45,6 +54,15 @@ public class ChatController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Intro Video.
+    /// </summary>
+    /// <param name="videoService">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("video/introduction")]
     public async Task<IActionResult> GenerateIntroVideo([FromServices] IVideoGenerationService videoService)
     {
@@ -61,6 +79,15 @@ public class ChatController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Video Status.
+    /// </summary>
+    /// <param name="jobId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("video/status/{jobId}")]
     public IActionResult GetVideoStatus(string jobId)
     {
@@ -94,6 +121,15 @@ public class ChatController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Download Video.
+    /// </summary>
+    /// <param name="jobId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("video/download/{jobId}")]
     public IActionResult DownloadVideo(string jobId)
     {

@@ -18,6 +18,16 @@ namespace KoreVault.CreditReconciliation.Controllers
             _verificationService = verificationService;
         }
 
+        /// <summary>
+        /// Verify Ledger.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="false">The false parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("verify/{transactionId}")]
         public async Task<ActionResult<VerificationResult>> VerifyLedger(
             string transactionId, 
@@ -36,6 +46,14 @@ namespace KoreVault.CreditReconciliation.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         public async Task<ActionResult<DaemonStatus>> GetStatus()
         {
@@ -46,6 +64,14 @@ namespace KoreVault.CreditReconciliation.Controllers
             return Ok(status);
         }
 
+        /// <summary>
+        /// Lock Table.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lock-table")]
         public async Task<ActionResult<object>> LockTable()
         {
@@ -65,6 +91,14 @@ namespace KoreVault.CreditReconciliation.Controllers
             });
         }
 
+        /// <summary>
+        /// Unlock Table.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("unlock-table")]
         public async Task<ActionResult<object>> UnlockTable()
         {
@@ -84,6 +118,15 @@ namespace KoreVault.CreditReconciliation.Controllers
             });
         }
 
+        /// <summary>
+        /// Restart Daemon.
+        /// </summary>
+        /// <param name="true">The true parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("restart")]
         public async Task<ActionResult<object>> RestartDaemon([FromQuery] bool safeMode = true)
         {
@@ -104,6 +147,14 @@ namespace KoreVault.CreditReconciliation.Controllers
             });
         }
 
+        /// <summary>
+        /// Resume AI Feed.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("resume-ai-feed")]
         public async Task<ActionResult<object>> ResumeAIFeed()
         {
@@ -123,6 +174,15 @@ namespace KoreVault.CreditReconciliation.Controllers
             });
         }
 
+        /// <summary>
+        /// Execute Recovery Workflow.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("recovery-workflow")]
         public async Task<ActionResult<object>> ExecuteRecoveryWorkflow([FromBody] RecoveryWorkflowRequest request)
         {

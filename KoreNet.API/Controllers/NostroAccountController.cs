@@ -22,6 +22,16 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Validate Nostro Account.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/nostro/validate")]
         public async Task<IActionResult> ValidateNostroAccount(string vaultId, [FromBody] NostroValidateRequest request)
         {
@@ -57,6 +67,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Assign Nostro Account.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/nostro/assign")]
         public async Task<IActionResult> AssignNostroAccount(string vaultId, [FromBody] NostroAssignRequest request)
         {
@@ -97,6 +117,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Nostro Account Status.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="nostroAccountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{vaultId}/nostro/status")]
         public async Task<IActionResult> GetNostroAccountStatus(string vaultId, [FromQuery] string nostroAccountId)
         {
@@ -141,18 +171,51 @@ namespace KoreNet.API.Controllers
         }
 
     
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "NostroAccount", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "NostroAccount", checks = new[] { "database", "cache", "messaging" } });
 
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "NostroAccount", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -161,6 +224,15 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -169,6 +241,15 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -177,6 +258,15 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
@@ -184,6 +274,15 @@ namespace KoreNet.API.Controllers
     }
 
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {
@@ -206,6 +305,15 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Execute Nostro Funding Deposit.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("funding/deposits")]
         public async Task<IActionResult> ExecuteNostroFundingDeposit([FromBody] NostroFundingDepositsRequest request)
         {
@@ -265,6 +373,16 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Activate Payment Authorization.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{vaultId}/authorizations/payment/activate")]
         public async Task<IActionResult> ActivatePaymentAuthorization(string vaultId, [FromBody] PaymentActivateRequest request)
         {

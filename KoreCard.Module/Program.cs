@@ -36,7 +36,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreCard API",
         Version = "v1",
         Description = "Complete KoreNet Card Issuance and Processing Platform - PCI-DSS Level 1 Compliant"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 var connectionString = builder.Configuration.GetConnectionString("FabricDb") 

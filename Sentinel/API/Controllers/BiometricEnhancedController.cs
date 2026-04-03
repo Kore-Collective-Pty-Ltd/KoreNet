@@ -19,6 +19,15 @@ public class BiometricEnhancedController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Enroll Facial.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("enroll/facial")]
     public async Task<IActionResult> EnrollFacial([FromBody] EnhancedBiometricEnrollmentRequest request)
     {
@@ -35,6 +44,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Enroll Iris.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("enroll/iris")]
     public async Task<IActionResult> EnrollIris([FromBody] EnhancedBiometricEnrollmentRequest request)
     {
@@ -51,6 +69,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Enroll Voice.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("enroll/voice")]
     public async Task<IActionResult> EnrollVoice([FromBody] EnhancedBiometricEnrollmentRequest request)
     {
@@ -67,6 +94,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Enroll Palm Vein.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("enroll/palm-vein")]
     public async Task<IActionResult> EnrollPalmVein([FromBody] EnhancedBiometricEnrollmentRequest request)
     {
@@ -83,6 +119,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Verify Multi Modal.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("verify/multi-modal")]
     public async Task<IActionResult> VerifyMultiModal([FromBody] MultiModalVerificationRequest request)
     {
@@ -105,6 +150,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Perform Liveness Detection.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("liveness-detection")]
     public async Task<IActionResult> PerformLivenessDetection([FromBody] LivenessDetectionRequest request)
     {
@@ -121,6 +175,15 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Detect Deepfake.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deepfake-detection")]
     public async Task<IActionResult> DetectDeepfake([FromBody] DeepfakeDetectionRequest request)
     {
@@ -137,6 +200,14 @@ public class BiometricEnhancedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health()
     {

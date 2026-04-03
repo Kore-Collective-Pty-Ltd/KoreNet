@@ -34,6 +34,16 @@ namespace KoreNet.API.Controllers
             _lickEndpoint = configuration["Lick:Endpoint"] ?? "https://lick.korenet.cloud";
         }
 
+        /// <summary>
+        /// Ingest Bank Ack.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/bank-ack")]
         [AllowAnonymous]
         public async Task<IActionResult> IngestBankAck([FromBody] IngestBankAckRequest request, CancellationToken ct)
@@ -75,6 +85,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Ingest Settlement Confirmation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/settlement-confirmation")]
         [AllowAnonymous]
         public async Task<IActionResult> IngestSettlementConfirmation([FromBody] IngestSettlementConfirmationRequest request, CancellationToken ct)
@@ -117,6 +137,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Ingest Posting Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ingest/posting-visibility")]
         [AllowAnonymous]
         public async Task<IActionResult> IngestPostingVisibility([FromBody] IngestPostingVisibilityRequest request, CancellationToken ct)
@@ -159,6 +189,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Payment Status.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{koreId}/status")]
         [AllowAnonymous]
         public async Task<IActionResult> GetPaymentStatus(string koreId, CancellationToken ct)
@@ -201,6 +241,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Post Credit Pending Queue.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="false">The false parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("queue/post-credit-pending")]
         [AllowAnonymous]
         public async Task<IActionResult> GetPostCreditPendingQueue(
@@ -229,6 +280,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Request Rerun.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{koreId}/rerun-request")]
         [AllowAnonymous]
         public async Task<IActionResult> RequestRerun(string koreId, [FromBody] RerunRequest request, CancellationToken ct)
@@ -319,6 +381,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Resolve Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/triggers/{triggerId}/resolve")]
         [AllowAnonymous]
         public async Task<IActionResult> ResolveTrigger(string triggerId, [FromBody] ResolveTriggerRequest request, CancellationToken ct)
@@ -368,6 +441,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Search Payment By Uetr.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("search/uetr/{uetr}")]
         [AllowAnonymous]
         public async Task<IActionResult> SearchPaymentByUetr(string uetr, CancellationToken ct)
@@ -426,6 +509,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Payment History.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{koreId}/history")]
         [AllowAnonymous]
         public async Task<IActionResult> GetPaymentHistory(string koreId, CancellationToken ct)
@@ -454,6 +547,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Payment Evidences.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{koreId}/evidences")]
         [AllowAnonymous]
         public async Task<IActionResult> GetPaymentEvidences(string koreId, CancellationToken ct)
@@ -483,6 +586,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Active Escalations.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("~/api/sentinel/escalations/active")]
         [AllowAnonymous]
         public async Task<IActionResult> GetActiveEscalations(
@@ -510,6 +623,17 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Acknowledge Escalation.
+        /// </summary>
+        /// <param name="escalationId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("~/api/sentinel/escalations/{escalationId}/acknowledge")]
         [AllowAnonymous]
         public async Task<IActionResult> AcknowledgeEscalation(string escalationId, [FromBody] AcknowledgeEscalationRequest request, CancellationToken ct)
@@ -644,6 +768,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -651,6 +784,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -658,6 +800,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -665,26 +816,68 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "PostSettlement", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "PostSettlement", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "PostSettlement", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "PostSettlement", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });

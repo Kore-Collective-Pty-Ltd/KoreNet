@@ -29,6 +29,14 @@ public class UCCDeedController : ControllerBase
         _structuredLogger = structuredLogger;
     }
 
+    /// <summary>
+    /// Get Recent Deeds.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("recent")]
     [AllowAnonymous] // Allow ledger monitor to fetch without auth
     public async Task<ActionResult<List<UCCDeedOfAssignment>>> GetRecentDeeds([FromQuery] int minutes = 5)
@@ -81,6 +89,14 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get All Deeds.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     public async Task<ActionResult<List<UCCDeedOfAssignment>>> GetAllDeeds()
     {
@@ -96,6 +112,15 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Deed By Id.
+    /// </summary>
+    /// <param name="deedId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{deedId}")]
     public async Task<ActionResult<UCCDeedOfAssignment>> GetDeedById(string deedId)
     {
@@ -115,6 +140,15 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Deed By Filing Number.
+    /// </summary>
+    /// <param name="filingNumber">The filingNumber parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("filing/{filingNumber}")]
     public async Task<ActionResult<UCCDeedOfAssignment>> GetDeedByFilingNumber(string filingNumber)
     {
@@ -134,6 +168,15 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Register Deed.
+    /// </summary>
+    /// <param name="deed">The deed parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost]
     public async Task<ActionResult<UCCDeedOfAssignment>> RegisterDeed([FromBody] UCCDeedOfAssignment deed)
     {
@@ -167,6 +210,16 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Validation Status.
+    /// </summary>
+    /// <param name="deedId">The unique identifier.</param>
+    /// <param name="update">The date value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("{deedId}/validation")]
     [AllowAnonymous] // Allow treasury to update without auth
     public async Task<ActionResult> UpdateValidationStatus(
@@ -202,6 +255,16 @@ public class UCCDeedController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Broadcast Status.
+    /// </summary>
+    /// <param name="deedId">The unique identifier.</param>
+    /// <param name="update">The date value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("{deedId}/broadcast")]
     [AllowAnonymous] // Allow ULL/Ledger to update without auth
     public async Task<ActionResult> UpdateBroadcastStatus(

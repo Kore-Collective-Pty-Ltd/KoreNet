@@ -71,7 +71,7 @@ public partial class DeployViewModel : ObservableObject
     {
         "South Africa North",
         "South Africa West",
-        "East US",
+        "Australia East",
         "West Europe",
         "Southeast Asia"
     };

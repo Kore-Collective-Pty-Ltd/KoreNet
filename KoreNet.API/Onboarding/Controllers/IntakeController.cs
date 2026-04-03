@@ -30,14 +30,41 @@ namespace KoreNet.API.Onboarding.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Bank Apply.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/intake/banks/apply")]
         public Task<IActionResult> BankApply([FromBody] IntakeApplicationRequest request)
             => ProcessIntakeAsync(request, OnboardingEntityType.BANK, new List<OnboardingTargetPlatform> { OnboardingTargetPlatform.KoreNet });
 
+        /// <summary>
+        /// Partner Apply.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/intake/partners/apply")]
         public Task<IActionResult> PartnerApply([FromBody] IntakeApplicationRequest request)
             => ProcessIntakeAsync(request, OnboardingEntityType.PARTNER, new List<OnboardingTargetPlatform> { OnboardingTargetPlatform.KoreNet });
 
+        /// <summary>
+        /// Nation Apply.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/intake/nations/apply")]
         public async Task<IActionResult> NationApply([FromBody] IntakeApplicationRequest request)
         {
@@ -52,6 +79,15 @@ namespace KoreNet.API.Onboarding.Controllers
                 new List<OnboardingTargetPlatform> { OnboardingTargetPlatform.KoreNation });
         }
 
+        /// <summary>
+        /// Entity Apply.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/intake/entities/apply")]
         public Task<IActionResult> EntityApply([FromBody] IntakeApplicationRequest request)
             => ProcessIntakeAsync(request, OnboardingEntityType.ENTITY,

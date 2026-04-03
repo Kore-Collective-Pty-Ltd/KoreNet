@@ -227,7 +227,7 @@ class NetworkSecurityManager:
         resource_group: str,
         nsg_name: str,
         security_rules: List[SecurityRule],
-        location: str = "eastus",
+        location: str = australiaeast,
     ) -> bool:
         """
         Create and configure Network Security Group.
@@ -327,7 +327,7 @@ class NetworkSecurityManager:
 
             # WAF policy configuration
             waf_policy = {
-                "location": "eastus",
+                "location": australiaeast,
                 "policy_settings": {
                     "state": "Enabled",
                     "mode": "Prevention",
@@ -591,7 +591,7 @@ class NetworkSecurityManager:
 
             # Create DDoS protection plan
             ddos_params = {
-                "location": "eastus",
+                "location": australiaeast,
                 "tags": {"Project": "KoreNet", "Protection": "DDoS"},
             }
 
@@ -843,7 +843,7 @@ class NetworkSecurityManager:
 
             for asg_config in asg_configs:
                 asg_params = {
-                    "location": "eastus",
+                    "location": australiaeast,
                     "tags": {"Project": "KoreNet", "Tier": asg_config["description"]},
                 }
 

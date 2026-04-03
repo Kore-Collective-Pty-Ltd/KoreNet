@@ -33,6 +33,15 @@ public class RemyAlchemyController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Execute Erc20Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("erc20-transfer")]
     public async Task<IActionResult> ExecuteErc20Transfer([FromBody] RemyAlchemyErc20TransferRequest request)
     {
@@ -96,6 +105,15 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Eth Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("eth-transfer")]
     public async Task<IActionResult> ExecuteEthTransfer([FromBody] RemyAlchemyEthTransferRequest request)
     {
@@ -157,6 +175,15 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Vale Bridge Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vale-bridge")]
     public async Task<IActionResult> ExecuteValeBridgeTransfer([FromBody] RemyAlchemyValeBridgeRequest request)
     {
@@ -229,6 +256,15 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Erc20Balance.
+    /// </summary>
+    /// <param name="address">The address parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/erc20/{address}")]
     public async Task<IActionResult> GetErc20Balance(string address, [FromQuery] string tokenSymbol = "USDT")
     {
@@ -273,6 +309,15 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Eth Balance.
+    /// </summary>
+    /// <param name="address">The address parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/eth/{address}")]
     public async Task<IActionResult> GetEthBalance(string address)
     {
@@ -304,6 +349,14 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Gas Price.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("gas-price")]
     public async Task<IActionResult> GetGasPrice()
     {
@@ -333,6 +386,15 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Transaction Status.
+    /// </summary>
+    /// <param name="txHash">The txHash parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("transaction/{txHash}")]
     public async Task<IActionResult> GetTransactionStatus(string txHash)
     {
@@ -366,6 +428,14 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public async Task<IActionResult> CheckHealth()
@@ -393,6 +463,14 @@ public class RemyAlchemyController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Configuration.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("config")]
     [AllowAnonymous]
     public IActionResult GetConfiguration()
@@ -434,6 +512,15 @@ public class RemyAlchemyValeBridgeRequest
     public string Currency { get; set; } = string.Empty;
 }
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -441,6 +528,15 @@ public class RemyAlchemyValeBridgeRequest
         return Ok(new { authenticated = true, variants = variants.Length, service = "RemyAlchemy", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -448,6 +544,15 @@ public class RemyAlchemyValeBridgeRequest
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "RemyAlchemy", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -456,18 +561,44 @@ public class RemyAlchemyValeBridgeRequest
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "RemyAlchemy", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "RemyAlchemy", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     [AllowAnonymous]
     public IActionResult Readiness()
@@ -489,6 +620,14 @@ public class RemyAlchemyValeBridgeRequest
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()

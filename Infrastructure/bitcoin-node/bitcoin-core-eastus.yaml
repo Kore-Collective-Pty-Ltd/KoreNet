@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: bitcoin-core-eastus-data
+  name: bitcoin-core-australiaeast-data
   namespace: blockchain
 spec:
   accessModes:
@@ -14,23 +14,23 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: bitcoin-core-eastus
+  name: bitcoin-core-australiaeast
   namespace: blockchain
   labels:
-    app: bitcoin-core-eastus
-    region: eastus
+    app: bitcoin-core-australiaeast
+    region: australiaeast
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: bitcoin-core-eastus
+      app: bitcoin-core-australiaeast
   template:
     metadata:
       labels:
-        app: bitcoin-core-eastus
-        region: eastus
+        app: bitcoin-core-australiaeast
+        region: australiaeast
     spec:
       affinity:
         podAntiAffinity:
@@ -42,7 +42,7 @@ spec:
                 - key: app
                   operator: In
                   values:
-                  - bitcoin-core-eastus
+                  - bitcoin-core-australiaeast
                   - bitcoin-core-southafrica
                   - bitcoin-core-1
               topologyKey: kubernetes.io/hostname
@@ -124,15 +124,15 @@ spec:
       volumes:
       - name: bitcoin-data
         persistentVolumeClaim:
-          claimName: bitcoin-core-eastus-data
+          claimName: bitcoin-core-australiaeast-data
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: bitcoin-core-eastus
+  name: bitcoin-core-australiaeast
   namespace: blockchain
   labels:
-    app: bitcoin-core-eastus
+    app: bitcoin-core-australiaeast
 spec:
   type: ClusterIP
   ports:
@@ -145,4 +145,4 @@ spec:
     protocol: TCP
     name: p2p
   selector:
-    app: bitcoin-core-eastus
+    app: bitcoin-core-australiaeast

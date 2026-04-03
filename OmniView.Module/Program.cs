@@ -25,7 +25,16 @@ builder.Services.AddSwaggerGen(c =>
             Email = "support@korenet.cloud",
             Url = new Uri("https://korenet.cloud")
         }
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddOmniViewServices(builder.Configuration);

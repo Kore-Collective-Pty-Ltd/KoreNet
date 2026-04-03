@@ -19,6 +19,15 @@ public class EmergencyPaymentController : ControllerBase
         _emergencyPaymentService = emergencyPaymentService;
     }
 
+    /// <summary>
+    /// Create Emergency Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("create")]
     public async Task<IActionResult> CreateEmergencyPayment([FromBody] Sentinel.Core.Models.EmergencyPaymentRequest request)
     {
@@ -43,6 +52,16 @@ public class EmergencyPaymentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Emergency Payment.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{paymentId}/approve")]
     public async Task<IActionResult> ApproveEmergencyPayment(Guid paymentId, [FromBody] ApprovalRequest request)
     {
@@ -58,6 +77,15 @@ public class EmergencyPaymentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Emergency Payment.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{paymentId}/execute")]
     public async Task<IActionResult> ExecuteEmergencyPayment(Guid paymentId)
     {
@@ -73,6 +101,14 @@ public class EmergencyPaymentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pending Emergency Payments.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending")]
     public async Task<IActionResult> GetPendingEmergencyPayments()
     {
@@ -88,6 +124,15 @@ public class EmergencyPaymentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Emergency Payment.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{paymentId}")]
     public async Task<IActionResult> GetEmergencyPayment(Guid paymentId)
     {
@@ -107,6 +152,14 @@ public class EmergencyPaymentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public async Task<IActionResult> GetStatus()
     {

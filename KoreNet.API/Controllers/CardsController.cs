@@ -145,6 +145,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -152,6 +161,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Cards", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -159,6 +177,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Cards", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -166,18 +193,45 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Cards", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Cards", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Cards", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Set Production Mode.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/production-mode")]
         public async Task<IActionResult> SetProductionMode([FromBody] CardProductionModeRequest request)
         {
@@ -186,6 +240,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, mode = "PRODUCTION", activatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Reload Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/reload")]
         public async Task<IActionResult> ReloadCard([FromBody] CardReloadRequest request)
         {
@@ -194,6 +257,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, amount = request.Amount, currency = request.Currency ?? "GBP", reloadId = $"RLD-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "RELOADED", reloadedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Release Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/release")]
         public async Task<IActionResult> ReleaseCard([FromBody] CardReleaseRequest request)
         {
@@ -202,6 +274,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, releaseId = $"CRL-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "RELEASED", releasedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Pair Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/pair")]
         public async Task<IActionResult> PairCard([FromBody] CardPairRequest request)
         {
@@ -210,6 +291,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, vaultId = request.VaultId, pairingId = $"CPR-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "PAIRED", pairedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Sync Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/sync")]
         public async Task<IActionResult> SyncCard([FromBody] CardSyncRequest request)
         {
@@ -218,6 +308,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, syncId = $"CSY-{Guid.NewGuid().ToString()[..8].ToUpper()}", targets = new[] { "KoreNetwork", "KorePulse", "ULL", "MasterVault" }, status = "SYNCED", syncedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Initialize Card.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrate/initialize")]
         public async Task<IActionResult> InitializeCard([FromBody] CardInitRequest request)
         {
@@ -226,35 +325,123 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, cardId = request.CardId, initId = $"CIN-{Guid.NewGuid().ToString()[..8].ToUpper()}", features = new { contactless = true, onlinePurchases = true, atmWithdrawals = true, internationalPayments = true, recurringPayments = true, dcvv = true }, status = "INITIALIZED", initializedAt = DateTime.UtcNow.ToString("O") });
         }
 
+        /// <summary>
+        /// Freeze Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/freeze")]
         public async Task<IActionResult> FreezeCard(string cardId) => Ok(new { success = true, cardId, status = "FROZEN", frozenAt = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Unfreeze Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/unfreeze")]
         public async Task<IActionResult> UnfreezeCard(string cardId) => Ok(new { success = true, cardId, status = "ACTIVE", unfrozenAt = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Deactivate Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/deactivate")]
         public async Task<IActionResult> DeactivateCard(string cardId) => Ok(new { success = true, cardId, status = "DEACTIVATED", deactivatedAt = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Replace Card.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/replace")]
         public async Task<IActionResult> ReplaceCard(string cardId) => Ok(new { success = true, oldCardId = cardId, newCardId = $"CARD-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "REPLACEMENT_ISSUED", issuedAt = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Set Card Limits.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/set-limits")]
         public async Task<IActionResult> SetCardLimits(string cardId, [FromBody] CardLimitsRequest request) => Ok(new { success = true, cardId, dailyLimit = request.DailyLimit, monthlyLimit = request.MonthlyLimit, transactionLimit = request.TransactionLimit, currency = request.Currency ?? "GBP", updatedAt = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Get Card Transactions.
+        /// </summary>
+        /// <param name="cardId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{cardId}/transactions")]
         public async Task<IActionResult> GetCardTransactions(string cardId, [FromQuery] int limit = 50) => Ok(new { success = true, cardId, transactions = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// List Cards.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("list")]
         public async Task<IActionResult> ListCards([FromQuery] string? vaultId = null) => Ok(new { success = true, cards = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "Cards", checks = new[] { "database", "cache", "messaging" } });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "Cards", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });

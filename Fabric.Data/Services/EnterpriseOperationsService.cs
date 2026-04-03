@@ -107,7 +107,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "lb-primary-eastus";
+                component.PrimaryNode = "lb-primary-australiaeast";
                 component.ReplicaNodes = new List<string> { "lb-replica-westus", "lb-replica-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -212,7 +212,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "storage-eastus";
+                component.PrimaryNode = "storage-australiaeast";
                 component.ReplicaNodes = new List<string> { "storage-westus", "storage-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -238,7 +238,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "vnet-eastus";
+                component.PrimaryNode = "vnet-australiaeast";
                 component.ReplicaNodes = new List<string> { "vnet-westus", "vnet-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -264,7 +264,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "aks-eastus";
+                component.PrimaryNode = "aks-australiaeast";
                 component.ReplicaNodes = new List<string> { "aks-westus", "aks-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
