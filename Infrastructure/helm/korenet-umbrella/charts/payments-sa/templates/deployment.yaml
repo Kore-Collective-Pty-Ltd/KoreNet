@@ -18,6 +18,10 @@ spec:
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "payments-sa.fullname" . ) }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
       - name: secrets-store
