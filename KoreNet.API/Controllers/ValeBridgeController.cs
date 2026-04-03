@@ -35,6 +35,15 @@ public class ValeBridgeController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Execute Crypto Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("crypto-transfer")]
     public async Task<IActionResult> ExecuteCryptoTransfer([FromBody] ValeCryptoTransferRequest request)
     {
@@ -111,6 +120,15 @@ public class ValeBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Fiat To Crypto.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("fiat-to-crypto")]
     public async Task<IActionResult> ExecuteFiatToCrypto([FromBody] ValeFiatToCryptoRequest request)
     {
@@ -188,6 +206,15 @@ public class ValeBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Transfer Status.
+    /// </summary>
+    /// <param name="transferId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status/{transferId}")]
     public async Task<IActionResult> GetTransferStatus(string transferId)
     {
@@ -226,16 +253,49 @@ public class ValeFiatToCryptoRequest
     public string ToAddress { get; set; } = string.Empty;
 }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", service = "ValeBridge", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "ValeBridge", checks = new[] { "database", "cache", "messaging" } });
 
+    /// <summary>
+    /// Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     public IActionResult Metrics() => Ok(new { service = "ValeBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 
+    /// <summary>
+    /// Lick Authenticate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
     public IActionResult LickAuthenticate([FromBody] object request)
     {
@@ -243,6 +303,15 @@ public class ValeFiatToCryptoRequest
         return Ok(new { authenticated = true, variants = variants.Length, service = "ValeBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Uv Visibility.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
     public IActionResult UvVisibility([FromBody] object request)
     {
@@ -250,6 +319,15 @@ public class ValeFiatToCryptoRequest
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "ValeBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Gfo Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
     public IActionResult GfoExecute([FromBody] object request)
     {
@@ -258,12 +336,30 @@ public class ValeFiatToCryptoRequest
     }
 
 
+    /// <summary>
+    /// Cross Integration Sync.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-integration/sync")]
     public IActionResult CrossIntegrationSync([FromBody] object request)
     {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ValeBridge", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrator Execute.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrator/execute")]
     public IActionResult OrchestratorExecute([FromBody] object request)
     {

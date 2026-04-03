@@ -18,6 +18,17 @@ public sealed class CorridorsController : ControllerBase
         _publisher = publisher;
     }
 
+    /// <summary>
+    /// Score Inputs.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id}/score-inputs")]
     public async Task<IActionResult> ScoreInputs(Guid id, [FromBody] CorridorScoreInputsRequest request, CancellationToken ct)
     {
@@ -37,6 +48,17 @@ public sealed class CorridorsController : ControllerBase
         return Ok(latest);
     }
 
+    /// <summary>
+    /// Telemetry.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{id}/telemetry")]
     public async Task<IActionResult> Telemetry(Guid id, [FromBody] CorridorTelemetryRequest request, CancellationToken ct)
     {
@@ -55,6 +77,16 @@ public sealed class CorridorsController : ControllerBase
         return Ok(new { accepted = true });
     }
 
+    /// <summary>
+    /// Latest Score.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id}/latest-score")]
     public async Task<IActionResult> LatestScore(Guid id, CancellationToken ct)
     {

@@ -32,6 +32,15 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
         }
 
+        /// <summary>
+        /// Authenticate Client.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("authenticate")]
         public async Task<ActionResult<ClientAuthResult>> AuthenticateClient([FromBody] ClientAuthRequest request)
         {
@@ -78,6 +87,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Search Bonds.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/search")]
         public async Task<ActionResult<BondSearchResult>> SearchBonds(
             [FromQuery] string? bondId = null,
@@ -117,6 +134,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Bond Details.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}")]
         public async Task<ActionResult<BondDetails>> GetBondDetails(string bondId)
         {
@@ -139,6 +165,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Call Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/call")]
         public async Task<ActionResult<BondCallResult>> CallBond(string bondId, [FromBody] BondPortalCallRequest request)
         {
@@ -178,6 +214,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Claim Insurance.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/claim")]
         public async Task<ActionResult<InsuranceClaimResult>> ClaimInsurance(string bondId, [FromBody] InsuranceClaimRequest request)
         {
@@ -210,6 +256,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Drawdown Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/drawdown")]
         public async Task<ActionResult<DrawdownResult>> DrawdownBond(string bondId, [FromBody] DrawdownRequest request)
         {
@@ -242,6 +298,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Cede Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/cede")]
         public async Task<ActionResult<CedeResult>> CedeBond(string bondId, [FromBody] CedeRequest request)
         {
@@ -274,6 +340,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Verify Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/verify")]
         public async Task<ActionResult<VerificationResult>> VerifyBond(string bondId)
         {
@@ -299,6 +374,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Tokenize Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/tokenize")]
         public async Task<ActionResult<TokenizationResult>> TokenizeBond(string bondId, [FromBody] TokenizationRequest request)
         {
@@ -331,6 +416,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Trade Bond Tokens.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/trade")]
         public async Task<ActionResult<TradeResult>> TradeBondTokens(string bondId, [FromBody] TradeRequest request)
         {
@@ -364,6 +459,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Return Bond.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/return")]
         public async Task<ActionResult<ReturnResult>> ReturnBond(string bondId, [FromBody] ReturnRequest request)
         {
@@ -396,6 +501,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Bond Documents.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}/documents")]
         public async Task<ActionResult<DocumentListResult>> GetBondDocuments(string bondId)
         {
@@ -413,6 +527,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Download Bond Document.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="documentType">The type classification.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}/documents/{documentType}/pdf")]
         public async Task<ActionResult> DownloadBondDocument(string bondId, string documentType)
         {
@@ -444,6 +568,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Cash Out Tokens.
+        /// </summary>
+        /// <param name="bondId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/cash-out")]
         public async Task<ActionResult<CashOutResult>> CashOutTokens(string bondId, [FromBody] CashOutRequest request)
         {
@@ -477,6 +611,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Kore Chain Acquisition Bond.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-korechain-acquisition-bond")]
         public async Task<ActionResult<BondCreationResult>> CreateKoreChainAcquisitionBond()
         {
@@ -549,18 +691,51 @@ namespace KoreNet.API.Controllers
             return Convert.ToBase64String(tokenBytes);
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "BondPortal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "BondPortal", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "BondPortal", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -568,6 +743,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { authenticated = true, variants = variants.Length, service = "BondPortal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -575,6 +759,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BondPortal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -582,9 +775,27 @@ namespace KoreNet.API.Controllers
             return Ok(new { executed = true, operations = ops.Length, service = "BondPortal", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "BondPortal", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BondPortal", timestamp = DateTime.UtcNow });
 

@@ -19,6 +19,15 @@ public sealed class SaPortfolioController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Snapshot.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("portfolio/snapshot")]
     [ProducesResponseType(typeof(PortfolioSnapshot), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSnapshot(CancellationToken ct)
@@ -27,6 +36,17 @@ public sealed class SaPortfolioController : ControllerBase
         return Ok(snapshot);
     }
 
+    /// <summary>
+    /// Search Transactions.
+    /// </summary>
+    /// <param name="bank">The bank parameter.</param>
+    /// <param name="state">The state parameter.</param>
+    /// <param name="rail">The rail parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("transactions/search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public IActionResult SearchTransactions(
@@ -37,6 +57,15 @@ public sealed class SaPortfolioController : ControllerBase
         return Ok(new { Items = Array.Empty<object>(), Total = 0, Limit = limit, Offset = offset });
     }
 
+    /// <summary>
+    /// Get Transaction Timeline.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("transactions/{id}/timeline")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public IActionResult GetTransactionTimeline(Guid id)

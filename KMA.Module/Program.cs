@@ -128,6 +128,11 @@ namespace KMA.Module
                         // KoreID, Transcendental, KoreVault, PayLockx, PayBlockx, KoreChain, Blockchain, Escrow
                         services.AddSingleton<IParallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator, Parallel20Repeat5OmegaCelestialSovereignQuantumOrchestrator>();
 
+                        // Register South African Payment Compliance Orchestrator
+                        // PASA, BankservAfrica, SARB — EFT, RTC, PayShap, SASWITCH, NAEDO, AEDO, RTGS
+                        // QKD-BB84 quantum handshake modifier — all 18 LICK variants + all 15 UV variants
+                        services.AddScoped<SouthAfricanPaymentComplianceOrchestrator>();
+
                         // Register Celestial Infinity Sovereign Prime Apex Quantum Genesis Totality Orchestrator
                         // Version 77.7.7 - Final State with ALL LICK variants and UV (Universal Visibility) integration
                         // All LICK variants: standard, sovereign, universal, omniversal, passport, symbolic,

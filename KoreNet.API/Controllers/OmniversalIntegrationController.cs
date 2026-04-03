@@ -25,6 +25,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         _configuration = configuration;
     }
 
+    /// <summary>
+    /// Get Tier Definitions.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("tiers")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<TierDefinitionsResponse>> GetTierDefinitions()
@@ -80,6 +88,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Capability Matrix.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("capabilities")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<CapabilityMatrixResponse>> GetCapabilityMatrix()
@@ -128,6 +144,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Vertical Slice.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-vertical-slice")]
     [Authorize(Roles = "settlement.execute,compliance.execute")]
     public async Task<ActionResult<VerticalSliceResponse>> ExecuteVerticalSlice([FromBody] VerticalSliceRequest request)
@@ -181,6 +206,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Integration Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health/integration-matrix")]
     [Authorize(Roles = "core.read")]
     public async Task<ActionResult<IntegrationHealthResponse>> GetIntegrationHealth()
@@ -221,6 +254,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Omniversal.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-omniversal")]
     [Authorize(Roles = "superadmin,governance.override,omniversal.full")]
     public async Task<ActionResult<OmniversalExecutionResponse>> ExecuteOmniversal([FromBody] OmniversalExecutionRequest request)
@@ -269,6 +311,15 @@ public partial class OmniversalIntegrationController : ControllerBase
     }
 
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -276,6 +327,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { authenticated = true, variants = variants.Length, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -283,6 +343,15 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -290,12 +359,30 @@ public partial class OmniversalIntegrationController : ControllerBase
         return Ok(new { executed = true, operations = ops.Length, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "OmniversalIntegration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -303,6 +390,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -317,6 +412,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -338,6 +441,14 @@ public partial class OmniversalIntegrationController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()

@@ -25,6 +25,15 @@ public class AuditAnchorController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Anchor Report.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("anchor")]
     public IActionResult AnchorReport([FromBody] GoLiveAnchorRequest request)
     {
@@ -55,6 +64,15 @@ public class AuditAnchorController : ControllerBase
         return Ok(new { Hash = anchorHash, AnchoredAt = timestamp });
     }
 
+    /// <summary>
+    /// Get Anchor.
+    /// </summary>
+    /// <param name="hash">The hash parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("anchor/{hash}")]
     public IActionResult GetAnchor(string hash)
     {

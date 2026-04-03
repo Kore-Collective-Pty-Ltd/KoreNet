@@ -24,6 +24,14 @@ public class LICKController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get LICK Keys.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("keys")]
     public async Task<IActionResult> GetLICKKeys()
     {
@@ -39,6 +47,15 @@ public class LICKController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate LICK Key.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate")]
     public async Task<IActionResult> GenerateLICKKey([FromBody] GenerateLICKKeyRequest request)
     {
@@ -66,6 +83,15 @@ public class LICKController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Rotate LICK Key.
+    /// </summary>
+    /// <param name="keyId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("rotate/{keyId}")]
     public async Task<IActionResult> RotateLICKKey(string keyId)
     {
@@ -90,6 +116,15 @@ public class LICKController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate LICK Signature.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateLICKSignature([FromBody] ValidateLICKRequest request)
     {
@@ -141,6 +176,15 @@ public class LICKController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Signer Balance.
+    /// </summary>
+    /// <param name="signerId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/{signerId}")]
     public IActionResult GetSignerBalance(Guid signerId)
     {
@@ -163,6 +207,15 @@ public class LICKController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Co Signer Threshold.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-threshold")]
     public IActionResult ValidateCoSignerThreshold([FromBody] CoSignerValidationRequest request)
     {

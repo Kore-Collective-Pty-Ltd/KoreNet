@@ -28,6 +28,15 @@ public class BPERForcedCreditController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Execute Immediate BPER Credit.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-immediate-credit")]
     public async Task<IActionResult> ExecuteImmediateBPERCredit([FromBody] BPERForcedCreditRequest request)
     {
@@ -107,6 +116,15 @@ public class BPERForcedCreditController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Emergency Vault To BPER.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("emergency-vault-to-bper")]
     public async Task<IActionResult> EmergencyVaultToBPER([FromBody] EmergencyBPERTransferRequest request)
     {

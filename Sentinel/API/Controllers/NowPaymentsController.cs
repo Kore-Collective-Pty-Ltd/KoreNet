@@ -35,6 +35,15 @@ public class NowPaymentsController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Transfer USDT.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-usdt")]
     public async Task<IActionResult> TransferUSDT([FromBody] USDTTransferRequest request)
     {
@@ -102,6 +111,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Payment Status.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status/{paymentId}")]
     public async Task<IActionResult> GetPaymentStatus(string paymentId)
     {
@@ -117,6 +135,14 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Handle Webhook.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("webhook")]
     public async Task<IActionResult> HandleWebhook()
     {
@@ -186,6 +212,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer USDT With Override.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-usdt-with-override")]
     public async Task<IActionResult> TransferUSDTWithOverride([FromBody] USDTTransferWithOverrideRequest request)
     {
@@ -236,6 +271,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer5000USDT With Bryan Override.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-5000-usdt-bryan-override")]
     public async Task<IActionResult> Transfer5000USDTWithBryanOverride([FromBody] SimpleTransferRequest request)
     {
@@ -251,6 +295,15 @@ public class NowPaymentsController : ControllerBase
         return await TransferUSDTWithOverride(transferRequest);
     }
 
+    /// <summary>
+    /// Vault To Wallet Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault-to-wallet-transfer")]
     public async Task<IActionResult> VaultToWalletTransfer([FromBody] VaultToWalletTransferRequest request)
     {
@@ -309,6 +362,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer5000USDT From Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-5000-usdt-vault-override")]
     public async Task<IActionResult> Transfer5000USDTFromVault([FromBody] VaultToWalletTransferRequest request)
     {
@@ -319,6 +381,15 @@ public class NowPaymentsController : ControllerBase
         return await VaultToWalletTransfer(request);
     }
 
+    /// <summary>
+    /// Fund Payment.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("fund-payment/{paymentId}")]
     public async Task<IActionResult> FundPayment(string paymentId)
     {
@@ -363,6 +434,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer5000TRC20Forced.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-5000-trc20-forced")]
     public async Task<IActionResult> Transfer5000TRC20Forced([FromBody] TRC20TransferRequest request)
     {
@@ -410,6 +490,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Transfer Multi Currency Forced.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer-multi-currency-forced")]
     public async Task<IActionResult> TransferMultiCurrencyForced([FromBody] MultiCurrencyTransferRequest request)
     {
@@ -465,6 +554,14 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute All Requested Transfers.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-all-requested-transfers")]
     public async Task<IActionResult> ExecuteAllRequestedTransfers()
     {
@@ -584,6 +681,14 @@ public class NowPaymentsController : ControllerBase
                address.Length == 34;
     }
 
+    /// <summary>
+    /// Get Ovex Exchange Rates.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("ovex/exchange-rates")]
     public async Task<IActionResult> GetOvexExchangeRates()
     {
@@ -599,6 +704,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Convert Crypto To Fiat.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ovex/convert")]
     public async Task<IActionResult> ConvertCryptoToFiat([FromBody] OvexConversionRequest request)
     {
@@ -618,6 +732,15 @@ public class NowPaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Production USDT Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute-production-usdt-transfer")]
     public async Task<IActionResult> ExecuteProductionUSDTTransfer([FromBody] ProductionUSDTTransferRequest request)
     {

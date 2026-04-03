@@ -21,6 +21,15 @@ public class IdentityController : ControllerBase
         _lickValidation = lickValidation;
     }
 
+    /// <summary>
+    /// Create User.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("users")]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
     {
@@ -42,6 +51,15 @@ public class IdentityController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Grant Permission.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("permissions/grant")]
     public async Task<IActionResult> GrantPermission([FromBody] GrantPermissionRequest request)
     {
@@ -63,6 +81,15 @@ public class IdentityController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Revoke Permission.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("permissions/revoke")]
     public async Task<IActionResult> RevokePermission([FromBody] RevokePermissionRequest request)
     {
@@ -84,6 +111,15 @@ public class IdentityController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Permissions For Role.
+    /// </summary>
+    /// <param name="role">The role parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("permissions/{role}")]
     public async Task<IActionResult> GetPermissionsForRole(string role)
     {
@@ -99,6 +135,15 @@ public class IdentityController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate User Permission.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateUserPermission([FromBody] ValidatePermissionRequest request)
     {

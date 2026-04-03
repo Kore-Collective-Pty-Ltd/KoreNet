@@ -43,6 +43,15 @@ namespace KoreNet.API.Controllers
             _ovexBitcoinService = ovexBitcoinService;
         }
 
+        /// <summary>
+        /// Vault To Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-vault")]
         [AllowAnonymous]
         public async Task<IActionResult> VaultToVaultTransfer([FromBody] VaultTransferRequest request)
@@ -188,6 +197,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Vault To Account Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-account")]
         [AllowAnonymous]
         public async Task<IActionResult> VaultToAccountTransfer([FromBody] Models.VaultToAccountTransferRequest request)
@@ -270,6 +288,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Ovex Bitcoin Purchase.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ovex-bitcoin")]
         [AllowAnonymous]
         public async Task<IActionResult> OvexBitcoinPurchase([FromBody] OvexBitcoinPurchaseRequest request)
@@ -317,6 +344,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Process Crypto Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto-transfer")]
         public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.HandlerCryptoTransferRequest request)
         {
@@ -344,6 +380,15 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Legacy Crypto Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("crypto-transfer-legacy")]
         [AllowAnonymous]
         public async Task<IActionResult> LegacyCryptoTransfer([FromBody] LegacyCryptoTransferRequest request)
@@ -401,6 +446,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Liquidity Bridge Crypto Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("liquidity-bridge-crypto-transfer")]
         public async Task<IActionResult> LiquidityBridgeCryptoTransfer([FromBody] LiquidityBridgeCryptoTransferRequest request)
         {
@@ -468,6 +522,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Fiat Conversion.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("fiat-conversion")]
         public async Task<IActionResult> FiatConversion([FromBody] FiatConversionRequest request)
         {
@@ -487,6 +550,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Lick Extraction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick-extraction")]
         public async Task<IActionResult> LickExtraction([FromBody] LickExtractionRequest request)
         {
@@ -505,6 +577,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Transfer Status.
+        /// </summary>
+        /// <param name="transferId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status/{transferId}")]
         [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> GetTransferStatus(string transferId)
@@ -533,6 +614,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Download Mt103Pdf.
+        /// </summary>
+        /// <param name="transferId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("nostro/{transferId}/mt103-pdf")]
         [Authorize(Policy = "PdfView")]
         public async Task<IActionResult> DownloadMt103Pdf([FromRoute] string transferId, CancellationToken ct)
@@ -557,6 +648,15 @@ namespace KoreNet.API.Controllers
             return File(stream, "application/pdf", fileName);
         }
 
+        /// <summary>
+        /// Regenerate Mt103Pdf.
+        /// </summary>
+        /// <param name="transferId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("nostro/{transferId}/mt103-pdf")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> RegenerateMt103Pdf([FromRoute] string transferId)
@@ -584,6 +684,14 @@ namespace KoreNet.API.Controllers
             return Accepted(new { status = "queued", message = res.message });
         }
 
+        /// <summary>
+        /// Test Auth.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
         {
@@ -609,6 +717,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Wise Euro Account Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("wise-euro-account")]
         public async Task<IActionResult> WiseEuroAccountTransfer([FromBody] Models.WiseBusinessTransferRequest request)
         {
@@ -637,6 +754,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Wise Gbp Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("wise-gbp")]
         public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBeneficiaryRequest request)
         {
@@ -686,6 +812,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Callable Bond With Absa Drawdown.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-callable-bond-with-absa-drawdown")]
         public async Task<IActionResult> CreateCallableBondWithAbsaDrawdown([FromBody] CallableBondAbsaDrawdownRequest request)
         {
@@ -816,6 +951,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Star Fresh Exports.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-star-fresh-exports")]
         public async Task<IActionResult> CreateSovereignSuretyBondStarFreshExports()
         {
@@ -980,6 +1123,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Process Nostro Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("nostro-transfer")]
         public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
         {
@@ -1050,6 +1202,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Awan Property.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-awan-property")]
         public async Task<IActionResult> CreateSovereignSuretyBondAwanProperty()
         {
@@ -1199,6 +1359,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Muzisat.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-muzisat")]
         public async Task<IActionResult> CreateSovereignSuretyBondMuzisat()
         {
@@ -1343,6 +1511,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Tocapitec.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-tocapitec")]
         public async Task<IActionResult> CreateSovereignSuretyBondTocapitec()
         {
@@ -1491,6 +1667,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Dixon Bloemendal.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-dixon-bloemendal")]
         public async Task<IActionResult> CreateSovereignSuretyBondDixonBloemendal()
         {
@@ -1666,6 +1850,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Test Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("test-vault-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
@@ -1704,6 +1897,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Reinitialize Absa Vault.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("reinitialize-absa-vault")]
         public async Task<IActionResult> ReinitializeAbsaVault([FromBody] Models.AbsaVaultReinitializationRequest request = null)
         {
@@ -1760,6 +1962,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Test Hamilton Reserve Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("test-hamilton-reserve")]
         [AllowAnonymous]
         public async Task<IActionResult> TestHamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
@@ -1822,6 +2033,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Initiate Transfer With Approval.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("initiate-with-approval")]
         public async Task<IActionResult> InitiateTransferWithApproval([FromBody] KoreNet.API.Models.PaymentInitiationRequest request)
         {
@@ -1962,6 +2182,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Vault To Bank Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("vault-to-bank")]
         [AllowAnonymous]
         public async Task<IActionResult> VaultToBankTransfer([FromBody] VaultToBankTransferRequest request)
@@ -1990,6 +2219,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Hamilton Reserve Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("hamilton-reserve")]
         [AllowAnonymous]
         public async Task<IActionResult> HamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
@@ -2037,6 +2275,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// ABSA Settlement.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("absa-settlement")]
         public async Task<IActionResult> ABSASettlement([FromBody] Models.ABSASettlementRequest request)
         {
@@ -2075,6 +2322,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Capitec Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("capitec-transfer")]
         public async Task<IActionResult> CapitecTransfer([FromBody] CapitecTransferRequest request)
         {
@@ -2119,6 +2375,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Test Capitec Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("test-capitec-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> TestCapitecTransfer([FromBody] CapitecTransferRequest request)
@@ -2167,6 +2432,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Bitcoin Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bitcoin-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> BitcoinTransfer([FromBody] BitcoinTransferRequest request)
@@ -2198,6 +2472,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Paired Bank Accounts.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("bank-accounts/{vaultId}")]
         public async Task<IActionResult> GetPairedBankAccounts(string vaultId)
         {
@@ -2212,6 +2495,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Pair Bank Account.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("pair-bank-account")]
         public async Task<IActionResult> PairBankAccount([FromBody] BankAccountPairingRequest request)
         {
@@ -2237,6 +2529,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// HSBC Vault Dissolution.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("hsbc-vault-dissolution")]
         [AllowAnonymous]
         public async Task<IActionResult> HSBCVaultDissolution([FromBody] HSBCVaultDissolutionRequest request)
@@ -2271,6 +2572,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Sasfin Treasury Dissolution.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sasfin-treasury-dissolution")]
         [Authorize]
         public async Task<IActionResult> SasfinTreasuryDissolution([FromBody] SasfinTreasuryDissolutionRequest request)
@@ -2312,6 +2622,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Straight Bank Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("straight-bank-transfer")]
         public async Task<IActionResult> StraightBankTransfer([FromBody] StraightBankTransferRequest request)
         {
@@ -2366,6 +2685,15 @@ namespace KoreNet.API.Controllers
                    validAccounts[accountNumber] == accountName;
         }
 
+        /// <summary>
+        /// Absa From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("absa-from-vault")]
         [AllowAnonymous]
         public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
@@ -2396,6 +2724,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Nedbank From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("nedbank-from-vault")]
         public async Task<IActionResult> NedbankFromVaultTransfer([FromBody] Models.NedbankFromVaultTransferRequest request)
         {
@@ -2425,6 +2762,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Tymebank From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("tymebank-from-vault")]
         public async Task<IActionResult> TymebankFromVaultTransfer([FromBody] Models.TymebankFromVaultTransferRequest request)
         {
@@ -2454,6 +2800,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// African Bank From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("africanbank-from-vault")]
         public async Task<IActionResult> AfricanBankFromVaultTransfer([FromBody] Models.AfricanBankFromVaultTransferRequest request)
         {
@@ -2483,6 +2838,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Ithala From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ithala-from-vault")]
         public async Task<IActionResult> IthalaFromVaultTransfer([FromBody] Models.IthalaFromVaultTransferRequest request)
         {
@@ -2512,6 +2876,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Fnb From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("fnb-from-vault")]
         [AllowAnonymous]
         public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
@@ -2542,6 +2915,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Capitec From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("capitec-from-vault")]
         public async Task<IActionResult> CapitecFromVaultTransfer([FromBody] Models.CapitecFromVaultTransferRequest request)
         {
@@ -2571,6 +2953,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Stanlib From Vault Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("stanlib-from-vault")]
         public async Task<IActionResult> StanlibFromVaultTransfer([FromBody] Models.StanlibFromVaultTransferRequest request)
         {
@@ -2600,6 +2991,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Pay Williams Hunt8500000ZAR.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("pay-williams-hunt-8500000-zar")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
@@ -2646,6 +3045,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Process Wilko Accounting Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("standard-bank-wilko-accounting")]
         [AllowAnonymous]
         public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
@@ -2734,6 +3142,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Infinite Power Solutions.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-infinite-power-solutions")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondInfinitePowerSolutions()
@@ -2852,6 +3268,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Cis Chase.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-cis-chase-2b-usd")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondCisChase()
@@ -2937,6 +3361,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Promissory Bond Cis Chase.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-promissory-bond-cis-chase-1b-usd")]
         [AllowAnonymous]
         public async Task<IActionResult> CreatePromissoryBondCisChase()
@@ -3027,6 +3459,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Bet El Billionaires.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-bet-el-billionaires")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondBetElBillionaires()
@@ -3145,6 +3585,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Advocate Basson.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-advocate-basson")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondAdvocateBasson()
@@ -3263,6 +3711,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond B Riley.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-b-riley")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondBRiley()
@@ -3381,6 +3837,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond B Maiden.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-b-maiden")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondBMaiden()
@@ -3499,6 +3963,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Luke Lee.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-luke-lee")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondLukeLee()
@@ -3617,6 +4089,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond General Benjii.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-general-benjii")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondGeneralBenjii()
@@ -3735,6 +4215,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Denzil Thomas.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-denzil-thomas")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondDenzilThomas()
@@ -3854,6 +4342,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Latham Dixon.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-latham-dixon")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondLathamDixon()
@@ -3972,6 +4468,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Brian Esposito.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-brian-esposito")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondBrianEsposito()
@@ -4092,6 +4596,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond S Moyo.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-s-moyo")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondSMoyo()
@@ -4198,6 +4710,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Jesse Brookes.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-jesse-brookes")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondJesseBrookes()
@@ -4346,6 +4866,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Manny Potes.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-manny-potes")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondMannyPotes()
@@ -4475,6 +5003,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Mensah.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-mensah")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondMensah()
@@ -4592,6 +5128,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Media Law Group.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-media-law-group")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondMediaLawGroup()
@@ -4721,6 +5265,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Ambient Morrison Connect.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-ambient-morrison-connect")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondAmbientMorrisonConnect()
@@ -4837,6 +5389,15 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+        /// <summary>
+        /// Create10M Callable Bond.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-10m-callable-bond")]
         [AllowAnonymous]
         public async Task<IActionResult> Create10MCallableBond([FromBody] Models.CallableBondRequest request)
@@ -4961,6 +5522,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Sovereign Surety Bond Mfundo Nela.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-sovereign-surety-bond-mfundo-nela")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondMfundoNela()
@@ -5091,6 +5660,15 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Call Sovereign Surety Bond.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("call-sovereign-surety-bond")]
         [AllowAnonymous]
         public async Task<IActionResult> CallSovereignSuretyBond([FromBody] Models.BondCallRequest request)
@@ -5358,6 +5936,14 @@ namespace KoreNet.API.Controllers
 
 
 
+        /// <summary>
+        /// Sync Capitec Vault With Bank.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sync-capitec-vault-with-bank")]
         public async Task<IActionResult> SyncCapitecVaultWithBank()
         {
@@ -5399,6 +5985,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create100M Usd Surety Bond Infinite Power Systems.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-100m-usd-surety-bond-infinite-power-systems")]
         [AllowAnonymous]
         public async Task<IActionResult> Create100MUsdSuretyBondInfinitePowerSystems()
@@ -5510,6 +6104,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Bryan Maiden FNB Drawdown.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-bryan-maiden-fnb-drawdown")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteBryanMaidenFNBDrawdown()
@@ -5595,6 +6197,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create100M Usd Surety Bond Media Law Group.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-100m-usd-surety-bond-media-law-group")]
         [AllowAnonymous]
         public async Task<IActionResult> Create100MUsdSuretyBondMediaLawGroup()
@@ -5741,6 +6351,15 @@ namespace KoreNet.API.Controllers
             public DateTime RegisteredAt { get; set; }
         }
 
+        /// <summary>
+        /// Iban Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("iban-transfer")]
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> IbanTransfer([FromBody] IbanTransferRequest request)
@@ -5811,6 +6430,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Iban.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("iban/validate")]
         [AllowAnonymous]
         public async Task<IActionResult> ValidateIban([FromBody] IbanValidationRequest request)
@@ -5827,6 +6455,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Bic.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("bic/validate")]
         [AllowAnonymous]
         public async Task<IActionResult> ValidateBic([FromBody] BicValidationRequest request)
@@ -5843,6 +6480,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Transfer.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteTransfer([FromBody] S2SIbanTransferRequest request)
@@ -6222,6 +6868,14 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -6235,6 +6889,14 @@ namespace KoreNet.API.Controllers
         });
         }
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -6247,6 +6909,14 @@ namespace KoreNet.API.Controllers
         });
         }
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -6261,6 +6931,14 @@ namespace KoreNet.API.Controllers
         });
         }
 
+        /// <summary>
+        /// Get Cross Integration Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cross-integration/status")]
         [AllowAnonymous]
         public IActionResult GetCrossIntegrationStatus()
@@ -6283,6 +6961,15 @@ namespace KoreNet.API.Controllers
         });
         }
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -6290,6 +6977,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "Transfer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -6297,6 +6993,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Transfer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -6304,12 +7009,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "Transfer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Transfer", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {

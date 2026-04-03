@@ -16,7 +16,16 @@ builder.Services.AddSwaggerGen(c =>
         Title = "Emirates Islamic Bank Module API",
         Version = "v1",
         Description = "Direct settlement API for Emirates Islamic Bank - NO Universal Settlement support"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 // Add HTTP client factory

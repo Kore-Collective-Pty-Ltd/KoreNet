@@ -14,6 +14,16 @@ public sealed class GliController : ControllerBase
         _repo = repo;
     }
 
+    /// <summary>
+    /// Latest Delta.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id}/latest-delta")]
     public async Task<IActionResult> LatestDelta(string id, CancellationToken ct)
     {
@@ -22,6 +32,16 @@ public sealed class GliController : ControllerBase
         return Ok(delta);
     }
 
+    /// <summary>
+    /// Visibility.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{id}/visibility")]
     public async Task<IActionResult> Visibility(string id, CancellationToken ct)
     {

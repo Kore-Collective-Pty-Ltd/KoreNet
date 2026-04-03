@@ -3,7 +3,7 @@
 # Usage: ./scripts/deploy_koreid_deals_multi_cluster.sh [SUPERADMIN_TOKEN]
 #
 # Clusters:
-#   1. akskoreneet          (eastus)         — deals.korenet.cloud       [primary]
+#   1. akskoreneet          (australiaeast)  — deals.korenet.cloud       [primary]
 #   2. akskoreneet-westeurope (westeurope)   — deals-eu.korenet.cloud
 #   3. akskoreneet-southafricanorth (southafricanorth) — deals-af.korenet.cloud
 #   4. akskorenetasia       (southeastasia)  — deals-asia.korenet.cloud
@@ -99,7 +99,7 @@ done
 echo "=== Deployment complete ==="
 echo ""
 echo "Cluster topology:"
-echo "  1. akskoreneet          (eastus)           → https://deals.korenet.cloud"
+echo "  1. akskoreneet          (australiaeast)    → https://deals.korenet.cloud"
 echo "  2. akskoreneet-westeurope (westeurope)     → https://deals-eu.korenet.cloud"
 echo "  3. akskoreneet-southafricanorth (southafricanorth) → https://deals-af.korenet.cloud"
 echo "  4. akskorenetasia       (southeastasia)    → https://deals-asia.korenet.cloud"

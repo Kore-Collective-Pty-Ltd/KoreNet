@@ -26,6 +26,16 @@ public class SecurityMonitoringController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Key Vault Access Logs.
+    /// </summary>
+    /// <param name="null">The null parameter.</param>
+    /// <param name="null">The null parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("keyvault/access-logs")]
     public async Task<ActionResult<List<KeyVaultAccessLog>>> GetKeyVaultAccessLogs(
         [FromQuery] DateTime? fromDate = null,
@@ -53,6 +63,14 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Key Vault Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("keyvault/health")]
     public async Task<ActionResult<KeyVaultHealthStatus>> GetKeyVaultHealth()
     {
@@ -75,6 +93,14 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Secret Rotation Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("secrets/rotation-status")]
     public async Task<ActionResult<List<SecretRotationStatus>>> GetSecretRotationStatus()
     {
@@ -97,6 +123,15 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Trigger Secret Rotation.
+    /// </summary>
+    /// <param name="secretName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("secrets/{secretName}/rotate")]
     public async Task<ActionResult> TriggerSecretRotation(string secretName)
     {
@@ -126,6 +161,15 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Rotate Api Key.
+    /// </summary>
+    /// <param name="keyId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api-keys/{keyId}/rotate")]
     public async Task<ActionResult> RotateApiKey(string keyId)
     {
@@ -147,6 +191,15 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Rotate LICK Key.
+    /// </summary>
+    /// <param name="keyId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick-keys/{keyId}/rotate")]
     public async Task<ActionResult> RotateLICKKey(string keyId)
     {
@@ -168,6 +221,16 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Perform Audit Integrity Check.
+    /// </summary>
+    /// <param name="null">The null parameter.</param>
+    /// <param name="null">The null parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("audit/integrity-check")]
     public async Task<ActionResult> PerformAuditIntegrityCheck(
         [FromQuery] DateTime? fromDate = null,
@@ -209,6 +272,14 @@ public class SecurityMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Compliance Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("compliance/status")]
     public async Task<ActionResult> GetComplianceStatus()
     {

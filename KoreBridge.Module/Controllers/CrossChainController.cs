@@ -29,6 +29,16 @@ public class CrossChainController : ControllerBase
         _anchoringService = anchoringService;
     }
 
+    /// <summary>
+    /// Execute Cross Chain Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer")]
     public async Task<ActionResult<OrchestrationResult>> ExecuteCrossChainTransfer(
         [FromBody] CrossChainTransferRequest request,
@@ -44,6 +54,16 @@ public class CrossChainController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Anchor Transaction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("anchor")]
     public async Task<ActionResult<AnchoringResult>> AnchorTransaction(
         [FromBody] AnchorTransactionRequest request,
@@ -67,6 +87,16 @@ public class CrossChainController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Broadcast To Explorers.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("broadcast")]
     public async Task<ActionResult<BroadcastResult>> BroadcastToExplorers(
         [FromBody] BroadcastRequest request,
@@ -86,6 +116,16 @@ public class CrossChainController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Validate Transaction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<ActionResult<ValidationResult>> ValidateTransaction(
         [FromBody] ValidateTransactionRequest request,
@@ -104,6 +144,16 @@ public class CrossChainController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Monitor Cross Chain Transaction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("monitor")]
     public async Task<ActionResult<MonitoringResult>> MonitorCrossChainTransaction(
         [FromBody] MonitorRequest request,
@@ -122,6 +172,15 @@ public class CrossChainController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Explorer Info.
+    /// </summary>
+    /// <param name="chain">The chain parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("explorers/{chain}")]
     public ActionResult<ExplorerInfo> GetExplorerInfo(string chain)
     {
@@ -150,6 +209,14 @@ public class CrossChainController : ControllerBase
             SupportsKoreNetAnchoring: true));
     }
 
+    /// <summary>
+    /// Get Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public ActionResult<HealthResponse> GetHealth()
     {

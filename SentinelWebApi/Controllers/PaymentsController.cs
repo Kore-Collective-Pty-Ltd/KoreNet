@@ -27,6 +27,15 @@ public class PaymentsController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Process Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("process")]
     public async Task<IActionResult> ProcessPayment([FromBody] PaymentRequest request)
     {
@@ -79,6 +88,15 @@ public class PaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("approve")]
     public async Task<IActionResult> ApprovePayment([FromBody] PaymentApprovalRequest request)
     {
@@ -134,6 +152,14 @@ public class PaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pending Approvals.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending-approvals")]
     public async Task<IActionResult> GetPendingApprovals()
     {
@@ -174,6 +200,16 @@ public class PaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Reject Payment.
+    /// </summary>
+    /// <param name="paymentId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("reject/{paymentId}")]
     public async Task<IActionResult> RejectPayment(string paymentId, [FromBody] PaymentRejectionRequest request)
     {
@@ -196,6 +232,15 @@ public class PaymentsController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Transaction.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("transactions/{id}")]
     public async Task<IActionResult> GetTransaction(Guid id)
     {
@@ -211,6 +256,14 @@ public class PaymentsController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Get Payment Monitoring.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("monitoring")]
     public async Task<IActionResult> GetPaymentMonitoring()
     {
@@ -250,6 +303,15 @@ public class PaymentsController : ControllerBase
         return true;
     }
 
+    /// <summary>
+    /// Process SEPA Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sepa")]
     public async Task<IActionResult> ProcessSEPAPayment([FromBody] SEPAPaymentRequest request)
     {

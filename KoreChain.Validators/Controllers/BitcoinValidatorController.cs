@@ -19,6 +19,15 @@ namespace KoreChain.Validators.Controllers
             _bitcoinNodeService = bitcoinNodeService;
         }
 
+        /// <summary>
+        /// Create Transaction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("create-transaction")]
         public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionRequest request)
         {
@@ -37,6 +46,15 @@ namespace KoreChain.Validators.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Validate Transaction.
+        /// </summary>
+        /// <param name="txHash">The txHash parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("validate-transaction/{txHash}")]
         public async Task<IActionResult> ValidateTransaction(string txHash)
         {
@@ -55,6 +73,14 @@ namespace KoreChain.Validators.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public async Task<IActionResult> GetHealth()
         {
@@ -69,6 +95,14 @@ namespace KoreChain.Validators.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Node Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("node/status")]
         public async Task<IActionResult> GetNodeStatus()
         {
@@ -106,6 +140,15 @@ namespace KoreChain.Validators.Controllers
             }
         }
 
+        /// <summary>
+        /// Send Raw Transaction.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("send-raw-transaction")]
         public async Task<IActionResult> SendRawTransaction([FromBody] SendRawTransactionRequest request)
         {
