@@ -5,7 +5,7 @@ set -euo pipefail
 # It detects this VM's public IP and fetches GitHub meta CIDRs, then prints az commands (idempotent by unique rule names).
 # Validate and run the printed commands in your environment with az login and correct subscription/resource group/NSG names.
 
-RG="${AZ_RESOURCE_GROUP:-MC_KoreNet-RG_korenet-cluster_eastus}"
+RG="${AZ_RESOURCE_GROUP:-MC_KoreNet-RG_korenet-cluster_australiaeast}"
 NSG="${AZ_NSG_NAME:-aks-agentpool-30761937-nsg}"
 PRIORITY_START="${AZ_NSG_PRIORITY_START:-3000}"
 

@@ -47,7 +47,7 @@ print_status "Deploying Azure infrastructure with Bicep..."
 az deployment group create \
     --resource-group $RESOURCE_GROUP \
     --template-file Infrastructure/bicep/acquisition-bond-infrastructure.bicep \
-    --parameters location=eastus \
+    --parameters location=australiaeast \
     --parameters environment=production
 
 print_status "Building Docker image for acquisition bond service..."

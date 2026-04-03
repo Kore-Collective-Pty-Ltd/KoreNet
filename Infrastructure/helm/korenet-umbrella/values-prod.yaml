@@ -5,11 +5,11 @@
 namespace: korenet-umbrella
 
 images:
-  api: korenetsacr.azurecr.io/umbrella-api:77.7.7
-  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.7
-  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.7
-  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
-  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
+  api: korenetsacr.azurecr.io/umbrella-api:77.7.11
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.11
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.11
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.11
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.11
 
 replicaCounts:
   api: 2

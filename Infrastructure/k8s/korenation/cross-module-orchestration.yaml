@@ -101,15 +101,15 @@ data:
         "nvidia_ai_foundry": {
           "endpoint": "http://nvidia-ai-foundry.nvidia-ai-foundry:8000",
           "models": {
-            "llama3_70b": {
+            "llama_3_3_70b": {
               "use_cases": ["natural_language_processing", "decision_support", "policy_generation"],
               "integration_modules": ["Benjii", "Livinci", "KoreRouter", "SymbolicReasoning"]
             },
-            "mistral_7b": {
+            "mistral_large_2411": {
               "use_cases": ["code_generation", "technical_analysis", "system_optimization"],
               "integration_modules": ["KoreDoctor", "Morrison", "E2EMonitoring"]
             },
-            "codellama_34b": {
+            "codestral_22b": {
               "use_cases": ["smart_contract_generation", "code_review", "security_analysis"],
               "integration_modules": ["EscrowSmartContract", "KoreGuard", "Sentinel"]
             }
@@ -148,7 +148,7 @@ data:
           "role": "command_and_control",
           "capabilities": ["strategic_decision", "resource_allocation", "system_coordination"],
           "integration_modules": ["all"],
-          "ai_models": ["llama3_70b"],
+          "ai_models": ["llama_3_3_70b"],
           "decision_authority": "highest"
         },
         "Livinci": {
@@ -156,7 +156,7 @@ data:
           "role": "economic_orchestration",
           "capabilities": ["market_analysis", "economic_policy", "liquidity_management"],
           "integration_modules": ["KoreRouter", "KoreOracle", "InvisibleHand", "UniversalSettlement"],
-          "ai_models": ["llama3_70b", "mistral_7b"],
+          "ai_models": ["llama_3_3_70b", "mistral_large_2411"],
           "decision_authority": "high"
         },
         "InvisibleHand": {
@@ -164,7 +164,7 @@ data:
           "role": "market_stability",
           "capabilities": ["market_making", "liquidity_provision", "price_stabilization"],
           "integration_modules": ["KoreRouter", "KoreNow", "UniversalSettlement", "KoreOracle"],
-          "ai_models": ["llama3_70b"],
+          "ai_models": ["llama_3_3_70b"],
           "decision_authority": "high"
         },
         "Sentinel": {
@@ -172,7 +172,7 @@ data:
           "role": "security_monitoring",
           "capabilities": ["threat_detection", "compliance_verification", "fraud_prevention"],
           "integration_modules": ["KorePassport", "KoreGuard", "E2EMonitoring", "EscrowSmartContract"],
-          "ai_models": ["mistral_7b", "codellama_34b"],
+          "ai_models": ["mistral_large_2411", "codestral_22b"],
           "decision_authority": "high"
         },
         "KoreDoctor": {
@@ -180,7 +180,7 @@ data:
           "role": "system_health",
           "capabilities": ["diagnostics", "healing", "performance_optimization"],
           "integration_modules": ["all"],
-          "ai_models": ["mistral_7b"],
+          "ai_models": ["mistral_large_2411"],
           "decision_authority": "medium"
         },
         "Morrison": {
@@ -188,7 +188,7 @@ data:
           "role": "data_intelligence",
           "capabilities": ["data_analysis", "pattern_recognition", "insights_generation"],
           "integration_modules": ["KorePulse", "E2EMonitoring", "KoreOracle", "SymbolicReasoning"],
-          "ai_models": ["mistral_7b"],
+          "ai_models": ["mistral_large_2411"],
           "decision_authority": "medium"
         },
         "SniffSniff": {
@@ -196,7 +196,7 @@ data:
           "role": "anomaly_detection",
           "capabilities": ["anomaly_detection", "pattern_matching", "behavioral_analysis"],
           "integration_modules": ["E2EMonitoring", "Sentinel", "KoreGuard"],
-          "ai_models": ["mistral_7b"],
+          "ai_models": ["mistral_large_2411"],
           "decision_authority": "medium"
         },
         "Watchdog": {

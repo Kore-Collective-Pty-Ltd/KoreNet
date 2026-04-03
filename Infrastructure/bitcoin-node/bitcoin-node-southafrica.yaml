@@ -40,7 +40,6 @@ spec:
                 - key: app
                   operator: In
                   values:
-                  - bitcoin-node-eastus
                   - bitcoin-node-southafrica
                   - bitcoin-node
               topologyKey: kubernetes.io/hostname

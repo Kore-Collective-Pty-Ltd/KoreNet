@@ -52,15 +52,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: security.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
     - sentinel.korenet.cloud
-    - security.korenet.cloud
 grpcIngress:
   enabled: true
   className: nginx

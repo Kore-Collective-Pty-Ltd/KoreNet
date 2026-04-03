@@ -14,8 +14,6 @@ data:
       mode: production
       topology: full-mesh
       regions:
-        - eastus
-        - eastus2
         - westeurope
         - southafricanorth
         - westus
