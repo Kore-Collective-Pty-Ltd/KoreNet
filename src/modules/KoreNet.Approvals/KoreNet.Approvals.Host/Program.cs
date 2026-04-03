@@ -1,3 +1,4 @@
+using KoreNet.Approvals.Application;
 using KoreNet.Approvals.Infrastructure;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -6,6 +7,7 @@ using OpenTelemetry.Trace;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
+builder.Services.AddApprovalsApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

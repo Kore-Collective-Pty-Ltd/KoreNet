@@ -17,14 +17,14 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-  - host: itt-dashboard.korenet.cloud
+  - host: itt.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
-    - itt-dashboard.korenet.cloud
+    - itt.korenet.cloud
 resources:
   limits:
     cpu: 500m

@@ -35,7 +35,7 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/rewrite-target: /$2
   hosts:
-  - host: admin.korenet.cloud
+  - host: adminportal.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -47,7 +47,7 @@ ingress:
   tls:
   - secretName: korenetcloud
     hosts:
-    - admin.korenet.cloud
+    - adminportal.korenet.cloud
 resources:
   limits:
     cpu: 500m
