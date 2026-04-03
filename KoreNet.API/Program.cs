@@ -974,14 +974,14 @@ builder.Services.AddCertificateForwarding(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("TransfersRead", p => p.RequireRole("transfers.read"));
-    options.AddPolicy("TransfersWrite", p => p.RequireRole("transfers.write"));
-    options.AddPolicy("PdfView", p => p.RequireRole("pdf.view"));
-    options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
-    options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
+    options.AddPolicy("TransfersRead", p => p.RequireClaim("permission", "transfers.read"));
+    options.AddPolicy("TransfersWrite", p => p.RequireClaim("permission", "transfers.write"));
+    options.AddPolicy("PdfView", p => p.RequireClaim("permission", "pdf.view"));
+    options.AddPolicy("KoreVaultRead", p => p.RequireClaim("permission", "korevault.read"));
+    options.AddPolicy("KoreVaultWrite", p => p.RequireClaim("permission", "korevault.write"));
     
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
-    options.AddPolicy("SentinelAdmin", p => p.RequireRole("sentinel.admin"));
+    options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
     
     options.AddPolicy("ZeroTrust", policy =>
     {
@@ -2062,6 +2062,8 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
+app.UseAuthentication();
+
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
@@ -2088,7 +2090,6 @@ app.UseWhen(
 // Bank of America API key authentication middleware (must run before UseAuthentication)
 app.UseMiddleware<KoreNet.API.Middleware.BofaApiKeyAuthenticationMiddleware>();
 
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
