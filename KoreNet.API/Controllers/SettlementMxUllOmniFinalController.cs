@@ -603,14 +603,38 @@ namespace KoreNet.API.Controllers
 
         #endregion
 
+        /// <summary>
+        /// Settlement Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/settlement/health")]
         [AllowAnonymous]
         public IActionResult SettlementHealth() => Ok(new { service = "SettlementExecution", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Mx Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mx/health")]
         [AllowAnonymous]
         public IActionResult MxHealth() => Ok(new { service = "MX-ISO20022", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Omni Final Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
         public IActionResult OmniFinalHealth() => Ok(new { service = "OmniFinal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });

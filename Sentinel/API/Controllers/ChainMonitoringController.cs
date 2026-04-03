@@ -18,6 +18,15 @@ public class ChainMonitoringController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Transactions.
+    /// </summary>
+    /// <param name="chainId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("transactions/{chainId}")]
     public async Task<IActionResult> GetTransactions(string chainId, [FromQuery] int limit = 100)
     {
@@ -33,6 +42,14 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Action Items.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("action-items")]
     public async Task<IActionResult> GetActionItems()
     {
@@ -48,6 +65,15 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Action Item.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("action-items")]
     public async Task<IActionResult> CreateActionItem([FromBody] CreateActionItemRequest request)
     {
@@ -64,6 +90,16 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Action Item Status.
+    /// </summary>
+    /// <param name="actionItemId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("action-items/{actionItemId}/status")]
     public async Task<IActionResult> UpdateActionItemStatus(Guid actionItemId, [FromBody] UpdateStatusRequest request)
     {
@@ -82,6 +118,15 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Chain Metrics.
+    /// </summary>
+    /// <param name="chainId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics/{chainId}")]
     public async Task<IActionResult> GetChainMetrics(string chainId)
     {
@@ -97,6 +142,15 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Start Monitoring.
+    /// </summary>
+    /// <param name="chainId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("start-monitoring/{chainId}")]
     public async Task<IActionResult> StartMonitoring(string chainId)
     {
@@ -112,6 +166,15 @@ public class ChainMonitoringController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Stop Monitoring.
+    /// </summary>
+    /// <param name="chainId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("stop-monitoring/{chainId}")]
     public async Task<IActionResult> StopMonitoring(string chainId)
     {

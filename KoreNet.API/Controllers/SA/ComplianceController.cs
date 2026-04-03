@@ -19,6 +19,16 @@ public sealed class ComplianceController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Classify Hold.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("holds/classify")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ClassifyHold([FromBody] ClassifyHoldRequest request, CancellationToken ct)
@@ -31,6 +41,17 @@ public sealed class ComplianceController : ControllerBase
         return Ok(new { flag.Id, FlagType = flag.FlagType.ToString(), Status = flag.Status.ToString() });
     }
 
+    /// <summary>
+    /// Search Holds.
+    /// </summary>
+    /// <param name="flagType">The type classification.</param>
+    /// <param name="status">The status value.</param>
+    /// <param name="default">The default parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("holds/search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> SearchHolds(

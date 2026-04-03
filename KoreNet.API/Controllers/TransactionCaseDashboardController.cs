@@ -23,6 +23,14 @@ namespace KoreNet.API.Controllers
             _dashboardService = dashboardService;
         }
 
+        /// <summary>
+        /// Get Dashboard Summary.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("summary")]
         public async Task<IActionResult> GetDashboardSummary()
         {
@@ -38,6 +46,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Board View.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("views/board")]
         public async Task<IActionResult> GetBoardView()
         {
@@ -53,6 +69,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Regulator View.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("views/regulator")]
         public async Task<IActionResult> GetRegulatorView()
         {
@@ -68,6 +92,14 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Ops Cockpit View.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("views/ops-cockpit")]
         public async Task<IActionResult> GetOpsCockpitView()
         {
@@ -83,6 +115,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Transaction Cases.
+        /// </summary>
+        /// <param name="queryParams">The query parameters.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cases")]
         public async Task<IActionResult> GetTransactionCases([FromQuery] TransactionCaseQueryParams queryParams)
         {
@@ -98,6 +139,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Transaction Case.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cases/{koreId}")]
         public async Task<IActionResult> GetTransactionCase(string koreId)
         {
@@ -117,6 +167,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Transaction Case.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cases")]
         public async Task<IActionResult> CreateTransactionCase([FromBody] CreateTransactionCaseRequest request)
         {
@@ -143,6 +202,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Transaction Case.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("cases/{koreId}")]
         public async Task<IActionResult> UpdateTransactionCase(string koreId, [FromBody] UpdateTransactionCaseRequest request)
         {
@@ -164,6 +233,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Delete Transaction Case.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpDelete("cases/{koreId}")]
         public async Task<IActionResult> DeleteTransactionCase(string koreId)
         {
@@ -185,6 +263,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Escalate Tier.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cases/{koreId}/escalate")]
         public async Task<IActionResult> EscalateTier(string koreId, [FromBody] EscalateTierRequest request)
         {
@@ -206,6 +294,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Ack Status.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("cases/{koreId}/ack-status")]
         public async Task<IActionResult> UpdateAckStatus(string koreId, [FromBody] UpdateAckStatusRequest request)
         {
@@ -227,6 +325,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Update Last Contact.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("cases/{koreId}/last-contact")]
         public async Task<IActionResult> UpdateLastContact(string koreId, [FromBody] UpdateLastContactRequest request)
         {
@@ -248,6 +356,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Add Evidence Pack.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cases/{koreId}/evidence-pack")]
         public async Task<IActionResult> AddEvidencePack(string koreId, [FromBody] AddEvidencePackRequest request)
         {
@@ -269,6 +387,16 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Set Audit Hash Manifest.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("cases/{koreId}/audit-hash-manifest")]
         public async Task<IActionResult> SetAuditHashManifest(string koreId, [FromBody] SetAuditHashManifestRequest request)
         {
@@ -290,6 +418,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Escalation Events.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("cases/{koreId}/escalation-events")]
         public async Task<IActionResult> GetEscalationEvents(string koreId)
         {
@@ -311,6 +448,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Create Escalation Event.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escalation-events")]
         public async Task<IActionResult> CreateEscalationEvent([FromBody] CreateEscalationEventRequest request)
         {
@@ -337,6 +483,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Escalation Event.
+        /// </summary>
+        /// <param name="eventId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("escalation-events/{eventId}")]
         public async Task<IActionResult> GetEscalationEvent(string eventId)
         {
@@ -357,6 +512,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -364,6 +528,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -371,6 +544,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -378,26 +560,68 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "TransactionCaseDashboard", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "TransactionCaseDashboard", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "TransactionCaseDashboard", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "TransactionCaseDashboard", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });

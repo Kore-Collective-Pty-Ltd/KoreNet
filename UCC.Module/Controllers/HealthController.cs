@@ -10,6 +10,14 @@ namespace UCC.Module.Controllers;
 [Route("health")]
 public class HealthController : ControllerBase
 {
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     public IActionResult Health()
     {
@@ -22,6 +30,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Ready.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("ready")]
     public IActionResult Ready()
     {
@@ -34,6 +50,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Live.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("live")]
     public IActionResult Live()
     {
@@ -46,6 +70,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Omniversal.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("omniversal")]
     public IActionResult Omniversal()
     {
@@ -71,6 +103,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Quantum.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("quantum")]
     public IActionResult Quantum()
     {
@@ -86,6 +126,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Grandmaster.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("grandmaster")]
     public IActionResult Grandmaster()
     {
@@ -102,6 +150,14 @@ public class HealthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Lick.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("lick")]
     public async Task<IActionResult> Lick()
     {

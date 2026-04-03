@@ -24,6 +24,14 @@ public class PersonaController : ControllerBase
         };
     }
 
+    /// <summary>
+    /// Get All Personas.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet]
     public IActionResult GetAllPersonas()
     {
@@ -50,6 +58,15 @@ public class PersonaController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Persona.
+    /// </summary>
+    /// <param name="personaName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{personaName}")]
     public IActionResult GetPersona(string personaName)
     {
@@ -92,6 +109,16 @@ public class PersonaController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Train Persona.
+    /// </summary>
+    /// <param name="personaName">The name value.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{personaName}/train")]
     public async Task<IActionResult> TrainPersona(string personaName, [FromBody] TrainingRequest request)
     {
@@ -148,6 +175,15 @@ public class PersonaController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Activate Persona.
+    /// </summary>
+    /// <param name="personaName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{personaName}/activate")]
     public IActionResult ActivatePersona(string personaName)
     {
@@ -179,6 +215,15 @@ public class PersonaController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deactivate Persona.
+    /// </summary>
+    /// <param name="personaName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("{personaName}/deactivate")]
     public IActionResult DeactivatePersona(string personaName)
     {
@@ -210,6 +255,15 @@ public class PersonaController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Persona Metrics.
+    /// </summary>
+    /// <param name="personaName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("{personaName}/metrics")]
     public IActionResult GetPersonaMetrics(string personaName)
     {

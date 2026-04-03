@@ -4,7 +4,7 @@ global:
 
   environment: "production"
 
-  region: "eastus2"
+  region: "australiasoutheast"
 
   imageTag: "77.7.11"
 
@@ -24,31 +24,31 @@ ingress:
 
   hosts:
 
-    api: "api-eastus2.korenet.cloud"
+    api: "api-australiasoutheast.korenet.cloud"
 
-    command: "command-eastus2.korenet.cloud"
+    command: "command-australiasoutheast.korenet.cloud"
 
-    treasury: "treasury-eastus2.korenet.cloud"
+    treasury: "treasury-australiasoutheast.korenet.cloud"
 
-    vault: "vault-eastus2.korenet.cloud"
+    vault: "vault-australiasoutheast.korenet.cloud"
 
-    settlement: "settlement-eastus2.korenet.cloud"
+    settlement: "settlement-australiasoutheast.korenet.cloud"
 
-    openbanking: "openbanking-eastus2.korenet.cloud"
+    openbanking: "openbanking-australiasoutheast.korenet.cloud"
 
-    bond: "bond-eastus2.korenet.cloud"
+    bond: "bond-australiasoutheast.korenet.cloud"
 
-    crypto: "crypto-eastus2.korenet.cloud"
+    crypto: "crypto-australiasoutheast.korenet.cloud"
 
-    one: "one-eastus2.korenet.cloud"
+    one: "one-australiasoutheast.korenet.cloud"
 
-    globalmesh: "globalmesh-eastus2.korenet.cloud"
+    globalmesh: "globalmesh-australiasoutheast.korenet.cloud"
 
-    governance: "governance-eastus2.korenet.cloud"
+    governance: "governance-australiasoutheast.korenet.cloud"
 
-    compliance: "compliance-eastus2.korenet.cloud"
+    compliance: "compliance-australiasoutheast.korenet.cloud"
 
-    security: "security-eastus2.korenet.cloud"
+    security: "security-australiasoutheast.korenet.cloud"
 
 
 
@@ -120,7 +120,7 @@ globalmeshDashboard:
 
     hosts:
 
-      - host: "globalmesh-eastus2.korenet.cloud"
+      - host: "globalmesh-australiasoutheast.korenet.cloud"
 
         paths:
 
@@ -156,7 +156,7 @@ mesh:
 
     - name: REGION
 
-      value: "eastus2"
+      value: "australiasoutheast"
 
     - name: INVESTEC_HUB_ENABLED
 
@@ -254,7 +254,7 @@ replication:
 
   regions:
 
-    - "eastus"
+    - "australiaeast"
 
     - "westeurope" 
 

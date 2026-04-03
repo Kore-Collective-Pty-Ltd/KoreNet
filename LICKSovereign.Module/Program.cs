@@ -136,7 +136,16 @@ builder.Services.AddSwaggerGen(c =>
             Name = "General Benjii Command Center",
             Email = "bryan@korechain.cloud"
         }
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {

@@ -21,6 +21,16 @@ public partial class OrchestratorController : ControllerBase
         _orchestrator = orchestrator;
     }
 
+    /// <summary>
+    /// Execute Orchestration.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     public async Task<ActionResult<OrchestrationResponse>> ExecuteOrchestration(
         [FromBody] OrchestrationRequest request,
@@ -40,6 +50,14 @@ public partial class OrchestratorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Capabilities.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("capabilities")]
     public async Task<ActionResult<List<OrchestratorCapability>>> GetCapabilities(
         [FromQuery] AccessLevel level = AccessLevel.Basic)
@@ -48,6 +66,15 @@ public partial class OrchestratorController : ControllerBase
         return Ok(capabilities);
     }
 
+    /// <summary>
+    /// Validate Request.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate")]
     public async Task<ActionResult<ValidationResult>> ValidateRequest([FromBody] OrchestrationRequest request)
     {
@@ -55,6 +82,15 @@ public partial class OrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Metrics.
+    /// </summary>
+    /// <param name="serviceName">The name value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics/{serviceName}")]
     public async Task<ActionResult<MonitoringMetrics>> GetMetrics(string serviceName)
     {
@@ -62,6 +98,14 @@ public partial class OrchestratorController : ControllerBase
         return Ok(metrics);
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health()
@@ -69,6 +113,16 @@ public partial class OrchestratorController : ControllerBase
         return Ok(new { status = "healthy", timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Orchestrate Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("payment")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestratePayment(
         [FromBody] PaymentOrchestrationRequest request,
@@ -105,6 +159,16 @@ public partial class OrchestratorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Orchestrate Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateVault(
         [FromBody] VaultOrchestrationRequest request,
@@ -140,6 +204,16 @@ public partial class OrchestratorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Orchestrate Blockchain.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("blockchain")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateBlockchain(
         [FromBody] BlockchainOrchestrationRequest request,
@@ -193,6 +267,16 @@ public class BlockchainOrchestrationRequest
 
 public partial class OrchestratorController
 {
+    /// <summary>
+    /// Orchestrate AI Prediction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ai/predict")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateAIPrediction(
         [FromBody] AIPredictionRequest request,
@@ -230,6 +314,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Kore Pulse Monitoring.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("korepulse/monitor")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateKorePulseMonitoring(
         [FromBody] KorePulseMonitoringRequest request,
@@ -266,6 +360,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Kore ID Verification.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("koreid/verify")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateKoreIDVerification(
         [FromBody] KoreIDVerificationRequest request,
@@ -304,6 +408,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Escrow Smart Contract.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("escrow/smart-contract")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateEscrowSmartContract(
         [FromBody] EscrowSmartContractRequest request,
@@ -343,6 +457,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Symbolic Reasoning.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("universal/symbolic")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateSymbolicReasoning(
         [FromBody] SymbolicReasoningRequest request,
@@ -379,6 +503,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Kore Now Instant.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("korenow/instant")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateKoreNowInstant(
         [FromBody] KoreNowInstantRequest request,
@@ -415,6 +549,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Kore Router Intelligent.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("korerouter/intelligent")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateKoreRouterIntelligent(
         [FromBody] KoreRouterIntelligentRequest request,
@@ -453,6 +597,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Persona Based.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("persona/orchestrate")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestratePersonaBased(
         [FromBody] PersonaOrchestrationRequest request,
@@ -491,6 +645,16 @@ public partial class OrchestratorController
         }
     }
 
+    /// <summary>
+    /// Orchestrate Cross Module Coordination.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="cancellationToken">Authentication or session token.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-module/coordinate")]
     public async Task<ActionResult<OrchestrationResponse>> OrchestrateCrossModuleCoordination(
         [FromBody] CrossModuleCoordinationRequest request,

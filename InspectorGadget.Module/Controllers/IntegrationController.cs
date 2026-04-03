@@ -18,6 +18,15 @@ public class IntegrationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Sentinel Status.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sentinel/status")]
     [RequireLickSecurity]
     public async Task<ActionResult<SentinelStatusResult>> GetSentinelStatus([FromBody] SentinelStatusRequest request)
@@ -35,6 +44,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Kore Mesh Status.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("koremesh/status")]
     [RequireLickSecurity]
     public async Task<ActionResult<KoreMeshStatusResult>> GetKoreMeshStatus([FromBody] KoreMeshStatusRequest request)
@@ -52,6 +70,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Quantum Satellite Mesh Status.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("quantum-satellite-mesh/status")]
     [RequireLickSecurity]
     public async Task<ActionResult<QuantumSatelliteMeshResult>> GetQuantumSatelliteMeshStatus([FromBody] QuantumSatelliteMeshRequest request)
@@ -69,6 +96,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get MASS Status.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mass/status")]
     [RequireLickSecurity]
     public async Task<ActionResult<MASSStatusResult>> GetMASSStatus([FromBody] MASSStatusRequest request)
@@ -86,6 +122,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Benhii.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("benhii/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<BenhiiStatusResult>> ExecuteBenhii([FromBody] BenhiiStatusRequest request)
@@ -103,6 +148,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Admiral Togo.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("admiral-togo/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<AdmiralTogoResult>> ExecuteAdmiralTogo([FromBody] AdmiralTogoRequest request)
@@ -120,6 +174,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Captain Benton.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("captain-benton/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<CaptainBentonResult>> ExecuteCaptainBenton([FromBody] CaptainBentonRequest request)
@@ -137,6 +200,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute King Kong.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("king-kong/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<KingKongResult>> ExecuteKingKong([FromBody] KingKongRequest request)
@@ -154,6 +226,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute General Benjii.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("general-benjii/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<GeneralBenjiiResult>> ExecuteGeneralBenjii([FromBody] GeneralBenjiiRequest request)
@@ -171,6 +252,15 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Hachiko.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("hachiko/execute")]
     [RequireLickSecurity]
     public async Task<ActionResult<HachikoResult>> ExecuteHachiko([FromBody] HachikoRequest request)
@@ -188,6 +278,14 @@ public class IntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get All Integration Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status/all")]
     [RequireLickSecurity]
     public async Task<ActionResult> GetAllIntegrationStatus()

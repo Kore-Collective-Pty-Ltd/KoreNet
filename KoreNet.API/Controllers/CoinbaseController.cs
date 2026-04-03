@@ -195,6 +195,14 @@ public class CoinbaseController : ControllerBase
         catch (Exception ex) { _logger.LogError(ex, "Coinbase CreateApiCredentials failed"); return StatusCode(500, new { success = false, error = ex.Message }); }
     }
 
+    /// <summary>
+    /// Endpoint: health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Coinbase", version = "77.7.7", apis = new[] { "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "Coinbase", checks = new[] { "api", "hmac", "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
     [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });

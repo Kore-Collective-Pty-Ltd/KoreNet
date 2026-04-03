@@ -16,6 +16,16 @@ public class KorePulseController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Traces.
+    /// </summary>
+    /// <param name="from">The from parameter.</param>
+    /// <param name="to">The to parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("traces")]
     public async Task<IActionResult> GetTraces([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -31,6 +41,16 @@ public class KorePulseController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get MT103Messages.
+    /// </summary>
+    /// <param name="from">The from parameter.</param>
+    /// <param name="to">The to parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mt103")]
     public async Task<IActionResult> GetMT103Messages([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -47,6 +67,15 @@ public class KorePulseController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Ingest Message.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ingest")]
     public async Task<IActionResult> IngestMessage([FromBody] IngestRequest request)
     {
@@ -62,6 +91,15 @@ public class KorePulseController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate Report.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("report")]
     public async Task<IActionResult> GenerateReport([FromBody] ReportRequest request)
     {

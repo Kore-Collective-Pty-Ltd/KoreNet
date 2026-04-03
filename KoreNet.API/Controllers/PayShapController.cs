@@ -122,6 +122,14 @@ public class PayShapController : ControllerBase
         return Ok(new { success = true, rail = "PayShap", dailyLimitZar = 3000, perTransactionLimitZar = 3000, settlementTargetMs = 850, banks, count = banks.Length, timestamp = DateTime.UtcNow });
     }
 
+    /// <summary>
+    /// Endpoint: health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "PayShap", version = "77.7.7", rail = "PASA_SAMOS", currency = "ZAR", timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "PayShap", checks = new[] { "pasa_api", "hmac", "samos_rtgs" }, timestamp = DateTime.UtcNow });
     [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "PayShap", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });

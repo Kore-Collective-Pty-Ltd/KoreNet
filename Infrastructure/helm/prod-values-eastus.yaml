@@ -1,5 +1,5 @@
 global:
-  region: "eastus"
+  region: "australiaeast"
   nodeCount: 6
   vmSize: "Standard_B2s"
 
@@ -12,7 +12,7 @@ bitcoin-node:
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
-    rpcPassword: "secure-password-eastus"
+    rpcPassword: "secure-password-australiaeast"
     txIndex: true
     server: true
   resources:

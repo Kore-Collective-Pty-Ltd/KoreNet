@@ -23,6 +23,15 @@ namespace SentinelWebApi.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Initialize Escrow.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow/initialize")]
         public async Task<ActionResult<KESFEscrowResult>> InitializeEscrow([FromBody] KESFEscrowRequest request)
         {
@@ -50,6 +59,16 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Conditions.
+        /// </summary>
+        /// <param name="escrowId">The unique identifier.</param>
+        /// <param name="conditions">The conditions parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow/{escrowId}/validate-conditions")]
         public async Task<ActionResult<KESFEscrowResult>> ValidateConditions(
             string escrowId, 
@@ -74,6 +93,16 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Release Escrow.
+        /// </summary>
+        /// <param name="escrowId">The unique identifier.</param>
+        /// <param name="releaseSignatures">The releaseSignatures parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("escrow/{escrowId}/release")]
         public async Task<ActionResult<KESFEscrowResult>> ReleaseEscrow(
             string escrowId, 
@@ -103,6 +132,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate UCC1Filing.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ucc/ucc1/validate")]
         public async Task<ActionResult<UCCFilingResult>> ValidateUCC1Filing([FromBody] UCC1FilingRequest request)
         {
@@ -125,6 +163,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Process UCC3Release.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ucc/ucc3/release")]
         public async Task<ActionResult<UCCFilingResult>> ProcessUCC3Release([FromBody] UCC3ReleaseRequest request)
         {
@@ -147,6 +194,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate KESF Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("compliance/validate")]
         public async Task<ActionResult<ComplianceValidationResult>> ValidateKESFCompliance([FromBody] KESFComplianceRequest request)
         {
@@ -169,6 +225,14 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Get KESF System Status.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         public ActionResult<object> GetKESFSystemStatus()
         {
@@ -211,6 +275,14 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Get KESF Health Check.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         public ActionResult<object> GetKESFHealthCheck()
         {

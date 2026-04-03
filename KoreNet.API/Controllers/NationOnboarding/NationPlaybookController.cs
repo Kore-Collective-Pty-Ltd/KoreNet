@@ -18,6 +18,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
             _logger = logger;
         }
 
+        /// <summary>
+        /// List Playbooks.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet]
         public IActionResult ListPlaybooks()
         {
@@ -31,6 +39,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { playbooks });
         }
 
+        /// <summary>
+        /// Get Playbook.
+        /// </summary>
+        /// <param name="playbookId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{playbookId}")]
         public IActionResult GetPlaybook(string playbookId)
         {
@@ -66,6 +83,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { playbookId, version = "77.7.7", content });
         }
 
+        /// <summary>
+        /// Search Playbooks.
+        /// </summary>
+        /// <param name="query">The query parameters.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("search")]
         public IActionResult SearchPlaybooks([FromQuery] string query)
         {
@@ -95,6 +121,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { query, results });
         }
 
+        /// <summary>
+        /// List Forms.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("forms")]
         public IActionResult ListForms()
         {
@@ -108,6 +142,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { forms });
         }
 
+        /// <summary>
+        /// Get Form.
+        /// </summary>
+        /// <param name="formId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("forms/{formId}")]
         public IActionResult GetForm(string formId)
         {
