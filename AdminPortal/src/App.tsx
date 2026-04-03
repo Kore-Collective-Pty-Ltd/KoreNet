@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './components/LoginPage';
 import { LandingPage } from './components/LandingPage';
@@ -40,6 +41,8 @@ const App: React.FC = () => {
   });
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [lastUserAction, setLastUserAction] = useState('');
+  const [notifications, setNotifications] = useState<Record<string, number>>({});
+  const signalRRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('korenet_admin_token');
@@ -53,6 +56,41 @@ const App: React.FC = () => {
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (!authState.isAuthenticated || !authState.token) return;
+
+    const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const connection = new HubConnectionBuilder()
+      .withUrl(`${apiBaseUrl}/hubs/admin`, {
+        accessTokenFactory: () => authState.token!,
+      })
+      .withAutomaticReconnect()
+      .configureLogging(LogLevel.Warning)
+      .build();
+
+    connection.on('NotificationUpdate', (dashboardId: string, count: number) => {
+      setNotifications(prev => ({ ...prev, [dashboardId]: count }));
+    });
+
+    connection.on('SystemAlert', (dashboardId: string) => {
+      setNotifications(prev => ({ ...prev, [dashboardId]: (prev[dashboardId] ?? 0) + 1 }));
+    });
+
+    connection.on('HealthChange', (dashboardId: string, healthy: boolean) => {
+      if (!healthy) {
+        setNotifications(prev => ({ ...prev, [dashboardId]: (prev[dashboardId] ?? 0) + 1 }));
+      }
+    });
+
+    connection.start().catch(err => console.error('SignalR connection failed:', err));
+    signalRRef.current = connection;
+
+    return () => {
+      connection.stop().catch(() => {});
+      signalRRef.current = null;
+    };
+  }, [authState.isAuthenticated, authState.token]);
 
   const handleLogin = async (credentials: { username: string; password: string }) => {
     const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
@@ -150,6 +188,7 @@ const App: React.FC = () => {
           onPageChange={setCurrentPage}
           user={authState.user!}
           onLogout={handleLogout}
+          notifications={notifications}
         />
         
         <EmbeddedAIAssistant 
