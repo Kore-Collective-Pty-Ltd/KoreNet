@@ -639,6 +639,14 @@ namespace Common.Fabric.SettlementTruth
                 httpRequest.Headers.TryAddWithoutValidation("X-LICK-Variants",
                     string.Join(",", AllLickVariants));
 
+                var bsaApiKey = Environment.GetEnvironmentVariable("BSA_PAYSHAP_API_KEY");
+                if (!string.IsNullOrEmpty(bsaApiKey))
+                    httpRequest.Headers.TryAddWithoutValidation("Authorization", $"Bearer {bsaApiKey}");
+
+                var bsaOrgId = Environment.GetEnvironmentVariable("BSA_ORG_ID");
+                if (!string.IsNullOrEmpty(bsaOrgId))
+                    httpRequest.Headers.TryAddWithoutValidation("X-BSA-Organization", bsaOrgId);
+
                 var response = await _httpClient.SendAsync(httpRequest, timeoutCts.Token);
                 var responseBody = await response.Content.ReadAsStringAsync(timeoutCts.Token);
 

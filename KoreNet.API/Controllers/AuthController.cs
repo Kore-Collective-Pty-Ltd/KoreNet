@@ -345,6 +345,8 @@ namespace KoreNet.API.Controllers
                     new Claim(ClaimTypes.Email, email),
                     new Claim("preferred_username", email),
                     new Claim("purpose", "session"),
+                    new Claim("auth_time", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+                    new Claim("mfa_verified", "true"),
                     new Claim("roles", "vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read")
                 }),
                 Expires = DateTime.UtcNow.AddHours(24),

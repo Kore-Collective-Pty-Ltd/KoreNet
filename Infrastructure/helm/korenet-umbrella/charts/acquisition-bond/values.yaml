@@ -45,15 +45,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: bonds.korenet.cloud
-    paths:
-    - path: /acquisition
-      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
     - acquisition-bond.korenet.cloud
-    - bonds.korenet.cloud
 grpcIngress:
   enabled: true
   className: nginx
@@ -259,8 +254,6 @@ env:
   value: http://escrow.korenet.svc:80
 - name: ULL_ENDPOINT
   value: http://ull.korenet.svc:80
-- name: KORELEDGER_ENDPOINT
-  value: http://koreledger.korenet.svc:80
 - name: KORECHAIN_ENDPOINT
   value: http://korechain-api.korenet.svc:80
 - name: VALE_ENDPOINT
