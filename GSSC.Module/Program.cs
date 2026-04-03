@@ -14,7 +14,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "GSSC API",
         Version = "77.7.7",
@@ -114,4 +114,4 @@ app.MapGet("/health/live", () => Results.Ok(new
     version = "77.7.7"
 }));
 
-await await app.RunAsync();
+await app.RunAsync();
