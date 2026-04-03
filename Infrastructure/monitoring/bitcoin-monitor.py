@@ -440,13 +440,6 @@ def main():
     )
 
     dashboard.add_node(
-        name="bitcoin-core-eastus",
-        url="http://bitcoin-core-eastus.blockchain.svc.cluster.local:8332",
-        user=bitcoin_rpc_user,
-        password=bitcoin_rpc_password,
-    )
-
-    dashboard.add_node(
         name="bitcoin-core-southafrica",
         url="http://bitcoin-core-southafrica.blockchain.svc.cluster.local:8332",
         user=bitcoin_rpc_user,
@@ -456,13 +449,6 @@ def main():
     dashboard.add_node(
         name="bitcoin-node-korenet-prod",
         url="http://bitcoin-node.korenet-prod.svc.cluster.local:8332",
-        user=bitcoin_rpc_user,
-        password=bitcoin_rpc_password,
-    )
-
-    dashboard.add_node(
-        name="bitcoin-node-eastus",
-        url="http://bitcoin-node-eastus.korenet-prod.svc.cluster.local:8332",
         user=bitcoin_rpc_user,
         password=bitcoin_rpc_password,
     )

@@ -2,7 +2,7 @@
 // Deploys to services.korenet.cloud under KoreGovernance
 
 @description('Location for all resources')
-param location string = 'eastus'
+param location string = 'australiaeast'
 
 @description('Environment name')
 param environment string = 'production'

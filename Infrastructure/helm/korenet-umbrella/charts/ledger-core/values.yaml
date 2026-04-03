@@ -34,17 +34,13 @@ service:
 ingress:
   enabled: true
   className: nginx
-  host: ledger.korenet.cloud
+  host: ledger-core.korenet.cloud
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: ledger.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: ledger-core.korenet.cloud
     paths:
     - path: /
@@ -52,7 +48,6 @@ ingress:
   tls:
   - secretName: korenet-api-tls
     hosts:
-    - ledger.korenet.cloud
     - ledger-core.korenet.cloud
 resources:
   limits:

@@ -20,9 +20,9 @@ spec:
   tls:
     - secretName: wildcardcloudcert
       hosts:
-        - bank.korenet.cloud
+        - bank-onboarding.korenet.cloud
   rules:
-    - host: bank.korenet.cloud
+    - host: bank-onboarding.korenet.cloud
       http:
         paths:
           - path: /apply

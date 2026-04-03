@@ -513,10 +513,6 @@ sentinel:
       paths:
       - path: /
         pathType: Prefix
-    - host: security.korenet.cloud
-      paths:
-      - path: /
-        pathType: Prefix
     annotations:
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
       nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -524,7 +520,6 @@ sentinel:
     tls:
     - hosts:
       - sentinel.korenet.cloud
-      - security.korenet.cloud
       secretName: korenetcloud
   liveMonitor:
     enabled: true
@@ -852,7 +847,7 @@ azureServiceBus:
   namespace: korenet-servicebus
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
-  enabled: true
+  enabled: false
 globalmeshDashboard:
   enabled: true
   image:
@@ -862,7 +857,7 @@ globalmeshDashboard:
     type: ClusterIP
     httpPort: 80
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: globalmesh.korenet.cloud
@@ -1486,7 +1481,7 @@ swiftDashboard:
 
 # Ops Dashboard Configuration
 opsDashboard:
-  enabled: true
+  enabled: false
 
 # Liquidity Dashboard Configuration
 liquidityDashboard:
