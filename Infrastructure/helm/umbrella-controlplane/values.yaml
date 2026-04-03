@@ -1,11 +1,11 @@
 namespace: korenet-umbrella
 
 images:
-  api: korenetsaacr.azurecr.io/umbrella/api:prod
-  dashboard: korenetsaacr.azurecr.io/umbrella/dashboard:prod
-  evidenceWorker: korenetsaacr.azurecr.io/umbrella/evidence-worker:prod
-  pdfRenderer: korenetsaacr.azurecr.io/umbrella/pdf-renderer:prod
-  snapshotter: korenetsaacr.azurecr.io/umbrella/snapshotter:prod
+  api: korenetsacr.azurecr.io/umbrella/api:prod
+  dashboard: korenetsacr.azurecr.io/umbrella/dashboard:prod
+  evidenceWorker: korenetsacr.azurecr.io/umbrella/evidence-worker:prod
+  pdfRenderer: korenetsacr.azurecr.io/umbrella/pdf-renderer:prod
+  snapshotter: korenetsacr.azurecr.io/umbrella/snapshotter:prod
 
 replicaCounts:
   api: 2

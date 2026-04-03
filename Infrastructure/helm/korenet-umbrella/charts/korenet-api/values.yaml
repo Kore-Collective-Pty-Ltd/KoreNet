@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/api
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 77.7.11
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -50,23 +50,11 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: hooks.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: openbanking.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
-  - host: settlement.korenet.cloud
-    paths:
-    - path: /api/open-banking/webhooks
-      pathType: Prefix
   - host: api.korecollective.co.za
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: auth.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -114,11 +102,8 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - api.korenet.cloud
-    - hooks.korenet.cloud
     - openbanking.korenet.cloud
-    - settlement.korenet.cloud
     - api.korecollective.co.za
-    - auth.korenet.cloud
     - prologis.bank.korenet.cloud
     - boa.korenet.cloud
     - dstar.bank.korenet.cloud
@@ -201,8 +186,7 @@ env:
   value: 'true'
 - name: Validation__CrossModule__ValidateCompliance
   value: 'true'
-- name: ASPNETCORE_URLS
-  value: http://0.0.0.0:8080
+
 - name: JWT__Issuer
   value: korenet.cloud
 - name: JWT__Audience
