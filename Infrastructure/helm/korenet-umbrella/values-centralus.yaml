@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "centralus"
+  imageTag: "77.7.11"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-centralus.korenet.cloud"
+    command: "command-centralus.korenet.cloud"
+    treasury: "treasury-centralus.korenet.cloud"
+    vault: "vault-centralus.korenet.cloud"
+    settlement: "settlement-centralus.korenet.cloud"
+    openbanking: "openbanking-centralus.korenet.cloud"
+    bond: "bond-centralus.korenet.cloud"
+    crypto: "crypto-centralus.korenet.cloud"
+    one: "one-centralus.korenet.cloud"
+    globalmesh: "globalmesh-centralus.korenet.cloud"
+    governance: "governance-centralus.korenet.cloud"
+    compliance: "compliance-centralus.korenet.cloud"
+    security: "security-centralus.korenet.cloud"

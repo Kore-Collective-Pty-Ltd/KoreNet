@@ -29,15 +29,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: api.korenet.cloud
-    paths:
-    - path: /api/repair
-      pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
     - koredoctor.korenet.cloud
-    - api.korenet.cloud
   backend:
     service:
       name: '{{ include "koredoctor.fullname" . }}'

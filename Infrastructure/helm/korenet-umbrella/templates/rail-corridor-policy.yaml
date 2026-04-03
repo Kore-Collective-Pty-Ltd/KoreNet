@@ -1,0 +1,190 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-rail-corridor-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: payment-policy
+    policy-type: rail-corridor
+    app.kubernetes.io/part-of: korenet
+data:
+  policy.json: |
+    {
+      "policyVersion": "1.0.0",
+      "rails": {
+        "SWIFT": {
+          "enabled": {{ .Values.topologyHydration.rails.swift }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.swift | default 240 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "RTGS": {
+          "enabled": {{ .Values.topologyHydration.rails.rtgs }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.rtgs | default 30 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "EFT": {
+          "enabled": {{ .Values.topologyHydration.rails.eft }},
+          "maxAmountUsd": 100000,
+          "slaMinutes": {{ .Values.railPolicy.sla.eft | default 1440 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "ACH": {
+          "enabled": {{ .Values.topologyHydration.rails.ach }},
+          "maxAmountUsd": 1000000,
+          "slaMinutes": {{ .Values.railPolicy.sla.ach | default 1440 }},
+          "clearingMethod": "BATCH",
+          "clearingCycles": "T+1",
+          "settlementType": "DEFERRED_NET",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "SEPA": {
+          "enabled": {{ .Values.topologyHydration.rails.sepa }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.sepa | default 30 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": true,
+          "complianceCheckRequired": false
+        },
+        "FEDWIRE": {
+          "enabled": {{ .Values.topologyHydration.rails.fedwire }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.fedwire | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "TARGET2": {
+          "enabled": {{ .Values.topologyHydration.rails.target2 }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.target2 | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": true,
+          "complianceCheckRequired": false
+        },
+        "CHAPS": {
+          "enabled": {{ .Values.topologyHydration.rails.chaps }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.chaps | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        },
+        "FPS": {
+          "enabled": {{ .Values.topologyHydration.rails.fps }},
+          "maxAmountUsd": 25000,
+          "slaMinutes": {{ .Values.railPolicy.sla.fps | default 1 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "GROSS_REALTIME",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": false
+        },
+        "BLOCKCHAIN": {
+          "enabled": {{ .Values.topologyHydration.rails.blockchain }},
+          "maxAmountUsd": null,
+          "slaMinutes": {{ .Values.railPolicy.sla.blockchain | default 60 }},
+          "clearingMethod": "REALTIME",
+          "clearingCycles": "T+0",
+          "settlementType": "ATOMIC_ONCHAIN",
+          "uetrRequired": true,
+          "iuvRequired": false,
+          "complianceCheckRequired": true
+        }
+      },
+      "corridors": {
+        "domestic": {
+          "enabled": {{ .Values.topologyHydration.corridors.domestic }},
+          "preferredRails": ["EFT", "ACH", "FPS", "RTGS"],
+          "fallbackRails": ["SWIFT"],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.domestic | default 60 }},
+          "requiresComplianceCheck": false,
+          "requiresUetr": true
+        },
+        "crossBorder": {
+          "enabled": {{ .Values.topologyHydration.corridors.crossBorder }},
+          "preferredRails": ["SWIFT", "SEPA", "TARGET2"],
+          "fallbackRails": ["BLOCKCHAIN"],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.crossBorder | default 480 }},
+          "requiresComplianceCheck": true,
+          "requiresUetr": true
+        },
+        "international": {
+          "enabled": {{ .Values.topologyHydration.corridors.international }},
+          "preferredRails": ["SWIFT", "BLOCKCHAIN"],
+          "fallbackRails": [],
+          "maxSlaMinutes": {{ .Values.railPolicy.corridorSla.international | default 1440 }},
+          "requiresComplianceCheck": true,
+          "requiresUetr": true
+        }
+      },
+      "clearingContracts": {
+        "realTime": {
+          "enabled": {{ .Values.topologyHydration.clearingMethods.realTime }},
+          "maxLatencyMs": 500,
+          "slaMinutes": {{ .Values.topologyHydration.sla.urgentMinutes | default 15 }},
+          "retryPolicy": {
+            "maxRetries": 3,
+            "initialDelayMs": 200,
+            "maxDelayMs": 2000,
+            "backoffMultiplier": 2
+          }
+        },
+        "sameDay": {
+          "enabled": {{ .Values.topologyHydration.clearingMethods.sameDay }},
+          "cutoffUtcHour": 14,
+          "settlementUtcHour": 18,
+          "slaMinutes": {{ .Values.topologyHydration.sla.defaultMinutes | default 60 }},
+          "retryPolicy": {
+            "maxRetries": 3,
+            "initialDelayMs": 1000,
+            "maxDelayMs": 30000,
+            "backoffMultiplier": 2
+          }
+        },
+        "batch": {
+          "enabled": {{ .Values.topologyHydration.clearingMethods.batch }},
+          "batchWindowMinutes": 30,
+          "maxBatchSize": 10000,
+          "slaMinutes": {{ .Values.topologyHydration.sla.crossBorderMinutes | default 1440 }},
+          "retryPolicy": {
+            "maxRetries": 5,
+            "initialDelayMs": 5000,
+            "maxDelayMs": 60000,
+            "backoffMultiplier": 2
+          }
+        }
+      }
+    }
