@@ -37,6 +37,18 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
+          - name: ConnectionStrings__DefaultConnection
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "payments-sa.fullname" . }}-env
+                key: DB_CONNECTION_STRING
+                optional: false
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "payments-sa.fullname" . }}-env
+                key: DB_CONNECTION_STRING
+                optional: false
         {{- if .Values.secretProvider.enabled }}
         envFrom:
         - secretRef:
