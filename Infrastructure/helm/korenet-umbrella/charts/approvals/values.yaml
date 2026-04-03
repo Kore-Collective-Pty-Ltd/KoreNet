@@ -502,14 +502,3 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
-# Prevent approvals pods from scheduling on eastus nodes.
-affinity:
-  nodeAffinity:
-    requiredDuringSchedulingIgnoredDuringExecution:
-      nodeSelectorTerms:
-      - matchExpressions:
-        - key: topology.kubernetes.io/region
-          operator: NotIn
-          values:
-          - eastus
-          - eastus2
