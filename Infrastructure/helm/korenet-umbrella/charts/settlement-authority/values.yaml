@@ -92,6 +92,41 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+envFrom:
+  - secretRef:
+      name: korenet-db-credentials
+  - secretRef:
+      name: korenet-api-secrets
+volumes:
+  - name: sentinel-config
+    configMap:
+      name: korenet-sentinel-config
+      items:
+        - key: sentinel.core.yaml
+          path: sentinel.core.yaml
+        - key: sla_overrides.yaml
+          path: sla_overrides.yaml
+        - key: escalation_policy.yaml
+          path: escalation_policy.yaml
+        - key: documents.yaml
+          path: documents.yaml
+        - key: templates.yaml
+          path: templates.yaml
+        - key: dashboard.schema.json
+          path: dashboard.schema.json
+  - name: krpt-config
+    configMap:
+      name: korenet-sentinel-config
+      items:
+        - key: krpt-triggers.yaml
+          path: triggers.yaml
+volumeMounts:
+  - name: sentinel-config
+    mountPath: /config/sentinel
+    readOnly: true
+  - name: krpt-config
+    mountPath: /config/krpt
+    readOnly: true
 settlementAuthority:
   enabled: true
   dpe:
@@ -394,6 +429,21 @@ env:
   value: http://omnifinal-mx.korenet.svc:80
 - name: OMNIBRIDGE_ENDPOINT
   value: http://omnibridge.korenet.svc:80
+- name: Messaging__ServiceBus__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-api-secrets
+      key: SERVICEBUS_CONNECTION_STRING
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-api-secrets
+      key: DB_CONNECTION_STRING
+- name: ConnectionStrings__AzureBlob
+  valueFrom:
+    secretKeyRef:
+      name: korenet-api-secrets
+      key: AZURE_BLOB_CONNECTION_STRING
 livenessProbe:
   httpGet:
     path: /health
