@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-uetr-iuv-sync-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: payment-policy
+    policy-type: uetr-iuv-sync
+    app.kubernetes.io/part-of: korenet
+data:
+  policy.json: |
+    {
+      "policyVersion": "1.0.0",
+      "uetr": {
+        "enabled": {{ .Values.topologyHydration.uetrSyncEnabled }},
+        "generationMode": "ON_SEND",
+        "propagationEnabled": true,
+        "validationOnReceive": true,
+        "syncMode": {{ .Values.paymentPolicy.uetr.syncMode | default "REALTIME" | quote }},
+        "deduplicationWindowSeconds": {{ .Values.paymentPolicy.uetr.deduplicationWindowSeconds | default 300 }},
+        "correlationMode": {{ .Values.paymentPolicy.uetr.correlationMode | default "STRICT" | quote }},
+        "storageBackend": {{ .Values.paymentPolicy.uetr.storageBackend | default "POSTGRES" | quote }},
+        "retentionDays": {{ .Values.paymentPolicy.uetr.retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ .Values.paymentPolicy.uetr.crossRegionSyncEnabled | default true }},
+        "syncIntervalSeconds": {{ .Values.paymentPolicy.uetr.syncIntervalSeconds | default 30 }},
+        "conflictResolution": {{ .Values.paymentPolicy.uetr.conflictResolution | default "LAST_WRITER_WINS" | quote }},
+        "auditAllSyncOps": {{ .Values.paymentPolicy.uetr.auditAllSyncOps | default true }}
+      },
+      "iuv": {
+        "enabled": {{ .Values.topologyHydration.iuvSyncEnabled }},
+        "generationMode": "ON_SEND",
+        "validationOnReceive": true,
+        "syncMode": {{ .Values.paymentPolicy.iuv.syncMode | default "REALTIME" | quote }},
+        "applicableRails": ["SEPA", "TARGET2"],
+        "deduplicationWindowSeconds": {{ .Values.paymentPolicy.iuv.deduplicationWindowSeconds | default 300 }},
+        "retentionDays": {{ .Values.paymentPolicy.iuv.retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ .Values.paymentPolicy.iuv.crossRegionSyncEnabled | default true }},
+        "auditAllSyncOps": {{ .Values.paymentPolicy.iuv.auditAllSyncOps | default true }}
+      },
+      "globalSync": {
+        "crossRegionSyncEnabled": true,
+        "syncIntervalSeconds": 30,
+        "conflictResolution": "LAST_WRITER_WINS",
+        "auditAllSyncOps": true,
+        "healthCheckIntervalSeconds": 60,
+        "maxSyncLagSeconds": 90
+      }
+    }

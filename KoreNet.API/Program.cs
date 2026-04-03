@@ -1651,8 +1651,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
-        var cfgSecret = builder.Configuration["JWT:SecretKey"];
+                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                        ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                        ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                        ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+        var cfgSecret = builder.Configuration["JwtValidation:SecretKey"]
+                        ?? builder.Configuration["JWT:SecretKey"];
         var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
 
         // Use the same key derivation as AuthController.GenerateSessionToken and

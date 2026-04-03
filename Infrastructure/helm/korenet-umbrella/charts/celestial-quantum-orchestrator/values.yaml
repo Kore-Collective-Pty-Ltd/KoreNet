@@ -631,8 +631,7 @@ env:
   value: http://lick.korenet.svc:80
 - name: UV_ENDPOINT
   value: http://uv.korenet.svc:80
-- name: SENTINEL_ENDPOINT
-  value: http://sentinel.korenet.svc:80
+
 - name: SNIFFSNIFF_ENDPOINT
   value: http://sniffsniff.korenet.svc:80
 - name: HUMMINGBIRD_ENDPOINT
@@ -649,12 +648,7 @@ env:
   value: http://koreguard.korenet.svc:80
 - name: KORESETTLEMENT_ENDPOINT
   value: http://koresettlement.korenet.svc:80
-- name: TREASURY_ENDPOINT
-  value: http://treasury.korenet.svc:80
-- name: ESCROW_ENDPOINT
-  value: http://escrow.korenet.svc:80
-- name: ULL_ENDPOINT
-  value: http://ull.korenet.svc:80
+
 - name: KORELEDGER_ENDPOINT
   value: http://koreledger.korenet.svc:80
 - name: KORECHAIN_ENDPOINT

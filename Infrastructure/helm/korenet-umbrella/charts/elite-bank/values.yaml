@@ -44,10 +44,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: bank.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: fnb.korenet.cloud
     paths:
     - path: /
@@ -56,7 +52,6 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - elite.korenet.cloud
-    - bank.korenet.cloud
     - fnb.korenet.cloud
 resources:
   limits:
