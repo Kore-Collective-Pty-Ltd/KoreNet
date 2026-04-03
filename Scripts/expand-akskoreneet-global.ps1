@@ -41,8 +41,9 @@ $RG = "korenetprod"
 $ACR = "korenetsacr"
 $NAMESPACE = "korenet"
 $NODE_VM_SIZE = "Standard_D2s_v3"
-$MIN_NODES = 5
+$MIN_NODES = 1
 $MAX_NODES = 30
+$INITIAL_NODES = 1  # Start with 1 node (2 vCPU); minimal footprint to fit within quota. Autoscaler expands to MAX_NODES as quota is increased.
 
 # ─────────────────────────────────────────────────────────────
 # 15 new regions for akskoreneet clusters
@@ -106,13 +107,11 @@ if (-not $SkipCreate) {
         }
 
         Write-Host "  → Creating $($c.Name) in $($c.Location)..." -ForegroundColor White
-        # Note: --attach-acr cannot be combined with --enable-managed-identity + --no-wait.
-        # ACR is attached via 'az aks update' after provisioning completes.
         az aks create `
             --resource-group $RG `
             --name $c.Name `
             --location $c.Location `
-            --node-count $MIN_NODES `
+            --node-count $INITIAL_NODES `
             --node-vm-size $NODE_VM_SIZE `
             --enable-cluster-autoscaler `
             --min-count $MIN_NODES `
@@ -124,7 +123,11 @@ if (-not $SkipCreate) {
             --tier standard `
             --no-wait `
             --output none
-        Write-OK "Queued: $($c.Name)"
+        if ($LASTEXITCODE -eq 0) {
+            Write-OK "Queued: $($c.Name)"
+        } else {
+            Write-WARN "Failed to queue $($c.Name) — likely quota limit; increase quota then re-run for this region."
+        }
     }
 
     Write-Step "Waiting for all 15 clusters to reach Succeeded state..."
@@ -187,7 +190,6 @@ if (-not $SkipScale) {
     $allScaleTargets = $ExistingClusters + ($NewClusters | ForEach-Object {
         @{ Name=$_.Name; RG=$RG; MaxNodes=$MAX_NODES }
     })
-
     foreach ($c in $allScaleTargets) {
         Write-Host "  → Scaling $($c.Name) to $($c.MaxNodes) nodes..." -ForegroundColor White
         try {
