@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/bitcoin-service
   pullPolicy: Always
@@ -76,16 +76,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -553,7 +543,7 @@ crossModuleIntegration:
   messageBus:
     enabled: true
     azureServiceBus: true
-    endpoint: rabbitmq.korenet.svc.cluster.local:5672
+    endpoint: korenet-servicebus.servicebus.windows.net
   dataSync:
     enabled: true
     realTime: true
@@ -733,12 +723,9 @@ enterpriseFeatures:
     crossLevelSecurity: true
     crossLevelCompliance: true
 postgresql:
-  enabled: true
-  auth:
-    username: bryanadmin
-    password: S!exy123!@#
-    database: korenet
-    existingSecret: postgresql-credentials
+  # In-cluster PostgreSQL disabled - using Azure PostgreSQL Flexible Server
+  # Host: korenetprog.postgres.database.azure.com
+  enabled: false
   primary:
     resources:
       limits:
@@ -764,7 +751,7 @@ postgresql:
           matchLabels:
             app.kubernetes.io/name: bitcoin-service
 externalDatabase:
-  host: korenet-postgresql.korenet-prod.svc.cluster.local
+  host: korenetprog.postgres.database.azure.com
   port: 5432
   database: korenet
   username: bryanadmin
@@ -823,7 +810,7 @@ initContainers:
   command:
   - sh
   - -c
-  - "until nc -z -v -w30 korenet-postgresql.korenet-prod.svc.cluster.local 5432\ndo\n  echo \"Waiting for PostgreSQL database\
+  - "until nc -z -v -w30 korenetprog.postgres.database.azure.com 5432\ndo\n  echo \"Waiting for PostgreSQL database\
     \ connection...\"\n  sleep 5\ndone\necho \"PostgreSQL is ready!\"\n"
   resources:
     limits:

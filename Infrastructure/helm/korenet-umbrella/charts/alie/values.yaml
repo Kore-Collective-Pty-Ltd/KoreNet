@@ -1,4 +1,4 @@
-﻿enabled: true
+enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/alie
@@ -59,16 +59,6 @@ grpcIngress:
     - alie-grpc.korenet.cloud
     - liquidity-grpc.korenet.cloud
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
