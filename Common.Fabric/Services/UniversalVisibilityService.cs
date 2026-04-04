@@ -225,22 +225,15 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Fetching compliance visibility data");
 
-                return new ComplianceVisibilityData
-                {
-                    OverallComplianceScore = 98.5,
-                    ComplianceChecks = new List<ComplianceCheck>
-                    {
-                        new() { CheckType = "BASEL_III", Status = "PASSED", Score = 99.0, LastChecked = DateTime.UtcNow.AddHours(-1) },
-                        new() { CheckType = "FATF", Status = "PASSED", Score = 98.5, LastChecked = DateTime.UtcNow.AddHours(-2) },
-                        new() { CheckType = "OFAC", Status = "PASSED", Score = 99.5, LastChecked = DateTime.UtcNow.AddHours(-1) },
-                        new() { CheckType = "KYC", Status = "PASSED", Score = 97.0, LastChecked = DateTime.UtcNow.AddMinutes(-30) },
-                        new() { CheckType = "AML", Status = "PASSED", Score = 98.0, LastChecked = DateTime.UtcNow.AddMinutes(-45) }
-                    },
-                    RecentViolations = new List<string>(),
-                    NextAuditDate = DateTime.UtcNow.AddDays(30),
-                    CertificationStatus = "VALID",
-                    RegulatoryJurisdictions = new List<string> { "US", "EU", "UK", "ZA", "HK" }
-                };
+                var complianceEndpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT is not configured. Cannot return compliance visibility without a real data source.");
+
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var response = await httpClient.GetAsync($"{complianceEndpoint}/visibility/summary", ct);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<ComplianceVisibilityData>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty compliance visibility response from compliance API");
             }
             catch (Exception ex)
             {
