@@ -1253,6 +1253,17 @@ builder.Services.AddHttpClient<KoreNet.API.Services.PayShapService>(client =>
     client.Timeout = TimeSpan.FromSeconds(20);
 });
 
+// PayShap API Connector - direct BankservAfrica/PASA switch (bypasses internal proxy)
+builder.Services.AddScoped<KoreNet.API.Services.IPayShapApiConnector, KoreNet.API.Services.BankservAfricaPayShapConnector>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BankservAfricaPayShapConnector>(client =>
+{
+    var baseUrl = builder.Configuration["PayShap:BankservAfricaUrl"]
+        ?? Environment.GetEnvironmentVariable("PAYSHAP_BANKSERVAFRICA_URL")
+        ?? "https://payshap.bankservafrica.com/api";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
 // ForumPay - HMAC-authenticated crypto payment gateway: rate, start/check/cancel/refund
 builder.Services.AddScoped<KoreNet.API.Services.IForumPayService, KoreNet.API.Services.ForumPayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.ForumPayService>(client =>

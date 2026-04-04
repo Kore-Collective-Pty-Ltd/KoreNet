@@ -416,9 +416,9 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 using var reconcileSpan = _observability.StartTransactionSpan(config.RunId, tx.TxId, RetroOpsStage.Reconcile);
                 
                 var reconcileResult = await _channelThrottle.ExecuteWithThrottleAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct => await _connectorResilience.ExecuteWithResilienceAsync(
-                        ConnectorType.CoreLedger,
+                        ConnectorType.KoreLedger,
                         async innerCt => await ReconcileAsync(tx, innerCt),
                         $"reconcile_{tx.TxId}",
                         ct),
@@ -437,9 +437,9 @@ namespace Common.Fabric.RetroOps.Orchestrator
                 using var coreSpan = _observability.StartTransactionSpan(config.RunId, tx.TxId, RetroOpsStage.RebroadcastCore);
                 
                 var coreResult = await _channelThrottle.ExecuteWithThrottleAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct => await _connectorResilience.ExecuteWithResilienceAsync(
-                        ConnectorType.CoreLedger,
+                        ConnectorType.KoreLedger,
                         async innerCt => await RebroadcastCoreAsync(tx, innerCt),
                         $"rebroadcast_core_{tx.TxId}",
                         ct),
@@ -497,7 +497,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
             return Task.FromResult(new ConnectorResult
             {
                 Success = true,
-                ConnectorType = ConnectorType.CoreLedger.ToString(),
+                ConnectorType = ConnectorType.KoreLedger.ToString(),
                 Data = new Dictionary<string, object>
                 {
                     ["reconciled"] = true,
@@ -511,7 +511,7 @@ namespace Common.Fabric.RetroOps.Orchestrator
             return Task.FromResult(new ConnectorResult
             {
                 Success = true,
-                ConnectorType = ConnectorType.CoreLedger.ToString(),
+                ConnectorType = ConnectorType.KoreLedger.ToString(),
                 Data = new Dictionary<string, object>
                 {
                     ["broadcast_id"] = "PENDING-ID",
