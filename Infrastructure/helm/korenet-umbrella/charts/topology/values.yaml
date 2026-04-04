@@ -29,7 +29,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: topology-tls
+    - secretName: wildcardcloudcert
       hosts:
         - topology.korenet.cloud
 

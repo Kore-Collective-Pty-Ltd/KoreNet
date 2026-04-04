@@ -57,7 +57,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - ledger-layers.korenet.cloud
     - slt.korenet.cloud
@@ -393,9 +393,9 @@ azureKeyVault:
     envVar: ConnectionStrings__LedgerDb
   certificates:
   - certName: wildcardcloudcert
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   - certName: wildcardvipcert
-    secretName: korenetvip
+    secretName: wildcardcloudcert
 azureServiceBus:
   enabled: true
   namespace: korenet-servicebus.servicebus.windows.net

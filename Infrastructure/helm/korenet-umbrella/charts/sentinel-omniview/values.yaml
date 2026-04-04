@@ -44,7 +44,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - sentinel-omniview.korenet.cloud
 resources:

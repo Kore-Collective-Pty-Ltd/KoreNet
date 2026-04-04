@@ -20,7 +20,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - command-dashboard.korenet.cloud
 resources:

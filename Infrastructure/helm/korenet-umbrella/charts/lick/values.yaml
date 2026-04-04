@@ -29,7 +29,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: wildcardcloudcert
     hosts:
     - lick.korenet.cloud
   backend:

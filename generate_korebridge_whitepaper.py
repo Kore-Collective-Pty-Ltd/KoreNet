@@ -20,7 +20,7 @@ from reportlab.platypus import (
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 TIMESTAMP = datetime.now(timezone.utc)
-OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet")
+OUTPUT_DIR = Path(os.environ.get("KORENET_OUTPUT_DIR", r"C:\Code\KoreNetFinal\KoreNet"))
 
 KORE_NAVY = colors.HexColor('#003366')
 KORE_BLUE = colors.HexColor('#1a365d')
