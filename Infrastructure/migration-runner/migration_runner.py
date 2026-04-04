@@ -740,6 +740,9 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, "db/migrations"),
         os.path.join(SCRIPTS_DIR, "symbolic/migrations"),
         os.path.join(SCRIPTS_DIR, "Fabric.Data/Migrations"),
+        os.path.join(SCRIPTS_DIR, "korenet_infrastructure/scripts"),
+        os.path.join(SCRIPTS_DIR, "ops/db"),
+        os.path.join(SCRIPTS_DIR, "artifacts/genesis_preprep"),
     ]
 
     standalone_files = [
