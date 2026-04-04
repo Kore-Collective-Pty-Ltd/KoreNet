@@ -51,11 +51,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: jwt-secret
-          - name: DATABASE_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: database-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

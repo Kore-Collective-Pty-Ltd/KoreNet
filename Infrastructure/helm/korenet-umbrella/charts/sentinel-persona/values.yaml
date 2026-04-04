@@ -22,7 +22,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: sentinel-persona-tls
+    - secretName: wildcardcloudcert
       hosts:
         - sentinel-persona.korenet.cloud
 

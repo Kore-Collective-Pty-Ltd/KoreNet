@@ -287,7 +287,7 @@ ingress:
   host: common-fabric.korenet.cloud
   tls:
     enabled: true
-    secretName: korenet-api-tls
+    secretName: wildcardcloudcert
   backend:
     service:
       name: '{{ include "common-fabric.fullname" . }}'
