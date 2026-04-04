@@ -957,15 +957,15 @@ namespace KoreNet.API.Services
 
         public async Task<WithdrawalStatus> GetWithdrawalStatusAsync(string txId)
         {
-            // PRODUCTION: Real vault withdrawal operation via service
-            
-            return new WithdrawalStatus
-            {
-                Status = "completed",
-                Confirmations = 6,
-                Timestamp = DateTime.UtcNow.ToString("O"),
-                Details = "Withdrawal processed successfully"
-            };
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
+                ?? throw new InvalidOperationException("FABRIC_GRPC_URL is not configured. Cannot query withdrawal status.");
+
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var response = await httpClient.GetAsync($"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}");
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<WithdrawalStatus>();
+            return result ?? throw new InvalidOperationException($"Empty withdrawal status response for txId {txId}");
         }
     }
 }

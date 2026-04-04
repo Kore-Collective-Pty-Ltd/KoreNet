@@ -244,17 +244,21 @@ namespace KoreNet.API.Services
 
                 var region = ExtractRegionFromSettlementReference(settlementReference);
 
-                return new SettlementStatus
-                {
-                    // SettlementReference = settlementReference,
-                    Status = "completed",
-                    // LastUpdated = DateTime.UtcNow,
-                    // Region = region
-                };
+                if (!_settlementEndpoints.TryGetValue(region, out var endpoint) || !endpoint.IsActive)
+                    throw new InvalidOperationException($"No active settlement endpoint for region '{region}' (reference: {settlementReference})");
+
+                var request = new HttpRequestMessage(HttpMethod.Get, $"{endpoint.Url}/status/{Uri.EscapeDataString(settlementReference)}");
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", endpoint.AuthToken);
+
+                var response = await _httpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+
+                var result = await response.Content.ReadFromJsonAsync<SettlementStatus>();
+                return result ?? throw new InvalidOperationException($"Empty settlement status response for reference {settlementReference}");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting settlement status");
+                _logger.LogError(ex, "Error getting settlement status for {SettlementReference}", settlementReference);
                 throw;
             }
         }

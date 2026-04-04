@@ -35,7 +35,8 @@ builder.Services.AddSwaggerGen(c =>
         Title = "Sentinel API",
         Version = "77.7.7",
         Description = "KoreNet Sentinel - Evidence-driven transaction monitoring system"
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -43,8 +44,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 // Add gRPC
