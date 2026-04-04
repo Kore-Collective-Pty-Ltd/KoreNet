@@ -23,7 +23,8 @@
 #>
 param(
     [string]$ApiBaseUrl = "https://api.korenet.cloud",
-    [switch]$Force
+    [switch]$Force,
+    [switch]$NoCert
 )
 
 Set-StrictMode -Version Latest
@@ -78,21 +79,25 @@ try {
 } catch { Write-Warning "[kv] Could not retrieve LICK HMAC key: $_" }
 
 # korenet-superadmin mTLS client certificate (PFX, base64-encoded secret)
-try {
-    $certPfxPath = [System.IO.Path]::GetTempFileName() -replace '\.tmp$', '.pfx'
-    az keyvault secret download --vault-name koreconfigsa --name bryan-korenet-superadmin-pfx `
-        --file $certPfxPath --encoding base64 2>$null
-    if (Test-Path $certPfxPath) {
-        $clientCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-            $certPfxPath, "KoreNet2024SuperAdmin!",
-            [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::MachineKeySet
-        )
-        Write-Host "[kv] mTLS client cert loaded: Subject=$($clientCert.Subject) Thumbprint=$($clientCert.Thumbprint.Substring(0,16))..." -ForegroundColor Green
-    } else {
-        Write-Warning "[kv] korenet-superadmin.pfx download failed — mTLS will be skipped."
+if (-not $NoCert) {
+    try {
+        $certPfxPath = [System.IO.Path]::GetTempFileName() -replace '\.tmp$', '.pfx'
+        az keyvault secret download --vault-name koreconfigsa --name bryan-korenet-superadmin-pfx `
+            --file $certPfxPath --encoding base64 2>$null
+        if (Test-Path $certPfxPath) {
+            $clientCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+                $certPfxPath, "KoreNet2024SuperAdmin!",
+                [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::MachineKeySet
+            )
+            Write-Host "[kv] mTLS client cert loaded: Subject=$($clientCert.Subject) Thumbprint=$($clientCert.Thumbprint.Substring(0,16))..." -ForegroundColor Green
+        } else {
+            Write-Warning "[kv] korenet-superadmin.pfx download failed — mTLS will be skipped."
+        }
+    } catch {
+        Write-Warning "[kv] Could not load mTLS cert: $_"
     }
-} catch {
-    Write-Warning "[kv] Could not load mTLS cert: $_"
+} else {
+    Write-Host "[kv] -NoCert specified — skipping mTLS cert load." -ForegroundColor Yellow
 }
 
 # SuperAdmin-Password
@@ -287,7 +292,7 @@ catch {
     $detail     = $null
     try { $statusCode = $_.Exception.Response.StatusCode.value__ } catch { $statusCode = 0 }
     # PS7: response body lives in $_.ErrorDetails.Message — check this first
-    $detail = $_.ErrorDetails.Message
+    try { $detail = $_.ErrorDetails?.Message } catch { $detail = $null }
     if (-not $detail) {
         try {
             $stream = $_.Exception.Response.GetResponseStream()

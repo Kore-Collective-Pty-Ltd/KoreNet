@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/CoreBankingAdapters.Core/CoreBankingAdapters.Core.csproj" />
+    <ProjectReference Include="../../src/CoreBankingAdapters.Infrastructure/CoreBankingAdapters.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

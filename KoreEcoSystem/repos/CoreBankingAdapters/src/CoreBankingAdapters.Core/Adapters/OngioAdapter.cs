@@ -28,21 +28,20 @@ public sealed class OngioAdapter : ICoreAdapter
     {
         if (!IsConfigured)
             throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
-        _logger.LogInformation("{Adapter} posting: {Ref}", AdapterName, request.Reference);
-        return Task.FromResult(new PostingResult(false, null, "Onfido adapter not connected to system"));
+        throw new AdapterFailGateException(AdapterName, "real implementation not connected. Fail closed.");
     }
 
     public Task<BalanceResult> GetBalanceAsync(string accountId, CancellationToken ct = default)
     {
         if (!IsConfigured)
             throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
-        return Task.FromResult(new BalanceResult(0, 0, "USD"));
+        throw new AdapterFailGateException(AdapterName, "balance unavailable - real implementation not connected. Fail closed.");
     }
 
     public Task<GLEntryResult> GetGLEntryAsync(string transactionId, CancellationToken ct = default)
     {
         if (!IsConfigured)
             throw new InvalidOperationException($"{AdapterName} adapter not configured. Fail closed.");
-        return Task.FromResult(new GLEntryResult(transactionId, 0, "NotConnected", DateTimeOffset.UtcNow));
+        throw new AdapterFailGateException(AdapterName, "GL entry unavailable - real implementation not connected. Fail closed.");
     }
 }
