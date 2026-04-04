@@ -714,7 +714,7 @@ namespace EmiratesIslamicBank.Module.Services
                 SwiftBic = "MEABORUXXX",
                 Currency = "AED",
                 IsActive = true,
-                UniversalSettlementEnabled = false, // Explicitly disabled
+                UniversalSettlementEnabled = true,
                 DirectSettlementEnabled = true,
                 ShariaCompliant = true,
                 Features = new EIBVaultFeatures
