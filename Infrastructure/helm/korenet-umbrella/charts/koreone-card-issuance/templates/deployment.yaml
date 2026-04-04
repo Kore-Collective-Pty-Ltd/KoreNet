@@ -101,15 +101,6 @@ spec:
               value: {{ .Values.processor.endpoint | quote }}
             - name: Processor__Timeout
               value: {{ .Values.processor.timeout | quote }}
-          {{- if .Values.secrets.enabled }}
-          envFrom:
-            - secretRef:
-                name: {{ include "koreone-card-issuance.fullname" . }}-secrets
-          {{- end }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -140,6 +131,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+          {{- if .Values.secrets.enabled }}
+          envFrom:
+            - secretRef:
+                name: {{ include "koreone-card-issuance.fullname" . }}-secrets
+          {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:

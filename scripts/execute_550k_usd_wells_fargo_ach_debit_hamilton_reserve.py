@@ -735,7 +735,15 @@ class GoLiveOrchestratorService:
 # ============================================================================
 
 def generate_jwt_token() -> str:
-    """Generate superadmin JWT token for production API access"""
+    """Return production bearer token — prefer AKV-sourced elevated token, fall back to local JWT."""
+    elevated = (
+        os.environ.get("KORENET_PROD_TOKEN")
+        or os.environ.get("KORENET_ELEVATED_AUTH_TOKEN")
+    )
+    if elevated:
+        return elevated
+
+    # Fallback: locally-generated JWT (requires JWT_SECRET env var with ≥32 byte key)
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",

@@ -197,8 +197,7 @@ public class SentinelTriggerProcessor
                 return await ProcessVaultToCapitecPayment(payload);
             }
             
-            // PRODUCTION: Real sentinel trigger processor operation via service
-            return ProcessResult.Success(new { TransactionId = Guid.Empty });
+            throw new InvalidOperationException($"Unsupported payment type in payload");
         }
         catch (Exception ex)
         {
@@ -251,16 +250,16 @@ public class SentinelTriggerProcessor
                 var result = await response.Content.ReadAsStringAsync();
                 _logger.LogInformation("KoreNet payment successful: {Result}", result);
                 
+                var responseData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(result);
                 return ProcessResult.Success(new 
                 { 
-                    TransactionId = Guid.Empty,
                     PaymentType = "vault_to_capitec",
                     VaultId = vaultId,
                     AccountId = accountId,
                     Amount = amount,
                     Currency = currency,
                     Status = "Completed",
-                    KoreNetResponse = result
+                    KoreNetResponse = responseData
                 });
             }
             else
@@ -281,8 +280,17 @@ public class SentinelTriggerProcessor
     private async Task<ProcessResult> TriggerGitOpsPipeline(JsonElement payload)
     {
         _logger.LogInformation("Triggering GitOps pipeline");
-        // Production implementation with fail-safe pattern
-        return ProcessResult.Success(new { PipelineId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_PIPELINE_ID"), out var pipelineId) ? pipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_PIPELINE_ID"), out var fallbackPipelineId) ? fallbackPipelineId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_PIPELINE_ID"), out var defaultPipelineId) ? defaultPipelineId : new Guid("22222222-3333-4444-5555-666666666666") });
+        var gitOpsEndpoint = Environment.GetEnvironmentVariable("GITOPS_PIPELINE_ENDPOINT")
+            ?? throw new InvalidOperationException("GITOPS_PIPELINE_ENDPOINT not configured");
+        var response = await _httpClient.PostAsJsonAsync(gitOpsEndpoint, payload);
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorContent = await response.Content.ReadAsStringAsync();
+            _logger.LogWarning("GitOps API returned {StatusCode} - {Error}", response.StatusCode, errorContent);
+            return ProcessResult.Failure($"TriggerGitOpsPipeline failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
+        }
+        var result = await response.Content.ReadFromJsonAsync<object>();
+        return ProcessResult.Success(result);
     }
 
     private async Task<ProcessResult> HandleAIChat(JsonElement payload)
@@ -306,22 +314,23 @@ public class SentinelTriggerProcessor
     {
         var testType = payload.GetProperty("testType").GetString();
         var duration = payload.GetProperty("duration").GetString();
-        
         _logger.LogInformation("Executing chaos test: {TestType} for {Duration}", testType, duration);
-        // Production implementation with fail-safe pattern
-        
-        return ProcessResult.Success(new { TestId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TEST_ID"), out var testId) ? testId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TEST_ID"), out var fallbackTestId) ? fallbackTestId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_TEST_ID"), out var defaultTestId) ? defaultTestId : new Guid("33333333-4444-5555-6666-777777777777"), Status = "Completed" });
+        var chaosEndpoint = Environment.GetEnvironmentVariable("CHAOS_API_ENDPOINT")
+            ?? throw new InvalidOperationException("CHAOS_API_ENDPOINT not configured");
+        var response = await _httpClient.PostAsJsonAsync($"{chaosEndpoint}/execute", payload);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<object>();
+        return ProcessResult.Success(result);
     }
 
     private async Task<ProcessResult> GenerateVideo(JsonElement payload)
     {
         var prompt = payload.GetProperty("prompt").GetString() ?? "";
-        
         var videoRequest = new { prompt, duration = "10m", resolution = "1920x1080" };
         var response = await _httpClient.PostAsJsonAsync(_config.SoraEndpoint, videoRequest);
-        var result = await response.Content.ReadFromJsonAsync<dynamic>();
-        
-        return ProcessResult.Success(new { JobId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_JOB_ID"), out var jobId) ? jobId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_JOB_ID"), out var fallbackJobId) ? fallbackJobId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_JOB_ID"), out var defaultJobId) ? defaultJobId : new Guid("44444444-5555-6666-7777-888888888888"), Status = "Processing" });
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<object>();
+        return ProcessResult.Success(result);
     }
 }
 
