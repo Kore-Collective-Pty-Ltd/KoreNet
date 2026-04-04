@@ -1340,3 +1340,107 @@ dependencies:
     version: 77.7.7
     repository: "file://./charts/kors-golive"
     condition: kors-golive.enabled
+  - name: approvals
+    version: 77.7.7
+    repository: "file://./charts/approvals"
+    condition: approvals.enabled
+  - name: bank-dashboard
+    version: 77.7.7
+    repository: "file://./charts/bank-dashboard"
+    condition: bank-dashboard.enabled
+  - name: bank-documentation
+    version: 77.7.7
+    repository: "file://./charts/bank-documentation"
+    condition: bank-documentation.enabled
+  - name: bankserv-sa
+    version: 77.7.7
+    repository: "file://./charts/bankserv-sa"
+    condition: bankserv-sa.enabled
+  - name: benjii-dashboard
+    version: 77.7.7
+    repository: "file://./charts/benjii-dashboard"
+    condition: benjii-dashboard.enabled
+  - name: cards
+    version: 77.7.7
+    repository: "file://./charts/cards"
+    condition: cards.enabled
+  - name: cases
+    version: 77.7.7
+    repository: "file://./charts/cases"
+    condition: cases.enabled
+  - name: channel-sa
+    version: 77.7.7
+    repository: "file://./charts/channel-sa"
+    condition: channel-sa.enabled
+  - name: clearing-sa
+    version: 77.7.7
+    repository: "file://./charts/clearing-sa"
+    condition: clearing-sa.enabled
+  - name: compliance-dashboard
+    version: 77.7.7
+    repository: "file://./charts/compliance-dashboard"
+    condition: compliance-dashboard.enabled
+  - name: compliance-sa
+    version: 77.7.7
+    repository: "file://./charts/compliance-sa"
+    condition: compliance-sa.enabled
+  - name: dex-dashboard
+    version: 77.7.7
+    repository: "file://./charts/dex-dashboard"
+    condition: dex-dashboard.enabled
+  - name: exchange-dashboard
+    version: 77.7.7
+    repository: "file://./charts/exchange-dashboard"
+    condition: exchange-dashboard.enabled
+  - name: glcontrol-sa
+    version: 77.7.7
+    repository: "file://./charts/glcontrol-sa"
+    condition: glcontrol-sa.enabled
+  - name: iso20022
+    version: 77.7.7
+    repository: "file://./charts/iso20022"
+    condition: iso20022.enabled
+  - name: ledger-dashboard
+    version: 77.7.7
+    repository: "file://./charts/ledger-dashboard"
+    condition: ledger-dashboard.enabled
+  - name: nostro
+    version: 77.7.7
+    repository: "file://./charts/nostro"
+    condition: nostro.enabled
+  - name: one-dashboard
+    version: 77.7.7
+    repository: "file://./charts/one-dashboard"
+    condition: one-dashboard.enabled
+  - name: postpaymentreport
+    version: 77.7.7
+    repository: "file://./charts/postpaymentreport"
+    condition: postpaymentreport.enabled
+  - name: sa-payment-visibility
+    version: 77.7.7
+    repository: "file://./charts/sa-payment-visibility"
+    condition: sa-payment-visibility.enabled
+  - name: sentinel-dashboard
+    version: 77.7.7
+    repository: "file://./charts/sentinel-dashboard"
+    condition: sentinel-dashboard.enabled
+  - name: settlement
+    version: 77.7.7
+    repository: "file://./charts/settlement"
+    condition: settlement.enabled
+  - name: settlements-dashboard
+    version: 77.7.7
+    repository: "file://./charts/settlements-dashboard"
+    condition: settlements-dashboard.enabled
+  - name: smart-contracts
+    version: 77.7.7
+    repository: "file://./charts/smart-contracts"
+    condition: smart-contracts.enabled
+  - name: treasury-sa
+    version: 77.7.7
+    repository: "file://./charts/treasury-sa"
+    condition: treasury-sa.enabled
+  - name: visibility-engine-sa
+    version: 77.7.7
+    repository: "file://./charts/visibility-engine-sa"
+    condition: visibility-engine-sa.enabled
