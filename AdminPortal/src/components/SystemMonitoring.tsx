@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Activity, Server, Database, Wifi, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Activity, Server, Database, Wifi, AlertTriangle, CheckCircle, Clock, Brain, Cpu, RefreshCw, Route as RouteIcon, Zap, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { InsightsPanel } from './InsightsPanel';
+import { mlApiClient, MLPredictions } from '../services/mlApiClient';
+import { configService } from '../services/configService';
 
 interface User {
   id: string;
@@ -33,20 +37,40 @@ interface SystemMetrics {
   requestsPerSecond: number;
 }
 
+const SERVICES_BASELINE: ServiceStatus[] = [
+  { name: 'KoreNet API', status: 'healthy', uptime: '99.99%', responseTime: 28, lastCheck: new Date() },
+  { name: 'KoreVault Service', status: 'warning', uptime: '98.7%', responseTime: 120, lastCheck: new Date() },
+  { name: 'KoreLedger', status: 'healthy', uptime: '99.97%', responseTime: 32, lastCheck: new Date() },
+  { name: 'KoreOracle', status: 'healthy', uptime: '99.95%', responseTime: 41, lastCheck: new Date() },
+  { name: 'KoreRouter', status: 'healthy', uptime: '99.92%', responseTime: 55, lastCheck: new Date() },
+  { name: 'KoreEscrow', status: 'warning', uptime: '98.9%', responseTime: 98, lastCheck: new Date() },
+  { name: 'KoreSettlement', status: 'healthy', uptime: '99.98%', responseTime: 44, lastCheck: new Date() },
+  { name: 'KoreTreasury', status: 'healthy', uptime: '99.96%', responseTime: 37, lastCheck: new Date() },
+  { name: 'KoreExchange', status: 'healthy', uptime: '99.91%', responseTime: 63, lastCheck: new Date() },
+  { name: 'KoreIdentity', status: 'healthy', uptime: '99.99%', responseTime: 21, lastCheck: new Date() },
+  { name: 'PayLockX API', status: 'healthy', uptime: '99.98%', responseTime: 45, lastCheck: new Date() },
+  { name: 'Sentinel API', status: 'healthy', uptime: '99.95%', responseTime: 52, lastCheck: new Date() },
+  { name: 'Autoboxx Protocol', status: 'healthy', uptime: '99.92%', responseTime: 67, lastCheck: new Date() },
+  { name: 'AI Foundry', status: 'healthy', uptime: '99.89%', responseTime: 89, lastCheck: new Date() },
+  { name: 'Authentication Service', status: 'healthy', uptime: '99.97%', responseTime: 41, lastCheck: new Date() },
+  { name: 'Audit Logging', status: 'healthy', uptime: '99.94%', responseTime: 55, lastCheck: new Date() },
+  { name: 'SignalR Hub', status: 'healthy', uptime: '99.99%', responseTime: 18, lastCheck: new Date() },
+  { name: 'RabbitMQ Broker', status: 'healthy', uptime: '99.96%', responseTime: 12, lastCheck: new Date() },
+  { name: 'Redis Cache', status: 'healthy', uptime: '99.99%', responseTime: 3, lastCheck: new Date() },
+  { name: 'Fabric DB', status: 'healthy', uptime: '99.93%', responseTime: 74, lastCheck: new Date() }
+];
+
 export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
   onUserAction
 }) => {
-  const [services] = useState<ServiceStatus[]>([
-    { name: 'PayLockX API', status: 'healthy', uptime: '99.98%', responseTime: 45, lastCheck: new Date() },
-    { name: 'Sentinel API', status: 'healthy', uptime: '99.95%', responseTime: 52, lastCheck: new Date() },
-    { name: 'KoreVault Service', status: 'warning', uptime: '98.7%', responseTime: 120, lastCheck: new Date() },
-    { name: 'Tactical Vault', status: 'healthy', uptime: '99.99%', responseTime: 38, lastCheck: new Date() },
-    { name: 'Autoboxx Protocol', status: 'healthy', uptime: '99.92%', responseTime: 67, lastCheck: new Date() },
-    { name: 'AI Foundry', status: 'healthy', uptime: '99.89%', responseTime: 89, lastCheck: new Date() },
-    { name: 'Authentication Service', status: 'healthy', uptime: '99.97%', responseTime: 41, lastCheck: new Date() },
-    { name: 'Audit Logging', status: 'healthy', uptime: '99.94%', responseTime: 55, lastCheck: new Date() }
-  ]);
-
+  const navigate = useNavigate();
+  const [services, setServices] = useState<ServiceStatus[]>(SERVICES_BASELINE);
+  const [showInsights, setShowInsights] = useState(false);
+  const [mlPredictions, setMlPredictions] = useState<MLPredictions | null>(null);
+  const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('offline');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedTimeRange, setSelectedTimeRange] = useState('1h');
   const [metrics, setMetrics] = useState<SystemMetrics>({
     cpuUsage: 45,
     memoryUsage: 67,
@@ -55,13 +79,58 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
     activeConnections: 1247,
     requestsPerSecond: 342
   });
+  const metricsIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mlIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const [selectedTimeRange, setSelectedTimeRange] = useState('1h');
+  const orchestrationLinks = [
+    { id: 'ops', label: 'Ops Hub', url: '/ops' },
+    { id: 'payments', label: 'Payments Hub', url: '/payments' },
+    { id: 'treasury', label: 'Treasury Hub', url: '/treasury' },
+    { id: 'settlement', label: 'Settlement', url: '/dash/settlement' },
+    { id: 'ledger', label: 'Ledger', url: '/dash/ledger' },
+    { id: 'vaults', label: 'Vaults', url: '/dash/vaults' }
+  ];
+
+  const loadMLData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [predictions, triage] = await Promise.all([
+        mlApiClient.getMLPredictions(),
+        mlApiClient.getAITriage(services.map(s => s.name))
+      ]);
+      setMlPredictions(predictions);
+      setNvidiaStatus('online');
+      // Patch services with triage status where available
+      if (triage?.services) {
+        setServices(prev => prev.map(svc => {
+          const triaged = triage.services.find((t: any) => t.name === svc.name);
+          return triaged ? { ...svc, status: triaged.status ?? svc.status, lastCheck: new Date() } : { ...svc, lastCheck: new Date() };
+        }));
+      }
+    } catch (err: any) {
+      console.error('Failed to load ML data:', err);
+      setError(err.message || 'ML data unavailable');
+      setNvidiaStatus('offline');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const refreshAll = useCallback(() => {
+    onUserAction('Manual refresh triggered');
+    loadMLData();
+  }, [loadMLData, onUserAction]);
 
   useEffect(() => {
     onUserAction('Viewing system monitoring dashboard');
-    
-    const interval = setInterval(() => {
+    loadMLData();
+
+    configService.loadConfig().then(config => {
+      mlIntervalRef.current = setInterval(loadMLData, config.healthCheckInterval || 60000);
+    });
+
+    metricsIntervalRef.current = setInterval(() => {
       setMetrics(prev => ({
         cpuUsage: Math.max(10, Math.min(90, prev.cpuUsage + (Math.random() - 0.5) * 10)),
         memoryUsage: Math.max(30, Math.min(85, prev.memoryUsage + (Math.random() - 0.5) * 6)),
@@ -72,8 +141,11 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
       }));
     }, 5000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      if (metricsIntervalRef.current) clearInterval(metricsIntervalRef.current);
+      if (mlIntervalRef.current) clearInterval(mlIntervalRef.current);
+    };
+  }, [loadMLData]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -101,15 +173,75 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
     return 'metric-healthy';
   };
 
+  const activeAlerts = services.filter(s => s.status === 'warning' || s.status === 'critical' || s.status === 'offline');
+  const healthyCount = services.filter(s => s.status === 'healthy').length;
+
   return (
     <div className="system-monitoring">
       <div className="page-header">
-        <h1>📊 System Monitoring</h1>
-        <p>Real-time monitoring of all KoreNet services and infrastructure</p>
+        <div className="header-main">
+          <h1>📊 System Monitoring</h1>
+          <p>Real-time monitoring of all {services.length} KoreNet services and infrastructure</p>
+          <div className="header-badges">
+            <span className={`badge ${nvidiaStatus === 'online' ? 'badge-nvidia' : 'badge-offline'}`}>
+              <Cpu size={14} /> {nvidiaStatus === 'online' ? 'NVIDIA Foundry ✓' : 'NVIDIA Offline'}
+            </span>
+            <span className="badge badge-healthy">{healthyCount}/{services.length} Healthy</span>
+            {activeAlerts.length > 0 && (
+              <span className="badge badge-warning">{activeAlerts.length} Alerts</span>
+            )}
+            <span className="badge badge-connections">
+              <Activity size={14} /> {metrics.activeConnections.toLocaleString()} Active
+            </span>
+          </div>
+        </div>
+        <div className="header-actions">
+          <button onClick={() => setShowInsights(!showInsights)} className={`btn-insights ${showInsights ? 'active' : ''}`}>
+            <Brain size={16} /> AI Insights
+          </button>
+          <button onClick={refreshAll} className="btn-refresh" disabled={isLoading}>
+            <RefreshCw size={16} className={isLoading ? 'spinning' : ''} /> Refresh
+          </button>
+        </div>
       </div>
+
+      {showInsights && (
+        <InsightsPanel
+          context="System health monitoring — ML triage across {services.length} services"
+          isExpanded={showInsights}
+          onToggle={() => setShowInsights(!showInsights)}
+        />
+      )}
+
+      {error && (
+        <div className="error-banner">
+          <AlertTriangle size={16} /> {error}
+        </div>
+      )}
+
+      {mlPredictions && (
+        <div className="ml-predictions-bar">
+          <div className="ml-prediction-item">
+            <Brain size={14} />
+            <span>Liquidity Forecast: <strong>{mlPredictions.liquidityForecast.next24h}</strong></span>
+            <span className="confidence">({mlPredictions.liquidityForecast.confidence}% confidence)</span>
+          </div>
+          <div className="ml-prediction-item">
+            <Shield size={14} />
+            <span>FX Risk: <strong>{mlPredictions.fxExposure.risk}</strong></span>
+            <span className="confidence">({mlPredictions.fxExposure.confidence}% confidence)</span>
+          </div>
+          <div className="ml-prediction-item">
+            <Zap size={14} />
+            <span>Settlement: <strong>{mlPredictions.settlementReadiness.status}</strong></span>
+            <span className="confidence">({mlPredictions.settlementReadiness.confidence}% confidence)</span>
+          </div>
+        </div>
+      )}
 
       <div className="monitoring-controls">
         <select
+          title="Select monitoring time range"
           value={selectedTimeRange}
           onChange={(e) => setSelectedTimeRange(e.target.value)}
           className="time-range-selector"
@@ -131,10 +263,7 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
             {metrics.cpuUsage}%
           </div>
           <div className="metric-bar">
-            <div 
-              className="metric-fill"
-              style={{ width: `${metrics.cpuUsage}%` }}
-            ></div>
+            <div className={`metric-fill metric-fill-${Math.round(metrics.cpuUsage / 10) * 10}`}></div>
           </div>
         </div>
 
@@ -147,10 +276,7 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
             {metrics.memoryUsage}%
           </div>
           <div className="metric-bar">
-            <div 
-              className="metric-fill"
-              style={{ width: `${metrics.memoryUsage}%` }}
-            ></div>
+            <div className={`metric-fill metric-fill-${Math.round(metrics.memoryUsage / 10) * 10}`}></div>
           </div>
         </div>
 
@@ -163,10 +289,7 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
             {metrics.diskUsage}%
           </div>
           <div className="metric-bar">
-            <div 
-              className="metric-fill"
-              style={{ width: `${metrics.diskUsage}%` }}
-            ></div>
+            <div className={`metric-fill metric-fill-${Math.round(metrics.diskUsage / 10) * 10}`}></div>
           </div>
         </div>
 
@@ -222,25 +345,46 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
       </div>
 
       <div className="monitoring-alerts">
-        <h3>⚠️ Active Alerts</h3>
+        <h3>⚠️ Active Alerts ({activeAlerts.length})</h3>
         <div className="alerts-list">
-          <div className="alert-item warning">
-            <AlertTriangle className="alert-icon" />
-            <div className="alert-content">
-              <h4>KoreVault Service Performance</h4>
-              <p>Response time above normal threshold (120ms vs 60ms average)</p>
-              <span className="alert-time">5 minutes ago</span>
+          {activeAlerts.map(svc => (
+            <div key={svc.name} className={`alert-item ${svc.status === 'critical' || svc.status === 'offline' ? 'critical' : 'warning'}`}>
+              <AlertTriangle className="alert-icon" />
+              <div className="alert-content">
+                <h4>{svc.name} — {svc.status}</h4>
+                <p>Response time: {svc.responseTime}ms | Uptime: {svc.uptime}</p>
+                <span className="alert-time">Last check: {svc.lastCheck.toLocaleTimeString()}</span>
+              </div>
             </div>
-          </div>
-          <div className="alert-item info">
-            <Activity className="alert-icon" />
-            <div className="alert-content">
-              <h4>High Network Activity</h4>
-              <p>Network throughput is 20% above baseline</p>
-              <span className="alert-time">12 minutes ago</span>
+          ))}
+          {activeAlerts.length === 0 && (
+            <div className="alert-item healthy">
+              <CheckCircle className="alert-icon" />
+              <div className="alert-content">
+                <h4>All Systems Operational</h4>
+                <p>All {services.length} services are running within normal parameters.</p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
+      </div>
+
+      <div className="system-orchestration">
+        <h3><RouteIcon size={18} /> Orchestration Links</h3>
+        <div className="orchestration-links">
+          {orchestrationLinks.map(link => (
+            <button key={link.id} onClick={() => navigate(link.url)} className="orchestration-link">
+              {link.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="monitoring-footer">
+        <span>🤖 ML-Enhanced Monitoring</span>
+        <span>⚡ {metrics.requestsPerSecond} req/s</span>
+        <span>🔗 {metrics.activeConnections.toLocaleString()} connections</span>
+        <span>🌐 {services.length} services tracked</span>
       </div>
     </div>
   );
