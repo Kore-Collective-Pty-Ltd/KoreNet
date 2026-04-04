@@ -919,7 +919,8 @@ namespace Common.Fabric.Services
         private async Task<List<string>> GeneratePACS008MessagesAsync(string dealId, CancellationToken ct)
         {
             var msgId = $"PACS008-{Guid.NewGuid():N}"[..30];
-            var pacs008 = $"""<?xml version="1.0" encoding="UTF-8"?>
+            var pacs008 = $"""
+<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
     <GrpHdr>
@@ -936,7 +937,8 @@ namespace Common.Fabric.Services
       <InstdAgt><FinInstnId><BICFI>BENEFBNKX</BICFI></FinInstnId></InstdAgt>
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
-</Document>""";
+</Document>
+""";
             var messageHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(pacs008)));
             _logger.LogInformation("GeneratePACS008Messages: Generated PACS.008 for deal {DealId}", dealId);
             return new List<string> { pacs008, $"PACS008-HASH:{messageHash}" };
