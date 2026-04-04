@@ -22,6 +22,7 @@ interface NavigationProps {
   user: User;
   onLogout: () => void;
   notifications?: Record<string, number>;
+  signalRStatus?: 'connecting' | 'connected' | 'disconnected';
 }
 
 const highlight = (text: string, query: string): React.ReactNode => {
@@ -42,7 +43,8 @@ export const Navigation: React.FC<NavigationProps> = ({
   onPageChange,
   user,
   onLogout,
-  notifications: externalNotifications
+  notifications: externalNotifications,
+  signalRStatus = 'disconnected'
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -279,6 +281,11 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className="nav-footer-info">
           <Zap size={11} />
           <span>{dashboards.length} modules</span>
+          <span
+            className={`nav-signalr-dot nav-signalr-${signalRStatus}`}
+            title={`Live feed: ${signalRStatus}`}
+            aria-label={`SignalR ${signalRStatus}`}
+          />
         </div>
         <button className="logout-button" onClick={onLogout}>
           <LogOut size={20} />

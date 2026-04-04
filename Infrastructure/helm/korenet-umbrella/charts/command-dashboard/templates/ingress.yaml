@@ -12,9 +12,13 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - secretName: wildcardcloudcert
+    {{- range .Values.ingress.tls }}
+    - secretName: {{ .secretName }}
       hosts:
-        - command.korenet.cloud
+        {{- range .hosts }}
+        - {{ . }}
+        {{- end }}
+    {{- end }}
   rules:
     {{- range .Values.ingress.hosts }}
     - host: {{ .host }}
