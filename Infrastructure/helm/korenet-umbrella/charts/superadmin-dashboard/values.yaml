@@ -68,7 +68,6 @@ ingress:
   - secretName: korenetcloud
     hosts:
     - admin.korenet.cloud
-    - one.korenet.cloud
     - superadmin.korenet.cloud
     - unified.korenet.cloud
 grpcIngress:
