@@ -29,15 +29,15 @@ public class BantotalConnector : CoreBankingConnectorBase
     {
         var response = await _httpClient.GetAsync($"{_gatewayUrl}/health", ct);
         return new ConnectorHealthResult(response.IsSuccessStatusCode,
-            ConnectorId, SystemName, response.IsSuccessStatusCode ? "Healthy" : $"HTTP {response.StatusCode}");
+            ConnectorId, SystemName, response.IsSuccessStatusCode ? "Healthy" : $"HTTP {response.StatusCode}", DateTime.UtcNow);
     }
 
     protected override async Task<AccountDiscoveryResult> DiscoverAccountsCoreAsync(
         AccountDiscoveryRequest request, CancellationToken ct)
     {
-        var queryParams = $"?tenantId={Uri.EscapeDataString(request.TenantId)}";
-        if (!string.IsNullOrEmpty(request.AccountFilter))
-            queryParams += $"&filter={Uri.EscapeDataString(request.AccountFilter)}";
+        var queryParams = $"?institutionId={Uri.EscapeDataString(request.InstitutionId)}";
+        if (!string.IsNullOrEmpty(request.AccountType))
+            queryParams += $"&filter={Uri.EscapeDataString(request.AccountType)}";
 
         var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/accounts/discover{queryParams}", ct);
         response.EnsureSuccessStatusCode();
@@ -57,14 +57,14 @@ public class BantotalConnector : CoreBankingConnectorBase
         var content = await response.Content.ReadAsStringAsync(ct);
         return JsonSerializer.Deserialize<LedgerStateResult>(content,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-            ?? new LedgerStateResult(false, request.AccountId, 0, 0, "USD", DateTime.UtcNow);
+            ?? new LedgerStateResult(false, request.AccountId, 0, 0, null, null, request.Currency ?? "ZAR", DateTime.UtcNow, DateTime.UtcNow);
     }
 
     protected override async Task<TransactionRetrievalResult> RetrieveTransactionsCoreAsync(
         TransactionRetrievalRequest request, CancellationToken ct)
     {
         var queryParams = $"?from={request.FromDate:yyyy-MM-dd}&to={request.ToDate:yyyy-MM-dd}";
-        if (request.MaxRecords > 0) queryParams += $"&limit={request.MaxRecords}";
+        if (request.MaxResults > 0) queryParams += $"&limit={request.MaxResults}";
         var response = await _httpClient.GetAsync(
             $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/transactions{queryParams}", ct);
         response.EnsureSuccessStatusCode();

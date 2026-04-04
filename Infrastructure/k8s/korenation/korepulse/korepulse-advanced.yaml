@@ -226,8 +226,8 @@ spec:
           value: "http://jaeger.korenation:14268"
         - name: REDIS_ENDPOINT
           value: "redis-master.korenet:6379"
-        - name: RABBITMQ_ENDPOINT
-          value: "rabbitmq.korenet:5672"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: POSTGRESQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

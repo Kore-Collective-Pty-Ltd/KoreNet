@@ -107,13 +107,10 @@ prometheus:
         - targets: ['fabric-data:50051']
       - job_name: 'postgresql'
         static_configs:
-        - targets: ['postgresql:5432']
+        - targets: ['korenetprog.postgres.database.azure.com:5432']
       - job_name: 'redis'
         static_configs:
-        - targets: ['redis-master:6379']
-      - job_name: 'rabbitmq'
-        static_configs:
-        - targets: ['rabbitmq:15692']
+        - targets: ['korenet-redis.redis.cache.windows.net:6380']
   alertmanager:
     enabled: true
     persistentVolume:

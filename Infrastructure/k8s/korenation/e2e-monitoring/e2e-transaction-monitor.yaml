@@ -208,8 +208,8 @@ spec:
               key: connection-string
         - name: REDIS_ENDPOINT
           value: "redis-master.korenet:6379"
-        - name: RABBITMQ_ENDPOINT
-          value: "rabbitmq.korenet:5672"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: PROMETHEUS_ENDPOINT
           value: "http://prometheus.monitoring:9090"
         - name: GRAFANA_ENDPOINT
