@@ -3,9 +3,12 @@
     Trigger R3,000 PayShap instant payment: Capitec Business Treasury → 0607430003@FNB
 
 .DESCRIPTION
-    Authenticates via POST /api/auth/login to obtain a signed JWT bearer token.
-    Also retrieves KORENET-ELEVATED-AUTH-TOKEN from Azure Key Vault (koreconfigsa).
-    Falls back to KORENET_PROD_TOKEN env var if login fails.
+    Authenticates via:
+      1. mTLS client certificate  — korenet-superadmin.pfx from koreconfigsa KV (secret: korenet-superadmin)
+      2. Bearer JWT               — POST /api/auth/login (SuperAdmin-Password from KV)
+      3. KORENET-ELEVATED-AUTH-TOKEN from koreconfigsa KV
+    Adds full quantum handshake + LICK (HMAC-SHA256 via KORE-LICK-HMAC-KEY KV) + UV + OmniVision +
+    Primeval-Grandmaster headers, matching the build_comprehensive_auth_headers contract.
     Posts to POST /api/v1/payments/payshap/payment on the KoreNet API.
 
 .PARAMETER ApiBaseUrl
@@ -15,7 +18,6 @@
     Skip the confirmation prompt and send immediately.
 
 .EXAMPLE
-    .\trigger_payshap_r3000.ps1
     .\trigger_payshap_r3000.ps1 -Force
     .\trigger_payshap_r3000.ps1 -ApiBaseUrl "https://staging.korenet.cloud"
 #>
@@ -27,116 +29,130 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# ── 1. Token retrieval ────────────────────────────────────────────────────────
+Add-Type -AssemblyName System.Security
 
-function Get-KoreSecrets {
-    # Returns [bearerToken, elevatedToken]
-    # bearer  = signed JWT from POST /api/auth/login (bryan@korenet.cloud)
-    # elevated = KORENET-ELEVATED-AUTH-TOKEN from koreconfigsa KV
-    $azCmd = Get-Command az -ErrorAction SilentlyContinue
-    $elevated = $null
+# ── helpers ───────────────────────────────────────────────────────────────────
 
-    if ($azCmd) {
-        Write-Host "[auth] Retrieving elevated token from koreconfigsa..." -ForegroundColor Cyan
-        try {
-            $elevated = az keyvault secret show --vault-name koreconfigsa --name KORENET-ELEVATED-AUTH-TOKEN --query value -o tsv 2>$null
-            if ($elevated -and $elevated.Length -gt 20) {
-                Write-Host "[auth] KORENET-ELEVATED-AUTH-TOKEN retrieved (length: $($elevated.Length))." -ForegroundColor Green
-            }
-        }
-        catch {
-            Write-Warning "[auth] Key Vault retrieval failed for elevated token: $_"
-        }
-    }
-    else {
-        Write-Warning "[auth] az CLI not found; skipping Key Vault lookup."
-    }
-
-    # Obtain a signed JWT via /api/auth/login — JWT-API-KEY is a raw key, not a Bearer token
-    Write-Host "[auth] Obtaining signed JWT via $ApiBaseUrl/api/auth/login..." -ForegroundColor Cyan
-
-    $superAdminPassword = "KoreOne2024!"
-    # Optionally override password from KV if available
-    if ($azCmd) {
-        try {
-            $kvPassword = az keyvault secret show --vault-name koreconfigsa --name SuperAdmin-Password --query value -o tsv 2>$null
-            if ($kvPassword -and $kvPassword.Length -gt 4) {
-                $superAdminPassword = $kvPassword
-                Write-Host "[auth] Using SuperAdmin-Password from Key Vault." -ForegroundColor Green
-            }
-        }
-        catch { }
-    }
-
-    $loginBody = @{ email = "bryan@korenet.cloud"; password = $superAdminPassword } | ConvertTo-Json
-    try {
-        $loginResp = Invoke-RestMethod `
-            -Uri                  "$ApiBaseUrl/api/auth/login" `
-            -Method               POST `
-            -Body                 $loginBody `
-            -ContentType          "application/json" `
-            -SkipCertificateCheck `
-            -ErrorAction          Stop
-        $bearer = $loginResp.token
-        if ($bearer -and $bearer.Length -gt 20) {
-            Write-Host "[auth] Login successful — signed JWT obtained (length: $($bearer.Length))." -ForegroundColor Green
-            return @($bearer, $elevated)
-        }
-        throw "Login endpoint returned an empty token."
-    }
-    catch {
-        Write-Warning "[auth] Login failed: $_"
-    }
-
-    # Final fallback: env var (must be a valid JWT, not a raw API key)
-    $envBearer   = $env:KORENET_PROD_TOKEN
-    $envElevated = if ($elevated) { $elevated } else { $env:KORENET_ELEVATED_TOKEN }
-    if ($envBearer -and $envBearer.Length -gt 20) {
-        Write-Host "[auth] Using JWT from KORENET_PROD_TOKEN environment variable." -ForegroundColor Yellow
-        return @($envBearer, $envElevated)
-    }
-
-    throw "[auth] Could not obtain a valid JWT. Ensure the API is reachable and credentials are correct."
+function Compute-Sha256([string]$input) {
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($input)
+    $hash  = [System.Security.Cryptography.SHA256]::Create().ComputeHash($bytes)
+    return -join ($hash | ForEach-Object { $_.ToString("x2") })
 }
 
-# ── 2. Secrets retrieval + token check ──────────────────────────────────────
+function Compute-Sha512([string]$input) {
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($input)
+    $hash  = [System.Security.Cryptography.SHA512]::Create().ComputeHash($bytes)
+    return -join ($hash | ForEach-Object { $_.ToString("x2") })
+}
 
-$secrets  = Get-KoreSecrets
-$token    = $secrets[0]
-$elevated = $secrets[1]
+function Compute-HmacSha256([string]$keyStr, [string]$message) {
+    $keyBytes  = [System.Text.Encoding]::UTF8.GetBytes($keyStr)
+    $msgBytes  = [System.Text.Encoding]::UTF8.GetBytes($message)
+    $hmac      = [System.Security.Cryptography.HMACSHA256]::new($keyBytes)
+    $hashBytes = $hmac.ComputeHash($msgBytes)
+    return -join ($hashBytes | ForEach-Object { $_.ToString("x2") })
+}
 
-# JWT expiry check — only applies if token is a 3-part JWT; raw API keys skip this
+# ── 1. Retrieve all secrets from Azure Key Vault ──────────────────────────────
+
+Write-Host "[kv] Loading secrets from koreconfigsa..." -ForegroundColor Cyan
+
+$elevated    = $null
+$lickHmacKey = $null
+$clientCert  = $null
+$certPfxPath = $null
+
+$azCmd = Get-Command az -ErrorAction SilentlyContinue
+if (-not $azCmd) { throw "[kv] az CLI is required but not found." }
+
+# KORENET-ELEVATED-AUTH-TOKEN
+try {
+    $elevated = az keyvault secret show --vault-name koreconfigsa --name KORENET-ELEVATED-AUTH-TOKEN --query value -o tsv 2>$null
+    Write-Host "[kv] KORENET-ELEVATED-AUTH-TOKEN retrieved (len: $($elevated.Length))." -ForegroundColor Green
+} catch { Write-Warning "[kv] Could not retrieve elevated token: $_" }
+
+# KORE-LICK-HMAC-KEY
+try {
+    $lickHmacKey = az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY --query value -o tsv 2>$null
+    Write-Host "[kv] KORE-LICK-HMAC-KEY retrieved (len: $($lickHmacKey.Length))." -ForegroundColor Green
+} catch { Write-Warning "[kv] Could not retrieve LICK HMAC key: $_" }
+
+# korenet-superadmin mTLS client certificate (PFX, base64-encoded secret)
+try {
+    $certPfxPath = [System.IO.Path]::GetTempFileName() -replace '\.tmp$', '.pfx'
+    az keyvault secret download --vault-name koreconfigsa --name bryan-korenet-superadmin-pfx `
+        --file $certPfxPath --encoding base64 2>$null
+    if (Test-Path $certPfxPath) {
+        $clientCert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+            $certPfxPath, "KoreNet2024SuperAdmin!",
+            [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::MachineKeySet
+        )
+        Write-Host "[kv] mTLS client cert loaded: Subject=$($clientCert.Subject) Thumbprint=$($clientCert.Thumbprint.Substring(0,16))..." -ForegroundColor Green
+    } else {
+        Write-Warning "[kv] korenet-superadmin.pfx download failed — mTLS will be skipped."
+    }
+} catch {
+    Write-Warning "[kv] Could not load mTLS cert: $_"
+}
+
+# SuperAdmin-Password
+$superAdminPassword = "H@ppy123"
+try {
+    $kvPassword = az keyvault secret show --vault-name koreconfigsa --name Bryan-KoreNet-Password --query value -o tsv 2>$null
+    if ($kvPassword -and $kvPassword.Length -gt 4) {
+        $superAdminPassword = $kvPassword
+        Write-Host "[kv] SuperAdmin-Password retrieved from Key Vault." -ForegroundColor Green
+    }
+} catch { }
+
+# ── 2. Obtain signed JWT via /api/auth/login ──────────────────────────────────
+
+Write-Host "[auth] Logging in as superadmin via $ApiBaseUrl/api/auth/login..." -ForegroundColor Cyan
+$loginBody = @{ email = "bryan@korenet.cloud"; password = $superAdminPassword } | ConvertTo-Json
+$token     = $null
+
+$loginArgs = @{
+    Uri                  = "$ApiBaseUrl/api/auth/login"
+    Method               = "POST"
+    Body                 = $loginBody
+    ContentType          = "application/json"
+    SkipCertificateCheck = $true
+    ErrorAction          = "Stop"
+}
+if ($clientCert) { $loginArgs["Certificate"] = $clientCert }
+
+try {
+    $loginResp = Invoke-RestMethod @loginArgs
+    $token     = $loginResp.token
+    if ($token -and $token.Length -gt 20) {
+        Write-Host "[auth] Login successful — JWT obtained (len: $($token.Length))." -ForegroundColor Green
+    } else { throw "Empty token." }
+} catch {
+    Write-Warning "[auth] Login failed: $_"
+    $token = $env:KORENET_PROD_TOKEN
+    if (-not $token -or $token.Length -lt 20) {
+        throw "[auth] No valid JWT available. Set KORENET_PROD_TOKEN env var or fix login."
+    }
+    Write-Host "[auth] Falling back to KORENET_PROD_TOKEN env var." -ForegroundColor Yellow
+}
+
+# JWT expiry check
 $parts = $token.Split('.')
-if ($parts.Count -ne 3) {
-    Write-Host "[auth] Token is a raw API key (length: $($token.Length)) — skipping JWT expiry check." -ForegroundColor Cyan
-}
-else {
-    # Decode payload to check expiry
+if ($parts.Count -eq 3) {
     try {
-        $payloadBase64 = $parts[1].Replace('-', '+').Replace('_', '/')
-        $padding = (4 - $payloadBase64.Length % 4) % 4
-        $payloadBase64 = $payloadBase64.PadRight($payloadBase64.Length + $padding, '=')
-        $payloadJson = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payloadBase64))
-        $payload = $payloadJson | ConvertFrom-Json
-
-        if ($payload.PSObject.Properties['exp']) {
-            $expiry = [DateTimeOffset]::FromUnixTimeSeconds($payload.exp).LocalDateTime
-            $remaining = $expiry - (Get-Date)
-            if ($remaining.TotalSeconds -le 0) {
-                throw "[auth] JWT is EXPIRED (expired at $expiry). Fetch a fresh token from koreconfigsa."
-            }
-            Write-Host "[auth] JWT valid — expires $($expiry.ToString('yyyy-MM-dd HH:mm:ss')) ($([int]$remaining.TotalMinutes) min remaining)." -ForegroundColor Green
+        $b64 = $parts[1].Replace('-','+').Replace('_','/')
+        $b64 = $b64.PadRight($b64.Length + (4 - $b64.Length % 4) % 4, '=')
+        $pl  = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)) | ConvertFrom-Json
+        if ($pl.PSObject.Properties['exp']) {
+            $expiry = [DateTimeOffset]::FromUnixTimeSeconds($pl.exp).LocalDateTime
+            $rem    = $expiry - (Get-Date)
+            if ($rem.TotalSeconds -le 0) { throw "[auth] JWT EXPIRED at $expiry." }
+            Write-Host "[auth] JWT valid until $($expiry.ToString('HH:mm:ss')) ($([int]$rem.TotalMinutes) min)." -ForegroundColor Green
         }
-        else {
-            Write-Warning "[auth] JWT payload has no 'exp' claim; cannot verify expiry."
-        }
-    }
-    catch [System.FormatException] {
-        Write-Warning "[auth] Could not base64-decode JWT payload for expiry check."
-    }
+    } catch [System.FormatException] { }
 }
 
-# ── 3. Payment details ────────────────────────────────────────────────────────
+# ── 3. Payment body (must precede crypto — bodyJson feeds bodyHash/LICK) ─────
 
 $payment = @{
     senderBic       = "CABORAJJ"
@@ -148,11 +164,42 @@ $payment = @{
     amount          = 3000.00
     reference       = "Infinity funds transfer"
 }
-
 $endpoint = "$ApiBaseUrl/api/v1/payments/payshap/payment"
 $bodyJson  = $payment | ConvertTo-Json -Depth 3
 
-# ── 4. Confirmation prompt ────────────────────────────────────────────────────
+# ── 4. Build quantum handshake + full auth headers ───────────────────────────
+
+Write-Host "[auth] Computing quantum handshake + LICK + UV + OmniVision headers..." -ForegroundColor Cyan
+
+$timestamp = [System.DateTime]::UtcNow.ToString("o")      # ISO 8601 UTC (matches Python .isoformat())
+$nonce     = [System.Guid]::NewGuid().ToString()           # UUID4
+$bodyHash  = Compute-Sha256($bodyJson)                     # payload hash for LICK message
+
+# Quantum handshake: SHA-512( "CSQ:{timestamp}:{nonce}" )
+$csqToken  = Compute-Sha512("CSQ:${timestamp}:${nonce}")
+# Primeval-Grandmaster: SHA-512( "PG:{timestamp}:{nonce}" )
+$pgToken   = Compute-Sha512("PG:${timestamp}:${nonce}")
+# UV: SHA-256( "UV:{timestamp}:{nonce}" )
+$uvToken   = Compute-Sha256("UV:${timestamp}:${nonce}")
+# OmniVision: SHA-512( "OMNI:{timestamp}:{nonce}" )
+$omniToken = Compute-Sha512("OMNI:${timestamp}:${nonce}")
+
+# LICK: HMAC-SHA256( key=KORE-LICK-HMAC-KEY, msg="LICK-UNIVERSAL:{timestamp}:{nonce}:{bodyHash}" )
+$lickSig = if ($lickHmacKey) {
+    Compute-HmacSha256 $lickHmacKey "LICK-UNIVERSAL:${timestamp}:${nonce}:${bodyHash}"
+} else {
+    Compute-Sha256("LICK-UNIVERSAL:${timestamp}:${nonce}:${bodyHash}")  # fallback without key
+    Write-Warning "[lick] KORE-LICK-HMAC-KEY not available — using SHA-256 fallback."
+}
+
+# Apex Sovereign seal (mirrors pipeline_endpoints.py apex_sovereign_seal used by OMNIVISION)
+$csqPrefix = $csqToken.Substring(0, [Math]::Min(32, $csqToken.Length))
+$apexSeal = Compute-Sha256("PAYSHAP_APEX_SOVEREIGN:${timestamp}:${nonce}:3000.00:ZAR:${csqPrefix}")
+
+Write-Host "[auth] Quantum CSQ: $($csqToken.Substring(0,24))..." -ForegroundColor Green
+Write-Host "[auth] LICK sig  : $($lickSig.Substring(0,24))..." -ForegroundColor Green
+
+# ── 5. Confirmation prompt ────────────────────────────────────────────────────
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Yellow
@@ -163,6 +210,8 @@ Write-Host "  Sender    : $($payment.senderBic) / $($payment.senderAccount)"
 Write-Host "  Receiver  : proxy $($payment.receiverProxy) ($($payment.receiverBic))"
 Write-Host "  Amount    : R$($payment.amount) ZAR"
 Write-Host "  Reference : $($payment.reference)"
+Write-Host "  mTLS cert : $(if ($clientCert) { $clientCert.Thumbprint.Substring(0,16) + '...' } else { 'NOT LOADED' })"
+Write-Host "  Auth mode : MTLS_JWT_QUANTUM_HANDSHAKE_LICK_UV_OMNIVISION_PG_APEX_SOVEREIGN"
 Write-Host "============================================================" -ForegroundColor Yellow
 Write-Host ""
 
@@ -170,30 +219,62 @@ if (-not $Force) {
     $confirm = Read-Host "Send this payment? (yes/no)"
     if ($confirm -ne "yes") {
         Write-Host "Aborted." -ForegroundColor Red
+        if ($certPfxPath -and (Test-Path $certPfxPath)) { Remove-Item $certPfxPath -Force }
         exit 0
     }
 }
 
-# ── 5. Execute ────────────────────────────────────────────────────────────────
+# ── 6. Execute with full auth stack ──────────────────────────────────────────
 
-$headers = @{
-    "Authorization"       = "Bearer $token"
-    "x-kore-elevated-auth"= $elevated
-    "Content-Type"        = "application/json"
-    "Accept"              = "application/json"
+$headers = [ordered]@{
+    "Authorization"                        = "Bearer $token"
+    "x-kore-elevated-auth"                 = "$elevated"
+    "Content-Type"                         = "application/json"
+    "Accept"                               = "application/json"
+    # Quantum handshake
+    "X-Celestial-Sovereign-Quantum-Auth"   = $csqToken
+    "X-CSQ-Level"                          = "SOVEREIGN"
+    # LICK
+    "X-LICK-Variant"                       = "LICK-UNIVERSAL"
+    "X-LICK-Timestamp"                     = $timestamp
+    "X-LICK-Nonce"                         = $nonce
+    "X-LICK-Signature"                     = $lickSig
+    # UV
+    "X-UV-Token"                           = $uvToken
+    "X-UV-Scope"                           = "FULL_CARD_VISIBILITY"
+    "X-UV-Level"                           = "SOVEREIGN"
+    "X-UV-Access"                          = "COMPLETE"
+    # OmniVision
+    "X-OmniVision-Token"                   = $omniToken
+    "X-OmniVision-Scope"                   = "GLOBAL_OMNIVERSAL_MULTIVERSAL"
+    "X-OmniVision-Level"                   = "MAXIMUM"
+    "X-OmniVision-Access"                  = "UNRESTRICTED"
+    # Primeval-Grandmaster
+    "X-Primeval-Grandmaster-Auth"          = $pgToken
+    "X-PG-Level"                           = "GRANDMASTER"
+    # Apex Sovereign
+    "X-Apex-Sovereign-Seal"               = $apexSeal
+    # Production mode flags (match X-Production-Mode / X-Simulation from pipeline)
+    "X-Production-Mode"                    = "ENABLED"
+    "X-Simulation"                         = "DISABLED"
+    "X-KoreNet-Client"                     = "payshap-superadmin/v1.0"
 }
 
+$invokeArgs = @{
+    Uri                  = $endpoint
+    Method               = "POST"
+    Headers              = $headers
+    Body                 = $bodyJson
+    SkipCertificateCheck = $true
+    ErrorAction          = "Stop"
+}
+if ($clientCert) { $invokeArgs["Certificate"] = $clientCert }
+
 Write-Host ""
-Write-Host "[send] Posting payment..." -ForegroundColor Cyan
+Write-Host "[send] Posting payment with mtls + quantum handshake..." -ForegroundColor Cyan
 
 try {
-    $response = Invoke-RestMethod `
-        -Uri                  $endpoint `
-        -Method               POST `
-        -Headers              $headers `
-        -Body                 $bodyJson `
-        -SkipCertificateCheck `
-        -ErrorAction          Stop
+    $response = Invoke-RestMethod @invokeArgs
 
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Green
@@ -204,13 +285,15 @@ try {
 catch {
     $statusCode = $null
     $detail     = $null
-    try {
-        $statusCode = $_.Exception.Response.StatusCode.value__
-        $stream     = $_.Exception.Response.GetResponseStream()
-        $reader     = [System.IO.StreamReader]::new($stream)
-        $detail     = $reader.ReadToEnd()
+    try { $statusCode = $_.Exception.Response.StatusCode.value__ } catch { $statusCode = 0 }
+    # PS7: response body lives in $_.ErrorDetails.Message — check this first
+    $detail = $_.ErrorDetails.Message
+    if (-not $detail) {
+        try {
+            $stream = $_.Exception.Response.GetResponseStream()
+            $detail = [System.IO.StreamReader]::new($stream).ReadToEnd()
+        } catch { }
     }
-    catch { }
     if (-not $detail) { $detail = $_.Exception.Message }
 
     Write-Host ""
@@ -221,9 +304,16 @@ catch {
 
     if ($statusCode -eq 401) {
         Write-Host ""
-        Write-Host "[hint] 401 Unauthorized — JWT may be invalid or the API's JWT secret may differ." -ForegroundColor Yellow
-        Write-Host "       Verify the API is healthy: curl https://api.korenet.cloud/api/auth/health" -ForegroundColor Yellow
-        Write-Host "       Check API JWT secret: kubectl get secret -n korenet --context akskoreneet-eastus" -ForegroundColor Yellow
+        Write-Host "[hint] 401 — check JWT: kubectl get secret -n korenet --context akskoreneet-eastus" -ForegroundColor Yellow
+    }
+    if ($statusCode -eq 403) {
+        Write-Host "[hint] 403 — elevated token or mTLS cert may be invalid/expired." -ForegroundColor Yellow
     }
     exit 1
+}
+finally {
+    # Clean up temp cert file
+    if ($certPfxPath -and (Test-Path $certPfxPath)) {
+        Remove-Item $certPfxPath -Force -ErrorAction SilentlyContinue
+    }
 }

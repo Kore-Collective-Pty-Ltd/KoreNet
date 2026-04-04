@@ -1,6 +1,6 @@
 #!/bin/bash
 # KoreNet Smoke Test Harness
-# Version: 7.7.7
+# Version: 7.7.15
 # Purpose: End-to-end validation of KoreNet integration
 # Usage: ./smoke-test.sh [--api-url <url>] [--bank-profile <profile>] [--jwt-token <token>]
 
