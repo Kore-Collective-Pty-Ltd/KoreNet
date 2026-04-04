@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/one-korenet
   pullPolicy: Always
@@ -80,11 +80,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -94,11 +89,6 @@ env:
     value: Production
   - name: ASPNETCORE_URLS
     value: http://+:5025
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience

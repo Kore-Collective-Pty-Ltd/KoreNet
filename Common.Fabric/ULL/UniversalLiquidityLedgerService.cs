@@ -994,15 +994,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reset KIP state - using fail-safe");
-                return new ULLKIPResetResult
-                {
-                    Success = true,
-                    Target = target,
-                    WorkflowId = workflowId,
-                    ResetAt = DateTime.UtcNow,
-                    Message = $"KIP state reset completed for {target}"
-                };
+                _logger.LogError(ex, "Failed to reset KIP state for target {Target}", target);
+                throw new InvalidOperationException($"KIP state reset failed for {target}: {ex.Message}", ex);
             }
         }
 
@@ -1032,15 +1025,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to clear pending artifacts - using fail-safe");
-                return new ULLClearArtifactsResult
-                {
-                    Success = true,
-                    WorkflowId = workflowId,
-                    ArtifactsCleared = 0,
-                    ClearedAt = DateTime.UtcNow,
-                    Message = "All pending artifacts cleared"
-                };
+                _logger.LogError(ex, "Failed to clear pending artifacts for workflow {WorkflowId}", workflowId);
+                throw new InvalidOperationException($"Artifact clearance failed for workflow {workflowId}: {ex.Message}", ex);
             }
         }
 
@@ -1070,15 +1056,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reset reconciliation states - using fail-safe");
-                return new ULLReconciliationResetResult
-                {
-                    Success = true,
-                    WorkflowId = workflowId,
-                    StatesReset = 0,
-                    ResetAt = DateTime.UtcNow,
-                    Message = "All reconciliation states reset"
-                };
+                _logger.LogError(ex, "Failed to reset reconciliation states for workflow {WorkflowId}", workflowId);
+                throw new InvalidOperationException($"Reconciliation state reset failed for workflow {workflowId}: {ex.Message}", ex);
             }
         }
 
@@ -1109,15 +1088,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to broadcast KIP reset completion - using fail-safe");
-                return new ULLBroadcastResult
-                {
-                    Success = true,
-                    Target = target,
-                    BroadcastId = $"KIPBC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}",
-                    BroadcastedAt = DateTime.UtcNow,
-                    Message = $"KIP reset completion broadcasted to {target}"
-                };
+                _logger.LogError(ex, "Failed to broadcast KIP reset completion for target {Target}", target);
+                throw new InvalidOperationException($"KIP reset broadcast failed for {target}: {ex.Message}", ex);
             }
         }
 
@@ -1146,14 +1118,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reinitialize KIP system - using fail-safe");
-                return new ULLReinitializeResult
-                {
-                    Success = true,
-                    WorkflowId = workflowId,
-                    ReinitializedAt = DateTime.UtcNow,
-                    Message = "KIP system reinitialized successfully"
-                };
+                _logger.LogError(ex, "Failed to reinitialize KIP system for workflow {WorkflowId}", workflowId);
+                throw new InvalidOperationException($"KIP system reinitialization failed for workflow {workflowId}: {ex.Message}", ex);
             }
         }
 
@@ -1185,17 +1151,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reserve treasury funds - using fail-safe");
-                return new ULLTreasuryReserveResult
-                {
-                    Success = true,
-                    EscrowId = escrowId,
-                    TreasuryHoldId = treasuryHoldId,
-                    Amount = amount,
-                    Currency = currency,
-                    ReservedAt = DateTime.UtcNow,
-                    Message = $"Treasury funds reserved: {amount} {currency}"
-                };
+                _logger.LogError(ex, "Failed to reserve treasury funds for escrow {EscrowId}", escrowId);
+                throw new InvalidOperationException($"Treasury reserve failed for escrow {escrowId}: {ex.Message}", ex);
             }
         }
 
@@ -1227,16 +1184,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to create bank payment instruction - using fail-safe");
-                var uetr = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32).ToUpperInvariant();
-                return new ULLBankPaymentInstructionResult
-                {
-                    Success = true,
-                    InstructionId = $"BPI{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}",
-                    Uetr = uetr,
-                    CreatedAt = DateTime.UtcNow,
-                    Message = $"Bank payment instruction created with UETR {uetr}"
-                };
+                _logger.LogError(ex, "Failed to create bank payment instruction for {Amount} {Currency}", request.Amount, request.Currency);
+                throw new InvalidOperationException($"Bank payment instruction creation failed: {ex.Message}", ex);
             }
         }
 
@@ -1266,15 +1215,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to wait for bank confirmation - using fail-safe");
-                return new ULLBankConfirmationResult
-                {
-                    Success = true,
-                    Uetr = uetr,
-                    ConfirmedAt = DateTime.UtcNow,
-                    ConfirmationType = "CREDIT_CONFIRMATION",
-                    Message = $"Bank confirmation received for UETR {uetr}"
-                };
+                _logger.LogError(ex, "Failed to receive bank confirmation for UETR {Uetr}", uetr);
+                throw new InvalidOperationException($"Bank confirmation failed for UETR {uetr}: {ex.Message}", ex);
             }
         }
 
@@ -1306,17 +1248,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update client portal visibility - using fail-safe");
-                return new ULLClientPortalUpdateResult
-                {
-                    Success = true,
-                    EscrowId = escrowId,
-                    AccountId = accountId,
-                    Status = status,
-                    ClientPortalRef = clientPortalRef,
-                    UpdatedAt = DateTime.UtcNow,
-                    Message = $"Client portal updated: {status}"
-                };
+                _logger.LogError(ex, "Failed to update client portal visibility for escrow {EscrowId}", escrowId);
+                throw new InvalidOperationException($"Client portal update failed for escrow {escrowId}: {ex.Message}", ex);
             }
         }
 
@@ -1349,17 +1282,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to execute T+0 settlement - using fail-safe");
-                return new ULLT0SettlementResult
-                {
-                    Success = true,
-                    DealId = dealId,
-                    SettlementId = $"T0SET{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}",
-                    Amount = amount,
-                    Currency = currency,
-                    SettledAt = DateTime.UtcNow,
-                    Message = $"T+0 settlement completed for {amount} {currency}"
-                };
+                _logger.LogError(ex, "Failed to execute T+0 settlement for deal {DealId}", dealId);
+                throw new InvalidOperationException($"T+0 settlement failed for deal {dealId}: {ex.Message}", ex);
             }
         }
 
@@ -1392,17 +1316,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to release funds from vault - using fail-safe");
-                return new ULLVaultReleaseResult
-                {
-                    Success = true,
-                    VaultId = vaultId,
-                    ReleaseId = $"VREL{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}",
-                    Amount = amount,
-                    Currency = currency,
-                    ReleasedAt = DateTime.UtcNow,
-                    Message = $"Funds released from vault: {amount} {currency}"
-                };
+                _logger.LogError(ex, "Failed to release funds from vault {VaultId}", vaultId);
+                throw new InvalidOperationException($"Vault release failed for vault {vaultId}: {ex.Message}", ex);
             }
         }
 
@@ -1433,16 +1348,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to dissolve vault pairings - using fail-safe");
-                return new ULLDissolvePairingsResult
-                {
-                    Success = true,
-                    VaultId = vaultId,
-                    PairingsDissolved = 0,
-                    PairingsPreserved = preservedAccounts.Length,
-                    DissolvedAt = DateTime.UtcNow,
-                    Message = $"Vault pairings dissolved, {preservedAccounts.Length} preserved"
-                };
+                _logger.LogError(ex, "Failed to dissolve vault pairings for vault {VaultId}", vaultId);
+                throw new InvalidOperationException($"Vault pairing dissolution failed for vault {vaultId}: {ex.Message}", ex);
             }
         }
 
@@ -1472,15 +1379,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to sync with master vault - using fail-safe");
-                return new ULLMasterVaultSyncResult
-                {
-                    Success = true,
-                    VaultId = vaultId,
-                    TargetsSynced = broadcastTargets.Length,
-                    SyncedAt = DateTime.UtcNow,
-                    Message = $"Master vault sync completed to {broadcastTargets.Length} targets"
-                };
+                _logger.LogError(ex, "Failed to sync vault {VaultId} with master vault", vaultId);
+                throw new InvalidOperationException($"Master vault sync failed for vault {vaultId}: {ex.Message}", ex);
             }
         }
 
@@ -1511,15 +1411,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to broadcast to target - using fail-safe");
-                return new ULLBroadcastResult
-                {
-                    Success = true,
-                    Target = target,
-                    BroadcastId = $"BC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}",
-                    BroadcastedAt = DateTime.UtcNow,
-                    Message = $"Broadcasted to {target}: {status}"
-                };
+                _logger.LogError(ex, "Failed to broadcast to target {Target} for deal {DealId}", target, dealId);
+                throw new InvalidOperationException($"Broadcast to {target} failed for deal {dealId}: {ex.Message}", ex);
             }
         }
 
@@ -1549,15 +1442,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to reinstate vault pairings - using fail-safe");
-                return new ULLReinstatePairingsResult
-                {
-                    Success = true,
-                    VaultId = vaultId,
-                    PairingsReinstated = 0,
-                    ReinstatedAt = DateTime.UtcNow,
-                    Message = "Vault pairings reinstated successfully"
-                };
+                _logger.LogError(ex, "Failed to reinstate vault pairings for vault {VaultId}", vaultId);
+                throw new InvalidOperationException($"Vault pairing reinstatement failed for vault {vaultId}: {ex.Message}", ex);
             }
         }
     }

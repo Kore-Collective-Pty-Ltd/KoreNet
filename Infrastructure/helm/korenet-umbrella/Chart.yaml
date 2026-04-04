@@ -933,7 +933,7 @@ dependencies:
     version: 77.7.7
     repository: "file://./charts/forensic-pack"
     condition: forensic-pack.enabled
-  # KoreNet Messaging - Azure Service Bus, RabbitMQ, Redis messaging with failover
+  # KoreNet Messaging - Azure Service Bus (primary), Azure Cache for Redis (cache)
   - name: messaging
     version: 77.7.7
     repository: "file://./charts/messaging"

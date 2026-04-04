@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
@@ -136,11 +136,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
