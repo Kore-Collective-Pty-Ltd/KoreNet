@@ -77,4 +77,4 @@ readinessProbe:
   periodSeconds: 15
 
 metrics:
-  enabled: false
+  enabled: true

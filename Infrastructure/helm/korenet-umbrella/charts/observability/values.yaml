@@ -61,7 +61,7 @@
         azureMonitor:
           enabled: true
         jaeger:
-          enabled: false
+          enabled: true
           endpoint: ''
     sampling:
       ratio: 1.0
