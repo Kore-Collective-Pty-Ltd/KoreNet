@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
@@ -14,23 +15,16 @@ interface TreasuryHubProps {
 }
 
 export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [showInsights, setShowInsights] = useState(false);
   const [mlPredictions, setMlPredictions] = useState<MLPredictions | null>(null);
   const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('offline');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    loadMLPredictions();
-    
-    configService.loadConfig().then(config => {
-      const interval = setInterval(loadMLPredictions, config.healthCheckInterval || 60000);
-      return () => clearInterval(interval);
-    });
-  }, []);
-
-  const loadMLPredictions = async () => {
+  const loadMLPredictions = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     
@@ -38,18 +32,24 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
       const predictions = await mlApiClient.getMLPredictions();
       setMlPredictions(predictions);
       setNvidiaStatus('online');
-    } catch (error: any) {
-      console.error('Failed to load ML predictions:', error);
-      setError(error.message || 'Failed to load ML predictions');
+    } catch (err: any) {
+      console.error('Failed to load ML predictions:', err);
+      setError(err.message || 'Failed to load ML predictions');
       setNvidiaStatus('offline');
-      
-      if (!mlPredictions) {
-        setMlPredictions(null);
-      }
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadMLPredictions();
+    configService.loadConfig().then(config => {
+      intervalRef.current = setInterval(loadMLPredictions, config.healthCheckInterval || 60000);
+    });
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [loadMLPredictions]);
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Activity, url: 'https://treasury.korenet.cloud' },
@@ -179,9 +179,9 @@ export const TreasuryHub: React.FC<TreasuryHubProps> = () => {
         <h3>🔗 Orchestration Links</h3>
         <div className="orchestration-links">
           {orchestrationLinks.map(link => (
-            <a key={link.id} href={link.url} className="orchestration-link">
+            <button key={link.id} onClick={() => navigate(link.url)} className="orchestration-link">
               {link.label}
-            </a>
+            </button>
           ))}
         </div>
       </div>
