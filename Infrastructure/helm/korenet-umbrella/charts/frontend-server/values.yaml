@@ -17,7 +17,7 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: controlcenter.korenet.cloud
+  - host: cc-ui.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -28,7 +28,7 @@ ingress:
             number: 80
   tls:
   - hosts:
-    - controlcenter.korenet.cloud
+    - cc-ui.korenet.cloud
     secretName: korenet-wildcard-tls
 resources:
   limits:

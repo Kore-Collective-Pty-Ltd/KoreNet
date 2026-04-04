@@ -42,6 +42,7 @@ const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [lastUserAction, setLastUserAction] = useState('');
   const [notifications, setNotifications] = useState<Record<string, number>>({});
+  const [signalRStatus, setSignalRStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
   const signalRRef = useRef<HubConnection | null>(null);
 
   useEffect(() => {
@@ -83,12 +84,20 @@ const App: React.FC = () => {
       }
     });
 
-    connection.start().catch(err => console.error('SignalR connection failed:', err));
+    connection.onreconnecting(() => setSignalRStatus('connecting'));
+    connection.onreconnected(() => setSignalRStatus('connected'));
+    connection.onclose(() => setSignalRStatus('disconnected'));
+
+    setSignalRStatus('connecting');
+    connection.start()
+      .then(() => setSignalRStatus('connected'))
+      .catch(err => { console.error('SignalR connection failed:', err); setSignalRStatus('disconnected'); });
     signalRRef.current = connection;
 
     return () => {
       connection.stop().catch(() => {});
       signalRRef.current = null;
+      setSignalRStatus('disconnected');
     };
   }, [authState.isAuthenticated, authState.token]);
 
@@ -189,6 +198,7 @@ const App: React.FC = () => {
           user={authState.user!}
           onLogout={handleLogout}
           notifications={notifications}
+          signalRStatus={signalRStatus}
         />
         
         <EmbeddedAIAssistant 
