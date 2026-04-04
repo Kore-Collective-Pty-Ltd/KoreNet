@@ -188,8 +188,8 @@ spec:
               key: connection-string
         - name: REDIS_ENDPOINT
           value: "redis-master.korenet:6379"
-        - name: RABBITMQ_ENDPOINT
-          value: "rabbitmq.korenet:5672"
+        - name: SERVICEBUS_ENDPOINT
+          value: "korenet-servicebus.servicebus.windows.net"
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME

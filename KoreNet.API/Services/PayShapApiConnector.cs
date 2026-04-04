@@ -121,7 +121,7 @@ public sealed class BankservAfricaPayShapConnector : IPayShapApiConnector
             SettlementStatus = root.TryGetProperty("settlementStatus", out v)     ? v.GetString() ?? "PENDING"    : "PENDING",
             Amount           = request.Amount,
             Currency         = "ZAR",
-            SettlementTimeMs = root.TryGetProperty("settlementTimeMs", out v)     ? v.GetInt64()                  : 0L,
+            SettlementTimeMs = root.TryGetProperty("settlementTimeMs", out v)     ? (int)v.GetInt64()             : 0,
             SealHash         = root.TryGetProperty("sealHash",         out v)     ? v.GetString() ?? string.Empty : string.Empty,
             Timestamp        = DateTime.UtcNow
         };
@@ -353,6 +353,13 @@ public sealed class BankservAfricaPayShapConnector : IPayShapApiConnector
 
         if (!string.IsNullOrEmpty(_bankBic))
             req.Headers.Add("X-Sender-BIC", _bankBic);
+
+        // Declare all known KoreNet egress IPs so BankservAfrica's WAF can identify the source.
+        // Override via KORENET_EGRESS_IPS env var (comma-separated) if new IPs are provisioned.
+        var egressIps = Environment.GetEnvironmentVariable("KORENET_EGRESS_IPS")
+            ?? "172.191.111.161,172.191.98.135,172.191.137.241,40.127.12.1,20.87.234.226,102.133.232.98,102.37.177.153,20.45.133.123,20.87.252.183,4.253.1.75,20.164.80.134,20.164.75.52,102.37.234.49,102.133.233.201,4.253.65.85,4.253.13.17,4.253.99.153,4.253.88.33";
+        req.Headers.TryAddWithoutValidation("X-KoreNet-Egress-IPs", egressIps);
+        req.Headers.TryAddWithoutValidation("X-Sender-IP", egressIps.Split(',')[0]);
 
         return req;
     }

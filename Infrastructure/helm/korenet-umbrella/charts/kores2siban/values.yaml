@@ -1,4 +1,4 @@
-﻿enabled: true
+enabled: true
 replicaCount: 1
 image:
   registry: korenetsacr.azurecr.io
@@ -49,16 +49,6 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

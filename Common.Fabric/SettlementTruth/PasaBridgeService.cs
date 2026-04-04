@@ -643,6 +643,13 @@ namespace Common.Fabric.SettlementTruth
                 if (!string.IsNullOrEmpty(bsaApiKey))
                     httpRequest.Headers.TryAddWithoutValidation("Authorization", $"Bearer {bsaApiKey}");
 
+                // Declare all known KoreNet egress IPs so BankservAfrica's WAF can identify the source.
+                // Override via KORENET_EGRESS_IPS env var if new IPs are provisioned.
+                var egressIps = Environment.GetEnvironmentVariable("KORENET_EGRESS_IPS")
+                    ?? "172.191.111.161,172.191.98.135,172.191.137.241,40.127.12.1,20.87.234.226,102.133.232.98,102.37.177.153,20.45.133.123,20.87.252.183,4.253.1.75,20.164.80.134,20.164.75.52,102.37.234.49,102.133.233.201,4.253.65.85,4.253.13.17,4.253.99.153,4.253.88.33";
+                httpRequest.Headers.TryAddWithoutValidation("X-KoreNet-Egress-IPs", egressIps);
+                httpRequest.Headers.TryAddWithoutValidation("X-Sender-IP", egressIps.Split(',')[0]);
+
                 var bsaOrgId = Environment.GetEnvironmentVariable("BSA_ORG_ID");
                 if (!string.IsNullOrEmpty(bsaOrgId))
                     httpRequest.Headers.TryAddWithoutValidation("X-BSA-Organization", bsaOrgId);

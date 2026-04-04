@@ -317,13 +317,13 @@ public class SentinelTriggerProcessor
                 return ProcessResult.Success(new { PipelineId = pipelineId, Status = "Triggered" });
             }
             
-            _logger.LogWarning("GitOps API returned {StatusCode} - using fail-safe", response.StatusCode);
-            return ProcessResult.Success(new { PipelineId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Pending" });
+            _logger.LogWarning("GitOps API returned {StatusCode} - failing hard", response.StatusCode);
+            return ProcessResult.Failure($"TriggerGitOpsPipeline failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to trigger GitOps pipeline - using fail-safe");
-            return ProcessResult.Success(new { PipelineId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Pending" });
+            _logger.LogError(ex, "Failed to trigger GitOps pipeline");
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/superadmin-dashboard
   pullPolicy: Always
@@ -316,11 +316,6 @@ crossIntegration:
       enabled: true
       endpoint: http://sentinel-krpt-api.default.svc.cluster.local:8080
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE
@@ -333,11 +328,6 @@ env:
     value: 'true'
   - name: CROSS_INTEGRATION_ENABLED
     value: 'true'
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience

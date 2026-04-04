@@ -64,30 +64,21 @@ spec:
                   name: korenet-secrets
                   key: settlement-db-url
             - name: REDIS_URL
-              value: "redis://:$(REDIS_PASSWORD)@redis-master:6379/0"
-            - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: redis-password
-                  key: password
+                  name: korenet-api-secrets
+                  key: REDIS_CONNECTION_STRING
             - name: PAYMENT_SERVICE_URL
               value: "http://payment-service:8082"
             - name: AUTH_SERVICE_URL
               value: "http://auth-service:8081"
             - name: COMPLIANCE_SERVICE_URL
               value: "http://compliance-service:8084"
-            - name: RABBIT_MQ_URL
-              value: "amqp://$(RABBITMQ_USERNAME):$(RABBITMQ_PASSWORD)@rabbitmq:5672"
-            - name: RABBITMQ_USERNAME
+            - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: rabbitmq-credentials
-                  key: username
-            - name: RABBITMQ_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: rabbitmq-credentials
-                  key: password
+                  name: korenet-api-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
           resources:
             limits:
               cpu: 3000m
