@@ -81,20 +81,38 @@ public class DiagnosticsController : ControllerBase
     {
         _logger.LogInformation("Running diagnostic check for payment {PaymentRef}", request.PaymentReference);
 
-        await Task.Delay(10); // simulate async work
+        var endpoints = new[]
+        {
+            (Name: "route_validation",       Url: _configuration["ULL_API_ENDPOINT"]      ?? Environment.GetEnvironmentVariable("ULL_API_ENDPOINT")      ?? "http://ull-service/health"),
+            (Name: "balance_check",          Url: _configuration["VAULT_API_ENDPOINT"]    ?? Environment.GetEnvironmentVariable("VAULT_API_ENDPOINT")    ?? "http://vault-service/health"),
+            (Name: "compliance_check",       Url: _configuration["LICK_SERVICE_ENDPOINT"] ?? Environment.GetEnvironmentVariable("LICK_SERVICE_ENDPOINT") ?? "http://lick-service/health"),
+            (Name: "beneficiary_validation", Url: _configuration["FABRIC_GRPC_ENDPOINT"]  ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")  ?? "http://fabric-service/health"),
+        };
+
+        using var http = _httpClientFactory.CreateClient();
+
+        var probeTasks = endpoints.Select(async ep =>
+        {
+            try
+            {
+                var res = await http.GetAsync(ep.Url);
+                return new { name = ep.Name, status = res.IsSuccessStatusCode ? "PASS" : "FAIL" };
+            }
+            catch
+            {
+                return new { name = ep.Name, status = "FAIL" };
+            }
+        }).ToArray();
+
+        var checks = await Task.WhenAll(probeTasks);
+        var overallResult = checks.All(c => c.status == "PASS") ? "PASS" : "FAIL";
 
         return Ok(new
         {
             paymentReference = request.PaymentReference,
             checkTime = DateTimeOffset.UtcNow,
-            result = "PASS",
-            checks = new[]
-            {
-                new { name = "route_validation", status = "PASS" },
-                new { name = "balance_check", status = "PASS" },
-                new { name = "compliance_check", status = "PASS" },
-                new { name = "beneficiary_validation", status = "PASS" }
-            }
+            result = overallResult,
+            checks
         });
     }
 }
