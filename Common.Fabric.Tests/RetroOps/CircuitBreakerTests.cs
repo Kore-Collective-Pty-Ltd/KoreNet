@@ -24,7 +24,7 @@ namespace Common.Fabric.Tests.RetroOps
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
             var result = await resilience.ExecuteWithResilienceAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     await Task.Delay(10, ct);
@@ -46,7 +46,7 @@ namespace Common.Fabric.Tests.RetroOps
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
             var result = await resilience.ExecuteWithResilienceAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     await Task.Delay(10, ct);
@@ -72,7 +72,7 @@ namespace Common.Fabric.Tests.RetroOps
             var attempts = 0;
 
             var result = await resilience.ExecuteWithResilienceAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     attempts++;
@@ -98,7 +98,7 @@ namespace Common.Fabric.Tests.RetroOps
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
             var result = await resilience.ExecuteWithResilienceAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     await Task.Delay(5000, ct);
@@ -115,7 +115,7 @@ namespace Common.Fabric.Tests.RetroOps
             var config = new ResilienceConfig();
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
-            var isOpen = resilience.IsCircuitBreakerOpen(ConnectorType.CoreLedger);
+            var isOpen = resilience.IsCircuitBreakerOpen(ConnectorType.KoreLedger);
 
             Assert.False(isOpen);
         }
@@ -126,7 +126,7 @@ namespace Common.Fabric.Tests.RetroOps
             var config = new ResilienceConfig();
             var resilience = new PollyConnectorResilience(_loggerMock.Object, config);
 
-            var status = resilience.GetHealthStatus(ConnectorType.CoreLedger);
+            var status = resilience.GetHealthStatus(ConnectorType.KoreLedger);
 
             Assert.True(status.IsHealthy);
             Assert.False(status.CircuitBreakerOpen);
@@ -145,7 +145,7 @@ namespace Common.Fabric.Tests.RetroOps
             for (int i = 0; i < 5; i++)
             {
                 await resilience.ExecuteWithResilienceAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct =>
                     {
                         await Task.Delay(10, ct);
@@ -154,7 +154,7 @@ namespace Common.Fabric.Tests.RetroOps
                     $"test_operation_{i}");
             }
 
-            var status = resilience.GetHealthStatus(ConnectorType.CoreLedger);
+            var status = resilience.GetHealthStatus(ConnectorType.KoreLedger);
             Assert.Equal(5, status.SuccessCount);
         }
 
@@ -172,7 +172,7 @@ namespace Common.Fabric.Tests.RetroOps
             for (int i = 0; i < 5; i++)
             {
                 await resilience.ExecuteWithResilienceAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct =>
                     {
                         await Task.Delay(10, ct);
@@ -181,7 +181,7 @@ namespace Common.Fabric.Tests.RetroOps
                     $"test_operation_{i}");
             }
 
-            var status = resilience.GetHealthStatus(ConnectorType.CoreLedger);
+            var status = resilience.GetHealthStatus(ConnectorType.KoreLedger);
             Assert.Equal(5, status.FailureCount);
         }
     }
@@ -193,7 +193,7 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(10);
 
-            var result = budget.TryConsume("run-1", ConnectorType.CoreLedger);
+            var result = budget.TryConsume("run-1", ConnectorType.KoreLedger);
 
             Assert.True(result);
         }
@@ -203,9 +203,9 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(2);
 
-            Assert.True(budget.TryConsume("run-1", ConnectorType.CoreLedger));
-            Assert.True(budget.TryConsume("run-1", ConnectorType.CoreLedger));
-            Assert.False(budget.TryConsume("run-1", ConnectorType.CoreLedger));
+            Assert.True(budget.TryConsume("run-1", ConnectorType.KoreLedger));
+            Assert.True(budget.TryConsume("run-1", ConnectorType.KoreLedger));
+            Assert.False(budget.TryConsume("run-1", ConnectorType.KoreLedger));
         }
 
         [Fact]
@@ -213,11 +213,11 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var budget = new RetryBudget(10);
 
-            budget.TryConsume("run-1", ConnectorType.CoreLedger);
-            budget.TryConsume("run-1", ConnectorType.CoreLedger);
-            budget.TryConsume("run-1", ConnectorType.CoreLedger);
+            budget.TryConsume("run-1", ConnectorType.KoreLedger);
+            budget.TryConsume("run-1", ConnectorType.KoreLedger);
+            budget.TryConsume("run-1", ConnectorType.KoreLedger);
 
-            Assert.Equal(7, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
+            Assert.Equal(7, budget.GetRemainingBudget("run-1", ConnectorType.KoreLedger));
         }
 
         [Fact]
@@ -226,13 +226,13 @@ namespace Common.Fabric.Tests.RetroOps
             var budget = new RetryBudget(10);
 
             for (int i = 0; i < 10; i++)
-                budget.TryConsume("run-1", ConnectorType.CoreLedger);
+                budget.TryConsume("run-1", ConnectorType.KoreLedger);
 
-            Assert.Equal(0, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
+            Assert.Equal(0, budget.GetRemainingBudget("run-1", ConnectorType.KoreLedger));
 
             budget.Reset("run-1");
 
-            Assert.Equal(10, budget.GetRemainingBudget("run-1", ConnectorType.CoreLedger));
+            Assert.Equal(10, budget.GetRemainingBudget("run-1", ConnectorType.KoreLedger));
         }
     }
 }

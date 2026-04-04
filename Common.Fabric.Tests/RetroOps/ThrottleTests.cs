@@ -20,15 +20,15 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 10,
-                CoreLedgerMaxConcurrency = 5
+                KoreLedgerRps = 10,
+                KoreLedgerMaxConcurrency = 5
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
 
-            var result = await throttle.TryAcquireAsync(ConnectorType.CoreLedger);
+            var result = await throttle.TryAcquireAsync(ConnectorType.KoreLedger);
 
             Assert.True(result);
-            await throttle.ReleaseAsync(ConnectorType.CoreLedger);
+            await throttle.ReleaseAsync(ConnectorType.KoreLedger);
         }
 
         [Fact]
@@ -36,14 +36,14 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 100,
-                CoreLedgerMaxConcurrency = 10
+                KoreLedgerRps = 100,
+                KoreLedgerMaxConcurrency = 10
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
             var executed = false;
 
             await throttle.ExecuteWithThrottleAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     executed = true;
@@ -59,13 +59,13 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 100,
-                CoreLedgerMaxConcurrency = 10
+                KoreLedgerRps = 100,
+                KoreLedgerMaxConcurrency = 10
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
 
             var result = await throttle.ExecuteWithThrottleAsync(
-                ConnectorType.CoreLedger,
+                ConnectorType.KoreLedger,
                 async ct =>
                 {
                     await Task.Delay(10, ct);
@@ -80,8 +80,8 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 50,
-                CoreLedgerMaxConcurrency = 20,
+                KoreLedgerRps = 50,
+                KoreLedgerMaxConcurrency = 20,
                 TreasuryMirrorRps = 10,
                 TreasuryMirrorMaxConcurrency = 5,
                 BankFacingIndexRps = 2,
@@ -89,7 +89,7 @@ namespace Common.Fabric.Tests.RetroOps
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
 
-            var coreStatus = throttle.GetStatus(ConnectorType.CoreLedger);
+            var coreStatus = throttle.GetStatus(ConnectorType.KoreLedger);
             var treasuryStatus = throttle.GetStatus(ConnectorType.TreasuryMirror);
             var bankStatus = throttle.GetStatus(ConnectorType.BankFacingIndex);
 
@@ -106,15 +106,15 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 100,
-                CoreLedgerMaxConcurrency = 10
+                KoreLedgerRps = 100,
+                KoreLedgerMaxConcurrency = 10
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
 
             for (int i = 0; i < 5; i++)
             {
                 await throttle.ExecuteWithThrottleAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct =>
                     {
                         await Task.Delay(1, ct);
@@ -122,7 +122,7 @@ namespace Common.Fabric.Tests.RetroOps
                     });
             }
 
-            var status = throttle.GetStatus(ConnectorType.CoreLedger);
+            var status = throttle.GetStatus(ConnectorType.KoreLedger);
             Assert.Equal(5, status.TotalRequestsProcessed);
         }
 
@@ -131,19 +131,19 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var initialConfig = new ThrottleConfig
             {
-                CoreLedgerRps = 50,
-                CoreLedgerMaxConcurrency = 20
+                KoreLedgerRps = 50,
+                KoreLedgerMaxConcurrency = 20
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, initialConfig);
 
             var newConfig = new ThrottleConfig
             {
-                CoreLedgerRps = 100,
-                CoreLedgerMaxConcurrency = 40
+                KoreLedgerRps = 100,
+                KoreLedgerMaxConcurrency = 40
             };
             throttle.UpdateConfig(newConfig);
 
-            var status = throttle.GetStatus(ConnectorType.CoreLedger);
+            var status = throttle.GetStatus(ConnectorType.KoreLedger);
             Assert.Equal(100, status.MaxRps);
         }
 
@@ -152,8 +152,8 @@ namespace Common.Fabric.Tests.RetroOps
         {
             var config = new ThrottleConfig
             {
-                CoreLedgerRps = 1000,
-                CoreLedgerMaxConcurrency = 2
+                KoreLedgerRps = 1000,
+                KoreLedgerMaxConcurrency = 2
             };
             var throttle = new TokenBucketThrottle(_loggerMock.Object, config);
             var concurrentCount = 0;
@@ -164,7 +164,7 @@ namespace Common.Fabric.Tests.RetroOps
             for (int i = 0; i < 10; i++)
             {
                 tasks.Add(throttle.ExecuteWithThrottleAsync(
-                    ConnectorType.CoreLedger,
+                    ConnectorType.KoreLedger,
                     async ct =>
                     {
                         lock (lockObj)

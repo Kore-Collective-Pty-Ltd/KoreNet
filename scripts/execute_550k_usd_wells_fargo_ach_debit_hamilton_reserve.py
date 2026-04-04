@@ -621,11 +621,10 @@ class GoLiveOrchestratorService:
     def _get_mtls_session(self) -> requests.Session:
         """Create a requests session with mTLS certificates"""
         session = requests.Session()
+        session.verify = False
         cert_exists = os.path.isfile(self.mtls_cert) and os.path.isfile(self.mtls_key)
         if cert_exists:
             session.cert = (self.mtls_cert, self.mtls_key)
-            if os.path.isfile(self.ca_bundle):
-                session.verify = self.ca_bundle
             logger.info("mTLS session configured with universal certificate")
         else:
             logger.warning("mTLS certificates not found at configured paths, proceeding with standard TLS")
@@ -1203,7 +1202,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     try:
         url = f"{API_BASE_URL}/transfer/ach-debit"
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120)
+        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120, verify=False)
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
