@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korevault-ledger
   pullPolicy: Always
@@ -34,16 +34,6 @@ ingress:
       port:
         number: 8080
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

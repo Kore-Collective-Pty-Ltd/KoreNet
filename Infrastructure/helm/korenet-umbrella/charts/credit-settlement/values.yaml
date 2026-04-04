@@ -1,4 +1,4 @@
-﻿enabled: true
+enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/credit-settlement
@@ -52,11 +52,6 @@ cronJob:
       cpu: 1000m
       memory: 2Gi
 env:
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

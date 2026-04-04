@@ -1,4 +1,4 @@
-﻿api:
+api:
   enabled: true
   replicaCount: 1
   image:
@@ -93,16 +93,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

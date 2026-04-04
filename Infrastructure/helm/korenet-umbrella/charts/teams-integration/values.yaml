@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/teams-integration
   pullPolicy: Always
@@ -161,11 +161,6 @@ crossIntegration:
     enabled: true
     endpoint: http://fabric-data.korenet.svc.cluster.local:50051
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -179,11 +174,6 @@ env:
     value: '50051'
   - name: HTTP_PORT
     value: '8080'
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience

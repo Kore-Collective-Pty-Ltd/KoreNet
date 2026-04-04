@@ -263,6 +263,9 @@ $headers = [ordered]@{
     "X-Production-Mode"                    = "ENABLED"
     "X-Simulation"                         = "DISABLED"
     "X-KoreNet-Client"                     = "payshap-superadmin/v1.0"
+    # Declare all known KoreNet egress IPs so BankservAfrica WAF can identify the source
+    "X-KoreNet-Egress-IPs"                 = "172.191.111.161,172.191.98.135,172.191.137.241,40.127.12.1,20.87.234.226,102.133.232.98,102.37.177.153,20.45.133.123,20.87.252.183,4.253.1.75,20.164.80.134,20.164.75.52,102.37.234.49,102.133.233.201,4.253.65.85,4.253.13.17,4.253.99.153,4.253.88.33"
+    "X-Sender-IP"                          = "172.191.111.161"
 }
 
 $invokeArgs = @{
