@@ -79,7 +79,7 @@ namespace EmiratesIslamicBank.Module.Models
         public decimal Balance { get; set; }
         public string Currency { get; set; } = "AED";
         public bool IsActive { get; set; } = true;
-        public bool UniversalSettlementEnabled { get; set; } = false; // Explicitly disabled
+        public bool UniversalSettlementEnabled { get; set; } = true;
         public bool DirectSettlementEnabled { get; set; } = true;
         public bool ShariaCompliant { get; set; } = true;
         public EIBVaultFeatures Features { get; set; } = new();
