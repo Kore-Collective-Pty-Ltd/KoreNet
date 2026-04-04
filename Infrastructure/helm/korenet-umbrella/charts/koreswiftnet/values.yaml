@@ -46,10 +46,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: iso20022.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: swift.korenet.cloud
     paths:
     - path: /
@@ -58,7 +54,6 @@ ingress:
   - secretName: korenet-api-tls
     hosts:
     - swiftnet.korenet.cloud
-    - iso20022.korenet.cloud
     - swift.korenet.cloud
   backend:
     service:

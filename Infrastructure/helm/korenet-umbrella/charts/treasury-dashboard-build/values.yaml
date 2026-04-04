@@ -21,14 +21,14 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-  - host: treasury.korenet.cloud
+  - host: treasury-dashboard-build.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
   - secretName: korenetcloud
     hosts:
-    - treasury.korenet.cloud
+    - treasury-dashboard-build.korenet.cloud
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production
