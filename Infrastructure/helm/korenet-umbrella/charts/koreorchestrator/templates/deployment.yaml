@@ -50,6 +50,36 @@ spec:
         - name: {{ .name }}
           value: {{ .value | quote }}
         {{- end }}
+  - name: SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ENCRYPTION_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: encryption-key
+  - name: HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
         envFrom:
         {{- range .Values.envFrom }}
         - secretRef:

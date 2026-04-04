@@ -134,10 +134,10 @@ namespace Common.Fabric.RetroOps.Models
 
     public class ThrottleConfig
     {
-        public int CoreLedgerRps { get; set; } = 50;
+        public int KoreLedgerRps { get; set; } = 50;
         public int TreasuryMirrorRps { get; set; } = 10;
         public int BankFacingIndexRps { get; set; } = 2;
-        public int CoreLedgerMaxConcurrency { get; set; } = 20;
+        public int KoreLedgerMaxConcurrency { get; set; } = 20;
         public int TreasuryMirrorMaxConcurrency { get; set; } = 5;
         public int BankFacingIndexMaxConcurrency { get; set; } = 2;
     }
@@ -186,7 +186,7 @@ namespace Common.Fabric.RetroOps.Models
 
     public enum ConnectorType
     {
-        CoreLedger,
+        KoreLedger,
         TreasuryMirror,
         BankFacingIndex
     }
