@@ -197,7 +197,6 @@ env:
   COMPLIANCE_ENDPOINT: http://compliance.korenet.svc:80
   OMNIFINAL_ENDPOINT: http://omnifinal-mx.korenet.svc:80
   OMNIBRIDGE_ENDPOINT: http://omnibridge.korenet.svc:80
-secrets:
   enabled: true
   keyVaultName: koreconfigsa
   secretProviderClass: koreone-card-issuance-secrets

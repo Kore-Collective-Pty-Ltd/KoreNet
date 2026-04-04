@@ -225,8 +225,7 @@ class AgentFleetManager:
             matching_bots = [bot for bot in bot_list if bot.bot_type == agent_type]
             if not matching_bots:
                 raise ValueError(
-                    f"No bot mapping found for agent type: {agent_type}. "
-                    "Expected both Teams bot and Copilot Studio bot."
+                    f"No Copilot Studio agent mapping found for agent type: {agent_type}"
                 )
 
             primary_bot = next(
