@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -150,11 +150,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate evidence pack for incident {IncidentId}", incidentId);
-            return new EvidencePackResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

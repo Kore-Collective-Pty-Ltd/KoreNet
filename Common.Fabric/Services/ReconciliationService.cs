@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -602,10 +602,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during forced reconciliation for KoreId {KoreId}", request.KoreId);
-                result.Status = "FAILED";
-                result.Success = false;
-                result.Errors.Add(ex.Message);
-                return result;
+                throw;
             }
         }
 

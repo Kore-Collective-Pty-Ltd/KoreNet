@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -107,15 +107,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify settlement artifact {SettlementRef}", request.SettlementRef);
-                return new ArtifactVerificationResult
-                {
-                    Success = false,
-                    IsVerified = false,
-                    SettlementRef = request.SettlementRef,
-                    ArtifactType = request.ArtifactType,
-                    ErrorMessage = ex.Message,
-                    VerificationIssues = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 
@@ -229,13 +221,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve settlement artifact {SettlementRef}", settlementRef);
-                return new ArtifactRetrievalResult
-                {
-                    Success = false,
-                    SettlementRef = settlementRef,
-                    ArtifactType = artifactType,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

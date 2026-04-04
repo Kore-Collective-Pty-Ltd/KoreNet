@@ -1,4 +1,4 @@
-using Azure.Identity;
+﻿using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using Microsoft.Extensions.Logging;
 
@@ -190,11 +190,7 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to fetch from Key Vault");
-            return new LickKeyResult
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 

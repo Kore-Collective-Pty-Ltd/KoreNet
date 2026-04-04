@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -169,10 +169,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SIR emission failed for certificate {CertificateId}", SanitizeForLog(request.CertificateId));
-                result.Success = false;
-                result.ErrorCode = "EMISSION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

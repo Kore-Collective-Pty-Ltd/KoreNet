@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -93,11 +93,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to store ACK evidence for TxId {TxId}", document.TxId);
-                return new AckEvidenceStorageResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -326,12 +322,7 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to export audit bundle for TxId {TxId}", txId);
-                return new AckAuditExportResult
-                {
-                    Success = false,
-                    TxId = txId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

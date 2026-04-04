@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -261,22 +261,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SentinelTreasuryTransferService: Failed to process trigger {TriggerId}",
-                    trigger.TriggerId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.ErrorCode = "SENTINEL_PROCESSING_ERROR";
-
-                await _auditTrail.LogAsync("Sentinel.TreasuryTransfer.TriggerFailed", new
-                {
-                    trigger.TriggerId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -353,14 +339,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SentinelTreasuryTransferService: Validation failed for trigger {TriggerId}",
-                    trigger.TriggerId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.ErrorCode = "VALIDATION_ERROR";
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

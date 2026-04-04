@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -169,12 +169,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new 
-                { 
-                    success = false, 
-                    error = ex.Message,
-                    note = "No mock hashes generated - real blockchain execution required"
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

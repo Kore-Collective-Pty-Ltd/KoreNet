@@ -1,4 +1,4 @@
-using KoreCard.Module.Models;
+﻿using KoreCard.Module.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Fabric.Data.Data;
@@ -247,11 +247,7 @@ namespace KoreCard.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "❌ Global resync failed: {Message}", ex.Message);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                result.TotalDuration = result.EndTime - result.StartTime;
-                return result;
+                throw;
             }
         }
 
@@ -436,11 +432,7 @@ namespace KoreCard.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "❌ Force release loads failed: {Message}", ex.Message);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                result.TotalDuration = result.EndTime - result.StartTime;
-                return result;
+                throw;
             }
         }
     }

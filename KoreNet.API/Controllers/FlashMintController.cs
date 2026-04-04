@@ -1,4 +1,4 @@
-using Common.Fabric.Audit;
+﻿using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -153,13 +153,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing FlashMint: {MintId}", mintId);
-                return StatusCode(500, new FlashMintErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "MINT_ERROR",
-                    Message = $"Error executing flash mint: {ex.Message}",
-                    MintId = mintId
-                });
+                throw;
             }
         }
 
@@ -194,13 +188,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting FlashMint status: {MintId}", mintId);
-                return StatusCode(500, new FlashMintErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "STATUS_ERROR",
-                    Message = $"Error getting status: {ex.Message}",
-                    MintId = mintId
-                });
+                throw;
             }
         }
 

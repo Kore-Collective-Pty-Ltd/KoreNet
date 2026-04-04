@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using System.Xml.Xsl;
@@ -90,7 +90,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing SwiftNet payment");
-            return new SwiftNetResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -109,7 +109,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing pain.001 message");
-            return new SwiftNetResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -128,7 +128,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing pacs.008 message");
-            return new SwiftNetResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 

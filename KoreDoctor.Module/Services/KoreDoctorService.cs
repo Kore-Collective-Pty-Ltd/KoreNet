@@ -301,7 +301,7 @@ public class KoreDoctorService : IKoreDoctorService
         _logger.LogInformation("PRODUCTION: Configuring alert via diagnostics API");
         var client = _httpClientFactory.CreateClient();
         var response = await client.PostAsJsonAsync($"{_diagnosticsEndpoint}/alerts/config", config);
-        await _auditTrail.LogAsync("AlertConfigured", new { config.AlertType });
+        await _auditTrail.LogAsync("AlertConfigured", new { config.Threshold });
         return response.IsSuccessStatusCode;
     }
 

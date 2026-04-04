@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
@@ -692,16 +692,8 @@ public class KoreNetVIPVaultController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditLogService.LogAsync("PROMISSORY_BOND_API_ERROR", 
-                $"Failed to issue promissory bond for {request.Beneficiary}: {ex.Message}", 
-                User.Identity?.Name ?? "unknown");
-
-            return StatusCode(500, new
-            {
-                success = false,
-                error = "Failed to issue promissory bond",
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -767,16 +759,8 @@ public class KoreNetVIPVaultController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditLogService.LogAsync("PETRUS_PRINSLOO_BOND_ERROR", 
-                $"Failed to issue promissory bond for Petrus Prinsloo: {ex.Message}", 
-                User.Identity?.Name ?? "unknown");
-
-            return StatusCode(500, new
-            {
-                success = false,
-                error = "Failed to issue promissory bond for Petrus Prinsloo",
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -845,16 +829,8 @@ public class KoreNetVIPVaultController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditLogService.LogAsync("BOND_CERTIFICATE_ERROR", 
-                $"Failed to issue bond certificate for {request.Beneficiary}: {ex.Message}", 
-                User.Identity?.Name ?? "unknown");
-
-            return StatusCode(500, new
-            {
-                success = false,
-                error = "Failed to issue bond certificate",
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -923,16 +899,8 @@ public class KoreNetVIPVaultController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditLogService.LogAsync("BOND_CERTIFICATE_REGENERATION_ERROR", 
-                $"Failed to regenerate certificate for bond {bondId}: {ex.Message}", 
-                User.Identity?.Name ?? "unknown");
-
-            return StatusCode(500, new
-            {
-                success = false,
-                error = "Failed to regenerate bond certificate",
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -968,12 +936,8 @@ public class KoreNetVIPVaultController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new
-            {
-                success = false,
-                error = "Failed to download certificate",
-                message = ex.Message
-            });
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -55,7 +55,7 @@ public class BinanceExchangeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Binance price fetch failed for {Symbol}", symbol);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -73,7 +73,7 @@ public class BinanceExchangeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Binance balance fetch failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -93,7 +93,7 @@ public class BinanceExchangeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Binance spot order failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -111,7 +111,7 @@ public class BinanceExchangeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Binance withdrawal failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -127,7 +127,7 @@ public class BinanceExchangeController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Binance order status failed for {OrderId}", orderId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 

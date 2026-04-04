@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
@@ -61,7 +61,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create user {Email}", request.Email);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -101,7 +101,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve certificate for {Email}", email);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -134,7 +134,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate certificate PDF for {Email}", email);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
     

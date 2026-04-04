@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
@@ -77,7 +77,7 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreGuard security validation failed for KoreId {KoreId}", request.KoreId);
-            return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
+            throw;
         }
     }
 
@@ -141,7 +141,7 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreGuard threat detection failed for KoreId {KoreId}", request.KoreId);
-            return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
+            throw;
         }
     }
 

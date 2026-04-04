@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -98,12 +98,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to register webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -137,12 +132,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -190,12 +180,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -225,12 +210,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete webhook {WebhookId}", webhookId);
-                return new WebhookResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -363,12 +343,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to deliver webhook {WebhookId}", webhookId);
-                return new WebhookDeliveryResult
-                {
-                    Success = false,
-                    DeliveryId = deliveryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -405,12 +380,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to test webhook {WebhookId}", webhookId);
-                return new WebhookTestResult
-                {
-                    Success = false,
-                    WebhookId = webhookId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Azure.Identity;
@@ -112,11 +112,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to post message to team {TeamId}, channel {ChannelId}", teamId, channelId);
-            return new TeamsMessagePostResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -167,11 +163,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to reply to thread {ParentMessageId}", parentMessageId);
-            return new TeamsMessagePostResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -228,11 +220,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to post adaptive card to team {TeamId}, channel {ChannelId}", teamId, channelId);
-            return new TeamsMessagePostResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -290,11 +278,7 @@ public sealed class GraphTeamsClient : ITeamsClient
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to reply with adaptive card to thread {ParentMessageId}", parentMessageId);
-            return new TeamsMessagePostResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -118,11 +118,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "POST_RELEASE_INTEGRITY_MONITOR: Monitoring failed for {GlobalOperationId}", globalOperationId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.Status = MonitorStatus.ERROR;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

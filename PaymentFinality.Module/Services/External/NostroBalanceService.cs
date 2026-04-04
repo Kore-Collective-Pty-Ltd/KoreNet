@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -76,12 +76,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get nostro balance for {NostroAccountRef}", request.NostroAccountRef);
-                return new NostroBalanceResult
-                {
-                    Success = false,
-                    NostroAccountRef = request.NostroAccountRef,
-                    ErrorMessage = $"Failed to retrieve nostro balance: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -142,13 +137,8 @@ namespace PaymentFinality.Module.Services.External
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC/database query failed for nostro balance");
-                return new NostroBalanceResult
-                {
-                    Success = false,
-                    NostroAccountRef = request.NostroAccountRef,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -258,12 +248,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve nostro statement for {NostroAccountRef}", nostroAccountRef);
-                return new NostroStatementResult
-                {
-                    Success = false,
-                    NostroAccountRef = nostroAccountRef,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

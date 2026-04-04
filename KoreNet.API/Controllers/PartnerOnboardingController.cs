@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -195,11 +195,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Partner application submission failed");
-                return StatusCode(500, new PartnerApplicationResponse
-                {
-                    Success = false,
-                    Message = "Internal server error processing application"
-                });
+                throw;
             }
         }
 
@@ -252,7 +248,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get partner application status for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -296,7 +292,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Partner verification failed for {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new PartnerVerifyResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
@@ -339,7 +335,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Partner document upload failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new PartnerDocumentUploadResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
@@ -425,7 +421,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Partner onboarding failed for {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new PartnerOnboardResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 

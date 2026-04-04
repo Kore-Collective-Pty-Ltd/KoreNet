@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -78,12 +78,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate report {ReportId}", reportId);
-                return new ReportResult
-                {
-                    Success = false,
-                    ReportId = reportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -117,12 +112,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get report {ReportId}", reportId);
-                return new ReportResult
-                {
-                    Success = false,
-                    ReportId = reportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -183,12 +173,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit report {ReportId}", reportId);
-                return new SubmissionResult
-                {
-                    Success = false,
-                    SubmissionId = submissionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

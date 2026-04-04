@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
@@ -101,7 +101,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "Treasury fund reservation failed for KoreId={KoreId}", request.KoreId);
-            return new TreasuryResponse { TransactionId = operationId, Status = "FAILED", Success = false };
+            throw;
         }
     }
 
@@ -163,7 +163,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "Treasury fund release failed for KoreId={KoreId}", request.KoreId);
-            return new TreasuryResponse { TransactionId = operationId, Status = "FAILED", Success = false };
+            throw;
         }
     }
 
@@ -208,7 +208,7 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
         catch (Exception ex)
         {
             _logger.LogError(ex, "Treasury balance retrieval failed for VaultId={VaultId}", request.VaultId);
-            return new TreasuryResponse { TransactionId = operationId, Status = "FAILED", Success = false };
+            throw;
         }
     }
 

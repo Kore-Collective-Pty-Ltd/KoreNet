@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -117,8 +117,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "WCE_V77.7.7: Failed to create withdrawal plan");
-                await _auditTrail.LogAsync("WCE_PlanFailed", new { operationId, error = ex.Message, timestamp = DateTime.UtcNow });
-                return new WithdrawalPlanResult { OperationId = operationId, Success = false, Error = ex.Message };
+                throw;
             }
         }
 

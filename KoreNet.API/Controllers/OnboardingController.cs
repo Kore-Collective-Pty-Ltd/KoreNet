@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
@@ -102,8 +102,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("UserRegistrationError", new { error = ex.Message, email = request.Email });
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -142,7 +142,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -186,7 +187,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -234,7 +236,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -365,8 +368,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ApiKeyGenerationError", new { error = ex.Message, email = request.Email });
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -436,8 +439,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("LoginError", new { error = ex.Message, email = request.Email });
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -571,7 +574,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating callable vault with insurance");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -691,13 +694,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating bank account owner profile for {Email}", request.Email);
-                await _auditTrail.LogAsync("BANK_ACCOUNT_OWNER_ONBOARDING_ERROR", new
-                {
-                    email = request.Email,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Google.Protobuf.WellKnownTypes;
 using KoreSettlement.Module.Protos;
 using Common.Fabric.Audit;
@@ -84,18 +84,7 @@ namespace KoreSettlement.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing settlement for request {RequestId}", request.RequestId);
-            await _auditTrail.LogAsync("KoreSettlementGrpc.ProcessSettlement.Error", new
-            {
-                requestId = request.RequestId,
-                error = ex.Message
-            });
-
-            return new Protos.SettlementResponse
-            {
-                Success = false,
-                Message = $"Settlement processing failed: {ex.Message}",
-                Status = Protos.SettlementStatus.Failed
-            };
+            throw;
         }
     }
 

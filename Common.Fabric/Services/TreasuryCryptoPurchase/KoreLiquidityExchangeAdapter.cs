@@ -186,12 +186,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KoreLiquidity: Error crediting pool for {CorrelationId}", correlationId);
-
-                return new LiquidityCreditResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -346,16 +341,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "KoreExchange: Error executing market buy for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new MarketBuyResponse
-                {
-                    Success = false,
-                    Status = MarketOrderStatus.FAILED,
-                    ErrorMessage = ex.Message,
-                    ErrorCode = "EXCHANGE_EXCEPTION"
-                };
+                _logger.LogError(ex, "KoreExchange: Error executing market buy for {CorrelationId}");
+                throw;
             }
         }
 
@@ -428,14 +415,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KoreExchange: Error getting balance for {Asset} on {Exchange}", asset, exchange);
-
-                return new ExchangeBalanceResult
-                {
-                    Success = false,
-                    Exchange = exchange,
-                    Asset = asset,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -522,12 +502,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KoreLiquidity: Direct credit failed for {CorrelationId}", correlationId);
-
-                return new LiquidityCreditResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -596,16 +571,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "KoreExchange: Direct market buy failed for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new MarketBuyResponse
-                {
-                    Success = false,
-                    Status = MarketOrderStatus.FAILED,
-                    ErrorMessage = ex.Message,
-                    ErrorCode = "DIRECT_EXCHANGE_EXCEPTION"
-                };
+                _logger.LogError(ex, "KoreExchange: Direct market buy failed for {CorrelationId}");
+                throw;
             }
         }
     }

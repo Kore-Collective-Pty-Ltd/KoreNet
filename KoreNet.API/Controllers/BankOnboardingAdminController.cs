@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using System;
 using System.Linq;
 using System.Text.Json;
@@ -102,7 +102,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to list bank applications");
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -186,7 +186,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get application detail for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -322,7 +322,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Review failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -376,7 +376,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get audit trail for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -410,7 +410,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get onboarding metrics");
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -140,13 +140,7 @@ public class BridgeRelayService : BackgroundService, IBridgeRelayService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing bridge transfer");
-            return new BridgeValidationResult
-            {
-                Success = false,
-                State = "processing_error",
-                ErrorMessage = ex.Message,
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 

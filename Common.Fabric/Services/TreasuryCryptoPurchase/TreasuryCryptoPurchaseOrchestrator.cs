@@ -254,20 +254,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TreasuryCryptoPurchase: Failed to create intent {CorrelationId}", correlationId);
-
-                await EmitAuditEventAsync(correlationId, TreasuryCryptoPulseEvents.Failed, new
-                {
-                    stage = "CREATE_INTENT",
-                    error = ex.Message
-                }, ct);
-
-                return new CreateTreasuryCryptoIntentResponse
-                {
-                    Success = false,
-                    CorrelationId = correlationId,
-                    Message = $"Failed to create intent: {ex.Message}",
-                    ErrorCode = "CREATE_FAILED"
-                };
+                throw;
             }
         }
 
@@ -419,16 +406,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "TreasuryCryptoPurchase: Failed to process approval for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new ApproveTreasuryCryptoIntentResponse
-                {
-                    Success = false,
-                    CorrelationId = request.CorrelationId,
-                    Message = $"Failed to process approval: {ex.Message}",
-                    ErrorCode = "APPROVAL_FAILED"
-                };
+                _logger.LogError(ex, "TreasuryCryptoPurchase: Failed to process approval for {CorrelationId}");
+                throw;
             }
         }
 
@@ -963,34 +942,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "TreasuryCryptoPurchase: Execution failed for {CorrelationId}",
-                    request.CorrelationId);
-
-                if (intent != null)
-                {
-                    intent.Status = TreasuryPaymentIntentStatus.FAILED;
-                    intent.ErrorMessage = ex.Message;
-                    intent.ErrorCode = "EXECUTION_FAILED";
-                    intent.UpdatedAt = DateTime.UtcNow;
-                    await _repository.UpdateIntentAsync(intent, ct);
-                }
-
-                await EmitAuditEventAsync(request.CorrelationId, TreasuryCryptoPulseEvents.Failed, new
-                {
-                    stage = "EXECUTION",
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                }, ct);
-
-                return new ExecuteTreasuryCryptoIntentResponse
-                {
-                    Success = false,
-                    CorrelationId = request.CorrelationId,
-                    Status = intent?.Status ?? TreasuryPaymentIntentStatus.FAILED,
-                    Message = $"Execution failed: {ex.Message}",
-                    ErrorCode = "EXECUTION_FAILED",
-                    ExecutionDetails = executionDetails
-                };
+                _logger.LogError(ex, "TreasuryCryptoPurchase: Execution failed for {CorrelationId}");
+                throw;
             }
         }
 
@@ -1077,14 +1030,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TreasuryCryptoPurchase: Failed to get status for {CorrelationId}", correlationId);
-
-                return new GetTreasuryCryptoIntentStatusResponse
-                {
-                    Success = false,
-                    CorrelationId = correlationId,
-                    ErrorMessage = $"Failed to get status: {ex.Message}",
-                    ErrorCode = "STATUS_FETCH_FAILED"
-                };
+                throw;
             }
         }
 

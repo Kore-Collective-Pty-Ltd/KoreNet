@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -59,8 +59,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinLightningValidatorValidationError", new { error = ex.Message, txHash });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -198,13 +197,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinLightningChannelOpenError", new { error = ex.Message, nodeId, capacitySats });
-                return new KoreChain.Validators.Types.LightningChannelResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -228,13 +221,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinLightningChannelCloseError", new { error = ex.Message, channelId });
-                return new KoreChain.Validators.Types.LightningChannelResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -264,14 +251,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinLightningPaymentError", new { error = ex.Message });
-                return new KoreChain.Validators.Types.LightningPaymentResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Status = "failed",
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

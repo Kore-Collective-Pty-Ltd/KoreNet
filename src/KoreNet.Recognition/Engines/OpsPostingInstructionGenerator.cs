@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -380,15 +380,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate ops posting instruction for {OperationRef}",
-                    SanitizeForLog(request.OperationReference));
-
-                return new OpsPostingInstructionResult
-                {
-                    Success = false,
-                    ErrorCode = "GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate ops posting instruction for {OperationRef}");
+                throw;
             }
         }
 

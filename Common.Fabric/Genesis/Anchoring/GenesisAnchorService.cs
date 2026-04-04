@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -226,17 +226,7 @@ namespace Common.Fabric.Genesis.Anchoring
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GENESIS_ANCHOR: Failed to create genesis anchor");
-
-                await _auditTrail.LogAsync("GenesisAnchor.Failed", new
-                {
-                    error = ex.Message,
-                    createdBy = request.CreatedBy
-                });
-
-                result.Success = false;
-                result.ErrorCode = "GENESIS_ANCHOR_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

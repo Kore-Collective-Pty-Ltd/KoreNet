@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -239,10 +239,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Repeat 10x Omega State");
-                result.Success = false;
-                result.Message = "Repeat 10x Omega initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -312,10 +309,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Repeat 10x ecosystem operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"Repeat 10x ecosystem {operation} failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -579,9 +573,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Repeat 10x blockchain escrow");
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -637,9 +629,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Repeat 10x passport/KoreId");
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -695,9 +685,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Repeat 10x PayLockx/PayBlockx");
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -753,9 +741,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Repeat 10x KoreChain");
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -815,9 +801,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute initialization cycle {Cycle}", cycle);
-                cycleResult.Success = false;
-                cycleResult.EndTime = DateTime.UtcNow;
-                return cycleResult;
+                throw;
             }
         }
 
@@ -847,9 +831,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute ecosystem cycle {Cycle}", cycle);
-                cycleResult.Success = false;
-                cycleResult.EndTime = DateTime.UtcNow;
-                return cycleResult;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http;
 using System.Text;
@@ -71,7 +71,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating activation token");
-            return StatusCode(500, new { success = false, error = "Failed to validate token" });
+            throw;
         }
     }
 
@@ -121,7 +121,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error completing activation");
-            return StatusCode(500, new { success = false, error = "Failed to complete activation" });
+            throw;
         }
     }
 
@@ -171,7 +171,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during login");
-            return StatusCode(500, new { success = false, error = "Login failed" });
+            throw;
         }
     }
 

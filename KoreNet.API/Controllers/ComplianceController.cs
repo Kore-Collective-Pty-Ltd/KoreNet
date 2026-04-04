@@ -1,4 +1,4 @@
-using Common.Fabric.Compliance;
+﻿using Common.Fabric.Compliance;
 using Common.Fabric.Services;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -93,7 +93,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Compliance verification failed");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -117,7 +117,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Full compliance check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -141,7 +141,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KYC verification failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -165,7 +165,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OFAC check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -189,7 +189,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UN sanctions check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -213,7 +213,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EU sanctions check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -237,7 +237,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PEP screening failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -261,7 +261,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SARB compliance check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -285,7 +285,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Basel III check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -309,7 +309,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Source of funds check failed for entity {EntityId}", request.EntityId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

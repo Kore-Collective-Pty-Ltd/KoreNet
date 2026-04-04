@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -122,21 +122,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("LitecoinValidatorService", new
-                {
-                    action = "CreateRealLitecoinTransaction_EXCEPTION",
-                    toAddress, amount, currency, error = ex.Message
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = $"Litecoin transaction failed: {ex.Message}",
-                    TransactionHash = null,
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    NetworkName = "Litecoin-PRODUCTION"
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
 
@@ -63,11 +63,7 @@ public class SentinelEventService : ISentinelEventService
         }
         catch (Exception ex)
         {
-            return new SentinelEventResult 
-            { 
-                Success = false, 
-                Message = $"Event submission failed: {ex.Message}" 
-            };
+            throw;
         }
     }
 

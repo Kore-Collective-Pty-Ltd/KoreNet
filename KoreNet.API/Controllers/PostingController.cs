@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -99,12 +99,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "POSTING_APPLY: Error processing posting for vault {VaultId}", request?.VaultId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    errorCode = "INTERNAL_ERROR",
-                    errorMessage = "An unexpected error occurred while processing the posting"
-                });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -61,11 +61,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error tokenizing card");
-                return new CardTokenizationResult
-                {
-                    Success = false,
-                    Errors = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 
@@ -140,11 +136,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing card transaction");
-                return new CardTransactionResult
-                {
-                    Success = false,
-                    Errors = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 
@@ -178,10 +170,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing 3DS authentication");
-                return new ThreeDSResult
-                {
-                    Success = false
-                };
+                throw;
             }
         }
 
@@ -244,11 +233,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error routing to card network");
-                return new CardNetworkResult
-                {
-                    Success = false,
-                    Errors = new List<string> { ex.Message }
-                };
+                throw;
             }
         }
 

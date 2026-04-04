@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -1286,11 +1286,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to get aggregated treasury balance for {TreasuryId}", treasuryId);
-            return new TreasuryHubBalanceResponse
-            {
-                Success = false,
-                TreasuryId = treasuryId
-            };
+            throw;
         }
     }
 

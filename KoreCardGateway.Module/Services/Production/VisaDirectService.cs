@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Configuration;
+﻿using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -206,13 +206,7 @@ public class VisaDirectService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa Direct authorization for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -306,13 +300,7 @@ public class VisaDirectService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa Direct refund for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -377,13 +365,7 @@ public class VisaDirectService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa Direct void for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

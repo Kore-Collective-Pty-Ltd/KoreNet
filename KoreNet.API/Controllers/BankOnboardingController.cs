@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.IO;
@@ -235,12 +235,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Bank onboarding submission failed");
-                _telemetry.RecordInvalidPayload("internal_error", clientIp);
-                return StatusCode(500, new BankOnboardingResponse
-                {
-                    Success = false,
-                    Message = "Internal server error processing application"
-                });
+                throw;
             }
         }
 
@@ -280,7 +275,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get application status for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -370,7 +365,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Document upload failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 
@@ -409,7 +404,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Verification failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = "Internal server error" });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using KoreNet.API.Handlers;
@@ -540,21 +540,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[ABSA-WORKFLOW] Workflow failed: {OperationId}", operationId);
-                
-                await _auditTrail.LogAsync("AbsaSovereignEscrowWorkflowError", new
-                {
-                    operationId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                });
-
-                return StatusCode(500, new
-                {
-                    operationId,
-                    success = false,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                throw;
             }
         }
 

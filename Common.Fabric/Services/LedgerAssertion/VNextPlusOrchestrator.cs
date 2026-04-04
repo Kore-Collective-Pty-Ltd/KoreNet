@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -363,9 +363,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Failed to get system status");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -436,9 +434,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Ledger truth processing failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -569,9 +565,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Impairment detection failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -670,9 +664,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Enforcement cycle failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -871,9 +863,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Cross-bank pattern analysis failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -1195,10 +1185,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VNEXT+++: Batch enforcement failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

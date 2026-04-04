@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -154,10 +154,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize KoreNow Genesis State");
-                result.Success = false;
-                result.Message = "KoreNow Genesis initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -268,10 +265,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate real-time payment");
-                result.Success = false;
-                result.Message = "Real-time payment orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -357,10 +351,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate instant settlement");
-                result.Success = false;
-                result.Message = "Instant settlement orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -444,10 +435,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate cross-chain transfer");
-                result.Success = false;
-                result.Message = "Cross-chain transfer orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

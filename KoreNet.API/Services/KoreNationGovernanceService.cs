@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -139,14 +139,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing final settlement governance for settlement {SettlementId}", settlementId);
-                
-                return new GovernanceResult
-                {
-                    Success = false,
-                    RecordId = recordId,
-                    Status = "FINAL_SETTLEMENT_GOVERNANCE_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

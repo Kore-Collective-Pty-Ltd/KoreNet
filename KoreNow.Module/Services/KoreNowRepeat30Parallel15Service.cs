@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -248,10 +248,7 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow Repeat 30x Parallel 15 failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

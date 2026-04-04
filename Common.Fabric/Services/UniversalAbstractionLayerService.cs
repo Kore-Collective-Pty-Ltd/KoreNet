@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -148,12 +148,7 @@ var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to execute operation {OperationId}", operationId);
-                return new UALOperationResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -196,12 +191,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to execute batch {BatchId}", batchId);
-                return new UALBatchResult
-                {
-                    Success = false,
-                    BatchId = batchId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -245,12 +235,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to process payment {PaymentId}", request.PaymentId);
-                return new UALPaymentResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -314,12 +299,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to initiate settlement {SettlementId}", request.SettlementId);
-                return new UALSettlementResult
-                {
-                    Success = false,
-                    SettlementId = request.SettlementId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -377,11 +357,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to create escrow");
-                return new UALEscrowResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -410,12 +386,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to release escrow {EscrowId}", escrowId);
-                return new UALEscrowReleaseResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -451,11 +422,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to authenticate request");
-                return new UALAuthResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -757,13 +724,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to reconcile {EntityType} {EntityId}", entityType, entityId);
-                return new UALReconciliationResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    EntityType = entityType,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -793,11 +754,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to reconcile batch");
-                return new UALBatchReconciliationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -830,13 +787,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to broadcast {EntityType} {EntityId} to ULL", entityType, entityId);
-                return new UALBroadcastResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    EntityType = entityType,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -895,12 +846,7 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL: Failed to orchestrate workflow {WorkflowId}", workflowId);
-                return new UALOrchestrationResult
-                {
-                    Success = false,
-                    WorkflowId = workflowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1124,13 +1070,8 @@ var batchId = $"BATCH-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                return new UALWorkflowStepResult
-                {
-                    Success = false,
-                    StepName = step.StepName,
-                    OperationType = step.OperationType,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

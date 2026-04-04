@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -90,13 +90,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error fetching sensor reading for {SensorId}", sensorId);
-                return new SensorReadingResponse
-                {
-                    Success = false,
-                    SensorId = sensorId,
-                    AssetId = assetId,
-                    ErrorMessage = $"Unexpected error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -124,10 +118,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching vault sensor readings for {VaultId}", vaultId);
-                return new List<SensorReadingResponse>
-                {
-                    new() { Success = false, ErrorMessage = $"Error: {ex.Message}" }
-                };
+                throw;
             }
         }
 
@@ -163,11 +154,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying RFID tags");
-                return new RfidTagVerificationResponse
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -210,11 +197,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error registering RFID tag {RfidId}", request.RfidId);
-                return new TagRegistrationResponse
-                {
-                    Success = false,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -249,12 +232,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching location for tag {TagId}", tagId);
-                return new TagLocationResponse
-                {
-                    Success = false,
-                    TagId = tagId,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -289,12 +267,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching history for tag {TagId}", tagId);
-                return new TagHistoryResponse
-                {
-                    Success = false,
-                    TagId = tagId,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -330,12 +303,7 @@ namespace Common.Fabric.IoT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reconciling inventory for vault {VaultId}", vaultId);
-                return new InventoryReconciliationResponse
-                {
-                    Success = false,
-                    VaultId = vaultId,
-                    ErrorMessage = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
     }

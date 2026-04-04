@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -187,10 +187,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Genesis State");
-                result.Success = false;
-                result.Message = "Genesis initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -274,10 +271,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate KMA operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"KMA operation '{operation}' orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -340,10 +334,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate KoreNow operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"KoreNow operation '{operation}' orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

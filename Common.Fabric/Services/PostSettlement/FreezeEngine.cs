@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -113,13 +113,7 @@ namespace Common.Fabric.Services.PostSettlement
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to freeze payment {PaymentId}", request.PaymentId);
-                return new FreezeResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    ErrorCode = SettlementErrorCodes.FREEZE_OPERATION_FAILED,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -298,13 +292,7 @@ namespace Common.Fabric.Services.PostSettlement
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process unfreeze request for payment {PaymentId}", request.PaymentId);
-                return new UnfreezeResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    ErrorCode = SettlementErrorCodes.UNFREEZE_OPERATION_FAILED,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

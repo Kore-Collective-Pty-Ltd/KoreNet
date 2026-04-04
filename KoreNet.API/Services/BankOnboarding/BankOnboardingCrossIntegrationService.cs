@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -206,25 +206,10 @@ namespace KoreNet.API.Services.BankOnboarding
             }
             catch (Exception ex)
             {
-                entity.Status = "failed";
-                entity.ErrorMessage = ex.Message;
-                entity.CompletedAt = DateTime.UtcNow;
-                entity.RetryCount++;
-                await _db.SaveChangesAsync();
-
                 _logger.LogError(ex,
                     "Cross-integration failed: service={Service}, op={Operation}, app={AppId}",
                     targetService, operation, applicationId);
-
-                return new CrossIntegrationCheckResult
-                {
-                    TargetService = targetService,
-                    Operation = operation,
-                    Success = false,
-                    Status = "failed",
-                    Details = $"{targetService} integration failed: {ex.Message}",
-                    CompletedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

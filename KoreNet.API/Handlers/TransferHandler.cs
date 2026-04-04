@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
@@ -270,10 +270,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = ex.Message;
-                await _auditTrail.LogAsync("VaultTransferError", new { transferId, error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                throw;
             }
         }
 
@@ -462,8 +459,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CryptoTransferError", new { error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -600,10 +596,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = ex.Message;
-                await _auditTrail.LogAsync("CryptoTransferError", new { transferId, error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                throw;
             }
         }
         public async Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution)
@@ -776,10 +769,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = ex.Message;
-                await _auditTrail.LogAsync("FiatConversionError", new { transferId, error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                throw;
             }
         }
 
@@ -824,10 +814,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = ex.Message;
-                await _auditTrail.LogAsync("LickExtractionError", new { transferId, error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                throw;
             }
         }
 
@@ -978,8 +965,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("vault_to_bank_transfer_error", new { error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1172,8 +1158,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("absa_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1261,8 +1246,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("nedbank_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1350,8 +1334,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("tymebank_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1439,8 +1422,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("africanbank_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1528,8 +1510,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("ithala_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1631,7 +1612,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -1721,8 +1702,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("capitec_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -2310,10 +2290,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = ex.Message;
-                await _auditTrail.LogAsync("BitcoinTransferError", new { transferId, error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+                throw;
             }
         }
 
@@ -2344,11 +2321,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2397,11 +2370,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2489,8 +2458,7 @@ namespace KoreNet.API.Handlers
                     }
                     catch (Exception ex)
                     {
-                        await _auditTrail.LogAsync("stanlib_from_vault_transfer_error", new { error = ex.Message });
-                        return new TransferResult { Success = false, Error = ex.Message };
+                        throw;
                     }
                 }
 
@@ -2565,8 +2533,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("wise_business_transfer_error", new { error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -2791,13 +2758,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroTransferError", new { transferId, error = ex.Message });
-                return new Models.NostroTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransferId = transferId
-                };
+                throw;
             }
         }
 
@@ -2994,20 +2955,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("IbanTransferError", new
-                {
-                    transferId = parcelResult.TransferId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new TransferResult
-                {
-                    Success = false,
-                    TransferId = parcelResult.TransferId ?? string.Empty,
-                    Error = $"Transfer processing failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -3117,18 +3065,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("dlt_anchor_error", new
-                {
-                    bankSwiftCode,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new DLTAnchorResult
-                {
-                    Success = false,
-                    Error = $"DLT anchoring failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -3185,18 +3122,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("saswitch_settlement_error", new
-                {
-                    transferId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new SASWITCHTransactionResult
-                {
-                    Success = false,
-                    Error = $"SASWITCH settlement failed: {ex.Message}"
-                };
+                throw;
             }
         }
     }

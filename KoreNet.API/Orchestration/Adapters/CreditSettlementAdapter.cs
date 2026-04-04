@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -108,24 +108,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating credit settlement");
-                
-                await _auditTrail.LogAsync("CreditSettlementValidationFailed", new
-                {
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to validate credit settlement: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
         
@@ -199,23 +182,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing credit settlement {SettlementId}", request.SettlementId);
-                
-                await _auditTrail.LogAsync("CreditSettlementExecutionFailed", new
-                {
-                    SettlementId = request.SettlementId,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to execute credit settlement: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
         
@@ -274,23 +241,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error auto-approving credit settlement {SettlementId}", settlementId);
-                
-                await _auditTrail.LogAsync("CreditSettlementAutoApproveFailed", new
-                {
-                    SettlementId = settlementId,
-                    Error = ex.Message,
-                    CorrelationId = correlationId,
-                    Timestamp = DateTime.UtcNow
-                });
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = correlationId,
-                    Message = $"Failed to auto-approve credit settlement: {ex.Message}",
-                    CorrelationId = correlationId,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

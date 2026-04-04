@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -66,7 +66,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK signature generation failed");
-                return StatusCode(500, new { success = false, message = "LICK signature generation failed" });
+                throw;
             }
         }
 
@@ -94,7 +94,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Batch LICK generation failed");
-                return StatusCode(500, new { success = false, message = "Batch LICK generation failed" });
+                throw;
             }
         }
 
@@ -119,7 +119,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK verification failed");
-                return StatusCode(500, new { success = false, message = "LICK verification failed" });
+                throw;
             }
         }
 
@@ -143,7 +143,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Batch LICK verification failed");
-                return StatusCode(500, new { success = false, message = "Batch LICK verification failed" });
+                throw;
             }
         }
 
@@ -168,7 +168,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK lifecycle management failed");
-                return StatusCode(500, new { success = false, message = "LICK lifecycle management failed" });
+                throw;
             }
         }
 
@@ -203,7 +203,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get LICK signatures");
-                return StatusCode(500, new { success = false, message = "Failed to get LICK signatures" });
+                throw;
             }
         }
 
@@ -253,7 +253,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV checks failed");
-                return StatusCode(500, new { success = false, message = "UV checks failed" });
+                throw;
             }
         }
 
@@ -296,7 +296,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV checks failed for application");
-                return StatusCode(500, new { success = false, message = "UV checks failed" });
+                throw;
             }
         }
 
@@ -330,7 +330,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get UV results");
-                return StatusCode(500, new { success = false, message = "Failed to get UV results" });
+                throw;
             }
         }
 
@@ -354,7 +354,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get UV compliance summary");
-                return StatusCode(500, new { success = false, message = "Failed to get compliance summary" });
+                throw;
             }
         }
 
@@ -400,7 +400,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cross-integration failed");
-                return StatusCode(500, new { success = false, message = "Cross-integration failed" });
+                throw;
             }
         }
 
@@ -433,7 +433,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get cross-integration events");
-                return StatusCode(500, new { success = false, message = "Failed to get integration events" });
+                throw;
             }
         }
 
@@ -462,7 +462,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Orchestration initiation failed");
-                return StatusCode(500, new { success = false, message = "Orchestration initiation failed" });
+                throw;
             }
         }
 
@@ -487,7 +487,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Orchestration advance failed");
-                return StatusCode(500, new { success = false, message = "Orchestration advance failed" });
+                throw;
             }
         }
 
@@ -512,7 +512,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Step execution failed");
-                return StatusCode(500, new { success = false, message = "Step execution failed" });
+                throw;
             }
         }
 
@@ -536,7 +536,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get orchestration status");
-                return StatusCode(500, new { success = false, message = "Failed to get orchestration status" });
+                throw;
             }
         }
 
@@ -559,7 +559,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get monitoring dashboard");
-                return StatusCode(500, new { success = false, message = "Failed to get dashboard metrics" });
+                throw;
             }
         }
 
@@ -583,7 +583,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get application monitoring");
-                return StatusCode(500, new { success = false, message = "Failed to get application metrics" });
+                throw;
             }
         }
 
@@ -606,7 +606,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get active alerts");
-                return StatusCode(500, new { success = false, message = "Failed to get alerts" });
+                throw;
             }
         }
 
@@ -629,7 +629,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get pipeline health");
-                return StatusCode(500, new { success = false, message = "Failed to get pipeline health" });
+                throw;
             }
         }
 
@@ -658,7 +658,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Validation gate failed");
-                return StatusCode(500, new { success = false, message = "Validation gate failed" });
+                throw;
             }
         }
 
@@ -736,7 +736,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get enhanced status");
-                return StatusCode(500, new { success = false, message = "Failed to get enhanced status" });
+                throw;
             }
         }
 

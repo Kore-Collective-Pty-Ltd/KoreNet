@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -111,13 +111,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing claim workflow for claim {ClaimId}", request.ClaimId);
-                return new ClaimProcessingResult
-                {
-                    Success = false,
-                    Status = "PROCESSING_ERROR",
-                    ErrorMessage = ex.Message,
-                    ClaimId = request.ClaimId
-                };
+                throw;
             }
         }
 

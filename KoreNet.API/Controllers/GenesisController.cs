@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Genesis.Anchoring;
 
@@ -85,12 +85,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_SEAL: Unexpected error creating genesis anchor");
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while creating the genesis anchor"
-            });
+            throw;
         }
     }
 
@@ -142,12 +137,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_GET: Error retrieving epoch {EpochId}", epochId);
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while retrieving the epoch"
-            });
+            throw;
         }
     }
 
@@ -199,12 +189,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_GET_CURRENT: Error retrieving current epoch");
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while retrieving the current epoch"
-            });
+            throw;
         }
     }
 
@@ -243,12 +228,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_HISTORY: Error retrieving epoch history");
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while retrieving epoch history"
-            });
+            throw;
         }
     }
 
@@ -286,12 +266,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_VERIFY: Error verifying genesis anchor");
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while verifying the genesis anchor"
-            });
+            throw;
         }
     }
 
@@ -331,12 +306,7 @@ public class GenesisController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "GENESIS_ARTIFACTS: Error generating artifacts for epoch {EpochId}", epochId);
-            return StatusCode(500, new
-            {
-                success = false,
-                errorCode = "INTERNAL_ERROR",
-                errorMessage = "An unexpected error occurred while generating artifacts"
-            });
+            throw;
         }
     }
 

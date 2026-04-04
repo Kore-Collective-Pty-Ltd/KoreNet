@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -286,11 +286,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL COMPLETE POST-TRANSFER: Critical failure in workflow {WorkflowId}", workflowId);
-                result.Success = false;
-                result.ErrorMessage = $"Critical failure: {ex.Message}";
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -382,10 +378,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate individual vault PDF for {VaultId}", vaultId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -480,10 +473,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Settlement rail verification failed for deal {DealId}", dealId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -553,10 +543,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -608,10 +596,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase 2 UV Activation failed for {WorkflowId}", workflowId);
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                throw;
             }
         }
 
@@ -656,10 +641,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -714,10 +697,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -757,10 +738,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -864,10 +843,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -955,10 +932,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase 6b: Hub node connectivity failed for {WorkflowId}", workflowId);
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                throw;
             }
         }
 
@@ -1014,10 +988,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase 6c: Ledger inventory routing failed for {WorkflowId}", workflowId);
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                throw;
             }
         }
 
@@ -1096,10 +1067,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase 7 Reconciliation failed for {WorkflowId}", workflowId);
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                throw;
             }
         }
 
@@ -1150,10 +1118,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1209,10 +1175,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1278,10 +1242,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Phase 10 Final Sync failed for {WorkflowId}", workflowId);
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                throw;
             }
         }
 

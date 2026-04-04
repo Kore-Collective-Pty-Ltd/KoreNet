@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -375,12 +375,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "STP/1 Routing failed for payment {PaymentId}", paymentId);
-                return new STP1RoutingResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -512,13 +507,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "STP/1 Settlement initiation failed for payment {PaymentId}", paymentId);
-                return new STP1SettlementResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Status = "SETTLEMENT_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -200,13 +200,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during OVEX Bitcoin purchase: {OperationId}", operationId);
-                
-                return new OvexPurchaseResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"OVEX purchase failed: {ex.Message}"
-                };
+                throw;
             }
         }
 

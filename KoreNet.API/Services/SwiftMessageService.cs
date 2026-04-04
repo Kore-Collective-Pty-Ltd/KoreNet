@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -96,13 +96,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing MT199 message: {MessageId}", request.MessageId);
-                return new MT199Response
-                {
-                    Success = false,
-                    MessageId = request.MessageId,
-                    Status = "FAILED",
-                    Message = $"Error processing MT199: {ex.Message}"
-                };
+                throw;
             }
         }
 

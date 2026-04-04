@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Enums;
@@ -138,7 +138,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create transaction: {KoreId}", request.KoreId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -246,7 +246,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to transition state for transaction {TransactionId}", transactionId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -332,7 +332,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to request attestation for transaction {TransactionId}", request.TransactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -369,7 +369,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to record attestation response for {AttestationId}", attestationId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -454,7 +454,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create SLA entries for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -523,7 +523,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to process breached SLA entries");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -555,7 +555,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate regulator bundle for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -639,7 +639,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to record narrative for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -704,7 +704,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to run spendability tests for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -726,7 +726,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to analyze patterns for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -812,7 +812,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate exposure report");
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -854,7 +854,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to initiate replay settlement for transaction {TransactionId}", transactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -891,7 +891,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to execute auto-action for transaction {TransactionId}", request.TransactionId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -937,7 +937,7 @@ public class LedgerFinalityController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to process pending violations");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
