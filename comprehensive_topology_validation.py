@@ -251,7 +251,11 @@ class ComprehensiveTopologyValidator:
             # Phase 6: Deployment Readiness
             logger.info("\n🚀 Phase 6: Validating Deployment Readiness...")
             self._validate_deployment_readiness()
-            
+
+            # Phase 7: Infinity Funds Resend Validation
+            logger.info("\n♾️  Phase 7: Validating Infinity Funds Resend Configuration...")
+            self._validate_infinity_funds_resend()
+
         except Exception as e:
             logger.error(f"❌ Validation failed with exception: {e}")
             check = ValidationCheck(
@@ -553,7 +557,101 @@ class ComprehensiveTopologyValidator:
             logger.error("  ❌ Retry Infrastructure: Missing")
         
         self.report.add_check(retry_check)
-    
+
+    def _validate_infinity_funds_resend(self):
+        """Phase 7: Validate that the retry/resend engine enforces Infinity Funds on all resends."""
+        RETRY_ENGINE_PATH = "korenet_infrastructure/services/payment_infinite_retry_engine.py"
+        REQUIRED_MARKERS = [
+            'INFINITY_LICK_VARIANT',
+            'infinity_funded',
+            'INFINITY_FUND_TIER',
+            'resend_all',
+            '_assert_infinity_funds',
+        ]
+
+        # --- Check 1: engine file exists and contains all required markers ---
+        engine_check = ValidationCheck(
+            category="INFINITY_FUNDS",
+            component="PAYMENT_INFINITE_RETRY_ENGINE",
+            check_name="INFINITY_FUNDS_CONFIGURED",
+        )
+        engine_path = self.workspace_root / RETRY_ENGINE_PATH
+        if engine_path.exists():
+            content = engine_path.read_text()
+            missing = [m for m in REQUIRED_MARKERS if m not in content]
+            if missing:
+                engine_check.mark_fail(
+                    f"Infinity Funds markers missing from retry engine: {', '.join(missing)}",
+                    missing=missing,
+                )
+                logger.error("  ❌ Infinity Funds: retry engine missing markers %s", missing)
+            else:
+                engine_check.mark_pass(
+                    "Infinity Funds enforcement present in retry engine",
+                    markers_found=REQUIRED_MARKERS,
+                    path=RETRY_ENGINE_PATH,
+                )
+                logger.info("  ✅ Infinity Funds: retry engine fully configured")
+        else:
+            engine_check.mark_fail(
+                f"Retry engine not found: {RETRY_ENGINE_PATH}",
+                expected_path=RETRY_ENGINE_PATH,
+            )
+            logger.error("  ❌ Infinity Funds: retry engine file missing")
+        self.report.add_check(engine_check)
+
+        # --- Check 2: resend_all enforces Infinity Funds at dispatch time ---
+        resend_check = ValidationCheck(
+            category="INFINITY_FUNDS",
+            component="RESEND_ALL",
+            check_name="INFINITY_FUNDS_ENFORCED_ON_RESEND",
+        )
+        if engine_path.exists():
+            content = engine_path.read_text()
+            # Verify that resend_all re-stamps lick_variant and infinity_funded before dispatch
+            has_restamp_lick   = 'record.lick_variant    = INFINITY_LICK_VARIANT' in content or 'record.lick_variant = INFINITY_LICK_VARIANT' in content
+            has_restamp_funded = 'record.infinity_funded = True' in content
+            has_restamp_tier   = 'record.fund_tier       = INFINITY_FUND_TIER' in content or 'record.fund_tier = INFINITY_FUND_TIER' in content
+
+            if has_restamp_lick and has_restamp_funded and has_restamp_tier:
+                resend_check.mark_pass(
+                    "resend_all re-stamps Infinity Funds on every record before dispatch",
+                    lick_variant=RETRY_ENGINE_PATH,
+                )
+                logger.info("  ✅ Infinity Funds: resend_all stamps lick=infinity + infinity_funded=True")
+            else:
+                missing_stamps = []
+                if not has_restamp_lick:   missing_stamps.append("record.lick_variant=INFINITY_LICK_VARIANT")
+                if not has_restamp_funded: missing_stamps.append("record.infinity_funded=True")
+                if not has_restamp_tier:   missing_stamps.append("record.fund_tier=INFINITY_FUND_TIER")
+                resend_check.mark_fail(
+                    f"resend_all does NOT re-stamp Infinity Funds: missing {missing_stamps}",
+                    missing=missing_stamps,
+                )
+                logger.error("  ❌ Infinity Funds: resend_all missing re-stamp: %s", missing_stamps)
+        else:
+            resend_check.mark_fail("Engine file missing — cannot validate resend_all")
+        self.report.add_check(resend_check)
+
+        # --- Check 3: circuit breaker guard present (safety before resend) ---
+        cb_check = ValidationCheck(
+            category="INFINITY_FUNDS",
+            component="CIRCUIT_BREAKER",
+            check_name="CIRCUIT_BREAKER_PRESENT",
+        )
+        if engine_path.exists():
+            content = engine_path.read_text()
+            has_cb = 'CIRCUIT_BREAKER_THRESHOLD' in content and '_cb_open' in content
+            if has_cb:
+                cb_check.mark_pass("Circuit breaker guard present in Infinity Funds retry engine")
+                logger.info("  ✅ Infinity Funds: circuit breaker guard active")
+            else:
+                cb_check.mark_warn("Circuit breaker guard not detected in retry engine")
+                logger.warning("  ⚠️  Infinity Funds: circuit breaker guard missing")
+        else:
+            cb_check.mark_fail("Engine file missing")
+        self.report.add_check(cb_check)
+
     def _print_summary(self):
         """Print validation summary"""
         logger.info("\n" + "=" * 80)

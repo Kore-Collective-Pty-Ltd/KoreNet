@@ -55,11 +55,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
-            - name: JWT__SecretKey
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: jwt-secret
             - name: DATABASE_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
