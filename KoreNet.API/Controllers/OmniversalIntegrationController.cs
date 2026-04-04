@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -83,8 +83,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving tier definitions");
-            await _auditTrail.LogAsync("Omniversal.GetTierDefinitions", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve tier definitions" });
+            throw;
         }
     }
 
@@ -139,8 +138,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving capability matrix");
-            await _auditTrail.LogAsync("Omniversal.GetCapabilityMatrix", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve capability matrix" });
+            throw;
         }
     }
 
@@ -201,8 +199,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing vertical slice");
-            await _auditTrail.LogAsync("Omniversal.ExecuteVerticalSlice", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to execute vertical slice" });
+            throw;
         }
     }
 
@@ -249,8 +246,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving integration health");
-            await _auditTrail.LogAsync("Omniversal.GetIntegrationHealth", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to retrieve integration health" });
+            throw;
         }
     }
 
@@ -305,8 +301,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing omniversal operation");
-            await _auditTrail.LogAsync("Omniversal.ExecuteOmniversal", new { Success = false, Error = ex.Message });
-            return StatusCode(500, new { success = false, error = "Failed to execute omniversal operation" });
+            throw;
         }
     }
 

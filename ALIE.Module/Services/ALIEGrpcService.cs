@@ -1,4 +1,4 @@
-using ALIE.Module.Models;
+﻿using ALIE.Module.Models;
 using ALIE.Module.Protos;
 using Grpc.Core;
 
@@ -411,7 +411,7 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
         }
         catch (Exception ex)
         {
-            return new AnalysisCycleResponse { Success = false, Message = ex.Message };
+            throw;
         }
     }
 

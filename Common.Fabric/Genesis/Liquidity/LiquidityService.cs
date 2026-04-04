@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -220,11 +220,7 @@ namespace Common.Fabric.Genesis.Liquidity
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LIQUIDITY_STATE: Failed to update state for vault {VaultId}", request.VaultId);
-
-                result.Success = false;
-                result.ErrorCode = "UPDATE_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -432,11 +428,7 @@ namespace Common.Fabric.Genesis.Liquidity
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BANK_VAULT_MIRROR: Failed to sync vault {VaultId}", request.VaultId);
-
-                result.Success = false;
-                result.ErrorCode = "SYNC_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

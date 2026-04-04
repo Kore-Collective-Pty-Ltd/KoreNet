@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
@@ -60,8 +60,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ComplianceDigestError", new { error = ex.Message });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -101,8 +100,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultStatusError", new { vaultName, error = ex.Message });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -163,8 +161,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ComplianceDigestExportError", new { error = ex.Message });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -206,8 +203,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ComplianceSummaryError", new { error = ex.Message });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

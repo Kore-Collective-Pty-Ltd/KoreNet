@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -157,11 +157,7 @@ public class NarrativeChangeDetector : INarrativeChangeDetector
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to capture narrative for incident {IncidentId}", narrative.IncidentId);
-            return new NarrativeAnalysisResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

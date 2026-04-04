@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
@@ -129,17 +129,7 @@ namespace KoreNet.API.Controllers
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "[PAIR-AND-INIT] Bank account pairing failed");
-                    result.Steps.Add(new InitializationStep
-                    {
-                        StepName = "Bank Account Pairing",
-                        Success = false,
-                        Details = $"Error: {ex.Message}",
-                        Timestamp = DateTime.UtcNow
-                    });
-                    result.Success = false;
-                    result.ErrorMessage = $"Bank account pairing failed: {ex.Message}";
-                    result.CompletedAt = DateTime.UtcNow;
-                    return BadRequest(result);
+                    throw;
                 }
 
                 _logger.LogInformation("[PAIR-AND-INIT] Step 3: Configuring STP processing");
@@ -293,7 +283,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[PAIR-AND-INIT] Comprehensive initialization failed");
-                return BadRequest(new { success = false, error = ex.Message, stackTrace = ex.StackTrace });
+                throw;
             }
         }
 

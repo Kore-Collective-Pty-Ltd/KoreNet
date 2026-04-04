@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Models;
+﻿using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 
 namespace KoreCardGateway.Module.Services;
@@ -52,16 +52,8 @@ public class CardGatewayCoordinator : ICardGatewayCoordinator
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error routing transaction {TransactionId} to {Network}", 
-                request.TransactionId, network);
-
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            _logger.LogError(ex, "Error routing transaction {TransactionId} to {Network}");
+            throw;
         }
     }
 

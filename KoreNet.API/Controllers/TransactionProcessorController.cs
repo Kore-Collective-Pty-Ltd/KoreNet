@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process transaction batch");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -86,7 +86,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process transactions from documents");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

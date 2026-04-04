@@ -111,6 +111,8 @@ public class PreFlightResult
     public bool NoActiveMigrationJob { get; set; }
     public int SqlServerTableCount { get; set; }
     public long SqlServerTotalRows { get; set; }
+    public int PostgresTableCount { get; set; }
+    public long PostgresTotalRows { get; set; }
     public Dictionary<string, long> TableRowCounts { get; set; } = new();
     public string? Error { get; set; }
 }

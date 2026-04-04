@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -500,7 +500,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SWRD_V77.7.7: Failed to execute control action");
-                return new ControlActionResult { Success = false, Action = request.Action, Message = ex.Message };
+                throw;
             }
         }
 

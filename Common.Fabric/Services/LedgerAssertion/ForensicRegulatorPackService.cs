@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -388,14 +388,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to generate regulator brief for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "REGULATOR_BRIEF_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -478,14 +472,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to generate bank briefing for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "BANK_BRIEFING_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -551,14 +539,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to generate executive summary for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "EXECUTIVE_SUMMARY_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -666,14 +648,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to approve pack for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "APPROVAL_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -748,14 +724,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to submit pack for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "SUBMISSION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -827,14 +797,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to generate consolidated pack for bank {BankSwift}",
-                    request.BankSwift);
-
-                result.Success = false;
-                result.ErrorCode = "CONSOLIDATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -976,14 +940,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "FORENSIC_PACK_GENERATOR: Failed to notarize pack for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "NOTARIZATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

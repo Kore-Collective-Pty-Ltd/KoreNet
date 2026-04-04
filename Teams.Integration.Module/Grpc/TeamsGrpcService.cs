@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using KoreNet.Shared.Teams.DTOs;
@@ -81,12 +81,7 @@ public class TeamsGrpcService
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC: Error sending Sentinel alert, correlation: {CorrelationId}", correlationId);
-            return new SendAlertResponse
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -149,12 +144,7 @@ public class TeamsGrpcService
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC: Error processing event, correlation: {CorrelationId}", correlationId);
-            return new ProcessEventResponse
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -201,11 +191,7 @@ public class TeamsGrpcService
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC: Error getting case {CaseId}", request.CaseId);
-            return new GetCaseResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
@@ -251,12 +237,7 @@ public class TeamsGrpcService
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC: Error sending case update, correlation: {CorrelationId}", correlationId);
-            return new SendUpdateResponse
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -311,12 +292,7 @@ public class TeamsGrpcService
         catch (Exception ex)
         {
             _logger.LogError(ex, "gRPC: Error requesting approval, correlation: {CorrelationId}", correlationId);
-            return new RequestApprovalResponse
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 

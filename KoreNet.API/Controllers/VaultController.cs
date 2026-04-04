@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
@@ -211,7 +211,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -234,7 +234,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -271,7 +271,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -354,7 +354,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -877,11 +877,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new AbsaVaultReinitializationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                });
+                throw;
             }
         }
 

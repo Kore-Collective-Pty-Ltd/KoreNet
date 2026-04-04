@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -403,21 +403,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to initiate outreach {OutreachId}",
-                    outreachId);
-
-                result.Success = false;
-                result.Status = "Failed";
-                result.ErrorMessage = ex.Message;
-
-                await _auditTrail.LogAsync("TreasuryOpsContact.OutreachFailed", new
-                {
-                    outreachId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -491,15 +478,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to register contact {ContactId}",
-                    contactId);
-
-                result.Success = false;
-                result.Status = "Failed";
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -570,14 +550,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to verify contact {ContactId}",
-                    contactId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -656,14 +630,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to escalate outreach {OutreachId}",
-                    outreachId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -725,14 +693,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to mark contact {ContactId} as Ops Risk",
-                    contactId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -865,14 +827,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OPS_CONTACT: Failed to process response for outreach {OutreachId}",
-                    outreachId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -55,7 +55,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX ticker fetch failed for {InstId}", instId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -73,7 +73,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX balance fetch failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -93,7 +93,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX order failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -111,7 +111,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX withdrawal failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -127,7 +127,7 @@ public class OkxController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OKX order status failed for {OrdId}", ordId);
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 

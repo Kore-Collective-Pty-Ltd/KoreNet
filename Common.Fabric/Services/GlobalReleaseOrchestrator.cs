@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -305,11 +305,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL RELEASE ORCHESTRATOR: Critical failure in {ReleaseId}", result.ReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -377,11 +373,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FORCE RELEASE: Critical failure in {ForceReleaseId}", result.ForceReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -479,11 +471,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FORCE FINAL RELEASE: Critical failure in {FinalReleaseId}", result.FinalReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -561,11 +549,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER SYNC MERGE: Critical failure in {SyncMergeId}", result.SyncMergeId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -642,11 +626,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ULL BROADCAST OVERRIDE: Critical failure in {BroadcastId}", result.BroadcastId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -728,11 +708,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BENEFICIARY LEDGER RELEASE: Critical failure in {ReleaseId}", result.ReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -852,11 +828,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPREHENSIVE LICK: Critical failure in {LickOperationId}", result.LickOperationId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -945,11 +917,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCROW FORCE RELEASE: Critical failure in {EscrowReleaseId}", result.EscrowReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1074,11 +1042,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL ACCOUNT ORCHESTRATION: Critical failure in {OrchestrationId}", result.OrchestrationId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1870,11 +1834,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL OVERRIDE AUTH/ACK: Critical failure in {OverrideId}", result.OverrideId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1939,11 +1899,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPREHENSIVE UV LICK: Critical failure in {UVOperationId}", result.UVOperationId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -2089,11 +2045,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Critical failure in {GlobalForcedReleaseId}", result.GlobalForcedReleaseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 

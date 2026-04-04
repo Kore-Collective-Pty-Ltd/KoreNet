@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -300,19 +300,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KORE NATION MASTER PROMPT: Critical failure in {ExecutionId}", result.ExecutionId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("KoreNationMasterPrompt.ExecutionFailed", new
-                {
-                    result.ExecutionId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -408,11 +396,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "AUTHORITY LOCK: Failed {LockId}", result.LockId);
-                result.Success = false;
-                result.Errors.Add($"Authority lock failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -700,11 +684,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER CONVERGENCE: Failed {ConvergenceId}", result.ConvergenceId);
-                result.Success = false;
-                result.Errors.Add($"Ledger convergence failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -761,9 +741,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER CONVERGENCE: Failed to converge {KoreId}", koreId);
-                result.Success = false;
-                result.Errors.Add($"Convergence failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -910,11 +888,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "NOTIFICATIONS: Failed {NotificationId}", result.NotificationId);
-                result.Success = false;
-                result.Errors.Add($"Notifications failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -963,9 +937,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "NOTIFICATIONS: Failed to distribute organogram for {BankCode}", bankCode);
-                result.Success = false;
-                result.Errors.Add($"Distribution failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -1052,9 +1024,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "NOTIFICATIONS: Failed to issue Go-Live notice for {BankCode}", bankCode);
-                result.Success = false;
-                result.Errors.Add($"Notice issuance failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -1180,11 +1150,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SENTINEL ENFORCEMENT: Failed {EnforcementId}", result.EnforcementId);
-                result.Success = false;
-                result.Errors.Add($"Sentinel enforcement failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1361,9 +1327,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SENTINEL ENFORCEMENT: Failed to escalate {KoreId}", koreId);
-                result.Success = false;
-                result.Errors.Add($"Escalation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -1475,11 +1439,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PHASE 5 - REVOKE LEGACY AUTHORITY: Failed {RevocationId}", result.RevocationId);
-                result.Success = false;
-                result.Errors.Add($"Legacy authority revocation failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1601,11 +1561,7 @@ CONFIRMATION DEADLINE: {result.ConfirmationDeadline:yyyy-MM-dd HH:mm:ss} UTC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Failed {PromotionId}", result.PromotionId);
-                result.Success = false;
-                result.Errors.Add($"Single source of truth promotion failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 

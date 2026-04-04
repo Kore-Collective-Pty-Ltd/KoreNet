@@ -1,4 +1,4 @@
-// OmniversalSettlementOrchestrator.cs
+﻿// OmniversalSettlementOrchestrator.cs
 // Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 6: Omniversal Settlement Orchestration with 6-Layer Architecture and LICK Authentication
 // Parallel 20 Concurrency for all operations
@@ -554,17 +554,8 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("[{KoreId}] Escrow orchestration failed for {ContractId}: {Error}", koreId, contract.ContractId, ex.Message);
-            return new EscrowContractOperationResult
-            {
-                ContractId = contract.ContractId,
-                ContractName = contract.ContractName,
-                EscrowType = contract.EscrowType,
-                Success = false,
-                StatusCode = 0,
-                Error = ex.Message,
-                OrchestratedAt = DateTime.UtcNow
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -598,17 +589,8 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("[{KoreId}] LICK validation failed for {VariantId}: {Error}", koreId, variant.VariantId, ex.Message);
-            return new LickVariantOperationResult
-            {
-                VariantId = variant.VariantId,
-                VariantName = variant.VariantName,
-                LickLevel = variant.LickLevel,
-                Success = false,
-                StatusCode = 0,
-                Error = ex.Message,
-                ValidatedAt = DateTime.UtcNow
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -643,16 +625,8 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("[{KoreId}] Layer execution failed for Layer {LayerNumber}: {Error}", koreId, layer.LayerNumber, ex.Message);
-            return new SettlementLayerExecutionResult
-            {
-                LayerNumber = layer.LayerNumber,
-                LayerName = layer.LayerName,
-                Success = false,
-                StatusCode = 0,
-                Error = ex.Message,
-                ExecutedAt = DateTime.UtcNow
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

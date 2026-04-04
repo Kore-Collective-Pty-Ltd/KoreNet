@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -281,7 +281,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to review partner application {ApplicationId}", applicationId);
-                return StatusCode(500, new PartnerReviewResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
@@ -312,7 +312,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Verification failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -342,7 +342,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Provisioning failed for {ApplicationId}", applicationId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -474,7 +474,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -500,7 +501,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -526,7 +528,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -549,7 +552,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -571,7 +575,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -594,7 +599,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -622,7 +628,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -657,7 +664,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -690,7 +698,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK generation failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -719,7 +727,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK verification failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -749,7 +757,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK batch generation failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -772,7 +780,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -797,7 +806,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UV checks failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -823,7 +832,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -846,7 +856,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -869,7 +880,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -895,7 +907,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cross-integration failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -918,7 +930,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -945,7 +958,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Orchestration initiation failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 
@@ -968,7 +981,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -993,7 +1007,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1015,7 +1030,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1038,7 +1054,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1060,7 +1077,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1082,7 +1100,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1106,7 +1125,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Validation gate failed for partner {PartnerId}", partnerId);
-                return StatusCode(500, new { success = false, message = ex.Message });
+                throw;
             }
         }
 

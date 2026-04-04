@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -65,7 +65,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create escrow contract");
-                return new EscrowContractResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -94,7 +94,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fund escrow {EscrowId}", escrowId);
-                return new EscrowContractResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -122,7 +122,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify condition {ConditionId} for escrow {EscrowId}", conditionId, escrowId);
-                return new ConditionVerificationResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -150,7 +150,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify compliance for escrow {EscrowId}", escrowId);
-                return new ComplianceVerificationResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -178,7 +178,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow {EscrowId}", escrowId);
-                return new EscrowContractResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -206,7 +206,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to refund escrow {EscrowId}", escrowId);
-                return new EscrowContractResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -320,7 +320,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to anchor escrow {EscrowId}", escrowId);
-                return new BlockchainAnchorResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 

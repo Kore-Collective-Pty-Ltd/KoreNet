@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -75,19 +75,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create production vault for user {UserId}", userId);
-                
-                await _auditTrail.LogSecurityEventAsync("VAULT_CREATION_FAILED", userId, new
-                {
-                    error = ex.Message,
-                    vaultName,
-                    currency
-                });
-
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

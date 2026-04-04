@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -263,11 +263,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update sanctions lists");
-                return new SanctionsUpdateResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

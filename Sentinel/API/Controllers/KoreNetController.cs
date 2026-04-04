@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
@@ -78,23 +78,7 @@ public class KoreNetController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating KoreNet formula");
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "ValidateFormula",
-                ResourceId = request.CircuitId,
-                UserId = User?.Identity?.Name ?? "anonymous",
-                Success = false,
-                Type = "FormulaValidation",
-                Description = $"KoreNet formula validation failed: {ex.Message}",
-                Component = "KoreNetController",
-                ComplianceLevel = "ZKP",
-                IsImmutable = true,
-                RequiresBlockchainAnchor = true,
-                Duration = DateTime.UtcNow - startTime
-            });
-
-            return StatusCode(500, new { error = "Validation failed", details = ex.Message });
+            throw;
         }
     }
 
@@ -151,23 +135,7 @@ public class KoreNetController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing KoreNet formula");
-            
-            await _auditLogService.LogActivityAsync(new ActivityLogEntry
-            {
-                Action = "ExecuteFormula",
-                ResourceId = request.FormulaId,
-                UserId = User?.Identity?.Name ?? "system",
-                Success = false,
-                Type = "FormulaExecution",
-                Description = $"KoreNet formula execution failed: {ex.Message}",
-                Component = "KoreNetController",
-                ComplianceLevel = "HSM-MFA",
-                IsImmutable = true,
-                RequiresBlockchainAnchor = true,
-                Duration = DateTime.UtcNow - startTime
-            });
-
-            return StatusCode(500, new { error = "Execution failed", details = ex.Message });
+            throw;
         }
     }
 

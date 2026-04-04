@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -62,8 +62,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroValidationError", new { error = ex.Message, vaultId });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -112,8 +111,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroAssignmentError", new { error = ex.Message, vaultId });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -165,8 +163,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroStatusError", new { error = ex.Message, vaultId, nostroAccountId });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -353,8 +350,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroFundingDepositError", new { error = ex.Message, request });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
     }
@@ -421,8 +417,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("PaymentAuthorizationActivationError", new { error = ex.Message, vaultId });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using System;
@@ -81,7 +81,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error migrating sandbox user {UserId}", request.SandboxUserId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -116,7 +116,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating sandbox user {UserId}", request.UserId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating production user");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error enqueueing prompt");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -227,7 +227,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving execution status for {ExecutionId}", executionId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -258,7 +258,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving queue status");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -298,7 +298,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in batch migration");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -335,7 +335,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving batch status for {BatchId}", batchId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -368,7 +368,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error registering webhook");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -417,7 +417,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving migration metrics");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -57,13 +57,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to optimize liquidity for portfolio {PortfolioId}", portfolioId);
-                return new OptimizationResult
-                {
-                    PortfolioId = portfolioId,
-                    Status = "FAILED",
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

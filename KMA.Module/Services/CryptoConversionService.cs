@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -378,32 +378,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute crypto conversion {ConversionId}", conversionId);
-
-                await _auditTrail.LogAsync("KMA.CryptoConversion.Failed", new
-                {
-                    conversionId,
-                    koreId,
-                    fromCurrency = request.FromCurrency,
-                    toCurrency = request.ToCurrency,
-                    fromAmount = request.Amount,
-                    error = ex.Message,
-                    traceId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new CryptoConversionResult
-                {
-                    Success = false,
-                    ConversionId = conversionId,
-                    KoreId = koreId,
-                    FromCurrency = request.FromCurrency,
-                    ToCurrency = request.ToCurrency,
-                    FromAmount = request.Amount,
-                    Status = "ERROR",
-                    TraceId = traceId,
-                    InitiatedAt = DateTime.UtcNow,
-                    ErrorMessage = "An unexpected error occurred while processing the conversion. Please try again later."
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Azure.Messaging.ServiceBus;
+﻿using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
@@ -114,13 +114,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EventPublishingService: Failed to publish {EventType} to {Topic} via Azure Service Bus", eventType, topic);
-                return new EventPublishResult
-                {
-                    Success = false,
-                    Tier = "AzureServiceBus",
-                    ErrorMessage = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

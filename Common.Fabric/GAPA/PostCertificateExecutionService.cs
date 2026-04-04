@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -249,22 +249,8 @@ SLA DEADLINE: {13} UTC ({14} minutes from dispatch)
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "PCEL: Post-certificate execution workflow failed for {CertificateId}",
-                    SanitizeForLog(request.CertificateId));
-
-                result.Success = false;
-                result.ErrorCode = "WORKFLOW_FAILED";
-                result.ErrorMessage = ex.Message;
-
-                await _auditTrail.LogAsync("PCEL.WorkflowFailed", new
-                {
-                    request.CertificateId,
-                    Error = ex.Message,
-                    traceId
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

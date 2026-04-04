@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -131,7 +131,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FRNE_V77.7.7: Failed to generate force release notice");
-                return new ForceReleaseResult { OperationId = operationId, Success = false, Error = ex.Message };
+                throw;
             }
         }
 

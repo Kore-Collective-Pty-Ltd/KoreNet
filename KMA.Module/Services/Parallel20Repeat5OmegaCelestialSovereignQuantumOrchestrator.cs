@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -261,10 +261,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Parallel 20 Repeat 5 Omega State");
-                result.Success = false;
-                result.Message = "Parallel 20 Repeat 5 Omega initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -335,10 +332,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate Parallel 20 Repeat 5 ecosystem operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"Parallel 20 Repeat 5 ecosystem {operation} failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -678,10 +672,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Cycle {Cycle} initialization failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -726,10 +718,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Cycle {Cycle} ecosystem operation failed", cycle);
-                result.Success = false;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

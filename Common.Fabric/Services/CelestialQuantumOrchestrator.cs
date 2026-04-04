@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -338,27 +338,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                stopwatch.Stop();
                 _logger.LogError(ex, "CELESTIAL-QUANTUM-ORCHESTRATOR: Genesis State initialization failed {GenesisId}", genesisId);
-
-                await _auditTrail.LogAsync("GenesisStateInitFailed", new
-                {
-                    genesisId,
-                    error = ex.Message,
-                    durationMs = stopwatch.ElapsedMilliseconds
-                });
-
-                return new GenesisStateResult
-                {
-                    Success = false,
-                    GenesisId = genesisId,
-                    Mode = request.Mode,
-                    State = _currentState,
-                    ErrorMessage = ex.Message,
-                    StartedAt = startTime,
-                    CompletedAt = DateTime.UtcNow,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -587,17 +568,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                stopwatch.Stop();
                 _logger.LogError(ex, "CELESTIAL-QUANTUM-ORCHESTRATOR: Cross-integration failed {IntegrationId}", integrationId);
-
-                return new CrossIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message,
-                    CompletedAt = DateTime.UtcNow,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -685,15 +657,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL-QUANTUM-ORCHESTRATOR: State transition failed {TransitionId}", transitionId);
-
-                return new StateTransitionResult
-                {
-                    Success = false,
-                    TransitionId = transitionId,
-                    PreviousState = previousState,
-                    CurrentState = _currentState,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -820,13 +784,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new ServiceCorrelationResult
-                {
-                    ServiceName = serviceName,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    PropagatedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

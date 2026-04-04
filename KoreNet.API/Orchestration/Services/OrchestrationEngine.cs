@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -99,13 +99,7 @@ namespace KoreNet.API.Orchestration.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to route command: {CommandType}", sanitizedCommandType);
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    CorrelationId = command.CorrelationId,
-                    Message = $"Command routing failed: {ex.Message}"
-                };
+                throw;
             }
             
             result = await EnhanceWithCrossLevelIntegrationAsync(result, command);

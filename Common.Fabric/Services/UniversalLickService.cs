@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Linq;
@@ -97,11 +97,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate LICK signature for signer {SignerId}", signerId);
-                return new LickSignatureResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -246,11 +242,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to rotate LICK keys for domain {KeyDomain}", keyDomain);
-                return new LickKeyRotationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -376,11 +368,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate escrow signature");
-                return new EscrowSignatureResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -501,12 +489,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to rotate LICK key for variant {Variant}", variant);
-                return new LickKeyRotationResult
-                {
-                    Success = false,
-                    KeyDomain = keyDomain,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

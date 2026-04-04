@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -101,12 +101,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Archive failed for payment {PaymentId}", request.PaymentId);
-                return new IPFSArchiveResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -142,13 +137,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Retrieval failed for hash {ContentHash}", contentHash);
-                return new IPFSRetrievalResult
-                {
-                    Success = false,
-                    ContentHash = contentHash,
-                    ErrorMessage = ex.Message,
-                    IsAvailable = false
-                };
+                throw;
             }
         }
 
@@ -192,14 +181,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Verification failed for hash {ContentHash}", contentHash);
-                return new IPFSVerificationResult
-                {
-                    Success = false,
-                    ContentHash = contentHash,
-                    IsIntact = false,
-                    ErrorMessage = ex.Message,
-                    IntegrityStatus = "VERIFICATION_FAILED"
-                };
+                throw;
             }
         }
 
@@ -252,13 +234,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Batch archive failed for batch {BatchId}", batchId);
-                return new IPFSBatchArchiveResult
-                {
-                    Success = false,
-                    BatchId = batchId,
-                    ArchiveResults = results,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -307,12 +283,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Pin failed for hash {ContentHash}", contentHash);
-                return new IPFSPinResult
-                {
-                    Success = false,
-                    ContentHash = contentHash,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -346,12 +317,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Metadata retrieval failed for hash {ContentHash}", contentHash);
-                return new IPFSMetadataResult
-                {
-                    Success = false,
-                    ContentHash = contentHash,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -515,13 +481,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "IPFS/IA Compliance proof generation failed for payment {PaymentId}", paymentId);
-                return new IPFSComplianceProof
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message,
-                    ComplianceStatus = "PROOF_GENERATION_FAILED"
-                };
+                throw;
             }
         }
 

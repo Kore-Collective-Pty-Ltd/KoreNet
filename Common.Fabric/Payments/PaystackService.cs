@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -138,19 +138,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initializing Paystack payment for reference {Reference}", request.Reference);
-                
-                await _auditTrail.LogAsync("PaystackPaymentInitializationError", new
-                {
-                    request.Reference,
-                    Error = ex.Message
-                });
-
-                return new PaystackPaymentResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -204,12 +192,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying Paystack payment: {Reference}", reference);
-                return new PaystackPaymentResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = reference
-                };
+                throw;
             }
         }
 
@@ -272,12 +255,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error charging Paystack authorization: {Reference}", request.Reference);
-                return new PaystackPaymentResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -333,11 +311,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error refunding Paystack payment: {Reference}", reference);
-                return new PaystackRefundResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -461,12 +435,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initiating Paystack transfer: {Reference}", request.Reference);
-                return new PaystackTransferResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -514,12 +483,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying Paystack transfer: {TransferCode}", transferCode);
-                return new PaystackTransferResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    TransferCode = transferCode
-                };
+                throw;
             }
         }
 
@@ -581,11 +545,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initiating Paystack bulk transfer");
-                return new PaystackBulkTransferResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -634,12 +594,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error finalizing Paystack transfer: {TransferCode}", transferCode);
-                return new PaystackTransferResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    TransferCode = transferCode
-                };
+                throw;
             }
         }
 
@@ -709,11 +664,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Paystack recipient: {Name}", request.Name);
-                return new PaystackRecipientResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -761,12 +712,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating Paystack recipient: {RecipientCode}", recipientCode);
-                return new PaystackRecipientResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    RecipientCode = recipientCode
-                };
+                throw;
             }
         }
 
@@ -882,11 +828,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Paystack virtual account for customer: {Customer}", request.Customer);
-                return new PaystackVirtualAccountResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -959,12 +901,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack virtual account: {AccountId}", accountId);
-                return new PaystackVirtualAccountResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    AccountId = accountId
-                };
+                throw;
             }
         }
 
@@ -1024,11 +961,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Paystack subscription for customer: {Customer}", request.Customer);
-                return new PaystackSubscriptionResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1066,12 +999,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack subscription: {SubscriptionCode}", subscriptionCode);
-                return new PaystackSubscriptionResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    SubscriptionCode = subscriptionCode
-                };
+                throw;
             }
         }
 
@@ -1176,12 +1104,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Paystack customer: {Email}", request.Email);
-                return new PaystackCustomerResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Email = request.Email
-                };
+                throw;
             }
         }
 
@@ -1220,12 +1143,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack customer: {CustomerCode}", customerCode);
-                return new PaystackCustomerResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    CustomerCode = customerCode
-                };
+                throw;
             }
         }
 
@@ -1276,12 +1194,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating Paystack customer: {CustomerCode}", customerCode);
-                return new PaystackCustomerResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    CustomerCode = customerCode
-                };
+                throw;
             }
         }
 
@@ -1331,11 +1244,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating Paystack customer: {CustomerCode}", customerCode);
-                return new PaystackCustomerValidationResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1407,13 +1316,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating Paystack account: {AccountNumber}", accountNumber);
-                return new PaystackAccountValidationResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    AccountNumber = accountNumber,
-                    BankCode = bankCode
-                };
+                throw;
             }
         }
 
@@ -1459,12 +1362,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack transaction: {TransactionId}", transactionId);
-                return new PaystackTransactionResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    TransactionId = transactionId
-                };
+                throw;
             }
         }
 
@@ -1540,11 +1438,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack transaction timeline: {TransactionId}", transactionId);
-                return new PaystackTransactionTimelineResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1583,11 +1477,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack transaction totals");
-                return new PaystackTransactionTotalsResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1633,11 +1523,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Paystack webhook: {EventType}", eventType);
-                return new PaystackWebhookResult
-                {
-                    Success = false,
-                    EventType = eventType
-                };
+                throw;
             }
         }
 
@@ -1685,11 +1571,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack balance");
-                return new PaystackBalanceResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1768,12 +1650,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack dispute: {DisputeId}", disputeId);
-                return new PaystackDisputeResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    DisputeId = disputeId
-                };
+                throw;
             }
         }
 
@@ -1850,12 +1727,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating Paystack dispute: {DisputeId}", disputeId);
-                return new PaystackDisputeResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    DisputeId = disputeId
-                };
+                throw;
             }
         }
 
@@ -1932,12 +1804,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Paystack settlement: {SettlementId}", settlementId);
-                return new PaystackSettlementResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    SettlementId = settlementId
-                };
+                throw;
             }
         }
 
@@ -2005,12 +1872,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initializing Paystack mobile money: {Reference}", request.Reference);
-                return new PaystackMobileMoneyResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -2045,12 +1907,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying Paystack mobile money: {Reference}", reference);
-                return new PaystackMobileMoneyResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = reference
-                };
+                throw;
             }
         }
 
@@ -2115,12 +1972,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initializing Paystack USSD: {Reference}", request.Reference);
-                return new PaystackUssdResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -2171,12 +2023,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating compliance for transaction: {TransactionId}", transactionId);
-                return new PaystackComplianceResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}",
-                    IsCompliant = false
-                };
+                throw;
             }
         }
 
@@ -2221,11 +2068,7 @@ namespace Common.Fabric.Payments
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting audit trail for transaction: {TransactionId}", transactionId);
-                return new PaystackAuditResult
-                {
-                    Success = false,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 

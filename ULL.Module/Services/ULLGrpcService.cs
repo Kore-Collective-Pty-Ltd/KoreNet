@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Common.Fabric.Services;
 using Common.Fabric.ULL;
 using Common.Fabric.Audit;
@@ -121,11 +121,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error broadcasting ledger update for transaction {TransactionId}", request.TransactionId);
-            return new BroadcastLedgerUpdateResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -164,11 +160,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting ledger state for entity {EntityId}", request.EntityId);
-            return new GetLedgerStateResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -212,11 +204,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error broadcasting compliance status for entity {EntityId}", request.EntityId);
-            return new BroadcastComplianceStatusResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -304,11 +292,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting visibility dashboard");
-            return new GetVisibilityDashboardResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -368,11 +352,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking settlement {SettlementId}", request.SettlementId);
-            return new TrackSettlementResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -420,11 +400,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracing transaction flow for {TransactionId}", request.TransactionId);
-            return new TraceTransactionFlowResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -468,11 +444,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error syncing with master vault {VaultId}", request.VaultId);
-            return new SyncWithMasterVaultResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -518,11 +490,7 @@ namespace ULL.Module.Services;
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting system health");
-            return new GetSystemHealthResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }

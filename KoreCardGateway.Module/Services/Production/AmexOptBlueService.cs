@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Configuration;
+﻿using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -135,13 +135,7 @@ public class AmexOptBlueService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Amex authorization for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -190,13 +184,7 @@ public class AmexOptBlueService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Amex capture for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -246,13 +234,7 @@ public class AmexOptBlueService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Amex refund for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -298,13 +280,7 @@ public class AmexOptBlueService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Amex void for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

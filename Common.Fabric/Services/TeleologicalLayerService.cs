@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -181,9 +181,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Objective evaluation failed");
-                result.Success = false;
-                result.Errors.Add($"Evaluation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -225,9 +223,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Settlement metrics collection failed");
-                result.Success = false;
-                result.Errors.Add($"Collection failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -270,9 +266,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Escalation metrics collection failed");
-                result.Success = false;
-                result.Errors.Add($"Collection failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -326,9 +320,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Route metrics collection failed");
-                result.Success = false;
-                result.Errors.Add($"Collection failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -381,9 +373,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Counterparty metrics collection failed");
-                result.Success = false;
-                result.Errors.Add($"Collection failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -457,9 +447,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Route optimization failed");
-                result.Success = false;
-                result.Errors.Add($"Optimization failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -533,9 +521,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: SLA adjustment failed");
-                result.Success = false;
-                result.Errors.Add($"Adjustment failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -576,9 +562,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Trust score query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -624,9 +608,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Pathological identification failed");
-                result.Success = false;
-                result.Errors.Add($"Identification failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -734,9 +716,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TELEOLOGICAL: Recommendation generation failed");
-                result.Success = false;
-                result.Errors.Add($"Generation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 

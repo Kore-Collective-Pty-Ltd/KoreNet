@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -294,10 +294,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize Omega State");
-                result.Success = false;
-                result.Message = "Omega initialization failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -399,10 +396,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate ecosystem operation: {Operation}", operation);
-                result.Success = false;
-                result.Message = $"Ecosystem operation '{operation}' orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -730,10 +724,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate blockchain escrow");
-                result.Success = false;
-                result.Message = "Blockchain escrow orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -786,10 +777,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate passport and KoreID");
-                result.Success = false;
-                result.Message = "Passport and KoreID orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -842,10 +830,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate PayLockx and PayBlockx");
-                result.Success = false;
-                result.Message = "PayLockx and PayBlockx orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -898,10 +883,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate KoreChain");
-                result.Success = false;
-                result.Message = "KoreChain orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1006,10 +988,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate PASA compliance");
-                result.Success = false;
-                result.Message = "PASA compliance orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1116,10 +1095,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to orchestrate BankservAfrica rail: {Rail}", rail);
-                result.Success = false;
-                result.Message = $"BankservAfrica {rail} orchestration failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1272,10 +1248,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to apply quantum handshake to module: {TargetModule}", targetModule);
-                result.Success = false;
-                result.Message = $"Quantum handshake application to {targetModule} failed";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

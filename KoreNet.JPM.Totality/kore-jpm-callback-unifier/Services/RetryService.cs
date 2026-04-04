@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -142,12 +142,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -215,12 +210,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cancel retry {RetryId}", retryId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = retryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -276,12 +266,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to move retry {RetryId} to dead letter", retryId);
-                return new DeadLetterResult
-                {
-                    Success = false,
-                    DeadLetterId = deadLetterId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -364,12 +349,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to replay dead letter {DeadLetterId}", deadLetterId);
-                return new RetryResult
-                {
-                    Success = false,
-                    RetryId = deadLetterId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

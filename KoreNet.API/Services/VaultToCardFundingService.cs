@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -107,15 +107,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Vault-to-card funding failed for transaction {TransactionId}", transactionId);
-
-                await ExecuteAutoRecoveryAsync(transactionId, rollbackPointId, request, ex);
-
-                return new VaultToCardTransactionResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Fabric.Data.Data.Models;
+﻿using Fabric.Data.Data.Models;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -173,21 +173,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[FNB-FLOW:{FlowId}] Unhandled exception during treasury flow.", flowId);
-
-                await _transferService.UpdateTransferStatusAsync(
-                    transfer.TransferId, "failed",
-                    providerReference: leg1TransferId,
-                    errorMessage: ex.Message);
-
-                return new FnbTreasuryFlowResult
-                {
-                    Success = false,
-                    FlowId = flowId,
-                    Leg1TransferId = leg1TransferId,
-                    Status = "ERROR",
-                    Error = ex.Message,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

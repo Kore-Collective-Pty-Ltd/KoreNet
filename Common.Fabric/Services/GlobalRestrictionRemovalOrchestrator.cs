@@ -507,25 +507,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_RESTRICTION_REMOVAL_V{Version}: Operation {OperationId} failed",
-                    VERSION, operationId);
-
-                result.Status = "failed";
-                result.Success = false;
-                result.Errors.Add($"Global restriction removal failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-
-                await AddStepAsync(result, "error", "failed", ex.Message);
-
-                await _auditTrail.LogAsync("GlobalRestrictionRemovalFailed", new
-                {
-                    operationId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    timestamp = result.CompletedAt
-                });
-
-                return result;
+                _logger.LogError(ex, "GLOBAL_RESTRICTION_REMOVAL_V{Version}: Operation {OperationId} failed");
+                throw;
             }
         }
 
@@ -1360,13 +1343,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_RESTRICTION_REMOVAL: Failed to process entity {EntityId}", entityId);
-
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1431,10 +1409,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ULL broadcast failed for operation {OperationId}", operationId);
-                broadcastResult.Success = false;
-                broadcastResult.ErrorMessage = ex.Message;
-                broadcastResult.CompletedAt = DateTime.UtcNow;
-                return broadcastResult;
+                throw;
             }
         }
 
@@ -1480,9 +1455,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trigger Sentinel escalation");
-                escalationResult.Success = false;
-                escalationResult.ErrorMessage = ex.Message;
-                return escalationResult;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -334,11 +334,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute multiple rounds for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.FinalState = "OMNIVERSAL_FINAL_STATE_FAILED";
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -431,10 +427,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Round {Round} failed for KoreId: {KoreId}", roundNumber, request.KoreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -584,10 +577,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Enhancement phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -766,10 +756,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Orchestration phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -874,10 +861,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Integration phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -992,10 +976,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cross-integration phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1110,10 +1091,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Validation phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1234,10 +1212,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Monitoring phase failed for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

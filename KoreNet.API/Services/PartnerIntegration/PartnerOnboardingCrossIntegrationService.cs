@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -218,26 +218,10 @@ namespace KoreNet.API.Services.PartnerIntegration
             }
             catch (Exception ex)
             {
-                entity.Status = "failed";
-                entity.ErrorMessage = ex.Message;
-                entity.CompletedAt = DateTime.UtcNow;
-                entity.RetryCount++;
-                await _db.SaveChangesAsync();
-
                 _logger.LogError(ex,
                     "Partner cross-integration failed: service={Service}, op={Operation}, app={AppId}",
                     targetService, operation, applicationId);
-
-                return new PartnerCrossIntegrationCheckResult
-                {
-                    TargetService = targetService,
-                    Operation = operation,
-                    Success = false,
-                    Status = "failed",
-                    Details = $"Partner {targetService} integration failed: {ex.Message}",
-                    Platform = platform,
-                    CompletedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

@@ -1,4 +1,4 @@
-using Common.Fabric.Messaging;
+﻿using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using KoreS2SIBAN.Module.Models;
@@ -119,12 +119,7 @@ public class SwiftDispatchService : ISwiftDispatchService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error dispatching to SWIFT network: {Uetr}", request.Uetr);
-            
-            response.Success = false;
-            response.NetworkStatus = "ERROR";
-            response.Message = $"Dispatch error: {ex.Message}";
-            
-            return response;
+            throw;
         }
     }
 

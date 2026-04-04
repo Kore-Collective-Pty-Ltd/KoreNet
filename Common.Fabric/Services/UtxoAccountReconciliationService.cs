@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -196,26 +196,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, 
-                    "Error reconciling UTXO {TxId}:{OutputIndex} to account {AccountId}",
-                    request.BitcoinTxId, request.OutputIndex, request.TargetAccountId);
-
-                await _auditTrail.LogAsync("UtxoReconciliationFailed", new
-                {
-                    reconciliationId,
-                    bitcoinTxId = request.BitcoinTxId,
-                    error = ex.Message,
-                    processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                });
-
-                return new UtxoReconciliationResult
-                {
-                    ReconciliationId = reconciliationId,
-                    Status = ReconciliationStatus.Failed,
-                    Success = false,
-                    Message = $"Reconciliation failed: {ex.Message}",
-                    ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

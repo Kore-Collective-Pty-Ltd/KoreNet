@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -186,11 +186,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER SYNC ORCHESTRATOR: Critical failure in sync {SyncId}", result.SyncId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -258,11 +254,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER MERGE: Critical failure in merge {MergeId}", result.MergeId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -317,11 +309,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "BROADCAST: Critical failure in broadcast {BroadcastId}", result.BroadcastId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -396,10 +384,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMNIVISION GODMODE: Critical failure in activation {ActivationId}", result.ActivationId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -478,12 +463,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC LAUNCH: Critical failure in launch {LaunchId}", result.LaunchId);
-                result.Success = false;
-                result.Status = "LAUNCH_FAILED";
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -566,11 +546,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGNTY ASSERTION: Critical failure in assertion {AssertionId}", result.AssertionId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -802,12 +778,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FULL ORCHESTRATION: Critical failure in orchestration {OrchestrationId}", result.OrchestrationId);
-                result.Success = false;
-                result.Status = "ORCHESTRATION_FAILED";
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -851,12 +822,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TRIPLE-FLOW: Critical failure in {TripleFlowId}", result.TripleFlowId);
-                result.Success = false;
-                result.AggregatedStatus = "TRIPLE_FLOW_FAILED";
-                result.AutoRecoilTriggered = true;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -904,10 +870,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "QUANTUM FLOW: Failed {FlowId}", result.FlowId);
-                result.Success = false;
-                result.Errors.Add(ex.Message);
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -958,10 +921,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL FLOW: Failed {FlowId}", result.FlowId);
-                result.Success = false;
-                result.Errors.Add(ex.Message);
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1027,10 +987,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "AUDIT FLOW: Failed {FlowId}", result.FlowId);
-                result.Success = false;
-                result.Errors.Add(ex.Message);
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1106,10 +1063,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GFO TAIL: Failed {GFOId}", result.GFOId);
-                result.Success = false;
-                result.FinalStatus = "GFO_TAIL_FAILED";
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1174,9 +1128,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FINALIZATION: Failed {FinalizationId}", result.FinalizationId);
-                result.Success = false;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1228,8 +1180,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "NOTARIZATION: Failed {NotarizationId}", result.NotarizationId);
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

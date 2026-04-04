@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -56,7 +56,7 @@ public class OvexController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OVEX BTC/ZAR price fetch failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -74,7 +74,7 @@ public class OvexController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OVEX balance fetch failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -95,7 +95,7 @@ public class OvexController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "OVEX Bitcoin purchase failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 

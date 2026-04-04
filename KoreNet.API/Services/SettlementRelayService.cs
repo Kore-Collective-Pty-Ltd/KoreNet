@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
@@ -605,11 +605,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing ABSA OpenBanking webhook for UETR {Uetr}", webhook.Uetr);
-                
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                
-                return result;
+                throw;
             }
         }
 

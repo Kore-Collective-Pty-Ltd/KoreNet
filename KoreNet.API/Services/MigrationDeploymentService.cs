@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -99,38 +99,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Deployment {DeploymentId} failed", deploymentId);
-
-                var history = new DeploymentHistory
-                {
-                    DeploymentId = deploymentId,
-                    Environment = config.Environment,
-                    Configuration = config,
-                    Status = "FAILED",
-                    DeployedAt = startTime,
-                    CompletedAt = DateTime.UtcNow,
-                    ErrorMessage = ex.Message,
-                    Steps = steps
-                };
-                _deploymentHistory.Insert(0, history);
-
-                await _auditTrail.LogAsync("DEPLOYMENT_FAILED", new
-                {
-                    deploymentId,
-                    environment = config.Environment,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new DeploymentResult
-                {
-                    Success = false,
-                    DeploymentId = deploymentId,
-                    Environment = config.Environment,
-                    ErrorMessage = ex.Message,
-                    Steps = steps,
-                    DeployedAt = startTime,
-                    CompletedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

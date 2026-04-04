@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+﻿using Fabric.Data.Protos.Omniversal;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -85,11 +85,7 @@ public class ULLIntegrationService : IULLIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ULL broadcast failed for KoreId: {KoreId}", request.KoreId);
-            return new ULLBroadcastResponse
-            {
-                CorrelationId = request.CorrelationId,
-                Success = false
-            };
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -162,10 +162,7 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex,
                     "MICROSOFT_GRAPH_EMAIL: Failed to send email from {From} to {To}",
                     from, string.Join(", ", to));
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

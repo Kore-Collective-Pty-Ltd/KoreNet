@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -200,11 +200,7 @@ namespace Common.Fabric.Genesis.Activation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ACTIVATION: Failed to transition state for epoch {EpochId}", request.EpochId);
-
-                result.Success = false;
-                result.ErrorCode = "TRANSITION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -365,11 +361,7 @@ namespace Common.Fabric.Genesis.Activation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VAULT_POSTING: Failed to post for vault {VaultId}", request.VaultId);
-
-                result.Success = false;
-                result.ErrorCode = "POSTING_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

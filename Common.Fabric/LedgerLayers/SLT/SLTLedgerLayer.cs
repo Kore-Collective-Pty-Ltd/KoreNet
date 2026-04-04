@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -145,17 +145,7 @@ namespace Common.Fabric.LedgerLayers.SLT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SLT: Failed to post double-entry for transaction {TransactionId}", request.TransactionId);
-                return new LayerPostingResult
-                {
-                    PostingId = postingId,
-                    TransactionId = request.TransactionId,
-                    KoreId = koreId,
-                    Success = false,
-                    Layer = LedgerLayerType.SLT,
-                    PostedAt = DateTime.UtcNow,
-                    ProcessingTime = DateTime.UtcNow - startTime,
-                    Errors = { $"SLT posting failed: {ex.Message}" }
-                };
+                throw;
             }
         }
 

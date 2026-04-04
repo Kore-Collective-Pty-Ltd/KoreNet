@@ -119,14 +119,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error pairing Bitcoin wallet {AddressHash} with vault {VaultIdHash}", 
-                    LogSanitizer.Hash(bitcoinAddress), LogSanitizer.Hash(vaultId));
-                await _auditTrail.LogAsync("PairBitcoinWalletError", new { vaultId, bitcoinAddress, error = ex.Message });
-                return new BitcoinWalletSyncResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                _logger.LogError(ex, "Error pairing Bitcoin wallet {AddressHash} with vault {VaultIdHash}");
+                throw;
             }
         }
 
@@ -190,14 +184,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting Bitcoin balance for address {AddressHash}", 
-                    LogSanitizer.Hash(bitcoinAddress));
-                return new WalletBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = bitcoinAddress
-                };
+                _logger.LogError(ex, "Error getting Bitcoin balance for address {AddressHash}");
+                throw;
             }
         }
 
@@ -272,14 +260,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error syncing with Ledger Nano for address {AddressHash}", 
-                    LogSanitizer.Hash(bitcoinAddress));
-                return new LedgerNanoSyncResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = bitcoinAddress
-                };
+                _logger.LogError(ex, "Error syncing with Ledger Nano for address {AddressHash}");
+                throw;
             }
         }
 
@@ -354,14 +336,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error syncing with Exodus wallet for address {AddressHash}", 
-                    LogSanitizer.Hash(bitcoinAddress));
-                return new ExodusWalletSyncResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = bitcoinAddress
-                };
+                _logger.LogError(ex, "Error syncing with Exodus wallet for address {AddressHash}");
+                throw;
             }
         }
 
@@ -409,14 +385,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error enabling continual top-up for address {AddressHash}", 
-                    LogSanitizer.Hash(bitcoinAddress));
-                return new TopUpResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = bitcoinAddress
-                };
+                _logger.LogError(ex, "Error enabling continual top-up for address {AddressHash}");
+                throw;
             }
         }
 
@@ -506,14 +476,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error executing top-up for address {AddressHash}", 
-                    LogSanitizer.Hash(bitcoinAddress));
-                return new TopUpResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = bitcoinAddress
-                };
+                _logger.LogError(ex, "Error executing top-up for address {AddressHash}");
+                throw;
             }
         }
 

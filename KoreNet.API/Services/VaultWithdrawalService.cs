@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
@@ -135,25 +135,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultWithdrawalError", new
-                {
-                    transactionId,
-                    vaultId = LogSanitizer.MaskVaultId(vaultId),
-                    amount,
-                    error = LogSanitizer.SanitizeForLog(ex.Message),
-                    stackTrace = "[REDACTED]"
-                });
-
-                return new VaultWithdrawalResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    VaultId = vaultId,
-                    Amount = amount,
-                    Currency = currency,
-                    Error = ex.Message,
-                    Timestamp = timestamp
-                };
+                throw;
             }
         }
 
@@ -302,24 +284,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CryptoWithdrawalError", new
-                {
-                    transactionId,
-                    vaultId = LogSanitizer.MaskVaultId(vaultId),
-                    cryptocurrency,
-                    amount,
-                    error = LogSanitizer.SanitizeForLog(ex.Message),
-                    stackTrace = "[REDACTED]"
-                });
-
-                return new CryptoWithdrawalResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    Status = "error",
-                    ErrorMessage = ex.Message,
-                    ErrorDetails = ex.GetType().Name
-                };
+                throw;
             }
         }
 

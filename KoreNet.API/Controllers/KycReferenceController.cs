@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve supported KYC reference institutions");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -75,9 +75,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "KYC reference pack generation failed for institution {Institution}",
-                    request?.Institution);
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "KYC reference pack generation failed for institution {Institution}");
+                throw;
             }
         }
 
@@ -108,9 +107,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to retrieve KYC reference pack status for {DocumentId}",
-                    documentId);
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Failed to retrieve KYC reference pack status for {DocumentId}");
+                throw;
             }
         }
     }

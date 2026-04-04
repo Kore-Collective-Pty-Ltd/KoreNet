@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -391,14 +391,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed to release funds for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "RELEASE_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -483,14 +477,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed to reconcile for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "RECONCILIATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -569,14 +557,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed spend-before-post for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "SPEND_BEFORE_POST_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -665,14 +647,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed lawyer trust routing for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "LAWYER_TRUST_ROUTING_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -756,14 +732,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed vault liquidity shift for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "VAULT_SHIFT_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -851,14 +821,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed to prepare withdrawal for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "WITHDRAWAL_PREP_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -969,14 +933,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed to generate MT910 for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "MT910_GENERATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1057,14 +1015,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TREASURY_OVERRIDE_POSTING: Failed to generate CAMT for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "CAMT_GENERATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

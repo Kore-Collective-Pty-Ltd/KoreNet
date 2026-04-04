@@ -1,4 +1,4 @@
-using Sentinel.Krpt.Api.Config;
+﻿using Sentinel.Krpt.Api.Config;
 using Sentinel.Krpt.Api.Models;
 using System.Security.Cryptography;
 
@@ -64,20 +64,7 @@ public sealed class EscalationStateMachine : IEscalationStateMachine
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing action {Action} for case {KoreId}", request.Action, escalationCase.KoreId);
-
-            if (_config.Core.Invariants.NoSilentFailures)
-            {
-                throw;
-            }
-
-            return new CaseActionResponse
-            {
-                Success = false,
-                KoreId = escalationCase.KoreId,
-                NewState = escalationCase.State,
-                NewTier = escalationCase.Tier,
-                Error = ex.Message
-            };
+            throw;
         }
     }
 
