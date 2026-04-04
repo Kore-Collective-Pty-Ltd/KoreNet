@@ -27,7 +27,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: governance-dashboard-tls
+    - secretName: wildcardcloudcert
       hosts:
         - governance-dashboard.korenet.cloud
 

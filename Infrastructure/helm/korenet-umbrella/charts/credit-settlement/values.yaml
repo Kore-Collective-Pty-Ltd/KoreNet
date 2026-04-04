@@ -26,7 +26,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: wildcardcloudcert
     hosts:
     - credit-settlement.korenet.cloud
 cronJob:
@@ -105,11 +105,6 @@ env:
     value: 'true'
   - name: MILITARY_GRADE_SECURITY
     value: 'true'
-  - name: DATABASE_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: JWT_SECRET_KEY
     valueFrom:
       secretKeyRef:
@@ -120,11 +115,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: encryption-key
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: servicebus-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

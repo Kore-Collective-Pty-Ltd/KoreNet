@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/orchestration
   pullPolicy: Always
@@ -40,7 +40,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenetcloud
+  - secretName: wildcardcloudcert
     hosts:
     - orchestration.korenet.cloud
 resources:
@@ -77,11 +77,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: servicebus-connection-string
   - name: AZURE_SERVICEBUS_NAMESPACE
     value: korenet-servicebus
   - name: REDIS_HOST
