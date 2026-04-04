@@ -29,7 +29,7 @@ ingress:
   tls:
   - hosts:
     - cc-ui.korenet.cloud
-    secretName: korenet-wildcard-tls
+    secretName: wildcardcloudcert
 resources:
   limits:
     cpu: 100m

@@ -28,7 +28,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
       hosts:
         - korevault.master.korenet.cloud
 

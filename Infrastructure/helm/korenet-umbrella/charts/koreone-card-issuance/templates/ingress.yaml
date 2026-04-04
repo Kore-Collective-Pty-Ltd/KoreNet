@@ -20,7 +20,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName }}
+      secretName: wildcardcloudcert
     {{- end }}
   {{- end }}
   rules:
@@ -58,7 +58,7 @@ spec:
   tls:
     - hosts:
         - card-issuance-grpc.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: wildcardcloudcert
   rules:
     - host: card-issuance-grpc.korenet.cloud
       http:

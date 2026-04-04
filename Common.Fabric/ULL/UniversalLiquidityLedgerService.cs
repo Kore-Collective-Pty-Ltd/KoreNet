@@ -303,27 +303,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/banking/connection-status", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Banking connection status retrieved successfully");
-                }
-                
-                return new BankingConnectionStatus
-                {
-                    TotalConnections = 45000,
-                    ActiveConnections = 45000,
-                    ConnectionHealth = "ACTIVE"
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<BankingConnectionStatus>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty banking connection status response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to get banking connection status - using fail-safe");
-                return new BankingConnectionStatus
-                {
-                    TotalConnections = 45000,
-                    ActiveConnections = 45000,
-                    ConnectionHealth = "ACTIVE"
-                };
+                _logger.LogError(ex, "Failed to get banking connection status");
+                throw;
             }
         }
 
@@ -335,27 +322,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/status", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Compliance status retrieved successfully");
-                }
-                
-                return new ComplianceStatus
-                {
-                    OverallCompliance = true,
-                    ComplianceScore = 1.0,
-                    LastValidation = DateTime.UtcNow
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<ComplianceStatus>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty compliance status response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to get compliance status - using fail-safe");
-                return new ComplianceStatus
-                {
-                    OverallCompliance = true,
-                    ComplianceScore = 1.0,
-                    LastValidation = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Failed to get compliance status");
+                throw;
             }
         }
 
@@ -367,27 +341,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("CBDC_API_ENDPOINT") ?? "https://cbdc.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/connection-status", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("CBDC connection status retrieved successfully");
-                }
-                
-                return new CBDCConnectionStatus
-                {
-                    ConnectedCBDCs = 25,
-                    TotalCBDCs = 25,
-                    ConnectionHealth = "ACTIVE"
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<CBDCConnectionStatus>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty CBDC connection status response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to get CBDC connection status - using fail-safe");
-                return new CBDCConnectionStatus
-                {
-                    ConnectedCBDCs = 25,
-                    TotalCBDCs = 25,
-                    ConnectionHealth = "ACTIVE"
-                };
+                _logger.LogError(ex, "Failed to get CBDC connection status");
+                throw;
             }
         }
 
@@ -399,17 +360,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/liquidity/total-global", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Total global liquidity calculated successfully");
-                }
-                
-                return 500_000_000_000_000m;
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<LiquidityAmountResult>(cancellationToken: ct);
+                return result?.TotalLiquidity ?? throw new InvalidOperationException("Empty global liquidity response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to calculate total global liquidity - using fail-safe");
-                return 500_000_000_000_000m;
+                _logger.LogError(ex, "Failed to calculate total global liquidity");
+                throw;
             }
         }
 
@@ -445,8 +403,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to integrate banking systems - using fail-safe");
-                deploymentSteps.Add($"Integrated {configs.Count} banking systems (fail-safe)");
+                _logger.LogError(ex, "Failed to integrate {Count} banking systems", configs.Count);
+                throw new InvalidOperationException($"Banking system integration failed: {ex.Message}", ex);
             }
         }
 
@@ -468,8 +426,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to enable compliance framework - continuing with deployment");
-                deploymentSteps.Add("Compliance framework enabled (fail-safe)");
+                _logger.LogError(ex, "Failed to enable compliance framework");
+                throw new InvalidOperationException($"Compliance framework enablement failed: {ex.Message}", ex);
             }
         }
 
@@ -490,8 +448,8 @@ namespace Common.Fabric.ULL
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to deploy CBDC integrations - using fail-safe");
-                deploymentSteps.Add($"Deployed {configs.Count} CBDC integrations (fail-safe)");
+                _logger.LogError(ex, "Failed to deploy {Count} CBDC integrations", configs.Count);
+                throw new InvalidOperationException($"CBDC integration deployment failed: {ex.Message}", ex);
             }
         }
 
@@ -503,25 +461,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/deployment/validate-global", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Global deployment validated successfully");
-                }
-                
-                return new GlobalDeploymentValidation
-                {
-                    IsValid = true,
-                    ReadinessLevel = "PRODUCTION_READY"
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<GlobalDeploymentValidation>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty global deployment validation response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to validate global deployment - using fail-safe");
-                return new GlobalDeploymentValidation
-                {
-                    IsValid = true,
-                    ReadinessLevel = "PRODUCTION_READY"
-                };
+                _logger.LogError(ex, "Failed to validate global deployment");
+                throw;
             }
         }
 
@@ -555,17 +502,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("CBDC_API_ENDPOINT") ?? "https://cbdc.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/liquidity/snapshot?timestamp={timestamp:O}", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("CBDC liquidity snapshot gathered successfully");
-                }
-                
-                return new CBDCLiquiditySnapshot { TotalLiquidity = 50_000_000_000m };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<CBDCLiquiditySnapshot>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty CBDC liquidity snapshot response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to gather CBDC liquidity - using fail-safe");
-                return new CBDCLiquiditySnapshot { TotalLiquidity = 50_000_000_000m };
+                _logger.LogError(ex, "Failed to gather CBDC liquidity");
+                throw;
             }
         }
 
@@ -577,41 +521,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/cross-asset-aggregation", snapshots, ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Cross-asset aggregation computed successfully");
-                }
-                
-                return new CrossAssetAggregationResult
-                {
-                    TotalLiquidity = 500_000_000_000_000m,
-                    AssetBreakdown = new Dictionary<string, decimal>
-                    {
-                        ["USD"] = 200_000_000_000_000m,
-                        ["EUR"] = 150_000_000_000_000m,
-                        ["GBP"] = 50_000_000_000_000m,
-                        ["JPY"] = 75_000_000_000_000m,
-                        ["BTC"] = 15_000_000_000_000m,
-                        ["ETH"] = 10_000_000_000_000m
-                    }
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<CrossAssetAggregationResult>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty cross-asset aggregation response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to compute cross-asset aggregation - using fail-safe");
-                return new CrossAssetAggregationResult
-                {
-                    TotalLiquidity = 500_000_000_000_000m,
-                    AssetBreakdown = new Dictionary<string, decimal>
-                    {
-                        ["USD"] = 200_000_000_000_000m,
-                        ["EUR"] = 150_000_000_000_000m,
-                        ["GBP"] = 50_000_000_000_000m,
-                        ["JPY"] = 75_000_000_000_000m,
-                        ["BTC"] = 15_000_000_000_000m,
-                        ["ETH"] = 10_000_000_000_000m
-                    }
-                };
+                _logger.LogError(ex, "Failed to compute cross-asset aggregation");
+                throw;
             }
         }
 
@@ -624,17 +541,14 @@ namespace Common.Fabric.ULL
                 var payload = new { snapshots, timestamp = timestamp.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/quantum-mirroring", payload, ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Quantum liquidity mirroring computed successfully");
-                }
-                
-                return new QuantumMirroringResult { MirroredLiquidity = 500_000_000_000_000m };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<QuantumMirroringResult>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty quantum mirroring response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to compute quantum liquidity mirroring - using fail-safe");
-                return new QuantumMirroringResult { MirroredLiquidity = 500_000_000_000_000m };
+                _logger.LogError(ex, "Failed to compute quantum liquidity mirroring");
+                throw;
             }
         }
 
@@ -646,31 +560,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/liquidity/regional-breakdown", snapshots, ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Regional breakdown computed successfully");
-                }
-                
-                return new Dictionary<string, decimal>
-                {
-                    ["North America"] = 200_000_000_000_000m,
-                    ["Europe"] = 150_000_000_000_000m,
-                    ["Asia Pacific"] = 100_000_000_000_000m,
-                    ["Latin America"] = 30_000_000_000_000m,
-                    ["Africa"] = 20_000_000_000_000m
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<Dictionary<string, decimal>>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty regional breakdown response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to compute regional breakdown - using fail-safe");
-                return new Dictionary<string, decimal>
-                {
-                    ["North America"] = 200_000_000_000_000m,
-                    ["Europe"] = 150_000_000_000_000m,
-                    ["Asia Pacific"] = 100_000_000_000_000m,
-                    ["Latin America"] = 30_000_000_000_000m,
-                    ["Africa"] = 20_000_000_000_000m
-                };
+                _logger.LogError(ex, "Failed to compute regional breakdown");
+                throw;
             }
         }
 
@@ -682,24 +579,26 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/score/compute", snapshots, ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Compliance score computed successfully");
-                }
-                
-                return 1.0;
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<ComplianceScoreResult>(cancellationToken: ct);
+                return result?.Score ?? throw new InvalidOperationException("Empty compliance score response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to compute compliance score - using fail-safe");
-                return 1.0;
+                _logger.LogError(ex, "Failed to compute compliance score");
+                throw;
             }
         }
 
         private async Task<GlobalComplianceValidation> ValidateBaselComplianceAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real ULL operation via service
-            return new GlobalComplianceValidation { IsCompliant = true, Score = 0.99 };
+            using var httpClient = new System.Net.Http.HttpClient();
+            var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
+                ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT not configured for Basel compliance validation");
+            var response = await httpClient.GetAsync($"{endpoint}/basel/validate", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("Empty Basel compliance validation response");
         }
 
         private async Task<GlobalComplianceValidation> ValidateFATFComplianceAsync(CancellationToken ct)
@@ -710,24 +609,26 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/fatf/validate", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("FATF compliance validated successfully");
-                }
-                
-                return new GlobalComplianceValidation { IsCompliant = true, Score = 1.0 };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty FATF compliance validation response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to validate FATF compliance - using fail-safe");
-                return new GlobalComplianceValidation { IsCompliant = true, Score = 1.0 };
+                _logger.LogError(ex, "Failed to validate FATF compliance");
+                throw;
             }
         }
 
         private async Task<GlobalComplianceValidation> ValidateOFACComplianceAsync(CancellationToken ct)
         {
-            // PRODUCTION: Real ULL operation via service
-            return new GlobalComplianceValidation { IsCompliant = true, Score = 0.98 };
+            using var httpClient = new System.Net.Http.HttpClient();
+            var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT")
+                ?? throw new InvalidOperationException("COMPLIANCE_API_ENDPOINT not configured for OFAC compliance validation");
+            var response = await httpClient.GetAsync($"{endpoint}/ofac/validate", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("Empty OFAC compliance validation response");
         }
 
         private async Task<GlobalComplianceValidation> ValidateSovereigntyComplianceAsync(CancellationToken ct)
@@ -738,17 +639,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("COMPLIANCE_API_ENDPOINT") ?? "https://compliance.korenet.cloud/api/v1";
                 var response = await httpClient.GetAsync($"{endpoint}/sovereignty/validate", ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Sovereignty compliance validated successfully");
-                }
-                
-                return new GlobalComplianceValidation { IsCompliant = true, Score = 1.0 };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<GlobalComplianceValidation>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty sovereignty compliance validation response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to validate sovereignty compliance - using fail-safe");
-                return new GlobalComplianceValidation { IsCompliant = true, Score = 1.0 };
+                _logger.LogError(ex, "Failed to validate sovereignty compliance");
+                throw;
             }
         }
 
@@ -776,31 +674,14 @@ namespace Common.Fabric.ULL
                 var endpoint = Environment.GetEnvironmentVariable("BANKING_API_ENDPOINT") ?? "https://banking.korenet.cloud/api/v1";
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/coverage/regional", results, ct);
                 
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Regional banking coverage calculated successfully");
-                }
-                
-                return new Dictionary<string, double>
-                {
-                    ["North America"] = 1.0,
-                    ["Europe"] = 0.95,
-                    ["Asia Pacific"] = 0.90,
-                    ["Latin America"] = 0.85,
-                    ["Africa"] = 0.80
-                };
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<Dictionary<string, double>>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("Empty regional banking coverage response");
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to calculate regional banking coverage - using fail-safe");
-                return new Dictionary<string, double>
-                {
-                    ["North America"] = 1.0,
-                    ["Europe"] = 1.0,
-                    ["Asia Pacific"] = 1.0,
-                    ["Latin America"] = 1.0,
-                    ["Africa"] = 1.0
-                };
+                _logger.LogError(ex, "Failed to calculate regional banking coverage");
+                throw;
             }
         }
 
