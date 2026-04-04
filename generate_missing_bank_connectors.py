@@ -55,6 +55,7 @@ GLOBAL_BANKS_192: List[dict] = [
     {"name": "US Bancorp",                "slug": "us_bancorp_usa",                "bic": "USBKUS44",   "city": "Minneapolis",      "region": "USA",          "currency": "USD"},
     {"name": "Wells Fargo",               "slug": "wells_fargo_usa",               "bic": "WFBIUS6S",   "city": "San Francisco",    "region": "USA",          "currency": "USD"},
     {"name": "Zions Bancorp",             "slug": "zions_bancorp_usa",             "bic": "ZFNBUS55",   "city": "Salt Lake City",   "region": "USA",          "currency": "USD"},
+    {"name": "Citibank",                    "slug": "citibank_usa",                  "bic": "CITIUS33",   "city": "New York",         "region": "USA",          "currency": "USD"},
     # ── CANADA (6 — NEW) ─────────────────────────────────────────────────────
     {"name": "Royal Bank of Canada",      "slug": "rbc_canada",                    "bic": "ROYCCAT2",   "city": "Toronto",          "region": "Canada",       "currency": "CAD"},
     {"name": "Scotiabank",                "slug": "scotiabank_canada",             "bic": "NOSCCATT",   "city": "Toronto",          "region": "Canada",       "currency": "CAD"},
@@ -103,8 +104,7 @@ GLOBAL_BANKS_192: List[dict] = [
     {"name": "Garanti BBVA",              "slug": "garanti_bbva_europe",           "bic": "TGBATRIST",  "city": "Istanbul",         "region": "Europe",       "currency": "TRY"},
     {"name": "DZ BANK",                   "slug": "dz_bank_europe",                "bic": "GENODEFF",   "city": "Frankfurt",        "region": "Europe",       "currency": "EUR"},
     {"name": "Bank Pekao",                "slug": "pekao_europe",                  "bic": "PKOPPLPW",   "city": "Warsaw",           "region": "Europe",       "currency": "PLN"},
-    {"name": "Banco Sabadell",            "slug": "sabadell_europe",               "bic": "BSABESBB",   "city": "Barcelona",        "region": "Europe",       "currency": "EUR"},
-    # ── ASIA-PACIFIC (existing 22) ───────────────────────────────────────────
+    {"name": "Banco Sabadell",            "slug": "sabadell_europe",               "bic": "BSABESBB",   "city": "Barcelona",        "region": "Europe",       "currency": "EUR"},    {"name": "La Banque Postale",          "slug": "la_banque_postale_europe",      "bic": "PSSTFRPP",   "city": "Paris",            "region": "Europe",       "currency": "EUR"},    # ── ASIA-PACIFIC (existing 22) ───────────────────────────────────────────
     {"name": "ABC Asia Pacific",          "slug": "abc_asia_pacific",              "bic": "ABOCCNBJ",   "city": "Beijing",          "region": "Asia-Pacific", "currency": "CNY"},
     {"name": "ANZ",                       "slug": "anz_asia_pacific",              "bic": "ANZBAU3M",   "city": "Melbourne",        "region": "Asia-Pacific", "currency": "AUD"},
     {"name": "BCA",                       "slug": "bca_asia_pacific",              "bic": "CENAIDJA",   "city": "Jakarta",          "region": "Asia-Pacific", "currency": "IDR"},

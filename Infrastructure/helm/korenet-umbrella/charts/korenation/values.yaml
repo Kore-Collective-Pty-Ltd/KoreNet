@@ -41,14 +41,9 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: korenation.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: korenet-api-tls
     hosts:
-    - korenation.korenet.cloud
     - korenation.korenet.cloud
   backend:
     service:
