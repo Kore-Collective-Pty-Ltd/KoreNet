@@ -35,6 +35,36 @@ spec:
           protocol: TCP
         env:
           {{- toYaml .Values.env | nindent 10 }}
+          - name: SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: AZURE_SERVICEBUS_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+          - name: JWT__SecretKey
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: jwt-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ENCRYPTION_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: encryption-key
+          - name: HMAC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: UNIVERSAL_LICK_HMAC_KEY
           {{- if .Values.database.enabled }}
           - name: CARD_ORCHESTRATOR_DB_CONNECTION_STRING
             valueFrom:

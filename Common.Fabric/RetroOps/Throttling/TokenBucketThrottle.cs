@@ -45,7 +45,7 @@ namespace Common.Fabric.RetroOps.Throttling
         {
             return connectorType switch
             {
-                ConnectorType.CoreLedger => (_config.CoreLedgerRps, _config.CoreLedgerMaxConcurrency),
+                ConnectorType.KoreLedger => (_config.KoreLedgerRps, _config.KoreLedgerMaxConcurrency),
                 ConnectorType.TreasuryMirror => (_config.TreasuryMirrorRps, _config.TreasuryMirrorMaxConcurrency),
                 ConnectorType.BankFacingIndex => (_config.BankFacingIndexRps, _config.BankFacingIndexMaxConcurrency),
                 _ => (10, 5)
