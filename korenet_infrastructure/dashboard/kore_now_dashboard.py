@@ -439,7 +439,7 @@ def generate_dashboard_html(
     <div class="header">
         <div class="header-left">
             <div class="logo">KORE NOW</div>
-            <span class="version-badge">v77.7.7</span>
+            <span class="version-badge">v7.7.7</span>
             <span style="color: var(--text-muted); font-size: 13px;">Real-Time Monitoring Dashboard</span>
         </div>
         <div class="header-right">

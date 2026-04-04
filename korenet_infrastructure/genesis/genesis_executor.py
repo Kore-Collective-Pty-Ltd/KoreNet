@@ -101,7 +101,7 @@ class GenesisTransactionExecutor:
         self._genesis_result = {
             "genesis_transaction": {
                 "title": "KoreNet Genesis Transaction",
-                "version": "77.7.7",
+                "version": "7.7.7",
                 "executed_at": datetime.now(timezone.utc).isoformat(),
                 "status": "GENESIS_COMPLETE" if genesis_txn.is_settled else "GENESIS_FAILED",
             },
