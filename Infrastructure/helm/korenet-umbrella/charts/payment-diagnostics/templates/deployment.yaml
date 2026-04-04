@@ -40,37 +40,37 @@ spec:
           valueFrom:
             {{- toYaml .valueFrom | nindent 12 }}
           {{- end }}
-  - name: SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
-  - name: DATABASE_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: database-connection-string
-  - name: ENCRYPTION_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: encryption-key
-  - name: HMAC_KEY
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: UNIVERSAL_LICK_HMAC_KEY
         {{- end }}
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret
+        - name: DATABASE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: encryption-key
+        - name: HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:
