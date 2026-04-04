@@ -368,13 +368,14 @@ public class SentinelTriggerProcessor
                 return ProcessResult.Success(new { TestId = testId, Status = "Completed" });
             }
             
-            _logger.LogWarning("Chaos API returned {StatusCode} - using fail-safe", response.StatusCode);
-            return ProcessResult.Success(new { TestId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Completed" });
+            _logger.LogWarning("Chaos API returned {StatusCode} - failing hard", response.StatusCode);
+            response.EnsureSuccessStatusCode();
+            return ProcessResult.Failure($"Chaos API returned {response.StatusCode}");
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to execute chaos test - using fail-safe");
-            return ProcessResult.Success(new { TestId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Completed" });
+            _logger.LogError(ex, "Failed to execute chaos test");
+            throw;
         }
     }
 
@@ -397,13 +398,14 @@ public class SentinelTriggerProcessor
                 return ProcessResult.Success(new { JobId = jobId, Status = "Processing" });
             }
             
-            _logger.LogWarning("Video API returned {StatusCode} - using fail-safe", response.StatusCode);
-            return ProcessResult.Success(new { JobId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Processing" });
+            _logger.LogWarning("Video API returned {StatusCode} - failing hard", response.StatusCode);
+            response.EnsureSuccessStatusCode();
+            return ProcessResult.Failure($"Video API returned {response.StatusCode}");
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to generate video - using fail-safe");
-            return ProcessResult.Success(new { JobId = System.Security.Cryptography.RandomNumberGenerator.GetHexString(32), Status = "Processing" });
+            _logger.LogError(ex, "Failed to generate video");
+            throw;
         }
     }
 
