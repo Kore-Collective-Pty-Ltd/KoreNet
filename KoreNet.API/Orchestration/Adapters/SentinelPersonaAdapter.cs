@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -105,7 +105,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process Sentinel persona");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
     }

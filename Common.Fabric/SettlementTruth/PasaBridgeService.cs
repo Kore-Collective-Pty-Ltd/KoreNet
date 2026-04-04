@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -719,11 +719,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[PasaBridge] Unexpected error for {Rail} at {Url}", railConfig.Rail, targetUrl);
-                return new PasaBridgeGatewayResponse
-                {
-                    Success = false,
-                    ErrorMessage = $"Unexpected error for {railConfig.Rail}: {ex.Message}"
-                };
+                throw;
             }
         }
 

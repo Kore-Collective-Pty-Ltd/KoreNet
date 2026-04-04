@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
@@ -112,7 +112,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing entity applications");
-                return StatusCode(500, new EntityListResponse { Success = false });
+                throw;
             }
         }
 
@@ -208,7 +208,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reviewing entity application {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new EntityReviewResponse { Success = false, Message = "Internal error during review" });
+                throw;
             }
         }
 
@@ -244,7 +244,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error setting up integration for entity {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityIntegrationResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -278,7 +278,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error testing integration {IntegrationId}", request.IntegrationId);
-                return StatusCode(500, new EntityIntegrationTestResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -313,7 +313,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving monitoring for {EntityId}", entityId);
-                return StatusCode(500, new EntityMetricsResponse { Success = false });
+                throw;
             }
         }
 
@@ -337,7 +337,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error recording metrics for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
@@ -370,7 +370,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error assessing risk for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
@@ -406,7 +406,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating governance policy for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityGovernancePolicyResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -430,7 +430,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving policies for {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
@@ -465,7 +465,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating config for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityConfigUpdateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -500,7 +500,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error rolling back config for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityConfigUpdateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -538,7 +538,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error rotating credential for {EntityId}", request.EntityId);
-                return StatusCode(500, new EntityCredentialRotateResponse { Success = false, Message = "Internal error" });
+                throw;
             }
         }
 
@@ -578,7 +578,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating {ReportType} report for {EntityId}", request.ReportType, request.EntityId);
-                return StatusCode(500, new EntityReportResponse { Success = false });
+                throw;
             }
         }
 
@@ -604,7 +604,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error suspending entity {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 
@@ -628,7 +628,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error reactivating entity {EntityId}", entityId);
-                return StatusCode(500, new { success = false, message = "Internal error" });
+                throw;
             }
         }
 

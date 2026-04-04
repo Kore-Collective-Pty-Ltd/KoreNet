@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -122,8 +122,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "USA_V77.7.7: Failed to generate settlement assertion");
-                await _auditTrail.LogAsync("USA_AssertionFailed", new { operationId, error = ex.Message, timestamp = DateTime.UtcNow });
-                return new SettlementAssertionResult { OperationId = operationId, Success = false, Error = ex.Message };
+                throw;
             }
         }
 

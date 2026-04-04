@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreBridge.Module.Services;
 using Common.Fabric.Services;
@@ -71,11 +71,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -125,11 +121,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -157,11 +149,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -193,11 +181,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -233,11 +217,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -270,11 +250,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -305,11 +281,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -346,11 +318,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -387,11 +355,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
 
@@ -421,11 +385,7 @@ namespace KoreBridge.Module.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = $"Internal server error: {ex.Message}"
-                });
+                throw;
             }
         }
     }

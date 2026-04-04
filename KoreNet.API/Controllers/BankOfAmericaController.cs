@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Bank of America vault");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -99,7 +99,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error pulling liquidity from Bank of America");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating PACS.008 message");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -193,7 +193,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error broadcasting wallet submission");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -238,7 +238,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error submitting payment to Bank of America");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

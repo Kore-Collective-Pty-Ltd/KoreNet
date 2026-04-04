@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Configuration;
+﻿using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -96,14 +96,7 @@ public abstract class BaseCardNetworkService : ICardNetworkService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error processing {Network} authorization for transaction {TransactionId}", NetworkName, request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -146,14 +139,7 @@ public abstract class BaseCardNetworkService : ICardNetworkService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error processing {Network} capture for transaction {TransactionId}", NetworkName, request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -197,14 +183,7 @@ public abstract class BaseCardNetworkService : ICardNetworkService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error processing {Network} refund for transaction {TransactionId}", NetworkName, request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -238,14 +217,7 @@ public abstract class BaseCardNetworkService : ICardNetworkService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error processing {Network} void for transaction {TransactionId}", NetworkName, request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

@@ -189,12 +189,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ERC20: Error estimating gas");
-
-                return new GasEstimateResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -385,23 +380,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: Error executing withdrawal for {CorrelationId}",
-                    request.CorrelationId);
-
-                await _auditTrail.LogAsync("ERC20.WithdrawalError", new
-                {
-                    request.CorrelationId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = ex.Message,
-                    ErrorCode = "WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: Error executing withdrawal for {CorrelationId}");
+                throw;
             }
         }
 
@@ -552,14 +532,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ERC20: Error getting transaction status for TxId: {TxId}", txId);
-
-                return new Erc20TransactionStatus
-                {
-                    Success = false,
-                    TxId = txId,
-                    Status = "ERROR",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -971,56 +944,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}. Trying SpectroCoin fallback.",
-                    request.CorrelationId);
-
-                // Try Binance, OKX, and SpectroCoin as fallbacks on exception
-                var addressValidation = ValidateErc20Address(request.DestinationAddress);
-                if (addressValidation.IsValid)
-                {
-                    // Try Binance first (Vale to Binance)
-                    var binanceResult = await TryBinanceWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
-                    if (binanceResult != null && binanceResult.Success)
-                    {
-                        return binanceResult;
-                    }
-
-                    // Try OKX second (Vale to OKX)
-                    var okxResult = await TryOkxWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
-                    if (okxResult != null && okxResult.Success)
-                    {
-                        return okxResult;
-                    }
-
-                    // Try Kraken third
-                    var krakenResult = await TryKrakenWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
-                    if (krakenResult != null && krakenResult.Success)
-                    {
-                        return krakenResult;
-                    }
-
-                    // Try SpectroCoin fourth
-                    var spectroCoinResult = await TrySpectroCoinWithdrawalAsync(request, addressValidation.NormalizedAddress!, ct);
-                    if (spectroCoinResult != null && spectroCoinResult.Success)
-                    {
-                        return spectroCoinResult;
-                    }
-                }
-
-                await _auditTrail.LogAsync("ERC20.OvexWithdrawalError", new
-                {
-                    request.CorrelationId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = ex.Message,
-                    ErrorCode = "OVEX_WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: OVEX withdrawal error for {CorrelationId}. Trying SpectroCoin fallback.");
+                throw;
             }
         }
 
@@ -1293,16 +1218,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: Binance withdrawal error for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = $"Binance error: {ex.Message}",
-                    ErrorCode = "BINANCE_WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: Binance withdrawal error for {CorrelationId}");
+                throw;
             }
         }
 
@@ -1555,16 +1472,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: OKX withdrawal error for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = $"OKX error: {ex.Message}",
-                    ErrorCode = "OKX_WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: OKX withdrawal error for {CorrelationId}");
+                throw;
             }
         }
 
@@ -1810,16 +1719,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: Kraken withdrawal error for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = $"Kraken error: {ex.Message}",
-                    ErrorCode = "KRAKEN_WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: Kraken withdrawal error for {CorrelationId}");
+                throw;
             }
         }
 
@@ -2090,16 +1991,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "ERC20: SpectroCoin withdrawal error for {CorrelationId}",
-                    request.CorrelationId);
-
-                return new Erc20WithdrawalResponse
-                {
-                    Success = false,
-                    Status = CryptoWithdrawalStatus.FAILED,
-                    ErrorMessage = $"SpectroCoin error: {ex.Message}",
-                    ErrorCode = "SPECTROCOIN_WITHDRAWAL_EXCEPTION"
-                };
+                _logger.LogError(ex, "ERC20: SpectroCoin withdrawal error for {CorrelationId}");
+                throw;
             }
         }
 

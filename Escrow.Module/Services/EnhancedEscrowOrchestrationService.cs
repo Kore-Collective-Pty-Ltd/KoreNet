@@ -1,4 +1,4 @@
-using Common.Fabric.Audit;
+﻿using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
@@ -197,21 +197,7 @@ public class EnhancedEscrowOrchestrationService : IEnhancedEscrowOrchestrationSe
         catch (Exception ex)
         {
             _logger.LogError(ex, "Enhanced escrow orchestration failed: {OrchestrationId}", orchestrationId);
-            await _auditTrail.LogAsync("EnhancedEscrow.Error", new
-            {
-                OrchestrationId = orchestrationId,
-                Error = ex.Message,
-                StackTrace = ex.StackTrace
-            });
-
-            return new EnhancedEscrowResult
-            {
-                OrchestrationId = orchestrationId,
-                Success = false,
-                Message = $"Orchestration failed: {ex.Message}",
-                Timestamp = DateTime.UtcNow,
-                IntegrationLayers = new Dictionary<string, object>()
-            };
+            throw;
         }
     }
 

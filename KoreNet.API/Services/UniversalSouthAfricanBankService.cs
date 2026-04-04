@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -161,24 +161,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing {BankName} transfer: {OperationId}", bankName, operationId);
-
-                await _auditTrail.LogAsync($"{bankName}_transfer_error", new
-                {
-                    bank = bankName,
-                    operation_id = operationId,
-                    error = ex.Message,
-                    stack_trace = ex.StackTrace
-                });
-
-                return new BankTransferResult
-                {
-                    Success = false,
-                    BankName = bankName,
-                    OperationId = operationId,
-                    Message = $"{bankName} transfer failed",
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 
@@ -256,15 +239,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching {BankName} balance for account {AccountId}", bankName, accountId);
-
-                return new BankBalanceResult
-                {
-                    Success = false,
-                    BankName = bankName,
-                    AccountId = accountId,
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 

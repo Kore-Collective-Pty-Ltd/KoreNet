@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -196,20 +196,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Investec OAuth2 authentication failed. AuthId: {AuthId}", authId);
-                
-                await _auditTrail.LogAsync("InvestecAuthenticationFailed", new
-                {
-                    authId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new InvestecAuthResult
-                {
-                    Success = false,
-                    AuthId = authId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -276,12 +263,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch Investec accounts. RequestId: {RequestId}", requestId);
-                return new InvestecAccountsResult
-                {
-                    Success = false,
-                    RequestId = requestId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -341,13 +323,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch Investec account balance. AccountId: {AccountId}", accountId);
-                return new InvestecBalanceResult
-                {
-                    Success = false,
-                    RequestId = requestId,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -426,13 +402,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch Investec transactions. AccountId: {AccountId}", accountId);
-                return new InvestecTransactionsResult
-                {
-                    Success = false,
-                    RequestId = requestId,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -531,20 +501,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate Investec payment. PaymentId: {PaymentId}", paymentId);
-                
-                await _auditTrail.LogAsync("InvestecPaymentFailed", new
-                {
-                    paymentId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new InvestecPaymentResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -572,12 +529,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Investec payment status. PaymentId: {PaymentId}", paymentId);
-                return new InvestecPaymentStatusResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -667,12 +619,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to start Investec onboarding. OnboardingId: {OnboardingId}", onboardingId);
-                return new InvestecOnboardingResult
-                {
-                    Success = false,
-                    OnboardingId = onboardingId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -739,12 +686,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit documents for Investec onboarding. OnboardingId: {OnboardingId}", onboardingId);
-                return new InvestecOnboardingResult
-                {
-                    Success = false,
-                    OnboardingId = onboardingId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -771,12 +713,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Investec onboarding status. OnboardingId: {OnboardingId}", onboardingId);
-                return new InvestecOnboardingStatusResult
-                {
-                    Success = false,
-                    OnboardingId = onboardingId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -858,13 +795,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to activate Investec account. OnboardingId: {OnboardingId}", onboardingId);
-                return new InvestecAccountActivationResult
-                {
-                    Success = false,
-                    OnboardingId = onboardingId,
-                    ActivationId = activationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -922,12 +853,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK authentication failed. AuthId: {AuthId}", authId);
-                return new InvestecLickAuthResult
-                {
-                    Success = false,
-                    AuthId = authId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -993,12 +919,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get Universal Visibility. AccountId: {AccountId}", accountId);
-                return new InvestecUVResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1023,12 +944,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast to UV. Operation: {Operation}", operation);
-                return new InvestecUVBroadcastResult
-                {
-                    Success = false,
-                    Operation = operation,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1068,12 +984,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get OmniVision report. AccountId: {AccountId}", accountId);
-                return new InvestecOmniVisionResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1098,12 +1009,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trace transaction with OmniVision. TransactionId: {TransactionId}", transactionId);
-                return new InvestecOmniVisionTraceResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1183,13 +1089,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Celestial Sovereign Quantum Audit failed. AuditId: {AuditId}", auditId);
-                return new InvestecCelestialAuditResult
-                {
-                    Success = false,
-                    AuditId = auditId,
-                    Status = "FAILED",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1224,13 +1124,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Quantum Audit failed. AccountId: {AccountId}", accountId);
-                return new InvestecQuantumAuditResult
-                {
-                    Success = false,
-                    AuditId = auditId,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1274,13 +1168,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Sovereign Audit failed. AccountId: {AccountId}", accountId);
-                return new InvestecSovereignAuditResult
-                {
-                    Success = false,
-                    AuditId = auditId,
-                    AccountId = accountId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

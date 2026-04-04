@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
@@ -66,7 +66,7 @@ namespace KoreNet.API.Controllers
             catch (System.Exception ex)
             {
                 _logger.LogError(ex, "Error processing LICK fund dissolution");
-                return StatusCode(500, new { success = false, message = "Internal server error", details = ex.Message });
+                throw;
             }
         }
 
@@ -126,7 +126,7 @@ namespace KoreNet.API.Controllers
             catch (System.Exception ex)
             {
                 _logger.LogError(ex, "Error processing specific transaction dissolution");
-                return StatusCode(500, new { success = false, message = "Internal server error", details = ex.Message });
+                throw;
             }
         }
 
@@ -157,7 +157,7 @@ namespace KoreNet.API.Controllers
             catch (System.Exception ex)
             {
                 _logger.LogError(ex, "Error generating LICK signature");
-                return StatusCode(500, new { success = false, message = "Error generating signature" });
+                throw;
             }
         }
 
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
             catch (System.Exception ex)
             {
                 _logger.LogError(ex, "Error verifying LICK signature");
-                return StatusCode(500, new { success = false, message = "Error verifying signature" });
+                throw;
             }
         }
 

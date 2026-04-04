@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -68,7 +68,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Card activation failed for {CardId}", request.CardId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -119,7 +119,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Card funding failed for {CardId}", request.CardId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

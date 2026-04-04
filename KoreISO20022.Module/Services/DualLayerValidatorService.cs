@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -88,13 +88,7 @@ public class DualLayerValidatorService : IDualLayerValidatorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in dual-layer validation");
-            return new BridgeValidationResult
-            {
-                Success = false,
-                State = "validation_error",
-                ErrorMessage = ex.Message,
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 

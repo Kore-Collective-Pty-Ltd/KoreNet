@@ -1,4 +1,4 @@
-using Common.Fabric.SettlementTruth;
+﻿using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
@@ -178,9 +178,7 @@ public class FinalPackPdfService : IFinalPackPdfService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate Final Pack PDF for KoreId: {KoreId}", request.KoreId);
-            result.Success = false;
-            result.Error = ex.Message;
-            return result;
+            throw;
         }
     }
 

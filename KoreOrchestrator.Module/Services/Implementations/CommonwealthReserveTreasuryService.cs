@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreOrchestrator.Module.Models;
@@ -194,13 +194,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating Commonwealth Reserve Treasury for {Organization}", request.OrganizationName);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -318,14 +312,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initializing credit line for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -454,14 +441,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initializing liquidity pool for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -559,14 +539,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error syncing treasury {TreasuryId} with bank systems", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -703,14 +676,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error merging ledgers for treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -813,14 +779,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error applying OmniVision UV to treasury {TreasuryId}", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -965,14 +924,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error registering treasury {TreasuryId} with World Expert Orchestrator", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -1155,14 +1107,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error integrating treasury {TreasuryId} with Sovereign KoreNation", request.TreasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = request.TreasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -1222,14 +1167,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting status for treasury {TreasuryId}", treasuryId);
-            return new CommonwealthTreasuryResponse
-            {
-                Success = false,
-                TreasuryId = treasuryId,
-                OperationId = operationId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

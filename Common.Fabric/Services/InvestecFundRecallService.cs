@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -314,23 +314,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "INVESTEC_FUND_RECALL: Critical failure in recall workflow {SessionId}",
-                    recallSessionId);
-
-                result.Status = "FAILED";
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("InvestecFundRecall.Failed", new
-                {
-                    recallSessionId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -392,15 +377,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "INVESTEC_FUND_RECALL: Escrow dissolution failed {DissolutionId}",
-                    dissolutionId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -533,15 +511,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "INVESTEC_FUND_RECALL: GFO protocol failed {GFOId}",
-                    gfoId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -768,11 +739,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "INVESTEC_FUND_RECALL: LICK authentication failed for {SessionId}", recallSessionId);
-                return new InvestecRecallLickAuthResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

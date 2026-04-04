@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -89,12 +89,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to route callback {CallbackId}", callback.CallbackId);
-                return new RoutingResult
-                {
-                    Success = false,
-                    CallbackId = callback.CallbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -127,12 +122,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to add routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -166,12 +156,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -194,12 +179,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

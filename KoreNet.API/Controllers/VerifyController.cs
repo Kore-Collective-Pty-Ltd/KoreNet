@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating blackscreen");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error registering blackscreen");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -139,7 +139,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving blackscreen attestation");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -170,7 +170,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error anchoring blackscreen to KIP");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -201,7 +201,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error anchoring blackscreen to ULL");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -260,7 +260,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating blackscreen upload");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -301,7 +301,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying all systems");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
     

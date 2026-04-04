@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -103,12 +103,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "RECOGNITION_GENERATE: Error generating pack for {BankProfile}", request?.BankProfile);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    errorCode = "INTERNAL_ERROR",
-                    errorMessage = "An unexpected error occurred while generating the recognition pack"
-                });
+                throw;
             }
         }
 

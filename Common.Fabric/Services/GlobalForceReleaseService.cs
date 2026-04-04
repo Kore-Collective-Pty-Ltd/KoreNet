@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -248,23 +248,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: Operation {OperationId} failed", operationId);
-
-                result.Status = "failed";
-                result.Success = false;
-                result.Errors.Add($"Global force release failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-
-                await AddStepAsync(result, "error", "failed", ex.Message);
-
-                await _auditTrail.LogAsync("GlobalForceReleaseFailed", new
-                {
-                    operationId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    timestamp = result.CompletedAt
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -375,15 +359,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_FORCE_RELEASE_V77.7.7: Failed to release vault {VaultId}", vaultId);
-
-                result.Status = "failed";
-                result.Success = false;
-                result.Error = ex.Message;
-                result.Steps.Add($"Failed: {ex.Message}");
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -321,9 +321,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Failed to define canonical state");
-                result.Success = false;
-                result.Errors.Add($"Definition failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -361,9 +359,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Failed to get canonical definitions");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -416,9 +412,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Truth query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -467,9 +461,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Truth query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -533,9 +525,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Truth query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -586,9 +576,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Truth query failed");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -646,9 +634,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Failed to get authoritative state");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -725,9 +711,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Dispute resolution failed");
-                result.Success = false;
-                result.Errors.Add($"Resolution failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -824,9 +808,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Rule validation failed");
-                result.Success = false;
-                result.Errors.Add($"Validation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -899,9 +881,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Rule evolution failed");
-                result.Success = false;
-                result.Errors.Add($"Evolution failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -950,9 +930,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Failed to get domain authority status");
-                result.Success = false;
-                result.Errors.Add($"Query failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -1053,9 +1031,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SOVEREIGN: Sovereignty assertion failed");
-                result.Success = false;
-                result.Errors.Add($"Assertion failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 

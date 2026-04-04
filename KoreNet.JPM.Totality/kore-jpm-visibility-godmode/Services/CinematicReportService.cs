@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -179,12 +179,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate cinematic report for {TransactionId}", transactionId);
-                return new CinematicReportResult
-                {
-                    Success = false,
-                    ReportId = reportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -360,12 +355,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate comprehensive report");
-                return new CinematicReportResult
-                {
-                    Success = false,
-                    ReportId = reportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -399,12 +389,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get report {ReportId}", reportId);
-                return new CinematicReportResult
-                {
-                    Success = false,
-                    ReportId = reportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

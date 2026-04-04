@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -77,12 +77,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get subledger balance for {SubledgerAccount}", request.SubledgerAccount);
-                return new SubledgerBalanceResult
-                {
-                    Success = false,
-                    SubledgerAccount = request.SubledgerAccount,
-                    ErrorMessage = $"Failed to retrieve subledger balance: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -143,13 +138,8 @@ namespace PaymentFinality.Module.Services.External
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "gRPC/database query failed for subledger balance");
-                return new SubledgerBalanceResult
-                {
-                    Success = false,
-                    SubledgerAccount = request.SubledgerAccount,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -266,12 +256,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to retrieve subledger posting {SubledgerPostingRef}", subledgerPostingRef);
-                return new SubledgerPostingResult
-                {
-                    Success = false,
-                    PostingRef = subledgerPostingRef,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -348,12 +333,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get subledger sum for GL account {GLAccount}", glAccount);
-                return new SubledgerSumResult
-                {
-                    Success = false,
-                    GLAccount = glAccount,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

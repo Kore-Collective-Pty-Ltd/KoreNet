@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -75,13 +75,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error checking validator health",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -113,14 +108,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    healthy = false,
-                    message = "Error checking validator health",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -193,24 +182,14 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Test transaction failed: {ex.Message}",
-                        network = request.Network,
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing test transaction",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -319,24 +298,14 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Tron transfer failed: {ex.Message}",
-                        note = "No mock hashes generated - real blockchain execution required",
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing Tron transfer",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -479,24 +448,14 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new
-                    {
-                        success = false,
-                        error = $"Ethereum transfer failed: {ex.Message}",
-                        note = "No mock hashes generated - real blockchain execution required",
-                        timestamp = DateTime.UtcNow
-                    });
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Error executing Ethereum transfer",
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -489,10 +489,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute all variants for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.Message = $"Failed to execute all variants: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -542,10 +539,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute LICK variant: {Variant}", variant);
-                result.Success = false;
-                result.Message = $"Failed to execute LICK variant '{variant}': {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -595,10 +589,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute UV variant: {Variant}", variant);
-                result.Success = false;
-                result.Message = $"Failed to execute UV variant '{variant}': {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -721,10 +712,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute cross-integration for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.Message = $"Cross-integration failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -814,10 +802,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate all variants for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = $"Validation failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -907,10 +892,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to monitor all variants for KoreId: {KoreId}", koreId);
-                result.Success = false;
-                result.Message = $"Monitoring failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1010,10 +992,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to integrate with ecosystem for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.Message = $"Ecosystem integration failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1114,10 +1093,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute GFO with all variants for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.Message = $"GFO execution failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -1612,11 +1588,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute to final state for KoreId: {KoreId}", request.KoreId);
-                result.Success = false;
-                result.FinalState = "FINAL_STATE_FAILED";
-                result.Message = $"Final state execution failed: {ex.Message}";
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

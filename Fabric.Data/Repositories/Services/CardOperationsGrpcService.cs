@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -171,9 +171,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error pairing card with vault: {Message}", ex.Message);
-                await _auditTrail.LogAsync("PairCardWithVaultError", new { error = ex.Message, request });
-                return new PairCardWithVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -232,9 +231,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error dissolving card-vault link: {Message}", ex.Message);
-                await _auditTrail.LogAsync("DissolveCardVaultLinkError", new { error = ex.Message, request });
-                return new DissolveCardVaultLinkResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -290,9 +288,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error dissolving bank account pairing: {Message}", ex.Message);
-                await _auditTrail.LogAsync("DissolveBankAccountPairingError", new { error = ex.Message, request });
-                return new DissolveBankAccountPairingResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -464,9 +461,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error loading card with settlement: {Message}", ex.Message);
-                await _auditTrail.LogAsync("LoadCardWithSettlementError", new { error = ex.Message, request });
-                return new LoadCardWithSettlementResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -559,9 +555,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error registering PAN with issuer: {Message}", ex.Message);
-                await _auditTrail.LogAsync("RegisterPANWithIssuerError", new { error = ex.Message, request });
-                return new RegisterPANWithIssuerResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -721,9 +716,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error syncing card to ledger: {Message}", ex.Message);
-                await _auditTrail.LogAsync("SyncCardToLedgerError", new { error = ex.Message, request });
-                return new SyncCardToLedgerResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -871,9 +865,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error broadcasting card update: {Message}", ex.Message);
-                await _auditTrail.LogAsync("BroadcastCardUpdateError", new { error = ex.Message, request });
-                return new BroadcastCardUpdateResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -910,8 +903,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error getting card details: {Message}", ex.Message);
-                return new GetCardDetailsResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -945,8 +938,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error getting card balance: {Message}", ex.Message);
-                return new GetCardBalanceResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -169,7 +169,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[UNIVERSAL-SETTLEMENT] Error processing settlement");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

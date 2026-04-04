@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -174,7 +174,7 @@ namespace Common.Fabric.Services.UnifiedAccount
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UNIFIED_ACCOUNT: Failed to link bank account for {VaultId}", request.VaultId);
-                return new LinkBankAccountResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -254,7 +254,7 @@ namespace Common.Fabric.Services.UnifiedAccount
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UNIFIED_ACCOUNT: Payment {PaymentId} failed", paymentId);
-                return new UnifiedPaymentResult { Success = false, PaymentId = paymentId, Error = ex.Message };
+                throw;
             }
         }
 

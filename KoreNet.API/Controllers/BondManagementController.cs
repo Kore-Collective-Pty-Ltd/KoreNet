@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
@@ -51,7 +51,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to search bonds");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -84,7 +84,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cede bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -117,7 +117,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to drawdown bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -150,7 +150,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to call bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -182,7 +182,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit insurance claim for bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -214,7 +214,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to return bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -246,7 +246,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cancel bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -273,7 +273,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify bond {BondId}", bondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -305,7 +305,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to tokenize bond {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -337,7 +337,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trade bond tokens for {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -370,7 +370,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cash out bond tokens for {BondId}", request.BondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -397,7 +397,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to print all documents for bond {BondId}", bondId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
     

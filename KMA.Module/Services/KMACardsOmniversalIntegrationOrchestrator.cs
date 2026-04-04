@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -449,11 +449,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute KMA-Cards Omniversal Integration");
-                result.Success = false;
-                result.FinalState = "KMA_CARDS_OMNIVERSAL_INTEGRATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -585,10 +581,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Round {Round} failed", roundNumber);
-                roundResult.Success = false;
-                roundResult.ErrorMessage = ex.Message;
-                roundResult.EndTime = DateTime.UtcNow;
-                return roundResult;
+                throw;
             }
         }
 

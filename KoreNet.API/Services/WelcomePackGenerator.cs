@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -93,11 +93,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating welcome pack for account {AccountId}", request.AccountId);
-                return new WelcomePackResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

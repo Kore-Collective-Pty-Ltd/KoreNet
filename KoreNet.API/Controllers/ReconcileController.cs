@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
@@ -258,8 +258,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating reconcile transaction");
-                await _auditTrail.LogAsync("ReconcileTransactionCreateError", new { error = ex.Message, correlationId });
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -286,7 +285,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction {TransactionId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -315,7 +314,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction by UETR {Uetr}", uetr);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -356,7 +355,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error forcing poll for transaction {TransactionId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -428,7 +427,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting incidents");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -472,7 +471,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error acknowledging incident {IncidentId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -530,7 +529,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting instruction payload for incident {IncidentId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -579,7 +578,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error resuming automation for incident {IncidentId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -624,7 +623,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error closing incident {IncidentId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -671,7 +670,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting evidence for transaction {TransactionId}", id);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -711,7 +710,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting corridor configurations");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -764,7 +763,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reconciliation stats");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

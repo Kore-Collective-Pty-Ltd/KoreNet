@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -85,12 +85,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC AUTHORITY API: Activation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error during GBCC activation",
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -124,12 +119,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC AUTHORITY API: Deactivation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error during GBCC deactivation",
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -155,11 +145,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC AUTHORITY API: Status check error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -196,12 +182,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TOEB API: Restart error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error during TOEB restart",
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -252,11 +233,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "TOEB API: Escalation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -311,11 +288,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FPA API: Manual credit confirmation error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -365,11 +338,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FPA API: Ledger override error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -413,11 +382,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DVM API: Visibility trace error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -471,11 +436,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CBTO API: Correspondent trace error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -529,11 +490,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SENTINEL API: Action execution error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -588,11 +545,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OCR API: Contact resolution error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -636,11 +589,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "C2C API: Verification error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 
@@ -688,11 +637,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "AUTO-ARM API: Check error");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message
-                });
+                throw;
             }
         }
 

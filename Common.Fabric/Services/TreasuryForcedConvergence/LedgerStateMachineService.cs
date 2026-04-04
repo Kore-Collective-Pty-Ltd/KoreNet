@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -751,14 +751,8 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_STATE_MACHINE: Failed to check divergence for {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "CHECK_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -791,14 +785,8 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_STATE_MACHINE: Failed to get audit trail for {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "AUDIT_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

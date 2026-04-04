@@ -1,4 +1,4 @@
-// SwiftUniversalSettlementOrchestrator.cs
+﻿// SwiftUniversalSettlementOrchestrator.cs
 // Version 77.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
 // Parallel 15 Concurrency for all operations
 
@@ -346,10 +346,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         catch (Exception ex)
         {
             _logger.LogError(ex, "[{KoreId}] SWIFT universal settlement failed", koreId);
-            result.Success = false;
-            result.ErrorMessage = ex.Message;
-            result.EndTime = DateTime.UtcNow;
-            return result;
+            throw;
         }
     }
 

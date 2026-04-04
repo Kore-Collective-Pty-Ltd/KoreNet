@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -106,12 +106,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast liquidity event {BroadcastId}", broadcastId);
-                return new ULLBroadcastResult
-                {
-                    Success = false,
-                    BroadcastId = broadcastId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -155,12 +150,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast message {BroadcastId} to all nodes", broadcastId);
-                return new ULLBroadcastResult
-                {
-                    Success = false,
-                    BroadcastId = broadcastId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -218,13 +208,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sync node {NodeId} with ULL", nodeId);
-                return new ULLSyncResult
-                {
-                    Success = false,
-                    SyncId = syncId,
-                    NodeId = nodeId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -268,12 +252,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get ULL status");
-                return new ULLStatusResult
-                {
-                    Success = false,
-                    IsOperational = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -323,12 +302,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to register ULL node {NodeId}", nodeId);
-                return new ULLNodeResult
-                {
-                    Success = false,
-                    NodeId = nodeId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

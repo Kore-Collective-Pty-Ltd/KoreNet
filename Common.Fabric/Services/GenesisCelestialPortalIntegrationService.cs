@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -294,17 +294,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Portal integration failed for {IntegrationId}", integrationId);
-                
-                return new PortalIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    TotalPortals = AllKoreNetPortals.Count,
-                    SuccessfulIntegrations = successCount,
-                    FailedIntegrations = failureCount + 1,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -365,14 +355,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Dashboard sync failed for {SyncId}", syncId);
-                
-                return new DashboardSyncResult
-                {
-                    Success = false,
-                    SyncId = syncId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -432,14 +415,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Portal health aggregation failed for {AggregationId}", aggregationId);
-                
-                return new PortalHealthAggregationResult
-                {
-                    Success = false,
-                    AggregationId = aggregationId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -502,14 +478,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unified status failed for {StatusId}", statusId);
-                
-                return new UnifiedStatusResult
-                {
-                    Success = false,
-                    StatusId = statusId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -568,15 +537,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Portal correlation propagation failed for {KoreId}", koreId);
-                
-                return new CrossPortalCorrelationResult
-                {
-                    Success = false,
-                    CorrelationId = correlationId,
-                    SourceKoreId = koreId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -632,14 +593,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CronJob orchestration failed for {OrchestrationId}", orchestrationId);
-                
-                return new CronJobOrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -697,14 +651,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Module integration failed for {IntegrationId}", integrationId);
-                
-                return new CelestialModuleIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -762,14 +709,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Website integration failed for {IntegrationId}", integrationId);
-                
-                return new WebsiteIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message,
-                    DurationMs = stopwatch.ElapsedMilliseconds
-                };
+                throw;
             }
         }
 
@@ -798,16 +738,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new PortalIntegrationDetail
-                {
-                    PortalName = portal.Name,
-                    PortalType = portal.Type.ToString(),
-                    BaseUrl = portal.BaseUrl,
-                    PublicDomain = portal.PublicDomain,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    IntegratedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -832,14 +764,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new DashboardSyncDetail
-                {
-                    DashboardName = dashboard.Name,
-                    BaseUrl = dashboard.BaseUrl,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    SyncedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -904,14 +830,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new PortalCorrelationDetail
-                {
-                    PortalName = portal.Name,
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    PropagatedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -935,15 +855,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new CronJobExecutionDetail
-                {
-                    JobName = cronJob.Name,
-                    Schedule = cronJob.Schedule,
-                    Description = cronJob.Description,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    ExecutedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -969,15 +882,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new CelestialModuleIntegrationDetail
-                {
-                    ModuleName = module.Name,
-                    Category = module.Category.ToString(),
-                    BaseUrl = module.BaseUrl,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    IntegratedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1003,15 +909,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                return new WebsiteIntegrationDetail
-                {
-                    WebsiteName = website.Name,
-                    WebsiteType = website.Type.ToString(),
-                    Url = website.Url,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    IntegratedAt = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

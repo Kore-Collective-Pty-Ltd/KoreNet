@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -328,14 +328,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_TRUTH_DETECTION: Failed to correlate transaction for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "CORRELATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -452,14 +446,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_TRUTH_DETECTION: Failed to process ACK for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "ACK_PROCESSING_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -530,14 +518,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_TRUTH_DETECTION: Failed to update posting status for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "POSTING_UPDATE_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -608,14 +590,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "LEDGER_TRUTH_DETECTION: Failed to check SLA compliance for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "SLA_CHECK_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

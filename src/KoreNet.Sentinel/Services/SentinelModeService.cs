@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using KoreNet.Sentinel.Enums;
 using KoreNet.Sentinel.Models;
@@ -119,11 +119,7 @@ public class SentinelModeService : ISentinelModeService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SENTINEL_MODE: Failed to change mode to {NewMode}", request.NewMode);
-
-            result.Success = false;
-            result.ErrorCode = "MODE_CHANGE_FAILED";
-            result.ErrorMessage = ex.Message;
-            return Task.FromResult(result); // Production: sync result wrapped
+            throw;
         }
     }
 

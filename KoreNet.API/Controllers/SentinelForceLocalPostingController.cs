@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services.Sentinel;
@@ -96,19 +96,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.ExecuteError", new
-                {
-                    request.CertificateId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -153,19 +141,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.ValidateError", new
-                {
-                    certificateId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -210,19 +186,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.AuditError", new
-                {
-                    executionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -289,19 +253,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.AckError", new
-                {
-                    ack.InstructionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -410,20 +362,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.ForceAckAllError", new
-                {
-                    result.ExecutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                result.Success = false;
-                result.ErrorCode = "INTERNAL_ERROR";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - startTime;
-
-                return StatusCode(500, result);
+                throw;
             }
         }
 
@@ -483,19 +422,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.InternalExecuteError", new
-                {
-                    request.CertificateId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -544,12 +471,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new ErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -760,20 +682,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SentinelForceLocalPosting.GlobalReleaseAndPostAllError", new
-                {
-                    result.ExecutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                result.Success = false;
-                result.ErrorCode = "INTERNAL_ERROR";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - startTime;
-
-                return StatusCode(500, result);
+                throw;
             }
         }
 
@@ -963,12 +872,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.ErrorCode = "INTERNAL_ERROR";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - startTime;
-                return result;
+                throw;
             }
         }
 

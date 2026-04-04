@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -174,16 +174,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing card network transaction: {OperationId}", operationId);
-
-                return new CardNetworkTransactionResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Network = request.Network,
-                    Status = "ERROR",
-                    Message = $"Transaction error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -266,15 +257,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error authorizing card network transaction: {OperationId}", operationId);
-
-                return new CardNetworkAuthResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Network = request.Network,
-                    Message = $"Authorization error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -354,16 +337,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error settling card network transaction: {OperationId}", operationId);
-
-                return new CardNetworkSettlementResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Network = request.Network,
-                    TransactionId = request.TransactionId,
-                    Message = $"Settlement error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 

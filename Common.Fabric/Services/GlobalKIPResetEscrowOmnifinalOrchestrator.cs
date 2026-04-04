@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -239,11 +239,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL KIP RESET: Critical failure in workflow {WorkflowId}", workflowId);
-                result.Success = false;
-                result.ErrorMessage = $"Critical failure: {ex.Message}";
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -347,11 +343,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCROW SETTLEMENT OMNIFINAL-MX: Critical failure in workflow {WorkflowId}", workflowId);
-                result.Success = false;
-                result.ErrorMessage = $"Critical failure: {ex.Message}";
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -453,11 +445,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPLETE POST-TRANSFER T+0: Critical failure in workflow {WorkflowId}", workflowId);
-                result.Success = false;
-                result.ErrorMessage = $"Critical failure: {ex.Message}";
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -517,11 +505,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMBINED WORKFLOW: Critical failure in {WorkflowId}", workflowId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -555,10 +539,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -590,10 +572,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -627,10 +607,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -656,10 +634,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -685,10 +661,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -721,10 +695,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -750,10 +722,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -798,10 +768,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -850,10 +818,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -883,10 +849,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -930,10 +894,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -961,10 +923,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -995,10 +955,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1027,10 +985,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1057,10 +1013,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1090,10 +1044,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1126,10 +1078,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1165,10 +1115,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1197,10 +1145,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1232,10 +1178,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1265,10 +1209,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1297,10 +1239,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1329,10 +1269,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1365,10 +1303,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1396,10 +1332,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1428,10 +1362,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1465,10 +1397,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1510,10 +1440,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                phase.Success = false;
-                phase.ErrorMessage = ex.Message;
-                phase.CompletedAt = DateTime.UtcNow;
-                return phase;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

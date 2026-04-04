@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -92,7 +92,7 @@ public class TeamsWebhookController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Teams webhook, correlation: {CorrelationId}", correlationId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -139,9 +139,8 @@ public class TeamsWebhookController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing card action {Action}, correlation: {CorrelationId}",
-                action.Action, correlationId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            _logger.LogError(ex, "Error processing card action {Action}, correlation: {CorrelationId}");
+            throw;
         }
     }
 
@@ -192,9 +191,8 @@ public class TeamsWebhookController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing event {EventType}, correlation: {CorrelationId}",
-                eventDto.EventType, correlationId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            _logger.LogError(ex, "Error processing event {EventType}, correlation: {CorrelationId}");
+            throw;
         }
     }
 
@@ -239,7 +237,7 @@ public class TeamsWebhookController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting case {CaseId}", caseId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -296,7 +294,7 @@ public class TeamsWebhookController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error listing cases");
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 

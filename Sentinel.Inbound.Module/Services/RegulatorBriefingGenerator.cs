@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -223,11 +223,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate regulator briefing for incident {IncidentId}", incidentId);
-            return new RegulatorBriefingResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

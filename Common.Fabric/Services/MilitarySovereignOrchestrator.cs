@@ -1,4 +1,4 @@
-// MilitarySovereignOrchestrator.cs
+﻿// MilitarySovereignOrchestrator.cs
 // Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 5: Military-Sovereign Orchestration with Blockchain Bridge Integration and Compliance
 // Parallel 20 Concurrency for all operations
@@ -528,17 +528,8 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("[{KoreId}] Bridge orchestration failed for {BridgeId}: {Error}", koreId, bridge.BridgeId, ex.Message);
-            return new BlockchainBridgeOperationResult
-            {
-                BridgeId = bridge.BridgeId,
-                BridgeName = bridge.BridgeName,
-                ChainType = bridge.ChainType,
-                Success = false,
-                StatusCode = 0,
-                Error = ex.Message,
-                OrchestratedAt = DateTime.UtcNow
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -562,17 +553,8 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("[{KoreId}] Compliance validation failed for {FrameworkId}: {Error}", koreId, framework.FrameworkId, ex.Message);
-            return new ComplianceFrameworkOperationResult
-            {
-                FrameworkId = framework.FrameworkId,
-                FrameworkName = framework.FrameworkName,
-                ComplianceType = framework.ComplianceType,
-                Success = false,
-                StatusCode = 0,
-                Error = ex.Message,
-                ValidatedAt = DateTime.UtcNow
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

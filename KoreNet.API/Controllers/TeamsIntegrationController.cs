@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using KoreNet.Shared.Teams.DTOs;
@@ -105,15 +105,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Teams event {EventType}", eventDto.EventType);
-
-            await _auditWriter.WriteSystemActionAsync(
-                $"EVENT_{eventDto.EventType}_ERROR",
-                new { EventType = eventDto.EventType, Error = ex.Message },
-                correlationId,
-                false,
-                ex.Message);
-
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -159,7 +151,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing bot message");
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -271,7 +263,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing approval for case {CaseId}", action.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -356,7 +348,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing rejection for case {CaseId}", action.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -505,7 +497,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing execution for case {CaseId}", action.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -547,7 +539,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting pack for case {CaseId}", caseId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -593,7 +585,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting case {CaseId}", caseId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -688,7 +680,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing trace command for case {CaseId}", command.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -782,7 +774,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing escalate command for case {CaseId}", command.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -892,7 +884,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing release command for case {CaseId}", command.CaseId);
-            return BadRequest(new { success = false, error = ex.Message, correlationId });
+            throw;
         }
     }
 
@@ -929,7 +921,7 @@ public class TeamsIntegrationController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting audit logs for case {CaseId}", caseId);
-            return BadRequest(new { success = false, error = ex.Message });
+            throw;
         }
     }
 

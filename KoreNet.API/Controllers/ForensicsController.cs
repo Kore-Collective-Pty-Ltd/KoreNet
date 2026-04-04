@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -80,12 +80,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FORENSICS_GET: Error retrieving evidence for transaction {TransactionId}", transactionId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    errorCode = "INTERNAL_ERROR",
-                    errorMessage = "An unexpected error occurred while retrieving forensic evidence"
-                });
+                throw;
             }
         }
 
@@ -126,12 +121,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FORENSICS_CREATE: Error creating evidence bundle");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    errorCode = "INTERNAL_ERROR",
-                    errorMessage = "An unexpected error occurred while creating the evidence bundle"
-                });
+                throw;
             }
         }
 

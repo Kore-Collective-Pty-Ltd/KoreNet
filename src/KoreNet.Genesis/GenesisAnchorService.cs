@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using KoreNet.Genesis.Models;
 using Microsoft.Extensions.Logging;
@@ -188,12 +188,8 @@ public class GenesisAnchorService : IGenesisAnchorService
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GENESIS_ANCHOR: Failed to create genesis anchor");
-
-            result.Success = false;
-            result.ErrorCode = "GENESIS_ANCHOR_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

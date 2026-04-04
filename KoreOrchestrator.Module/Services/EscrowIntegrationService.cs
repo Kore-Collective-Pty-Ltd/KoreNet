@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+﻿using Fabric.Data.Protos.Omniversal;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -78,13 +78,7 @@ public class EscrowIntegrationService : IEscrowIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Escrow release failed for EscrowId: {EscrowId}", request.EscrowId);
-            return new EscrowReleaseResponse
-            {
-                CorrelationId = request.CorrelationId,
-                Success = false,
-                Status = "FAILED",
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }

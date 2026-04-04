@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -123,32 +123,7 @@ namespace KoreNet.API.Services
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Workflow step {StepName} threw exception", step.Name);
-
-                    var failedStepResult = new WorkflowStepResult
-                    {
-                        StepName = step.Name,
-                        Success = false,
-                        ErrorMessage = ex.Message,
-                        StartedAt = stepStartTime,
-                        CompletedAt = DateTime.UtcNow
-                    };
-
-                    executedSteps.Add(failedStepResult);
-
-                    if (!step.ContinueOnFailure)
-                    {
-                        return new MigrationOrchestrationResult
-                        {
-                            Success = false,
-                            OrchestrationId = orchestrationId,
-                            MigrationId = migrationId,
-                            ExecutedSteps = executedSteps,
-                            FailedStep = step.Name,
-                            ErrorMessage = ex.Message,
-                            StartedAt = startTime,
-                            CompletedAt = DateTime.UtcNow
-                        };
-                    }
+                    throw;
                 }
             }
 

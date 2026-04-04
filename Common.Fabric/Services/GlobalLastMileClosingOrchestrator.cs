@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -352,23 +352,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Critical failure in global closing workflow {GlobalClosingId}",
-                    globalClosingId);
-
-                result.Status = "FAILED";
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("GlobalLastMileClosing.Failed", new
-                {
-                    globalClosingId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -482,16 +467,8 @@ var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Ledger sync failed for global closing {GlobalClosingId}",
-                    globalClosingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -567,16 +544,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: ULL broadcast failed for global closing {GlobalClosingId}",
-                    globalClosingId);
-
-                broadcastResult.Success = false;
-                broadcastResult.ErrorMessage = ex.Message;
-                broadcastResult.CompletedAt = DateTime.UtcNow;
-                broadcastResult.Duration = broadcastResult.CompletedAt - broadcastResult.StartedAt;
-
-                return broadcastResult;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -654,16 +623,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: GFO protocol failed for global closing {GlobalClosingId}",
-                    globalClosingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -997,16 +958,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Escrow conclusion failed for global closing {GlobalClosingId}",
-                    globalClosingId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1055,17 +1008,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Jurisdiction closing failed for {Jurisdiction}",
-                    jurisdiction);
-
-                jurisdictionResult.Status = "FAILED";
-                jurisdictionResult.Success = false;
-                jurisdictionResult.ErrorMessage = ex.Message;
-                jurisdictionResult.CompletedAt = DateTime.UtcNow;
-                jurisdictionResult.Duration = jurisdictionResult.CompletedAt - jurisdictionResult.StartedAt;
-
-                return jurisdictionResult;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1098,11 +1042,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                return new GlobalClosingLickAuthenticationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1142,12 +1083,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                operation.Success = false;
-                operation.ErrorMessage = ex.Message;
-                operation.CompletedAt = DateTime.UtcNow;
-                operation.Duration = operation.CompletedAt - operation.StartedAt;
-
-                return operation;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1712,16 +1649,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Release workflow {WorkflowId} failed",
-                    workflowId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1828,14 +1757,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Four-signatory notarization {NotarizationId} failed",
-                    notarizationId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1939,9 +1862,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL_LAST_MILE_CLOSING: Failed to retrieve global SSI");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -2170,14 +2091,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: Comprehensive trace documentation {TraceId} failed",
-                    traceId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -2416,14 +2331,8 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_LAST_MILE_CLOSING: KIP Report Pack {KIPId} generation failed",
-                    kipId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

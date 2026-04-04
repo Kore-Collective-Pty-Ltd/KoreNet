@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -479,14 +479,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to change mode for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "MODE_CHANGE_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -581,14 +575,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to escalate KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "ESCALATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -672,14 +660,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to issue posting demand for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "POSTING_DEMAND_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -764,14 +746,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to prepare withdrawal for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "WITHDRAWAL_PREP_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -856,14 +832,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to escalate to treasury for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "TREASURY_ESCALATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -952,14 +922,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to prepare regulator brief for KoreId {KoreId}",
-                    request.KoreId);
-
-                result.Success = false;
-                result.ErrorCode = "REGULATOR_BRIEF_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1006,14 +970,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to evaluate rules for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "RULE_EVALUATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1142,11 +1100,7 @@ namespace Common.Fabric.Services.LedgerAssertion
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SENTINEL_ENFORCEMENT: Failed to monitor SLA compliance");
-
-                result.Success = false;
-                result.ErrorCode = "MONITOR_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -1222,14 +1176,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to analyze patterns for bank {BankSwift}",
-                    bankSwift);
-
-                result.Success = false;
-                result.ErrorCode = "PATTERN_ANALYSIS_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -1300,14 +1248,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SENTINEL_ENFORCEMENT: Failed to acknowledge human gate for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "HUMAN_GATE_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

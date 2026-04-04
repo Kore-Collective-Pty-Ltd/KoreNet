@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -167,11 +167,7 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating KoreVault");
-            return new VaultCreationResult
-            {
-                Success = false,
-                Reason = $"Vault creation failed: {ex.Message}"
-            };
+            throw;
         }
     }
 

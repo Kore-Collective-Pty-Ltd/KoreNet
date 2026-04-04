@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -261,8 +261,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error syncing and initializing vault {VaultId}", vaultId);
-                await _auditTrail.LogAsync("VaultSyncInitializeError", new { vaultId, error = ex.Message });
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -384,8 +383,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error configuring bridge for vault {VaultId}", request.VaultId);
-                await _auditTrail.LogAsync("BridgeConfigurationError", new { vaultId = request.VaultId, error = ex.Message });
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -447,8 +445,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating proof of funds pack for vault {VaultId}", vaultId);
-                await _auditTrail.LogAsync("ProofOfFundsPackGenerationError", new { vaultId, error = ex.Message });
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
     

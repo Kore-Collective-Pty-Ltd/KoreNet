@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -145,12 +145,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate hologram for {TransactionId}", transactionId);
-                return new HologramResult
-                {
-                    Success = false,
-                    HologramId = hologramId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -184,12 +179,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get hologram {HologramId}", hologramId);
-                return new HologramResult
-                {
-                    Success = false,
-                    HologramId = hologramId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -229,12 +219,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get regulator matrix for {TransactionId}", transactionId);
-                return new RegulatorMatrixResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -255,12 +240,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get compliance status for {TransactionId}", transactionId);
-                return new ComplianceStatusResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

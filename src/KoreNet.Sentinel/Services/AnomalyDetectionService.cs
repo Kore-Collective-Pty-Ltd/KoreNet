@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -89,11 +89,7 @@ public class AnomalyDetectionService : IAnomalyDetectionService
         catch (Exception ex)
         {
             _logger.LogError(ex, "SENTINEL_ANOMALY: Failed to detect anomalies for transaction {TransactionId}", request.TransactionId);
-
-            result.Success = false;
-            result.ErrorCode = "DETECTION_FAILED";
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -158,18 +158,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Sentinel prune job {PruneJobId} failed", result.PruneJobId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-
-                await _auditTrail.LogAsync("SentinelPruneFailed", new
-                {
-                    result.PruneJobId,
-                    error = ex.Message,
-                    request.RequestedBy
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -223,9 +212,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Sentinel prune preview failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -307,9 +294,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KRPT anomaly review failed for operator {OperatorId}", operatorId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -432,10 +417,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to prune operator {OperatorId}", op.OperatorId);
-                action.Success = false;
-                action.ErrorMessage = ex.Message;
-                action.CompletedAt = DateTime.UtcNow;
-                return action;
+                throw;
             }
         }
 

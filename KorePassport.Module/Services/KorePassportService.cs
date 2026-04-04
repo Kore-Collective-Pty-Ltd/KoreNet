@@ -1,4 +1,4 @@
-using Common.Fabric.Models;
+﻿using Common.Fabric.Models;
 using Common.Fabric.Services;
 
 namespace KorePassport.Module.Services;
@@ -78,11 +78,7 @@ public class KorePassportService : IKorePassportService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating passport for entity");
-            return new PassportCreationResult
-            {
-                Success = false,
-                Message = $"Error creating passport: {ex.Message}"
-            };
+            throw;
         }
     }
     
@@ -139,11 +135,7 @@ public class KorePassportService : IKorePassportService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error enriching passport");
-            return new PassportEnrichmentResult
-            {
-                Success = false,
-                Message = $"Enrichment error: {ex.Message}"
-            };
+            throw;
         }
     }
 }

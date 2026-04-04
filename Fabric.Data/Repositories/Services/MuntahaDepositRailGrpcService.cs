@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -175,12 +175,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to parse Muntaha balance response");
-                return new MuntahaBalanceResponse
-                {
-                    Success = false,
-                    Error = $"Parse error: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -234,13 +230,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to parse Muntaha status response");
-                return new MuntahaStatusResponse
-                {
-                    Success = false,
-                    Uetr = request.Uetr,
-                    Error = $"Parse error: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -295,15 +286,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to parse Muntaha {Stage} response", stage);
-                return new MuntahaStageResponse
-                {
-                    Success = false,
-                    Operation = stage,
-                    Uetr = uetr,
-                    Error = $"Parse error: {ex.Message}",
-                    Timestamp = DateTime.UtcNow.ToString("O")
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -370,14 +354,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to parse Muntaha full deposit response");
-                return new MuntahaFullDepositResponse
-                {
-                    Success = false,
-                    Uetr = uetr,
-                    Error = $"Parse error: {ex.Message}",
-                    Timestamp = DateTime.UtcNow.ToString("O")
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -400,13 +378,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to parse Muntaha record receipt response");
-                return new MuntahaRecordReceiptResponse
-                {
-                    Success = false,
-                    Uetr = uetr,
-                    Error = $"Parse error: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

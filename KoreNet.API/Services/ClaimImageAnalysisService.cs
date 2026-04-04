@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -63,12 +63,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error analyzing claim image for claim {ClaimId}", request.ClaimId);
-                return new ClaimImageAnalysisResult
-                {
-                    Success = false,
-                    ClaimId = request.ClaimId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

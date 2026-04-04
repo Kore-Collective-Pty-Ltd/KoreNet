@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -248,19 +248,7 @@ namespace Common.Fabric.Genesis.Reconcile
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Genesis Reconcile trigger for run {RunId}", runId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.ErrorCode = "TRIGGER_PROCESSING_ERROR";
-
-                await _auditTrail.LogAsync("Genesis.Reconcile.TriggerFailed", new
-                {
-                    RunId = runId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -553,19 +541,7 @@ namespace Common.Fabric.Genesis.Reconcile
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing Genesis Reconcile for run {RunId}", runId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.ErrorCode = "EXECUTION_ERROR";
-
-                await _auditTrail.LogAsync("Genesis.Reconcile.ExecutionFailed", new
-                {
-                    RunId = runId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
