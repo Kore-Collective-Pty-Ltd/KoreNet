@@ -144,16 +144,6 @@ spec:
 
                   key: paylockx-api-key
 
-            - name: MessageBus__Password
-
-              valueFrom:
-
-                secretKeyRef:
-
-                  name: korenet-secrets
-
-                  key: rabbitmq-password
-
           livenessProbe:
 
             failureThreshold: 3
