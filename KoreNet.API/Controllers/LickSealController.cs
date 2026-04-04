@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Security.Cryptography;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -76,7 +76,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK seal failed for TransferId={TransferId}", request.TransferId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -105,7 +105,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { success = false, error = ex.Message });
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -127,12 +127,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error registering instrument");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
+                throw;
             }
         }
 
@@ -169,7 +164,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting instrument {InstrumentId}", instrumentId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to execute operation");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -94,7 +94,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to execute batch operations");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -132,7 +132,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to process payment");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -151,7 +151,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get payment status for {PaymentId}", paymentId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to initiate settlement");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -207,7 +207,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get settlement status for {SettlementId}", settlementId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -245,7 +245,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to create escrow");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -277,7 +277,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to release escrow {EscrowId}", escrowId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -305,7 +305,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to authenticate");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to validate multi-signature");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -352,7 +352,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get system dashboard");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -371,7 +371,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to get system health");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -390,7 +390,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to trace transaction {TransactionId}", transactionId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -426,7 +426,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to validate compliance");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -448,7 +448,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to generate compliance report");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -484,7 +484,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to reconcile");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -508,7 +508,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to batch reconcile");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -544,7 +544,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to broadcast to ULL");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 
@@ -580,7 +580,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL API: Failed to orchestrate workflow");
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

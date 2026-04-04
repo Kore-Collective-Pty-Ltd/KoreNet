@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -138,13 +138,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating payment intent: {CorrelationId}", correlationId);
-                return StatusCode(500, new TreasuryCryptoErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "CREATION_ERROR",
-                    Message = $"Error creating payment intent: {ex.Message}",
-                    CorrelationId = correlationId
-                });
+                throw;
             }
         }
 
@@ -239,13 +233,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing approval for {CorrelationId}", correlationId);
-                return StatusCode(500, new TreasuryCryptoErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "APPROVAL_ERROR",
-                    Message = $"Error processing approval: {ex.Message}",
-                    CorrelationId = correlationId
-                });
+                throw;
             }
         }
 
@@ -329,13 +317,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing payment intent: {CorrelationId}", correlationId);
-                return StatusCode(500, new TreasuryCryptoErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "EXECUTION_ERROR",
-                    Message = $"Error executing payment intent: {ex.Message}",
-                    CorrelationId = correlationId
-                });
+                throw;
             }
         }
 
@@ -400,13 +382,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting status for {CorrelationId}", correlationId);
-                return StatusCode(500, new TreasuryCryptoErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "STATUS_ERROR",
-                    Message = $"Error getting status: {ex.Message}",
-                    CorrelationId = correlationId
-                });
+                throw;
             }
         }
 
@@ -526,13 +502,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating audit pack for {CorrelationId}", correlationId);
-                return StatusCode(500, new TreasuryCryptoErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "AUDIT_ERROR",
-                    Message = $"Error generating audit pack: {ex.Message}",
-                    CorrelationId = correlationId
-                });
+                throw;
             }
         }
     

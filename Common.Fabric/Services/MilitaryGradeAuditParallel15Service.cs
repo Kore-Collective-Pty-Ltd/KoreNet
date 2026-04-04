@@ -1,4 +1,4 @@
-// MilitaryGradeAuditParallel15Service.cs
+﻿// MilitaryGradeAuditParallel15Service.cs
 // Version 77.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all audit operations - Repeat 15x
 
@@ -272,10 +272,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Military-grade audit failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -347,10 +344,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Full parallel 15 audit failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

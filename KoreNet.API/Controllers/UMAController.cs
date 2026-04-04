@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -80,12 +80,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to resolve UMA address {UmaAddress}", umaAddress);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -114,12 +109,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate UMA address {UmaAddress}", umaAddress);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -179,12 +169,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create UMA payment request");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -236,12 +221,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute UMA payment {PaymentId}", execution.PaymentId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -268,12 +248,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get UMA payment status {PaymentId}", paymentId);
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -317,12 +292,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify UMA compliance");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -366,12 +336,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process Travel Rule");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -405,12 +370,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get UMA health");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -438,12 +398,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get UMA metrics");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 
@@ -487,12 +442,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast UMA event");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Internal server error",
-                    traceId
-                });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -109,11 +109,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation directive execution failed");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "An internal error occurred while executing the reconciliation directive."
-                });
+                throw;
             }
         }
 
@@ -161,7 +157,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation Phase 1 extraction failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred during portfolio extraction." });
+                throw;
             }
         }
 
@@ -210,7 +206,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation Phase 2 reconciliation failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred during reconciliation." });
+                throw;
             }
         }
 
@@ -257,7 +253,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation Phase 3 visibility enforcement failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred during visibility enforcement." });
+                throw;
             }
         }
 
@@ -300,7 +296,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation Phase 4 compliance clarification failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred during compliance clarification." });
+                throw;
             }
         }
 
@@ -346,7 +342,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation Phase 5 evidence pack generation failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred during evidence pack generation." });
+                throw;
             }
         }
 
@@ -397,7 +393,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SA Reconciliation metrics query failed");
-                return StatusCode(500, new { success = false, error = "An internal error occurred while fetching metrics." });
+                throw;
             }
         }
 

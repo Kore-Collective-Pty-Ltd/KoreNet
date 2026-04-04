@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -236,10 +236,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW: Critical failure in Omega KESF escrow execution");
-                result.Success = false;
-                result.ErrorMessage = $"Critical failure: {ex.Message}";
-                await ExecuteRollbackAsync(result, ex.Message, ct);
-                return result;
+                throw;
             }
         }
 
@@ -363,7 +360,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 1: Pre-execution validation failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -422,7 +419,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 2: Escrow contract generation failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -456,7 +453,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 3: Treasury fund reservation failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -519,7 +516,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 4: Bank payment instruction composition failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -596,7 +593,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 5: Dual sign-off and SWIFT dispatch failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -645,7 +642,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 6: UETR attachment and audit update failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -683,7 +680,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 7: Bank credit confirmation monitoring failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -747,7 +744,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA ESCROW Step 8: Multisig release and portal visibility failed");
-                return new StepResult { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 

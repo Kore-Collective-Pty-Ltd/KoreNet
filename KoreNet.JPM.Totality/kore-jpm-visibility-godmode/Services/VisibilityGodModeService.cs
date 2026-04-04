@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -78,12 +78,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get visibility for {TransactionId}", transactionId);
-                return new VisibilityResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -125,12 +120,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to set visibility level for {TransactionId}", transactionId);
-                return new VisibilityResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -168,11 +158,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to search transactions");
-                return new VisibilitySearchResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -213,12 +199,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get timeline for {TransactionId}", transactionId);
-                return new VisibilityTimelineResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -261,11 +242,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get aggregate visibility");
-                return new VisibilityAggregateResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -313,12 +290,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to export visibility data {ExportId}", exportId);
-                return new VisibilityExportResult
-                {
-                    Success = false,
-                    ExportId = exportId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

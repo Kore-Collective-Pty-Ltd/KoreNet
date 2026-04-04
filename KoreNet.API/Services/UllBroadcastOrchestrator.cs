@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -119,12 +119,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ULL broadcast failed: {KoreId}", request.KoreId);
-                
-                result.Status = "failed";
-                result.Success = false;
-                result.Errors.Add($"ULL broadcast failed: {ex.Message}");
-
-                return result;
+                throw;
             }
         }
 

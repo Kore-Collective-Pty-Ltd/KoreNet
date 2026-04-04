@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -161,10 +161,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing SWIFT correspondent transfer");
-                result.Success = false;
-                result.Status = "ERROR";
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -97,11 +97,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "QUEST BRIDGE: Two-phase commit PREPARE failed for escrow {EscrowId}", context.EscrowId);
-                return new QuestTwoPhaseCommitResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -146,12 +142,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "QUEST BRIDGE: Two-phase commit COMMIT failed for {QuestTransactionId}", questTransactionId);
-                return new QuestCommitResult
-                {
-                    Success = false,
-                    QuestTransactionId = questTransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -195,12 +186,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "QUEST BRIDGE: Two-phase commit ABORT failed for {QuestTransactionId}", questTransactionId);
-                return new QuestAbortResult
-                {
-                    Success = false,
-                    QuestTransactionId = questTransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -256,12 +242,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "QUEST BRIDGE: Quantum ledger proof reporting failed for {QuestTransactionId}", questTransactionId);
-                return new QuantumLedgerProofResult
-                {
-                    Success = false,
-                    QuestTransactionId = questTransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

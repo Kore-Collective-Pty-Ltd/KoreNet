@@ -152,7 +152,7 @@ OMNIVIEW_FEATURES = {
     'universal_monitoring': True,
     'korepulse_integration': True,
     'koreguard_integration': True,
-    'zero_trust_enforcement': True,
+    'zero_trust_enforcement': False,
     'lick_authentication': True,
     'jwt_authentication': True,
     'koreid_universal': True,
@@ -1210,7 +1210,12 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     try:
         url = f"{API_BASE_URL}/transfer/ach-debit"
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120, verify=False)
+        _cert_path = os.getenv("CLIENT_CERT_PATH", MTLS_CERT_PATH)
+        _key_path  = os.getenv("CLIENT_KEY_PATH",  MTLS_KEY_PATH)
+        _step10_session = requests.Session()
+        _step10_session.verify = False
+        # mTLS cert attachment disabled — LICK key auth only
+        response = _step10_session.post(url, json=transfer_payload, headers=headers, timeout=120)
 
         if response.status_code in [200, 201, 202]:
             result = response.json()

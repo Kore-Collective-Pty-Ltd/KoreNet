@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -146,15 +146,7 @@ namespace Common.Fabric.DLT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate SASWITCH transaction: TxId={TxId}", request.TransactionId);
-                
-                return new SASWITCHTransactionResult
-                {
-                    TransactionId = request.TransactionId,
-                    Status = "FAILED",
-                    StatusCode = "SYSTEM_ERROR",
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

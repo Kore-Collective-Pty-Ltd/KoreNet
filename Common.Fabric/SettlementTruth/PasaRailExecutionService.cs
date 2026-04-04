@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -778,11 +778,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit to {Gateway}", gateway.GatewayName);
-                return new RailSubmissionResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

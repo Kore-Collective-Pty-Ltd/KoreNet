@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create callable surety bond");
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -103,7 +103,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create promissory bond");
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute drawdown stage {StageType} for bond {BondId}", stageType, bondId);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -165,7 +165,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate dispute resolution for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -198,7 +198,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate PDF certificate for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -231,7 +231,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Lloyd's policy PDF for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -264,7 +264,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Kore Collective certificate PDF for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 
@@ -378,7 +378,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create bonds for Groenewald-Kweekkraal Trust");
-                return StatusCode(500, new { success = false, error = "Internal server error" });
+                throw;
             }
         }
 

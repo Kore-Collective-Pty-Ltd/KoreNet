@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -101,7 +101,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process Benjii request");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
     }

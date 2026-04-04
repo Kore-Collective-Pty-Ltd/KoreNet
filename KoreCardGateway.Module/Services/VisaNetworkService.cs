@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Configuration;
+﻿using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -98,13 +98,7 @@ public class VisaNetworkService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa authorization for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -148,13 +142,7 @@ public class VisaNetworkService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa capture for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -199,13 +187,7 @@ public class VisaNetworkService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa refund for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -240,13 +222,7 @@ public class VisaNetworkService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing Visa void for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

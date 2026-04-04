@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -241,15 +241,8 @@ namespace KoreNet.Artifacts.Generators
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate technician pack for {OperationRef}",
-                    SanitizeForLog(request.OperationReference));
-
-                return new TechnicianPackResult
-                {
-                    Success = false,
-                    ErrorCode = "PACK_GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate technician pack for {OperationRef}");
+                throw;
             }
         }
 

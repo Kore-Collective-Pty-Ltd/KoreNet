@@ -1,4 +1,4 @@
-using Microsoft.Identity.Client;
+﻿using Microsoft.Identity.Client;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -126,11 +126,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Azure AD token validation failed");
-                return new SsoAuthenticationResult
-                {
-                    Success = false,
-                    ErrorMessage = "Invalid Azure AD token"
-                };
+                throw;
             }
         }
 

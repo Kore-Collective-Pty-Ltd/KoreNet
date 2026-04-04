@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -174,11 +174,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error registering Investec account for {EntityName}", request.EntityName);
-                return new AccountRegistrationResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

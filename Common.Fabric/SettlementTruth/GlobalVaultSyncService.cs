@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -274,10 +274,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Global vault sync failed for {KoreId}", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -341,10 +338,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Ledger sync failed for {KoreId}", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -521,11 +515,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to sync vault {VaultId}", vault.VaultId);
-                status.Success = false;
-                status.ErrorMessage = ex.Message;
-                status.CompletedAt = DateTime.UtcNow;
-                return status;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -575,11 +566,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to sync sub-vault {VaultId}", subVault.VaultId);
-                status.Success = false;
-                status.ErrorMessage = ex.Message;
-                status.CompletedAt = DateTime.UtcNow;
-                return status;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -626,11 +614,8 @@ namespace Common.Fabric.SettlementTruth
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to sync ledger {Ledger}", ledger);
-                status.Success = false;
-                status.ErrorMessage = ex.Message;
-                status.CompletedAt = DateTime.UtcNow;
-                return status;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

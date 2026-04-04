@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -202,13 +202,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TronTransactionError", new { error = ex.Message, toAddress, amount });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -585,13 +579,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("OvexBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -729,13 +717,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("OvexTransactionError", new { error = ex.Message, currency, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -982,13 +964,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SpectroTransactionError", new { error = ex.Message, currency, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -1107,13 +1083,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TronBroadcastException", new { error = ex.Message });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -1268,11 +1238,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1351,13 +1317,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("DirectUsdtErc20TransferError", new { error = ex.Message, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = $"Direct USDT ERC20 transfer failed: {ex.Message}",
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -1646,13 +1606,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BinanceBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -1807,13 +1761,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("OKXBitcoinInternalTransferException", new { error = ex.Message, currency, amount });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -1944,13 +1892,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VALRBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -2097,13 +2039,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultToOKXInternalTransferException", new { error = ex.Message, currency, amount });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -2180,13 +2116,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultToOKXUSDTTransferException", new { error = ex.Message, currency = "USDT", amount });
-                return new BlockchainTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionId = string.Empty
-                };
+                throw;
             }
         }
 
@@ -2251,14 +2181,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("USDTPairingDissolutionException", new { error = ex.Message, pairingId, vaultId, amount });
-                return new PairingDissolutionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    PairingId = pairingId,
-                    VaultId = vaultId
-                };
+                throw;
             }
         }
 
@@ -2324,14 +2247,7 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("MasterVaultSyncException", new { error = ex.Message, vaultId, dissolutionIds });
-                return new MasterSyncResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    VaultId = vaultId,
-                    MasterVaultId = "KV-MASTER-EUR-500B"
-                };
+                throw;
             }
         }
 

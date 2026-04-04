@@ -1,4 +1,4 @@
-// KoreChainParallel15BridgeService.cs
+﻿// KoreChainParallel15BridgeService.cs
 // Version 77.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all blockchain operations - Repeat 15x
 
@@ -226,10 +226,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Cross-chain transfer failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -327,10 +324,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Parallel 15 bridge operations failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

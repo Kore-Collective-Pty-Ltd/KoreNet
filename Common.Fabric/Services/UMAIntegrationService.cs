@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -353,12 +353,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to resolve UMA address {UmaAddress}", umaAddress);
-                return new UMAAddressResolutionResult
-                {
-                    Success = false,
-                    UmaAddress = umaAddress,
-                    TraceId = traceId
-                };
+                throw;
             }
         }
 
@@ -491,14 +486,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create UMA payment request");
-                return new UMAPaymentResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Status = "ERROR",
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -569,14 +557,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process UMA payment {PaymentId}", paymentId);
-                return new UMAPaymentResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Status = "ERROR",
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

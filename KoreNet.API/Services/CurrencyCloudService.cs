@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using global::Common.Fabric.Audit;
 
@@ -164,7 +164,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error authenticating with Currency Cloud");
-                return new CurrencyCloudAuthResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -208,7 +208,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Currency Cloud balances");
-                return new CurrencyCloudBalanceResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -244,7 +244,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Currency Cloud balance for {Currency}", currency);
-                return new CurrencyCloudBalanceResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -288,7 +288,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Currency Cloud quote");
-                return new CurrencyCloudQuoteResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -365,7 +365,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Currency Cloud conversion");
-                return new CurrencyCloudConversionResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -468,7 +468,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Currency Cloud beneficiary");
-                return new CurrencyCloudBeneficiaryResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -553,16 +553,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating Currency Cloud payment");
-
-                await _auditTrail.LogAsync("CurrencyCloudPaymentError", new
-                {
-                    beneficiaryId = request.BeneficiaryId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message
-                });
-
-                return new CurrencyCloudTransferResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
     }

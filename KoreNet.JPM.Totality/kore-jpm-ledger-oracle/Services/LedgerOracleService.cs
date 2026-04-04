@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -94,12 +94,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to post ledger entry {EntryId}", entryId);
-                return new LedgerEntryResult
-                {
-                    Success = false,
-                    EntryId = entryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -164,12 +159,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to post dual entry {DualEntryId}", dualEntryId);
-                return new DualEntryResult
-                {
-                    Success = false,
-                    DualEntryId = dualEntryId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -220,12 +210,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to query ledger for account {AccountId}", query.AccountId);
-                return new LedgerQueryResult
-                {
-                    Success = false,
-                    AccountId = query.AccountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -271,12 +256,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get balance for account {AccountId}", accountId);
-                return new LedgerBalanceResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -331,12 +311,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate statement {StatementId}", statementId);
-                return new LedgerStatementResult
-                {
-                    Success = false,
-                    StatementId = statementId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -384,12 +359,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to place hold {HoldId}", holdId);
-                return new LedgerHoldResult
-                {
-                    Success = false,
-                    HoldId = holdId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -443,12 +413,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release hold {HoldId}", holdId);
-                return new LedgerHoldResult
-                {
-                    Success = false,
-                    HoldId = holdId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

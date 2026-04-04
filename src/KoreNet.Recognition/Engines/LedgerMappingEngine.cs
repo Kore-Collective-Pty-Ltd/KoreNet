@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -174,15 +174,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create ledger mapping for VaultId: {VaultId}",
-                    SanitizeForLog(request.VaultId));
-
-                return new LedgerMappingResult
-                {
-                    Success = false,
-                    ErrorCode = "CREATE_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to create ledger mapping for VaultId: {VaultId}");
+                throw;
             }
         }
 
@@ -285,15 +278,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update ledger mapping {MappingId}",
-                    SanitizeForLog(mappingId));
-
-                return new LedgerMappingResult
-                {
-                    Success = false,
-                    ErrorCode = "UPDATE_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to update ledger mapping {MappingId}");
+                throw;
             }
         }
 

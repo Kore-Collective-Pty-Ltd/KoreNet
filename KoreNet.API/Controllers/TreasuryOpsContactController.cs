@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -86,20 +86,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.InitiateOutreachError", new
-                {
-                    request.Country,
-                    request.InstitutionName,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -175,20 +162,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.RegisterContactError", new
-                {
-                    registration.Country,
-                    registration.InstitutionName,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -262,19 +236,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.VerifyContactError", new
-                {
-                    request.ContactId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -347,19 +309,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.EscalateOutreachError", new
-                {
-                    request.OutreachId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -431,19 +381,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.MarkOpsRiskError", new
-                {
-                    request.ContactId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -516,19 +454,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.ProcessResponseError", new
-                {
-                    request.OutreachId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -568,12 +494,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -601,12 +522,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -634,12 +550,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -667,12 +578,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -700,12 +606,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -731,12 +632,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -770,12 +666,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -812,12 +703,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -877,12 +763,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -952,19 +833,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TreasuryOpsContact.SentinelNotificationError", new
-                {
-                    request.ContactId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new TreasuryOpsErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
     

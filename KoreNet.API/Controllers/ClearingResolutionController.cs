@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -81,18 +81,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.ExecuteError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -140,18 +129,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.IdentifyStuckError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -200,19 +178,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.ClassifyDelayError", new
-                {
-                    transactionReference,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -286,19 +252,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.GenerateOpsInstructionError", new
-                {
-                    request.TransactionReference,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -363,19 +317,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.EscalateError", new
-                {
-                    transactionReference,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -447,19 +389,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.ConfirmCreditError", new
-                {
-                    request.TransactionReference,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -518,19 +448,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.ReportError", new
-                {
-                    resolutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
@@ -572,18 +490,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ClearingResolution.AutoExecuteError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new ClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
     

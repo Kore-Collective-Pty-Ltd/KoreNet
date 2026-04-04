@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -234,13 +234,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA settlement failed {SettlementId}", settlementId);
-                return new UMASettlementResult
-                {
-                    Success = false,
-                    SettlementId = settlementId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -281,14 +275,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA address verification failed for {UmaAddress}", umaAddress);
-                return new UMAVerificationResult
-                {
-                    Success = false,
-                    UmaAddress = umaAddress,
-                    DealId = dealId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -385,13 +372,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA treasury booking failed {BookingId}", bookingId);
-                return new UMATreasuryResult
-                {
-                    Success = false,
-                    BookingId = bookingId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -433,13 +414,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA beneficiary resolution failed for {UmaAddress}", umaAddress);
-                return new UMABeneficiaryResult
-                {
-                    Success = false,
-                    UmaAddress = umaAddress,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -564,13 +539,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA escrow creation failed {EscrowId}", escrowId);
-                return new UMAEscrowResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -646,13 +615,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA escrow release failed {EscrowId}", escrowId);
-                return new UMAEscrowReleaseResult
-                {
-                    Success = false,
-                    EscrowId = escrowId,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -753,13 +716,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA ecosystem broadcast failed for {EventType}", eventData.EventType);
-                return new UMABroadcastResult
-                {
-                    Success = false,
-                    EventType = eventData.EventType,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -805,13 +762,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UMA ecosystem health check failed");
-                return new UMAEcosystemHealthResult
-                {
-                    Success = false,
-                    IsHealthy = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -884,12 +835,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Genesis Celestial Quantum State check failed");
-                return new GenesisQuantumStateResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -920,12 +866,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Genesis Celestial Quantum State initialization failed");
-                return new GenesisQuantumStateResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

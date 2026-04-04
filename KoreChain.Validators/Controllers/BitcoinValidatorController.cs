@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using KoreChain.Validators.Services;
 using KoreChain.Validators.Types;
 
@@ -164,7 +164,7 @@ namespace KoreChain.Validators.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { error = ex.Message, success = false });
+                throw;
             }
         }
     }

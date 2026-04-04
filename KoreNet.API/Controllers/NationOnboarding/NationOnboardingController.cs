@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -188,7 +188,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Country application submission failed");
-                return StatusCode(500, new NationApplicationResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
@@ -346,7 +346,7 @@ namespace KoreNet.API.Controllers.NationOnboarding
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Kingdom application submission failed");
-                return StatusCode(500, new NationApplicationResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 

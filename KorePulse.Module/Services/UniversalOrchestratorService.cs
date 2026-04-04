@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -210,7 +210,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error analyzing with AI");
-            return new AIAnalysisResult { Success = false, Error = ex.Message };
+            throw;
         }
     }
 
@@ -270,7 +270,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error managing escrow");
-            return new EscrowResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -300,7 +300,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error analyzing symbolic");
-            return new SymbolicResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -360,7 +360,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing real-time operation");
-            return new KoreNowResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -390,7 +390,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error optimizing route");
-            return new RouterResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -71,7 +71,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KoreChain anchor failed for TransferId={TransferId}", request.TransferId);
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

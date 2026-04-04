@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -106,12 +106,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initialize APO state for {TransactionId}", transactionId);
-                return new APOStateResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -147,12 +142,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get APO state for {TransactionId}", transactionId);
-                return new APOStateResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -239,12 +229,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to transition APO state for {TransactionId}", transactionId);
-                return new APOStateResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

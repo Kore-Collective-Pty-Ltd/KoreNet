@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Azure.AI.OpenAI;
@@ -105,12 +105,7 @@ public class AIEnhancementService : IAIEnhancementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "AI enhancement failed: {Message}", ex.Message);
-            return new AIEnhancementResult
-            {
-                Success = false,
-                Message = $"AI enhancement error: {ex.Message}",
-                EnhancedData = parameters
-            };
+            throw;
         }
     }
 }

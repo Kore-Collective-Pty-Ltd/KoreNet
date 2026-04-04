@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -121,13 +121,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to establish legal ownership for {KoreId}", request.KoreId);
-                return new LegalOwnershipResult
-                {
-                    Success = false,
-                    KoreId = request.KoreId,
-                    IsEstablished = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -195,13 +189,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify legal ownership for {KoreId}", koreId);
-                return new LegalOwnershipResult
-                {
-                    Success = false,
-                    KoreId = koreId,
-                    IsEstablished = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -276,11 +264,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to transfer ownership for {KoreId}", request.KoreId);
-                return new OwnershipTransferResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
     }

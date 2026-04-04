@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -218,12 +218,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KIP Payment execution failed for {PaymentId}", paymentId);
-                return new KipPaymentExecutionResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -305,11 +300,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Global resync failed");
-                return new GlobalKipResyncResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

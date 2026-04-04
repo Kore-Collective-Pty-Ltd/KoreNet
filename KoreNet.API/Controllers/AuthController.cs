@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -95,7 +95,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during login for {Email}", request.Email);
-                return StatusCode(500, new { success = false, error = "Login failed due to server error" });
+                throw;
             }
         }
 
@@ -195,7 +195,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating activation token");
-                return BadRequest(new { success = false, error = "Invalid activation token" });
+                throw;
             }
         }
 
@@ -327,7 +327,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error completing activation");
-                return BadRequest(new { success = false, error = "Failed to complete activation" });
+                throw;
             }
         }
 

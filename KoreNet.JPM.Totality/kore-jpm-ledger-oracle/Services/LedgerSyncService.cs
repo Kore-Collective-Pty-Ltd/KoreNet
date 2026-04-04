@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -70,13 +70,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sync ledger {LedgerId}", ledgerId);
-                return new SyncResult
-                {
-                    LedgerId = ledgerId,
-                    Status = "FAILED",
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

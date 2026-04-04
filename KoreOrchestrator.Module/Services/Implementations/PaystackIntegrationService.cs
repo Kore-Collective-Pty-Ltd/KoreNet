@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Common.Fabric.Payments;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -144,19 +144,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating Paystack payment: {Reference}", reference);
-            
-            await _auditTrail.LogAsync("PaystackPaymentOrchestrationError", new
-            {
-                reference,
-                Error = ex.Message
-            });
-
-            return new PaystackOrchestrationResult
-            {
-                Success = false,
-                Message = $"Orchestration error: {ex.Message}",
-                Reference = reference
-            };
+            throw;
         }
     }
 
@@ -200,12 +188,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating Paystack payment verification: {Reference}", reference);
-            return new PaystackOrchestrationResult
-            {
-                Success = false,
-                Message = $"Verification error: {ex.Message}",
-                Reference = reference
-            };
+            throw;
         }
     }
 
@@ -312,11 +295,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating Paystack transfer");
-            return new PaystackOrchestrationResult
-            {
-                Success = false,
-                Message = $"Transfer error: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -407,13 +386,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating Paystack bulk transfer");
-            return new PaystackBulkOrchestrationResult
-            {
-                Success = false,
-                Message = $"Bulk transfer error: {ex.Message}",
-                TotalTransfers = transfers.Count,
-                FailedTransfers = transfers.Count
-            };
+            throw;
         }
     }
 
@@ -469,11 +442,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating virtual account creation: {CustomerId}", customerId);
-            return new PaystackOrchestrationResult
-            {
-                Success = false,
-                Message = $"Virtual account creation error: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -527,11 +496,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error orchestrating webhook processing: {EventType}", eventType);
-            return new PaystackOrchestrationResult
-            {
-                Success = false,
-                Message = $"Webhook processing error: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -567,11 +532,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting payment status: {Reference}", reference);
-            return new PaystackStatusResult
-            {
-                Success = false,
-                Reference = reference
-            };
+            throw;
         }
     }
 
@@ -639,11 +600,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error reconciling Paystack payments");
-            return new PaystackReconciliationResult
-            {
-                Success = false,
-                Message = $"Reconciliation error: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -697,10 +654,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating Paystack payment report");
-            return new PaystackReportResult
-            {
-                Success = false
-            };
+            throw;
         }
     }
 
@@ -740,12 +694,7 @@ public class PaystackIntegrationService : IPaystackIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating compliance: {TransactionId}", transactionId);
-            return new PaystackComplianceResult
-            {
-                Success = false,
-                Message = $"Compliance validation error: {ex.Message}",
-                IsCompliant = false
-            };
+            throw;
         }
     }
 }

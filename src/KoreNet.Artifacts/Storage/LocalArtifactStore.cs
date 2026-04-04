@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
@@ -127,12 +127,8 @@ public class LocalArtifactStore : IArtifactStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to store artifact {Name}", artifactName);
-            return new ArtifactStorageResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -72,13 +72,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute Hummingbird trace for {TransactionId}", transactionId);
-                return new TraceResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -120,13 +114,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute SniffSniff trace for {TransactionId}", transactionId);
-                return new TraceResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -166,13 +154,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute Deep Ledger trace for {TransactionId}", transactionId);
-                return new TraceResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -300,13 +282,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute Downstream trace for {TransactionId}", transactionId);
-                return new TraceResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -335,12 +311,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get all traces for {TransactionId}", transactionId);
-                return new AllTracesResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -379,13 +350,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to compare traces");
-                return new TraceComparisonResult
-                {
-                    Success = false,
-                    TransactionId1 = transactionId1,
-                    TransactionId2 = transactionId2,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

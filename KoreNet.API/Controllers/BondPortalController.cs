@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to authenticate client");
-                return StatusCode(500, new { success = false, error = "Authentication failed" });
+                throw;
             }
         }
 
@@ -130,7 +130,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to search bonds");
-                return StatusCode(500, new { success = false, error = "Search failed" });
+                throw;
             }
         }
 
@@ -161,7 +161,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get bond details for {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Failed to retrieve bond details" });
+                throw;
             }
         }
 
@@ -210,7 +210,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to call bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond call failed" });
+                throw;
             }
         }
 
@@ -252,7 +252,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process insurance claim for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Insurance claim failed" });
+                throw;
             }
         }
 
@@ -294,7 +294,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process drawdown for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Drawdown failed" });
+                throw;
             }
         }
 
@@ -336,7 +336,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cede bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond cede failed" });
+                throw;
             }
         }
 
@@ -370,7 +370,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond verification failed" });
+                throw;
             }
         }
 
@@ -412,7 +412,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to tokenize bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond tokenization failed" });
+                throw;
             }
         }
 
@@ -455,7 +455,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trade bond tokens for {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond token trading failed" });
+                throw;
             }
         }
 
@@ -497,7 +497,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to return bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Bond return failed" });
+                throw;
             }
         }
 
@@ -523,7 +523,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get documents for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Failed to retrieve documents" });
+                throw;
             }
         }
 
@@ -564,7 +564,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to download {DocumentType} for bond {BondId}", documentType, bondId);
-                return StatusCode(500, new { success = false, error = "Document download failed" });
+                throw;
             }
         }
 
@@ -607,7 +607,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cash out tokens for bond {BondId}", bondId);
-                return StatusCode(500, new { success = false, error = "Token cash out failed" });
+                throw;
             }
         }
 
@@ -680,7 +680,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create KoreChain acquisition bond");
-                return StatusCode(500, new { success = false, error = "Bond creation failed" });
+                throw;
             }
         }
 

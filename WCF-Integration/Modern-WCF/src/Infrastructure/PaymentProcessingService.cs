@@ -1,4 +1,4 @@
-using KoreNet.WCF.Services;
+﻿using KoreNet.WCF.Services;
 using Microsoft.Extensions.Logging;
 using System.Text;
 
@@ -102,12 +102,7 @@ public class PaymentProcessingService : IPaymentProcessingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing payment");
-            return new PaymentResponse
-            {
-                Success = false,
-                Status = $"Error: {ex.Message}",
-                ProcessedAt = DateTime.UtcNow
-            };
+            throw;
         }
     }
     

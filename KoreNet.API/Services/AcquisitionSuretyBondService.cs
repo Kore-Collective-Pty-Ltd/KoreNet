@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Compliance;
@@ -290,11 +290,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create acquisition surety bond");
-                return new AcquisitionBondCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -438,11 +434,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to submit bond claim for {BondId}", request.BondId);
-                return new BondClaimResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -927,7 +919,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cede bond {BondId}", request.BondId);
-                return new BondCessionResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -974,7 +966,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to drawdown bond {BondId}", request.BondId);
-                return new BondDrawdownResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1025,7 +1017,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to call bond {BondId}", request.BondId);
-                return new BondCallResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1067,7 +1059,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to return bond {BondId}", request.BondId);
-                return new BondReturnResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1103,7 +1095,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cancel bond {BondId}", request.BondId);
-                return new BondCancellationResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1156,7 +1148,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify bond {BondId}", bondId);
-                return new BondVerificationResult { Success = false, Error = ex.Message, IsValid = false };
+                throw;
             }
         }
 
@@ -1190,7 +1182,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to tokenize bond {BondId}", request.BondId);
-                return new BondTokenizationResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1221,7 +1213,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trade bond tokens for {BondId}", request.BondId);
-                return new BondTokenTradeResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1266,7 +1258,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to cash out bond tokens for {BondId}", request.BondId);
-                return new BondTokenCashOutResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 

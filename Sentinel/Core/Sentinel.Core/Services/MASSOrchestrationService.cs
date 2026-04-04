@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -1322,7 +1322,8 @@ public class MASSOrchestrationService
         }
         catch (Exception ex)
         {
-            return new PreflightResult { Success = false, Error = ex.Message };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 
@@ -1344,7 +1345,8 @@ public class MASSOrchestrationService
         }
         catch (Exception ex)
         {
-            return new PostDeploymentResult { Success = false, Error = ex.Message };
+            _logger.LogError(ex, "Operation failed.");
+            throw;
         }
     }
 

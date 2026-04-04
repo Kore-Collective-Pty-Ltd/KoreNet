@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -128,15 +128,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate MT103-style narrative for {Reference}",
-                    SanitizeForLog(request.TransactionReference));
-
-                return new MtNarrativeResult
-                {
-                    Success = false,
-                    ErrorCode = "MT103_GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate MT103-style narrative for {Reference}");
+                throw;
             }
         }
 
@@ -198,15 +191,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate MT910-style narrative for {Reference}",
-                    SanitizeForLog(request.TransactionReference));
-
-                return new MtNarrativeResult
-                {
-                    Success = false,
-                    ErrorCode = "MT910_GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate MT910-style narrative for {Reference}");
+                throw;
             }
         }
 
@@ -259,15 +245,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate MT199-style narrative for {Reference}",
-                    SanitizeForLog(request.TransactionReference));
-
-                return new MtNarrativeResult
-                {
-                    Success = false,
-                    ErrorCode = "MT199_GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate MT199-style narrative for {Reference}");
+                throw;
             }
         }
 
@@ -328,15 +307,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate MT202-style narrative for {Reference}",
-                    SanitizeForLog(request.TransactionReference));
-
-                return new MtNarrativeResult
-                {
-                    Success = false,
-                    ErrorCode = "MT202_GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate MT202-style narrative for {Reference}");
+                throw;
             }
         }
 

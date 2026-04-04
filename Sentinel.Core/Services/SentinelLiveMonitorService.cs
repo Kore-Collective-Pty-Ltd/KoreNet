@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -309,9 +309,7 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error observing operation {OperationId}", request.OperationId);
-            result.Success = false;
-            result.ErrorMessage = ex.Message;
-            return result;
+            throw;
         }
     }
 
@@ -472,18 +470,7 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during recovery for condition {Condition}", request.Condition);
-            result.Success = false;
-            result.Status = RecoveryStatus.Failed;
-            result.ErrorMessage = ex.Message;
-            result.CompletedAt = DateTime.UtcNow;
-
-            lock (_stateLock)
-            {
-                _state.CurrentRecoveryState = null;
-                _state.Metrics.TotalRecoveriesFailed++;
-            }
-
-            return result;
+            throw;
         }
     }
 

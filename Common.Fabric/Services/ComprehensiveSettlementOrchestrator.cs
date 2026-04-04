@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -208,12 +208,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Comprehensive settlement failed for deal {DealId}", dealId);
-                return new ComprehensiveSettlementResult
-                {
-                    Success = false,
-                    DealId = dealId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -268,11 +263,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Verification and broadcast failed for deal {DealId}", dealId);
-                return new VerificationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -319,11 +310,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KIP resync failed for deal {DealId}", dealId);
-                return new KIPResyncResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -371,11 +358,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ITT resync failed for deal {DealId}", dealId);
-                return new ITTResyncResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -437,11 +420,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Release workflow failed for deal {DealId}", dealId);
-                return new ReleaseWorkflowResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -507,11 +486,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Dual posting failed for deal {DealId}", dealId);
-                return new DualPostingResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -558,11 +533,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Audit pack generation failed for deal {DealId}", dealId);
-                return new AuditPackResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -623,11 +594,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PDF documentation generation failed for deal {DealId}", dealId);
-                return new PDFDocumentationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -665,11 +632,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Setting universal visibility failed for deal {DealId}", dealId);
-                return new UniversalVisibilityResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

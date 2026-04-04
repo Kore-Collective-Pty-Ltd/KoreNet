@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace KoreNet.Sentinel.Worker.Services;
 
@@ -191,14 +191,8 @@ public class EventProcessor : IEventProcessor
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing event {EventId} for KoreId {KoreId}",
-                eventEnvelope.EventId, eventEnvelope.KoreId);
-
-            return new EventProcessingResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            _logger.LogError(ex, "Error processing event {EventId} for KoreId {KoreId}");
+            throw;
         }
     }
 }

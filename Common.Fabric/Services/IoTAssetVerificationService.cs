@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -118,11 +118,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Asset DNA for {AssetId}", request.AssetId);
-                return new AssetDnaResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -175,12 +171,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify physical asset {AssetId}", request.AssetId);
-                return new IoTVerificationResult
-                {
-                    Success = false,
-                    AssetId = request.AssetId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -275,12 +266,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify gold vault {VaultId}", request.VaultId);
-                return new GoldVaultVerificationResult
-                {
-                    Success = false,
-                    VaultId = request.VaultId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -328,12 +314,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify real estate {PropertyId}", request.PropertyId);
-                return new RealEstateVerificationResult
-                {
-                    Success = false,
-                    PropertyId = request.PropertyId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -382,12 +363,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify warehouse receipt {ReceiptId}", request.ReceiptId);
-                return new WarehouseReceiptResult
-                {
-                    Success = false,
-                    ReceiptId = request.ReceiptId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -434,12 +410,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify central bank reserve for {CentralBankName}", request.CentralBankName);
-                return new CentralBankReserveResult
-                {
-                    Success = false,
-                    CentralBankName = request.CentralBankName,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -501,11 +472,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create digital twin for {AssetId}", request.AssetId);
-                return new DigitalTwinResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

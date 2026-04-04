@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -169,14 +169,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error processing payment {InstructionId}", instructionId);
-                return new JpmPaymentResponse
-                {
-                    Success = false,
-                    InstructionId = instructionId,
-                    Status = "ERROR",
-                    Message = "Payment processing failed",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -225,11 +218,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error getting status for {InstructionId}", request.InstructionId);
-                return new JpmStatusResponse
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -509,12 +498,7 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error getting visibility data for {TransactionId}", request.TransactionId);
-                return new JpmVisibilityResponse
-                {
-                    Success = false,
-                    TransactionId = request.TransactionId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

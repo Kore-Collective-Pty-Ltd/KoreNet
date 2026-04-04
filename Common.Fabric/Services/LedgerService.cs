@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -131,8 +131,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER: Failed to create entry for {KoreId}", request.KoreId);
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -161,25 +161,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing {ServiceName} operation: {OperationId}", serviceName, operationId);
-
-                await _auditTrail.LogAsync($"{serviceName}_operation_error", new
-                {
-                    service = serviceName,
-                    operation_id = operationId,
-                    error = ex.Message,
-                    stack_trace = ex.StackTrace
-                });
-
-                return new ExternalIntegrationResult
-                {
-                    Success = false,
-                    ServiceName = serviceName,
-                    OperationId = operationId,
-                    OperationType = request.OperationType,
-                    Message = $"{serviceName} operation failed",
-                    Error = ex.Message,
-                    LickAuthenticated = false
-                };
+                throw;
             }
         }
 

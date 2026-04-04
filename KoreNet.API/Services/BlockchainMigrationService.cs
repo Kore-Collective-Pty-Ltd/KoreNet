@@ -121,14 +121,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to anchor migration event {EventType} for migration {MigrationId}", 
-                    eventType, migrationId);
-
-                return new BlockchainAnchorResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Blockchain anchoring failed: {ex.Message}"
-                };
+                _logger.LogError(ex, "Failed to anchor migration event {EventType} for migration {MigrationId}");
+                throw;
             }
         }
 
@@ -220,12 +214,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify migration {MigrationId} on blockchain", migrationId);
-
-                return new BlockchainVerificationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

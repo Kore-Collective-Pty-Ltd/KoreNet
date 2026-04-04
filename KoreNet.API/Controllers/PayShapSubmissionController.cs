@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -64,7 +64,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[PayShap] Submit failed for KoreId={KoreId}", request.KoreId);
-                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "PayShap" }));
+                throw;
             }
         }
 
@@ -110,7 +110,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[RTC] Submit failed for KoreId={KoreId}", request.KoreId);
-                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "RTC" }));
+                throw;
             }
         }
 

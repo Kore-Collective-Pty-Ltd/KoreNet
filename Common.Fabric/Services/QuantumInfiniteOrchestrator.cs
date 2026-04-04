@@ -1,4 +1,4 @@
-// QuantumInfiniteOrchestrator.cs
+﻿// QuantumInfiniteOrchestrator.cs
 // Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 7: Quantum Infinite Orchestration with Cross-Chain Atomic Swaps and AI/ML Prediction Engine
 // Concurrency: Parallel 20 for all operations
@@ -501,16 +501,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[{KoreId}] Failed to execute prediction for model {ModelId}", koreId, model.ModelId);
-                return new ModelPrediction
-                {
-                    ModelId = model.ModelId,
-                    ModelName = model.Name,
-                    ModelType = model.ModelType,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    LatencyMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -618,16 +610,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[{KoreId}] Failed to execute grandmaster operation {OperationId}", koreId, operation.OperationId);
-                return new GrandmasterOperationResult
-                {
-                    OperationId = operation.OperationId,
-                    OperationName = operation.Name,
-                    Priority = operation.Priority,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    ExecutionTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -795,15 +779,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Genesis Phase 7 Step {Step} failed: {Name}", stepNumber, stepName);
-                return new GenesisStepResult
-                {
-                    StepNumber = stepNumber,
-                    StepName = stepName,
-                    ErrorMessage = ex.Message,
-                    ExecutionTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
-                    Timestamp = DateTime.UtcNow,
-                    Success = false
-                };
+                throw;
             }
         }
 

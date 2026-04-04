@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -133,18 +133,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KRPT cleanup job {CleanupJobId} failed", result.CleanupJobId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-
-                await _auditTrail.LogAsync("KRPTCleanupFailed", new
-                {
-                    result.CleanupJobId,
-                    error = ex.Message,
-                    request.RequestedBy
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -211,9 +200,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KRPT cleanup preview failed");
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -265,9 +252,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KRPT export failed for cleanup job {CleanupJobId}", cleanupJobId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

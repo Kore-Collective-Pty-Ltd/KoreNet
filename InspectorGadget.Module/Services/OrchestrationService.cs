@@ -1,4 +1,4 @@
-using InspectorGadget.Module.Models;
+﻿using InspectorGadget.Module.Models;
 
 namespace InspectorGadget.Module.Services;
 
@@ -118,13 +118,7 @@ public class OrchestrationService : IOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Orchestration execution failed: {OperationId}", operationId);
-            return new OrchestrationExecuteResult
-            {
-                Success = false,
-                OperationId = operationId,
-                Status = "FAILED",
-                Message = $"Orchestration failed: {ex.Message}"
-            };
+            throw;
         }
     }
 

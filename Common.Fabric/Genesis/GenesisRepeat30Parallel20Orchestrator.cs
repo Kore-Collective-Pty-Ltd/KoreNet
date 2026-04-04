@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -233,20 +233,7 @@ namespace Common.Fabric.Genesis
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GENESIS-REPEAT30-PARALLEL20: Critical failure in {ExecutionId}", result.ExecutionId);
-
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = stopwatch.Elapsed;
-
-                await _auditTrail.LogAsync("GenesisRepeat30.Failed", new
-                {
-                    result.ExecutionId,
-                    error = ex.Message,
-                    result.Duration
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -308,11 +295,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Errors.Add($"Cycle {cycleNumber} failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -378,11 +362,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -412,11 +393,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -446,11 +424,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -480,11 +455,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -518,11 +490,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -565,11 +534,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -611,11 +577,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -661,11 +624,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -707,11 +667,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -754,11 +711,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -790,11 +744,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -843,11 +794,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -879,11 +827,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -912,11 +857,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -944,11 +886,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -976,11 +915,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1008,11 +944,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -1047,11 +980,8 @@ namespace Common.Fabric.Genesis
             }
             catch (Exception ex)
             {
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

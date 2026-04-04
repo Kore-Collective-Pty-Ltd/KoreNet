@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -102,12 +102,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "❌ Comprehensive card repair failed: {Message}", ex.Message);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                result.TotalDuration = result.EndTime - result.StartTime;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
