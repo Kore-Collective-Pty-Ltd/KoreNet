@@ -1,3 +1,4 @@
+using System.Reflection;
 using Xunit;
 using CoreBankingAdapters.Core;
 using CoreBankingAdapters.Core.Adapters;
@@ -5,49 +6,111 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CoreBankingAdapters.UnitTests;
 
+/// <summary>
+/// Reflection-driven conformance suite that automatically covers every ICoreAdapter
+/// implementation in the core assembly. New adapter files are discovered without any
+/// changes to this file.
+/// </summary>
 public class CoreAdapterConformanceTests
 {
-    [Theory]
-    [InlineData("Flexcube")]
-    [InlineData("Finacle")]
-    [InlineData("Temenos")]
-    [InlineData("Hogan")]
-    [InlineData("SAP")]
-    [InlineData("FIS")]
-    [InlineData("Fiserv")]
-    [InlineData("BaNCS")]
-    [InlineData("Avaloq")]
-    [InlineData("GenericDSL")]
-    public async Task UnconfiguredAdapter_FailsClosed_OnHealthCheck(string adapterName)
+    // Anchor type used to locate the adapter assembly at test-discovery time.
+    private static readonly Assembly AdapterAssembly = typeof(FlexcubeAdapter).Assembly;
+
+    /// <summary>
+    /// Returns one entry per concrete ICoreAdapter type, ordered by type name.
+    /// The string element gives xunit a readable test-display name.
+    /// </summary>
+    public static IEnumerable<object[]> AllAdapterTypes() =>
+        AdapterAssembly
+            .GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && typeof(ICoreAdapter).IsAssignableFrom(t))
+            .OrderBy(t => t.Name)
+            .Select(t => new object[] { t.Name, t });
+
+    /// <summary>
+    /// Constructs an adapter instance using NullLogger&lt;T&gt;.Instance via reflection,
+    /// matching the single-argument ILogger&lt;T&gt; constructor every adapter exposes.
+    /// </summary>
+    private static ICoreAdapter CreateAdapter(Type adapterType)
     {
-        var adapter = CreateAdapter(adapterName);
-        var health = await adapter.HealthCheckAsync();
-        Assert.False(health.IsHealthy);
-        Assert.Contains("Not configured", health.ErrorMessage);
+        var nullLoggerType = typeof(NullLogger<>).MakeGenericType(adapterType);
+        var logger = Activator.CreateInstance(nullLoggerType)!;
+        return (ICoreAdapter)Activator.CreateInstance(adapterType, logger)!;
+    }
+
+    // ── State invariants ─────────────────────────────────────────────────────
+
+    [Theory]
+    [MemberData(nameof(AllAdapterTypes))]
+    public void AllAdapters_IsConfigured_IsFalseByDefault(string adapterName, Type adapterType)
+    {
+        var adapter = CreateAdapter(adapterType);
+
+        Assert.False(adapter.IsConfigured,
+            $"{adapterName}: IsConfigured must default to false (fail-closed discipline).");
     }
 
     [Theory]
-    [InlineData("Flexcube")]
-    [InlineData("Finacle")]
-    public async Task UnconfiguredAdapter_FailsClosed_OnPosting(string adapterName)
+    [MemberData(nameof(AllAdapterTypes))]
+    public void AllAdapters_AdapterName_IsNonEmpty(string adapterName, Type adapterType)
     {
-        var adapter = CreateAdapter(adapterName);
+        var adapter = CreateAdapter(adapterType);
+
+        Assert.False(string.IsNullOrWhiteSpace(adapter.AdapterName),
+            $"{adapterName}: AdapterName must not be null or whitespace.");
+    }
+
+    // ── ICoreAdapter operation contracts ─────────────────────────────────────
+
+    [Theory]
+    [MemberData(nameof(AllAdapterTypes))]
+    public async Task AllAdapters_UnconfiguredHealthCheck_ReturnsFalseWithNotConfiguredMessage(
+        string adapterName, Type adapterType)
+    {
+        var adapter = CreateAdapter(adapterType);
+
+        var result = await adapter.HealthCheckAsync();
+
+        Assert.False(result.IsHealthy,
+            $"{adapterName}: expected IsHealthy=false when unconfigured.");
+        Assert.NotNull(result.ErrorMessage);
+        Assert.Contains("Not configured", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [MemberData(nameof(AllAdapterTypes))]
+    public async Task AllAdapters_UnconfiguredPostTransaction_ThrowsInvalidOperation(
+        string adapterName, Type adapterType)
+    {
+        _ = adapterName;
+        var adapter = CreateAdapter(adapterType);
+
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            adapter.PostTransactionAsync(new PostingRequest("ACC1", 100, "USD", "REF1", "Test")));
+            adapter.PostTransactionAsync(
+                new PostingRequest("ACC001", 100m, "USD", "REF001", "Conformance test")));
     }
 
-    private static ICoreAdapter CreateAdapter(string name) => name switch
+    [Theory]
+    [MemberData(nameof(AllAdapterTypes))]
+    public async Task AllAdapters_UnconfiguredGetBalance_ThrowsInvalidOperation(
+        string adapterName, Type adapterType)
     {
-        "Flexcube" => new FlexcubeAdapter(NullLogger<FlexcubeAdapter>.Instance),
-        "Finacle" => new FinacleAdapter(NullLogger<FinacleAdapter>.Instance),
-        "Temenos" => new TemenosAdapter(NullLogger<TemenosAdapter>.Instance),
-        "Hogan" => new HoganAdapter(NullLogger<HoganAdapter>.Instance),
-        "SAP" => new SAPAdapter(NullLogger<SAPAdapter>.Instance),
-        "FIS" => new FISAdapter(NullLogger<FISAdapter>.Instance),
-        "Fiserv" => new FiservAdapter(NullLogger<FiservAdapter>.Instance),
-        "BaNCS" => new BaNCSAdapter(NullLogger<BaNCSAdapter>.Instance),
-        "Avaloq" => new AvaloqAdapter(NullLogger<AvaloqAdapter>.Instance),
-        "GenericDSL" => new GenericDSLAdapter(NullLogger<GenericDSLAdapter>.Instance),
-        _ => throw new ArgumentException($"Unknown adapter: {name}")
-    };
+        _ = adapterName;
+        var adapter = CreateAdapter(adapterType);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            adapter.GetBalanceAsync("ACC001"));
+    }
+
+    [Theory]
+    [MemberData(nameof(AllAdapterTypes))]
+    public async Task AllAdapters_UnconfiguredGetGLEntry_ThrowsInvalidOperation(
+        string adapterName, Type adapterType)
+    {
+        _ = adapterName;
+        var adapter = CreateAdapter(adapterType);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            adapter.GetGLEntryAsync("TXN001"));
+    }
 }
