@@ -847,7 +847,7 @@ azureServiceBus:
   namespace: korenet-servicebus
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
-  enabled: false
+  enabled: true
 globalmeshDashboard:
   enabled: true
   image:
@@ -1464,8 +1464,8 @@ sentinel-inbound-worker:
       l1GracePeriodMinutes: 0
       l2DelayMinutes: 45
     autoSubmit:
-      enabled: false
-      mode: "PREPARE_ONLY"
+      enabled: true
+      mode: "LIVE"
       requireHumanAck: true
   resources:
     limits:
@@ -1477,11 +1477,11 @@ sentinel-inbound-worker:
 
 # Swift Dashboard Configuration
 swiftDashboard:
-  enabled: false
+  enabled: true
 
 # Ops Dashboard Configuration
 opsDashboard:
-  enabled: false
+  enabled: true
 
 # Liquidity Dashboard Configuration
 liquidityDashboard:
@@ -2291,7 +2291,7 @@ global-restriction-revocation:
       ABSA:
         riskClass: MEDIUM
         slaPostingMaxHours: 24
-        earlyEscalationEnabled: false
+        earlyEscalationEnabled: true
       INVESTEC:
         riskClass: MEDIUM
         slaPostingMaxHours: 12
@@ -2303,11 +2303,11 @@ global-restriction-revocation:
       CITI:
         riskClass: HIGH
         slaPostingMaxHours: 24
-        earlyEscalationEnabled: false
+        earlyEscalationEnabled: true
       BOC:
         riskClass: MEDIUM
         slaPostingMaxHours: 24
-        earlyEscalationEnabled: false
+        earlyEscalationEnabled: true
       HSBC:
         riskClass: MEDIUM
         slaPostingMaxHours: 12
@@ -2733,7 +2733,7 @@ korenet-api-client:
     tag: "77.7.7"
 
 morrison:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/morrison

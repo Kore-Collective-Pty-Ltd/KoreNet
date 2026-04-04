@@ -120,6 +120,21 @@ env:
   - name: UMA_PROTOCOL_VERSION
     value: "1.0"
 
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
 envFrom:
   - secretRef:
       name: korenet-secrets

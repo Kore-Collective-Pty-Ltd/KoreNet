@@ -37,6 +37,21 @@ env:
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
 
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
 resources:
   requests:
     cpu: 100m

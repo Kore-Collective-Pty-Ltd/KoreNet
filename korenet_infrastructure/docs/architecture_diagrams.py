@@ -39,7 +39,7 @@ class ArchitectureDiagramGenerator:
 
         manifest = {
             "suite": "KoreNet Architecture Diagrams",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "total_diagrams": len(diagrams),
             "diagrams": {

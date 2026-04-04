@@ -210,6 +210,11 @@ env:
   - name: MessagingRails__FpML__GatewayUrl
     value: "http://korenet-korenet-api:8080"
 
+  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-servicebus-connection-string
 livenessProbe:
   httpGet:
     path: /health
