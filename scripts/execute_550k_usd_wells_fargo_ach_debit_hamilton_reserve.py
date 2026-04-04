@@ -33,6 +33,9 @@ from pathlib import Path
 
 import requests
 import jwt
+import urllib3
+# Disable SSL warnings — *.korenet.cloud uses a wildcard cloud cert (verify=False)
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -409,7 +412,8 @@ class OmniviewService:
             response = requests.get(
                 f"{self.base_url}/api/visibility",
                 params={"take": take},
-                timeout=self.timeout
+                timeout=self.timeout,
+                verify=False
             )
             response.raise_for_status()
             return {'status': 'online', 'records': response.json()}
@@ -423,7 +427,8 @@ class OmniviewService:
             response = requests.post(
                 f"{self.base_url}/api/visibility/register",
                 json=payment_data,
-                timeout=self.timeout
+                timeout=self.timeout,
+                verify=False
             )
             if response.status_code in [200, 201, 202]:
                 return {'status': 'registered', 'data': response.json()}
@@ -460,7 +465,8 @@ class QuantumHandshakeService:
             response = requests.post(
                 f"{self.base_url}/api/v1/quantum/handshake",
                 json=request_payload,
-                timeout=self.timeout
+                timeout=self.timeout,
+                verify=False
             )
             if response.status_code in [200, 201]:
                 data = response.json()
@@ -496,7 +502,8 @@ class QuantumHandshakeService:
             response = requests.post(
                 f"{self.base_url}/api/v1/quantum/sign",
                 json={"keyId": key_id, "message": message, "algorithm": "CRYSTALS-Dilithium"},
-                timeout=self.timeout
+                timeout=self.timeout,
+                verify=False
             )
             if response.status_code in [200, 201]:
                 return response.json()
