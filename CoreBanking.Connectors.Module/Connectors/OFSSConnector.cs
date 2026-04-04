@@ -32,7 +32,7 @@ public class OFSSConnector : CoreBankingConnectorBase
             ConnectorId, SystemName, response.IsSuccessStatusCode ? "Healthy" : $"HTTP {response.StatusCode}");
     }
 
-    protected override async Task<List<DiscoveredAccount>> DiscoverAccountsCoreAsync(
+    protected override async Task<AccountDiscoveryResult> DiscoverAccountsCoreAsync(
         AccountDiscoveryRequest request, CancellationToken ct)
     {
         var queryParams = $"?tenantId={Uri.EscapeDataString(request.TenantId)}";
@@ -42,8 +42,9 @@ public class OFSSConnector : CoreBankingConnectorBase
         var response = await _httpClient.GetAsync($"{_gatewayUrl}/api/v1/accounts/discover{queryParams}", ct);
         response.EnsureSuccessStatusCode();
         var content = await response.Content.ReadAsStringAsync(ct);
-        return JsonSerializer.Deserialize<List<DiscoveredAccount>>(content,
+        var accounts = JsonSerializer.Deserialize<List<DiscoveredAccount>>(content,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<DiscoveredAccount>();
+        return new AccountDiscoveryResult(true, accounts, accounts.Count);
     }
 
     protected override async Task<LedgerStateResult> QueryLedgerStateCoreAsync(
@@ -59,7 +60,7 @@ public class OFSSConnector : CoreBankingConnectorBase
             ?? new LedgerStateResult(false, request.AccountId, 0, 0, "USD", DateTime.UtcNow);
     }
 
-    protected override async Task<List<CoreBankingTransaction>> RetrieveTransactionsCoreAsync(
+    protected override async Task<TransactionRetrievalResult> RetrieveTransactionsCoreAsync(
         TransactionRetrievalRequest request, CancellationToken ct)
     {
         var queryParams = $"?from={request.FromDate:yyyy-MM-dd}&to={request.ToDate:yyyy-MM-dd}";
@@ -68,8 +69,9 @@ public class OFSSConnector : CoreBankingConnectorBase
             $"{_gatewayUrl}/api/v1/accounts/{Uri.EscapeDataString(request.AccountId)}/transactions{queryParams}", ct);
         response.EnsureSuccessStatusCode();
         var content = await response.Content.ReadAsStringAsync(ct);
-        return JsonSerializer.Deserialize<List<CoreBankingTransaction>>(content,
+        var transactions = JsonSerializer.Deserialize<List<CoreBankingTransaction>>(content,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<CoreBankingTransaction>();
+        return new TransactionRetrievalResult(true, transactions, transactions.Count);
     }
 
     protected override async Task<PostingStatusResult> QueryPostingStatusCoreAsync(
