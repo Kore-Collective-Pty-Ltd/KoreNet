@@ -82,11 +82,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: azure-servicebus-connection-string
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
