@@ -64,6 +64,42 @@ public sealed class AdapterRegistry
         return results;
     }
 
+    private ICoreAdapter GetGatedAdapter(string name)
+    {
+        if (!_adapters.TryGetValue(name, out var adapter))
+            throw new AdapterFailGateException(name, "adapter not registered");
+        if (!adapter.IsConfigured)
+            throw new AdapterFailGateException(name, "adapter not configured. Fail closed.");
+        return adapter;
+    }
+
+    public async Task<PostingResult> ExecutePostAsync(string adapterName, PostingRequest request, CancellationToken ct = default)
+    {
+        var adapter = GetGatedAdapter(adapterName);
+        var health = await adapter.HealthCheckAsync(ct);
+        if (!health.IsHealthy)
+            throw new AdapterFailGateException(adapterName, $"health check failed: {health.ErrorMessage}");
+        return await adapter.PostTransactionAsync(request, ct);
+    }
+
+    public async Task<BalanceResult> ExecuteGetBalanceAsync(string adapterName, string accountId, CancellationToken ct = default)
+    {
+        var adapter = GetGatedAdapter(adapterName);
+        var health = await adapter.HealthCheckAsync(ct);
+        if (!health.IsHealthy)
+            throw new AdapterFailGateException(adapterName, $"health check failed: {health.ErrorMessage}");
+        return await adapter.GetBalanceAsync(accountId, ct);
+    }
+
+    public async Task<GLEntryResult> ExecuteGetGLEntryAsync(string adapterName, string transactionId, CancellationToken ct = default)
+    {
+        var adapter = GetGatedAdapter(adapterName);
+        var health = await adapter.HealthCheckAsync(ct);
+        if (!health.IsHealthy)
+            throw new AdapterFailGateException(adapterName, $"health check failed: {health.ErrorMessage}");
+        return await adapter.GetGLEntryAsync(transactionId, ct);
+    }
+
     public int Count => _adapters.Count;
     public int ConfiguredCount => _adapters.Count(kvp => kvp.Value.IsConfigured);
 }
