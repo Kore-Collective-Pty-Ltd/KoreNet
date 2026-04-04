@@ -2,14 +2,19 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using CoreBanking.Connectors.Module.Abstractions;
 using Microsoft.Extensions.Logging;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CoreBanking.Connectors.Module.Connectors;
 
 /// <summary>
-/// Oracle Flexcube Universal Banking System connector.
-/// Communicates via Flexcube SOAP/REST Gateway APIs for account discovery,
-/// ledger queries, transaction retrieval, posting, and artifact extraction.
+/// Oracle FLEXCUBE Universal Banking / OBDX (Oracle Banking Digital Experience) connector.
+/// Uses Oracle Banking REST API (OBAPI) for all banking operations.
+/// Auth: OAuth2 client credentials → Bearer token injected per request.
+/// Endpoints: /digx/v1/... (Oracle Banking REST Service layer)
 /// </summary>
 public class FlexcubeConnector : CoreBankingConnectorBase
 {
