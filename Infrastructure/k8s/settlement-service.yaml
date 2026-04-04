@@ -244,7 +244,7 @@ data:
       ttl: "30m"
       
     queue:
-      type: "rabbitmq"
+      type: "azure-service-bus"
       settlementQueue: "settlement-events"
       notificationQueue: "notification-events"
       auditQueue: "audit-events"
