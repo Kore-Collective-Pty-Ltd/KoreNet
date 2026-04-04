@@ -78,3 +78,4 @@ readinessProbe:
 
 metrics:
   enabled: true
+  path: /metrics
