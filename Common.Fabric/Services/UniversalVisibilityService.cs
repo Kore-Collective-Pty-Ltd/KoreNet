@@ -82,32 +82,13 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalEscrowVisibilityAccessed", new { escrowId });
 
-                return new EscrowVisibilityData
-                {
-                    EscrowId = escrowId,
-                    State = "FUNDED",
-                    Amount = 1000000m,
-                    Currency = "USD",
-                    Depositor = "0x1234...5678",
-                    Beneficiary = "0xABCD...EFGH",
-                    Agent = "0x9876...5432",
-                    CreatedAt = DateTime.UtcNow.AddDays(-7),
-                    ReleaseConditions = new List<VisibilityEscrowCondition>
-                    {
-                        new() { ConditionId = "COND-001", Description = "Delivery confirmation", Status = "MET" },
-                        new() { ConditionId = "COND-002", Description = "Compliance validation", Status = "MET" },
-                        new() { ConditionId = "COND-003", Description = "Multi-signature approval", Status = "PENDING" }
-                    },
-                    Timeline = new List<EscrowEvent>
-                    {
-                        new() { Timestamp = DateTime.UtcNow.AddDays(-7), Event = "CREATED", Actor = "System" },
-                        new() { Timestamp = DateTime.UtcNow.AddDays(-6), Event = "FUNDED", Actor = "Depositor" },
-                        new() { Timestamp = DateTime.UtcNow.AddDays(-5), Event = "CONDITION_1_MET", Actor = "Agent" },
-                        new() { Timestamp = DateTime.UtcNow.AddDays(-4), Event = "CONDITION_2_MET", Actor = "Compliance Officer" }
-                    },
-                    ComplianceStatus = "COMPLIANT",
-                    BlockchainAnchors = new List<string> { "0xHash1", "0xHash2" }
-                };
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow visibility without a real data source.");
+                var response = await httpClient.GetAsync($"{endpoint}/escrow/{escrowId}", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<EscrowVisibilityData>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("GetEscrowVisibilityAsync returned null response");
             }
             catch (Exception ex)
             {
@@ -126,37 +107,13 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalSettlementTracked", new { settlementId });
 
-                return new SettlementTrackingData
-                {
-                    SettlementId = settlementId,
-                    Status = "IN_PROGRESS",
-                    CurrentPhase = "ULL_BROADCAST",
-                    Phases = new List<SettlementPhase>
-                    {
-                        new() { Phase = "COMPLIANCE_VALIDATION", Status = "COMPLETED", CompletedAt = DateTime.UtcNow.AddMinutes(-10) },
-                        new() { Phase = "MULTI_SIGNATURE_VALIDATION", Status = "COMPLETED", CompletedAt = DateTime.UtcNow.AddMinutes(-9) },
-                        new() { Phase = "FUND_RESERVATION", Status = "COMPLETED", CompletedAt = DateTime.UtcNow.AddMinutes(-8) },
-                        new() { Phase = "TRANSACTION_EXECUTION", Status = "COMPLETED", CompletedAt = DateTime.UtcNow.AddMinutes(-7) },
-                        new() { Phase = "ULL_BROADCAST", Status = "IN_PROGRESS", StartedAt = DateTime.UtcNow.AddMinutes(-6) },
-                        new() { Phase = "FINALIZATION", Status = "PENDING" }
-                    },
-                    Amount = 500000m,
-                    Currency = "USD",
-                    SourceAccount = "ACC-SOURCE-001",
-                    DestinationAccount = "ACC-DEST-001",
-                    TransactionHash = "0xABCD1234",
-                    ULLBroadcastTargets = new Dictionary<string, string>
-                    {
-                        ["KoreNetwork"] = "BROADCASTED",
-                        ["KorePulse"] = "BROADCASTED",
-                        ["KoreGuard"] = "IN_PROGRESS",
-                        ["KoreRouter"] = "PENDING",
-                        ["KoreSettlement"] = "PENDING",
-                        ["MasterVault"] = "PENDING"
-                    },
-                    StartedAt = DateTime.UtcNow.AddMinutes(-10),
-                    EstimatedCompletionAt = DateTime.UtcNow.AddMinutes(5)
-                };
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve settlement tracking without a real data source.");
+                var response = await httpClient.GetAsync($"{endpoint}/settlement/{settlementId}/track", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<SettlementTrackingData>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("TrackSettlementAsync returned null response");
             }
             catch (Exception ex)
             {
@@ -173,46 +130,16 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Fetching active alerts with severity filter: {Severity}", severity?.ToString() ?? "ALL");
 
-                var alerts = new List<AlertData>
-                {
-                    new()
-                    {
-                        AlertId = "ALERT-001",
-                        Severity = AlertSeverity.Warning,
-                        Title = "High volume of settlements detected",
-                        Message = "Settlement volume has increased by 150% in the last hour",
-                        Component = "UniversalSettlement",
-                        CreatedAt = DateTime.UtcNow.AddMinutes(-30),
-                        IsResolved = false
-                    },
-                    new()
-                    {
-                        AlertId = "ALERT-002",
-                        Severity = AlertSeverity.Info,
-                        Title = "Scheduled maintenance window",
-                        Message = "ULL validators will undergo maintenance in 2 hours",
-                        Component = "UniversalLiquidityLedger",
-                        CreatedAt = DateTime.UtcNow.AddMinutes(-15),
-                        IsResolved = false
-                    },
-                    new()
-                    {
-                        AlertId = "ALERT-003",
-                        Severity = AlertSeverity.Critical,
-                        Title = "Escrow signature validation failed",
-                        Message = "Multiple escrow operations failed signature validation in the last 5 minutes",
-                        Component = "UniversalLick",
-                        CreatedAt = DateTime.UtcNow.AddMinutes(-5),
-                        IsResolved = false
-                    }
-                };
-
-                if (severity.HasValue)
-                {
-                    alerts = alerts.Where(a => a.Severity == severity.Value).ToList();
-                }
-
-                return await Task.FromResult(alerts);
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve active alerts without a real data source.");
+                var url = severity.HasValue
+                    ? $"{endpoint}/alerts?severity={severity.Value}"
+                    : $"{endpoint}/alerts";
+                var response = await httpClient.GetAsync(url, ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<List<AlertData>>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("GetActiveAlertsAsync returned null response");
             }
             catch (Exception ex)
             {
@@ -254,24 +181,13 @@ namespace Common.Fabric.Services
 
                 await _auditTrail.LogAsync("UniversalTransactionFlowTraced", new { transactionId });
 
-                return new TransactionFlowData
-                {
-                    TransactionId = transactionId,
-                    FlowSteps = new List<TransactionFlowStep>
-                    {
-                        new() { Step = "INITIATED", Component = "UniversalPaymentGateway", Timestamp = DateTime.UtcNow.AddMinutes(-15), Status = "COMPLETED" },
-                        new() { Step = "LICK_AUTHENTICATION", Component = "UniversalLick", Timestamp = DateTime.UtcNow.AddMinutes(-14), Status = "COMPLETED" },
-                        new() { Step = "COMPLIANCE_CHECK", Component = "ComplianceEngine", Timestamp = DateTime.UtcNow.AddMinutes(-13), Status = "COMPLETED" },
-                        new() { Step = "ROUTING_OPTIMIZATION", Component = "KoreRouter", Timestamp = DateTime.UtcNow.AddMinutes(-12), Status = "COMPLETED" },
-                        new() { Step = "SETTLEMENT_INITIATED", Component = "UniversalSettlement", Timestamp = DateTime.UtcNow.AddMinutes(-11), Status = "COMPLETED" },
-                        new() { Step = "BLOCKCHAIN_CONFIRMATION", Component = "BlockchainValidator", Timestamp = DateTime.UtcNow.AddMinutes(-10), Status = "COMPLETED" },
-                        new() { Step = "ULL_BROADCAST", Component = "UniversalLiquidityLedger", Timestamp = DateTime.UtcNow.AddMinutes(-9), Status = "COMPLETED" },
-                        new() { Step = "RECONCILIATION", Component = "UniversalReconciler", Timestamp = DateTime.UtcNow.AddMinutes(-8), Status = "IN_PROGRESS" },
-                        new() { Step = "FINALIZATION", Component = "UniversalSettlement", Status = "PENDING" }
-                    },
-                    TotalDuration = TimeSpan.FromMinutes(7),
-                    CurrentStatus = "IN_PROGRESS"
-                };
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve transaction flow without a real data source.");
+                var response = await httpClient.GetAsync($"{endpoint}/transaction/{transactionId}/flow", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<TransactionFlowData>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("TraceTransactionFlowAsync returned null response");
             }
             catch (Exception ex)
             {
@@ -286,26 +202,13 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Fetching system health data");
 
-                return new SystemHealthData
-                {
-                    OverallHealth = "HEALTHY",
-                    ComponentHealth = new Dictionary<string, ComponentHealth>
-                    {
-                        ["UniversalLick"] = new() { Status = "HEALTHY", Uptime = 99.99, LastChecked = DateTime.UtcNow },
-                        ["UniversalSettlement"] = new() { Status = "HEALTHY", Uptime = 99.95, LastChecked = DateTime.UtcNow },
-                        ["UniversalVisibility"] = new() { Status = "HEALTHY", Uptime = 99.98, LastChecked = DateTime.UtcNow },
-                        ["UniversalPaymentGateway"] = new() { Status = "HEALTHY", Uptime = 99.97, LastChecked = DateTime.UtcNow },
-                        ["UniversalReconciler"] = new() { Status = "HEALTHY", Uptime = 99.96, LastChecked = DateTime.UtcNow },
-                        ["KoreRouter"] = new() { Status = "HEALTHY", Uptime = 99.94, LastChecked = DateTime.UtcNow },
-                        ["KoreOrchestrator"] = new() { Status = "HEALTHY", Uptime = 99.93, LastChecked = DateTime.UtcNow },
-                        ["KorePayX"] = new() { Status = "HEALTHY", Uptime = 99.92, LastChecked = DateTime.UtcNow },
-                        ["EscrowSmartContract"] = new() { Status = "HEALTHY", Uptime = 100.0, LastChecked = DateTime.UtcNow }
-                    },
-                    ActiveConnections = 1250,
-                    ThroughputPerSecond = 450,
-                    AverageLatencyMs = 125,
-                    LastUpdated = DateTime.UtcNow
-                };
+                using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                    ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve system health without a real data source.");
+                var response = await httpClient.GetAsync($"{endpoint}/health", ct);
+                response.EnsureSuccessStatusCode();
+                var result = await response.Content.ReadFromJsonAsync<SystemHealthData>(cancellationToken: ct);
+                return result ?? throw new InvalidOperationException("GetSystemHealthAsync returned null response");
             }
             catch (Exception ex)
             {
@@ -327,38 +230,35 @@ namespace Common.Fabric.Services
 
         private async Task<EscrowMetrics> GetEscrowMetricsAsync(CancellationToken ct)
         {
-            return new EscrowMetrics
-            {
-                TotalActiveEscrows = 245,
-                TotalEscrowValue = 125000000m,
-                EscrowsAwaitingRelease = 18,
-                EscrowsInDispute = 2,
-                AverageEscrowDuration = TimeSpan.FromDays(14)
-            };
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve escrow metrics without a real data source.");
+            var response = await httpClient.GetAsync($"{endpoint}/metrics/escrow", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<EscrowMetrics>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("GetEscrowMetricsAsync returned null response");
         }
 
         private async Task<SettlementMetrics> GetSettlementMetricsAsync(CancellationToken ct)
         {
-            return new SettlementMetrics
-            {
-                TotalSettlementsToday = 1250,
-                TotalSettlementValueToday = 450000000m,
-                AverageSettlementTime = TimeSpan.FromMinutes(12),
-                SuccessRate = 99.8,
-                PendingSettlements = 45
-            };
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve settlement metrics without a real data source.");
+            var response = await httpClient.GetAsync($"{endpoint}/metrics/settlement", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<SettlementMetrics>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("GetSettlementMetricsAsync returned null response");
         }
 
         private async Task<PaymentMetrics> GetPaymentMetricsAsync(CancellationToken ct)
         {
-            return new PaymentMetrics
-            {
-                TotalPaymentsToday = 3500,
-                TotalPaymentValueToday = 780000000m,
-                AveragePaymentTime = TimeSpan.FromSeconds(45),
-                SuccessRate = 99.95,
-                PendingPayments = 120
-            };
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot retrieve payment metrics without a real data source.");
+            var response = await httpClient.GetAsync($"{endpoint}/metrics/payment", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<PaymentMetrics>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("GetPaymentMetricsAsync returned null response");
         }
 
         public async Task<PasaRailValidationResult> ValidatePasaRailNodeDeskAsync(
@@ -413,29 +313,30 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PASA rail validation failed for {TransactionId}", transactionId);
-                return new PasaRailValidationResult
-                {
-                    TransactionId = transactionId,
-                    PasaCrossed = false,
-                    NodeDeskValidated = false,
-                    AllowStateTransition = false,
-                    CurrentApoState = apoState,
-                    ErrorMessage = ex.Message,
-                    ValidatedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
         private async Task<string> CheckPasaRailStatusAsync(string transactionId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            return "CROSSED";
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot check PASA rail status without a real data source.");
+            var response = await httpClient.GetAsync($"{endpoint}/pasa/{transactionId}/status", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<string>(cancellationToken: ct);
+            return result ?? throw new InvalidOperationException("CheckPasaRailStatusAsync returned null response");
         }
 
         private async Task<bool> ValidateNodeDeskAsync(string transactionId, CancellationToken ct)
         {
-            await Task.CompletedTask;
-            return true;
+            using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            var endpoint = Environment.GetEnvironmentVariable("VISIBILITY_API_ENDPOINT")
+                ?? throw new InvalidOperationException("VISIBILITY_API_ENDPOINT is not configured. Cannot validate node desk without a real data source.");
+            var response = await httpClient.GetAsync($"{endpoint}/nodedesk/{transactionId}/validate", ct);
+            response.EnsureSuccessStatusCode();
+            var result = await response.Content.ReadFromJsonAsync<bool>(cancellationToken: ct);
+            return result;
         }
     }
 

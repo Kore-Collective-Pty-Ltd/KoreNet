@@ -80,7 +80,7 @@ ingress:
 
   tls:
 
-    - secretName: korenetcloud
+    - secretName: wildcardcloudcert
 
       hosts:
 

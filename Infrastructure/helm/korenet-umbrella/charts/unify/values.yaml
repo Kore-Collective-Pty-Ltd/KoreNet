@@ -56,7 +56,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: korenet-api-tls
+  - secretName: wildcardcloudcert
     hosts:
     - unify.korenet.cloud
     - unified.korenet.cloud

@@ -38,7 +38,7 @@ ingress:
   - hosts:
     - forensic.korenet.cloud
     - regulator-pack.korenet.cloud
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
 resources:
   limits:
     cpu: '2'
