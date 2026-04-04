@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -232,22 +232,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA-OMEGA-PRIME-INFINITY+++: Orchestration {OrchestrationId} failed", orchestrationId);
-                
-                await _auditTrail.LogAsync("OmegaOrchestrationFailed", new
-                {
-                    orchestrationId,
-                    error = ex.Message
-                });
-
-                return new OmegaOrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    Mode = request.Mode,
-                    ErrorMessage = ex.Message,
-                    StartedAt = startTime,
-                    CompletedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -380,17 +365,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA-OMEGA-PRIME-INFINITY+++: Serial+Parallel execution failed");
-
-                return new OmegaOrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = masterOrchestrationId,
-                    Mode = request.Mode,
-                    ErrorMessage = ex.Message,
-                    StartedAt = startTime,
-                    CompletedAt = DateTime.UtcNow,
-                    SubOrchestrations = allResults
-                };
+                throw;
             }
         }
 
@@ -540,16 +515,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA: Failed to enhance module {Module}", moduleName);
-
-                return new OmegaModuleEnhancementResult
-                {
-                    Success = false,
-                    EnhancementId = enhancementId,
-                    ModuleName = moduleName,
-                    Mode = options.Mode,
-                    ErrorMessage = ex.Message,
-                    EnhancedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -669,16 +635,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "OMEGA: Failed to integrate passport and sovereignty for entity {EntityId}", entityId);
-
-                return new OmegaPassportSovereigntyResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    EntityId = entityId,
-                    Jurisdiction = jurisdiction,
-                    ErrorMessage = ex.Message,
-                    IntegratedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

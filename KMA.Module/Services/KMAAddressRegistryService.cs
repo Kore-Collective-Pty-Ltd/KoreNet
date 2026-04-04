@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -167,12 +167,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to register KMA address for username: {Username}", request.Username);
-                return new KMAAddressRegistrationResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while registering the KMA address. Please try again later."
-                };
+                throw;
             }
         }
 
@@ -238,12 +233,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to resolve KMA address: {KmaAddress}", kmaAddress);
-                return new KMAAddressResolutionResult
-                {
-                    Success = false,
-                    KmaAddress = kmaAddress,
-                    ErrorMessage = "An error occurred while resolving the KMA address. Please try again later."
-                };
+                throw;
             }
         }
 

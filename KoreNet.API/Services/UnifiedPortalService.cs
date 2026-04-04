@@ -1,4 +1,4 @@
-using global::Common.Fabric.Audit;
+﻿using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
@@ -249,14 +249,7 @@ public class UnifiedPortalService : IUnifiedPortalService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error navigating to module {ModuleId} for user {UserId}", moduleId, userId);
-            
-            return new PortalNavigationResult
-            {
-                Success = false,
-                ModuleId = moduleId,
-                ErrorMessage = ex.Message,
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 

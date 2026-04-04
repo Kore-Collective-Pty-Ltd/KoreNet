@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Numerics;
@@ -79,13 +79,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("PolygonValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
+                throw;
             }
         }
 
@@ -187,13 +181,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("PolygonValidatorValidationError", new { error = ex.Message, txHash });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txHash
-                };
+                throw;
             }
         }
 

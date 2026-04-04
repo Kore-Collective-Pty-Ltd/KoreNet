@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -98,11 +98,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Wise bridge routing error");
-                return new WiseBridgeResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -164,11 +160,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Wise fiat-to-crypto conversion error");
-                return new WiseFiatToCryptoResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

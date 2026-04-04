@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -165,11 +165,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[DSTAR-BOFA] Failed to create vault");
-                return new BofAVaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -224,11 +220,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[DSTAR-BOFA] Failed to pull liquidity");
-                return new BofALiquidityPullResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -288,11 +280,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[DSTAR-BOFA] Failed to generate PACS.008");
-                return new BofAPacs008Result
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -345,11 +333,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[DSTAR-BOFA] Failed to broadcast wallet");
-                return new BofABroadcastResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -412,11 +396,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[DSTAR-BOFA] Failed to submit payment");
-                return new BofAPaymentResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

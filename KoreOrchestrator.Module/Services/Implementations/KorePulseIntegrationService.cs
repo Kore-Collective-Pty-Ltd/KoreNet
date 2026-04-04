@@ -1,4 +1,4 @@
-using KoreOrchestrator.Module.Models;
+﻿using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOrchestrator.Module.Services.Implementations;
@@ -74,7 +74,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KorePulse health check failed for service {ServiceName}", request.ServiceName);
-            return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
+            throw;
         }
     }
 
@@ -135,7 +135,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         catch (Exception ex)
         {
             _logger.LogError(ex, "KorePulse metrics retrieval failed for service {ServiceName}", request.ServiceName);
-            return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
+            throw;
         }
     }
 

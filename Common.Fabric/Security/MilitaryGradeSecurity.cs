@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -261,14 +261,8 @@ namespace Common.Fabric.Security
             }
             catch (Exception ex)
             {
-                await LogSecurityEventAsync("SealApplicationFailure", ex.Message, SecurityLevel.Critical);
-                return new MilitaryGradeSealResult
-                {
-                    Success = false,
-                    KoreId = koreId,
-                    TraceId = traceId,
-                    SealTimestamp = DateTime.UtcNow
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

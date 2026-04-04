@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
@@ -318,13 +318,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing KORE transfer: {TransferId}", transferId);
-                return StatusCode(500, new KoreTransferErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "TRANSFER_ERROR",
-                    Message = "An internal error occurred while executing the transfer",
-                    TransferId = transferId
-                });
+                throw;
             }
         }
 
@@ -359,13 +353,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transfer status: {TransferId}", transferId);
-                return StatusCode(500, new KoreTransferErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "STATUS_ERROR",
-                    Message = "An internal error occurred while retrieving transfer status",
-                    TransferId = transferId
-                });
+                throw;
             }
         }
 

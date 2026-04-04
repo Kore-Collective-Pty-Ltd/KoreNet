@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -135,20 +135,7 @@ namespace BlockchainMonitor.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing credit for transaction {TxHash}", transaction.TxHash);
-                
-                await _auditTrail.LogAsync("CreditProcessingError", new
-                {
-                    txHash = transaction.TxHash,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    timestamp = DateTime.UtcNow
-                });
-                
-                return new CreditResult
-                {
-                    Success = false,
-                    Error = $"Credit processing error: {ex.Message}"
-                };
+                throw;
             }
         }
 

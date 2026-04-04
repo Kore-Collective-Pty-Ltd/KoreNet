@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -84,12 +84,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get liquidity status for {AccountId}", accountId);
-                return new LiquidityStatusResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -163,12 +158,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to allocate liquidity {AllocationId}", allocationId);
-                return new LiquidityAllocationResult
-                {
-                    Success = false,
-                    AllocationId = allocationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -243,12 +233,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to transfer liquidity {TransferId}", transferId);
-                return new LiquidityTransferResult
-                {
-                    Success = false,
-                    TransferId = transferId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -312,12 +297,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to forecast liquidity {ForecastId}", forecastId);
-                return new LiquidityForecastResult
-                {
-                    Success = false,
-                    ForecastId = forecastId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -366,12 +346,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to run stress test {TestId}", testId);
-                return new LiquidityStressTestResult
-                {
-                    Success = false,
-                    TestId = testId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -407,12 +382,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get liquidity metrics for {AccountId}", accountId);
-                return new LiquidityMetricsResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -443,12 +413,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to calculate LCR for {EntityId}", entityId);
-                return new LCRResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -479,12 +444,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to calculate NSFR for {EntityId}", entityId);
-                return new NSFRResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

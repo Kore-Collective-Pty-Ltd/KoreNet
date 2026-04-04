@@ -1,4 +1,4 @@
-using KoreCard.Module.Models;
+﻿using KoreCard.Module.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -894,24 +894,7 @@ namespace KoreCard.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PRODUCTION ERROR: Failed to register card {CardKoreId} with network", cardKoreId);
-
-                await _auditTrail.LogAsync("CardNetworkRegistrationError", new
-                {
-                    cardKoreId,
-                    registrationKoreId,
-                    error = ex.Message,
-                    processingSteps,
-                    productionMode = true
-                });
-
-                return new CardNetworkRegistrationResult
-                {
-                    Success = false,
-                    RegistrationKoreId = registrationKoreId,
-                    Error = ex.Message,
-                    ProcessingSteps = processingSteps,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -1041,25 +1024,7 @@ namespace KoreCard.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PRODUCTION ERROR: Failed to request fulfillment for card {CardKoreId}", cardKoreId);
-
-                await _auditTrail.LogAsync("CardFulfillmentRequestError", new
-                {
-                    cardKoreId,
-                    fulfillmentKoreId,
-                    error = ex.Message,
-                    processingSteps,
-                    productionMode = true
-                });
-
-                return new CardFulfillmentResult
-                {
-                    Success = false,
-                    FulfillmentKoreId = fulfillmentKoreId,
-                    CardKoreId = cardKoreId,
-                    Error = ex.Message,
-                    ProcessingSteps = processingSteps,
-                    Timestamp = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

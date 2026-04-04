@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -159,7 +159,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[Settlement] Execute failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "Settlement" });
+                throw;
             }
         }
 
@@ -260,7 +260,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[MX] PACS.008 generation failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "MX-ISO20022" });
+                throw;
             }
         }
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[UV] Broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "UV" });
+                throw;
             }
         }
 
@@ -393,7 +393,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[ULL] Settlement broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+                throw;
             }
         }
 
@@ -450,7 +450,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[ULL] Perpetual broadcast failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "ULL" });
+                throw;
             }
         }
 
@@ -597,7 +597,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[OmniFinal] Orchestration failed for KoreId={KoreId}", request.KoreId);
-                return StatusCode(500, new { success = false, error = ex.Message, service = "OmniFinal", orchestrationId });
+                throw;
             }
         }
 

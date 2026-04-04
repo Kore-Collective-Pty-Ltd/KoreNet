@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using KoreChain.Validators.Types;
 using Microsoft.Extensions.Logging;
@@ -63,9 +63,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Consensus validation failed for block {BlockHash}", block.BlockHash);
-                result.Errors.Add($"Consensus validation error: {ex.Message}");
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

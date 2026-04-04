@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -124,16 +124,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching historical transactions");
-                return Ok(new HistoricalTransactionsResponse
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Data = new List<HistoricalTransactionDto>(),
-                    TotalCount = 0,
-                    Page = page,
-                    PageSize = pageSize,
-                    HasMore = false
-                });
+                throw;
             }
         }
 
@@ -264,7 +255,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error submitting ops notification");
-                return BadRequest(new { success = false, error = ex.Message });
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -552,11 +552,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Real bank API call failed for {TransactionId}", transaction.Id);
-                return new BankSubmissionResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

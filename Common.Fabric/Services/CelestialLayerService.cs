@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -160,11 +160,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.INIT: Critical failure in initialization {InitId}", result.InitId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -248,11 +244,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.PRIME: Critical failure in activation {PrimeId}", result.PrimeId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -355,11 +347,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.TOTALITY: Critical failure in engagement {TotalityId}", result.TotalityId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -849,11 +837,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.SYNC: Critical failure {SyncId}", result.SyncId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1006,11 +990,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.UNMASK: Critical failure {UnmaskId}", result.UnmaskId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1167,11 +1147,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.POST: Critical failure {PostId}", result.PostId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1337,11 +1313,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.MOBILISE: Critical failure {MobiliseId}", result.MobiliseId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1486,11 +1458,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.DISSOLVE: Critical failure {DissolveId}", result.DissolveId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1640,11 +1608,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.NOSTRO: Critical failure {NostroId}", result.NostroId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -1822,11 +1786,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.SENTINEL: Critical failure {SentinelId}", result.SentinelId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 
@@ -2020,11 +1980,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CELESTIAL.GODMODE: Critical failure {GodModeId}", result.GodModeId);
-                result.Success = false;
-                result.Errors.Add($"Critical failure: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-                return result;
+                throw;
             }
         }
 

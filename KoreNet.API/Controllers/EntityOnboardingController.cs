@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
@@ -182,7 +182,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing entity application from {Ip}", clientIp);
-                return StatusCode(500, new EntityApplicationResponse { Success = false, Message = "Internal error processing application" });
+                throw;
             }
         }
 
@@ -235,7 +235,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving status for {ApplicationId}", applicationId);
-                return StatusCode(500, new EntityStatusResponse { Success = false });
+                throw;
             }
         }
 
@@ -278,7 +278,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying entity application {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new EntityVerifyResponse { Success = false, Message = "Internal error during verification" });
+                throw;
             }
         }
 
@@ -318,7 +318,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error uploading document for {ApplicationId}", applicationId);
-                return StatusCode(500, new EntityDocumentUploadResponse { Success = false, Message = "Internal error during upload" });
+                throw;
             }
         }
 
@@ -394,7 +394,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error onboarding entity for {ApplicationId}", request.ApplicationId);
-                return StatusCode(500, new EntityOnboardResponse { Success = false, Message = "Internal error during onboarding" });
+                throw;
             }
         }
 
@@ -441,7 +441,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving entity directory");
-                return StatusCode(500, new EntityDirectoryResponse { Success = false });
+                throw;
             }
         }
 
@@ -484,7 +484,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving entity {EntityId}", entityId);
-                return StatusCode(500, new EntityDetailResponse { Success = false });
+                throw;
             }
         }
 

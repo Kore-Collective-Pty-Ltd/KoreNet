@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -82,14 +82,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REAL TRANSFER: Failed to execute treasury transfer");
-                return new RealTreasuryTransferResult
-                {
-                    Success = false,
-                    TransferId = transferId,
-                    KoreId = koreId,
-                    Uetr = uetr,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

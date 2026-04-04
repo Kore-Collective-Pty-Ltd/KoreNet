@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -161,25 +161,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("DogecoinValidatorService", new
-                {
-                    action = "CreateRealDogecoinTransaction_EXCEPTION",
-                    toAddress,
-                    amount,
-                    currency,
-                    error = ex.Message,
-                    network = _blockchainName
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = $"Dogecoin transaction failed: {ex.Message}",
-                    TransactionHash = string.Empty,
-                    Amount = (decimal)amount,
-                    Currency = currency,
-                    NetworkName = "Dogecoin-MAINNET"
-                };
+                throw;
             }
         }
 
@@ -234,19 +216,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("DogecoinValidatorService", new
-                {
-                    action = "ValidateTransaction_ERROR",
-                    txHash,
-                    error = ex.Message
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txHash
-                };
+                throw;
             }
         }
 
@@ -328,12 +298,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.TransactionStatusResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txId
-                };
+                throw;
             }
         }
 
@@ -381,11 +346,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.WalletBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }

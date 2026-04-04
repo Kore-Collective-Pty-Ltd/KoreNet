@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Net.Http;
@@ -135,11 +135,7 @@ namespace QuantumHandshake.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving Barclays account details");
-                return new BarclaysAccountResponse
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -354,25 +354,8 @@ namespace Common.Fabric.Services.Sentinel
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "BULK_FINALITY_CLOSURE: Critical failure in execution {ExecutionId}",
-                    executionId);
-
-                result.Success = false;
-                result.State = BulkFinalityState.FAILED;
-                result.ErrorCode = "EXECUTION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.InitiatedAt;
-
-                await _auditTrail.LogAsync("BulkFinalityClosure.Failed", new
-                {
-                    executionId,
-                    request.GlobalOperationId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -103,7 +103,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "SENTINEL_V77.7.7: Failed to create escalation");
-                return new EscalationResult { OperationId = operationId, Success = false, Error = ex.Message };
+                throw;
             }
         }
 

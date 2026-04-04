@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.Json;
@@ -155,18 +155,7 @@ public class KoreBridgeRelayController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "KoreBridge relay submission {SubmissionId} failed", submissionId);
-            steps.Add(new KoreBridgeStep(steps.Count + 1, "ERROR",
-                "Unexpected error during submission",
-                "FAILED", DateTime.UtcNow, ex.Message));
-
-            return Ok(new KoreBridgePaymentResponse
-            {
-                Success = false,
-                SubmissionId = submissionId,
-                Steps = steps,
-                DurationMs = (int)(DateTime.UtcNow - startTime).TotalMilliseconds,
-                ErrorMessage = ex.Message
-            });
+            throw;
         }
     }
 

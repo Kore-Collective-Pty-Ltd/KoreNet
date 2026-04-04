@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -365,14 +365,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SHADOW_LEDGER_MAPPING: Failed to update status for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "UPDATE_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -459,14 +453,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SHADOW_LEDGER_MAPPING: Failed to analyze patterns for bank {BankSwift}",
-                    bankSwift);
-
-                result.Success = false;
-                result.ErrorCode = "ANALYSIS_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -552,14 +540,8 @@ namespace Common.Fabric.Services.LedgerAssertion
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "SHADOW_LEDGER_MAPPING: Failed to escalate impairment for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorCode = "ESCALATION_EXCEPTION";
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

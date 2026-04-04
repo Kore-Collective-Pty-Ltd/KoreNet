@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
@@ -184,19 +184,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing IBAN transfer");
-            
-            await _auditTrail.LogAsync("S2SIBAN.Transfer.Error", new
-            {
-                Error = ex.Message,
-                StackTrace = ex.StackTrace
-            });
-
-            return new IBANTransferResponse
-            {
-                Success = false,
-                Status = "ERROR",
-                Message = $"Transfer processing failed: {ex.Message}"
-            };
+            throw;
         }
     }
 
@@ -225,13 +213,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing sovereign onboarding");
-            
-            return new SovereignOnboardingResponse
-            {
-                Success = false,
-                Status = "ERROR",
-                Message = $"Onboarding failed: {ex.Message}"
-            };
+            throw;
         }
     }
 }

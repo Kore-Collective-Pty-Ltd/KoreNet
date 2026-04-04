@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Security.Cryptography;
@@ -136,13 +136,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate ZK-SNARK settlement proof for {TransactionHash}", 
-                    request.TransactionHash);
-                return new ZkProofResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate ZK-SNARK settlement proof for {TransactionHash}");
+                throw;
             }
         }
 
@@ -194,12 +189,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to verify ZK-SNARK proof {ProofId}", request.ProofId);
-                return new ZkVerificationResult
-                {
-                    Success = false,
-                    ProofId = request.ProofId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -259,11 +249,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate ZK compliance proof for {EntityId}", request.EntityId);
-                return new ZkProofResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -320,11 +306,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate ZK reserve proof for {VaultId}", request.VaultId);
-                return new ZkProofResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -376,11 +358,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate batch ZK proof");
-                return new BatchProofResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -480,13 +458,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate ZK Settlement Certificate for {SettlementId}", 
-                    request.SettlementId);
-                return new ZkCertificateResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate ZK Settlement Certificate for {SettlementId}");
+                throw;
             }
         }
 

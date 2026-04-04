@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -97,12 +97,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send notification {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -136,12 +131,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get notification {NotificationId}", notificationId);
-                return new NotificationResult
-                {
-                    Success = false,
-                    NotificationId = notificationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -232,12 +222,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get notification preferences for {EntityId}", entityId);
-                return new NotificationPreferencesResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -266,12 +251,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update notification preferences for {EntityId}", entityId);
-                return new NotificationPreferencesResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -289,12 +269,8 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             }
             catch (Exception ex)
             {
-                return new ChannelDeliveryResult
-                {
-                    Channel = channel,
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

@@ -208,22 +208,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "CitiFedwire: Failed to initiate Fedwire for {CorrelationId}",
-                    request.CorrelationId);
-
-                await _auditTrail.LogAsync("CitiFedwire.InitiationError", new
-                {
-                    request.CorrelationId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new FedwireInitiationResponse
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    ErrorCode = "FEDWIRE_EXCEPTION"
-                };
+                _logger.LogError(ex, "CitiFedwire: Failed to initiate Fedwire for {CorrelationId}");
+                throw;
             }
         }
 
@@ -510,14 +496,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             catch (Exception ex)
             {
                 _logger.LogError(ex, "CitiFedwire: Failed to get status for IMAD: {IMAD}", imad);
-
-                return new FedwireAckResponse
-                {
-                    Success = false,
-                    IMAD = imad,
-                    Status = "ERROR",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -590,23 +569,8 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CitiFedwire: Direct bank Fedwire initiation failed for {CorrelationId}",
-                    request.CorrelationId);
-
-                await _auditTrail.LogAsync("CitiFedwire.DirectBankInitiationFailed", new
-                {
-                    request.CorrelationId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new FedwireInitiationResponse
-                {
-                    Success = false,
-                    ErrorMessage = $"Direct bank Fedwire initiation failed: {ex.Message}",
-                    ErrorCode = "DIRECT_BANK_FEDWIRE_FAILED"
-                };
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

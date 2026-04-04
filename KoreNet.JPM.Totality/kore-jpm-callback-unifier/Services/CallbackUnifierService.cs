@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -113,12 +113,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process callback {CallbackId}", callbackId);
-                return new CallbackResult
-                {
-                    Success = false,
-                    CallbackId = callbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -152,12 +147,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get callback {CallbackId}", callbackId);
-                return new CallbackResult
-                {
-                    Success = false,
-                    CallbackId = callbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -243,11 +233,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get callback stats");
-                return new CallbackStatsResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

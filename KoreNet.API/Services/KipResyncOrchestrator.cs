@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -171,13 +171,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "KIP resync failed: {ResyncId}", request.ResyncId);
-                
-                result.Status = "failed";
-                result.Success = false;
-                result.Errors.Add($"KIP resync failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-
-                return result;
+                throw;
             }
         }
 

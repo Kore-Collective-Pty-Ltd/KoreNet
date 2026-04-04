@@ -1,4 +1,4 @@
-using KoreNet.API.Hubs;
+﻿using KoreNet.API.Hubs;
 using KoreNet.API.Orchestration.Adapters;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -66,17 +66,7 @@ public class UnifiedChatService : IUnifiedChatService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing message {MessageId}", request.MessageId);
-            
-            return new ChatServiceResponse
-            {
-                Success = false,
-                Response = "I apologize, but I encountered an error processing your message. Please try again.",
-                Metadata = new Dictionary<string, object>
-                {
-                    ["error"] = ex.Message,
-                    ["timestamp"] = DateTime.UtcNow
-                }
-            };
+            throw;
         }
     }
 

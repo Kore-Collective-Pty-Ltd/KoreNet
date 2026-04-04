@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -93,8 +93,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync($"{_networkName}ValidatorError", new { error = ex.Message, toAddress, amount });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 

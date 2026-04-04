@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -292,38 +292,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during sandbox to production migration for user {UserId}", request.SandboxUserId);
-                
-                var duration = (DateTime.UtcNow - startTime).TotalSeconds;
-                _metricsService.RecordMigrationCompleted(migrationId, false, duration);
-
-                await _auditTrail.LogSecurityEventAsync("MIGRATION_ERROR", request.SandboxUserId, new
-                {
-                    migrationId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                });
-
-                await _emailService.SendMigrationFailedEmailAsync(request.Email, migrationId, ex.Message, ct);
-
-                await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
-                {
-                    EventType = "user.migration.failed",
-                    Timestamp = DateTime.UtcNow,
-                    Data = new Dictionary<string, object>
-                    {
-                        ["migrationId"] = migrationId,
-                        ["sandboxUserId"] = request.SandboxUserId,
-                        ["error"] = ex.Message,
-                        ["success"] = false
-                    }
-                }, ct);
-
-                return new UserMigrationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    Stage = "ERROR"
-                };
+                throw;
             }
         }
 
@@ -439,11 +408,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create production user for {Email}", request.Email);
-                return new ProductionUserCreationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

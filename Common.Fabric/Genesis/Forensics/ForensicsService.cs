@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -227,11 +227,7 @@ namespace Common.Fabric.Genesis.Forensics
             catch (Exception ex)
             {
                 _logger.LogError(ex, "FORENSIC_LEDGER: Failed to create entry for transaction {TransactionId}", request.TransactionId);
-
-                result.Success = false;
-                result.ErrorCode = "ENTRY_CREATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -417,11 +413,7 @@ namespace Common.Fabric.Genesis.Forensics
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EVIDENCE_BUNDLE: Failed to generate bundle for case {CaseReference}", request.CaseReference);
-
-                result.Success = false;
-                result.ErrorCode = "BUNDLE_GENERATION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

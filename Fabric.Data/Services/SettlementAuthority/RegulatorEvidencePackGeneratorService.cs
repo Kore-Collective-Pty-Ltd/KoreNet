@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -120,7 +120,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             catch (Exception ex)
             {
                 _logger.LogError(ex, "REPG_V77.7.7: Failed to generate evidence pack");
-                return new EvidencePackResult { OperationId = operationId, Success = false, Error = ex.Message };
+                throw;
             }
         }
 

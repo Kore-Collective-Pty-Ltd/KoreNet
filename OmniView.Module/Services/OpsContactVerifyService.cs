@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -283,14 +283,7 @@ namespace OmniView.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
-                    "OPS-CONTACT-VERIFY: Verification {VerificationId} failed",
-                    result.VerificationId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-
-                return result;
+                throw;
             }
         }
 
@@ -488,12 +481,7 @@ namespace OmniView.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
-                    "OPS-CONTACT-VERIFY: Discovery failed for {InstitutionCode}",
-                    institutionCode);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -227,22 +227,7 @@ public class PostingEngine : IPostingEngine
         catch (Exception ex)
         {
             _logger.LogError(ex, "POSTING: Failed to apply posting for vault {VaultId}", request.VaultId);
-
-            response.Success = false;
-            response.Admissibility = LocalPostingAdmissibility.REJECTED;
-            response.ErrorCode = "POSTING_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            await _auditTrail.LogAsync("Posting.Failed", new
-            {
-                request.VaultId,
-                request.EpochId,
-                request.TransactionId,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
-            });
-
-            return response;
+            throw;
         }
     }
 
@@ -517,13 +502,7 @@ public class PostingEngine : IPostingEngine
         catch (Exception ex)
         {
             _logger.LogError(ex, "POSTING: Failed to reconcile vault {VaultId}", request.VaultId);
-
-            response.Success = false;
-            response.Status = LocalReconciliationStatus.RECONCILIATION_ERROR;
-            response.ErrorCode = "RECONCILIATION_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            return response;
+            throw;
         }
     }
 

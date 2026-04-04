@@ -1,4 +1,4 @@
-// KMASwiftUniversalSettlementService.cs
+﻿// KMASwiftUniversalSettlementService.cs
 // Version 77.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
 // Parallel 15 Concurrency for all operations
 
@@ -243,10 +243,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KMA SWIFT settlement failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -302,14 +299,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KMA SWIFT transfer failed", koreId);
-                return new KMASwiftTransferResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -362,14 +352,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KMA SWIFT infinity pull failed", koreId);
-                return new KMASwiftInfinityPullResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -422,14 +405,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KMA SWIFT treasury pull failed", koreId);
-                return new KMASwiftTreasuryPullResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 
@@ -487,14 +463,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KMA SWIFT crypto conversion failed", koreId);
-                return new KMASwiftCryptoConversionResult
-                {
-                    KoreId = koreId,
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    StartTime = startTime,
-                    EndTime = DateTime.UtcNow
-                };
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
@@ -211,12 +211,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate MT103 template for {TransactionRef}", data.TransactionReference);
-                return new SwiftTemplateResult
-                {
-                    Success = false,
-                    MessageType = "MT103",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -307,12 +302,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate MT199 template for {TransactionRef}", data.TransactionReference);
-                return new SwiftTemplateResult
-                {
-                    Success = false,
-                    MessageType = "MT199",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -382,12 +372,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate MT910 template for {TransactionRef}", data.TransactionReference);
-                return new SwiftTemplateResult
-                {
-                    Success = false,
-                    MessageType = "MT910",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -556,12 +541,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate PACS.008 template for {TransactionRef}", data.TransactionReference);
-                return new SwiftTemplateResult
-                {
-                    Success = false,
-                    MessageType = "PACS.008",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -687,12 +667,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate PAIN.001 template for {TransactionRef}", data.TransactionReference);
-                return new SwiftTemplateResult
-                {
-                    Success = false,
-                    MessageType = "PAIN.001",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
     }

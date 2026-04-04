@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using Common.Fabric.Services;
 using Common.Fabric.Compliance;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
@@ -128,18 +128,7 @@ public class SovereignOnboardingService : ISovereignOnboardingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error onboarding sovereign entity: {EntityName}", request.EntityName);
-            await _auditTrail.LogAsync("SovereignOnboarding.Error", new
-            {
-                EntityName = request.EntityName,
-                Error = ex.Message
-            });
-
-            return new SovereignOnboardingResponse
-            {
-                Success = false,
-                Status = "ERROR",
-                Message = $"Onboarding failed: {ex.Message}"
-            };
+            throw;
         }
     }
 

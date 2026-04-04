@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Threading.Tasks;
@@ -128,12 +128,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Exception during crypto withdrawal");
-                return StatusCode(500, new
-                {
-                    success = false,
-                    error = "Internal server error during withdrawal",
-                    details = ex.Message
-                });
+                throw;
             }
         }
 

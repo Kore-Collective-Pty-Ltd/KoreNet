@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -271,11 +271,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UNIVERSAL SETTLEMENT API: Transfer failed");
-                return new SamosSettlementResult
-                {
-                    Success = false,
-                    ErrorMessage = $"UNIVERSAL SETTLEMENT API exception: {ex.Message}"
-                };
+                throw;
             }
         }
     }

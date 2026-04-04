@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -150,11 +150,7 @@ public class SentinelForceClearServiceImpl : ISentinelForceClearService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error evaluating fund event {EventId}", fundEvent.EventId);
-            return new EvaluateResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -222,11 +218,7 @@ public class SentinelForceClearServiceImpl : ISentinelForceClearService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error appending evidence for decision {DecisionId}", decisionId);
-            return new AppendEvidenceResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -402,11 +394,7 @@ public class SentinelForceClearServiceImpl : ISentinelForceClearService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error dispatching clearance for decision {DecisionId}", decisionId);
-            return new DispatchClearanceResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

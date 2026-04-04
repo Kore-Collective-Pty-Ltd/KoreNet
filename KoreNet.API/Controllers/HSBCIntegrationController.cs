@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -119,7 +119,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "E-banking activation failed for {CardId}", request.CardId);
-                return StatusCode(500, new { success = false, error = ex.Message });
+                throw;
             }
         }
 

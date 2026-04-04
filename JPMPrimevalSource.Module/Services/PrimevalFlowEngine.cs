@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -219,17 +219,7 @@ namespace JPMPrimevalSource.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing Primeval flow {FlowInstanceId}", flowInstanceId);
-                instance.Status = "FAILED";
-                return new PrimevalFlowResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    FlowInstanceId = flowInstanceId,
-                    CompletedSteps = completedSteps,
-                    TotalSteps = TotalSteps,
-                    FinalStatus = "FAILED",
-                    StartedAt = instance.StartedAt
-                };
+                throw;
             }
         }
 

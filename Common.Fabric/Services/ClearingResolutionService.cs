@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -164,23 +164,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CLEARING_RESOLUTION: Critical failure in resolution {ResolutionId}",
-                    resolutionId);
-
-                result.Status = "FAILED";
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("ClearingResolution.Failed", new
-                {
-                    resolutionId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -379,15 +364,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CLEARING_RESOLUTION: Failed to generate Ops Resolution Instruction for {TransactionReference}",
-                    request.TransactionReference);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -470,15 +448,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CLEARING_RESOLUTION: Failed to escalate transaction {TransactionReference}",
-                    transactionReference);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -561,15 +532,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CLEARING_RESOLUTION: Failed to confirm credit for {TransactionReference}",
-                    request.TransactionReference);
-
-                result.Success = false;
-                result.Status = "FAILED";
-                result.ErrorMessage = ex.Message;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -658,14 +622,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "CLEARING_RESOLUTION: Failed to generate resolution report for {ResolutionId}",
-                    resolutionId);
-
-                report.Success = false;
-                report.ErrorMessage = ex.Message;
-
-                return report;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

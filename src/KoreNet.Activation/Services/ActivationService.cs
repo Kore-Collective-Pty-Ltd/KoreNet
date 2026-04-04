@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -152,19 +152,7 @@ public class ActivationService : IActivationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACTIVATION: Failed to start activation for epoch {EpochId}", request.EpochId);
-
-            response.Success = false;
-            response.ErrorCode = "ACTIVATION_START_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            await _auditTrail.LogAsync("Activation.StartFailed", new
-            {
-                request.EpochId,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
-            });
-
-            return response;
+            throw;
         }
     }
 
@@ -290,19 +278,7 @@ public class ActivationService : IActivationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACTIVATION: Failed to complete activation for epoch {EpochId}", request.EpochId);
-
-            response.Success = false;
-            response.ErrorCode = "ACTIVATION_COMPLETE_FAILED";
-            response.ErrorMessage = ex.Message;
-
-            await _auditTrail.LogAsync("Activation.CompleteFailed", new
-            {
-                request.EpochId,
-                error = ex.Message,
-                timestamp = DateTime.UtcNow
-            });
-
-            return response;
+            throw;
         }
     }
 
@@ -430,10 +406,7 @@ public class ActivationService : IActivationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACTIVATION: Failed to suspend epoch {EpochId}", epochId);
-            response.Success = false;
-            response.ErrorCode = "SUSPEND_FAILED";
-            response.ErrorMessage = ex.Message;
-            return response;
+            throw;
         }
     }
 
@@ -514,10 +487,7 @@ public class ActivationService : IActivationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACTIVATION: Failed to resume epoch {EpochId}", epochId);
-            response.Success = false;
-            response.ErrorCode = "RESUME_FAILED";
-            response.ErrorMessage = ex.Message;
-            return response;
+            throw;
         }
     }
 
@@ -604,10 +574,7 @@ public class ActivationService : IActivationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ACTIVATION: Failed to deactivate epoch {EpochId}", epochId);
-            response.Success = false;
-            response.ErrorCode = "DEACTIVATE_FAILED";
-            response.ErrorMessage = ex.Message;
-            return response;
+            throw;
         }
     }
 

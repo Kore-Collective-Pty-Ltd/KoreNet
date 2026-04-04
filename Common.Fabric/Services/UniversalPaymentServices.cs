@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -199,12 +199,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process payment {PaymentId}", request.PaymentId);
-                return new PaymentGatewayResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -307,12 +302,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reconcile payment {PaymentId}", paymentId);
-                return new PaymentReconciliationResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -340,11 +330,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reconcile payment batch");
-                return new BatchReconciliationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

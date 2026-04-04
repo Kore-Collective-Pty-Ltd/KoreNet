@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -523,15 +523,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Circuit breaker execution failed for {ServiceName}", serviceName);
-                
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CircuitState = "OPEN";
-
-                RecordFailure(serviceName, config);
-
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -588,10 +581,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Self-healing failed for {ComponentName}", componentName);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

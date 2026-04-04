@@ -1,4 +1,4 @@
-// GenesisParallel15Orchestrator.cs
+﻿// GenesisParallel15Orchestrator.cs
 // Version 77.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all operations - Repeat 15x
 
@@ -307,10 +307,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Genesis Parallel 15 orchestration failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -403,10 +400,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Genesis Repeat 15x failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

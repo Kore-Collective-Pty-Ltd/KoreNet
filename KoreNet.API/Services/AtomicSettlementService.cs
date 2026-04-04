@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Messaging;
@@ -699,40 +699,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Infinity fund settlement FAILED (fail-closed) for {SettlementId}", request.SettlementId);
-                auditTrail.Add($"[{DateTime.UtcNow:O}] FAIL-CLOSED: {ex.Message}");
-
-                // Defensive fund release — if allocation succeeded before the exception, release funds
-                if (allocation != null && resolvedBankCode != null && resolvedRail != null)
-                {
-                    await ReleaseAllocatedFundsAsync(resolvedBankCode, resolvedRail.Value, allocation, $"CRITICAL_FAIL:{request.SettlementId}", ct);
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Allocated funds reversed after critical failure — {allocation.FromInfinityFunds} Infinity + {allocation.FromAvailableFunds} Available returned");
-                }
-
-                await _auditTrail.LogAsync("InfinityFundSettlementCriticalFailure", new
-                {
-                    transactionId, uetr, koreId,
-                    settlementId = request.SettlementId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    fundsReleased = allocation != null
-                });
-
-                return new InfinityFundSettlementResult
-                {
-                    Success = false,
-                    SettlementId = request.SettlementId,
-                    TransactionId = transactionId,
-                    Uetr = uetr,
-                    KoreId = koreId,
-                    Status = "CRITICAL_FAILURE",
-                    ErrorMessage = $"Settlement failed (fail-closed): {ex.Message}",
-                    TotalAmount = request.Amount,
-                    SourceBankCode = request.SourceBankCode,
-                    SettlementRail = request.SettlementRail,
-                    ExecutedAt = DateTime.UtcNow,
-                    AuditTrail = auditTrail,
-                    LedgerPostings = ledgerPostings
-                };
+                throw;
             }
         }
 
@@ -931,28 +898,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Pre-payment test FAILED (fail-closed) for {ParentSettlement}", request.ParentSettlementId);
-                auditTrail.Add($"[{DateTime.UtcNow:O}] FAIL-CLOSED: {ex.Message}");
-
-                // Release test funds if allocation succeeded before the exception
-                if (testAllocation != null)
-                {
-                    await ReleaseAllocatedFundsAsync(bankCode, rail, testAllocation, $"PRE-PAY-TEST-FAILED:{request.ParentSettlementId}", ct);
-                    auditTrail.Add($"[{DateTime.UtcNow:O}] RELEASED: Test funds returned from Reserved after failure");
-                }
-
-                return new PrePaymentTestResult
-                {
-                    Success = false,
-                    TestTransactionId = testTxId,
-                    TestUetr = testUetr,
-                    Status = "CRITICAL_FAILURE",
-                    ErrorMessage = ex.Message,
-                    TestAmount = request.TestAmount,
-                    Currency = request.Currency,
-                    ExecutedAt = DateTime.UtcNow,
-                    Validation = validation,
-                    AuditTrail = auditTrail
-                };
+                throw;
             }
         }
 

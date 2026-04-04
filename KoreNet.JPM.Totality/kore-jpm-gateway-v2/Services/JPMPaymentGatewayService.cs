@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -112,13 +112,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate JPM payment {PaymentId}", paymentId);
-                return new JPMPaymentResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorCode = "GATEWAY_ERROR",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

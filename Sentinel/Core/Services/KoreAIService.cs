@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
@@ -140,11 +140,7 @@ public class KoreAIService : IKoreAIService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating video");
-            return new VideoGenerationResult 
-            { 
-                Success = false, 
-                Error = ex.Message 
-            };
+            throw;
         }
     }
 
@@ -182,11 +178,7 @@ public class KoreAIService : IKoreAIService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating image");
-            return new ImageGenerationResult 
-            { 
-                Success = false, 
-                Error = ex.Message 
-            };
+            throw;
         }
     }
 
@@ -223,11 +215,7 @@ public class KoreAIService : IKoreAIService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error analyzing telemetry");
-            return new AnalysisResult 
-            { 
-                Success = false, 
-                Error = ex.Message 
-            };
+            throw;
         }
     }
 

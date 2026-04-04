@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Grpc.Net.Client;
@@ -71,15 +71,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Error calling PayLockX GetPairedWalletBalances: {Message}", ex.Message);
-                _auditTrail?.LogAsync("PayLockXClientError", new { error = ex.Message, vaultId = request.VaultId });
-
-                return new PayLockXPairedWalletBalanceResponse
-                {
-                    Success = false,
-                    Error = $"PayLockX client error: {ex.Message}",
-                    WalletBalances = new Dictionary<string, PayLockXWalletBalance>()
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

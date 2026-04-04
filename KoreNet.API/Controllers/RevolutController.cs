@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -59,7 +59,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut transfer failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -79,7 +79,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut payment failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -99,7 +99,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut FX exchange failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -119,7 +119,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut high-value transfer failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -137,7 +137,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut get accounts failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 
@@ -153,7 +153,7 @@ public class RevolutController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Revolut FX rate retrieval failed");
-            return StatusCode(500, new { success = false, error = ex.Message });
+            throw;
         }
     }
 

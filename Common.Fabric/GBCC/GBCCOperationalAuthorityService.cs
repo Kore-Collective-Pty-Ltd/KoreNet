@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -346,17 +346,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC OPERATIONAL AUTHORITY: Activation failed {ActivationId}", result.ActivationId);
-                result.Success = false;
-                result.Errors.Add($"Activation failed: {ex.Message}");
-
-                await _auditTrail.LogAsync("GBCCOperationalAuthority.ActivationFailed", new
-                {
-                    result.ActivationId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -414,9 +404,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC OPERATIONAL AUTHORITY: Deactivation failed");
-                result.Success = false;
-                result.Errors.Add($"Deactivation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
