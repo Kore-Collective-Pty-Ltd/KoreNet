@@ -197,7 +197,7 @@ class PDFDocumentRenderer:
         }
         manifest = {
             "suite": "KoreNet Documentation Suite (PDF)",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "format": "PDF",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "documents": docs,
