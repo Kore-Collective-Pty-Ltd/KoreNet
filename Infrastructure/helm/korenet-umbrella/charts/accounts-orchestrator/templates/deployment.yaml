@@ -66,6 +66,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: Events__Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: redis-connection-string
           {{- if .Values.database.enabled }}
           - name: ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING
             valueFrom:
@@ -86,6 +91,10 @@ spec:
         - secretRef:
             name: {{ include "accounts-orchestrator.fullname" . }}-secrets
             optional: true
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:

@@ -71,6 +71,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: Events__Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
           {{- end }}
             {{- if .Values.krptServiceBus.enabled }}
             - name: KRPT_SERVICEBUS_CONNECTION
@@ -112,6 +117,10 @@ spec:
           startupProbe:
             {{- toYaml .Values.startupProbe | nindent 12 }}
           {{- end }}
+          envFrom:
+
+          - configMapRef:
+              name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.volumeMounts }}

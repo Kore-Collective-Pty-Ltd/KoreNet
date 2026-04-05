@@ -44,5 +44,15 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: jwt-secret
+        - name: Events__Redis__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: redis-connection-string
+        envFrom:
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
