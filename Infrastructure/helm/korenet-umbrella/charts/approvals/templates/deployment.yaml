@@ -74,18 +74,19 @@ spec:
                 key: redis-connection-string
         {{- if .Values.secretProvider.enabled }}
         envFrom:
-        - secretRef:
-            name: {{ include "approvals.fullname" . }}-env
-            optional: true
+          - secretRef:
+              name: {{ include "approvals.fullname" . }}-env
+              optional: true
         volumeMounts:
         - name: secrets-store
           mountPath: /mnt/secrets-store
           readOnly: true
         {{- end }}
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+        envFrom:
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:
