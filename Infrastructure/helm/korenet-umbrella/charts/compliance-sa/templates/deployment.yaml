@@ -74,9 +74,9 @@ spec:
                 key: redis-connection-string
         {{- if .Values.secretProvider.enabled }}
         envFrom:
-        - secretRef:
-            name: {{ include "compliance-sa.fullname" . }}-env
-            optional: true
+          - secretRef:
+              name: {{ include "compliance-sa.fullname" . }}-env
+              optional: true
         volumeMounts:
         - name: secrets-store
           mountPath: /mnt/secrets-store

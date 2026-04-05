@@ -86,15 +86,15 @@ spec:
                 optional: true
           {{- end }}
         envFrom:
-        - configMapRef:
-            name: {{ include "accounts-orchestrator.fullname" . }}-config
-        - secretRef:
-            name: {{ include "accounts-orchestrator.fullname" . }}-secrets
-            optional: true
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - configMapRef:
+              name: {{ include "accounts-orchestrator.fullname" . }}-config
+          - secretRef:
+              name: {{ include "accounts-orchestrator.fullname" . }}-secrets
+              optional: true
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:

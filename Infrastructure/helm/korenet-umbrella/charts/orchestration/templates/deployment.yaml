@@ -58,10 +58,10 @@ spec:
           initialDelaySeconds: 10
           periodSeconds: 5
         envFrom:
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         env:

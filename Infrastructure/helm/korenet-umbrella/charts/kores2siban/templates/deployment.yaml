@@ -79,7 +79,7 @@ spec:
               key: redis-connection-string
         {{- with .Values.envFrom }}
         envFrom:
-        {{- toYaml . | nindent 8 }}
+        {{- toYaml . | nindent 10 }}
         {{- end }}
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 10 }}
