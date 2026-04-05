@@ -115,11 +115,6 @@ spec:
                   key: servicebus-connection-string
             - name: Events__ServiceBus__TopicName
               value: "korenet-events"
-            - name: Events__Redis__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: redis-connection-string
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:

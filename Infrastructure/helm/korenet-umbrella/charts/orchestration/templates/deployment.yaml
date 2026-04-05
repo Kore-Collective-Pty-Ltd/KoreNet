@@ -96,11 +96,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
-          - name: Events__Redis__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: redis-connection-string
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
