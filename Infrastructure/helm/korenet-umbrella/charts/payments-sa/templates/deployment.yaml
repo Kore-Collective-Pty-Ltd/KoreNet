@@ -84,20 +84,22 @@ spec:
                 name: {{ include "payments-sa.fullname" . }}-env
                 key: DB_CONNECTION_STRING
                 optional: false
-        {{- if .Values.secretProvider.enabled }}
         envFrom:
+          {{- if .Values.secretProvider.enabled }}
           - secretRef:
               name: {{ include "payments-sa.fullname" . }}-env
               optional: true
+          {{- end }}
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
+        {{- if .Values.secretProvider.enabled }}
         volumeMounts:
         - name: secrets-store
           mountPath: /mnt/secrets-store
           readOnly: true
         {{- end }}
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:

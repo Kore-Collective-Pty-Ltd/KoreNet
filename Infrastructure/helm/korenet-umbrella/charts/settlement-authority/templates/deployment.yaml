@@ -43,8 +43,10 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
-          {{- if .Values.envFrom }}
           envFrom:
+            - configMapRef:
+                name: korenet-uv-hydration
+          {{- if .Values.envFrom }}
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
           {{- if .Values.env }}
@@ -96,10 +98,6 @@ spec:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
             {{- toYaml .Values.readinessProbe | nindent 12 }}
-          envFrom:
-
-          - configMapRef:
-              name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       {{- if .Values.volumes }}
