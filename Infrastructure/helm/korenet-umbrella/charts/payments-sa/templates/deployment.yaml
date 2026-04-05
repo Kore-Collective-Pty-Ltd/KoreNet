@@ -86,9 +86,9 @@ spec:
                 optional: false
         {{- if .Values.secretProvider.enabled }}
         envFrom:
-        - secretRef:
-            name: {{ include "payments-sa.fullname" . }}-env
-            optional: true
+          - secretRef:
+              name: {{ include "payments-sa.fullname" . }}-env
+              optional: true
         volumeMounts:
         - name: secrets-store
           mountPath: /mnt/secrets-store

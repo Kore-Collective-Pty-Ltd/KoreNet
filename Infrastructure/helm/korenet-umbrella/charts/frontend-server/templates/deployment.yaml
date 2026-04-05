@@ -58,10 +58,10 @@ spec:
                 name: korenet-secrets
                 key: redis-connection-string
         envFrom:
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         securityContext:
