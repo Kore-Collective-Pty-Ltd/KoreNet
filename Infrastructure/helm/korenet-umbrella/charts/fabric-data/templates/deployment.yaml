@@ -71,6 +71,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: Events__Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
           {{- end }}
             - name: ConnectionStrings__FabricDb
               valueFrom:
@@ -98,6 +103,11 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 3
             failureThreshold: 3
+          envFrom:
+            - configMapRef:
+                name: korenet-topology-hydration
+            - configMapRef:
+                name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
