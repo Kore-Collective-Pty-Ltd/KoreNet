@@ -81,10 +81,10 @@ spec:
           periodSeconds: {{ .Values.healthCheck.readiness.periodSeconds }}
           timeoutSeconds: {{ .Values.healthCheck.readiness.timeoutSeconds }}
         envFrom:
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
       {{- with .Values.nodeSelector }}
