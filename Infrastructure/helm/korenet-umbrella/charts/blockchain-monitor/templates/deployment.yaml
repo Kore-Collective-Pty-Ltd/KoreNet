@@ -61,6 +61,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: Events__Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: redis-connection-string
         livenessProbe:
           httpGet:
             path: {{ .Values.healthCheck.liveness.path }}
@@ -75,6 +80,11 @@ spec:
           initialDelaySeconds: {{ .Values.healthCheck.readiness.initialDelaySeconds }}
           periodSeconds: {{ .Values.healthCheck.readiness.periodSeconds }}
           timeoutSeconds: {{ .Values.healthCheck.readiness.timeoutSeconds }}
+        envFrom:
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
       {{- with .Values.nodeSelector }}

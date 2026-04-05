@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/tenant-identity
-  tag: 77.7.7
+  tag: 77.7.8
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -32,7 +32,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: CorePlatform__Version
-    value: 77.7.7
+    value: 77.7.8
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

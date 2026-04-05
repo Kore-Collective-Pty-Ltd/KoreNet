@@ -65,6 +65,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: Events__Redis__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: redis-connection-string
           {{- if .Values.database.enabled }}
           - name: CARD_ORCHESTRATOR_DB_CONNECTION_STRING
             valueFrom:
@@ -79,6 +84,11 @@ spec:
                 key: fabricdb-connection-string
                 optional: true
           {{- end }}
+        envFrom:
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
