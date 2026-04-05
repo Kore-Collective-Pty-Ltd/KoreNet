@@ -24,6 +24,7 @@ SECRETS = [
     ("DATABASE_CONNECTION_STRING",         "database-connection-string"),
     ("ENCRYPTION_KEY",                     "encryption-key"),
     ("HMAC_KEY",                           "UNIVERSAL_LICK_HMAC_KEY"),
+    ("Events__Redis__ConnectionString",    "redis-connection-string"),
 ]
 
 
@@ -174,6 +175,7 @@ SECRETS = [
     ("DATABASE_CONNECTION_STRING",         "database-connection-string"),
     ("ENCRYPTION_KEY",                     "encryption-key"),
     ("HMAC_KEY",                           "UNIVERSAL_LICK_HMAC_KEY"),
+    ("Events__Redis__ConnectionString",    "redis-connection-string"),
 ]
 
 

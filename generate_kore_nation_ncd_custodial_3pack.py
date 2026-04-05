@@ -58,7 +58,7 @@ KORE_NATION = {
 }
 
 HOLDER = {
-    "name":         "BLACKSTONE UK INTERNATIONAL LIMITED",
+    "name":         "BLACKSTONE UK INVESTMENTS LIMITED",
     "registration": "09475253",
     "jurisdiction": "United Kingdom",
     "address":      "1 Concord Business Centre, London, UK, W3 0TJ",
