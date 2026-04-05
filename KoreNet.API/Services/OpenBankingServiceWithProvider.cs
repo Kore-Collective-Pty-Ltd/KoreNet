@@ -7,6 +7,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
 using PaymentStatus = KoreNet.API.Models.PaymentStatus;
+using PaymentInitiationResult = KoreNet.API.Models.PaymentInitiationResult;
 
 namespace KoreNet.API.Services
 {

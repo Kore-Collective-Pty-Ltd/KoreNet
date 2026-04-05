@@ -53,7 +53,7 @@ public sealed class PostgresLiquidityProvider : ILiquidityProvider
     public async Task<bool> IsLiquidityBandWithinThresholdAsync(string currency, decimal amount, CancellationToken ct = default)
     {
         var totalLiquidity = await QueryDecimalAsync(
-            "SELECT COALESCE(SUM(available_balance), 0) FROM vault_balances WHERE currency = @currency",
+            "SELECT COALESCE(SUM(balance), 0) FROM vault_balances WHERE currency = @currency",
             new NpgsqlParameter("@currency", currency));
         // Liquidity band threshold: transaction must not exceed 10% of total available liquidity
         return totalLiquidity > 0 && amount <= totalLiquidity * 0.10m;
