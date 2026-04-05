@@ -111,11 +111,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: servicebus-connection-string
-            - name: Events__Redis__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: redis-connection-string
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
