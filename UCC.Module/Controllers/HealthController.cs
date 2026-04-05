@@ -7,7 +7,7 @@ namespace UCC.Module.Controllers;
 
 [ApiController]
 [AllowAnonymous]
-[Route("health")]
+[Route("ucc/health")]
 public class HealthController : ControllerBase
 {
     /// <summary>

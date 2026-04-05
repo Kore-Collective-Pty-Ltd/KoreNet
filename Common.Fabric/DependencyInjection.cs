@@ -1259,6 +1259,109 @@ namespace Common.Fabric
             // Default: every 60 seconds (GAPA_SLA_MONITOR_INTERVAL_SECONDS env var)
             services.AddHostedService<GAPA.GapaSlaMonitoringService>();
 
+            // ======================================================
+            // Global Domain Orchestrators — v7.7.8 MasterPrompt 77.7.7
+            // ======================================================
+
+            // Feature-flag toggle management across all 272 services
+            services.AddScoped<IGlobalToggleOrchestrator, GlobalToggleOrchestrator>();
+
+            // Account lifecycle, provisioning, activation, and balance sync
+            services.AddScoped<IGlobalAccountOrchestrator, GlobalAccountOrchestrator>();
+
+            // Cross-border payment corridor management
+            services.AddScoped<IGlobalCorridorOrchestrator, GlobalCorridorOrchestrator>();
+
+            // Nostro account network and correspondent banking
+            services.AddScoped<IGlobalNostroOrchestrator, GlobalNostroOrchestrator>();
+            services.AddScoped<IGlobalCorrespondentAccountOrchestrator, GlobalCorrespondentAccountOrchestrator>();
+
+            // Payment rail synchronization and settlement
+            services.AddScoped<IGlobalRailSyncOrchestrator, GlobalRailSyncOrchestrator>();
+            services.AddScoped<IGlobalRailsOrchestrator, GlobalRailsOrchestrator>();
+
+            // UETR and UV lifecycle management
+            services.AddScoped<IGlobalUetrOrchestrator, GlobalUetrOrchestrator>();
+            services.AddScoped<IGlobalUvOrchestrator, GlobalUvOrchestrator>();
+
+            // Credit line and liquidity pool orchestration
+            services.AddScoped<IGlobalCreditLineOrchestrator, GlobalCreditLineOrchestrator>();
+            services.AddScoped<IGlobalLiquidityPoolOrchestrator, GlobalLiquidityPoolOrchestrator>();
+
+            // Unified account view across all ledgers
+            services.AddScoped<IGlobalAccountUnifiedViewOrchestrator, GlobalAccountUnifiedViewOrchestrator>();
+
+            // Treasury position, allocation, and sovereignty
+            services.AddScoped<IGlobalTreasuryOrchestrator, GlobalTreasuryOrchestrator>();
+
+            // Blockchain, KoreChain, and KoreBridge orchestration
+            services.AddScoped<IBlockchainOrchestrator, BlockchainOrchestrator>();
+            services.AddScoped<IKoreChainOrchestrator, KoreChainOrchestrator>();
+            services.AddScoped<IKoreBridgeOrchestrator, KoreBridgeOrchestrator>();
+
+            // Payments processing orchestration
+            services.AddScoped<IPaymentsOrchestrator, PaymentsOrchestrator>();
+
+            // Core KoreNet system coordination
+            services.AddScoped<IKoreOrchestrator, KoreOrchestrator>();
+
+            // Master cross-orchestrator sequencing and phase coordination
+            services.AddScoped<IMasterOrchestrator, MasterOrchestrator>();
+
+            // GodMode autonomous guardian and self-healing
+            services.AddScoped<IGodModeAutonomousOrchestrator, GodModeAutonomousOrchestrator>();
+
+            // Quantum Sovereign System Launcher — supreme boot orchestrator
+            services.AddScoped<IQuantumSovereignSystemLauncher, QuantumSovereignSystemLauncher>();
+
+            // Unified Genesis orchestrator
+            services.AddScoped<IGenesisOrchestrator, GenesisOrchestrator>();
+
+            // Permanent Ledger merge/sync/unify/integrate orchestrator
+            services.AddScoped<ILedgerMergeSyncUnifyIntegrateOrchestrator, LedgerMergeSyncUnifyIntegrateOrchestrator>();
+
+            // Sovereign run-all launcher (GodMode + SovereignOverride + SuperAdminOverride)
+            services.AddScoped<ISovereignRunAllOrchestrator, SovereignRunAllOrchestrator>();
+
+            // AIML autonomous intelligence orchestrator — 12 AI/ML domains
+            services.AddScoped<IAIMLOrchestrator, AIMLOrchestrator>();
+
+            // Enterprise institutional orchestrator — 14 enterprise domains
+            services.AddScoped<IEnterpriseOrchestrator, EnterpriseOrchestrator>();
+
+            // World Expert orchestrator — 16 expert domains + world authority consensus
+            services.AddScoped<IWorldExpertOrchestrator, WorldExpertOrchestrator>();
+
+            // Omega Celestial Sovereign Quantum orchestrator — supreme 20-tier eternal seal
+            services.AddScoped<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
+
+            // KoreNation GoLive orchestrator — 24-phase full production go-live
+            services.AddScoped<IKoreNationGoLiveOrchestrator, KoreNationGoLiveOrchestrator>();
+
+            // Quantum Sovereign Global KoreNation System Launcher — supreme production boot
+            services.AddScoped<IQuantumSovereignGlobalKoreNationSystemLauncher, QuantumSovereignGlobalKoreNationSystemLauncher>();
+
+            // MoneyChange orchestrator — dissolve old money, issue replacement new money
+            services.AddScoped<IMoneyChangeOrchestrator, MoneyChangeOrchestrator>();
+
+            // Migration orchestrator — full legacy-to-new-system migration
+            services.AddScoped<IMigrationOrchestrator, MigrationOrchestrator>();
+
+            // GBCC orchestrator
+            services.AddScoped<IGBCCOrchestrator, GBCCOrchestrator>();
+
+            // Sentinel orchestrator
+            services.AddScoped<ISentinelOrchestrator, SentinelOrchestrator>();
+
+            // KORS orchestrator
+            services.AddScoped<IKORSOrchestrator, KORSOrchestrator>();
+
+            // Life Go-Live orchestrator
+            services.AddScoped<ILifeGoLiveOrchestrator, LifeGoLiveOrchestrator>();
+
+            // License Registration orchestrator — all 11 entities × 5 license types
+            services.AddScoped<ILicenseRegistrationOrchestrator, LicenseRegistrationOrchestrator>();
+
                                     return services;
         }
     }

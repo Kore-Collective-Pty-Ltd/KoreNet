@@ -78,8 +78,10 @@ spec:
                   key: redis-connection-string
           {{- end }}
           {{- end }}
-          {{- if .Values.envFrom }}
           envFrom:
+            - configMapRef:
+                name: korenet-uv-hydration
+          {{- if .Values.envFrom }}
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
           {{- if .Values.livenessProbe }}
@@ -94,10 +96,6 @@ spec:
           startupProbe:
             {{- toYaml .Values.startupProbe | nindent 12 }}
           {{- end }}
-          envFrom:
-
-          - configMapRef:
-              name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.volumeMounts }}
