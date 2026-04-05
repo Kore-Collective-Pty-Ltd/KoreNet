@@ -2,6 +2,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
 using KORS.GoLive.Module.Models;
+using CorridorActivationResult = KORS.GoLive.Module.Models.CorridorActivationResult;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;

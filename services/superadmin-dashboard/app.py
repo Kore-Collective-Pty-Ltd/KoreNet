@@ -261,23 +261,50 @@ def payments_page():
       <div class="card">
         <h3>Initiate Payment <span class="badge badge-prod">Production</span></h3>
         <form id="paymentForm" style="margin-top:12px">
+          <div class="form-group"><label>Source Treasury / Account</label>
+            <select id="sourceTreasury" name="sourceTreasury">
+              <option value="ABSA-TREASURY-ZAR-001">ABSA Treasury — ZAR (KC-ABSA-TREASURY-001)</option>
+              <option value="FNB-TREASURY-ZAR-001">FNB Treasury — ZAR (62792142095)</option>
+              <option value="STANDARD-TREASURY-ZAR-001">Standard Bank Treasury — ZAR</option>
+              <option value="RMB-TREASURY-ZAR-001">RMB Treasury — ZAR (62500718402)</option>
+              <option value="INVESTEC-TREASURY-ZAR-001">Investec Treasury — ZAR</option>
+              <option value="CITI-TREASURY-USD-001">Citibank Treasury — USD (30754829)</option>
+              <option value="JPM-TREASURY-USD-001">JPMorgan Treasury — USD</option>
+              <option value="BOFA-TREASURY-USD-001">Bank of America Treasury — USD</option>
+              <option value="WF-TREASURY-USD-001">Wells Fargo Treasury — USD</option>
+              <option value="DB-TREASURY-EUR-001">Deutsche Bank Treasury — EUR</option>
+              <option value="BARCLAYS-TREASURY-GBP-001">Barclays Treasury — GBP</option>
+              <option value="HSBC-TREASURY-USD-001">HSBC Treasury — USD</option>
+              <option value="XAPO-TREASURY-USD-001">Xapo Bank Treasury — USD</option>
+              <option value="ABC-TREASURY-USD-001">ABC Bank Treasury — USD</option>
+            </select></div>
           <div class="form-group"><label>Payment Rail</label>
-            <select id="rail" name="rail"><option value="SWIFT">SWIFT MT103</option><option value="SEPA">SEPA</option><option value="ACH">ACH</option><option value="RTGS">RTGS</option><option value="EFT">EFT (ZA)</option><option value="BLOCKCHAIN">Blockchain</option><option value="CBDC">CBDC</option><option value="FEDWIRE">Fedwire</option></select></div>
-          <div class="form-group"><label>Amount</label><input type="number" id="amount" name="amount" placeholder="100000.00" step="0.01"></div>
-          <div class="form-group"><label>Currency</label>
-            <select id="currency" name="currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="ZAR">ZAR</option></select></div>
-          <div class="form-group"><label>Beneficiary Account</label><input type="text" id="beneficiary" name="beneficiary" placeholder="Account number or IBAN"></div>
+            <select id="rail" name="rail"><option value="SWIFT">SWIFT MT103</option><option value="SEPA">SEPA CT</option><option value="ACH">ACH (NACHA)</option><option value="RTGS">RTGS (SAMOS)</option><option value="EFT">EFT (ZA/BankservAfrica)</option><option value="PAYSHAP">PayShap</option><option value="BLOCKCHAIN">Blockchain / DLT</option><option value="CBDC">CBDC Rail</option><option value="FEDWIRE">Fedwire</option><option value="CHAPS">CHAPS</option><option value="TARGET2">TARGET2 (SEPA RTGS)</option></select></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group"><label>Amount</label><input type="number" id="amount" name="amount" placeholder="100000.00" step="0.01"></div>
+            <div class="form-group"><label>Currency</label>
+              <select id="currency" name="currency"><option value="ZAR">ZAR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AED">AED</option><option value="SAR">SAR</option><option value="KES">KES</option><option value="NAD">NAD</option><option value="CNY">CNY</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option></select></div>
+          </div>
+          <div class="form-group"><label>Beneficiary Name</label><input type="text" id="beneficiaryName" name="beneficiaryName" placeholder="Full legal name of beneficiary"></div>
+          <div class="form-group"><label>Beneficiary Account Number / IBAN</label><input type="text" id="beneficiary" name="beneficiary" placeholder="Account number, IBAN, or wallet address"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group"><label>Beneficiary Bank Name</label><input type="text" id="beneBank" name="beneBank" placeholder="e.g. Standard Bank of South Africa"></div>
+            <div class="form-group"><label>SWIFT / BIC Code</label><input type="text" id="swiftBic" name="swiftBic" placeholder="e.g. SBZAZAJJ"></div>
+          </div>
+          <div class="form-group"><label>Beneficiary Bank Address</label><input type="text" id="beneAddress" name="beneAddress" placeholder="Street address of beneficiary bank"></div>
+          <div class="form-group"><label>Branch / Routing Code</label><input type="text" id="branchCode" name="branchCode" placeholder="Branch code, routing number, or sort code"></div>
+          <div class="form-group"><label>Payment Reference / Description</label><input type="text" id="payRef" name="payRef" placeholder="Payment reference or description"></div>
           <button type="submit" class="btn">Initiate Payment</button>
         </form>
         <div id="paymentResult" style="margin-top:16px;font-size:12px;color:#3fb950"></div>
       </div>
       <div class="card">
         <h3>Recent Payments</h3>
-        <table><thead><tr><th>Transaction ID</th><th>Rail</th><th>Amount</th><th>Status</th><th>Time</th></tr></thead><tbody>
-          <tr><td>KORE-TXN-A8F4C2D1</td><td>SWIFT</td><td>$250,000</td><td><span class="dot dot-green"></span>Settled</td><td>2 min</td></tr>
-          <tr><td>KORE-TXN-B3E7F891</td><td>SEPA</td><td>&euro;180,000</td><td><span class="dot dot-green"></span>Settled</td><td>8 min</td></tr>
-          <tr><td>KORE-TXN-C9D2A4F3</td><td>EFT</td><td>R2,400,000</td><td><span class="dot dot-yellow"></span>Pending</td><td>12 min</td></tr>
-          <tr><td>KORE-TXN-D4F8B2C7</td><td>BLOCKCHAIN</td><td>$95,000</td><td><span class="dot dot-green"></span>Settled</td><td>15 min</td></tr>
+        <table><thead><tr><th>Transaction ID</th><th>Rail</th><th>Amount</th><th>Beneficiary</th><th>Status</th><th>Time</th></tr></thead><tbody id="recentPaymentsBody">
+          <tr><td>KORE-TXN-A8F4C2D1</td><td>SWIFT</td><td>$250,000</td><td>HSBC Hong Kong</td><td><span class="dot dot-green"></span>Settled</td><td>2 min</td></tr>
+          <tr><td>KORE-TXN-B3E7F891</td><td>SEPA</td><td>&euro;180,000</td><td>Deutsche Bank</td><td><span class="dot dot-green"></span>Settled</td><td>8 min</td></tr>
+          <tr><td>KORE-TXN-C9D2A4F3</td><td>EFT</td><td>R2,400,000</td><td>FNB Retail</td><td><span class="dot dot-yellow"></span>Pending</td><td>12 min</td></tr>
+          <tr><td>KORE-TXN-D4F8B2C7</td><td>BLOCKCHAIN</td><td>$95,000</td><td>External Wallet</td><td><span class="dot dot-green"></span>Settled</td><td>15 min</td></tr>
         </tbody></table>
       </div>
     </div>
@@ -294,10 +321,26 @@ def payments_page():
     document.getElementById('paymentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const data = {rail: fd.get('rail'), amount: parseFloat(fd.get('amount')), currency: fd.get('currency'), beneficiary: fd.get('beneficiary')};
-      const r = await fetch('/api/v1/payments/initiate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
-      const res = await r.json();
-      document.getElementById('paymentResult').innerHTML = '<strong>Payment Initiated:</strong> ' + res.transactionId + ' via ' + res.rail + ' | Status: ' + res.status + ' | Settlement: ' + res.settlementEta;
+      const data = {
+        sourceTreasury: fd.get('sourceTreasury'),
+        rail: fd.get('rail'),
+        amount: parseFloat(fd.get('amount')),
+        currency: fd.get('currency'),
+        beneficiaryName: fd.get('beneficiaryName'),
+        beneficiary: fd.get('beneficiary'),
+        beneficiaryBank: fd.get('beneBank'),
+        swiftBic: fd.get('swiftBic'),
+        beneficiaryBankAddress: fd.get('beneAddress'),
+        branchCode: fd.get('branchCode'),
+        reference: fd.get('payRef')
+      };
+      try {
+        const r = await fetch('/api/v1/payments/initiate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+        const res = await r.json();
+        document.getElementById('paymentResult').innerHTML = '<strong>Payment Initiated:</strong> TXN: ' + res.transactionId + ' | Rail: ' + res.rail + ' | Status: ' + res.status + ' | Settlement: ' + res.settlementEta + ' | Source: ' + (data.sourceTreasury||'') + ' | Bene: ' + (data.beneficiaryName||data.beneficiary||'');
+      } catch(err) {
+        document.getElementById('paymentResult').innerHTML = '<span style="color:#f85149">Error: ' + err.message + '</span>';
+      }
     });
     </script>
     """
@@ -409,14 +452,59 @@ def crypto_page():
     </div>
     <div class="grid">
       <div class="card">
-        <h3>Execute Trade <span class="badge badge-prod">Production</span></h3>
+        <h3>Execute Crypto Transfer / Trade <span class="badge badge-prod">Production</span></h3>
         <form id="cryptoForm" style="margin-top:12px">
-          <div class="form-group"><label>Action</label>
-            <select id="action" name="action"><option value="BUY">Buy</option><option value="SELL">Sell</option><option value="SWAP">Swap</option></select></div>
-          <div class="form-group"><label>Asset</label>
-            <select id="asset" name="asset"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option><option value="USDT">Tether (USDT)</option><option value="USDC">USD Coin (USDC)</option></select></div>
-          <div class="form-group"><label>Amount</label><input type="number" id="cryptoAmount" name="amount" placeholder="1.0" step="0.00000001"></div>
-          <button type="submit" class="btn">Execute Trade</button>
+          <div class="form-group"><label>Source Vault / Account</label>
+            <select id="sourceVault" name="sourceVault">
+              <option value="VAULT-BTC-001">KoreVault BTC — 142.84 BTC</option>
+              <option value="VAULT-ETH-001">KoreVault ETH — 2,841 ETH</option>
+              <option value="VAULT-USDT-TRC20-001">KoreVault USDT (TRC20) — $2.1M</option>
+              <option value="VAULT-USDT-ERC20-001">KoreVault USDT (ERC20) — $1.4M</option>
+              <option value="VAULT-USDC-001">KoreVault USDC — $1.8M</option>
+              <option value="VAULT-BNB-001">KoreVault BNB — 4,200 BNB</option>
+              <option value="VAULT-SOL-001">KoreVault SOL — 8,400 SOL</option>
+              <option value="VAULT-MATIC-001">KoreVault MATIC — 420K MATIC</option>
+              <option value="XAPO-TREASURY-BTC-001">Xapo Bank Treasury — BTC</option>
+              <option value="BINANCE-ACCOUNT-001">Binance Institutional Account</option>
+              <option value="OKX-ACCOUNT-001">OKX Institutional Account</option>
+              <option value="COINBASE-ACCOUNT-001">Coinbase Prime Account</option>
+              <option value="KRAKEN-ACCOUNT-001">Kraken Institutional Account</option>
+            </select></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group"><label>Action</label>
+              <select id="action" name="action"><option value="SEND">Send / Transfer</option><option value="BUY">Buy</option><option value="SELL">Sell</option><option value="SWAP">Swap</option><option value="BRIDGE">Bridge (Cross-Chain)</option></select></div>
+            <div class="form-group"><label>Asset</label>
+              <select id="asset" name="asset">
+                <option value="BTC">Bitcoin (BTC)</option>
+                <option value="ETH">Ethereum (ETH)</option>
+                <option value="USDT-TRC20">USDT — TRC20 (Tron)</option>
+                <option value="USDT-ERC20">USDT — ERC20 (Ethereum)</option>
+                <option value="USDC">USD Coin (USDC)</option>
+                <option value="BNB">Binance Coin (BNB)</option>
+                <option value="SOL">Solana (SOL)</option>
+                <option value="MATIC">Polygon (MATIC)</option>
+                <option value="XRP">XRP (Ripple)</option>
+                <option value="ADA">Cardano (ADA)</option>
+              </select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group"><label>Amount</label><input type="number" id="cryptoAmount" name="amount" placeholder="1.0" step="0.00000001"></div>
+            <div class="form-group"><label>Network</label>
+              <select id="network" name="network">
+                <option value="bitcoin">Bitcoin Mainnet</option>
+                <option value="ethereum">Ethereum Mainnet</option>
+                <option value="tron">Tron (TRC20)</option>
+                <option value="bsc">BNB Smart Chain (BEP20)</option>
+                <option value="polygon">Polygon</option>
+                <option value="solana">Solana</option>
+                <option value="avalanche">Avalanche C-Chain</option>
+                <option value="arbitrum">Arbitrum One</option>
+                <option value="optimism">Optimism</option>
+              </select></div>
+          </div>
+          <div class="form-group"><label>Destination Wallet Address</label><input type="text" id="destAddress" name="destAddress" placeholder="0x... or bc1q... or T... or wallet address"></div>
+          <div class="form-group"><label>Reference / Memo (optional)</label><input type="text" id="cryptoRef" name="cryptoRef" placeholder="Transaction memo or tag"></div>
+          <button type="submit" class="btn">Execute</button>
         </form>
         <div id="cryptoResult" style="margin-top:16px;font-size:12px;color:#3fb950"></div>
       </div>
@@ -425,27 +513,41 @@ def crypto_page():
         <table><thead><tr><th>Asset</th><th>Balance</th><th>Value (USD)</th><th>24h Change</th></tr></thead><tbody>
           <tr><td>Bitcoin</td><td>142.84 BTC</td><td>$8.4M</td><td style="color:#3fb950">+2.4%</td></tr>
           <tr><td>Ethereum</td><td>2,841 ETH</td><td>$4.2M</td><td style="color:#3fb950">+1.8%</td></tr>
-          <tr><td>USDT</td><td>$2.1M</td><td>$2.1M</td><td style="color:#8b949e">0.0%</td></tr>
+          <tr><td>USDT (TRC20)</td><td>$2.1M</td><td>$2.1M</td><td style="color:#8b949e">0.0%</td></tr>
           <tr><td>USDC</td><td>$1.8M</td><td>$1.8M</td><td style="color:#8b949e">0.0%</td></tr>
+          <tr><td>BNB</td><td>4,200 BNB</td><td>$1.2M</td><td style="color:#3fb950">+1.2%</td></tr>
+          <tr><td>SOL</td><td>8,400 SOL</td><td>$840K</td><td style="color:#3fb950">+3.1%</td></tr>
         </tbody></table>
       </div>
     </div>
     <div class="card">
-      <h3>Recent Trades</h3>
-      <table><thead><tr><th>Trade ID</th><th>Action</th><th>Asset</th><th>Amount</th><th>Price</th><th>Status</th><th>Time</th></tr></thead><tbody>
-        <tr><td>TRD-A8F4C2D1</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>$58,800</td><td><span class="dot dot-green"></span>Executed</td><td>2 min</td></tr>
-        <tr><td>TRD-B3E7F891</td><td>SELL</td><td>ETH</td><td>14.8 ETH</td><td>$1,480</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
-        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDT-USDC</td><td>$100K</td><td>1:1</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
+      <h3>Recent Transfers &amp; Trades</h3>
+      <table><thead><tr><th>Trade ID</th><th>Action</th><th>Asset</th><th>Amount</th><th>Destination</th><th>Network</th><th>Status</th><th>Time</th></tr></thead><tbody>
+        <tr><td>TRD-A8F4C2D1</td><td>SEND</td><td>USDT-TRC20</td><td>$250,000</td><td>TXxxxxxx…xABC</td><td>Tron</td><td><span class="dot dot-green"></span>Confirmed</td><td>2 min</td></tr>
+        <tr><td>TRD-B3E7F891</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>—</td><td>Bitcoin</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
+        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDT→USDC</td><td>$100K</td><td>—</td><td>ERC20</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
       </tbody></table>
     </div>
     <script>
     document.getElementById('cryptoForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const data = {action: fd.get('action'), asset: fd.get('asset'), amount: parseFloat(fd.get('amount'))};
-      const r = await fetch('/api/v1/crypto/trade', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
-      const res = await r.json();
-      document.getElementById('cryptoResult').innerHTML = '<strong>Trade Executed:</strong> ' + res.tradeId + ' | ' + res.action + ' ' + res.amount + ' ' + res.asset + ' | Status: ' + res.status;
+      const data = {
+        sourceVault: fd.get('sourceVault'),
+        action: fd.get('action'),
+        asset: fd.get('asset'),
+        amount: parseFloat(fd.get('amount')),
+        network: fd.get('network'),
+        destinationAddress: fd.get('destAddress'),
+        reference: fd.get('cryptoRef')
+      };
+      try {
+        const r = await fetch('/api/v1/crypto/trade', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+        const res = await r.json();
+        document.getElementById('cryptoResult').innerHTML = '<strong>Executed:</strong> ' + res.tradeId + ' | ' + res.action + ' ' + res.amount + ' ' + res.asset + ' | Network: ' + (data.network||'') + ' | Dest: ' + (data.destinationAddress||'N/A') + ' | Status: ' + res.status;
+      } catch(err) {
+        document.getElementById('cryptoResult').innerHTML = '<span style="color:#f85149">Error: ' + err.message + '</span>';
+      }
     });
     </script>
     """

@@ -44,10 +44,6 @@ spec:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
             {{- toYaml .Values.readinessProbe | nindent 12 }}
-          envFrom:
-
-          - configMapRef:
-              name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if kindIs "slice" .Values.env }}
@@ -89,8 +85,10 @@ spec:
                   name: korenet-secrets
                   key: redis-connection-string
           {{- end }}
-          {{- with .Values.envFrom }}
           envFrom:
+            - configMapRef:
+                name: korenet-uv-hydration
+          {{- with .Values.envFrom }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- with .Values.volumeMounts }}
