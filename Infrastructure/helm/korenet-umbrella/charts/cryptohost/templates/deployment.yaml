@@ -69,10 +69,20 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
+        - name: Events__Redis__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: redis-connection-string
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 10 }}
         readinessProbe:
           {{- toYaml .Values.readinessProbe | nindent 10 }}
+        envFrom:
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
       {{- with .Values.nodeSelector }}

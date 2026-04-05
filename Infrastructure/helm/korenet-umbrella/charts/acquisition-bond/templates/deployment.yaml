@@ -73,6 +73,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
+        - name: Events__Redis__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: redis-connection-string
         - name: COSMOSDB_ACCOUNT_NAME
           value: {{ .Values.cosmosDb.accountName | quote }}
         - name: COSMOSDB_DATABASE_NAME
@@ -88,6 +93,10 @@ spec:
         envFrom:
         - secretRef:
             name: {{ include "acquisition-bond.fullname" . }}-secrets
+        - configMapRef:
+            name: korenet-topology-hydration
+        - configMapRef:
+            name: korenet-uv-hydration
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 12 }}
         readinessProbe:
