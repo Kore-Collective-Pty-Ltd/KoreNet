@@ -82,10 +82,10 @@ spec:
         readinessProbe:
           {{- toYaml .Values.readinessProbe | nindent 10 }}
         envFrom:
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:

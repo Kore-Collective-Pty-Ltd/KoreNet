@@ -91,12 +91,12 @@ spec:
         - name: LLOYDS_PAYOUT_MULTIPLIER
           value: {{ .Values.lloyds.payoutMultiplier | quote }}
         envFrom:
-        - secretRef:
-            name: {{ include "acquisition-bond.fullname" . }}-secrets
-        - configMapRef:
-            name: korenet-topology-hydration
-        - configMapRef:
-            name: korenet-uv-hydration
+          - secretRef:
+              name: {{ include "acquisition-bond.fullname" . }}-secrets
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 12 }}
         readinessProbe:
