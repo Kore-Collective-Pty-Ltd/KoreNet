@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+
+namespace Common.Fabric.Services;
+
+#region Interfaces
+
+public interface IGlobalUvOrchestrator
+{
+    Task<UvVerificationResult> VerifyAsync(string entityId, string entityType, string uvLevel, CancellationToken ct = default);
+    Task<UvBroadcastResult> BroadcastUvEventAsync(string entityId, string uvEvent, string uvSignature, CancellationToken ct = default);
+    Task<UvSyncResult> SyncUvStateAsync(string entityId, CancellationToken ct = default);
+    Task<UvEscalationResult> EscalateUvLevelAsync(string entityId, string fromLevel, string toLevel, string actor, CancellationToken ct = default);
+    Task<GlobalUvOrchestrationResult> ExecuteGlobalUvSyncAsync(CancellationToken ct = default);
+}
+
+#endregion
+
+#region Implementation
+
+public record UvVerificationResult(string EntityId, string EntityType, string UvLevel, bool Verified, string VerificationId, DateTime Timestamp, string? ErrorMessage = null);
+public record UvBroadcastResult(string EntityId, string UvEvent, int TargetsReached, bool AllSucceeded, DateTime Timestamp);
+public record UvSyncResult(string EntityId, string CurrentLevel, bool Synced, int ServicesUpdated, DateTime Timestamp);
+public record UvEscalationResult(string EntityId, string FromLevel, string ToLevel, string Actor, bool Escalated, string AuditId, DateTime Timestamp);
+public record GlobalUvOrchestrationResult(int EntitiesProcessed, int Synced, int Escalated, bool Success, DateTime CompletedAt);
+
+public class GlobalUvOrchestrator : IGlobalUvOrchestrator
+{
+    private readonly ILogger<GlobalUvOrchestrator> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private const int PARALLEL_CONCURRENCY = 50;
+
+    private static readonly string[] UvLevels =
+    {
+        "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_SOVEREIGN",
+        "UV_MILITARY", "UV_CELESTIAL", "UV_QUANTUM", "UV_APEX"
+    };
+
+    private static readonly string[] UvBroadcastTargets =
+    {
+        "korenet-payments", "korenet-koresettlement", "korenet-treasury",
+        "korenet-korevault-master", "korenet-sentinel", "koreaudit",
+        "korenet-certifications", "korenet-verify", "korenet-certify",
+        "korenet-watchdog", "korenet-sentinel-monitor"
+    };
+
+    public GlobalUvOrchestrator(ILogger<GlobalUvOrchestrator> logger, IHttpClientFactory httpClientFactory)
+    {
+        _logger = logger;
+        _httpClientFactory = httpClientFactory;
+    }
+
+    public async Task<UvVerificationResult> VerifyAsync(string entityId, string entityType, string uvLevel, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UV Verify entityId={EntityId} type={EntityType} level={UvLevel}", entityId, entityType, uvLevel);
+        var client = _httpClientFactory.CreateClient("korenet-certifications");
+        try
+        {
+            var response = await client.PostAsJsonAsync("/api/uv/verify",
+                new { EntityId = entityId, EntityType = entityType, UvLevel = uvLevel }, ct);
+            if (!response.IsSuccessStatusCode)
+                return new UvVerificationResult(entityId, entityType, uvLevel, false, string.Empty, DateTime.UtcNow, $"HTTP {(int)response.StatusCode}");
+            var verificationId = $"UV-{Guid.NewGuid():N}".Substring(0, 24);
+            return new UvVerificationResult(entityId, entityType, uvLevel, true, verificationId, DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "UV verification failed for {EntityId}", entityId);
+            return new UvVerificationResult(entityId, entityType, uvLevel, false, string.Empty, DateTime.UtcNow, ex.Message);
+        }
+    }
+
+    public async Task<UvBroadcastResult> BroadcastUvEventAsync(string entityId, string uvEvent, string uvSignature, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UV Broadcast entity={EntityId} event={UvEvent}", entityId, uvEvent);
+        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        int reached = 0;
+
+        var tasks = UvBroadcastTargets.Select(async target =>
+        {
+            await semaphore.WaitAsync(ct);
+            try
+            {
+                var client = _httpClientFactory.CreateClient(target);
+                var response = await client.PostAsJsonAsync("/internal/uv/event",
+                    new { EntityId = entityId, UvEvent = uvEvent, UvSignature = uvSignature, Timestamp = DateTime.UtcNow }, ct);
+                if (response.IsSuccessStatusCode)
+                    Interlocked.Increment(ref reached);
+            }
+            catch { }
+            finally { semaphore.Release(); }
+        });
+        await Task.WhenAll(tasks);
+        return new UvBroadcastResult(entityId, uvEvent, reached, reached == UvBroadcastTargets.Length, DateTime.UtcNow);
+    }
+
+    public async Task<UvSyncResult> SyncUvStateAsync(string entityId, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UV Sync entity={EntityId}", entityId);
+        var client = _httpClientFactory.CreateClient("korenet-certifications");
+        try
+        {
+            var response = await client.PostAsJsonAsync("/api/uv/sync", new { EntityId = entityId }, ct);
+            if (!response.IsSuccessStatusCode)
+                return new UvSyncResult(entityId, "UNKNOWN", false, 0, DateTime.UtcNow);
+            var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+            var level = result.TryGetProperty("currentLevel", out var l) ? l.GetString() ?? "UV_STANDARD" : "UV_STANDARD";
+            var updated = result.TryGetProperty("servicesUpdated", out var u) ? u.GetInt32() : 0;
+            return new UvSyncResult(entityId, level, true, updated, DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "UV sync failed for {EntityId}", entityId);
+            return new UvSyncResult(entityId, "UNKNOWN", false, 0, DateTime.UtcNow);
+        }
+    }
+
+    public async Task<UvEscalationResult> EscalateUvLevelAsync(string entityId, string fromLevel, string toLevel, string actor, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UV Escalate entity={EntityId} from={From} to={To} actor={Actor}", entityId, fromLevel, toLevel, actor);
+        var client = _httpClientFactory.CreateClient("korenet-certifications");
+        try
+        {
+            var auditId = $"UVESC-{Guid.NewGuid():N}".Substring(0, 28);
+            var response = await client.PostAsJsonAsync("/api/uv/escalate",
+                new { EntityId = entityId, FromLevel = fromLevel, ToLevel = toLevel, Actor = actor, AuditId = auditId }, ct);
+            if (!response.IsSuccessStatusCode)
+                return new UvEscalationResult(entityId, fromLevel, toLevel, actor, false, string.Empty, DateTime.UtcNow);
+            return new UvEscalationResult(entityId, fromLevel, toLevel, actor, true, auditId, DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "UV escalation failed for {EntityId}", entityId);
+            return new UvEscalationResult(entityId, fromLevel, toLevel, actor, false, string.Empty, DateTime.UtcNow);
+        }
+    }
+
+    public async Task<GlobalUvOrchestrationResult> ExecuteGlobalUvSyncAsync(CancellationToken ct = default)
+    {
+        _logger.LogInformation("Executing global UV sync across all broadcast targets");
+        var client = _httpClientFactory.CreateClient("korenet-certifications");
+        try
+        {
+            var response = await client.PostAsJsonAsync("/api/uv/global-sync",
+                new { Timestamp = DateTime.UtcNow, Levels = UvLevels }, ct);
+            if (!response.IsSuccessStatusCode)
+                return new GlobalUvOrchestrationResult(0, 0, 0, false, DateTime.UtcNow);
+            var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+            var processed = result.TryGetProperty("entities", out var e) ? e.GetInt32() : 0;
+            var synced = result.TryGetProperty("synced", out var s) ? s.GetInt32() : processed;
+            var escalated = result.TryGetProperty("escalated", out var esc) ? esc.GetInt32() : 0;
+            return new GlobalUvOrchestrationResult(processed, synced, escalated, true, DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Global UV sync orchestration failed");
+            return new GlobalUvOrchestrationResult(0, 0, 0, false, DateTime.UtcNow);
+        }
+    }
+}
+
+#endregion
