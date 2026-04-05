@@ -1362,6 +1362,9 @@ namespace Common.Fabric
             // License Registration orchestrator — all 11 entities × 5 license types
             services.AddScoped<ILicenseRegistrationOrchestrator, LicenseRegistrationOrchestrator>();
 
+            // Production Activation orchestrator — purge simulations, activate treasury, infinity funds, recall & resend via bank APIs
+            services.AddScoped<IProductionActivationOrchestrator, ProductionActivationOrchestrator>();
+
                                     return services;
         }
     }
