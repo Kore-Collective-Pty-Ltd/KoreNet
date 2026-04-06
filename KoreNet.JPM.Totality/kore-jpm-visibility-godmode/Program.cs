@@ -22,7 +22,8 @@ builder.Services.AddSwaggerGen(c =>
             Name = "Kore Collective",
             Email = "sovereign@korenet.cloud"
         }
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -30,8 +31,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddGrpc();

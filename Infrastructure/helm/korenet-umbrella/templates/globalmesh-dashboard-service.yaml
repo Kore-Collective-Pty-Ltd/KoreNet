@@ -1,4 +1,4 @@
-{{- if .Values.globalmeshDashboard.enabled }}
+{{- if (.Values.globalmeshDashboard | default dict).enabled }}
 apiVersion: v1
 kind: Service
 metadata:

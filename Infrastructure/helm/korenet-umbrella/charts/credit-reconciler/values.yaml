@@ -38,7 +38,7 @@ cronJob:
   restartPolicy: OnFailure
   image:
     repository: curlimages/curl
-    tag: 8.5.0
+    tag: 8.11.0
   command:
   - /bin/sh
   - -c

@@ -5,11 +5,11 @@
 namespace: korenet-umbrella
 
 images:
-  api: korenetsacr.azurecr.io/umbrella-api:77.7.11
-  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.11
-  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.11
-  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.11
-  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.11
+  api: korenetsacr.azurecr.io/umbrella-api:77.7.8
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.7
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.7
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
 
 replicaCounts:
   api: 2
@@ -127,8 +127,13 @@ ingress-nginx:
 global:
   environment: "production"
   region: "eastus"
-  imageTag: "77.7.11"
+  imageTag: "77.7.7"
   namespace: "korenet-umbrella"
+  workloadIdentity:
+    clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  messageBus:
+    connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 
 ingress:
   enabled: true

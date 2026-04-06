@@ -1,3 +1,10 @@
+﻿{{- $th := .Values.topologyHydration | default dict }}
+{{- $rails := $th.rails | default dict }}
+{{- $corridors := $th.corridors | default dict }}
+{{- $clearingMethods := $th.clearingMethods | default dict }}
+{{- $sla := $th.sla | default dict }}
+{{- $settlement := $th.settlement | default dict }}
+{{- $domains := $th.domains | default dict }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -13,9 +20,9 @@ data:
     {
       "policyVersion": "1.0.0",
       "atomicSettlement": {
-        "required": {{ .Values.topologyHydration.settlement.atomicSettlementRequired }},
+        "required": {{ ($settlement.atomicSettlementRequired | default false) }},
         "twoPhaseCommit": {
-          "required": {{ .Values.topologyHydration.settlement.twoPhaseCommitRequired }},
+          "required": {{ ($settlement.twoPhaseCommitRequired | default false) }},
           "prepareTimeoutSeconds": {{ .Values.settlementPolicy.twoPhaseCommit.prepareTimeoutSeconds | default 30 }},
           "commitTimeoutSeconds": {{ .Values.settlementPolicy.twoPhaseCommit.commitTimeoutSeconds | default 60 }},
           "rollbackOnTimeout": true,
@@ -27,7 +34,7 @@ data:
           ]
         },
         "finalityProof": {
-          "required": {{ .Values.topologyHydration.settlement.finalityProofRequired }},
+          "required": {{ ($settlement.finalityProofRequired | default false) }},
           "proofType": "BLOCKCHAIN_ANCHOR",
           "minConfirmations": {{ .Values.settlementPolicy.finalityProof.minConfirmations | default 3 }},
           "proofRetentionDays": {{ .Values.settlementPolicy.finalityProof.retentionDays | default 2555 }},
@@ -46,20 +53,20 @@ data:
         }
       },
       "clearingSettlementAlignment": {
-        "paymentClearingAligned": {{ .Values.topologyHydration.settlement.paymentClearingAligned }},
-        "clearingSettlementAligned": {{ .Values.topologyHydration.settlement.clearingSettlementAligned }},
+        "paymentClearingAligned": {{ ($settlement.paymentClearingAligned | default false) }},
+        "clearingSettlementAligned": {{ ($settlement.clearingSettlementAligned | default false) }},
         "maxDriftMinutes": {{ .Values.settlementPolicy.maxDriftMinutes | default 5 }},
         "driftAlertEnabled": true,
         "driftAlertThresholdMinutes": 2,
         "autoReconcileOnDrift": false
       },
       "domainAlignment": {
-        "accounts": {{ .Values.topologyHydration.domains.accountsAligned }},
-        "vaults": {{ .Values.topologyHydration.domains.vaultsAligned }},
-        "infinityMesh": {{ .Values.topologyHydration.domains.infinityMeshAligned }},
-        "globalMesh": {{ .Values.topologyHydration.domains.globalMeshAligned }},
-        "koreMesh": {{ .Values.topologyHydration.domains.koreMeshAligned }},
-        "satelliteNetwork": {{ .Values.topologyHydration.domains.satelliteNetworkAligned }},
+        "accounts": {{ ($domains.accountsAligned | default false) }},
+        "vaults": {{ ($domains.vaultsAligned | default false) }},
+        "infinityMesh": {{ ($domains.infinityMeshAligned | default false) }},
+        "globalMesh": {{ ($domains.globalMeshAligned | default false) }},
+        "koreMesh": {{ ($domains.koreMeshAligned | default false) }},
+        "satelliteNetwork": {{ ($domains.satelliteNetworkAligned | default false) }},
         "alignmentCheckIntervalSeconds": 60,
         "failOnMisalignment": false,
         "alertOnMisalignment": true
