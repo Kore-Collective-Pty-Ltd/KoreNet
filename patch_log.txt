@@ -1,0 +1,33 @@
+OK deployment (all good)
+OK service (all good)
+PATCHED serviceaccount/treasury-assert => serviceaccount/treasury-assert annotated
+PATCHED serviceaccount/uma => serviceaccount/uma annotated
+PATCHED secret/acquisition-bond-secrets => secret/acquisition-bond-secrets annotated
+PATCHED secret/acr-secret => secret/acr-secret annotated
+PATCHED secret/audit-db-credentials => secret/audit-db-credentials annotated
+PATCHED secret/azure-sp-credentials => secret/azure-sp-credentials annotated
+PATCHED secret/azureaifoundry-tls => secret/azureaifoundry-tls annotated
+PATCHED secret/bitcoin-credentials => secret/bitcoin-credentials annotated
+PATCHED secret/ci-webhook-credentials => secret/ci-webhook-credentials annotated
+PATCHED secret/cryptohost-service-secrets => secret/cryptohost-service-secrets annotated
+PATCHED secret/extensions-tls => secret/extensions-tls annotated
+PATCHED secret/jpm-genesis-secrets => secret/jpm-genesis-secrets annotated
+PATCHED secret/koreconfigsa => secret/koreconfigsa annotated
+PATCHED secret/korenet-client-mtls => secret/korenet-client-mtls annotated
+PATCHED secret/korenet-enterprise-postgresql => secret/korenet-enterprise-postgresql annotated
+PATCHED secret/korenet-secrets => secret/korenet-secrets annotated
+PATCHED secret/korenet-umbrella-accounts-orchestrator-secrets => secret/korenet-umbrella-accounts-orchestrator-secrets annotated
+PATCHED secret/krpt-servicebus-secret => secret/krpt-servicebus-secret annotated
+PATCHED secret/lick-hmac-credentials => secret/lick-hmac-credentials annotated
+PATCHED secret/mlg-anomaly-hunt-db-secret => secret/mlg-anomaly-hunt-db-secret annotated
+PATCHED secret/monitoring-tls => secret/monitoring-tls annotated
+PATCHED secret/postgres-credentials => secret/postgres-credentials annotated
+PATCHED secret/redis-credentials => secret/redis-credentials annotated
+PATCHED secret/smartcontracts-tls => secret/smartcontracts-tls annotated
+PATCHED secret/validation-tls => secret/validation-tls annotated
+PATCHED secret/wildcardcloudcert => secret/wildcardcloudcert annotated
+OK ingress (all good)
+OK horizontalpodautoscaler (all good)
+OK role (all good)
+OK rolebinding (all good)
+SKIP statefulset (empty)

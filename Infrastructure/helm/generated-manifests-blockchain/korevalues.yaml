@@ -166,7 +166,7 @@ spec:
 
             - name: ASPNETCORE_URLS
 
-              value: http://+:5003
+              value: http://+:8081
 
             - name: ConnectionStrings__FabricDb
 

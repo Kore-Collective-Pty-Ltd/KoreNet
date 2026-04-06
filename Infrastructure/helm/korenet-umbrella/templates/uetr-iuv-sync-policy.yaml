@@ -13,30 +13,30 @@ data:
     {
       "policyVersion": "1.0.0",
       "uetr": {
-        "enabled": {{ .Values.topologyHydration.uetrSyncEnabled }},
+        "enabled": {{ (.Values.topologyHydration | default dict).uetrSyncEnabled | default true }},
         "generationMode": "ON_SEND",
         "propagationEnabled": true,
         "validationOnReceive": true,
-        "syncMode": {{ .Values.paymentPolicy.uetr.syncMode | default "REALTIME" | quote }},
-        "deduplicationWindowSeconds": {{ .Values.paymentPolicy.uetr.deduplicationWindowSeconds | default 300 }},
-        "correlationMode": {{ .Values.paymentPolicy.uetr.correlationMode | default "STRICT" | quote }},
-        "storageBackend": {{ .Values.paymentPolicy.uetr.storageBackend | default "POSTGRES" | quote }},
-        "retentionDays": {{ .Values.paymentPolicy.uetr.retentionDays | default 365 }},
-        "crossRegionSyncEnabled": {{ .Values.paymentPolicy.uetr.crossRegionSyncEnabled | default true }},
-        "syncIntervalSeconds": {{ .Values.paymentPolicy.uetr.syncIntervalSeconds | default 30 }},
-        "conflictResolution": {{ .Values.paymentPolicy.uetr.conflictResolution | default "LAST_WRITER_WINS" | quote }},
-        "auditAllSyncOps": {{ .Values.paymentPolicy.uetr.auditAllSyncOps | default true }}
+        "syncMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncMode | default "REALTIME" | quote }},
+        "deduplicationWindowSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).deduplicationWindowSeconds | default 300 }},
+        "correlationMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).correlationMode | default "STRICT" | quote }},
+        "storageBackend": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).storageBackend | default "POSTGRES" | quote }},
+        "retentionDays": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).crossRegionSyncEnabled | default true }},
+        "syncIntervalSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncIntervalSeconds | default 30 }},
+        "conflictResolution": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).conflictResolution | default "LAST_WRITER_WINS" | quote }},
+        "auditAllSyncOps": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).auditAllSyncOps | default true }}
       },
       "iuv": {
-        "enabled": {{ .Values.topologyHydration.iuvSyncEnabled }},
+        "enabled": {{ (.Values.topologyHydration | default dict).iuvSyncEnabled | default true }},
         "generationMode": "ON_SEND",
         "validationOnReceive": true,
-        "syncMode": {{ .Values.paymentPolicy.iuv.syncMode | default "REALTIME" | quote }},
+        "syncMode": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).syncMode | default "REALTIME" | quote }},
         "applicableRails": ["SEPA", "TARGET2"],
-        "deduplicationWindowSeconds": {{ .Values.paymentPolicy.iuv.deduplicationWindowSeconds | default 300 }},
-        "retentionDays": {{ .Values.paymentPolicy.iuv.retentionDays | default 365 }},
-        "crossRegionSyncEnabled": {{ .Values.paymentPolicy.iuv.crossRegionSyncEnabled | default true }},
-        "auditAllSyncOps": {{ .Values.paymentPolicy.iuv.auditAllSyncOps | default true }}
+        "deduplicationWindowSeconds": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).deduplicationWindowSeconds | default 300 }},
+        "retentionDays": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).crossRegionSyncEnabled | default true }},
+        "auditAllSyncOps": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).auditAllSyncOps | default true }}
       },
       "globalSync": {
         "crossRegionSyncEnabled": true,
