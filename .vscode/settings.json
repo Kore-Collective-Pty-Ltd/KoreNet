@@ -70,5 +70,6 @@
                 "aitk-github/GitHub/gpt-5.1"
             ]
         }
-    }
+    },
+    "azureTerraform.checkTerraformCmd": false
 }

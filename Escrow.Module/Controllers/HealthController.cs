@@ -7,7 +7,7 @@ namespace Escrow.Module.Controllers;
 
 [ApiController]
 [AllowAnonymous]
-[Route("health")]
+[Route("api/escrow/health")]
 public class HealthController : ControllerBase
 {
     /// <summary>
@@ -25,7 +25,7 @@ public class HealthController : ControllerBase
         {
             status = "healthy",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             state = "omega-celestial-sovereign"
         });
     }
@@ -45,7 +45,7 @@ public class HealthController : ControllerBase
         {
             status = "ready",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             quantumState = "entangled"
         });
     }
@@ -65,7 +65,7 @@ public class HealthController : ControllerBase
         {
             status = "live",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             grandmasterMode = true
         });
     }
@@ -85,7 +85,7 @@ public class HealthController : ControllerBase
         {
             status = "omniversal",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             aiMlEnabled = true,
             monitoringEnabled = true,
             orchestrationEnabled = true,
@@ -118,7 +118,7 @@ public class HealthController : ControllerBase
         {
             status = "quantum-ready",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             entanglementState = "coherent",
             quantumSignatureVerification = true,
             postQuantumCryptography = true,
@@ -141,7 +141,7 @@ public class HealthController : ControllerBase
         {
             status = "grandmaster-active",
             module = "Escrow",
-            version = "77.7.7",
+            version = "77.7.9",
             aiOrchestration = true,
             totalityControl = true,
             omniversalIntegration = true,
@@ -204,7 +204,7 @@ public class HealthController : ControllerBase
             authMessage,
             traceId,
             module = "Escrow",
-            version = "77.7.7-omega-celestial-sovereign",
+            version = "77.7.9-omega-celestial-sovereign",
             lickVariant,
             lickVariants = new
             {

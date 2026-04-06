@@ -1,4 +1,4 @@
-{{- if .Values.swiftDashboard.enabled }}
+{{- if (.Values.swiftDashboard | default dict).enabled }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

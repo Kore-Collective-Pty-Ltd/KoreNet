@@ -30,6 +30,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     HRFlowable,
+    Image,
     KeepTogether,
     PageBreak,
     Paragraph,
@@ -38,6 +39,12 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+_HERE = os.path.dirname(os.path.abspath(__file__))
+CREST_PNG = os.path.join(_HERE, "assets", "korenation_crest.png")
 
 
 # ---------------------------------------------------------------------------
@@ -293,37 +300,57 @@ def _kt(flowables):
 # ---------------------------------------------------------------------------
 
 def _letterhead(story, gen_ts: str, doc_title: str, s: dict):
-    """Kore Nation letterhead — two-column word-wrapping header bar."""
-    name_cell = Paragraph(
-        f"<b>KORE NATION</b><br/>"
-        f"<font size='8' color='#b8972c'>Sovereign Digital Finance Authority</font><br/>"
-        f"<font size='7'>{KORE_NATION['address']} | {KORE_NATION['jurisdiction']}</font>",
-        ParagraphStyle("KNHdr", fontName="Helvetica-Bold", fontSize=13,
-                       textColor=colors.white, leading=15, wordWrap="LTR")
-    )
-    title_cell = Paragraph(
-        f"<b>{doc_title}</b><br/>"
-        f"<font size='7'>Generated: {gen_ts}</font>",
-        ParagraphStyle("KNHdrR", fontName="Helvetica", fontSize=9,
-                       textColor=colors.HexColor("#f0d87a"), leading=12,
-                       alignment=TA_RIGHT, wordWrap="LTR")
+    """Kore Nation crest-only letterhead.
+    Shows the crest image centred with KORE NATION name and doc title beneath.
+    No coloured bar — just the crest marks every section.
+    """
+    # --- crest image ---
+    crest_w = 0.75 * inch
+    crest_h = 0.75 * inch
+    if os.path.exists(CREST_PNG):
+        try:
+            crest_img = Image(CREST_PNG, width=crest_w, height=crest_h)
+        except Exception:
+            crest_img = None
+    else:
+        crest_img = None
+
+    # --- title paragraph ---
+    title_para = Paragraph(
+        f"<b>KORE NATION</b>  |  <font size='8' color='#b8972c'>"
+        f"Sovereign Digital Finance Authority</font><br/>"
+        f"<font size='9'><b>{doc_title}</b></font>  "
+        f"<font size='7'>  Generated: {gen_ts}</font>",
+        ParagraphStyle("KNHdrText", fontName="Helvetica-Bold", fontSize=11,
+                       alignment=TA_CENTER, textColor=NAVY, leading=15, wordWrap="LTR")
     )
 
-    hdr_tbl = Table(
-        [[name_cell, title_cell]],
-        colWidths=[4.8 * inch, 2.2 * inch]
-    )
-    hdr_tbl.setStyle(TableStyle([
-        ("BACKGROUND",    (0, 0), (-1, -1), NAVY),
-        ("VALIGN",        (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING",    (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-        ("LEFTPADDING",   (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING",  (0, 0), (-1, -1), 10),
-        ("LINEBELOW",     (0, 0), (-1, 0),  2, GOLD_KN),
-    ]))
+    if crest_img:
+        hdr_tbl = Table(
+            [[crest_img, title_para]],
+            colWidths=[0.9 * inch, 6.1 * inch]
+        )
+        hdr_tbl.setStyle(TableStyle([
+            ("VALIGN",        (0, 0), (-1, -1), "MIDDLE"),
+            ("ALIGN",         (0, 0), (0, 0),   "CENTER"),
+            ("TOPPADDING",    (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 0),
+        ]))
+    else:
+        hdr_tbl = Table(
+            [[title_para]],
+            colWidths=[7 * inch]
+        )
+        hdr_tbl.setStyle(TableStyle([
+            ("VALIGN",        (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING",    (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]))
+
     story.append(hdr_tbl)
-    story.append(Spacer(1, 0.12 * inch))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=GOLD_KN, spaceAfter=8))
 
 
 def _footer(story, gen_ts: str, s: dict):
