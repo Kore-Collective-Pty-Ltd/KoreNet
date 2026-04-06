@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-$30,000 USD ACH Debit — Wells Fargo (Bryan Maiden) → Bank of America (Archangel Group, LLC)
+$25,000,000 USD MX Fedwire (PACS.008) — Wells Fargo (Bryan Maiden) → Bank of America (Archangel Group, LLC)
 
 Sender:        Bryan Maiden Operational Account at Wells Fargo
 Recipient:     Archangel Group, LLC
-Recipient Bank: Regions Bank
+Recipient Bank: Bank of America
 Account Number: 291042311362
 Routing Number: 026009593
 SWIFT/BIC:     BOFAUS3N
@@ -106,7 +106,7 @@ SOURCE_ACCOUNT = {
     "fdic_certificate": "3511",
 }
 
-# Recipient — Archangel Group, LLC at Regions Bank
+# Recipient — Archangel Group, LLC at Bank of America
 RECIPIENT = {
     "name": "Archangel Group, LLC",
     "account_number": "291042311362",
@@ -411,7 +411,7 @@ class LICKAuthenticator:
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
         timestamp = int(datetime.now(timezone.utc).timestamp())
-        operation_id = f"ach-debit-30k-regions-vierheilig-{transaction_id}-{timestamp}"
+        operation_id = f"fedwire-25m-boa-archangel-group-{transaction_id}-{timestamp}"
         return AllLICKForms(
             classic=self.generate_classic(payload, timestamp),
             universal=self.generate_universal(payload, timestamp),
@@ -1082,7 +1082,7 @@ def write_bank_issued_documents_txt(
     written_files.append(slip_path)
     logger.info(f"  Written: {slip_path}")
 
-    # 4. Regions Bank Credit Advice
+    # 4. Bank of America Credit Advice
     credit_path = f"{out_dir}/04_BOA_CREDIT_ADVICE_{transaction_id}.txt"
     with open(credit_path, "w") as f:
         f.write("=" * 80 + "\n")
@@ -1118,7 +1118,7 @@ def write_bank_issued_documents_txt(
         f.write(f"Fedwire IMAD:             {ach_trace}\n")
         f.write(f"UETR:                  {uetr}\n\n")
         f.write(f"Originating DFI:       121000248 — Wells Fargo Bank, N.A.\n")
-        f.write(f"Receiving DFI:         026009593 — Regions Bank\n")
+        f.write(f"Receiving DFI:         026009593 — Bank of America\n")
         f.write(f"Amount:                ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}\n")
         f.write(
             f"Debit:                 {SOURCE_ACCOUNT['account_holder']} (Wells Fargo)\n"
@@ -1153,7 +1153,7 @@ def write_bank_issued_documents_txt(
         f.write(
             f"Acknowledgment:        Funds received and credited to beneficiary account.\n"
         )
-        f.write(f"Receiver Bank:         Regions Bank (UPNBUS44)\n")
+        f.write(f"Receiver Bank:         Bank of America (BOFAUS3N)\n")
         f.write(f"Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)\n")
         f.write("=" * 80 + "\n")
     written_files.append(reply_path)
@@ -1194,10 +1194,10 @@ def write_bank_issued_documents_txt(
 
 def execute_fedwire_payment() -> ACHDebitPaymentResult:
     """
-    Execute $30,000 ACH Debit from Wells Fargo (Bryan Maiden) → Bank of America (Archangel Group, LLC)
+    Execute $25,000,000 MX Fedwire (PACS.008) from Wells Fargo (Bryan Maiden) → Bank of America (Archangel Group, LLC)
     """
     logger.info("=" * 100)
-    logger.info("EXECUTING $30,000 USD ACH DEBIT — WELLS FARGO → BANK OF AMERICA")
+    logger.info("EXECUTING $25,000,000 USD MX FEDWIRE (PACS.008) — WELLS FARGO → BANK OF AMERICA")
     logger.info("RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362")
     logger.info("=" * 100)
     logger.info(
@@ -1669,7 +1669,7 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
 def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO MX FEDWIRE (PACS.008 ISO 20022) → BANK OF AMERICA")
-    logger.info("$30,000 USD — RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362")
+    logger.info("$25,000,000 USD — RECIPIENT: ARCHANGEL GROUP, LLC — ACCOUNT 291042311362")
     logger.info("REFERENCE: Archangel Group, LLC")
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"

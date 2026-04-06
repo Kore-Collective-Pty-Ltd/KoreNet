@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-$30,000 USD ACH Debit — Wells Fargo (Bryan Maiden) → Choice Financial Group (Indistry Media, Inc.)
+$100,000 USD ACH Debit — Wells Fargo (Bryan Maiden) → Choice Financial Group (Indistry Media, Inc.)
 
 Sender:        Bryan Maiden Operational Account at Wells Fargo
 Recipient:     Indistry Media, Inc.
-Recipient Bank: Regions Bank
+Recipient Bank: Choice Financial Group
 Account Number: 202585403434
 Routing Number: 091311229
 SWIFT/BIC:     CHFGUS41
@@ -104,7 +104,7 @@ SOURCE_ACCOUNT = {
     "fdic_certificate": "3511",
 }
 
-# Recipient — Indistry Media, Inc. at Regions Bank
+# Recipient — Indistry Media, Inc. at Choice Financial Group
 RECIPIENT = {
     "name": "Indistry Media, Inc.",
     "account_number": "202585403434",
@@ -409,7 +409,7 @@ class LICKAuthenticator:
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
         timestamp = int(datetime.now(timezone.utc).timestamp())
-        operation_id = f"ach-debit-30k-regions-vierheilig-{transaction_id}-{timestamp}"
+        operation_id = f"ach-debit-100k-cfg-indistry-media-{transaction_id}-{timestamp}"
         return AllLICKForms(
             classic=self.generate_classic(payload, timestamp),
             universal=self.generate_universal(payload, timestamp),
@@ -1062,7 +1062,7 @@ def write_bank_issued_documents_txt(
     written_files.append(slip_path)
     logger.info(f"  Written: {slip_path}")
 
-    # 4. Regions Bank Credit Advice
+    # 4. Choice Financial Group Credit Advice
     credit_path = f"{out_dir}/04_CFG_CREDIT_ADVICE_{transaction_id}.txt"
     with open(credit_path, "w") as f:
         f.write("=" * 80 + "\n")
@@ -1098,7 +1098,7 @@ def write_bank_issued_documents_txt(
         f.write(f"ACH Trace:             {ach_trace}\n")
         f.write(f"UETR:                  {uetr}\n\n")
         f.write(f"Originating DFI:       121000248 — Wells Fargo Bank, N.A.\n")
-        f.write(f"Receiving DFI:         091311229 — Regions Bank\n")
+        f.write(f"Receiving DFI:         091311229 — Choice Financial Group\n")
         f.write(f"Amount:                ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}\n")
         f.write(
             f"Debit:                 {SOURCE_ACCOUNT['account_holder']} (Wells Fargo)\n"
@@ -1135,7 +1135,7 @@ def write_bank_issued_documents_txt(
         f.write(
             f"Acknowledgment:        Funds received and credited to beneficiary account.\n"
         )
-        f.write(f"Receiver Bank:         Regions Bank (UPNBUS44)\n")
+        f.write(f"Receiver Bank:         Choice Financial Group (CHFGUS41)\n")
         f.write(f"Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)\n")
         f.write("=" * 80 + "\n")
     written_files.append(reply_path)
@@ -1176,11 +1176,11 @@ def write_bank_issued_documents_txt(
 
 def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     """
-    Execute $30,000 ACH Debit from Wells Fargo (Bryan Maiden) → Choice Financial Group (Indistry Media, Inc.)
+    Execute $100,000 ACH Debit from Wells Fargo (Bryan Maiden) → Choice Financial Group (Indistry Media, Inc.)
     """
     logger.info("=" * 100)
     logger.info(
-        "EXECUTING $30,000 USD ACH DEBIT — WELLS FARGO → CHOICE FINANCIAL GROUP"
+        "EXECUTING $100,000 USD ACH DEBIT — WELLS FARGO → CHOICE FINANCIAL GROUP"
     )
     logger.info("RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 202585403434")
     logger.info("=" * 100)
@@ -1460,7 +1460,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     os.makedirs(out_dir, exist_ok=True)
 
     # Save NACHA batch
-    nacha_path = f"{out_dir}/nacha_ach_debit_30k_{TIMESTAMP}.ach"
+    nacha_path = f"{out_dir}/nacha_ach_debit_100k_{TIMESTAMP}.ach"
     with open(nacha_path, "w") as f:
         f.write(nacha_content)
     logger.info(f"  NACHA file: {nacha_path}")
@@ -1651,7 +1651,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO ACH DEBIT → CHOICE FINANCIAL GROUP")
-    logger.info("$30,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 202585403434")
+    logger.info("$100,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 202585403434")
     logger.info("REFERENCE: Indistry Media, Inc.")
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"
