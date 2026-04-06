@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — BANK OF AMERICA
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 06, 2026 21:41:26 UTC
+Reply Reference:       REPLY-7E75D7C9
+Original Transaction:  TXN-FW-25M-BOA-20260406213940
+Fedwire IMAD:             121000241580412
+UETR:                  33581af7-a0af-4e5d-b753-bb0053fafa85
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      291042311362
+Credited Name:         Archangel Group, LLC
+Credit Amount:         $25,000,000.00 USD
+Value Date:            2026-04-06
+Reference:             Archangel Group, LLC
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         Regions Bank (UPNBUS44)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================
