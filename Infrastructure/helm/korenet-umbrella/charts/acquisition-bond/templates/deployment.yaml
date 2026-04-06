@@ -53,6 +53,26 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__ServiceBus
         - name: JWT__SecretKey
           valueFrom:
             secretKeyRef:
@@ -90,6 +110,11 @@ spec:
           value: {{ .Values.lloyds.apiEndpoint | quote }}
         - name: LLOYDS_PAYOUT_MULTIPLIER
           value: {{ .Values.lloyds.payoutMultiplier | quote }}
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
         envFrom:
           - secretRef:
               name: {{ include "acquisition-bond.fullname" . }}-secrets

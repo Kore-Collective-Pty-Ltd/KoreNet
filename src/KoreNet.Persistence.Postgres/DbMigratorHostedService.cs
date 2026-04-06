@@ -16,32 +16,37 @@ public sealed class DbMigratorHostedService<TContext> : IHostedService where TCo
         _logger = logger;
     }
 
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("[DB-MIGRATOR] Applying pending migrations for {ContextType}...", typeof(TContext).Name);
-        try
+        _ = Task.Run(async () =>
         {
-            using var scope = _serviceProvider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<TContext>();
-            var pending = await context.Database.GetPendingMigrationsAsync(cancellationToken);
-            var pendingList = pending.ToList();
-            if (pendingList.Count > 0)
+            _logger.LogInformation("[DB-MIGRATOR] Applying pending migrations for {ContextType}...", typeof(TContext).Name);
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+            try
             {
-                _logger.LogInformation("[DB-MIGRATOR] Found {Count} pending migrations for {ContextType}: {Migrations}",
-                    pendingList.Count, typeof(TContext).Name, string.Join(", ", pendingList));
-                await context.Database.MigrateAsync(cancellationToken);
-                _logger.LogInformation("[DB-MIGRATOR] Successfully applied all migrations for {ContextType}.", typeof(TContext).Name);
+                using var scope = _serviceProvider.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<TContext>();
+                var pending = await context.Database.GetPendingMigrationsAsync(cts.Token);
+                var pendingList = pending.ToList();
+                if (pendingList.Count > 0)
+                {
+                    _logger.LogInformation("[DB-MIGRATOR] Found {Count} pending migrations for {ContextType}: {Migrations}",
+                        pendingList.Count, typeof(TContext).Name, string.Join(", ", pendingList));
+                    await context.Database.MigrateAsync(cts.Token);
+                    _logger.LogInformation("[DB-MIGRATOR] Successfully applied all migrations for {ContextType}.", typeof(TContext).Name);
+                }
+                else
+                {
+                    _logger.LogInformation("[DB-MIGRATOR] No pending migrations for {ContextType}.", typeof(TContext).Name);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                _logger.LogInformation("[DB-MIGRATOR] No pending migrations for {ContextType}.", typeof(TContext).Name);
+                _logger.LogError(ex, "[DB-MIGRATOR] Migration failed for {ContextType}.", typeof(TContext).Name);
             }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[DB-MIGRATOR] Migration failed for {ContextType}.", typeof(TContext).Name);
-            throw;
-        }
+        }, CancellationToken.None);
+
+        return Task.CompletedTask;
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

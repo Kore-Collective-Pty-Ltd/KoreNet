@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-uv-hydration
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korenet-uv-hydration
+    app.kubernetes.io/component: uv-hydration
+    app.kubernetes.io/part-of: korenet
+    tier: uv-hydration
+data:
+  UV_ENABLED: {{ .Values.uvHydration.enabled | quote }}
+  UV_ENDPOINT: {{ .Values.uvHydration.endpoint | quote }}
+  UV_CELESTIAL_ENDPOINT: {{ .Values.uvHydration.celestialEndpoint | quote }}
+  UV_QUANTUM_ENDPOINT: {{ .Values.uvHydration.quantumEndpoint | quote }}
+  UV_SOVEREIGN_ENDPOINT: {{ .Values.uvHydration.sovereignEndpoint | quote }}
+  UV_UNIVERSAL_ENDPOINT: {{ .Values.uvHydration.universalEndpoint | quote }}
+  UV_EVENT_TOPIC: {{ .Values.uvHydration.eventTopic | quote }}
+  UV_MODE_STANDARD: {{ .Values.uvHydration.modes.standard | quote }}
+  UV_MODE_ENHANCED: {{ .Values.uvHydration.modes.enhanced | quote }}
+  UV_MODE_ENTERPRISE: {{ .Values.uvHydration.modes.enterprise | quote }}
+  UV_MODE_EXPERT: {{ .Values.uvHydration.modes.expert | quote }}
+  UV_MODE_MILITARY: {{ .Values.uvHydration.modes.military | quote }}
+  UV_MODE_QUANTUM: {{ .Values.uvHydration.modes.quantum | quote }}
+  UV_MODE_SOVEREIGN: {{ .Values.uvHydration.modes.sovereign | quote }}
+  UV_MODE_WORLD: {{ .Values.uvHydration.modes.world | quote }}
+  LICK_VARIANT_UV_ENABLED: {{ .Values.uvHydration.lickVariantEnabled | quote }}
+  UV_PERPETUAL_SYNC_ENABLED: {{ .Values.uvHydration.perpetualSyncEnabled | quote }}
+  UV_PERPETUAL_SYNC_INTERVAL_SECONDS: {{ .Values.uvHydration.perpetualSyncIntervalSeconds | quote }}
