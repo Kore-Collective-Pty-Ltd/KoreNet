@@ -1,0 +1,23 @@
+================================================================================
+WELLS FARGO BANK — FEDWIRE CONFIRMATION
+================================================================================
+
+Confirmation Date:     April 06, 2026 21:45:38 UTC
+Fedwire IMAD Number:      121000241832984
+FED Reference:         FED20260406832985
+Transaction ID:        TXN-FW-100M-CFG-20260406214352
+UETR:                  80ace81d-115f-4f7c-918a-f51e1d9824a3
+Message Type:          PACS.008.001.08 (ISO 20022)
+Transfer Type:         Fedwire Funds Transfer
+Settlement Method:     Same Day Fedwire (T+0)
+
+Originating DFI:       121000248 (Wells Fargo)
+Receiving DFI:         091311229 (Choice Financial Group)
+Amount Transferred:        $100,000,000.00 USD
+Sender Account:         Bryan Maiden
+Beneficiary Account:        202585403434 (Indistry Media, Inc.)
+Reference:             Indistry Media, Inc.
+
+Status:                SETTLED
+Federal Reserve Ack:   RECEIVED
+================================================================================

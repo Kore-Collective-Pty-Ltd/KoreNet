@@ -86,7 +86,7 @@ MTLS_CA_BUNDLE_PATH = os.getenv("CA_BUNDLE_PATH", "/opt/korenet/certs/ca_bundle.
 # PAYMENT CONFIGURATION
 # ============================================================================
 
-PAYMENT_AMOUNT = 30_000.00
+PAYMENT_AMOUNT = 100_000.00
 PAYMENT_CURRENCY = "USD"
 SETTLEMENT_TYPE = "T+0"
 PAYMENT_RAIL = "ACH_DEBIT"

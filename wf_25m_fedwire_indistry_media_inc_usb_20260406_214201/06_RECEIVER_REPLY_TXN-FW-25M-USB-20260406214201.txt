@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — US BANK
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 06, 2026 21:43:47 UTC
+Reply Reference:       REPLY-E7A592AF
+Original Transaction:  TXN-FW-25M-USB-20260406214201
+Fedwire IMAD:             121000241721295
+UETR:                  dbce43f5-d1c5-48ca-b8d5-8bdfd7ec2df9
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      199379771132
+Credited Name:         Indistry Media, Inc.
+Credit Amount:         $25,000,000.00 USD
+Value Date:            2026-04-06
+Reference:             Indistry Media, Inc.
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         Regions Bank (UPNBUS44)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================
