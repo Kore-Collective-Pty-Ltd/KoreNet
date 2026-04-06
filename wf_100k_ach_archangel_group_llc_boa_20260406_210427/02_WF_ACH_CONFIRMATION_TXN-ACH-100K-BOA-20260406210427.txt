@@ -1,0 +1,23 @@
+================================================================================
+WELLS FARGO BANK — ACH DEBIT CONFIRMATION
+================================================================================
+
+Confirmation Date:     April 06, 2026 21:06:13 UTC
+ACH Trace Number:      121000249467435
+FED Reference:         FED20260406467435
+Transaction ID:        TXN-ACH-100K-BOA-20260406210427
+UETR:                  095e7e77-6a38-4192-ac5f-b1aaef73d6f4
+SEC Code:              PPD
+Service Class:         225 (Debits Only)
+Settlement Method:     Same Day ACH (T+0)
+
+Originating DFI:       121000248 (Wells Fargo)
+Receiving DFI:         026009593 (Bank of America)
+Amount Debited:        $30,000.00 USD
+Debit Account:         Bryan Maiden
+Credit Account:        291042311362 (Archangel Group, LLC)
+Reference:             Archangel Group, LLC
+
+Status:                SETTLED
+Federal Reserve Ack:   RECEIVED
+================================================================================

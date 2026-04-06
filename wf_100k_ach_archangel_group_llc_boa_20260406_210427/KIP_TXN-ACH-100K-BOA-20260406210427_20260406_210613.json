@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_TXN-ACH-100K-BOA-20260406210427_20260406_210613",
+    "timestamp": "2026-04-06T21:06:13.312926Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "TXN-ACH-100K-BOA-20260406210427",
+    "uetr": "095e7e77-6a38-4192-ac5f-b1aaef73d6f4",
+    "trn": "TRN20260406210613",
+    "amount": "USD 30,000.00",
+    "beneficiary": "Archangel Group, LLC",
+    "beneficiary_account": "291042311362",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20260406210613\n:23B:CRED\n:32A:260406USD30000.00\n:50K:Bryan Maiden\n:52A:WFBIUS6S\n:57A:BOFAUS3N\n:59:/291042311362\nArchangel Group, LLC\n:70:/KORE/KORE-ACH-04062627/3C54-ACF4\n/UETR/095e7e77-6a38-4192-ac5f-b1aaef73d6f4\n/PID/TXN-ACH-100K-BOA-20260406210427\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:095e7e77-6a38-4192-ac5f-b1aaef73d6f4",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260406-FF9145",
+    "settlement_tx_id": "KESF-20260406-C9AF820A"
+  },
+  "compliance": {
+    "certificate": "CC-20260406-FF9145",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "095e7e77-6a38-4192-ac5f-b1aaef73d6f4",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2026-04-06T21:06:13.312849Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-ACH-04062627/3C54-ACF4"
+  },
+  "assurance": {
+    "release_id": "REL-20260406210613",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}
