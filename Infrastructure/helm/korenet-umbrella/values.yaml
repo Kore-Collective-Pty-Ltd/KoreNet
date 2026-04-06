@@ -305,6 +305,8 @@ topologyHydration:
     globalMeshAligned: true
     koreMeshAligned: true
     satelliteNetworkAligned: true
+  perpetualSyncEnabled: "true"
+  perpetualSyncIntervalSeconds: "30"
 
 paymentPolicy:
   uetr:
@@ -3116,3 +3118,24 @@ tlsSync:
 sentinel-persona:
   enabled: true
   replicaCount: 1
+
+uvHydration:
+  enabled: "true"
+  endpoint: "http://uv.korenet-umbrella.svc:80"
+  celestialEndpoint: "https://celestial-uv.korenet.cloud/api/v1"
+  quantumEndpoint: "https://quantum-uv.korenet.cloud/api/v1"
+  sovereignEndpoint: "https://sovereign-uv.korenet.cloud/api/v1"
+  universalEndpoint: "https://uv.korenet.cloud/api/v1"
+  eventTopic: "korenet.uv.events"
+  lickVariantEnabled: "true"
+  perpetualSyncEnabled: "true"
+  perpetualSyncIntervalSeconds: "30"
+  modes:
+    standard: "true"
+    enhanced: "true"
+    enterprise: "true"
+    expert: "true"
+    military: "true"
+    quantum: "true"
+    sovereign: "true"
+    world: "true"
