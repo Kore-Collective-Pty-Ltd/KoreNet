@@ -327,11 +327,11 @@ TopologyDeployment:
 # remediation → sweep → GBCC autonomous control → notifications
 # Production only — no dry runs, no batching, all real data simultaneously
 BicDirectoryPopulation:
-  Enabled: true
+  Enabled: false
   ProductionMode: true
   DryRun: false
   BatchMode: false
-  PopulateOnStartup: true
+  PopulateOnStartup: false
   DeployTopologyOnPopulate: true
   HydrateOnDeploy: true
   AutoTriggerPreGenesis: true
