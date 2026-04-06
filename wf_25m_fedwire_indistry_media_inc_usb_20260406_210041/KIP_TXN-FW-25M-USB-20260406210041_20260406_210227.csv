@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-FW-25M-USB-20260406210041
+transaction_core,uetr,35811a4c-56f2-4a7e-a02b-533d8be8fb65
+transaction_core,trn,TRN20260406210227
+transaction_core,amount,"USD 30,000.00"
+transaction_core,beneficiary,"Indistry Media, Inc."
+transaction_core,beneficiary_account,199379771132
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260406-403840
+vault_evidence,settlement_tx_id,KESF-20260406-5C9C80CF
+compliance,certificate,CC-20260406-403840
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-FW-04062641/03F3-3719
+assurance,release_id,REL-20260406210227
+assurance,verification_hash,f0043141f285abf738e78c569b0ee75815b890083b8ba0468aa8805dbac7c55a
