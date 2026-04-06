@@ -8,7 +8,7 @@ metadata:
   labels:
     app: korenet
     component: global-config
-    version: {{ .Values.app.version }}
+    version: {{ .Values.app.version | quote }}
 data:
   # Application metadata
   APP_NAME: {{ .Values.app.name | quote }}

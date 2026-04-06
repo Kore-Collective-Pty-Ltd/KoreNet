@@ -24,7 +24,8 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreNet S2S-IBAN Dispatch Automation API", 
         Version = "77.7.7",
         Description = "Sovereign-to-Sovereign IBAN Transfer Dispatch with comprehensive compliance, MT103 generation, and SWIFT network integration"
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -32,8 +33,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);

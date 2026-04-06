@@ -63,6 +63,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -99,10 +104,10 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
-        {{- if .Values.persistence.enabled }}
-        - name: bond-data
-          mountPath: {{ .Values.persistence.mountPath }}
-        {{- end }}
+          {{- if .Values.persistence.enabled }}
+          - name: bond-data
+            mountPath: {{ .Values.persistence.mountPath }}
+          {{- end }}
       volumes:
       {{- if .Values.persistence.enabled }}
       - name: bond-data

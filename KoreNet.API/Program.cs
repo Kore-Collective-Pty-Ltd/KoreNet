@@ -2185,7 +2185,7 @@ app.MapGet("/", () =>
     {
         service = serviceName,
         status = "operational",
-        version = "77.7.7",
+        version = "77.7.9",
         timestamp = DateTime.UtcNow,
         environment = app.Environment.EnvironmentName,
         endpoints = new
@@ -2202,20 +2202,8 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "77.7.7",
+    version = "77.7.9",
     environment = app.Environment.EnvironmentName
-})).AllowAnonymous();
-
-app.MapGet("/health/ready", () => Results.Ok(new
-{
-    status = "ready",
-    timestamp = DateTime.UtcNow
-})).AllowAnonymous();
-
-app.MapGet("/health/live", () => Results.Ok(new
-{
-    status = "live",
-    timestamp = DateTime.UtcNow
 })).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
