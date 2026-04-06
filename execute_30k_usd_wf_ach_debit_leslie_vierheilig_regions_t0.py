@@ -907,7 +907,7 @@ def generate_nacha_ach_batch(
     ffc_info = (f"REF: {REFERENCE} " f"KORE-ID {kore_id} UETR {uetr[:20]}").ljust(80)[
         :80
     ]
-    addenda = "7" "05" f"{ffc_info}" f"{ach_trace:>015}" "0000001"
+    addenda = "7" "05" f"{ffc_info}" "0001" "0000001"
 
     batch_control = (
         "8"
