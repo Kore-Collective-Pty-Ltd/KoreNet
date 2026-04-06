@@ -1,0 +1,21 @@
+================================================================================
+FEDERAL RESERVE — ACH SETTLEMENT ADVICE
+================================================================================
+
+Settlement Date:       April 06, 2026
+Settlement Type:       Same Day ACH (T+0)
+FED Reference:         FED20260406467435
+ACH Trace:             121000249467435
+UETR:                  095e7e77-6a38-4192-ac5f-b1aaef73d6f4
+
+Originating DFI:       121000248 — Wells Fargo Bank, N.A.
+Receiving DFI:         026009593 — Regions Bank
+Amount:                $30,000.00 USD
+Debit:                 Bryan Maiden (Wells Fargo)
+Credit:                Archangel Group, LLC (Bank of America)
+Account:               291042311362
+Reference:             Archangel Group, LLC
+
+Settlement Status:     SETTLED
+Federal Reserve ACK:   CONFIRMED
+================================================================================
