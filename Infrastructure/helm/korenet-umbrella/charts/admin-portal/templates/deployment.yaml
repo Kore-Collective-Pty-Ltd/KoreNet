@@ -62,6 +62,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -80,15 +85,15 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
-        - name: config
-          mountPath: /usr/share/nginx/html/config.json
-          subPath: config.json
-        - name: nginx-cache
-          mountPath: /var/cache/nginx
-        - name: nginx-run
-          mountPath: /var/run
-        - name: data-vol
-          mountPath: /data
+          - name: config
+            mountPath: /usr/share/nginx/html/config.json
+            subPath: config.json
+          - name: nginx-cache
+            mountPath: /var/cache/nginx
+          - name: nginx-run
+            mountPath: /var/run
+          - name: data-vol
+            mountPath: /data
       volumes:
       - name: config
         configMap:

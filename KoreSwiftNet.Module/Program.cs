@@ -19,7 +19,8 @@ builder.Services.AddSwaggerGen(c =>
         Title = "KoreSwiftNet Gateway API", 
         Version = "77.7.7",
         Description = "SwiftNet Gateway for ISO20022 payment processing with comprehensive KoreNet integration"
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -27,8 +28,6 @@ builder.Services.AddSwaggerGen(c =>
     {
         c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
     }
-});
-
 });
 
 builder.Services.AddCommonFabric(builder.Configuration);

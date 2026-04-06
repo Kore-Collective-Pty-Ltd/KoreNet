@@ -1,4 +1,4 @@
-{{- if .Values.tlsSync.enabled }}
+{{- if (.Values.tlsSync | default dict).enabled }}
 ---
 apiVersion: v1
 kind: ServiceAccount

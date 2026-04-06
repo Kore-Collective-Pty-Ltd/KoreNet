@@ -9,7 +9,7 @@ metadata:
   labels:
     app: korenet
     component: api-gateway
-    version: {{ .Values.app.version }}
+    version: {{ .Values.app.version | quote }}
   annotations:
     {{- if .Values.apiGateway.ingress.className }}
     kubernetes.io/ingress.class: {{ .Values.apiGateway.ingress.className }}
