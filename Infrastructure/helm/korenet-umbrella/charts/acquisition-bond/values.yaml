@@ -75,7 +75,7 @@ resources:
     memory: 1Gi
 autoscaling:
   enabled: true
-  minReplicas: 3
+  minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
@@ -285,6 +285,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 secrets:
   keyVaultName: koreconfigsa
   secrets:

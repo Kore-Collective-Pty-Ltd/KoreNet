@@ -1173,11 +1173,6 @@ rails-provisioning:
   autoscaling:
     enabled: false
 
-razorpay:
-  replicaCount: 1
-  autoscaling:
-    enabled: false
-
 reconciliation-cron:
   replicaCount: 1
   autoscaling:

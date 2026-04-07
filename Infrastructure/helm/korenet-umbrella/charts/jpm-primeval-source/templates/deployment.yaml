@@ -40,6 +40,16 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
+          volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            {{- if .Values.volumeMounts }}
+            {{- toYaml .Values.volumeMounts | nindent 12 }}
+            {{- end }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
@@ -55,6 +65,11 @@ spec:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -113,14 +128,6 @@ spec:
           {{- with .Values.envFrom }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- with .Values.volumeMounts }}
-          volumeMounts:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
-      {{- with .Values.volumes }}
-      volumes:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -133,3 +140,13 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        {{- if .Values.volumes }}
+        {{- toYaml .Values.volumes | nindent 8 }}
+        {{- end }}

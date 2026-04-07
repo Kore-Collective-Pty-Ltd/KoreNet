@@ -119,6 +119,11 @@ env:
     value: "uma-payment"
   - name: UMA_PROTOCOL_VERSION
     value: "1.0"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
 envFrom:
   - secretRef:

@@ -50,6 +50,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -85,6 +90,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__LedgerFinalityDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ledger-finality-db-connection
+                  optional: true
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -108,9 +119,21 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
         - name: tmp
           emptyDir: {}
       {{- with .Values.nodeSelector }}

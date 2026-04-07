@@ -7,7 +7,9 @@ metadata:
     orchestration: military
     category: financial
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "compliance-sa.selectorLabels" . | nindent 6 }}
@@ -20,6 +22,12 @@ spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "compliance-sa.fullname" . ) }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: secrets-store
         csi:
           driver: secrets-store.csi.k8s.io
@@ -109,6 +117,12 @@ spec:
           {{- end }}
         {{- if .Values.secretProvider.enabled }}
         volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
           - name: secrets-store
             mountPath: /mnt/secrets-store
             readOnly: true

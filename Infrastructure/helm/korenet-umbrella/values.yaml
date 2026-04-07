@@ -263,6 +263,10 @@ global:
     rpcPassword: korenet-bitcoin-rpc-password
     rpcHost: bitcoin-core.korenet.svc.cluster.local
     rpcPort: 8332
+  workloadIdentity:
+    enabled: false
+    tenantId: ""
+    clientId: ""
 
 topologyHydration:
   enabled: true

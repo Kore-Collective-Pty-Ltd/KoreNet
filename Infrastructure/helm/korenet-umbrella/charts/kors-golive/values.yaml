@@ -204,6 +204,11 @@ env:
     value: "http://korenet-korenet-api:8080"
   - name: MessagingRails__FpML__GatewayUrl
     value: "http://korenet-korenet-api:8080"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
 livenessProbe:
   httpGet:

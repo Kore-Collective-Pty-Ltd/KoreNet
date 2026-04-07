@@ -2,6 +2,7 @@ global:
   environment: "production"
   region: "australiaeast"
   imageTag: "77.7.7"
+  namespace: "korenet-umbrella"
 
 ingress:
   enabled: true

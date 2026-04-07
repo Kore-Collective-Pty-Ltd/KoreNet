@@ -14,7 +14,7 @@ namespace Common.Fabric.ProgrammableBalanceSheet.Models;
 
 public enum CapitalMarketType { Internal, External, Intercompany, Synthetic }
 public enum CreditType { Revolving, Term, Overnight, Intraday, Contingent }
-public enum CollateralType { Cash, Securities, RealEstate, Receivables, Inventory, Guarantees }
+public enum CollateralType { Cash, Securities, RealEstate, Receivables, Inventory, Guarantees, DeedOfAssignment }
 public enum NettingType { Bilateral, Multilateral, CloseOut, Payment, Settlement }
 public enum LiquidityType { Real, Synthetic, Contingent, Committed, Uncommitted }
 

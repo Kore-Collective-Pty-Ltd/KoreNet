@@ -231,3 +231,71 @@ networking:
 
 replication:
   enabled: false
+
+# ============================================================
+# Disable ServiceMonitor rendering -- monitoring.coreos.com/v1
+# CRDs are NOT installed on this cluster
+# ============================================================
+accounts-orchestrator:
+  metrics:
+    enabled: false
+fabric-data:
+  metrics:
+    enabled: false
+globalmesh:
+  metrics:
+    enabled: false
+governance:
+  metrics:
+    enabled: false
+hummingbird:
+  metrics:
+    enabled: false
+isdo:
+  metrics:
+    enabled: false
+korehq:
+  metrics:
+    enabled: false
+koreid:
+  metrics:
+    enabled: false
+korenation:
+  metrics:
+    enabled: false
+korenet-api:
+  metrics:
+    enabled: false
+korenet-msteams:
+  metrics:
+    enabled: false
+koreoracle:
+  metrics:
+    enabled: false
+korepulse:
+  metrics:
+    enabled: false
+korerouter:
+  metrics:
+    enabled: false
+ledger-core:
+  metrics:
+    enabled: false
+ledger-layers:
+  metrics:
+    enabled: false
+quest:
+  metrics:
+    enabled: false
+sentinel-ledger-finality:
+  metrics:
+    enabled: false
+sentinel-worker:
+  metrics:
+    enabled: false
+sovereign-core:
+  metrics:
+    enabled: false
+treasury:
+  metrics:
+    enabled: false

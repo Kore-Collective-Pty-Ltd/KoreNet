@@ -11,18 +11,7 @@ namespace Fabric.Data.Migrations.EF
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "account_role",
-                table: "nostro_accounts",
-                type: "text",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "kore_id",
-                table: "nostro_accounts",
-                type: "text",
-                nullable: true);
-
+            // account_role and kore_id columns were added by 20260328000000_AddUnifiedAccountFieldsToNostro
             migrationBuilder.CreateTable(
                 name: "linked_bank_accounts",
                 columns: table => new
@@ -55,13 +44,7 @@ namespace Fabric.Data.Migrations.EF
             migrationBuilder.DropTable(
                 name: "linked_bank_accounts");
 
-            migrationBuilder.DropColumn(
-                name: "account_role",
-                table: "nostro_accounts");
-
-            migrationBuilder.DropColumn(
-                name: "kore_id",
-                table: "nostro_accounts");
+            // account_role and kore_id columns are managed by 20260328000000_AddUnifiedAccountFieldsToNostro
         }
     }
 }

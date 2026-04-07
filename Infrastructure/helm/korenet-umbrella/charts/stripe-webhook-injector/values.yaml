@@ -73,30 +73,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-  - name: AZURE_CLIENT_ID
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: clientId
-        optional: true
-  - name: AZURE_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: clientSecret
-        optional: true
-  - name: AZURE_TENANT_ID
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: tenantId
-        optional: true
-  - name: AZURE_SUBSCRIPTION_ID
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: subscriptionId
-        optional: true
   - name: AZURE_KEY_VAULT_NAME
     value: koreconfigsa
   - name: KORENET_API_URL
@@ -291,6 +267,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 config:
   configPath: /config/stripe_korevault_integration.json
   deploymentMode: automatic

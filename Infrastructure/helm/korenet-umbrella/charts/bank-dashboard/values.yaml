@@ -29,7 +29,7 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 256Mi
+    memory: 512Mi
   requests:
     cpu: 100m
     memory: 128Mi
@@ -43,6 +43,13 @@ env:
     value: "https://api.korenet.cloud/api/v1"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: BicDirectoryPopulation__Enabled
+    value: "false"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
 livenessProbe:
   httpGet:
@@ -57,3 +64,8 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
