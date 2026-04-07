@@ -138,11 +138,23 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
         - name: tmp
           emptyDir: {}
         - name: var-log

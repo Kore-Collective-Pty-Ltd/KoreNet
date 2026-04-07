@@ -92,36 +92,8 @@ envFrom:
       name: korenet-db-credentials
   - secretRef:
       name: korenet-api-secrets
-volumes:
-  - name: sentinel-config
-    configMap:
-      name: korenet-sentinel-config
-      items:
-        - key: sentinel.core.yaml
-          path: sentinel.core.yaml
-        - key: sla_overrides.yaml
-          path: sla_overrides.yaml
-        - key: escalation_policy.yaml
-          path: escalation_policy.yaml
-        - key: documents.yaml
-          path: documents.yaml
-        - key: templates.yaml
-          path: templates.yaml
-        - key: dashboard.schema.json
-          path: dashboard.schema.json
-  - name: krpt-config
-    configMap:
-      name: korenet-sentinel-config
-      items:
-        - key: krpt-triggers.yaml
-          path: triggers.yaml
-volumeMounts:
-  - name: sentinel-config
-    mountPath: /config/sentinel
-    readOnly: true
-  - name: krpt-config
-    mountPath: /config/krpt
-    readOnly: true
+volumes: []
+volumeMounts: []
 settlementAuthority:
   enabled: true
   dpe:
@@ -434,6 +406,11 @@ env:
       secretKeyRef:
         name: korenet-api-secrets
         key: AZURE_BLOB_CONNECTION_STRING
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 livenessProbe:
   httpGet:
     path: /health

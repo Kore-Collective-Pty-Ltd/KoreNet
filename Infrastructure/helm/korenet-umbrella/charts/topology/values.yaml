@@ -38,6 +38,11 @@ env:
     value: Production
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
   - name: LICK__HmacKey
     valueFrom:
@@ -65,3 +70,8 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

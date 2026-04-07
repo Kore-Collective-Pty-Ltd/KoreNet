@@ -7,7 +7,9 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "lick.selectorLabels" . | nindent 6 }}
@@ -98,6 +100,13 @@ spec:
               name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: /health
@@ -114,3 +123,7 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
           failureThreshold: 3
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

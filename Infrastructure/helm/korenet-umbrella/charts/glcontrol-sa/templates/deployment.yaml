@@ -6,7 +6,9 @@ metadata:
     app: {{ .Release.Name }}-{{ .Chart.Name }}
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app: {{ .Release.Name }}-{{ .Chart.Name }}
@@ -31,6 +33,11 @@ spec:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -101,12 +108,24 @@ spec:
             periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
           {{- if .Values.secretProvider.enabled }}
           volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
             - name: secrets-store
               mountPath: "/mnt/secrets-store"
               readOnly: true
           {{- end }}
       {{- if .Values.secretProvider.enabled }}
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
         - name: secrets-store
           csi:
             driver: secrets-store.csi.k8s.io

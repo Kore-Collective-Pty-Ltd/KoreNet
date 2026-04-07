@@ -110,6 +110,12 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
           - name: config
             mountPath: /usr/share/nginx/html/config.json
             subPath: config.json
@@ -120,6 +126,12 @@ spec:
           - name: data-vol
             mountPath: /data
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: config
         configMap:
           name: {{ include "admin-portal.fullname" . }}-config

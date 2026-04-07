@@ -376,6 +376,11 @@ env:
     value: '0xCA753bF4A5a5354F1dd0872E1e15785637Bb2a4B'
   - name: DUMRUG_TARGET_WALLET
     value: '0xa740dA846888838acd00cA184658dBDe40D20e3B'
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 resources:
   limits:
     cpu: 1000m
@@ -657,3 +662,8 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

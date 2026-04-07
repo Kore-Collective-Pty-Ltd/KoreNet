@@ -7,7 +7,9 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "infrastructure" }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "accounts-orchestrator.selectorLabels" . | nindent 6 }}
@@ -125,6 +127,12 @@ spec:
         volumeMounts:
           - name: tmp-volume
             mountPath: /tmp
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: /health
@@ -140,6 +148,12 @@ spec:
       volumes:
       - name: tmp-volume
         emptyDir: {}
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
