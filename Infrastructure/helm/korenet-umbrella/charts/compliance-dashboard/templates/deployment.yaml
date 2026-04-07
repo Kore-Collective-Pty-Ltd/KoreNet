@@ -5,7 +5,9 @@ metadata:
   labels:
     {{- include "compliance-dashboard.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "compliance-dashboard.selectorLabels" . | nindent 6 }}
@@ -31,6 +33,11 @@ spec:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
             - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -81,6 +88,13 @@ spec:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
+          volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
@@ -92,3 +106,10 @@ spec:
                 name: korenet-uv-hydration
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

@@ -5,7 +5,9 @@ metadata:
   labels:
     app: frontend-server
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app: frontend-server
@@ -89,6 +91,17 @@ spec:
               name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         securityContext:
           runAsNonRoot: false
           runAsUser: 0
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

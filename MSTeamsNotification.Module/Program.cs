@@ -11,6 +11,7 @@ using Common.Fabric.Audit;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
+builder.Services.AddApplicationInsightsTelemetry(builder.Configuration);
 
 // Bot Framework registration - MultiBotAuthentication supports all 16 agent personas
 builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication>();

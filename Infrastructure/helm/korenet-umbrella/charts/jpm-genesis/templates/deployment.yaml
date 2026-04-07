@@ -56,6 +56,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -118,11 +123,23 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.persistence.enabled }}
           volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
             - name: genesis-data
               mountPath: {{ .Values.persistence.mountPath }}
           {{- end }}
       {{- if .Values.persistence.enabled }}
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
         - name: genesis-data
           persistentVolumeClaim:
             claimName: {{ include "jpm-genesis.fullname" . }}-pvc

@@ -5,7 +5,9 @@ metadata:
   labels:
     app: itt-dashboard
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app: itt-dashboard
@@ -26,6 +28,13 @@ spec:
         - name: http
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: /
@@ -118,3 +127,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

@@ -97,11 +97,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
-          - name: AzureServiceBus__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-servicebus-connection-string
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -110,6 +110,13 @@ spec:
         {{- with .Values.envFrom }}
           {{- toYaml . | nindent 10 }}
         {{- end }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 10 }}
         readinessProbe:
@@ -128,3 +135,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

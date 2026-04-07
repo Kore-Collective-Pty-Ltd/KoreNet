@@ -231,6 +231,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 resources:
   limits:
     cpu: 1000m
@@ -524,3 +529,8 @@ omniversalIntegration:
     grpc: true
     azureServiceBus: true
     redis: true
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

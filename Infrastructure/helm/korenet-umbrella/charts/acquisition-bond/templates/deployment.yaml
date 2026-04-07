@@ -133,12 +133,24 @@ spec:
           - name: bond-data
             mountPath: {{ .Values.persistence.mountPath }}
           {{- end }}
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
       volumes:
       {{- if .Values.persistence.enabled }}
       - name: bond-data
         persistentVolumeClaim:
           claimName: {{ include "acquisition-bond.fullname" . }}-pvc
       {{- end }}
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

@@ -60,6 +60,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -120,12 +125,24 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.botAgents.secretProvider.enabled }}
           volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
             - name: bot-agents-secrets
               mountPath: /mnt/secrets-store
               readOnly: true
           {{- end }}
       {{- if .Values.botAgents.secretProvider.enabled }}
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
         - name: bot-agents-secrets
           csi:
             driver: secrets-store.csi.k8s.io

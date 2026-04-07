@@ -39,7 +39,12 @@ spec:
         env:
         {{- range .Values.env }}
         - name: {{ .name }}
-          value: {{ .value | quote }}
+          {{- if .valueFrom }}
+          valueFrom:
+            {{- .valueFrom | toYaml | nindent 12 }}
+          {{- else }}
+          value: {{ .value | default "" | quote }}
+          {{- end }}
         {{- end }}
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
@@ -118,15 +123,15 @@ spec:
               name: azure-signalr-secret
               key: connection-string
               optional: true
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 10 }}
         readinessProbe:
           {{- toYaml .Values.readinessProbe | nindent 10 }}
-          - name: AzureServiceBus__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-servicebus-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -135,9 +140,18 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
+        - name: sentinel-config
+          mountPath: /config/sentinel
+          readOnly: true
         - name: logs
           mountPath: /app/logs
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: logs
         emptyDir: {}
       {{- with .Values.nodeSelector }}

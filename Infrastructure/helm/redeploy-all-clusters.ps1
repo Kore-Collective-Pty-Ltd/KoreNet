@@ -8,16 +8,16 @@ $chartDir = "C:\Code\KoreNetFinal\KoreNet\Infrastructure\helm\KoreNet-umbrella"
 
 # ── 10 production clusters ─────────────────────────────────────────────────────
 $clusters = @(
-    [pscustomobject]@{ ctx = "akskoreneet-australiaeast";    region = "australiaeast"    },
-    [pscustomobject]@{ ctx = "akskorenetasia";               region = "southeastasia"    },
-    [pscustomobject]@{ ctx = "akskorenetcentral";            region = "centralus"        },
-    [pscustomobject]@{ ctx = "akskorenet-uksouth";           region = "uksouth"          },
-    [pscustomobject]@{ ctx = "akskoreneet-northeu";          region = "northeurope"      },
-    [pscustomobject]@{ ctx = "akskoreneet-brazilsouth";      region = "brazilsouth"      },
-    [pscustomobject]@{ ctx = "akskoreneet-japaneast";        region = "japaneast"        },
-    [pscustomobject]@{ ctx = "akskoreneet-canadacentral";    region = "canadacentral"    },
-    [pscustomobject]@{ ctx = "akskoreneet-southafricanorth"; region = "southafricanorth" },
-    [pscustomobject]@{ ctx = "akskorenet-uaenorth";          region = "uaenorth"         }
+    [pscustomobject]@{ ctx = "akskoreneet-australiaeast"; region = "australiaeast" },
+    [pscustomobject]@{ ctx = "akskoreneet-brazilsouth";   region = "brazilsouth"   },
+    [pscustomobject]@{ ctx = "akskoreneet-japaneast";     region = "japaneast"     },
+    [pscustomobject]@{ ctx = "akskoreneet-canadacentral"; region = "canadacentral" },
+    [pscustomobject]@{ ctx = "akskoreneet-westus";        region = "westus"        },
+    [pscustomobject]@{ ctx = "akskoreneet-northeurope";   region = "northeurope"   },
+    [pscustomobject]@{ ctx = "akskoreneet-uksouth";       region = "uksouth"       },
+    [pscustomobject]@{ ctx = "akskoreneet-centralus";     region = "centralus"     },
+    [pscustomobject]@{ ctx = "akskoreneet-eastasia";      region = "eastasia"      },
+    [pscustomobject]@{ ctx = "akskoreneet-eastus2";       region = "eastus2"       }
 )
 
 # ── Legacy clusters to clean (old korenet/korenet releases at v7.7.7) ──────────
