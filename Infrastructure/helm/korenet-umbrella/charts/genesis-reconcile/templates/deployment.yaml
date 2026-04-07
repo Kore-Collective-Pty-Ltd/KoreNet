@@ -6,7 +6,9 @@ metadata:
   labels:
     {{- include "genesis-reconcile.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "genesis-reconcile.selectorLabels" . | nindent 6 }}
@@ -31,6 +33,13 @@ spec:
         - name: grpc
           containerPort: {{ .Values.service.grpc.targetPort }}
           protocol: TCP
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: {{ .Values.health.liveness.path }}
@@ -112,3 +121,7 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
 {{- end }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

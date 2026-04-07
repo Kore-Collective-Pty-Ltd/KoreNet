@@ -60,6 +60,11 @@ env:
     value: "true"
   - name: BRANDED_TEMPLATES
     value: "true"
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
   - name: LICK__HmacKey
     valueFrom:
@@ -93,3 +98,8 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

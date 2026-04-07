@@ -32,6 +32,13 @@ spec:
           containerPort: 50051
           protocol: TCP
         {{- if .Values.healthCheck.enabled }}
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: {{ .Values.healthCheck.path }}
@@ -48,7 +55,12 @@ spec:
         env:
         {{- range .Values.env }}
         - name: {{ .name }}
-          value: {{ .value | quote }}
+          {{- if .valueFrom }}
+          valueFrom:
+            {{- .valueFrom | toYaml | nindent 12 }}
+          {{- else }}
+          value: {{ .value | default "" | quote }}
+          {{- end }}
         {{- end }}
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
@@ -105,11 +117,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: UNIVERSAL_LICK_HMAC_KEY
-          - name: AzureServiceBus__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-servicebus-connection-string
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
         envFrom:
         {{- range .Values.envFrom }}
         - secretRef:
@@ -121,3 +133,7 @@ spec:
             name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

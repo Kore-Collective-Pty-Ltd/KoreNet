@@ -408,11 +408,6 @@ dependencies:
     version: 77.7.7
     repository: "file://./charts/rememberme"
     condition: rememberme.enabled
-  # Razorpay - Payment Gateway Integration Service
-  - name: razorpay
-    version: 77.7.7
-    repository: "file://./charts/razorpay"
-    condition: razorpay.enabled
   # KorePayX - Payment Processing Service
   - name: korepayx
     version: 77.7.7
@@ -1444,3 +1439,7 @@ dependencies:
     version: 77.7.7
     repository: "file://./charts/visibility-engine-sa"
     condition: visibility-engine-sa.enabled
+  - name: korenet-msteams
+    version: 77.7.7
+    repository: "file://./charts/korenet-msteams"
+    condition: korenet-msteams.enabled

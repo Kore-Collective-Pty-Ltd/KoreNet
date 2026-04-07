@@ -7,7 +7,9 @@ metadata:
     orchestration: card
     category: {{ .Values.category | default "infrastructure" }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "korecardorchestrator.selectorLabels" . | nindent 6 }}
@@ -117,6 +119,9 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         volumeMounts:
+        - name: sentinel-config
+          mountPath: /config/sentinel
+          readOnly: true
         - name: tmp-volume
           mountPath: /tmp
         livenessProbe:
@@ -132,6 +137,12 @@ spec:
           initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds | default 15 }}
           periodSeconds: {{ .Values.readinessProbe.periodSeconds | default 5 }}
       volumes:
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       - name: tmp-volume
         emptyDir: {}
       {{- with .Values.nodeSelector }}

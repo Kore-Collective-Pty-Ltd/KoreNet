@@ -636,6 +636,11 @@ env:
     value: http://lick.korenet.svc:80
   - name: UV_ENDPOINT
     value: http://uv.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 
   - name: SNIFFSNIFF_ENDPOINT
     value: http://sniffsniff.korenet.svc:80

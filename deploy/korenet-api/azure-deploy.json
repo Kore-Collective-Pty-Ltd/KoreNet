@@ -228,7 +228,7 @@
         "configuration": {
           "ingress": {
             "external": true,
-            "targetPort": 8000,
+            "targetPort": 8080,
             "transport": "auto",
             "allowInsecure": false
           },
@@ -267,13 +267,13 @@
               "probes": [
                 {
                   "type": "Liveness",
-                  "httpGet": { "path": "/api/v1/health", "port": 8000 },
+                  "httpGet": { "path": "/health", "port": 8080 },
                   "initialDelaySeconds": 10,
                   "periodSeconds": 30
                 },
                 {
                   "type": "Readiness",
-                  "httpGet": { "path": "/api/v1/health", "port": 8000 },
+                  "httpGet": { "path": "/health", "port": 8080 },
                   "initialDelaySeconds": 5,
                   "periodSeconds": 10
                 }

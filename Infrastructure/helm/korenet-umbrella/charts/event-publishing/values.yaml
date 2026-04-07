@@ -20,3 +20,8 @@ health:
 monitoring:
   enabled: true
   metricsPath: /metrics
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
