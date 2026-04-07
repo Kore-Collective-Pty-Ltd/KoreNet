@@ -45,6 +45,13 @@ spec:
         - name: grpc
           containerPort: 50070
           protocol: TCP
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: /health
@@ -57,11 +64,6 @@ spec:
             port: http
           initialDelaySeconds: 10
           periodSeconds: 5
-          - name: AzureServiceBus__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-servicebus-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -126,6 +128,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -138,3 +145,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml

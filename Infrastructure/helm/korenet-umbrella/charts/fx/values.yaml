@@ -43,21 +43,6 @@ env:
     value: Production
   - name: ORCHESTRATION_LEVEL
     value: Military
-  - name: AZURE_CLIENT_ID
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: clientId
-  - name: AZURE_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: clientSecret
-  - name: AZURE_TENANT_ID
-    valueFrom:
-      secretKeyRef:
-        name: azure-sp-credentials
-        key: tenantId
   - name: CATEGORY
     value: financial
   - name: SENTINEL_ENABLED
@@ -246,6 +231,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 resources:
   limits:
     cpu: 1000m

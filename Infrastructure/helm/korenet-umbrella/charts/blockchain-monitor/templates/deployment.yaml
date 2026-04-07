@@ -8,7 +8,9 @@ metadata:
     app: blockchain-monitor
     version: {{ .Values.image.tag | quote }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app: blockchain-monitor
@@ -81,6 +83,18 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: UNIVERSAL_LICK_HMAC_KEY
+          - name: AzureServiceBus__ConnectionString
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-servicebus-connection-string
+        volumeMounts:
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
         livenessProbe:
           httpGet:
             path: {{ .Values.healthCheck.liveness.path }}
@@ -95,11 +109,6 @@ spec:
           initialDelaySeconds: {{ .Values.healthCheck.readiness.initialDelaySeconds }}
           periodSeconds: {{ .Values.healthCheck.readiness.periodSeconds }}
           timeoutSeconds: {{ .Values.healthCheck.readiness.timeoutSeconds }}
-          - name: AzureServiceBus__ConnectionString
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-servicebus-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -120,3 +129,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
 {{- end }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
