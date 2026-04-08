@@ -103,7 +103,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
                   optional: true
             - name: Encryption__Key
               valueFrom:

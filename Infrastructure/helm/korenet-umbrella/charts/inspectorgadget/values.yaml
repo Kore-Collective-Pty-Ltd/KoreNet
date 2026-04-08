@@ -67,13 +67,15 @@ env:
   - name: AzureServiceBus__Port
     value: '5671'
   - name: Redis__ConnectionString
-    value: korenet-redis.redis.cache.windows.net:6380,ssl=true
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: redis-connection-string
   - name: PostgreSQL__ConnectionString
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgresql-connection-string
-        optional: true
+        key: postgres-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

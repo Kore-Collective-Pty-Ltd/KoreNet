@@ -120,6 +120,9 @@ spec:
       {{- toYaml . | nindent 6 }}
       {{- end }}
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml

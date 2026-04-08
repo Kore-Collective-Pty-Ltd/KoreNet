@@ -55,6 +55,8 @@ foreach ($c in $clusters) {
 }
 
 # ── STEP 3: Fresh deploy to all 10 production clusters ────────────────────────
+# NOTE: Uses helm template | kubectl apply --server-side to bypass Helm's 1MB
+# Secret storage limit (umbrella chart with 272 sub-charts renders ~3.6MB).
 Write-Section "STEP 3: Deploying korenet-umbrella v77.7.11 to all 10 clusters"
 Set-Location $chartDir
 
@@ -66,33 +68,48 @@ foreach ($c in $clusters) {
     }
 
     Write-Host "  Deploying $($c.region) ..." -ForegroundColor Yellow
-    $result = helm upgrade --install korenet-umbrella . `
+
+    # Step 3a: Render manifests
+    $rendered = helm template korenet-umbrella $chartDir `
         --namespace korenet-umbrella `
-        --create-namespace `
         --kube-context $c.ctx `
-        -f values-prod.yaml `
+        -f "$chartDir\values-prod.yaml" `
         -f $regionValues `
-        --set "korevault-module.migration.enabled=false" `
-        --wait=false `
-        --timeout 25m 2>&1
+        --set "korevault-module.migration.enabled=false"
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Fail "$($c.region): helm template failed"
+        continue
+    }
+
+    # Step 3b: Ensure namespace exists
+    kubectl create namespace korenet-umbrella --context $c.ctx 2>$null
+
+    # Step 3c: Apply with server-side apply (no 1MB Secret limit)
+    $rendered | kubectl apply -f - `
+        --namespace korenet-umbrella `
+        --context $c.ctx `
+        --server-side `
+        --field-manager korenet-umbrella `
+        --force-conflicts 2>&1 | Out-Null
 
     if ($LASTEXITCODE -eq 0) {
-        Write-OK "$($c.region): deployed OK"
+        Write-OK "$($c.region): applied OK"
     } else {
-        Write-Fail "$($c.region): $result"
+        Write-Fail "$($c.region): kubectl apply failed (exit $LASTEXITCODE)"
     }
 }
 
 # ── STEP 4: Status summary ─────────────────────────────────────────────────────
-Write-Section "STEP 4: Release status across all 10 clusters"
+Write-Section "STEP 4: Deployment status across all 10 clusters"
 foreach ($c in $clusters) {
-    $status = helm list -n korenet-umbrella --kube-context $c.ctx --output table 2>&1 |
-              Where-Object { $_ -match "korenet-umbrella" } |
-              ForEach-Object { ($_ -split "\s{2,}")[3..5] -join " | " }
-    if ($status) {
-        Write-OK "$($c.region): $status"
+    $total    = (kubectl get deployments -n korenet-umbrella --context $c.ctx --no-headers 2>$null | Measure-Object).Count
+    $ready    = (kubectl get deployments -n korenet-umbrella --context $c.ctx --no-headers 2>$null |
+                 Where-Object { $_ -match '(\d+)/\1' }).Count
+    if ($total -gt 0) {
+        Write-OK "$($c.region): $ready/$total deployments ready"
     } else {
-        Write-Warn "$($c.region): no release found"
+        Write-Warn "$($c.region): no deployments found"
     }
 }
 

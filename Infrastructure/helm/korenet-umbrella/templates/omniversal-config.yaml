@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: omniversal-integration-config
-  namespace: {{ .Values.global.namespace | default "default" }}
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
   labels:
     app: korenet
     component: omniversal-integration
