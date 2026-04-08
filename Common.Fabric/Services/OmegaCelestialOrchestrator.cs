@@ -35,7 +35,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
     private readonly ILogger<OmegaCelestialOrchestrator> _logger;
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
 
     #region QU.E.S.T. Quantum-Secured Infrastructure
 

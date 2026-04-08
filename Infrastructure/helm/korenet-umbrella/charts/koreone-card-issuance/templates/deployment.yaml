@@ -55,22 +55,16 @@ spec:
               value: {{ .Values.env.DAMPENING_WINDOW_HOURS | quote }}
             - name: BLOCKCHAIN_MODE
               value: {{ .Values.env.BLOCKCHAIN_MODE | quote }}
-            - name: Database__Host
-              value: {{ .Values.database.host | quote }}
-            - name: Database__Port
-              value: {{ .Values.database.port | quote }}
-            - name: Database__Name
-              value: {{ .Values.database.name | quote }}
-            - name: Database__Schema
-              value: {{ .Values.database.schema | quote }}
-            - name: Database__SslMode
-              value: {{ .Values.database.sslMode | quote }}
-            - name: Redis__Host
-              value: {{ .Values.redis.host | quote }}
-            - name: Redis__Port
-              value: {{ .Values.redis.port | quote }}
-            - name: Redis__Ssl
-              value: {{ .Values.redis.ssl | quote }}
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
             - name: ServiceBus__Namespace
               value: {{ .Values.serviceBus.namespace | quote }}
             - name: ServiceBus__TopicName

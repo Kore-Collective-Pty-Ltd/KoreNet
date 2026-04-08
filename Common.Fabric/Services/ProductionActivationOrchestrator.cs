@@ -113,7 +113,7 @@ public record BankApiResendResult(
 
 public class ProductionActivationOrchestrator : IProductionActivationOrchestrator
 {
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
     private const string SYSTEM_ID = "KORENET-PRODUCTION-ACTIVATION";

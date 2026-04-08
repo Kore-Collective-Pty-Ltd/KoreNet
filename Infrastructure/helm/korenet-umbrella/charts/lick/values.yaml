@@ -286,12 +286,12 @@ autoRecovery:
     host: korenetprog.postgres.database.azure.com
     port: '5432'
     database: lickdb
-    secretName: postgres-credentials
+    secretName: korenet-secrets
     sslMode: require
   redis:
     host: korenet-redis.redis.cache.windows.net
     port: '6380'
-    secretName: redis-credentials
+    secretName: korenet-secrets
     ssl: true
   servicebus:
     namespace: korenet-servicebus.servicebus.windows.net

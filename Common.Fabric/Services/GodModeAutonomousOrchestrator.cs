@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Services;
 
@@ -45,8 +46,9 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<GodModeAutonomousOrchestrator> _logger;
+    private readonly IMessageBus _messageBus;
     private const int PARALLEL_CONCURRENCY = 50;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
 
     private static readonly string[] GodModeCapabilities =
@@ -78,10 +80,11 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
     private static bool _godModeActive = false;
     private static readonly ConcurrentDictionary<string, GodModeAnomalyResult> _anomalyHistory = new();
 
-    public GodModeAutonomousOrchestrator(IHttpClientFactory httpClientFactory, ILogger<GodModeAutonomousOrchestrator> logger)
+    public GodModeAutonomousOrchestrator(IHttpClientFactory httpClientFactory, ILogger<GodModeAutonomousOrchestrator> logger, IMessageBus messageBus)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+        _messageBus = messageBus;
         _logger.LogInformation("[GodModeAutonomousOrchestrator] v{Version} MasterPrompt={MasterPromptRev} initialized — {Capabilities} capabilities, {Systems} systems monitored",
             VERSION, MASTER_PROMPT_REV, GodModeCapabilities.Length, AllSystemEndpoints.Length);
     }

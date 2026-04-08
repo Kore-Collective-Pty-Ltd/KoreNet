@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Services;
 
@@ -86,6 +87,7 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
     private readonly ILogger<KoreNationGoLiveOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
+    private readonly IMessageBus _messageBus;
     private const int PARALLEL_CONCURRENCY = 50;
     private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
@@ -147,12 +149,14 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         IHttpClientFactory httpClientFactory,
         ILogger<KoreNationGoLiveOrchestrator> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IMessageBus messageBus)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
+        _messageBus = messageBus;
         _logger.LogInformation(
             "[KoreNationGoLive] v{Version} MasterPrompt={MasterPromptRev} initialized — " +
             "SystemId={SystemId} Phases={PhaseCount} TreasuryAccount={TreasuryAccount}",

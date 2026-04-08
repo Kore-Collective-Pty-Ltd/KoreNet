@@ -104,8 +104,8 @@ env:
   - name: DATABASE_URL
     valueFrom:
       secretKeyRef:
-        name: postgresql-credentials
-        key: database-url
+        name: korenet-secrets
+        key: postgres-connection-string
   - name: JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -760,8 +760,8 @@ externalDatabase:
   port: 5432
   database: korenet
   username: bryanadmin
-  existingSecret: postgresql-credentials
-  existingSecretPasswordKey: password
+  existingSecret: korenet-secrets
+  existingSecretPasswordKey: postgres-password
 rbac:
   create: true
   rules:
@@ -773,7 +773,7 @@ rbac:
     - get
     - list
     resourceNames:
-    - postgresql-credentials
+    - korenet-secrets
     - bitcoin-credentials
     - bitcoin-service-secrets
     - compliance-api-keys

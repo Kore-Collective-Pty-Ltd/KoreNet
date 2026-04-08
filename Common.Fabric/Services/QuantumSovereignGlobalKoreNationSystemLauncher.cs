@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Services;
 
@@ -73,7 +74,7 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
     private readonly ILogger<QuantumSovereignGlobalKoreNationSystemLauncher> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
     private const string SYSTEM_ID = "KORENET-QUANTUM-SOVEREIGN-GLOBAL-KORENATION";
@@ -147,17 +148,20 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
 
     private static readonly ConcurrentDictionary<int, QSGKNStageResult> _stageResults = new();
     private static bool _systemLive = false;
+    private readonly IMessageBus _messageBus;
 
     public QuantumSovereignGlobalKoreNationSystemLauncher(
         IHttpClientFactory httpClientFactory,
         ILogger<QuantumSovereignGlobalKoreNationSystemLauncher> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IMessageBus messageBus)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
+        _messageBus = messageBus;
         _logger.LogInformation(
             "[QSGKN-Launcher] v{Version} MasterPrompt={MasterPromptRev} initialized — " +
             "SystemId={SystemId} Stages={StageCount} Orchestrators={OrcCount}",

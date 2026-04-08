@@ -36,7 +36,7 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
 {
     private readonly ILogger<GlobalUvOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
 
     private static readonly string[] UvLevels =
     {
