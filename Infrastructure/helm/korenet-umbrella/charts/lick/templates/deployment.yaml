@@ -124,6 +124,9 @@ spec:
           periodSeconds: 5
           failureThreshold: 3
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml

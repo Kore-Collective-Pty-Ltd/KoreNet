@@ -1,0 +1,43 @@
+{{- if eq (lower (toString .Values.config.bankConnectorsConfigEnabled)) "true" }}
+{{- if .Values.bankConnectorDefinitions.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: umbrella-bank-connector-definitions
+  namespace: {{ include "umbrella-controlplane.namespace" . }}
+  labels:
+    {{- include "umbrella-controlplane.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bank-connector-definitions
+data:
+  {{- range $i, $bank := .Values.bankConnectorDefinitions.banks }}
+  # --- {{ $bank.bankCode }} ---
+  KoreReconcile__Connectors__Banks__{{ $i }}__ConnectorName: {{ $bank.connectorName | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__BankCode: {{ $bank.bankCode | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__BankName: {{ $bank.bankName | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__Enabled: {{ $bank.enabled | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__BaseUrl: {{ $bank.baseUrl | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__AuthType: {{ $bank.authType | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__TimeoutSeconds: {{ $bank.timeoutSeconds | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__RetryCount: {{ $bank.retryCount | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__RetryDelayMs: {{ $bank.retryDelayMs | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__CircuitBreakerThreshold: {{ $bank.circuitBreakerThreshold | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__CircuitBreakerDurationSeconds: {{ $bank.circuitBreakerDurationSeconds | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__MessageAckEndpoint__Path: {{ $bank.messageAckPath | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__MessageAckEndpoint__Method: {{ $bank.messageAckMethod | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__NostroEndpoint__Path: {{ $bank.nostroPath | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__NostroEndpoint__Method: {{ $bank.nostroMethod | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__GpiEndpoint__Path: {{ $bank.gpiPath | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__GpiEndpoint__Method: {{ $bank.gpiMethod | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__InboundVisibilityEndpoint__Path: {{ $bank.inboundVisibilityPath | quote }}
+  KoreReconcile__Connectors__Banks__{{ $i }}__InboundVisibilityEndpoint__Method: {{ $bank.inboundVisibilityMethod | quote }}
+  # AccountsOrchestrator BankConnectors registry (parallel binding)
+  BankConnectors__Banks__{{ $i }}__BankName: {{ $bank.bankName | quote }}
+  BankConnectors__Banks__{{ $i }}__ConnectorName: {{ $bank.connectorName | quote }}
+  BankConnectors__Banks__{{ $i }}__BIC: {{ $bank.bic | quote }}
+  BankConnectors__Banks__{{ $i }}__BaseUrlSecretRef: {{ $bank.baseUrlSecretRef | default (printf "bank-%s-base-url" ($bank.bankCode | lower)) | quote }}
+  BankConnectors__Banks__{{ $i }}__Auth__Mode: {{ $bank.authMode | quote }}
+  BankConnectors__Banks__{{ $i }}__Auth__ClientIdSecretRef: {{ $bank.clientIdSecretRef | default (printf "bank-%s-client-id" ($bank.bankCode | lower)) | quote }}
+  BankConnectors__Banks__{{ $i }}__Auth__ClientSecretSecretRef: {{ $bank.clientSecretSecretRef | default (printf "bank-%s-client-secret" ($bank.bankCode | lower)) | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

@@ -39,7 +39,7 @@ public class MasterOrchestrator : IMasterOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MasterOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "7.7.8";
 
     private static readonly string[] FourSignatories = ["Bryan Wayne Maiden", "Governor", "Kore Society", "General Benjii"];

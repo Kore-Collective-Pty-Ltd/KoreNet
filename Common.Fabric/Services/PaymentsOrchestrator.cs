@@ -31,7 +31,7 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<PaymentsOrchestrator> _logger;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "7.7.8";
 
     private static readonly string[] BroadcastTargets =

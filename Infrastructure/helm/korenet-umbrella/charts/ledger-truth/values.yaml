@@ -76,20 +76,16 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
-  - name: POSTGRES_HOST
-    value: korenetprog.postgres.database.azure.com
-  - name: POSTGRES_DATABASE
-    value: korenet_fabric
-  - name: POSTGRES_PORT
-    value: '5432'
-  - name: POSTGRES_SSL_MODE
-    value: Require
-  - name: REDIS_HOST
-    value: korenet-redis.redis.cache.windows.net
-  - name: REDIS_PORT
-    value: '6380'
-  - name: REDIS_SSL
-    value: 'true'
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: redis-connection-string
   - name: SERVICE_BUS_NAMESPACE
     value: korenet-servicebus
   - name: KEY_VAULT_URI

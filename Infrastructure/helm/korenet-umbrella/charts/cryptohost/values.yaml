@@ -120,21 +120,20 @@ env:
         key: lick-hmac-key
         optional: true
   - name: DB_HOST
-    value: postgresql
+    value: korenetprog.postgres.database.azure.com
   - name: DB_PORT
     value: '5432'
   - name: DB_NAME
     value: cryptohost
   - name: DB_USER
-    value: korenet
+    value: bryanadmin
   - name: DB_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: korenet-enterprise-postgresql
+        name: korenet-secrets
         key: postgres-password
-        optional: true
   - name: DB_SSL
-    value: 'false'
+    value: 'true'
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE

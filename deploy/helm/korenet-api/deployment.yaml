@@ -30,6 +30,9 @@ spec:
               value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED
               value: "{{ .Values.env.EXECUTION__ENABLED | quote }}"
+          envFrom:
+            - configMapRef:
+                name: korenet-connector-config
           ports:
             - containerPort: 8080
           readinessProbe:
