@@ -117,6 +117,9 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml

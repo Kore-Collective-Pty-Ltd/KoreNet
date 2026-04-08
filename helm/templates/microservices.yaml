@@ -72,6 +72,9 @@ spec:
             {{- if $serviceConfig.env }}
             {{- toYaml $serviceConfig.env | nindent 12 }}
             {{- end }}
+          envFrom:
+            - configMapRef:
+                name: korenet-connector-config
           resources:
             {{- toYaml $serviceConfig.resources | nindent 12 }}
           livenessProbe:

@@ -1312,6 +1312,11 @@ namespace Common.Fabric
 
             // Quantum Sovereign System Launcher — supreme boot orchestrator
             services.AddScoped<IQuantumSovereignSystemLauncher, QuantumSovereignSystemLauncher>();
+            services.AddHttpClient("QuantumSovereignSystemLauncher", client =>
+            {
+                client.BaseAddress = new Uri(config["QuantumSovereign:BaseUrl"]
+                    ?? throw new InvalidOperationException("QuantumSovereign:BaseUrl configuration is required"));
+            });
 
             // Unified Genesis orchestrator
             services.AddScoped<IGenesisOrchestrator, GenesisOrchestrator>();

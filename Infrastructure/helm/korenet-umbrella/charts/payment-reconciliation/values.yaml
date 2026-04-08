@@ -69,7 +69,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: JWT_SECRET
     value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
   - name: PORT

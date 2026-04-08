@@ -88,18 +88,11 @@ env:
     value: /app/config/sentinel
   - name: SENTINEL_ARTIFACTS_PATH
     value: /app/artifacts
-  - name: POSTGRES_HOST
-    value: korenetprog.postgres.database.azure.com
-  - name: POSTGRES_DATABASE
-    value: korenet_fabric
-  - name: POSTGRES_USER
-    value: bryanadmin
-  - name: POSTGRES_PASSWORD
+  - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        name: korenet-db-secrets
-        key: postgres-password
-        optional: true
+        name: korenet-secrets
+        key: postgres-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

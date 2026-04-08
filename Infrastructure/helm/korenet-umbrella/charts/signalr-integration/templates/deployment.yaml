@@ -120,6 +120,9 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml

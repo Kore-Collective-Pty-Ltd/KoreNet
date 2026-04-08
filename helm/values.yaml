@@ -1039,3 +1039,28 @@ testing:
   integrationTests:
     enabled: true
     timeout: 600
+
+
+# =============================================================================
+# Core Banking Connector Gateway URLs
+# ALL gatewayUrl values are REQUIRED — pods throw InvalidOperationException on
+# startup if any are missing (enforced in both C# and Helm via `required`)
+# =============================================================================
+connectors:
+  flexcube:
+    gatewayUrl: "https://flexcube.internal:8443"
+    branchPrefix: "001"
+  hogan:
+    gatewayUrl: "https://hogan.internal:8443"
+  finacle:
+    gatewayUrl: "https://finacle.internal:8443"
+  temenos:
+    gatewayUrl: "https://temenos.internal:8443"
+  sapBanking:
+    gatewayUrl: "https://sap-banking.internal:8443"
+  mambu:
+    gatewayUrl: "https://mambu.internal:8443"
+  fis:
+    gatewayUrl: "https://fis.internal:8443"
+  fiserv:
+    gatewayUrl: "https://fiserv.internal:8443"

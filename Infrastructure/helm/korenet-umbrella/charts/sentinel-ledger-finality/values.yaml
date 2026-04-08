@@ -63,7 +63,6 @@ tolerations: []
 affinity: {}
 ledgerFinality:
   database:
-    connectionString: Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Username=korenet;Password=${POSTGRES_PASSWORD}
     schema: ledger_finality
   serviceBus:
     namespace: korenet-servicebus.servicebus.windows.net

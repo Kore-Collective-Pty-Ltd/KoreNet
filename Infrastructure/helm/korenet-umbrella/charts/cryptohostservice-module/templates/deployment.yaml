@@ -105,6 +105,9 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
       volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml

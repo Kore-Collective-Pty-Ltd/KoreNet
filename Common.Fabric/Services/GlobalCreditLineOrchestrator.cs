@@ -38,7 +38,7 @@ public class GlobalCreditLineOrchestrator : IGlobalCreditLineOrchestrator
 {
     private readonly ILogger<GlobalCreditLineOrchestrator> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
 
     private static readonly Dictionary<string, string> CreditLineServiceEndpoints = new()
     {
