@@ -53,11 +53,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
-            - name: AzureServiceBus__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
+
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
