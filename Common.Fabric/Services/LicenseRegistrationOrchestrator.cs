@@ -30,7 +30,7 @@ namespace Common.Fabric.Services
 
     public class LicenseRegistrationOrchestrator : ILicenseRegistrationOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 50;
+        private const int PARALLEL_CONCURRENCY = 20;
 
         private static readonly (string EntityId, string EntityName, string LegalName, string EntityType, string RegNumber, string Jurisdiction)[] RegisteredEntities = new[]
         {

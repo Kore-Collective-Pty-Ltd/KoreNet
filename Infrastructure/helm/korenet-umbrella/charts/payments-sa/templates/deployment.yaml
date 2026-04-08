@@ -103,15 +103,13 @@ spec:
           - name: ConnectionStrings__DefaultConnection
             valueFrom:
               secretKeyRef:
-                name: {{ include "payments-sa.fullname" . }}-env
-                key: DB_CONNECTION_STRING
-                optional: false
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: POSTGRES_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                name: {{ include "payments-sa.fullname" . }}-env
-                key: DB_CONNECTION_STRING
-                optional: false
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: AzureServiceBus__ConnectionString
             valueFrom:
               secretKeyRef:

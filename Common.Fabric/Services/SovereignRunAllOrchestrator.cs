@@ -66,7 +66,7 @@ public class SovereignRunAllOrchestrator : ISovereignRunAllOrchestrator
     private readonly ILogger<SovereignRunAllOrchestrator> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
 

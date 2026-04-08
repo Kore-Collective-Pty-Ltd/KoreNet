@@ -38,7 +38,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
 {
     private readonly ILogger<GlobalRailsOrchestrator> _logger;
     private readonly HttpClient _httpClient;
-    private const int PARALLEL_CONCURRENCY = 50;
+    private const int PARALLEL_CONCURRENCY = 20;
     private const string VERSION = "7.7.8";
 
     // Format: "CODE:TYPE:JURISDICTION"

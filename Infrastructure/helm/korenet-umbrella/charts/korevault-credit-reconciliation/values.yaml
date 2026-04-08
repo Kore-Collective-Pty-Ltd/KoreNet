@@ -51,29 +51,9 @@ autoscaling:
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
 postgresql:
-  enabled: true
-  auth:
-    username: kore_user
-    password: secure_pass
-    database: koreops
-  primary:
-    persistence:
-      enabled: true
-      size: 100Gi
-  readReplicas:
-    replicaCount: 1
-    persistence:
-      enabled: true
-      size: 100Gi
+  enabled: false
 redis:
-  enabled: true
-  auth:
-    enabled: true
-    password: secure_pass
-  master:
-    persistence:
-      enabled: true
-      size: 10Gi
+  enabled: false
 azureServiceBus:
   enabled: true
   namespace: korenet-servicebus

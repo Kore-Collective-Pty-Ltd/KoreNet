@@ -1,0 +1,86 @@
+=== Flagger Install Started 04/08/2026 06:08:26 ===
+[akskoreneet-eastus2-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-canadaeast-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-mexicocentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-italynorth-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-israelcentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-brazilsouth-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-australiaeast-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-northeurope-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-centralindia-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-australiacentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-indonesiacentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-norwayeast-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-polandcentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-westcentralus-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-spaincentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-uksouth-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-newzealandnorth-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-westeurope-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-koreacentral-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-japaneast-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-westus3-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-westus2-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-southeastasia-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-malaysiawest-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-westus-admin]
+CRD OK
+FLAGGER OK
+[akskoreneet-uaenorth-admin]
+CRD OK
+FLAGGER OK
+[akskorenet-sa-admin]
+CRD OK
+HELM FAILED rc=1
+  Release "flagger" does not exist. Installing it now.
+  Error: resource Deployment/flagger-system/flagger not ready. status: InProgress, message: Available: 0/1
+  context deadline exceeded
+=== DONE: 26 OK, 1 FAILED -- 04/08/2026 06:11:55 ===

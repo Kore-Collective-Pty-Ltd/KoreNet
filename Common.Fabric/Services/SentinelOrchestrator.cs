@@ -83,7 +83,7 @@ namespace Common.Fabric.Services
 
     public sealed class SentinelOrchestrator : ISentinelOrchestrator
     {
-        private const int PARALLEL_CONCURRENCY = 50;
+        private const int PARALLEL_CONCURRENCY = 20;
 
         private static readonly string[] SentinelZones =
         {

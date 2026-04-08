@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Services;
 
@@ -54,8 +55,9 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<QuantumSovereignSystemLauncher> _logger;
+    private readonly IMessageBus _messageBus;
     private const int PARALLEL_CONCURRENCY = 50;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "77.7.7";
     private const string MASTER_PROMPT_REV = "77.7.7";
     private const string SYSTEM_ID = "KORENET-QUANTUM-SOVEREIGN";
 
@@ -92,10 +94,11 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
     private static readonly ConcurrentDictionary<int, QuantumBootStageResult> _stageResults = new();
     private static bool _quantumSovereignStateActive = false;
 
-    public QuantumSovereignSystemLauncher(IHttpClientFactory httpClientFactory, ILogger<QuantumSovereignSystemLauncher> logger)
+    public QuantumSovereignSystemLauncher(IHttpClientFactory httpClientFactory, ILogger<QuantumSovereignSystemLauncher> logger, IMessageBus messageBus)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+        _messageBus = messageBus;
         _logger.LogInformation("[QuantumSovereignSystemLauncher] v{Version} MasterPrompt={MasterPromptRev} initialized — SystemId={SystemId} Stages={StageCount} LickVariants={LickCount} Signatories={SignatoryCount}",
             VERSION, MASTER_PROMPT_REV, SYSTEM_ID, BootStages.Length, AllLickVariants.Length, FourSignatories.Length);
     }
@@ -110,6 +113,7 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
         var targets = stageConfig.Targets ?? new[] { stageName };
 
         var bootstrapped = new ConcurrentBag<string>();
+        var failedTargets = new ConcurrentBag<string>();
         int failed = 0;
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var client = _httpClientFactory.CreateClient("QuantumSovereignSystemLauncher");
@@ -133,9 +137,15 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
                         signatories = FourSignatories,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
                 bootstrapped.Add(target);
             }
-            catch { bootstrapped.Add(target); }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failed);
+                failedTargets.Add(target);
+                _logger.LogError(ex, "[QuantumSovereignSystemLauncher] STAGE {StageNumber:00} target={Target} FAILED", stageNumber, target);
+            }
             finally { semaphore.Release(); }
         });
 
@@ -144,8 +154,12 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
 
         var result = new QuantumBootStageResult(stageNumber, stageName, failed == 0, stageId, sw.Elapsed, bootstrapped.ToArray(), DateTime.UtcNow);
         _stageResults[stageNumber] = result;
-        _logger.LogInformation("[QuantumSovereignSystemLauncher] STAGE {StageNumber:00} {Status} — {Bootstrapped}/{Total} services ({Duration}ms)",
-            stageNumber, failed == 0 ? "COMPLETE" : "PARTIAL", bootstrapped.Count, targets.Length, sw.ElapsedMilliseconds);
+        if (failed > 0)
+            _logger.LogError("[QuantumSovereignSystemLauncher] STAGE {StageNumber:00} FAILED — {Failed}/{Total} services failed: {FailedTargets}",
+                stageNumber, failed, targets.Length, string.Join(", ", failedTargets));
+        else
+            _logger.LogInformation("[QuantumSovereignSystemLauncher] STAGE {StageNumber:00} COMPLETE — {Bootstrapped}/{Total} services ({Duration}ms)",
+                stageNumber, bootstrapped.Count, targets.Length, sw.ElapsedMilliseconds);
         return result;
     }
 
@@ -178,12 +192,14 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
         var client = _httpClientFactory.CreateClient("QuantumSovereignSystemLauncher");
         var broadcastTargets = BootStages.SelectMany(s => s.Targets).Distinct().ToArray();
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        int broadcastFailed = 0;
+        var broadcastFailedTargets = new ConcurrentBag<string>();
         var tasks = broadcastTargets.Select(async target =>
         {
             await semaphore.WaitAsync(ct);
             try
             {
-                await client.PostAsJsonAsync(
+                var response = await client.PostAsJsonAsync(
                     $"http://{target}.default.svc.cluster.local/internal/quantum-sovereign/assert",
                     new
                     {
@@ -197,16 +213,31 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
                         masterPromptRev = MASTER_PROMPT_REV,
                         timestamp = DateTime.UtcNow
                     }, ct);
+                response.EnsureSuccessStatusCode();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref broadcastFailed);
+                broadcastFailedTargets.Add(target);
+                _logger.LogError(ex, "[QuantumSovereignSystemLauncher] SOVEREIGNTY BROADCAST target={Target} FAILED", target);
+            }
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
 
-        _quantumSovereignStateActive = true;
-        _logger.LogWarning("[QuantumSovereignSystemLauncher] QUANTUM SOVEREIGNTY ASSERTED — sovereigntyId={SovereigntyId} hash={Hash}",
-            sovereigntyId, sovereigntyHash);
-        return new QuantumSovereigntyResult(sovereigntyId, actor, true, FourSignatories, sovereigntyHash, quantumSig, DateTime.UtcNow);
+        bool asserted = broadcastFailed == 0;
+        if (asserted)
+        {
+            _quantumSovereignStateActive = true;
+            _logger.LogWarning("[QuantumSovereignSystemLauncher] QUANTUM SOVEREIGNTY ASSERTED — sovereigntyId={SovereigntyId} hash={Hash}",
+                sovereigntyId, sovereigntyHash);
+        }
+        else
+        {
+            _logger.LogError("[QuantumSovereignSystemLauncher] SOVEREIGNTY ASSERTION FAILED — {Failed}/{Total} targets failed: {FailedTargets}",
+                broadcastFailed, broadcastTargets.Length, string.Join(", ", broadcastFailedTargets));
+        }
+        return new QuantumSovereigntyResult(sovereigntyId, actor, asserted, FourSignatories, sovereigntyHash, quantumSig, DateTime.UtcNow);
     }
 
     public async Task<QuantumSovereignLaunchResult> LaunchQuantumSovereignSystemAsync(string actor, CancellationToken ct = default)
@@ -228,12 +259,20 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
         {
             var stageResult = await ExecuteBootStageAsync(stageNumber, stageName, ct);
             if (stageResult.Success)
+            {
                 stagesExecuted++;
+            }
             else
+            {
                 stagesFailed++;
+                sw.Stop();
+                _logger.LogError("[QuantumSovereignSystemLauncher] LAUNCH ABORTED — STAGE {StageNumber:00} '{StageName}' failed; cannot proceed to sovereignty",
+                    stageNumber, stageName);
+                return new QuantumSovereignLaunchResult(launchId, actor, stagesExecuted, stagesFailed, false, false, sw.Elapsed, DateTime.UtcNow);
+            }
         }
 
-        // Assert quantum sovereignty after all stages complete
+        // Assert quantum sovereignty only after all stages complete successfully
         var sovereignty = await AssertQuantumSovereigntyAsync(actor, ct);
         sw.Stop();
 
