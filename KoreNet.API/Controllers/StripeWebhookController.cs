@@ -317,6 +317,20 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "StripeWebhook", timestamp = DateTime.UtcNow });
     }
 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "StripeWebhook",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
 }
 
 }

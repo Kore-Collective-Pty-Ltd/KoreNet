@@ -79,35 +79,18 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-    }
-}
 
-namespace KoreNet.API.Models
-{
-    public class PostPaymentReportResult
-    {
-        public bool Success { get; set; }
-        public string Uetr { get; set; } = string.Empty;
-        public string Pid { get; set; } = string.Empty;
-        public DateTime GeneratedAt { get; set; }
-        public string ReportPath { get; set; } = string.Empty;
-        public List<string> Components { get; set; } = new();
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
-}
-
-namespace KoreNet.API.Controllers
-{
-    public partial class V1CompatibilityController
-    {
         [HttpGet("health")]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "V1Compatibility", timestamp = DateTime.UtcNow, version = "7.7.7" });
+        [AllowAnonymous]
+        public IActionResult Health() => Ok(new { service = "V1Compatibility", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "V1Compatibility", checks = new[] { "database", "cache", "messaging" } });
+        [AllowAnonymous]
+        public IActionResult Readiness() => Ok(new { ready = true, service = "V1Compatibility", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
-        public IActionResult Metrics() => Ok(new { service = "V1Compatibility", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+        [AllowAnonymous]
+        public IActionResult Metrics() => Ok(new { service = "V1Compatibility", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
@@ -131,15 +114,28 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request)
-        {
-            return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "V1Compatibility", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "V1Compatibility", timestamp = DateTime.UtcNow });
 
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request)
-        {
-            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "V1Compatibility", timestamp = DateTime.UtcNow });
-        }
+        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "V1Compatibility", timestamp = DateTime.UtcNow });
+
     }
+}
+
+namespace KoreNet.API.Models
+{
+    public class PostPaymentReportResult
+    {
+        public bool Success { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+        public string Pid { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string ReportPath { get; set; } = string.Empty;
+        public List<string> Components { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+}
+
+namespace KoreNet.API.Controllers
+{
 }
