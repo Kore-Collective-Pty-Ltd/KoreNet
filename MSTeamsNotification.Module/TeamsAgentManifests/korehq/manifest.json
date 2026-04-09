@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "96808092-57de-4b82-8a20-4be934da34b4",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreHQ",
+    "full": "KoreHQ — Headquarters Command & Authorization Hub"
+  },
+  "description": {
+    "short": "Headquarters command and authorization management.",
+    "full": "KoreHQ is the central authorization hub for KoreNet, managing headquarters commands, access control, and executive-level operations coordination."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#C8A400",
+  "bots": [
+    {
+      "botId": "96808092-57de-4b82-8a20-4be934da34b4",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "authorise",
+              "description": "Authorise and approve executive-level operations"
+            },
+            {
+              "title": "command",
+              "description": "Issue headquarters commands and directives"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
