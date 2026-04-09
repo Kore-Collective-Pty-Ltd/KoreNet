@@ -1,114 +1,67 @@
-# Testing KoreID Transaction Portal
+# Testing KoreID Transaction Portal (deals.korenet.cloud)
 
-## Overview
-The KoreID Transaction Portal is a FastAPI backend + React frontend app for looking up transactions by KoreID/UETR/TRN. It has two tiers: public (read-only) and SUPERADMIN (full management).
-
-## Local Setup
-
-### Backend
-```bash
-# Install dependencies (may need pip3 install if not in a venv)
-pip3 install uvicorn fastapi python-multipart
-
-# Start backend with SUPERADMIN token
-KOREID_SUPERADMIN_TOKEN="<token>" python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-The backend serves both the API and the frontend static files (from `app/static/`).
-
-### Frontend
-The frontend is pre-built and served from the backend's `app/static/` directory. If you need to rebuild:
-```bash
-cd koreid-portal/koreid-frontend
-npm install && npm run build
-cp -r dist/* ../koreid-backend/app/static/
-```
-
-### Directory Structure
-- `koreid-portal/koreid-backend/app/main.py` — FastAPI backend
-- `koreid-portal/koreid-backend/app/data/` — Transaction JSON data + PDF documents
-- `koreid-portal/koreid-backend/app/static/` — Built frontend files
-- `koreid-portal/koreid-frontend/src/App.tsx` — React frontend source
+## Environment
+- **Production URL:** https://deals.korenet.cloud
+- **Health endpoint:** https://deals.korenet.cloud/healthz (returns JSON with version, status, service name)
+- **Kubernetes namespace:** koreid-deals
+- **Docker image:** korenetsacr.azurecr.io/korenet/koreid-deals
+- **Ingress class:** nginx
+- **TLS:** Wildcard cert from Azure Key Vault (korenet-kv), secret name: koreid-deals-tls
 
 ## Devin Secrets Needed
-- `KOREID_SUPERADMIN_TOKEN` — SUPERADMIN authentication token (set as env var)
+- `KORENET_SUPERADMIN_MTLS_CERT` — SuperAdmin mTLS certificate (PEM)
+- `KORENET_SUPERADMIN_MTLS_KEY` — SuperAdmin mTLS private key (PEM)
+- Azure CLI credentials for AKS/ACR access (configured via `az login`)
 
-## Key Test Data
-- **KoreID**: `18032602/01140001-840c-0a1b-03e8-00010dae09ff5`
-- **UETR**: `af2c6bdf-a0ef-449c-92da-948a4479ff8a`
-- **TRN**: `KOPS1-ACH-20260318-7BEF8A`
-- **Amount**: USD 100,000,000.00
+## SUPERADMIN Token
+The SUPERADMIN token is set via the `KOREID_SUPERADMIN_TOKEN` environment variable in the Kubernetes deployment. Check the deployment manifest or K8s secret for the current value.
 
-## API Endpoints for Testing
+## Test Data
+- Sample KoreID, UETR, and TRN values are hardcoded in the backend (`koreid-portal/koreid-backend/app/main.py`). Search for the `/api/lookup` endpoint to find valid test identifiers.
+- The portal supports lookup by KoreID, UETR, or TRN — all three should resolve to the same transaction.
 
-### Health Check
+## Key Test Flows
+
+### 1. Health Check
 ```bash
-curl http://localhost:8000/healthz
+curl -sk https://deals.korenet.cloud/healthz
 ```
+Expect: `{"status":"ok","service":"KoreID Transaction Portal","version":"X.X.X"}`
 
-### Transaction Lookup (Public)
-```bash
-curl -X POST http://localhost:8000/api/lookup \
-  -H "Content-Type: application/json" \
-  -d '{"koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5"}'
-```
+### 2. Public Transaction Lookup (UI)
+1. Navigate to https://deals.korenet.cloud
+2. Enter a valid KoreID in the search bar
+3. Click "Look Up"
+4. Verify transaction details appear (status, amount, parties, settlement info)
 
-### SUPERADMIN Login
-```bash
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"token": "<SUPERADMIN_TOKEN>"}'
-```
+### 3. SUPERADMIN Login
+1. Click "SUPERADMIN Login" button (top-right header)
+2. Enter the SUPERADMIN token in the modal
+3. Click "Authenticate"
+4. Verify gold "SUPERADMIN" badge appears and admin sections become visible
 
-### Lookup with Admin Data
-```bash
-curl -X POST http://localhost:8000/api/lookup \
-  -H "Content-Type: application/json" \
-  -H "X-Admin-Token: <SUPERADMIN_TOKEN>" \
-  -d '{"koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5"}'
-```
-Should include `admin` section with auditTrail and superadminActions.
+### 4. Security — Empty Token Rejection
+1. Open SUPERADMIN Login modal
+2. Leave token field empty
+3. Click Authenticate
+4. Verify "Invalid SUPERADMIN token" error appears
 
-### Execute Admin Action
-```bash
-curl -X POST http://localhost:8000/api/admin/action \
-  -H "Content-Type: application/json" \
-  -H "X-Admin-Token: <SUPERADMIN_TOKEN>" \
-  -d '{"actionId": "SA-006", "koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5"}'
-```
+### 5. Network Verification (API URL)
+The frontend is built with `VITE_API_URL=""` (empty string) for same-origin deployment. This means all API calls should go to relative paths (`/api/lookup`, `/api/auth/login`, etc.) which resolve to `https://deals.korenet.cloud/api/...`.
 
-### Document Download
-```bash
-curl -o doc.pdf http://localhost:8000/api/documents/WF_Official_POP_ACH_20260318_080941.pdf
-```
+To verify:
+1. Open browser DevTools Network tab
+2. Perform a transaction lookup
+3. Confirm the request URL is `https://deals.korenet.cloud/api/lookup` (NOT `http://localhost:8000`)
 
-## Security Verification
+**Known pitfall:** If the frontend code uses `VITE_API_URL || 'http://localhost:8000'`, empty string is treated as falsy and falls back to localhost. The fix is to use `VITE_API_URL !== undefined ? VITE_API_URL : 'http://localhost:8000'`.
 
-### Path Traversal Protection
-```bash
-# Should return 403 "Access denied"
-curl http://localhost:8000/..%2F..%2Fetc%2Fpasswd
-curl http://localhost:8000/..%2Fdata%2Fexecution_results_kore_ops1_ach_media_law.json
-```
+## Deployment
+- Docker images are pushed to `korenetsacr.azurecr.io/korenet/koreid-deals:{version}` and `:latest`
+- After pushing, restart the deployment: `kubectl rollout restart deployment/koreid-deals -n koreid-deals`
+- Wait for rollout: `kubectl rollout status deployment/koreid-deals -n koreid-deals --timeout=120s`
+- The frontend must be rebuilt with `VITE_API_URL= npm run build` before building the Docker image
+- Frontend static files are copied into the backend's `app/static/` directory before Docker build
 
-### Empty Token Login (Default Disabled)
-```bash
-# Should return 401 when KOREID_SUPERADMIN_TOKEN env var is not set (default is empty string)
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"token": ""}'
-```
-
-## Browser Testing Notes
-- The password input field in the SUPERADMIN login modal may be difficult to interact with via automated browser tools (computer use). Consider testing SUPERADMIN login via curl/API calls instead.
-- The frontend at `http://localhost:8000` shows the portal landing page with search bar and SUPERADMIN Login button.
-- Transaction lookup works by entering a KoreID, UETR, or TRN in the search bar.
-- SUPERADMIN authentication uses `X-Admin-Token` header (not Authorization, to avoid tunnel proxy stripping).
-
-## AKS Deployment
-Deployment to `deals.korenet.cloud` requires:
-- Azure Container Registry credentials (ACR_USERNAME, ACR_PASSWORD)
-- Azure service principal (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID)
-- KOREID_SUPERADMIN_TOKEN as GitHub Actions secret
-- DNS record for `deals.korenet.cloud` pointing to AKS ingress
-- cert-manager + nginx ingress controller on the AKS cluster
+## Browser Navigation Tip
+Chrome may autocomplete the URL to `/healthz` if previously visited. Use a hash fragment like `https://deals.korenet.cloud/#portal` to avoid autocomplete interference when navigating to the portal root.

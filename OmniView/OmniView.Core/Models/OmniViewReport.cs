@@ -5,6 +5,7 @@ namespace OmniView.Core.Models
 {
         public class OmniViewReport
         {
+            public string ReportId { get; set; } = string.Empty;
             public string JobRunId { get; set; } = string.Empty;
             public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
             public DateTime DateFrom { get; set; }

@@ -160,5 +160,8 @@ mtls_config_status_*.json
 kore_ops1_onboarding_*.log
 kore_ops1_ach_media_law_*.log
 
+# Kore ecosystem NCD output directories (generate on demand)
+kore_ecosystem_corporate_ncds_*/
+
 # Python virtual environment
 .venv/
