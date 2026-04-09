@@ -3,8 +3,8 @@
   "registration": "2020/118214/07",
   "ledger_amount_zar": 1000000000.0,
   "ledger_amount_usd": 54054054.05405405,
-  "total_banks": 12,
-  "successful": 12,
+  "total_banks": 14,
+  "successful": 14,
   "failed": 0,
   "packages": [
     {
@@ -77,6 +77,18 @@
       "bank": "Rand Merchant Bank",
       "swift": "FIRNZAJJ",
       "zip_file": "FIRN_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Standard Bank Infinity",
+      "swift": "SINFZAJJ",
+      "zip_file": "SINF_1B_ZAR_Ledger_Package.zip",
+      "status": "SUCCESS"
+    },
+    {
+      "bank": "Investec NOMFC",
+      "swift": "IVNMZAJJ",
+      "zip_file": "IVNM_1B_ZAR_Ledger_Package.zip",
       "status": "SUCCESS"
     }
   ],

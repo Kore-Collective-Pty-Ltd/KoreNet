@@ -58,8 +58,8 @@ resources:
     cpu: 1000m
     memory: 2Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 100m
+    memory: 256Mi
 env:
 - name: ASPNETCORE_ENVIRONMENT
   value: Production

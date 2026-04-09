@@ -149,6 +149,28 @@ SA_BANKS = [
         "color_primary": "#003D7A",
         "color_secondary": "#FFFFFF",
     },
+    {
+        "name": "Standard Bank Infinity",
+        "swift_code": "SINFZAJJ",
+        "branch_code": "051900",
+        "branch_name": "Standard Bank Infinity Division",
+        "branch_address": "Johannesburg, South Africa",
+        "account_type": "INFINITY",
+        "registration": "1962/000738/06",
+        "color_primary": "#003E7E",
+        "color_secondary": "#FFFFFF",
+    },
+    {
+        "name": "Investec NOMFC",
+        "swift_code": "IVNMZAJJ",
+        "branch_code": "580195",
+        "branch_name": "Investec NOMFC Division",
+        "branch_address": "Sandton, Johannesburg, South Africa",
+        "account_type": "NOSTRO",
+        "registration": "1969/004763/06",
+        "color_primary": "#C8102E",
+        "color_secondary": "#FFFFFF",
+    },
 ]
 
 
