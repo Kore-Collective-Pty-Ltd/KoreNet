@@ -394,8 +394,8 @@ public class OmegaCelestialPortalController : ControllerBase
     /// Broadcast to ULL
     /// </summary>
     [HttpPost("ull/broadcast")]
-    [ProducesResponseType(typeof(ULLBroadcastResult), 200)]
-    public async Task<IActionResult> BroadcastToULL([FromBody] ULLBroadcastRequest request)
+    [ProducesResponseType(typeof(PortalULLBroadcastResult), 200)]
+    public async Task<IActionResult> BroadcastToULL([FromBody] PortalULLBroadcastRequest request)
     {
         _logger.LogInformation("Broadcasting to ULL: {BroadcastType}", request.BroadcastType);
         var result = await _portalService.BroadcastToULLAsync(request);

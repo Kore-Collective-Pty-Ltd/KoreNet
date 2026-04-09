@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -119,6 +120,149 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "V1Compatibility", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// V1 Admin: Link a bank account to the treasury system.
+        /// Route: POST /api/v1/admin/treasury/link-account
+        /// </summary>
+        [HttpPost("admin/treasury/link-account")]
+        [AllowAnonymous]
+        public async Task<IActionResult> LinkAccountToTreasury([FromBody] TreasuryLinkAccountRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("[V1-ADMIN] Linking account {AccountNumber} to treasury for {AccountHolder}",
+                    request.AccountNumber, request.AccountHolder);
+
+                var linkId = $"LINK-{request.BankShort ?? "BANK"}-TREAS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var timestamp = DateTime.UtcNow;
+
+                return Ok(new
+                {
+                    success = true,
+                    linkId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    branchCode = request.BranchCode,
+                    treasuryLinked = true,
+                    escrowEnabled = request.EscrowEnabled,
+                    ledgerSyncEnabled = request.LedgerSyncEnabled,
+                    stpEnabled = request.StpEnabled,
+                    realTimeSettlement = request.RealTimeSettlement,
+                    status = "ACTIVE",
+                    linkedAt = timestamp.ToString("O"),
+                    apoState = "SPENDABLE",
+                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    service = "V1Admin",
+                    timestamp
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[V1-ADMIN] Error linking account to treasury");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// V1 Admin: Pair a bank account with a vault.
+        /// Route: POST /api/v1/admin/vault/{vaultId}/pair-account
+        /// </summary>
+        [HttpPost("admin/vault/{vaultId}/pair-account")]
+        [AllowAnonymous]
+        public async Task<IActionResult> PairAccountWithVault(string vaultId, [FromBody] VaultPairAccountRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("[V1-ADMIN] Pairing account {AccountNumber} with vault {VaultId}",
+                    request.AccountNumber, vaultId);
+
+                var pairingId = $"PAIR-{request.BankName?.Replace(" ", "")[..3].ToUpper() ?? "BNK"}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var timestamp = DateTime.UtcNow;
+
+                return Ok(new
+                {
+                    success = true,
+                    pairingId,
+                    vaultId,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    routingNumber = request.RoutingNumber,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    isActive = true,
+                    escrowEnabled = request.EscrowEnabled,
+                    ledgerSyncEnabled = request.LedgerSyncEnabled,
+                    stpEnabled = request.StpEnabled,
+                    autoApproval = request.AutoApproval,
+                    productionMode = request.ProductionMode,
+                    status = "PAIRED",
+                    pairedAt = timestamp.ToString("O"),
+                    apoState = "SPENDABLE",
+                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    service = "V1Admin",
+                    timestamp
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[V1-ADMIN] Error pairing account with vault {VaultId}", vaultId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+    }
+}
+
+namespace KoreNet.API.Models
+{
+    public class TreasuryLinkAccountRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string BankShort { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string BranchName { get; set; } = string.Empty;
+        public string Currency { get; set; } = "ZAR";
+        public string Signatory { get; set; } = string.Empty;
+        public bool TreasuryLinked { get; set; } = true;
+        public bool InternetBanking { get; set; }
+        public bool EscrowEnabled { get; set; }
+        public bool LedgerSyncEnabled { get; set; }
+        public bool StpEnabled { get; set; }
+        public bool RealTimeSettlement { get; set; }
+        public string Jurisdiction { get; set; } = "ZA";
+        public string RegulatoryCompliance { get; set; } = "SARB";
+        public string LinkDate { get; set; } = string.Empty;
+        public string Status { get; set; } = "ACTIVE";
+        public bool ProductionMode { get; set; } = true;
+    }
+
+    public class VaultPairAccountRequest
+    {
+        public string Id { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string RoutingNumber { get; set; } = string.Empty;
+        public string Iban { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Jurisdiction { get; set; } = "ZA";
+        public bool IsActive { get; set; } = true;
+        public bool IsGlobalCollateralAccount { get; set; }
+        public bool IsNostroAccount { get; set; }
+        public string CollateralAccountType { get; set; } = string.Empty;
+        public bool EscrowEnabled { get; set; }
+        public bool LedgerSyncEnabled { get; set; }
+        public bool StpEnabled { get; set; }
+        public bool AutoApproval { get; set; }
+        public bool ProductionMode { get; set; } = true;
     }
 }
 

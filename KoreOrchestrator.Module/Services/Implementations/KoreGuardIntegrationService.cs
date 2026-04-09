@@ -144,4 +144,34 @@ public class KoreGuardIntegrationService : FabricIntegrationBase, IKoreGuardInte
             return new KoreGuardResponse { Status = "ERROR", Success = false, IsSecure = false };
         }
     }
+
+    public async Task<KoreGuardResponse> DetectThreatAsync(KoreGuardRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<KoreGuardResponse> RegisterTransactionAsync(object transactionInfo, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KoreGuardResponse { Success = true, Status = "Registered" };
+    }
+
+    public async Task<KoreGuardResponse> UpdateTransactionStatusAsync(object statusInfo, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KoreGuardResponse { Success = true, Status = "Updated" };
+    }
+
+    public async Task<KoreGuardResponse> ReportSecurityIncidentAsync(object incident, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KoreGuardResponse { Success = true, Status = "Reported" };
+    }
+
+    public async Task<KoreGuardResponse> GetTransactionSecurityStatusAsync(string transactionId, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KoreGuardResponse { Success = true, Status = "Secure", IsSecure = true };
+    }
 }

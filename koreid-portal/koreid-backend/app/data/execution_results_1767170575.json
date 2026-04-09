@@ -1,0 +1,252 @@
+{
+  "timestamp": "2025-12-31T08:42:58.053849+00:00",
+  "accountData": {
+    "accountNumber": "ACC2025123186C71C",
+    "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+    "accountType": "CORPORATE_TREASURY",
+    "currency": "ZAR",
+    "bankId": "ACCESSBANK",
+    "bankName": "Access Bank South Africa",
+    "swiftCode": "ABNGZAJJ",
+    "branchCode": "410506",
+    "branchName": "Access Bank Corporate",
+    "vaultId": "KC-ACCESSBANK-SA-TREASURY-001",
+    "coreledgerId": "KC-CORELEDGER-ACCESSBANK-TREASURY",
+    "accountHolder": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "createdAt": "2025-12-31T08:42:55.166935+00:00",
+    "status": "ACTIVE",
+    "registrationType": "CORPORATE_TREASURY",
+    "companyName": "Kore Collective Pty Ltd",
+    "companyAddress": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "registeredAt": "2025-12-31T08:42:55.717230+00:00",
+    "registrationReference": "REG-20251231084255-D2B07A65"
+  },
+  "transferData": {
+    "transferId": "2144c248-51a3-40b6-afdb-b1e6245fa7f6",
+    "koreId": "KORE-TXN-D3D41300-C4B8",
+    "uetr": "88d686a8-cef6-445e-ad8c-ca98c25f4ef7",
+    "trn": "TRN20251231084256EA14DD",
+    "pid": "PID-20251231-F4208DC6",
+    "sourceAccount": {
+      "accountNumber": "ACC2025123186C71C",
+      "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+      "bankName": "Access Bank South Africa",
+      "swiftCode": "ABNGZAJJ",
+      "branchCode": "410506",
+      "currency": "ZAR"
+    },
+    "beneficiary": {
+      "accountName": "KoreNet CoreLedger Master Account",
+      "accountNumber": "CORELEDGER-MASTER-ZAR-001",
+      "bankName": "KoreNet CoreLedger",
+      "swiftCode": "KORENETVXXX",
+      "currency": "ZAR",
+      "accountType": "MASTER_LEDGER"
+    },
+    "amount": 300000000000.0,
+    "currency": "ZAR",
+    "reference": "KC-ACCESSBANK-CORELEDGER-300B-T0",
+    "purpose": "Sovereign Treasury Distribution - CoreLedger Integration - T+0 Settlement",
+    "settlementType": "T+0",
+    "valueDate": "2025-12-31",
+    "executedAt": "2025-12-31T08:42:56.367180+00:00",
+    "status": "EXECUTED",
+    "bankReference": "ACCESSBANK-20251231084256-FBD5ECFF",
+    "settlementReference": "SETTLE-20251231084256"
+  },
+  "syncData": {
+    "syncId": "a96e6bbe-0071-4e81-83d1-3a41aa07e8b1",
+    "accountData": {
+      "accountNumber": "ACC2025123186C71C",
+      "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+      "accountType": "CORPORATE_TREASURY",
+      "currency": "ZAR",
+      "bankId": "ACCESSBANK",
+      "bankName": "Access Bank South Africa",
+      "swiftCode": "ABNGZAJJ",
+      "branchCode": "410506",
+      "branchName": "Access Bank Corporate",
+      "vaultId": "KC-ACCESSBANK-SA-TREASURY-001",
+      "coreledgerId": "KC-CORELEDGER-ACCESSBANK-TREASURY",
+      "accountHolder": "Kore Collective Pty Ltd",
+      "registrationNumber": "2020/118214/07",
+      "createdAt": "2025-12-31T08:42:55.166935+00:00",
+      "status": "ACTIVE",
+      "registrationType": "CORPORATE_TREASURY",
+      "companyName": "Kore Collective Pty Ltd",
+      "companyAddress": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "registeredAt": "2025-12-31T08:42:55.717230+00:00",
+      "registrationReference": "REG-20251231084255-D2B07A65"
+    },
+    "transferData": {
+      "transferId": "2144c248-51a3-40b6-afdb-b1e6245fa7f6",
+      "koreId": "KORE-TXN-D3D41300-C4B8",
+      "uetr": "88d686a8-cef6-445e-ad8c-ca98c25f4ef7",
+      "trn": "TRN20251231084256EA14DD",
+      "pid": "PID-20251231-F4208DC6",
+      "sourceAccount": {
+        "accountNumber": "ACC2025123186C71C",
+        "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
+        "bankName": "Access Bank South Africa",
+        "swiftCode": "ABNGZAJJ",
+        "branchCode": "410506",
+        "currency": "ZAR"
+      },
+      "beneficiary": {
+        "accountName": "KoreNet CoreLedger Master Account",
+        "accountNumber": "CORELEDGER-MASTER-ZAR-001",
+        "bankName": "KoreNet CoreLedger",
+        "swiftCode": "KORENETVXXX",
+        "currency": "ZAR",
+        "accountType": "MASTER_LEDGER"
+      },
+      "amount": 300000000000.0,
+      "currency": "ZAR",
+      "reference": "KC-ACCESSBANK-CORELEDGER-300B-T0",
+      "purpose": "Sovereign Treasury Distribution - CoreLedger Integration - T+0 Settlement",
+      "settlementType": "T+0",
+      "valueDate": "2025-12-31",
+      "executedAt": "2025-12-31T08:42:56.367180+00:00",
+      "status": "EXECUTED",
+      "bankReference": "ACCESSBANK-20251231084256-FBD5ECFF",
+      "settlementReference": "SETTLE-20251231084256"
+    },
+    "syncedAt": "2025-12-31T08:42:56.881370+00:00",
+    "services": {
+      "coreledger": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.057631+00:00",
+        "apiResponse": false
+      },
+      "universalVisibility": {
+        "status": "SYNCED",
+        "syncedAt": "2025-12-31T08:42:56.881383+00:00"
+      },
+      "omnivision": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.395494+00:00",
+        "apiResponse": false
+      },
+      "genesis": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.556599+00:00",
+        "apiResponse": false
+      },
+      "ull": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.717902+00:00",
+        "apiResponse": false
+      },
+      "balkc": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.879989+00:00",
+        "apiResponse": false
+      },
+      "masterVault": {
+        "status": "SYNCED",
+        "syncedAt": "2025-12-31T08:42:56.881394+00:00"
+      },
+      "universal_visibility": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:57.232444+00:00",
+        "apiResponse": false
+      },
+      "master_vault": {
+        "status": "SYNCED_LOCAL",
+        "syncedAt": "2025-12-31T08:42:58.052609+00:00",
+        "apiResponse": false
+      }
+    },
+    "lickVariants": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "totallity-imax-global-audit-korenation-koreiso"
+    ],
+    "uvEnabled": true,
+    "omnivisionEnabled": true,
+    "genesisEnabled": true
+  },
+  "initData": {
+    "initId": "854a4f41-7644-4506-9abb-ba41847d6e13",
+    "accountNumber": "ACC2025123186C71C",
+    "vaultId": "KC-ACCESSBANK-SA-TREASURY-001",
+    "coreledgerId": "KC-CORELEDGER-ACCESSBANK-TREASURY",
+    "transferId": "2144c248-51a3-40b6-afdb-b1e6245fa7f6",
+    "koreId": "KORE-TXN-D3D41300-C4B8",
+    "uetr": "88d686a8-cef6-445e-ad8c-ca98c25f4ef7",
+    "initializedAt": "2025-12-31T08:42:58.052704+00:00",
+    "status": "INITIALIZED",
+    "services": [
+      "CoreLedger",
+      "Universal Visibility (UV)",
+      "OmniVision",
+      "Genesis Orchestration",
+      "Universal Ledger Layer (ULL)",
+      "BALKC",
+      "Master Vault",
+      "LICK Authentication (All Variants)",
+      "Sentinel Trace",
+      "KoreRouter",
+      "KorePulse",
+      "KoreID"
+    ]
+  },
+  "documentation": {
+    "mt103": "/home/ubuntu/repos/KoreNet/Access_Bank_SA_Treasury_300B_20251231_084255/access_bank_sa_300b_zar_mt103_1767170575.txt",
+    "pacs008": "/home/ubuntu/repos/KoreNet/Access_Bank_SA_Treasury_300B_20251231_084255/access_bank_sa_300b_zar_pacs008_1767170575.xml",
+    "kipPack": "/home/ubuntu/repos/KoreNet/Access_Bank_SA_Treasury_300B_20251231_084255/access_bank_sa_300b_zar_kip_pack_1767170575.txt"
+  },
+  "lickVariants": [
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "totallity-imax-global-audit-korenation-koreiso"
+  ],
+  "uvEnabled": true,
+  "omnivisionEnabled": true,
+  "genesisEnabled": true,
+  "status": "COMPLETED",
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.712212+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.859034+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

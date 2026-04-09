@@ -464,6 +464,13 @@ public class ConvergenceEnforcementWorker : BackgroundService
                 transaction.Country,
                 cancellationToken);
 
+            // Populate transaction context so downstream channels (Bank/KORS/GBCC) can route correctly
+            escalationCase.Rail = string.Empty; // Rail not available on ConvergenceTransaction
+            escalationCase.BeneficiaryName = transaction.BeneficiaryName;
+            escalationCase.BeneficiaryAccount = transaction.BeneficiaryAccount;
+            escalationCase.Amount = transaction.Amount;
+            escalationCase.Currency = transaction.Currency;
+
             _logger.LogWarning(
                 "RULE-BASED ESCALATION CASE CREATED: {CaseId} for KoreId {KoreId}. " +
                 "Rule: {RuleName}, Trigger: {TriggerReason}. " +
@@ -670,6 +677,12 @@ public class ConvergenceEnforcementWorker : BackgroundService
                 transaction.SwiftBic,
                 transaction.Country,
                 cancellationToken);
+
+            // Populate transaction context so downstream channels (Bank/KORS/GBCC) can route correctly
+            escalationCase.BeneficiaryName = transaction.BeneficiaryName;
+            escalationCase.BeneficiaryAccount = transaction.BeneficiaryAccount;
+            escalationCase.Amount = transaction.Amount;
+            escalationCase.Currency = transaction.Currency;
 
             _logger.LogWarning(
                 "ESCALATION CASE CREATED: {CaseId} for KoreId {KoreId}. " +

@@ -511,12 +511,33 @@ namespace Common.Fabric.Services
                     currency = request.Currency
                 });
 
-                foreach (var variant in AllLickVariants)
+                // Authenticate all 21 LICK variants in parallel for performance
+                var authTasks = AllLickVariants.Select(async variant =>
                 {
-                    // Use ValidateLickSignatureAsync with the variant as signerId
-                    var signature = await _lickService.GenerateLickSignatureAsync(payload, variant, ct);
-                    var authResult = await _lickService.ValidateLickSignatureAsync(payload, signature.Signature, variant, ct);
-                    authResults[variant] = authResult.IsValid;
+                    var sigResult = await _lickService.GenerateLickSignatureAsync(payload, variant, ct);
+                    if (!sigResult.Success)
+                    {
+                        _logger.LogWarning("LICK signature generation failed for variant {Variant}: {Error}",
+                            variant, sigResult.ErrorMessage);
+                        return (variant, isValid: false);
+                    }
+
+                    // Validate immediately — the sliding timestamp window in ValidateLickSignatureAsync
+                    // will match the signature generated moments ago
+                    var authResult = await _lickService.ValidateLickSignatureAsync(
+                        payload, sigResult.Signature, variant, ct);
+                    return (variant, isValid: authResult.IsValid);
+                });
+
+                var results = await Task.WhenAll(authTasks);
+                foreach (var (variant, isValid) in results)
+                {
+                    authResults[variant] = isValid;
+                    if (!isValid)
+                    {
+                        _logger.LogWarning("LICK authentication failed for variant {Variant} in workflow {WorkflowId}",
+                            variant, workflowId);
+                    }
                 }
 
                 phase.Success = authResults.Values.All(v => v);

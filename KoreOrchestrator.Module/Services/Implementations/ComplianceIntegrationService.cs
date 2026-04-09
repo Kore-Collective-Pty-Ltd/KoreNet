@@ -34,7 +34,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
         var response = new ComplianceResponse
         {
             KoreId = request.KoreId,
-            RequestTimestamp = DateTime.UtcNow
+            RequestTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
         };
 
         try
@@ -62,7 +62,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             response.IsCompliant = response.OverallRiskScore < 70 && 
                                    response.AMLResult.Passed && 
                                    response.SanctionsResult.Passed;
-            response.CompletedTimestamp = DateTime.UtcNow;
+            response.CompletedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             _logger.LogInformation("Compliance validation completed for KoreId: {KoreId}, Compliant: {IsCompliant}, RiskScore: {RiskScore}",
                 request.KoreId, response.IsCompliant, response.OverallRiskScore);
@@ -84,7 +84,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
         var response = new ComplianceResponse
         {
             KoreId = request.KoreId,
-            RequestTimestamp = DateTime.UtcNow
+            RequestTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
         };
 
         try
@@ -96,7 +96,7 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             
             response.IsCompliant = response.AMLResult.Passed;
             response.OverallRiskScore = response.AMLResult.RiskScore;
-            response.CompletedTimestamp = DateTime.UtcNow;
+            response.CompletedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             _logger.LogInformation("AML check completed for KoreId: {KoreId}, Passed: {Passed}, RiskScore: {RiskScore}",
                 request.KoreId, response.AMLResult.Passed, response.AMLResult.RiskScore);
@@ -340,4 +340,27 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
         RandomNumberGenerator.Fill(randomBytes);
         return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(randomBytes).ToUpperInvariant().Substring(0, 12)}";
     }
+
+    public async Task<ComplianceResponse> GenerateComplianceReportAsync(ComplianceRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<ComplianceResponse> ValidateTransactionAsync(ComplianceRequest request, CancellationToken ct = default)
+    {
+        return await ValidateComplianceAsync(request, ct);
+    }
+
+    public async Task<ComplianceResponse> ValidateCustomerAsync(ComplianceRequest request, CancellationToken ct = default)
+    {
+        return await ValidateComplianceAsync(request, ct);
+    }
+
+    public async Task<ComplianceResponse> ValidateTransactionComplianceAsync(ComplianceRequest request, CancellationToken ct = default)
+    {
+        return await ValidateComplianceAsync(request, ct);
+    }
 }
+
+// ComplianceCheckResult is defined in Models/ExtendedOrchestratorModels.cs

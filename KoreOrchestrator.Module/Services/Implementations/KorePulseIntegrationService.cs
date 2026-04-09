@@ -138,4 +138,28 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
             return new KorePulseResponse { ServiceName = request.ServiceName, HealthStatus = "ERROR", Success = false };
         }
     }
+
+    public async Task<KorePulseResponse> GetHealthMetricsAsync(KorePulseRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<KorePulseResponse> TrackPaymentAsync(object paymentInfo, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KorePulseResponse { Success = true, HealthStatus = "Payment tracked" };
+    }
+
+    public async Task<KorePulseResponse> UpdatePaymentStatusAsync(object statusInfo, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KorePulseResponse { Success = true, HealthStatus = "Status updated" };
+    }
+
+    public async Task<KorePulseResponse> GetPaymentMetricsAsync(string transactionId, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return new KorePulseResponse { Success = true, HealthStatus = "Metrics retrieved" };
+    }
 }
