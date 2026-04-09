@@ -1,0 +1,10 @@
+{
+  "message_id": "PACS008-20260326061127-643E36C4",
+  "message_type": "pacs.008.001.08",
+  "instruction_id": "INSTR-2026-03-26-6C65",
+  "end_to_end_id": "35a44a8d-3616-4c40-bb89-daab290c7751",
+  "settlement_amount": "ZAR 588,021.75",
+  "settlement_date": "2026-03-26",
+  "debtor": "BW Maiden",
+  "creditor": "Clark Laing Inc (1057234249)"
+}
