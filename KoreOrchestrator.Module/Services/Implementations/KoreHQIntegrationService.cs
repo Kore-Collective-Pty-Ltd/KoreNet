@@ -134,4 +134,16 @@ public class KoreHQIntegrationService : FabricIntegrationBase, IKoreHQIntegratio
             return new KoreHQResponse { Status = "ERROR", Results = new Dictionary<string, object>() };
         }
     }
+
+    public async Task<KoreHQResponse> ExecuteCommandAsync(KoreHQRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<KoreHQResponse> GetSystemStatusAsync(KoreHQRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

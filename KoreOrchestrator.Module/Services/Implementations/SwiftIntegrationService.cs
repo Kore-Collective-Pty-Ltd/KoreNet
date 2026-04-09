@@ -15,7 +15,7 @@ public class SwiftIntegrationService : FabricIntegrationBase, ISwiftIntegrationS
             fabricGrpcEndpoint: configuration["Fabric:GrpcEndpoint"] 
                 ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Fabric:GrpcEndpoint or FABRIC_GRPC_ENDPOINT must be configured."),
-            rabbitMqHost: configuration["ServiceBus:Endpoint"] 
+            serviceBusConnectionString: configuration["ServiceBus:Endpoint"] 
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_ENDPOINT")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus:Endpoint or SERVICEBUS_ENDPOINT must be configured."),
             redisConnectionString: configuration["Redis:ConnectionString"] 

@@ -51,4 +51,10 @@ public class ApiKoreMeshIntegrationService : FabricIntegrationBase, IApiKoreMesh
 
         return response;
     }
+
+    public async Task<ApiKoreMeshResponse> RouteRequestAsync(ApiKoreMeshRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }
