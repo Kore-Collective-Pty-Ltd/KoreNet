@@ -30,6 +30,7 @@ Author: KoreNet Infrastructure Team
 Domain: abu.korenet.cloud
 """
 
+import glob
 import hashlib
 import hmac
 import json
@@ -2218,9 +2219,7 @@ def build_pdf():
     )
 
     # Clean up temporary blackscreen PNGs
-    import glob as _glob
-
-    for png in _glob.glob(os.path.join(OUTPUT_DIR, f"blackscreen_*_{DATESTAMP}.png")):
+    for png in glob.glob(os.path.join(OUTPUT_DIR, f"blackscreen_*_{DATESTAMP}.png")):
         try:
             os.remove(png)
         except OSError:
