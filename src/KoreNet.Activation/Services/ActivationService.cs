@@ -16,7 +16,7 @@ namespace KoreNet.Activation.Services;
 
 /// <summary>
 /// Activation service implementation for Phase 2 state machine operations
-/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// State Machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
 /// Posting only allowed in ACTIVE state
@@ -646,7 +646,7 @@ public class ActivationService : IActivationService
     private string GenerateActivationId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"ACT-{timestamp}-{random}";
     }
 

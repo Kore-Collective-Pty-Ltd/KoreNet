@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.TransactionGate</RootNamespace>
     <AssemblyName>KoreNet.TransactionGate</AssemblyName>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Transaction Gate - Transaction context building and governance pipeline wiring</Description>
   </PropertyGroup>

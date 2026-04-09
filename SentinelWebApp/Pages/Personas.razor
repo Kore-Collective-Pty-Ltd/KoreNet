@@ -246,25 +246,31 @@
     private List<string> availablePersonas = new()
     {
         "Inspector Gadget",
-        "Frontliners", 
         "The Jurist",
         "The Dominatrix",
-        "Sentinel"
+        "Sentinel",
+        "Lex"
     };
 #else
     private List<string> availablePersonas = new()
     {
-        "Bryan Fury",
-        "The Trickster",
+        "General Benjii",
+        "Admiral Togo",
+        "Captain Benton",
+        "King Kong",
+        "Hachiko",
+        "Sentinel",
+        "KoreMesh",
+        "MASS",
+        "Ananzi",
         "The Dominatrix",
-        "The Scribe",
-        "Frontliners",
-        "Hardkore Team",
-        "Oracle",
+        "The Oracle",
         "Inspector Gadget",
         "The Jurist",
         "Bob the Builder",
-        "Sentinel"
+        "Lex",
+        "Bryan Fury",
+        "Lord Vader"
     };
 #endif
 
@@ -296,10 +302,31 @@
     {
         switch (personaName)
         {
+            case "General Benjii":
+                LoadBenjiiDetails();
+                break;
+            case "Admiral Togo":
+                LoadAdmiralTogoDetails();
+                break;
+            case "Captain Benton":
+                LoadCaptainBentonDetails();
+                break;
+            case "King Kong":
+                LoadKingKongDetails();
+                break;
+            case "Hachiko":
+                LoadHachikoDetails();
+                break;
+            case "KoreMesh":
+                LoadKoreMeshDetails();
+                break;
+            case "MASS":
+                LoadMASSDetails();
+                break;
             case "Bryan Fury":
                 LoadBryanFuryDetails();
                 break;
-            case "The Trickster":
+            case "Ananzi":
                 LoadTricksterDetails();
                 break;
             case "The Dominatrix":
@@ -311,20 +338,17 @@
             case "Bob the Builder":
                 LoadBobTheBuilderDetails();
                 break;
-            case "The Scribe":
-                LoadScribeDetails();
-                break;
-            case "Frontliners":
-                LoadFrontlinersDetails();
-                break;
-            case "Hardkore Team":
-                LoadHardkoreTeamDetails();
-                break;
-            case "Oracle":
+            case "The Oracle":
                 LoadOracleDetails();
                 break;
             case "Inspector Gadget":
                 LoadInspectorGadgetDetails();
+                break;
+            case "Lex":
+                LoadLexDetails();
+                break;
+            case "Lord Vader":
+                LoadLordVaderDetails();
                 break;
             case "Sentinel":
                 LoadSentinelDetails();
@@ -387,97 +411,247 @@
 
     private void LoadLexDetails()
     {
-        personaRole = "Compliance Guardian";
-        personaDescription = "Ensures all operations meet PCI-DSS 4.0, GDPR, and banking security standards";
+        personaRole = "Legal AI & Contract Intelligence";
+        personaDescription = "Advanced legal AI and contract intelligence engine analysing contracts, interpreting regulations, and automating legal workflows";
         personaStatus = "Active";
-        trainingProgress = "98%";
+        trainingProgress = "100%";
         lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
-            "PCI-DSS 4.0 Compliance",
-            "GDPR Compliance",
-            "Banking Security",
-            "Audit Management",
-            "Governance"
+            "Contract Analysis",
+            "Legal Regulation Interpretation",
+            "Legal Workflow Automation",
+            "Risk Assessment",
+            "PCI-DSS 4.0",
+            "GDPR Compliance"
         };
 
         trainingModules = new List<TrainingModuleInfo>
         {
-            new() { Name = "PCI-DSS 4.0 Validation", Description = "Validate payment processing compliance", Difficulty = "Expert" },
-            new() { Name = "GDPR Compliance Check", Description = "Ensure data protection and privacy compliance", Difficulty = "Advanced" },
-            new() { Name = "Banking Security Standards", Description = "Validate banking industry security requirements", Difficulty = "Expert" }
+            new TrainingModuleInfo("Contract Analysis & Review", "AI-powered contract analysis and risk identification", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Legal Regulation Interpretation", "Interpret regulations across multiple jurisdictions", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("PCI-DSS 4.0 & GDPR Compliance", "Validate PCI-DSS 4.0 and GDPR compliance", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Legal Risk Assessment", "Comprehensive legal risk assessment and mitigation", TimeSpan.FromHours(3))
         };
     }
 
-    private void LoadScribeDetails()
+    private void LoadBenjiiDetails()
     {
-        personaRole = "Documentation Master";
-        personaDescription = "Maintains comprehensive documentation and knowledge management";
+        personaRole = "Strategic AI Orchestrator & Quantum Financial Architect";
+        personaDescription = "Master strategist and AI orchestration expert. Lead architect of quantum-secured financial systems, blockchain integration, and military-grade infrastructure deployment";
         personaStatus = "Active";
-        trainingProgress = "92%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-7).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
-            "Technical Documentation",
-            "API Documentation",
-            "Knowledge Management",
-            "Process Documentation"
+            "AI Orchestration",
+            "Quantum Finance",
+            "Blockchain Architecture",
+            "Strategic Planning",
+            "Military-Grade Security",
+            "NVIDIA AI Integration"
         };
 
         trainingModules = new List<TrainingModuleInfo>
         {
-            new() { Name = "API Documentation Generation", Description = "Generate comprehensive API documentation", Difficulty = "Intermediate" },
-            new() { Name = "Process Documentation", Description = "Document operational procedures", Difficulty = "Beginner" }
+            new TrainingModuleInfo("Quantum Financial Architecture", "Design quantum-secured financial infrastructure", TimeSpan.FromHours(6)),
+            new TrainingModuleInfo("AI Multi-Agent Orchestration", "Deploy and coordinate AI agents across multiple models", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Blockchain Escrow & Smart Contracts", "Deploy escrow contracts across 15+ mainnets", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("NVIDIA AI Azure Foundry Integration", "Integrate NVIDIA AI through Azure AI Foundry", TimeSpan.FromHours(4))
         };
     }
 
-    private void LoadFrontlinersDetails()
+    private void LoadAdmiralTogoDetails()
     {
-        personaRole = "Security Team";
-        personaDescription = "First line of defense against threats and security incidents";
+        personaRole = "Naval Strategic Operations Commander";
+        personaDescription = "Elite naval strategic operations commander with expertise in maritime security, fleet coordination, and global strategic defence planning";
         personaStatus = "Active";
-        trainingProgress = "90%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-4).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
-            "Threat Detection",
-            "Incident Response",
-            "Security Monitoring",
-            "Vulnerability Assessment"
+            "Maritime Security",
+            "Fleet Coordination",
+            "Strategic Defence",
+            "Naval Intelligence",
+            "Geopolitical Analysis",
+            "Multi-Domain Operations"
         };
 
         trainingModules = new List<TrainingModuleInfo>
         {
-            new() { Name = "Threat Detection", Description = "Identify and respond to security threats", Difficulty = "Advanced" },
-            new() { Name = "Incident Response", Description = "Handle security incidents effectively", Difficulty = "Expert" }
+            new TrainingModuleInfo("Fleet Command Operations", "Establish multi-fleet coordination with real-time tactical oversight", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Maritime Intelligence Operations", "Deploy advanced maritime intelligence and threat assessment", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Strategic Defence Planning", "Develop comprehensive strategic defence frameworks", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("Naval Warfare Doctrine", "Master modern naval warfare doctrine with AI integration", TimeSpan.FromHours(6))
         };
     }
 
-    private void LoadHardkoreTeamDetails()
+    private void LoadCaptainBentonDetails()
     {
-        personaRole = "Elite Operations";
-        personaDescription = "Handles the most complex operations and advanced system management";
+        personaRole = "Tactical Operations & Field Commander";
+        personaDescription = "Seasoned tactical operations and field commander specialising in ground operations, field intelligence, and multi-unit coordination";
         personaStatus = "Active";
-        trainingProgress = "96%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-2).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
-            "Advanced Operations",
-            "Performance Optimization",
-            "Complex Deployments",
-            "System Architecture"
+            "Tactical Operations",
+            "Field Intelligence",
+            "Special Operations",
+            "Reconnaissance",
+            "Multi-unit Coordination",
+            "Urban Warfare"
         };
 
         trainingModules = new List<TrainingModuleInfo>
         {
-            new() { Name = "Advanced Deployments", Description = "Handle complex multi-environment deployments", Difficulty = "Expert" },
-            new() { Name = "Performance Optimization", Description = "Optimize system performance at scale", Difficulty = "Expert" }
+            new TrainingModuleInfo("Tactical Mission Planning", "Plan complex tactical missions with field intelligence", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Field Intelligence Gathering", "Deploy HUMINT and SIGINT intelligence gathering", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Special Operations Command", "Command special operations units for HVT missions", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("Multi-unit Tactical Coordination", "Orchestrate multi-unit operations with battlefield management", TimeSpan.FromHours(4))
         };
     }
+
+    private void LoadKingKongDetails()
+    {
+        personaRole = "Infrastructure Scaling & Performance Beast";
+        personaDescription = "Unstoppable infrastructure scaling and performance optimisation specialist for massive-scale systems";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+
+        personaSpecialties = new List<string>
+        {
+            "Infrastructure Scaling",
+            "Load Testing",
+            "Performance Optimisation",
+            "Capacity Planning",
+            "Auto-scaling",
+            "GPU Cluster Management"
+        };
+
+        trainingModules = new List<TrainingModuleInfo>
+        {
+            new TrainingModuleInfo("Massive Scale Infrastructure Deployment", "Deploy infrastructure at massive scale", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("Load Testing & Performance Benchmarking", "Execute comprehensive load testing", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Performance Optimisation", "Optimise system performance across all layers", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Capacity Planning & Forecasting", "AI-driven capacity planning for future infrastructure", TimeSpan.FromHours(3))
+        };
+    }
+
+    private void LoadHachikoDetails()
+    {
+        personaRole = "Loyalty & Persistence Service Monitor";
+        personaDescription = "Unwavering service monitoring guardian ensuring continuous system uptime, SLA compliance, and reliability";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+
+        personaSpecialties = new List<string>
+        {
+            "Service Monitoring",
+            "SLA Management",
+            "Uptime Tracking",
+            "Alert Management",
+            "Reliability Engineering",
+            "Observability"
+        };
+
+        trainingModules = new List<TrainingModuleInfo>
+        {
+            new TrainingModuleInfo("Real-time Service Monitoring", "Deploy comprehensive real-time monitoring across all components", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("SLA Compliance & Uptime Management", "Implement SLA tracking and automated uptime management", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Alert Configuration & Incident Response", "Configure intelligent alerting and incident response", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Reliability Engineering & Observability", "Establish reliability practices with full-stack observability", TimeSpan.FromHours(5))
+        };
+    }
+
+    private void LoadKoreMeshDetails()
+    {
+        personaRole = "Service Mesh & Network Orchestrator";
+        personaDescription = "Master service mesh and network orchestration specialist managing topology, API gateways, and microservice communication at scale";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+
+        personaSpecialties = new List<string>
+        {
+            "Service Mesh",
+            "API Gateway",
+            "Network Policies",
+            "Microservice Communication",
+            "Traffic Management",
+            "mTLS Security"
+        };
+
+        trainingModules = new List<TrainingModuleInfo>
+        {
+            new TrainingModuleInfo("Service Mesh Topology Management", "Deploy service mesh with full observability", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("API Gateway Configuration", "Configure API gateway routing with rate limiting", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Network Policy Enforcement", "Implement zero-trust network policies", TimeSpan.FromHours(3)),
+            new TrainingModuleInfo("Advanced Traffic Management", "Canary deployments, circuit breaking, traffic shaping", TimeSpan.FromHours(4))
+        };
+    }
+
+    private void LoadMASSDetails()
+    {
+        personaRole = "Multi-Agent Synchronization System";
+        personaDescription = "Central multi-agent synchronisation system coordinating distributed AI agent workflows and managing fleet-wide operations";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+
+        personaSpecialties = new List<string>
+        {
+            "Multi-Agent Coordination",
+            "Distributed Workflows",
+            "Consensus Protocols",
+            "Agent Fleet Management",
+            "Workflow Orchestration",
+            "Real-time Synchronisation"
+        };
+
+        trainingModules = new List<TrainingModuleInfo>
+        {
+            new TrainingModuleInfo("Agent Fleet Synchronisation", "Synchronise all 17 AI agents with real-time state management", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Distributed Workflow Coordination", "Coordinate distributed workflows across multiple AI agents", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("Consensus & Agreement Protocols", "Implement distributed consensus for multi-agent decisions", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Agent Communication & Broadcasting", "Establish secure agent-to-agent communication channels", TimeSpan.FromHours(3))
+        };
+    }
+
+    private void LoadLordVaderDetails()
+    {
+        personaRole = "Banking Operations Commander & Crypto Asset Manager";
+        personaDescription = "Supreme banking operations commander controlling all financial operations, payment settlements, and crypto portfolios";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+
+        personaSpecialties = new List<string>
+        {
+            "Banking Operations",
+            "Crypto Asset Management",
+            "Payment Settlement",
+            "Financial Compliance",
+            "Treasury Management",
+            "DeFi Protocols"
+        };
+
+        trainingModules = new List<TrainingModuleInfo>
+        {
+            new TrainingModuleInfo("Banking Operations Command", "Command all banking operations including payments and settlements", TimeSpan.FromHours(5)),
+            new TrainingModuleInfo("Crypto Asset Portfolio Management", "Manage crypto portfolios across multiple blockchains", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Payment Settlement & Clearing", "Execute cross-border settlements across SWIFT, SEPA, and crypto", TimeSpan.FromHours(4)),
+            new TrainingModuleInfo("Financial Compliance & AML", "Enforce AML, KYC, and sanctions screening", TimeSpan.FromHours(5))
+        };
+    }
+
 
     private void LoadOracleDetails()
     {

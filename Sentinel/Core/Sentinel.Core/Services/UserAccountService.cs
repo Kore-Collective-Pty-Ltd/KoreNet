@@ -16,7 +16,6 @@ public class UserAccountService : IUserAccountService
 
     public async Task<UserAccount> GetUserAccountAsync(string userId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         if (_userAccounts.TryGetValue(userId, out var account))
         {
@@ -28,7 +27,6 @@ public class UserAccountService : IUserAccountService
 
     public async Task<UserAccount> CreateUserAccountAsync(string userId, string username, string email)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var account = new UserAccount
         {
@@ -144,7 +142,6 @@ public class UserAccountService : IUserAccountService
 
     public async Task<bool> UpdateTransactionStatusAsync(string transactionId, string status)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         foreach (var account in _userAccounts.Values)
         {

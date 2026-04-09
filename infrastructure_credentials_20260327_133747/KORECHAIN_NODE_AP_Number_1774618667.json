@@ -1,0 +1,19 @@
+{
+  "asn": 400003,
+  "entity_id": "KORECHAIN_NODE",
+  "entity_name": "KoreChain Primary Node",
+  "entity_legal_name": "KoreChain Blockchain Infrastructure",
+  "entity_type": "BLOCKCHAIN_NODE",
+  "location": "Cape Town, Western Cape, South Africa",
+  "country_code": "ZA",
+  "ipv4_range": "196.43.224.0/19",
+  "ipv6_range": "2001:43f8:2::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-74BB31B7A45AAEBB6EBF47F1C7C589D5D6CDD445C20CCEFC797664A208BC3A3C",
+  "iana_reference": "IANA/ASN/2026/73BE6BF952B0",
+  "afrinic_reference": "AFRINIC/ASN/2026/1786B7133FBA"
+}

@@ -216,7 +216,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new SentinelAutoEnforcementResult
             {
-                EnforcementId = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                EnforcementId = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = request.KoreId,
                 BankSwift = request.BankSwift,
                 ExecutedAt = DateTime.UtcNow,
@@ -397,7 +397,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new ManipulationPathFreezeResult
             {
-                FreezeId = $"FREEZE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                FreezeId = $"FREEZE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 FrozenAt = DateTime.UtcNow,
                 Frozen = false
@@ -480,7 +480,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new ImmutableAuditBundleResult
             {
-                BundleId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                BundleId = $"AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 EmittedAt = DateTime.UtcNow,
@@ -584,7 +584,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new AutoRegulatorPackResult
             {
-                PackId = $"REGPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                PackId = $"REGPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 Jurisdiction = jurisdiction,
                 EscalationTier = escalationTier,
@@ -671,7 +671,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new EscalationResult
             {
-                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 Reason = reason,
                 EscalatedAt = DateTime.UtcNow,
@@ -812,7 +812,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new HumanGateAuthorizationResult
             {
-                AuthorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                AuthorizationId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 AuthorizedBy = authorizedBy,
                 AuthorizedAt = DateTime.UtcNow,

@@ -11,7 +11,7 @@ namespace CardManagementPortal.Module.Controllers
 {
     /// <summary>
     /// Cards-KMA Omniversal Integration Controller
-    /// Version: 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+    /// Version: 777.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
     /// 
     /// Provides API endpoints for comprehensive cross-integration of cards.korenet.cloud
     /// with kma.korenet.cloud and the entire KoreNet ecosystem.
@@ -133,7 +133,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.IntegrateWithKMAAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -153,7 +153,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllCardNetworksAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -173,7 +173,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllLickVariantsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -193,7 +193,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllUVVariantsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -213,7 +213,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.CrossIntegrateAllModulesAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -233,7 +233,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency);
 
             var result = await _integrationService.MonitorAllComponentsAsync(
-                request.KoreId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                request.KoreId ?? Guid.NewGuid().ToString(),
                 request.ParallelConcurrency,
                 ct);
 
@@ -261,7 +261,7 @@ namespace CardManagementPortal.Module.Controllers
             return Ok(new
             {
                 service = "Cards-KMA Omniversal Integration Service",
-                version = "7.7.7",
+                version = "777.7.7",
                 status = "operational",
                 orchestrationState = "CARDS_KMA_OMNIVERSAL_INTEGRATION",
                 orchestrationLevel = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE",

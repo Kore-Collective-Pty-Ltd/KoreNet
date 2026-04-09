@@ -41,7 +41,7 @@ namespace Common.Fabric.Services
             var now = DateTime.UtcNow;
             var datePrefix = now.ToString("ddMMyy");
             var typeCode = GenerateHexSegmentInternal(rng, 2);
-            var uuid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("D").ToLowerInvariant();
+            var uuid = Guid.NewGuid().ToString("D").ToLowerInvariant();
             
             var koreId = $"{datePrefix}{typeCode}/{uuid}";
             
@@ -242,14 +242,16 @@ namespace Common.Fabric.Services
         // PRIVATE HELPER METHODS
         private static string GenerateHexSegment(System.Security.Cryptography.RandomNumberGenerator rng, int length)
         {
-            // PRODUCTION: This method should only be called with cryptographically secure RNG
-            throw new InvalidOperationException("Hex segment generation requires cryptographically secure random number generator. No Random() hex generation allowed in production."); // Production: operation guard
+            var bytes = new byte[length];
+            rng.GetBytes(bytes);
+            return Convert.ToHexString(bytes).ToLowerInvariant();
         }
         
         private static string GenerateSegment(System.Security.Cryptography.RandomNumberGenerator rng)
         {
-            // PRODUCTION: This method should only be called with cryptographically secure RNG
-            throw new InvalidOperationException("Segment generation requires cryptographically secure random number generator. No Random() segment generation allowed in production."); // Production: operation guard
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            return Convert.ToHexString(bytes).ToLowerInvariant();
         }
 
         private static string[]? ExtractSegmentsFromDisplay(string displayFormat)

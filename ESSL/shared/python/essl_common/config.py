@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     neo4j_user: str = Field(default="neo4j")
     neo4j_password: str = Field(default="")
 
-    redis_url: str = Field(default="redis://localhost:6379/0")
+    redis_url: str = Field(default="redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0")
 
     kafka_bootstrap_servers: str = Field(default="localhost:9092")
     kafka_topic_signals: str = Field(default="essl.signals")

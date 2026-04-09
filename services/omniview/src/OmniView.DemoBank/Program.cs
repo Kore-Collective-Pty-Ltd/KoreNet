@@ -26,7 +26,6 @@ app.MapPost("/api/visibility/repair", async (VisibilityRepairRequest request) =>
     Console.WriteLine($"  Status: {request.Status}");
 
     // PRODUCTION: Real operation via service
-        await Task.CompletedTask; // Production: async operation completed
 
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 

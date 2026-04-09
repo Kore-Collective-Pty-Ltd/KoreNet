@@ -31,7 +31,7 @@ All LICK Variants Supported:
 - Universal, Infinite, Passport, Symbolic, KoreHQ, KESF
 
 NO SIMULATION - PRODUCTION MODE ONLY
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 
 Author: Devin AI
 Date: 2026-01-05
@@ -97,6 +97,13 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
+
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
@@ -273,7 +280,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
     - Global account orchestrator
     
     Parallel Execution: 10 concurrent workers
-    Version: 7.7.7 - Omega Ultra Sovereign Edition
+    Version: 77.7.7 - Omega Ultra Sovereign Edition
     """
 
     def __init__(self):

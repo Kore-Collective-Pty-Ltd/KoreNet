@@ -5,9 +5,9 @@
       <Nullable>enable</Nullable>
       <ImplicitUsings>enable</ImplicitUsings>
       <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-      <Version>10.7.7</Version>
-      <AssemblyVersion>10.7.7</AssemblyVersion>
-      <FileVersion>10.7.7</FileVersion>
+      <Version>77.7.7</Version>
+      <AssemblyVersion>77.7.7</AssemblyVersion>
+      <FileVersion>77.7.7</FileVersion>
     </PropertyGroup>
 
   <ItemGroup>

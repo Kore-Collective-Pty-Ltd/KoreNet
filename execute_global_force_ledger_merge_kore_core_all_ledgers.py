@@ -27,7 +27,7 @@ Integration:
 - CoreLedger / KoreLedger Synchronization
 - ULL / MasterVault / BALKC Integration
 
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -45,6 +45,13 @@ from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field, asdict
 
 # API base for ULL broadcast (e.g. https://api.korenet.cloud)
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 ULL_BROADCAST_PATH = "/api/Ull/broadcast"
 
@@ -1097,7 +1104,7 @@ Global Finance Attestation Authority
         manifest = {
             "manifest_type": "GLOBAL_LEDGER_MERGE_MANIFEST",
             "run_id": self.run_id,
-            "version": "7.7.7",
+            "version": "77.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

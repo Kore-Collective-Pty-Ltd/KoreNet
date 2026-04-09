@@ -7,7 +7,7 @@ public class MASSSystemStatus
     public string SystemName { get; set; } = "M.A.S.S. - Multi-Architectural Sovereign System";
     public string Creator { get; set; } = "Luke Lee a.k.a. KK777 (King Kong), in collaboration with General Benjii";
     public string Framework { get; set; } = "Livinci Codex";
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     public string OverallStatus { get; set; }
     public RepositoryStatus ControlCenterStatus { get; set; }
     public RepositoryStatus PayLockxStatus { get; set; }
@@ -220,7 +220,7 @@ public class MASSModuleStatus
 public class ModuleInfo
 {
     public string Status { get; set; } = "OPERATIONAL";
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     public List<string> Functions { get; set; } = new();
     public Dictionary<string, object> Metrics { get; set; } = new();
     public DateTime LastUpdate { get; set; } = DateTime.UtcNow;

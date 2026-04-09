@@ -183,7 +183,7 @@ public class ForensicLedgerService : IForensicLedgerService
     private string GenerateEntryId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"FLE-{timestamp}-{random}";
     }
 
@@ -306,7 +306,7 @@ public class MerkleProofService : IMerkleProofService
 
         return new HashProof
         {
-            ProofId = $"MP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16].ToUpper(),
+            ProofId = $"MP-{Guid.NewGuid():N}"[..16].ToUpper(),
             ProofType = HashProofType.MerkleRoot,
             TargetId = entryId,
             TargetType = "ForensicLedgerEntry",

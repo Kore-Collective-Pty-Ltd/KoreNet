@@ -70,7 +70,6 @@ namespace LICKSovereign.Module.Services
                 await CreateTicketForViolationAsync(violation);
             }
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<SLAMetrics> GetMetricsAsync(string sovereignId, DateTime startDate, DateTime endDate)
@@ -136,7 +135,6 @@ namespace LICKSovereign.Module.Services
             violation.TicketCreated = true;
             violation.TicketId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<bool> CheckSLAComplianceAsync(string sovereignId, long responseTimeMs)

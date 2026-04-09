@@ -372,7 +372,6 @@ Protection Features:
 
     private async Task<byte[]> GenerateDOCXAsync(string content, CancellationToken ct)
     {
-        await Task.CompletedTask; // Production: async operation completed
 
         using var memoryStream = new System.IO.MemoryStream();
         
@@ -463,7 +462,7 @@ Protection Features:
         <w:p>
             <w:r>
                 <w:rPr><w:i/></w:rPr>
-                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 7.7.7</w:t>
+                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 77.7.7</w:t>
             </w:r>
         </w:p>
         <w:sectPr>

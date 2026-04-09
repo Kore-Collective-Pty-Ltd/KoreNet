@@ -94,7 +94,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "OmniView",
                 status = "operational",
-                version = "7.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
                 {
@@ -110,13 +110,13 @@ namespace KoreNet.API.Controllers
         private string GenerateTraceSignature(string layer)
         {
             var bytes = System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{layer}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16))}")
+                System.Text.Encoding.UTF8.GetBytes($"{layer}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid()}")
             );
             return Convert.ToHexString(bytes).ToUpperInvariant();
         }
     
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "OmniViewApi", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "OmniViewApi", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "OmniViewApi", checks = new[] { "database", "cache", "messaging" } });

@@ -13,8 +13,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_Creates_OpsEscalation_And_Fires_SentinelTrigger()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var triggerId = Guid.NewGuid();
             var triggerType = SentinelTriggerType.POST_CREDIT_VISIBILITY_MONITOR;
             var slaDeadline = DateTime.UtcNow.AddHours(-1);
             var currentTime = DateTime.UtcNow;
@@ -36,8 +36,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_T2h_Creates_BranchEscalation()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var triggerId = Guid.NewGuid();
             var settledAt = DateTime.UtcNow.AddHours(-3);
             var t2hDeadline = settledAt.AddHours(2);
             var currentTime = DateTime.UtcNow;
@@ -52,8 +52,8 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void SlaBreach_TEOD_Creates_RegionalOpsEscalation()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
+            var triggerId = Guid.NewGuid();
             var settledAt = DateTime.UtcNow.Date.AddHours(-6);
             var eodDeadline = settledAt.Date.AddHours(21);
             var currentTime = DateTime.UtcNow.Date.AddHours(22);
@@ -68,7 +68,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void MultipleSlaBreach_Escalates_To_CentralOps()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
             var existingEscalations = new List<EscalationInfo>
             {
                 new EscalationInfo { Level = EscalationLevel.BRANCH, Status = OpsEscalationStatus.OPEN },
@@ -82,7 +82,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void MaxEscalation_Reaches_Compliance()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
             var existingEscalations = new List<EscalationInfo>
             {
                 new EscalationInfo { Level = EscalationLevel.BRANCH, Status = OpsEscalationStatus.OPEN },
@@ -97,7 +97,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_Requires_LICK_Verification()
         {
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = Guid.NewGuid();
             var lickSignatureToken = "";
             var actor = "ops_user";
 
@@ -110,7 +110,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_With_Valid_LICK_Succeeds()
         {
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = Guid.NewGuid();
             var lickSignatureToken = "valid-lick-signature-token";
             var actor = "ops_user";
 
@@ -124,7 +124,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void ResolveTrigger_With_Invalid_LICK_Fails()
         {
-            var triggerId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var triggerId = Guid.NewGuid();
             var lickSignatureToken = "invalid-lick-signature-token";
             var actor = "ops_user";
 
@@ -138,7 +138,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void AcknowledgeEscalation_Updates_Status_To_ACKED()
         {
-            var escalationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var escalationId = Guid.NewGuid();
             var actor = "ops_supervisor";
             var notes = "Acknowledged and investigating";
 
@@ -159,7 +159,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void CloseEscalation_Updates_Status_To_CLOSED()
         {
-            var escalationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var escalationId = Guid.NewGuid();
             var actor = "ops_supervisor";
             var resolution = "Issue resolved - funds now visible";
 
@@ -179,7 +179,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void NoAckSla_Trigger_Armed_When_State_EXECUTED_NO_ACK()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
             var newState = PaymentState.EXECUTED_NO_ACK;
 
             var triggersToArm = DetermineTriggersToArm(newState);
@@ -190,7 +190,7 @@ namespace KoreNet.Tests.PostSettlement
         [Fact]
         public void PostCreditVisibilityMonitor_Trigger_Armed_When_State_SETTLED_POST_CREDIT_PENDING()
         {
-            var paymentId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var paymentId = Guid.NewGuid();
             var newState = PaymentState.SETTLED_POST_CREDIT_PENDING;
 
             var triggersToArm = DetermineTriggersToArm(newState);
@@ -202,7 +202,7 @@ namespace KoreNet.Tests.PostSettlement
         {
             return new EscalationInfo
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentId = paymentId,
                 TriggerId = triggerId,
                 Level = level,
@@ -271,7 +271,7 @@ namespace KoreNet.Tests.PostSettlement
             {
                 IsAllowed = true,
                 LickVerified = true,
-                LickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16))
+                LickSignatureId = Guid.NewGuid()
             };
         }
 
@@ -303,7 +303,7 @@ namespace KoreNet.Tests.PostSettlement
             {
                 IsAllowed = true,
                 LickVerified = true,
-                LickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16))
+                LickSignatureId = Guid.NewGuid()
             };
         }
 

@@ -52,7 +52,7 @@ Integrated Systems:
 - Blockchain/KoreChain
 
 NO SIMULATION - PRODUCTION MODE ONLY
-Version: 7.7.7 Omega-Omega-Prime-Infinity+++
+Version: 77.7.7 Omega-Omega-Prime-Infinity+++
 
 Author: Devin AI
 Date: 2025-12-29
@@ -93,11 +93,18 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION - OMEGA-OMEGA-PRIME-INFINITY+++
 # =============================================================================
 
-VERSION = "7.7.7"
+VERSION = "77.7.7"
 EDITION = "Omega-Omega-Prime-Infinity+++"
 TIER = "Celestial Sovereign Quantum Primeval Grandmaster World Expert Military Ultra Prime Infinity+++ IMAX Totality"
 
 # API Endpoints
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/api")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
@@ -149,7 +156,7 @@ class KoreNetModule:
     grpc_port: int = 50051
     http_port: int = 8080
     enabled: bool = True
-    version: str = "7.7.7"
+    version: str = "77.7.7"
     features: List[str] = field(default_factory=list)
 
 # Complete list of all KoreNet modules for cross-integration

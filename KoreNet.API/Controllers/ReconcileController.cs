@@ -70,7 +70,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("transactions")]
         public async Task<IActionResult> CreateTransaction([FromBody] CreateReconcileTransactionRequest request)
         {
-            var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+            var correlationId = Guid.NewGuid();
             using var logScope = _logger.BeginScope(new Dictionary<string, object>
             {
                 ["CorrelationId"] = correlationId,
@@ -145,7 +145,7 @@ namespace KoreNet.API.Controllers
                 {
                     Uetr = normalizedUetr,
                     IdempotencyKey = idempotencyKey,
-                    KoreId = request.KoreId ?? $"KORE-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}",
+                    KoreId = request.KoreId ?? $"KORE-RECON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
                     CorrelationId = correlationId,
                     Amount = request.Amount,
                     Currency = request.Currency,
@@ -960,15 +960,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "Reconcile", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "Reconcile", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Reconcile", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Reconcile", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Reconcile", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Reconcile", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

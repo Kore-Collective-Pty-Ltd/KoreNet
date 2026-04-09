@@ -1,8 +1,8 @@
 apiVersion: v2
 name: sre-monitoring
 description: KoreNet SRE Monitoring Layer - Dashboards, SLO, tracing, anomaly detection
-version: 7.7.7
-appVersion: "7.7.7"
+version: 77.7.7
+appVersion: "77.7.7"
 type: application
 keywords:
   - korenet

@@ -53,6 +53,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class GlobalVaultSyncAndPairingRelease:
     """Comprehensive orchestration for vault sync and pairing release operations"""
 
@@ -208,7 +215,7 @@ class GlobalVaultSyncAndPairingRelease:
         headers = {
             "x-uv-timestamp": timestamp,
             "x-uv-nonce": nonce,
-            "x-uv-version": "7.7.7",
+            "x-uv-version": "77.7.7",
             "x-uv-mode": "OMNIVERSAL",
         }
         

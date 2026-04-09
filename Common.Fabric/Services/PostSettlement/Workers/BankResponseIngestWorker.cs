@@ -153,7 +153,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var bankAck = new BankAckRecord
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentId = response.PaymentId,
                 BankRole = response.BankRole ?? BankRole.CLEARING_SYSTEM,
                 BankName = response.BankName ?? "Unknown",
@@ -183,7 +183,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var confirmation = new SettlementConfirmationRecord
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentId = response.PaymentId,
                 ClearingSystem = response.ClearingSystem ?? ClearingSystem.OTHER,
                 ClearingRef = response.ClearingRef ?? $"CLR-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -212,7 +212,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
 
             var visibility = new PostingVisibilityRecord
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentId = response.PaymentId,
                 IsCustomerVisible = response.IsCustomerVisible ?? false,
                 AvailableBalanceIndicated = response.AvailableBalanceIndicated ?? false,
@@ -267,7 +267,7 @@ namespace Common.Fabric.Services.PostSettlement.Workers
         {
             if (string.IsNullOrEmpty(rawPayload))
             {
-                return $"EMPTY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                return $"EMPTY-{Guid.NewGuid():N}";
             }
 
             using var sha256 = SHA256.Create();

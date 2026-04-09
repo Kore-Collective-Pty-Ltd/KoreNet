@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Escalation Service - Version 7.7.7
+    /// Escalation Service - Version 77.7.7
     /// Handles 6-tier escalation for Sentinel Live-Fire triggers.
     /// Part of the Omega Prompt Sentinel Live-Fire system.
     /// 
@@ -53,7 +53,7 @@ namespace Common.Fabric.Services
         {
             var result = new EscalationServiceResult
             {
-                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EscalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 TriggerId = request.TriggerId,
                 KoreId = request.KoreId,
                 TriggerType = request.TriggerType,

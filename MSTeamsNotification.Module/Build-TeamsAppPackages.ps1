@@ -1,0 +1,191 @@
+# ===========================================================================
+# KoreNet Teams App Manifests - Package Builder
+# Packs each agent manifest folder into a deployable .zip for Teams Admin
+#
+# USAGE:
+#   .\Build-TeamsAppPackages.ps1
+#   .\Build-TeamsAppPackages.ps1 -AgentName "benjii"        # single agent
+#   .\Build-TeamsAppPackages.ps1 -ValidateOnly              # JSON validation only
+#
+# DEPLOY: Upload each .zip via Teams Admin Center:
+#   https://admin.teams.microsoft.com  Teams apps  Manage apps  Upload
+# ===========================================================================
+
+param(
+    [string]$AgentName = "",
+    [switch]$ValidateOnly
+)
+
+$ErrorActionPreference = "Stop"
+
+$ScriptDir     = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ManifestsRoot = Join-Path $ScriptDir "TeamsAgentManifests"
+$MainManifest  = Join-Path $ScriptDir "TeamsAppManifest"
+$OutputDir     = Join-Path $ScriptDir "TeamsAppPackages"
+$IconSourceDir = Join-Path $ManifestsRoot "sentinel"   # fallback icon source
+
+# Required files in every manifest folder
+$RequiredFiles = @("manifest.json", "color.png", "outline.png")
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+function Write-Header([string]$text) {
+    Write-Host ""
+    Write-Host ("=" * 75) -ForegroundColor Cyan
+    Write-Host "  $text" -ForegroundColor Cyan
+    Write-Host ("=" * 75) -ForegroundColor Cyan
+}
+
+function Test-ManifestJson([string]$path) {
+    try {
+        $null = Get-Content $path -Raw | ConvertFrom-Json -ErrorAction Stop
+        return $true
+    } catch {
+        Write-Host "    [JSON ERROR] $_" -ForegroundColor Red
+        return $false
+    }
+}
+
+function Assert-BotIdAlignment([string]$folder, [string]$manifestPath) {
+    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+    $manifestId = $manifest.id
+    $botId = $manifest.bots[0].botId
+    $waiId  = $manifest.webApplicationInfo.id
+
+    $ok = $true
+    if ($manifestId -ne $botId) {
+        Write-Host "    [MISMATCH] manifest.id ($manifestId) != bots[0].botId ($botId)" -ForegroundColor Red
+        $ok = $false
+    }
+    if ($waiId -and ($manifestId -ne $waiId)) {
+        Write-Host "    [MISMATCH] manifest.id ($manifestId) != webApplicationInfo.id ($waiId)" -ForegroundColor Red
+        $ok = $false
+    }
+    return $ok
+}
+
+function Copy-MissingIcons([string]$targetDir) {
+    foreach ($icon in @("color.png", "outline.png")) {
+        $dest = Join-Path $targetDir $icon
+        if (-not (Test-Path $dest)) {
+            $src = Join-Path $IconSourceDir $icon
+            if (Test-Path $src) {
+                Copy-Item $src $dest -Force
+                Write-Host "    [ICON] Copied placeholder $icon from sentinel" -ForegroundColor DarkYellow
+            } else {
+                Write-Host "    [WARN] Missing $icon — add a 192x192 PNG (color) or 32x32 PNG (outline)" -ForegroundColor Yellow
+            }
+        }
+    }
+}
+
+function Build-Package([string]$sourceDir, [string]$packageName) {
+    # Validate JSON
+    $manifestPath = Join-Path $sourceDir "manifest.json"
+    if (-not (Test-ManifestJson $manifestPath)) { return $false }
+
+    # Validate bot ID alignment
+    $aligned = Assert-BotIdAlignment (Split-Path $sourceDir -Leaf) $manifestPath
+    if (-not $aligned) { return $false }
+
+    if ($ValidateOnly) { return $true }
+
+    # Ensure icons present (copy placeholder if missing)
+    Copy-MissingIcons $sourceDir
+
+    # Create zip
+    $zipPath = Join-Path $OutputDir "$packageName.zip"
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    Compress-Archive -Path "$sourceDir\*" -DestinationPath $zipPath -Force
+    return $true
+}
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+Write-Header "KoreNet Teams App Package Builder"
+
+if (-not $ValidateOnly -and -not (Test-Path $OutputDir)) {
+    New-Item -ItemType Directory -Path $OutputDir | Out-Null
+    Write-Host "Created output directory: $OutputDir" -ForegroundColor Gray
+}
+
+$packaged = 0
+$failed   = 0
+$skipped  = 0
+
+# --- Main KoreNet Ops Bot (TeamsAppManifest) ---
+if (-not $AgentName -or $AgentName -eq "main") {
+    Write-Host ""
+    Write-Host "[ KoreNet Ops Bot - main ]" -ForegroundColor Yellow
+    if (Build-Package $MainManifest "KoreNetOpsBot") {
+        Write-Host "  [OK] KoreNetOpsBot.zip" -ForegroundColor Green
+        $packaged++
+    } else {
+        Write-Host "  [FAIL] KoreNetOpsBot" -ForegroundColor Red
+        $failed++
+    }
+}
+
+# --- Agent manifests ---
+$agentDirs = Get-ChildItem -Path $ManifestsRoot -Directory | Sort-Object Name
+foreach ($dir in $agentDirs) {
+
+    # Filter to single agent if requested
+    if ($AgentName -and $AgentName -ne "main" -and $dir.Name -ne $AgentName) {
+        continue
+    }
+
+    $manifestFile = Join-Path $dir.FullName "manifest.json"
+    if (-not (Test-Path $manifestFile)) {
+        Write-Host ""
+        Write-Host "[ $($dir.Name) ]" -ForegroundColor DarkYellow
+        Write-Host "  [SKIP] No manifest.json found" -ForegroundColor DarkYellow
+        $skipped++
+        continue
+    }
+
+    Write-Host ""
+    Write-Host "[ $($dir.Name) ]" -ForegroundColor Yellow
+
+    if (Build-Package $dir.FullName $dir.Name) {
+        if ($ValidateOnly) {
+            Write-Host "  [VALID] manifest.json OK" -ForegroundColor Green
+        } else {
+            Write-Host "  [OK] $($dir.Name).zip" -ForegroundColor Green
+        }
+        $packaged++
+    } else {
+        Write-Host "  [FAIL] $($dir.Name)" -ForegroundColor Red
+        $failed++
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Summary
+# ---------------------------------------------------------------------------
+Write-Host ""
+Write-Host ("=" * 75) -ForegroundColor Cyan
+
+$action = if ($ValidateOnly) { "validated" } else { "packaged" }
+$color  = if ($failed -gt 0) { "Yellow" } else { "Green" }
+Write-Host "  Done: $packaged $action, $failed failed, $skipped skipped" -ForegroundColor $color
+
+if (-not $ValidateOnly) {
+    Write-Host ""
+    Write-Host "  Packages written to:" -ForegroundColor White
+    Write-Host "    $OutputDir" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "  Upload each .zip via Teams Admin Center:" -ForegroundColor White
+    Write-Host "    https://admin.teams.microsoft.com" -ForegroundColor Gray
+    Write-Host "    Teams apps > Manage apps > Upload an app" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "  For org-wide deployment (sideloading disabled tenant):" -ForegroundColor White
+    Write-Host "    Teams Admin > Setup policies > Add app to Global policy" -ForegroundColor Gray
+}
+
+Write-Host ("=" * 75) -ForegroundColor Cyan
+Write-Host ""
+
+exit $failed

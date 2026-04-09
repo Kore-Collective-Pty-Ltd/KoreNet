@@ -246,7 +246,7 @@ namespace RailSync.Module.Services
 
             var reversal = new ReversalEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 ReversalId = GenerateReversalId(now),
                 OriginalPaymentId = request.OriginalPaymentId,
                 OriginalKoreId = request.OriginalKoreId,
@@ -462,7 +462,7 @@ namespace RailSync.Module.Services
 
         private static string GenerateReversalId(DateTime timestamp)
         {
-            return $"REV-{timestamp:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            return $"REV-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private static string DetermineInitialStatus(string reversalType)

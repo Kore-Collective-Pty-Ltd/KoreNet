@@ -80,7 +80,7 @@ namespace Common.Fabric.Clients
             };
             request.Headers.Add("x-lick-ts", timestamp);
             request.Headers.Add("x-lick-sig", signature);
-            request.Headers.Add("x-sentinel-trace", new Guid(RandomNumberGenerator.GetBytes(16)).ToString());
+            request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
 
             return await _httpClient.SendAsync(request, ct);
         }
@@ -533,7 +533,7 @@ namespace Common.Fabric.Clients
 
             var result = JsonSerializer.Deserialize<FinalSyncWithMetadataResult>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             _logger?.LogInformation("Final sync with metadata completed for operation {OperationId}", operationId);
-            return result ?? new FinalSyncWithMetadataResult { Success = true, SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Message = "Final sync completed" };
+            return result ?? new FinalSyncWithMetadataResult { Success = true, SyncId = Guid.NewGuid().ToString(), Message = "Final sync completed" };
         }
 
         public GrpcChannel GetChannel() => _channel;

@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// LEDGER SYNC SERVICE
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// Synchronizes ledger entries across the three-way reconciliation truth:
     /// - Nostro (external bank account)
@@ -76,7 +76,7 @@ namespace RailSync.Module.Services
                 {
                     record = new LedgerStateRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         KoreId = koreId,
                         Uetr = context.Uetr,
                         CreatedAt = DateTime.UtcNow,

@@ -457,7 +457,7 @@ namespace KoreReconcile.Data.Repositories
         public async Task<ReconcileIncidentEntity> CreateAsync(ReconcileIncidentEntity entity, CancellationToken cancellationToken = default)
         {
             entity.CreatedAt = DateTime.UtcNow;
-            entity.IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            entity.IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
             _context.Incidents.Add(entity);
             await _context.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Created incident {IncidentId} for transaction {TransactionId} with category {Category}", entity.IncidentId, entity.TransactionId, entity.Category);

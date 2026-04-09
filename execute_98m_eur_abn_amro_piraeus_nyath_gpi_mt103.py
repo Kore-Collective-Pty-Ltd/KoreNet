@@ -1706,7 +1706,7 @@ NETHERLANDS
         # Footer
         story.append(Paragraph(
             f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-            f"KoreNet Omega Ultra v10.7.7 | "
+            f"KoreNet Omega Ultra v77.7.7 | "
             f"Document ID: {uuid.uuid4().hex[:16].upper()}",
             self.styles["KoreNormal"]
         ))

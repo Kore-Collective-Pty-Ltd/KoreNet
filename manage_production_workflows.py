@@ -2,7 +2,7 @@
 """
 KoreNet Production Workflow Management & Monitoring
 Production management interface for workflow orchestrator
-Version: 7.7.7
+Version: 77.7.7
 """
 
 import requests
@@ -36,7 +36,7 @@ class ProductionWorkflowManager:
             {
                 "Authorization": f"Bearer {self.auth_token}",
                 "Content-Type": "application/json",
-                "User-Agent": "KoreNet-Production-Manager/7.7.7",
+                "User-Agent": "KoreNet-Production-Manager/77.7.7",
             }
         )
 
@@ -271,7 +271,7 @@ def main():
         api_url=args.api_url, auth_token=args.auth_token
     )
 
-    logger.info("🏭 KoreNet Production Workflow Manager v7.7.7")
+    logger.info("🏭 KoreNet Production Workflow Manager v77.7.7")
     logger.info(f"🌐 API Endpoint: {manager.api_url}")
 
     try:

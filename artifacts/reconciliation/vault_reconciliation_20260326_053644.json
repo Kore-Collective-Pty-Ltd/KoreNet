@@ -1,0 +1,211 @@
+{
+  "timestamp": "2026-03-26T05:36:44.781783",
+  "summary": {
+    "total_vaults": 20,
+    "completed": 0,
+    "errors": 20,
+    "changes_needed": 0
+  },
+  "results": [
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:44.790344",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:45.822338",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:46.708686",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:47.634184",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:49.546681",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:51.136019",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:52.914132",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:53.915468",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:54.776932",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:55.698327",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:56.893538",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:58.721225",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:36:59.917759",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:00.793780",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:01.664150",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:02.593862",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:03.515878",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:04.383496",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:05.229187",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    },
+    {
+      "vaultId": "",
+      "vaultType": "unknown",
+      "timestamp": "2026-03-26T05:37:06.112163",
+      "changes": [],
+      "errors": [
+        "Could not fetch vault details"
+      ],
+      "status": "error"
+    }
+  ]
+}

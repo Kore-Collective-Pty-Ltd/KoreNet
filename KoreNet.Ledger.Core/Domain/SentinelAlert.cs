@@ -10,7 +10,7 @@ namespace KoreNet.Ledger.Core.Domain;
 public class SentinelAlert
 {
     /// <summary>Unique identifier for this alert</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>Alert reference number</summary>
     public string AlertReference { get; set; } = string.Empty;
@@ -213,7 +213,7 @@ public enum AlertStatus
 /// </summary>
 public class AlertEvidence
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AlertId { get; set; }
     public string EvidenceType { get; set; } = string.Empty;
     public string EvidenceDescription { get; set; } = string.Empty;
@@ -232,7 +232,7 @@ public class AlertEvidence
 /// </summary>
 public class SoarAction
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AlertId { get; set; }
     public SoarActionType ActionType { get; set; }
     public string ActionName { get; set; } = string.Empty;
@@ -284,7 +284,7 @@ public enum SoarActionStatus
 /// </summary>
 public class SentinelDetectionRule
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string RuleId { get; set; } = string.Empty;
     public string RuleName { get; set; } = string.Empty;
     public string RuleDescription { get; set; } = string.Empty;

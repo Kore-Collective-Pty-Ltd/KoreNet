@@ -15,7 +15,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// TREASURY BYPASS SERVICE (Section 9)
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// If retail posting blocks persist:
     /// - Execute Treasury-to-Treasury liquidity bridge
@@ -141,7 +141,7 @@ namespace Common.Fabric.SettlementTruth
                     request.SourceVaultId);
 
                 // Step 2: Execute the bridge transfer
-                var bridgeTransactionId = $"BRIDGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 45);
+                var bridgeTransactionId = $"BRIDGE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 45);
 
                 _logger.LogInformation("TreasuryBypass: Executing bridge transfer {BridgeId}", bridgeTransactionId);
 

@@ -13,7 +13,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Compliance Service - Version 7.7.7
+    /// Compliance Service - Version 77.7.7
     /// Handles compliance checks and legal hold management.
     /// Part of the Omega Prompt Foundational Invariants Layer.
     /// </summary>
@@ -40,7 +40,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComplianceCheckResult
             {
-                CheckId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                CheckId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 KoreId = request.KoreId,
                 CheckType = request.CheckType,
                 CheckedAt = DateTime.UtcNow
@@ -122,7 +122,7 @@ namespace Common.Fabric.Services
         {
             var result = new LegalHoldResult
             {
-                HoldId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                HoldId = $"HOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 KoreId = request.KoreId,
                 VaultId = request.VaultId,
                 HoldType = request.HoldType,
@@ -243,7 +243,7 @@ namespace Common.Fabric.Services
         {
             var result = new ComplianceReportResult
             {
-                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ReportId = $"REPORT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 ReportType = request.ReportType,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,

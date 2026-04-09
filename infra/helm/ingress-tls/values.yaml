@@ -6,7 +6,7 @@ global:
 ingress-nginx:
   enabled: true
   controller:
-    replicaCount: 3
+    replicaCount: 1
     service:
       type: LoadBalancer
       annotations:

@@ -76,7 +76,7 @@ namespace KoreChain.Validators.Services
             
             // PRODUCTION ENFORCEMENT: Monero RPC URL required - no localhost fallback
             var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured. No localhost fallback allowed."); // Production: operation guard
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured."); // Production: operation guard
             
             try
             {
@@ -108,7 +108,7 @@ namespace KoreChain.Validators.Services
         {
             // PRODUCTION ENFORCEMENT: Monero RPC URL required - no localhost fallback
             var moneroRpcUrl = Environment.GetEnvironmentVariable("MONERO_RPC_URL") 
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured. No localhost fallback allowed."); // Production: operation guard
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: MONERO_RPC_URL must be configured."); // Production: operation guard
             
             try
             {

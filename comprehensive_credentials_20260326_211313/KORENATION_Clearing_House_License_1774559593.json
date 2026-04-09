@@ -1,0 +1,49 @@
+{
+  "license_number": "CCP-LICENSE-2026-0AA338765ACD",
+  "entity_name": "KoreNation",
+  "entity_id": "KORENATION",
+  "license_type": "Central Counterparty Clearing House License",
+  "ccp_id": "CCP5562ZA",
+  "lei_code": "1MSSWVL1T33GEHTPWXIT",
+  "clearing_categories": [
+    "Equities Clearing",
+    "Fixed Income Clearing",
+    "Derivatives Clearing",
+    "Foreign Exchange Clearing",
+    "Commodities Clearing",
+    "Digital Assets Clearing",
+    "Repo Clearing",
+    "Securities Lending Clearing"
+  ],
+  "authorized_services": [
+    "Trade registration and confirmation",
+    "Novation and netting",
+    "Margin calculation and collection",
+    "Default management",
+    "Settlement coordination",
+    "Risk management",
+    "Collateral management",
+    "Position monitoring",
+    "Stress testing",
+    "Member clearing services",
+    "Client clearing services",
+    "Cross-margining",
+    "Multilateral netting",
+    "Real-time risk monitoring"
+  ],
+  "minimum_capital_usd": 250000000000,
+  "default_fund_usd": 50000000000,
+  "issuing_authority": "South African Reserve Bank / International Organization of Securities Commissions",
+  "regulatory_framework": [
+    "EMIR (European Market Infrastructure Regulation)",
+    "Dodd-Frank Act Title VII",
+    "PFMI (Principles for Financial Market Infrastructures)",
+    "Basel III Capital Requirements",
+    "IOSCO Standards for CCPs"
+  ],
+  "authority_signature": "SARB-CCP/2026/EF864AF915F14CED",
+  "issuance_date": "2026-03-26T21:13:13.962533+00:00",
+  "effective_date": "2026-03-26T21:13:13.962533+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CLEARING-HMAC-5639864C8CAAD8589A0CF26B71D5E5FBC0D0C499E0E73EE1FD8C3462D9C0938A"
+}

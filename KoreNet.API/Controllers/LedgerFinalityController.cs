@@ -62,7 +62,7 @@ public class LedgerFinalityController : ControllerBase
         {
             service = "Sentinel.LedgerFinality",
             status = "operational",
-            version = "7.7.7",
+            version = "77.7.7",
             timestamp = DateTime.UtcNow,
             capabilities = new[]
             {
@@ -1014,7 +1014,7 @@ public class ExecuteAutoActionApiRequest
 }
 
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerFinality", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerFinality", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "LedgerFinality", checks = new[] { "database", "cache", "messaging" } });

@@ -293,7 +293,7 @@ kubectl exec -it <pod-name> -n korenet -- curl -v --http2 https://fabric.korenet
 ### Container Images
 - [ ] Debugging tools installed (curl, wget, grpcurl)
 - [ ] Images built with .NET 9 runtime
-- [ ] Images tagged with version 7.7.7
+- [ ] Images tagged with version 77.7.7
 - [ ] Images pushed to `korenetsacr.azurecr.io`
 
 ---
@@ -311,7 +311,7 @@ kubectl logs -n korenet <pod-name> --tail=100 -f
 kubectl get endpoints -n korenet fabric-data
 
 # Test internal connectivity
-kubectl run -it --rm debug --image=korenetsacr.azurecr.io/korenet/api:7.7.7 --restart=Never -n korenet -- bash
+kubectl run -it --rm debug --image=korenetsacr.azurecr.io/korenet/api:77.7.7 --restart=Never -n korenet -- bash
 # Inside pod:
 curl -v http://fabric-data.default.svc.cluster.local:5001/health
 grpcurl -plaintext fabric-data.default.svc.cluster.local:5001 list

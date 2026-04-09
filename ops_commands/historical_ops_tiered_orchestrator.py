@@ -14,7 +14,7 @@ and bank ops where action is required using bank-specific directives, auto-promo
 through value tiers only when stability thresholds are met, auto-freezes escalation
 when degradation is detected, and publishes a live ops dashboard with evidence and certificates.
 
-Version: 10.7.7
+Version: 77.7.7
 Author: Kore Collective Pty Ltd (2020/118214/07)
 
 Usage:
@@ -73,7 +73,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("historical-ops-tiered")
 
-__version__ = "10.7.7"
+__version__ = "77.7.7"
 __module_tag__ = "HISTORICAL-OPS-TIERED"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")

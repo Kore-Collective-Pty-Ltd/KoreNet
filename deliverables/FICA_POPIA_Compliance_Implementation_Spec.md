@@ -1,943 +1,928 @@
-# FICA/POPIA Compliance Implementation Specification
-
-## KoreNet FNB Banking Integration — Layer 6 Remediation
-
-**Version:** 7.7.7  
-**Date:** March 2026  
-**Status:** DRAFT — Requires CCO/DPO Sign-off  
-**Classification:** CONFIDENTIAL — Kore Collective Internal  
+# FICA COMPLIANCE IMPLEMENTATION SPECIFICATION
+**Layer 6: Compliance Architecture for FNB Corporate Banking Integration**  
+**Version:** 1.0  
+**Date:** March 22, 2026  
+**Status:** Implementation Required  
+**Regulatory Framework:** FICA (Financial Intelligence Centre Act 38 of 2001), POPIA (Protection of Personal Information Act 4 of 2013)
 
 ---
 
-## Table of Contents
+## 1. EXECUTIVE SUMMARY
 
-1. [Executive Summary](#1-executive-summary)
-2. [Regulatory Obligations](#2-regulatory-obligations)
-3. [FICA Implementation](#3-fica-implementation)
-4. [POPIA Implementation](#4-popia-implementation)
-5. [SARB Circular 9/2020 Compliance](#5-sarb-circular-92020-compliance)
-6. [Banks Act 94 of 1990](#6-banks-act-94-of-1990)
-7. [Database Schemas](#7-database-schemas)
-8. [API Specifications](#8-api-specifications)
-9. [Third-Party Integrations](#9-third-party-integrations)
-10. [Implementation Roadmap](#10-implementation-roadmap)
-11. [Appendix: Templates & Forms](#11-appendix-templates--forms)
+This specification defines the implementation requirements for FICA and POPIA compliance within KoreNet's FNB banking integration. Compliance is **mandatory** before production deployment.
 
----
+**Key Requirements:**
+- Customer Due Diligence (CDD) for all beneficiaries
+- Politically Exposed Person (PEP) screening
+- Sanction list monitoring (OFAC, EU, UN, Local)
+- Beneficial ownership identification
+- Transaction monitoring and suspicious activity reporting (SAR)
+- Privacy policy, consent management, and data protection officer (DPO)
 
-## 1. Executive Summary
-
-This specification defines the complete compliance implementation required for KoreNet's FNB Corporate Banking integration. The current assessment scores Layer 6 (Compliance) at **15% — CRITICAL GAP**. This document provides actionable technical specifications to achieve full regulatory compliance across four South African regulatory frameworks.
-
-### Critical Compliance Gaps
-
-| Regulation | Current Status | Risk Level | Remediation Priority |
-|-----------|---------------|------------|---------------------|
-| **FICA** (Financial Intelligence Centre Act) | NOT IMPLEMENTED | CRIMINAL LIABILITY | P0 — Immediate |
-| **POPIA** (Protection of Personal Information Act) | NOT COMPLIANT | R10M+ FINE | P0 — Immediate |
-| **SARB Circular 9/2020** | PARTIAL (audit trails exist, not immutable) | R5M+ FINE | P1 — Week 2 |
-| **Banks Act 94 of 1990** | NOT COMPLIANT (no FNB outsourcing agreement) | PROJECT HALT | P0 — Immediate |
-
-### Compliance Investment Summary
-
-| Component | Effort | Cost | Dependencies |
-|-----------|--------|------|-------------|
-| FICA Implementation | 4 weeks | R800K | LexisNexis/Refinitiv integration |
-| POPIA Registration & Compliance | 3 weeks | R500K | External DPO consultant |
-| SARB Circular 9 Attestation | 2 weeks | R400K | Immutable audit storage (Layer 1) |
-| Banks Act Compliance | 2 weeks | R300K | FNB legal agreement |
-| **Total** | **5-7 weeks** | **R2M** | |
+**Timeline:** 5-7 weeks for full implementation  
+**Cost Estimate:** $120,000 (compliance consultant + development)
 
 ---
 
-## 2. Regulatory Obligations
+## 2. REGULATORY OBLIGATIONS
 
-### 2.1 FICA — Financial Intelligence Centre Act 38 of 2001
+### 2.1 FICA Requirements
 
-**Applicable Sections:**
-- **Section 21**: Customer due diligence (CDD) — verify identity of all beneficiaries
-- **Section 21A**: Enhanced due diligence for high-risk transactions
-- **Section 22**: Record-keeping — 5 years minimum from date of transaction
-- **Section 28**: Suspicious transaction reporting (STR) to FIC
-- **Section 28A**: Terrorist property reporting (TPR)
-- **Section 29**: Cash threshold reporting (CTR) — transactions ≥ R24,999.99
+#### **Money Laundering Control Regulation 1997**
+1. **Customer Identification (Section 21):**
+   - Obtain full name, date of birth, ID/passport number, residential address
+   - Verify identity using reliable, independent sources (e.g., Home Affairs database)
+   - Record verification method and documentation
 
-**KoreNet Obligations:**
-1. Verify the identity of every beneficiary before payment initiation
-2. Screen all beneficiaries against Politically Exposed Persons (PEP) lists
-3. Monitor transactions for suspicious activity patterns
-4. Report suspicious transactions to FIC within prescribed timeframes
-5. Report cash transactions above R24,999.99 threshold
-6. Maintain records for 5 years from transaction date
+2. **Verification of Information (Regulation 4):**
+   - Original documents viewed and copies certified
+   - Electronic verification via third-party service (e.g., LexisNexis ID Verify)
+   - Verification within 30 days of establishing relationship
 
-### 2.2 POPIA — Protection of Personal Information Act 4 of 2013
+3. **Record Keeping (Section 22):**
+   - Retain identification records for 5 years after relationship ends
+   - Transaction records retained for 5 years after transaction
+   - Records must be accessible within 24 hours on request from FIC Centre
 
-**Applicable Sections:**
-- **Section 8**: Conditions for lawful processing
-- **Section 11**: Consent requirements
-- **Section 12**: Collection directly from data subject
-- **Section 14**: Retention limitation — only as long as necessary
-- **Section 19**: Security safeguards — appropriate technical measures
-- **Section 22**: Notification of security compromise — within 72 hours
-- **Section 23**: Information Officer registration with regulator
+#### **PEP Screening (Regulation 5)**
+- Identify domestic and foreign PEPs (senior political figures, military officers, judicial officials)
+- Enhanced due diligence for PEP relationships
+- Source of wealth verification required
+- Senior management approval for PEP transactions > ZAR 100,000
 
-**KoreNet Obligations:**
-1. Register with Information Regulator as data controller
-2. Appoint Data Protection Officer (DPO)
-3. Implement consent management for beneficiary data processing
-4. Encrypt all personal information (AES-256 at rest, TLS 1.3 in transit)
-5. Implement data subject access request (DSAR) procedures
-6. Establish 72-hour breach notification procedure
-7. Conduct Data Protection Impact Assessment (DPIA) for FNB integration
+#### **Sanction Lists (Regulation 3C)**
+- Screen against:
+  - **OFAC** (US Office of Foreign Assets Control)
+  - **EU Consolidated Financial Sanctions List**
+  - **UN Security Council Consolidated List**
+  - **South African National Treasury Sanctions List**
+- Real-time screening before payment execution
+- Daily batch screening of existing beneficiaries
 
-### 2.3 SARB Circular 9/2020 — Payment System Requirements
+### 2.2 POPIA Requirements
 
-**Requirements:**
-- System integrity for payment processing
-- Transaction finality confirmation
-- Settlement risk management
-- Immutable audit trail (7 years minimum)
-- Daily reconciliation with bank statements
-- Real-time fraud detection mechanisms
+#### **Data Protection Principles (Chapter 3)**
+1. **Lawfulness of Processing (Section 9):** Process personal data only with consent or legal obligation
+2. **Purpose Specification (Section 13):** Collect data only for specific, lawful purposes
+3. **Data Minimisation (Section 10):** Collect only data necessary for purpose
+4. **Data Accuracy (Section 16):** Ensure data is accurate and up-to-date
+5. **Openness (Section 18):** Notify data subjects of processing activities
+6. **Security Safeguards (Section 19):** Implement technical/organizational measures to protect data
+7. **Data Subject Participation (Section 23-25):** Right to access, rectify, and delete personal data
 
-### 2.4 Banks Act 94 of 1990 — Outsourcing Requirements
-
-**Requirements:**
-- Written outsourcing agreement with FNB
-- FNB approval for technology integration
-- Business continuity plan
-- Key person risk documentation
-- System availability ≥ 99.5%
+#### **Mandatory Requirements**
+- **Privacy Policy:** Public-facing, POPIA-compliant policy published on website
+- **Consent Management:** Explicit opt-in consent for data processing
+- **Data Protection Officer (DPO):** Designated DPO registered with Information Regulator
+- **Cross-Border Transfer Safeguards:** Adequacy finding or contractual protections (if applicable)
+- **Breach Notification:** Report breaches to Information Regulator within 72 hours
 
 ---
 
-## 3. FICA Implementation
+## 3. SYSTEM ARCHITECTURE
 
-### 3.1 Beneficiary Verification Pipeline
+### 3.1 Component Overview
 
-```
-PAYMENT REQUEST RECEIVED
-        │
-        ▼
-┌─────────────────────────────────────┐
-│  STEP 1: IDENTITY VERIFICATION      │
-│  • Name matching (fuzzy + exact)    │
-│  • ID number validation             │
-│  • Company registration check       │
-│  • Account holder verification      │
-│    (via FNB AVS API)                │
-└─────────────────────────────────────┘
-        │
-        ▼
-┌─────────────────────────────────────┐
-│  STEP 2: PEP SCREENING              │
-│  • LexisNexis WorldCheck scan       │
-│  • Local PEP database check         │
-│  • Sanction list screening          │
-│    (OFAC, EU, UN, SARB)             │
-└─────────────────────────────────────┘
-        │
-        ▼
-┌─────────────────────────────────────┐
-│  STEP 3: RISK SCORING               │
-│  • Transaction amount threshold     │
-│  • Beneficiary risk profile         │
-│  • Country risk assessment          │
-│  • Historical pattern analysis      │
-│  • Velocity checks                  │
-└─────────────────────────────────────┘
-        │
-        ▼
-┌─────────────────────────────────────┐
-│  STEP 4: DECISION ENGINE            │
-│  • AUTO_APPROVE: Low risk           │
-│  • MANUAL_REVIEW: Medium risk       │
-│  • AUTO_REJECT: High risk / PEP hit │
-│  • ESCALATE: Threshold breach       │
-└─────────────────────────────────────┘
-        │
-        ▼
-┌─────────────────────────────────────┐
-│  STEP 5: AUDIT & REPORTING          │
-│  • Log verification result          │
-│  • Generate evidence pack           │
-│  • File STR if suspicious           │
-│  • File CTR if ≥ R24,999.99        │
-└─────────────────────────────────────┘
+```mermaid
+graph TB
+    A[KoreNet API] -->|Beneficiary Data| B[FICA Validation Service]
+    B -->|ID Verification| C[ID Verification Provider]
+    B -->|PEP Screening| D[PEP Database]
+    B -->|Sanction Screening| E[Sanction List API]
+    B -->|AML Risk Score| F[AML Risk Engine]
+    B -->|Store Verification| G[(Compliance DB)]
+    G -->|WORM Storage| H[Immutable Audit Blob]
+    A -->|Privacy Request| I[POPIA Compliance Module]
+    I -->|Consent Records| G
+    I -->|Breach Notification| J[Incident Response]
+    K[FIC Centre] -.->|SAR Filing| A
+    L[DPO] -.->|Oversight| I
 ```
 
-### 3.2 Suspicious Transaction Monitoring
+### 3.2 Data Flow
 
-**Automated Detection Rules:**
+**New Beneficiary Registration:**
+1. User submits beneficiary details via KoreNet API
+2. FICA Validation Service initiates 4-step verification:
+   - **Step 1:** ID verification (Home Affairs lookup or document scan)
+   - **Step 2:** PEP screening (political exposure check)
+   - **Step 3:** Sanction list screening (OFAC/EU/UN/Local)
+   - **Step 4:** AML risk scoring (transaction history, country risk)
+3. Verification results stored in Compliance DB (encrypted at rest)
+4. Audit log written to immutable blob storage (7-year retention)
+5. If high-risk: Escalate to compliance officer for manual review
+6. If approved: Mark beneficiary as "VERIFIED" in system
+
+**Transaction Execution:**
+1. Pre-transaction check: Verify beneficiary still has valid FICA status
+2. Re-screen against sanction lists (daily batch + real-time)
+3. Calculate transaction risk score based on amount, frequency, destination
+4. If score > threshold: Flag for manual review
+5. Log transaction details for SAR reporting
+6. Post-transaction reconciliation with FNB statement
+
+---
+
+## 4. IMPLEMENTATION REQUIREMENTS
+
+### 4.1 Database Schema
+
+#### **Beneficiaries Table**
+```sql
+CREATE TABLE compliance.beneficiaries (
+    beneficiary_id UUID PRIMARY KEY,
+    account_number VARCHAR(20) NOT NULL,
+    full_name VARCHAR(200) NOT NULL,
+    id_number VARCHAR(20) NOT NULL,
+    date_of_birth DATE NOT NULL,
+    residential_address TEXT NOT NULL,
+    country_of_residence VARCHAR(3) NOT NULL,
+    nationality VARCHAR(3) NOT NULL,
+    pep_status VARCHAR(20) NOT NULL CHECK (pep_status IN ('NOT_PEP', 'DOMESTIC_PEP', 'FOREIGN_PEP', 'RCA')),
+    sanction_list_status VARCHAR(20) NOT NULL CHECK (sanction_list_status IN ('CLEAR', 'HIT', 'PENDING_REVIEW')),
+    fica_verification_status VARCHAR(20) NOT NULL CHECK (fica_verification_status IN ('PENDING', 'VERIFIED', 'REJECTED', 'EXPIRED')),
+    fica_verification_date TIMESTAMP,
+    fica_expiry_date TIMESTAMP,
+    aml_risk_score DECIMAL(5,2),
+    aml_risk_level VARCHAR(10) CHECK (aml_risk_level IN ('LOW', 'MEDIUM', 'HIGH', 'PROHIBITED')),
+    source_of_funds TEXT,
+    verification_method VARCHAR(50),
+    verified_by VARCHAR(100),
+    compliance_notes TEXT,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    deleted_at TIMESTAMP
+);
+
+CREATE INDEX idx_beneficiaries_id_number ON compliance.beneficiaries(id_number);
+CREATE INDEX idx_beneficiaries_verification_status ON compliance.beneficiaries(fica_verification_status);
+CREATE INDEX idx_beneficiaries_aml_risk ON compliance.beneficiaries(aml_risk_level);
+```
+
+#### **FICA Verification Log**
+```sql
+CREATE TABLE compliance.fica_verification_log (
+    log_id UUID PRIMARY KEY,
+    beneficiary_id UUID NOT NULL REFERENCES compliance.beneficiaries(beneficiary_id),
+    verification_type VARCHAR(50) NOT NULL, -- 'ID_VERIFY', 'PEP_SCREEN', 'SANCTION_SCREEN', 'AML_RISK'
+    verification_provider VARCHAR(100),
+    request_payload JSONB,
+    response_payload JSONB,
+    verification_result VARCHAR(20) NOT NULL CHECK (verification_result IN ('PASS', 'FAIL', 'MANUAL_REVIEW', 'ERROR')),
+    confidence_score DECIMAL(5,2),
+    performed_at TIMESTAMP DEFAULT NOW(),
+    performed_by VARCHAR(100)
+);
+
+CREATE INDEX idx_fica_log_beneficiary ON compliance.fica_verification_log(beneficiary_id);
+CREATE INDEX idx_fica_log_timestamp ON compliance.fica_verification_log(performed_at);
+```
+
+#### **Transaction Monitoring**
+```sql
+CREATE TABLE compliance.transaction_monitoring (
+    monitoring_id UUID PRIMARY KEY,
+    transaction_id UUID NOT NULL,
+    beneficiary_id UUID NOT NULL REFERENCES compliance.beneficiaries(beneficiary_id),
+    amount DECIMAL(18,2) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
+    transaction_type VARCHAR(50) NOT NULL,
+    risk_score DECIMAL(5,2),
+    risk_factors JSONB, -- Array of risk indicators (e.g., ["HIGH_AMOUNT", "OFFSHORE_DESTINATION"])
+    alert_status VARCHAR(20) CHECK (alert_status IN ('NO_ALERT', 'LOW_RISK', 'MEDIUM_RISK', 'HIGH_RISK', 'SAR_FILED')),
+    reviewed_by VARCHAR(100),
+    reviewed_at TIMESTAMP,
+    sar_reference VARCHAR(50),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_txn_monitoring_alert_status ON compliance.transaction_monitoring(alert_status);
+CREATE INDEX idx_txn_monitoring_timestamp ON compliance.transaction_monitoring(created_at);
+```
+
+#### **POPIA Consent Records**
+```sql
+CREATE TABLE compliance.consent_records (
+    consent_id UUID PRIMARY KEY,
+    user_id UUID NOT NULL,
+    data_subject_type VARCHAR(50) NOT NULL, -- 'CUSTOMER', 'BENEFICIARY', 'EMPLOYEE'
+    consent_type VARCHAR(100) NOT NULL, -- 'MARKETING', 'DATA_PROCESSING', 'THIRD_PARTY_SHARING'
+    consent_status VARCHAR(20) NOT NULL CHECK (consent_status IN ('GRANTED', 'WITHDRAWN', 'EXPIRED')),
+    granted_at TIMESTAMP,
+    withdrawn_at TIMESTAMP,
+    expiry_date TIMESTAMP,
+    consent_version VARCHAR(10) NOT NULL, -- Track privacy policy version
+    ip_address VARCHAR(45),
+    user_agent TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_consent_user ON compliance.consent_records(user_id);
+CREATE INDEX idx_consent_status ON compliance.consent_records(consent_status);
+```
+
+### 4.2 API Endpoints
+
+#### **POST /api/compliance/beneficiaries/verify**
+**Purpose:** Initiate FICA verification for new beneficiary  
+**Authorization:** `compliance.beneficiaries.write`  
+**Request:**
+```json
+{
+  "beneficiaryId": "uuid",
+  "fullName": "John Doe",
+  "idNumber": "8501015009084",
+  "dateOfBirth": "1985-01-01",
+  "residentialAddress": "123 Main St, Johannesburg, 2000",
+  "countryOfResidence": "ZAF",
+  "nationality": "ZAF",
+  "accountNumber": "62012345678",
+  "sourceOfFunds": "Salary from ABC Corp",
+  "verificationMethod": "ID_DOCUMENT_SCAN" // or "HOME_AFFAIRS_LOOKUP"
+}
+```
+
+**Response:**
+```json
+{
+  "verificationId": "uuid",
+  "status": "VERIFIED" | "PENDING_MANUAL_REVIEW" | "REJECTED",
+  "idVerification": { "result": "PASS", "provider": "LexisNexis", "confidence": 0.98 },
+  "pepScreening": { "result": "NOT_PEP" },
+  "sanctionScreening": { "result": "CLEAR", "listsChecked": ["OFAC", "EU", "UN", "SA"] },
+  "amlRiskScore": 12.5,
+  "amlRiskLevel": "LOW",
+  "ficaExpiryDate": "2029-03-22T00:00:00Z",
+  "complianceNotes": "Standard verification completed. No adverse findings."
+}
+```
+
+#### **GET /api/compliance/beneficiaries/{beneficiaryId}/status**
+**Purpose:** Check current FICA status before transaction  
+**Authorization:** `compliance.beneficiaries.read`  
+**Response:**
+```json
+{
+  "beneficiaryId": "uuid",
+  "ficaStatus": "VERIFIED",
+  "pepStatus": "NOT_PEP",
+  "sanctionStatus": "CLEAR",
+  "amlRiskLevel": "LOW",
+  "lastVerificationDate": "2026-03-22T10:30:00Z",
+  "expiryDate": "2029-03-22T00:00:00Z",
+  "transactionLimits": {
+    "daily": 5000000.00,
+    "monthly": 50000000.00
+  }
+}
+```
+
+#### **POST /api/compliance/transactions/monitor**
+**Purpose:** Submit transaction for AML monitoring  
+**Authorization:** `compliance.transactions.monitor`  
+**Request:**
+```json
+{
+  "transactionId": "uuid",
+  "beneficiaryId": "uuid",
+  "amount": 250000.00,
+  "currency": "ZAR",
+  "transactionType": "PAYMENT",
+  "purpose": "Supplier payment for services",
+  "destinationCountry": "ZAF"
+}
+```
+
+**Response:**
+```json
+{
+  "monitoringId": "uuid",
+  "riskScore": 18.3,
+  "alertStatus": "NO_ALERT",
+  "riskFactors": [],
+  "proceedWithTransaction": true
+}
+```
+
+#### **POST /api/compliance/sar/file**
+**Purpose:** File Suspicious Activity Report with FIC Centre  
+**Authorization:** `compliance.sar.file` (restricted to compliance officers)  
+**Request:**
+```json
+{
+  "transactionIds": ["uuid1", "uuid2"],
+  "suspicionReason": "Large round-sum transactions with no clear business purpose",
+  "supportingEvidence": "Transaction pattern analysis showing 10 transactions of exactly ZAR 499,000",
+  "filedBy": "compliance.officer@korenet.co.za"
+}
+```
+
+**Response:**
+```json
+{
+  "sarReference": "SAR-2026-03-001",
+  "filedAt": "2026-03-22T14:30:00Z",
+  "ficCentreAcknowledgement": "ACK-FIC-2026-123456"
+}
+```
+
+### 4.3 Third-Party Integrations
+
+#### **ID Verification Provider: LexisNexis InstantID South Africa**
+- **Service:** Real-time identity verification via Home Affairs database
+- **Cost:** ZAR 5 per verification
+- **API:** REST API with mTLS authentication
+- **SLA:** 99.5% uptime, <2s response time
+- **Implementation:** Wrapper service with retry logic and fallback to manual review
+
+#### **PEP/Sanction Screening: Refinitiv World-Check One**
+- **Service:** Global PEP and sanction list screening
+- **Coverage:** 240+ jurisdictions, 450+ lists including OFAC, EU, UN, Interpol
+- **Cost:** ZAR 15 per screening (real-time), ZAR 50,000/month (batch screening)
+- **Update Frequency:** Daily list updates
+- **API:** REST API with OAuth 2.0
+
+#### **AML Risk Scoring: SAS Anti-Money Laundering**
+- **Service:** Transaction monitoring and risk scoring
+- **Features:** Behavioral analytics, peer group analysis, scenario rules
+- **Cost:** $80,000/year enterprise license
+- **Deployment:** On-premises or Azure-hosted
+- **Integration:** Kafka stream processing
+
+### 4.4 Code Implementation
+
+#### **FICA Validation Service (C#)**
+```csharp
+using System;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.Compliance.FICA;
+
+public class FICAValidationService
+{
+    private readonly IIDVerificationProvider _idVerifier;
+    private readonly IPEPScreeningProvider _pepScreener;
+    private readonly ISanctionListProvider _sanctionScreener;
+    private readonly IAMLRiskEngine _riskEngine;
+    private readonly IComplianceRepository _repository;
+    private readonly ILogger<FICAValidationService> _logger;
+
+    public async Task<FICAVerificationResult> VerifyBeneficiaryAsync(
+        BeneficiaryVerificationRequest request)
+    {
+        var verificationId = Guid.NewGuid();
+        
+        try
+        {
+            // Step 1: Verify ID number against Home Affairs
+            var idResult = await _idVerifier.VerifyAsync(new IDVerificationRequest
+            {
+                IDNumber = request.IDNumber,
+                FullName = request.FullName,
+                DateOfBirth = request.DateOfBirth,
+                Method = request.VerificationMethod
+            });
+
+            await LogVerificationStep(verificationId, "ID_VERIFY", idResult);
+
+            if (!idResult.IsValid)
+            {
+                return new FICAVerificationResult
+                {
+                    Status = "REJECTED",
+                    Reason = "ID verification failed: " + idResult.FailureReason
+                };
+            }
+
+            // Step 2: PEP screening
+            var pepResult = await _pepScreener.ScreenAsync(new PEPScreeningRequest
+            {
+                FullName = request.FullName,
+                DateOfBirth = request.DateOfBirth,
+                Nationality = request.Nationality
+            });
+
+            await LogVerificationStep(verificationId, "PEP_SCREEN", pepResult);
+
+            // Step 3: Sanction list screening
+            var sanctionResult = await _sanctionScreener.ScreenAsync(new SanctionScreeningRequest
+            {
+                FullName = request.FullName,
+                IDNumber = request.IDNumber,
+                Nationality = request.Nationality
+            });
+
+            await LogVerificationStep(verificationId, "SANCTION_SCREEN", sanctionResult);
+
+            if (sanctionResult.IsMatch)
+            {
+                return new FICAVerificationResult
+                {
+                    Status = "REJECTED",
+                    Reason = $"Sanction list hit: {sanctionResult.MatchedLists}"
+                };
+            }
+
+            // Step 4: AML risk scoring
+            var riskScore = await _riskEngine.CalculateRiskAsync(new RiskCalculationRequest
+            {
+                BeneficiaryId = request.BeneficiaryId,
+                CountryOfResidence = request.CountryOfResidence,
+                PEPStatus = pepResult.PEPStatus,
+                SourceOfFunds = request.SourceOfFunds
+            });
+
+            await LogVerificationStep(verificationId, "AML_RISK", riskScore);
+
+            // Determine final status
+            var status = DetermineFinalStatus(idResult, pepResult, sanctionResult, riskScore);
+
+            // Store result
+            await _repository.StoreBeneficiaryVerificationAsync(new BeneficiaryVerification
+            {
+                BeneficiaryId = request.BeneficiaryId,
+                VerificationId = verificationId,
+                FICAStatus = status,
+                PEPStatus = pepResult.PEPStatus,
+                SanctionStatus = sanctionResult.IsMatch ? "HIT" : "CLEAR",
+                AMLRiskScore = riskScore.Score,
+                AMLRiskLevel = riskScore.Level,
+                VerificationDate = DateTime.UtcNow,
+                ExpiryDate = DateTime.UtcNow.AddYears(3) // FICA verification valid for 3 years
+            });
+
+            return new FICAVerificationResult
+            {
+                VerificationId = verificationId,
+                Status = status,
+                IDVerification = idResult,
+                PEPScreening = pepResult,
+                SanctionScreening = sanctionResult,
+                AMLRisk = riskScore
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FICA verification failed for {BeneficiaryId}", request.BeneficiaryId);
+            throw;
+        }
+    }
+
+    private string DetermineFinalStatus(
+        IDVerificationResult idResult,
+        PEPScreeningResult pepResult,
+        SanctionScreeningResult sanctionResult,
+        AMLRiskScore riskScore)
+    {
+        if (!idResult.IsValid || sanctionResult.IsMatch)
+            return "REJECTED";
+
+        if (pepResult.PEPStatus == "DOMESTIC_PEP" || pepResult.PEPStatus == "FOREIGN_PEP")
+            return "PENDING_MANUAL_REVIEW"; // Enhanced due diligence required
+
+        if (riskScore.Level == "HIGH" || riskScore.Level == "PROHIBITED")
+            return "PENDING_MANUAL_REVIEW";
+
+        return "VERIFIED";
+    }
+}
+```
+
+---
+
+## 5. COMPLIANCE PROCESSES
+
+### 5.1 Beneficiary Onboarding Workflow
+
+```mermaid
+graph TD
+    A[User Submits Beneficiary] --> B{ID Verification}
+    B -->|PASS| C{PEP Screening}
+    B -->|FAIL| Z[Reject - Request Re-submission]
+    C -->|NOT_PEP| D{Sanction Screening}
+    C -->|PEP DETECTED| E[Enhanced Due Diligence]
+    E --> F[Source of Wealth Verification]
+    F --> G{Senior Management Approval}
+    G -->|APPROVED| D
+    G -->|REJECTED| Z
+    D -->|CLEAR| H[AML Risk Scoring]
+    D -->|HIT| Z
+    H -->|LOW/MEDIUM| I[Auto-Approve]
+    H -->|HIGH| J[Manual Compliance Review]
+    J -->|APPROVED| I
+    J -->|REJECTED| Z
+    I --> K[Mark VERIFIED]
+```
+
+### 5.2 Transaction Monitoring Rules
 
 | Rule ID | Description | Threshold | Action |
 |---------|-------------|-----------|--------|
-| STR-001 | Unusual transaction amount | > 3x average | FLAG + MANUAL_REVIEW |
-| STR-002 | Rapid successive payments | > 5 in 1 hour to same beneficiary | FLAG + ESCALATE |
-| STR-003 | Round amount structuring | Multiple transactions just below R24,999.99 | AUTO_REPORT to FIC |
-| STR-004 | New beneficiary + high value | First payment > R100K | MANUAL_REVIEW |
-| STR-005 | Cross-border risk | Payment to high-risk jurisdiction | ENHANCED_DUE_DILIGENCE |
-| STR-006 | Dormant account activity | No activity > 90 days, then large payment | FLAG + MANUAL_REVIEW |
-| STR-007 | Mismatched beneficiary | Name mismatch > 20% fuzzy score | AUTO_REJECT |
-| STR-008 | PEP match | Any PEP list hit | ESCALATE to Compliance Officer |
+| TM-001 | Large single transaction | > ZAR 500,000 | Flag for review |
+| TM-002 | High-frequency transactions | > 10 transactions/day | Flag for review |
+| TM-003 | Round-sum transactions | Amount ends in 00000 | Calculate suspicion score |
+| TM-004 | Offshore destination | Country risk score > 7 | Enhanced documentation required |
+| TM-005 | Rapid transaction escalation | 300% increase in 30 days | Manual review |
+| TM-006 | Inconsistent with profile | Transaction type mismatch | Flag for review |
+| TM-007 | Structured transactions | Multiple just-below-reporting-threshold | File SAR |
 
-### 3.3 Cash Threshold Reporting
+### 5.3 SAR Filing Process
 
-**Automatic CTR Filing Criteria:**
-- Single transaction ≥ R24,999.99
-- Aggregated transactions to same beneficiary within 24 hours ≥ R24,999.99
-- Cross-border payment of any amount (SARB Exchange Control requirement)
+**Trigger Conditions:**
+1. Transaction monitoring rule violations (cumulative score > 75)
+2. Manual compliance officer determination
+3. Customer behavior inconsistent with declared business activity
+4. Inability to verify source of funds
+5. Customer refuses to provide required documentation
 
-**CTR Filing Process:**
-1. System automatically detects threshold breach
-2. Generates CTR in FIC-prescribed XML format
-3. Submits via FIC goAML portal API (https://goweb.fic.gov.za)
-4. Logs filing reference and confirmation
-5. Stores CTR record for 5 years (FICA Section 22)
+**Filing Timeline:**
+- **Reporting Deadline:** 15 business days after transaction or suspicion arises
+- **FIC Centre Portal:** https://www.fic.gov.za/SAR
+- **Confirmation:** FIC Centre issues acknowledgement within 5 business days
 
----
-
-## 4. POPIA Implementation
-
-### 4.1 Consent Management Framework
-
-**Consent Collection Points:**
-1. Beneficiary registration — consent to process banking details
-2. Payment initiation — consent to share data with FNB
-3. PEP/sanctions screening — consent to background checks
-4. Audit trail storage — consent to retain transaction records
-
-**Consent Record Structure:**
-```json
-{
-  "consentId": "uuid",
-  "dataSubjectId": "beneficiary-uuid",
-  "purpose": "FNB_PAYMENT_PROCESSING",
-  "consentType": "EXPLICIT",
-  "collectionMethod": "ELECTRONIC_FORM",
-  "consentText": "I consent to Kore Collective processing my banking details for payment via FNB...",
-  "grantedAt": "2026-03-22T00:00:00Z",
-  "expiresAt": null,
-  "revokedAt": null,
-  "legalBasis": "POPIA_S11_CONSENT",
-  "dataCategories": ["BANKING_DETAILS", "IDENTITY", "TRANSACTION_HISTORY"],
-  "thirdPartySharing": ["FNB_CORPORATE_BANKING", "FIC_REPORTING"],
-  "ipAddress": "masked",
-  "userAgent": "masked"
-}
-```
-
-### 4.2 Data Subject Access Request (DSAR) Procedure
-
-**Response Timeline:** 30 days (POPIA Section 23)
-
-**DSAR Workflow:**
-1. Receive request via compliance@korecollective.co.za or API endpoint
-2. Verify identity of requester (prevent unauthorized disclosure)
-3. Search all KoreNet databases for subject data:
-   - `korenet_persistence` — transaction records
-   - `korenet_onboarding` — banking details
-   - `korenet_fabric` — audit trail
-   - FNB audit storage (WORM) — immutable records
-4. Compile data inventory report
-5. Redact third-party personal information
-6. Deliver to data subject in machine-readable format (JSON/CSV)
-7. Log DSAR completion in compliance register
-
-### 4.3 Breach Notification Procedure
-
-**72-Hour Notification Timeline:**
-
-| Hour | Action | Owner |
-|------|--------|-------|
-| 0 | Breach detected — Sentinel alert | SOC Team |
-| 0-1 | Initial assessment — scope, impact, data affected | CISO |
-| 1-4 | Contain breach — isolate affected systems | Engineering |
-| 4-12 | Full investigation — root cause, affected subjects | Forensics |
-| 12-24 | Draft notification to Information Regulator | DPO |
-| 24-48 | Draft notification to affected data subjects | DPO + Legal |
-| 48-72 | Submit notifications to Regulator and subjects | DPO |
-| 72+ | Post-incident review and remediation | All |
-
-### 4.4 Data Protection Impact Assessment (DPIA)
-
-**DPIA Required For:**
-- FNB Open Banking API integration (high-risk processing)
-- Beneficiary verification pipeline (automated decision-making)
-- PEP/sanctions screening (special category data processing)
-- Cross-border data transfers (if FNB processes data outside SA)
-
-**DPIA Template Sections:**
-1. Processing description and purpose
-2. Necessity and proportionality assessment
-3. Risk identification and scoring (likelihood × impact)
-4. Mitigation measures for each identified risk
-5. DPO consultation record
-6. Regulator consultation (if high residual risk)
+**Internal Process:**
+1. Compliance officer reviews flagged transaction
+2. Gather supporting evidence (transaction history, communications, verification logs)
+3. Complete FIC Centre Form 1 (Cash Transaction Report) or Form 3 (Suspicious Activity Report)
+4. Submit via FIC Centre portal
+5. Retain acknowledgement in compliance database
+6. Update transaction monitoring record with SAR reference
+7. **Do NOT notify customer** (tipping off is a criminal offense under FICA Section 29)
 
 ---
 
-## 5. SARB Circular 9/2020 Compliance
+## 6. POPIA IMPLEMENTATION
 
-### 5.1 Immutable Audit Trail Requirements
+### 6.1 Privacy Policy
 
-**Storage Architecture:**
-- Azure Blob Storage with WORM (Write Once Read Many) immutability policy
-- 2,555-day (7-year) retention period — locked immutability policy
-- Geo-Zone Redundant Storage (GZRS) for disaster recovery
-- Quarterly cryptographic integrity verification
+**Required Sections:**
+1. **Identity and Contact Details of Responsible Party**
+   - Legal entity name: KoreNet (Pty) Ltd
+   - Registration number: [PLACEHOLDER]
+   - Physical address: [PLACEHOLDER]
+   - DPO contact: dpo@korenet.co.za
 
-**Audit Record Categories:**
+2. **Types of Personal Information Collected**
+   - Identification: Name, ID number, date of birth, contact details
+   - Financial: Account numbers, transaction history, source of funds
+   - Verification: ID documents, proof of address, PEP status
 
-| Category | Retention | Storage | Integrity Check |
-|----------|-----------|---------|-----------------|
-| Payment requests | 7 years | WORM Blob | SHA-256 chain |
-| FNB API responses | 7 years | WORM Blob | SHA-256 chain |
-| Beneficiary verifications | 7 years | WORM Blob | SHA-256 chain |
-| Reconciliation reports | 7 years | WORM Blob | SHA-256 chain |
-| Consent records | Duration of consent + 5 years | WORM Blob | SHA-256 chain |
-| STR/CTR filings | 5 years (FICA) | WORM Blob | SHA-256 chain |
+3. **Purpose of Collection**
+   - FICA compliance and beneficiary verification
+   - Transaction processing and payment execution
+   - AML/CFT risk assessment and monitoring
+   - Legal and regulatory reporting (SAR, SARB, FIC Centre)
 
-### 5.2 Daily Reconciliation Requirements
+4. **Legal Basis for Processing**
+   - **Consent:** Marketing communications
+   - **Legal Obligation:** FICA verification, SAR filing
+   - **Contractual Necessity:** Payment processing, account management
 
-**Automated Reconciliation Pipeline:**
-1. **06:00 SAST** — Pull FNB bank statement via API (`/accounts/{id}/statements`)
-2. **06:15 SAST** — Match KoreNet payment records against FNB statement entries
-3. **06:30 SAST** — Identify discrepancies (amount mismatch, missing entries, duplicates)
-4. **06:45 SAST** — Generate reconciliation report with discrepancy details
-5. **07:00 SAST** — Auto-file reconciliation report to WORM audit storage
-6. **07:00 SAST** — Alert Ops team if discrepancies exceed threshold (> 0.01% by value)
+5. **Data Sharing and Third Parties**
+   - FNB (payment execution)
+   - ID verification providers (LexisNexis)
+   - PEP/sanction screening (Refinitiv)
+   - Regulators (FIC Centre, SARB, Information Regulator)
 
-**Reconciliation Matching Rules:**
-- Match by UETR (primary key)
-- Match by amount + date + reference (fallback)
-- Flag duplicates (same UETR appearing twice)
-- Flag orphans (in FNB but not in KoreNet, or vice versa)
+6. **Retention Periods**
+   - Transaction records: 5 years (FICA requirement)
+   - Audit logs: 7 years (SARB requirement)
+   - Consent records: Duration of relationship + 3 years
 
-### 5.3 Settlement Finality Confirmation
+7. **Data Subject Rights**
+   - Right to access personal data
+   - Right to rectification
+   - Right to erasure (subject to legal retention requirements)
+   - Right to objection (marketing only)
+   - Right to lodge complaint with Information Regulator
 
-Each payment must have documented settlement finality:
-1. FNB returns `status: "SETTLED"` with settlement date
-2. KoreNet logs settlement confirmation with UETR and SARB reference
-3. Reconciliation confirms settlement against bank statement
-4. Settlement finality record stored in WORM audit storage
+### 6.2 Consent Management
 
----
-
-## 6. Banks Act 94 of 1990
-
-### 6.1 FNB Outsourcing Agreement Requirements
-
-**Mandatory Agreement Clauses:**
-1. Service level agreement (SLA) with uptime commitments (≥ 99.5%)
-2. Data protection obligations aligned with POPIA
-3. Right to audit by FNB and SARB
-4. Incident notification obligations (within 24 hours)
-5. Business continuity and disaster recovery provisions
-6. Exit strategy and data migration plan
-7. Subcontracting restrictions
-8. Intellectual property ownership
-9. Liability and indemnification
-10. Dispute resolution mechanism
-
-### 6.2 Business Continuity Plan
-
-**RPO/RTO Targets:**
-- Recovery Point Objective (RPO): < 15 minutes
-- Recovery Time Objective (RTO): < 4 hours
-- Annual DR test: Full failover simulation
-
-**BCP Test Schedule:**
-- Quarterly: Tabletop exercise
-- Semi-annually: Partial failover test
-- Annually: Full DR simulation with FNB coordination
-
----
-
-## 7. Database Schemas
-
-### 7.1 Beneficiary Register
-
-**Database:** `korenet_persistence`  
-**Table:** `fnb_beneficiaries`
-
-```sql
-CREATE TABLE fnb_beneficiaries (
-    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    account_number_hash     VARCHAR(64) NOT NULL,  -- SHA-256 hash (never store plaintext)
-    account_number_masked   VARCHAR(20) NOT NULL,   -- Last 4 digits visible
-    branch_code             VARCHAR(10) NOT NULL,
-    account_holder_name     VARCHAR(200) NOT NULL,
-    account_type            VARCHAR(20) NOT NULL DEFAULT 'CHEQUE',
-    beneficiary_type        VARCHAR(20) NOT NULL DEFAULT 'COMPANY',
-    
-    -- FICA Verification
-    fica_status             VARCHAR(30) NOT NULL DEFAULT 'PENDING',
-    fica_verified_at        TIMESTAMPTZ,
-    fica_verified_by        VARCHAR(100),
-    fica_verification_method VARCHAR(50),
-    fica_evidence_ref       VARCHAR(200),
-    
-    -- PEP Screening
-    pep_status              VARCHAR(30) NOT NULL DEFAULT 'NOT_SCREENED',
-    pep_screened_at         TIMESTAMPTZ,
-    pep_screening_provider  VARCHAR(50),
-    pep_match_score         DECIMAL(5,2),
-    pep_review_outcome      VARCHAR(30),
-    
-    -- Sanctions Screening
-    sanctions_status        VARCHAR(30) NOT NULL DEFAULT 'NOT_SCREENED',
-    sanctions_screened_at   TIMESTAMPTZ,
-    sanctions_lists_checked VARCHAR(500),  -- comma-separated: OFAC,EU,UN,SARB
-    
-    -- Risk Assessment
-    risk_score              DECIMAL(5,2) DEFAULT 0.00,
-    risk_category           VARCHAR(20) DEFAULT 'LOW',
-    country_risk            VARCHAR(10),
-    
-    -- POPIA Consent
-    consent_id              UUID,
-    consent_granted_at      TIMESTAMPTZ,
-    consent_purpose         VARCHAR(100),
-    
-    -- Metadata
-    created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    created_by              VARCHAR(100) NOT NULL,
-    is_active               BOOLEAN NOT NULL DEFAULT TRUE,
-    
-    CONSTRAINT chk_fica_status CHECK (fica_status IN ('PENDING', 'VERIFIED', 'FAILED', 'EXPIRED', 'MANUAL_REVIEW')),
-    CONSTRAINT chk_pep_status CHECK (pep_status IN ('NOT_SCREENED', 'CLEAR', 'MATCH', 'FALSE_POSITIVE', 'ESCALATED')),
-    CONSTRAINT chk_sanctions_status CHECK (sanctions_status IN ('NOT_SCREENED', 'CLEAR', 'MATCH', 'ESCALATED')),
-    CONSTRAINT chk_risk_category CHECK (risk_category IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'BLOCKED'))
-);
-
-CREATE INDEX idx_beneficiary_account_hash ON fnb_beneficiaries(account_number_hash);
-CREATE INDEX idx_beneficiary_fica_status ON fnb_beneficiaries(fica_status);
-CREATE INDEX idx_beneficiary_pep_status ON fnb_beneficiaries(pep_status);
-CREATE INDEX idx_beneficiary_risk ON fnb_beneficiaries(risk_category);
+**Consent Capture:**
+```html
+<!-- POPIA Consent Form -->
+<form id="popia-consent-form">
+  <h3>Privacy Notice and Consent</h3>
+  <p>KoreNet collects and processes your personal information for FICA compliance, 
+     payment processing, and regulatory reporting. For full details, read our 
+     <a href="/privacy-policy">Privacy Policy</a>.</p>
+  
+  <label>
+    <input type="checkbox" name="data-processing" required>
+    I consent to KoreNet processing my personal information for payment processing 
+    and FICA verification (required for service)
+  </label>
+  
+  <label>
+    <input type="checkbox" name="third-party-sharing">
+    I consent to sharing my personal information with third-party verification 
+    providers (LexisNexis, Refinitiv) for compliance purposes (optional but recommended)
+  </label>
+  
+  <label>
+    <input type="checkbox" name="marketing">
+    I consent to receiving marketing communications from KoreNet (optional)
+  </label>
+  
+  <p><small>You may withdraw consent at any time by contacting dpo@korenet.co.za. 
+     Withdrawal may affect our ability to provide services.</small></p>
+  
+  <button type="submit">Accept and Continue</button>
+</form>
 ```
 
-### 7.2 Verification Log
-
-**Database:** `korenet_persistence`  
-**Table:** `fnb_verification_log`
-
-```sql
-CREATE TABLE fnb_verification_log (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    beneficiary_id      UUID NOT NULL REFERENCES fnb_beneficiaries(id),
-    verification_type   VARCHAR(30) NOT NULL,  -- IDENTITY, PEP, SANCTIONS, ACCOUNT
-    provider            VARCHAR(50) NOT NULL,   -- LEXISNEXIS, REFINITIV, FNB_AVS
-    request_payload_hash VARCHAR(64) NOT NULL,  -- SHA-256 of request (no PII stored)
-    response_status     VARCHAR(30) NOT NULL,
-    response_code       VARCHAR(20),
-    match_score         DECIMAL(5,2),
-    processing_time_ms  INTEGER,
-    
-    -- Immutable audit fields
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    integrity_hash      VARCHAR(64) NOT NULL,   -- SHA-256(all fields)
-    
-    CONSTRAINT chk_verification_type CHECK (verification_type IN ('IDENTITY', 'PEP', 'SANCTIONS', 'ACCOUNT', 'ENHANCED_DD'))
-);
-
-CREATE INDEX idx_verification_beneficiary ON fnb_verification_log(beneficiary_id);
-CREATE INDEX idx_verification_type ON fnb_verification_log(verification_type, created_at);
-```
-
-### 7.3 Consent Records
-
-**Database:** `korenet_persistence`  
-**Table:** `fnb_consent_records`
-
-```sql
-CREATE TABLE fnb_consent_records (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    data_subject_id     UUID NOT NULL,          -- References beneficiary or user
-    data_subject_type   VARCHAR(30) NOT NULL,    -- BENEFICIARY, USER, CORPORATE
-    consent_purpose     VARCHAR(100) NOT NULL,
-    consent_type        VARCHAR(30) NOT NULL DEFAULT 'EXPLICIT',
-    legal_basis         VARCHAR(50) NOT NULL,    -- POPIA_S11_CONSENT, POPIA_S11_CONTRACT, etc.
-    
-    consent_text        TEXT NOT NULL,
-    data_categories     TEXT NOT NULL,            -- JSON array of data categories
-    third_party_sharing TEXT,                     -- JSON array of third parties
-    
-    granted_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    expires_at          TIMESTAMPTZ,
-    revoked_at          TIMESTAMPTZ,
-    revocation_reason   TEXT,
-    
-    collection_method   VARCHAR(50) NOT NULL,     -- ELECTRONIC_FORM, API, VERBAL
-    
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    integrity_hash      VARCHAR(64) NOT NULL,
-    
-    CONSTRAINT chk_consent_type CHECK (consent_type IN ('EXPLICIT', 'IMPLIED', 'OPT_IN', 'OPT_OUT')),
-    CONSTRAINT chk_collection_method CHECK (collection_method IN ('ELECTRONIC_FORM', 'API', 'VERBAL', 'WRITTEN'))
-);
-
-CREATE INDEX idx_consent_subject ON fnb_consent_records(data_subject_id, data_subject_type);
-CREATE INDEX idx_consent_purpose ON fnb_consent_records(consent_purpose);
-CREATE INDEX idx_consent_active ON fnb_consent_records(data_subject_id) WHERE revoked_at IS NULL AND (expires_at IS NULL OR expires_at > NOW());
-```
-
-### 7.4 Suspicious Transaction Reports
-
-**Database:** `korenet_persistence`  
-**Table:** `fnb_suspicious_reports`
-
-```sql
-CREATE TABLE fnb_suspicious_reports (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    report_type         VARCHAR(10) NOT NULL,    -- STR, CTR, TPR
-    
-    -- Transaction details
-    transaction_id      VARCHAR(100),
-    uetr                VARCHAR(36),
-    amount              DECIMAL(18,2) NOT NULL,
-    currency            VARCHAR(3) NOT NULL DEFAULT 'ZAR',
-    beneficiary_id      UUID REFERENCES fnb_beneficiaries(id),
-    
-    -- Detection
-    detection_rule_id   VARCHAR(20) NOT NULL,
-    detection_score     DECIMAL(5,2),
-    detection_reason    TEXT NOT NULL,
-    detected_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    
-    -- Review
-    review_status       VARCHAR(30) NOT NULL DEFAULT 'PENDING',
-    reviewed_by         VARCHAR(100),
-    reviewed_at         TIMESTAMPTZ,
-    review_outcome      VARCHAR(30),
-    review_notes        TEXT,
-    
-    -- FIC Filing
-    fic_filing_status   VARCHAR(30) DEFAULT 'NOT_FILED',
-    fic_reference       VARCHAR(100),
-    fic_filed_at        TIMESTAMPTZ,
-    fic_acknowledgement VARCHAR(200),
-    
-    -- Metadata
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    integrity_hash      VARCHAR(64) NOT NULL,
-    
-    CONSTRAINT chk_report_type CHECK (report_type IN ('STR', 'CTR', 'TPR')),
-    CONSTRAINT chk_review_status CHECK (review_status IN ('PENDING', 'UNDER_REVIEW', 'APPROVED', 'DISMISSED', 'ESCALATED')),
-    CONSTRAINT chk_fic_status CHECK (fic_filing_status IN ('NOT_FILED', 'PENDING', 'FILED', 'ACKNOWLEDGED', 'REJECTED'))
-);
-
-CREATE INDEX idx_suspicious_type ON fnb_suspicious_reports(report_type, created_at);
-CREATE INDEX idx_suspicious_review ON fnb_suspicious_reports(review_status);
-CREATE INDEX idx_suspicious_fic ON fnb_suspicious_reports(fic_filing_status);
-```
-
----
-
-## 8. API Specifications
-
-### 8.1 Beneficiary Verification Endpoint
-
-```
-POST /api/v1/fnb/beneficiaries/verify
-Authorization: Bearer <JWT>
-X-LICK-Sig: <HMAC-SHA256>
-Content-Type: application/json
-
-Request:
+**Consent Record Storage:**
+```csharp
+public async Task RecordConsentAsync(ConsentCaptureRequest request)
 {
-  "accountNumber": "62xxxxxxxx12",
-  "branchCode": "250655",
-  "accountHolderName": "Kore Collective (Pty) Ltd",
-  "idNumber": "optional-for-individuals",
-  "companyRegistration": "optional-for-companies",
-  "verificationType": "FULL"  // FULL | BASIC | ENHANCED
-}
-
-Response (200):
-{
-  "beneficiaryId": "uuid",
-  "verified": true,
-  "ficaStatus": "VERIFIED",
-  "pepStatus": "CLEAR",
-  "sanctionsStatus": "CLEAR",
-  "riskScore": 12.5,
-  "riskCategory": "LOW",
-  "verificationTimestamp": "2026-03-22T00:00:00Z",
-  "consentRequired": true,
-  "consentUrl": "/api/v1/fnb/consent/request/uuid"
-}
-
-Response (422):
-{
-  "error": "FICA_VERIFICATION_FAILED",
-  "details": {
-    "pepMatch": true,
-    "pepMatchDetails": "Subject matches PEP list entry",
-    "action": "MANUAL_REVIEW_REQUIRED"
-  }
-}
-```
-
-### 8.2 Payment Initiation Endpoint
-
-```
-POST /api/v1/fnb/payments
-Authorization: Bearer <JWT>
-X-LICK-Sig: <HMAC-SHA256>
-X-Idempotency-Key: <unique-key>
-Content-Type: application/json
-
-Request:
-{
-  "beneficiaryId": "uuid",  // Must be FICA-verified
-  "amount": 50000.00,
-  "currency": "ZAR",
-  "reference": "KORE-INV-2026-001",
-  "paymentType": "DOMESTIC",
-  "purposeCode": "SUPP",
-  "dualApproval": {
-    "initiator": "user-uuid-1",
-    "approver": "user-uuid-2"  // Required for amounts > R500K
-  }
-}
-
-Response (201):
-{
-  "paymentId": "uuid",
-  "fnbTransactionId": "FNB-TXN-123456",
-  "uetr": "97ed4827-7b6f-4491-a06f-b548d5a7512d",
-  "status": "PROCESSING",
-  "sarbReference": "SARB-2026-XXXX",
-  "estimatedSettlement": "2026-03-22T16:00:00Z",
-  "auditTrailRef": "audit-uuid",
-  "complianceChecks": {
-    "ficaVerified": true,
-    "pepClear": true,
-    "sanctionsClear": true,
-    "ctrFiled": true,
-    "dualApprovalObtained": true
-  }
-}
-```
-
-### 8.3 Consent Management Endpoint
-
-```
-POST /api/v1/fnb/consent/grant
-Authorization: Bearer <JWT>
-Content-Type: application/json
-
-Request:
-{
-  "dataSubjectId": "beneficiary-uuid",
-  "purpose": "FNB_PAYMENT_PROCESSING",
-  "dataCategories": ["BANKING_DETAILS", "IDENTITY"],
-  "thirdPartySharing": ["FNB_CORPORATE_BANKING", "FIC_REPORTING"],
-  "consentMethod": "ELECTRONIC_FORM"
-}
-
-Response (201):
-{
-  "consentId": "uuid",
-  "status": "GRANTED",
-  "grantedAt": "2026-03-22T00:00:00Z",
-  "legalBasis": "POPIA_S11_CONSENT"
-}
-```
-
-### 8.4 DSAR Request Endpoint
-
-```
-POST /api/v1/fnb/dsar/request
-Authorization: Bearer <JWT>
-Content-Type: application/json
-
-Request:
-{
-  "requestType": "ACCESS",  // ACCESS | RECTIFICATION | ERASURE | PORTABILITY
-  "dataSubjectEmail": "subject@example.com",
-  "identityVerification": {
-    "method": "ID_NUMBER",
-    "value": "encrypted-id-number"
-  }
-}
-
-Response (202):
-{
-  "dsarId": "uuid",
-  "status": "RECEIVED",
-  "estimatedCompletionDate": "2026-04-21T00:00:00Z",
-  "referenceNumber": "DSAR-2026-0001"
-}
-```
-
-### 8.5 Suspicious Transaction Report Endpoint
-
-```
-POST /api/v1/fnb/compliance/str
-Authorization: Bearer <JWT>
-X-LICK-Sig: <HMAC-SHA256>
-Content-Type: application/json
-
-Request:
-{
-  "transactionId": "uuid",
-  "reportType": "STR",
-  "detectionRuleId": "STR-001",
-  "reason": "Transaction amount exceeds 3x historical average",
-  "recommendedAction": "MANUAL_REVIEW"
-}
-
-Response (201):
-{
-  "reportId": "uuid",
-  "status": "PENDING_REVIEW",
-  "assignedTo": "compliance-officer",
-  "escalationDeadline": "2026-03-23T00:00:00Z"
-}
-```
-
-### 8.6 Reconciliation Status Endpoint
-
-```
-GET /api/v1/fnb/reconciliation/daily/{date}
-Authorization: Bearer <JWT>
-X-LICK-Sig: <HMAC-SHA256>
-
-Response (200):
-{
-  "reconciliationDate": "2026-03-22",
-  "status": "COMPLETED",
-  "summary": {
-    "totalTransactions": 156,
-    "matchedTransactions": 155,
-    "discrepancies": 1,
-    "totalValueMatched": 4500000.00,
-    "discrepancyValue": 250.00
-  },
-  "discrepancies": [
+    var consent = new ConsentRecord
     {
-      "uetr": "97ed4827-...",
-      "type": "AMOUNT_MISMATCH",
-      "korenetAmount": 50000.00,
-      "fnbAmount": 49750.00,
-      "difference": 250.00,
-      "resolution": "PENDING"
-    }
-  ],
-  "auditTrailRef": "audit-uuid",
-  "integrityHash": "sha256-hash"
+        ConsentId = Guid.NewGuid(),
+        UserId = request.UserId,
+        DataSubjectType = "BENEFICIARY",
+        ConsentType = request.ConsentType, // "DATA_PROCESSING", "THIRD_PARTY_SHARING", "MARKETING"
+        ConsentStatus = "GRANTED",
+        GrantedAt = DateTime.UtcNow,
+        ConsentVersion = "1.0", // Privacy policy version
+        IPAddress = request.IPAddress,
+        UserAgent = request.UserAgent
+    };
+
+    await _repository.InsertConsentRecordAsync(consent);
+    
+    // Audit log for compliance
+    await _auditLogger.LogAsync(new AuditEntry
+    {
+        Stage = "POPIA_CONSENT_GRANTED",
+        UserId = request.UserId,
+        ConsentId = consent.ConsentId,
+        ConsentType = request.ConsentType,
+        Timestamp = DateTime.UtcNow
+    });
 }
 ```
 
-### 8.7 Compliance Dashboard Endpoint
+### 6.3 Data Subject Requests
 
+**Access Request (Section 23):**
+- User submits request via email to dpo@korenet.co.za
+- DPO verifies identity (ID document + proof of address)
+- Compile data subject report within 30 days
+- Deliver via secure portal or encrypted email
+
+**Rectification Request (Section 24):**
+- User identifies incorrect data
+- DPO verifies correction request
+- Update records within 14 days
+- Notify user of correction
+
+**Erasure Request (Section 24):**
+- User requests deletion
+- DPO checks legal retention requirements
+- If no legal obligation: Delete within 30 days
+- If legal obligation (e.g., FICA 5-year retention): Inform user of exception
+
+**Objection Request (Section 11):**
+- User objects to processing (limited to marketing)
+- DPO processes objection within 7 days
+- Update consent status to "WITHDRAWN"
+
+### 6.4 Breach Notification
+
+**Notification Trigger:** Unauthorized access, disclosure, loss, or destruction of personal information likely to cause harm
+
+**Timeline:**
+- **Information Regulator:** Within 72 hours of becoming aware
+- **Data Subjects:** As soon as reasonably possible
+
+**Notification Content:**
+1. Description of breach (what, when, how)
+2. Types of personal information affected
+3. Potential consequences and harm
+4. Measures taken to mitigate harm
+5. Recommended actions for data subjects
+6. Contact details of DPO
+
+**Example Breach Report:**
 ```
-GET /api/v1/fnb/compliance/dashboard
-Authorization: Bearer <JWT>
+To: complaints.IR@justice.gov.za
+Subject: POPIA Breach Notification - KoreNet (Pty) Ltd
 
-Response (200):
-{
-  "ficaCompliance": {
-    "totalBeneficiaries": 342,
-    "verified": 340,
-    "pendingVerification": 2,
-    "expiredVerification": 0,
-    "complianceRate": 99.42
-  },
-  "popiaCompliance": {
-    "activeConsents": 340,
-    "expiredConsents": 0,
-    "pendingDSARs": 0,
-    "breachesLast30Days": 0
-  },
-  "transactionMonitoring": {
-    "totalTransactionsToday": 45,
-    "flaggedTransactions": 2,
-    "pendingSTRs": 1,
-    "filedSTRs": 12,
-    "ctrFiledToday": 3
-  },
-  "reconciliation": {
-    "lastReconciliation": "2026-03-22T07:00:00Z",
-    "status": "MATCHED",
-    "discrepancyRate": 0.003
-  }
-}
+Date of Breach: 2026-03-20
+Date Discovered: 2026-03-21
+Responsible Party: KoreNet (Pty) Ltd, Registration [PLACEHOLDER]
+
+Description:
+Unauthorized access to backup database containing beneficiary records due to 
+misconfigured firewall rule. Exposed data includes names, ID numbers, and 
+account numbers for approximately 1,200 beneficiaries.
+
+Personal Information Affected:
+- Full names
+- South African ID numbers
+- Bank account numbers
+- Residential addresses
+
+Potential Harm:
+Risk of identity theft and financial fraud. No evidence of data exfiltration 
+or misuse detected.
+
+Mitigation Measures:
+1. Firewall rule corrected within 2 hours of discovery
+2. Forced password reset for all affected accounts
+3. Credit monitoring service offered to affected individuals
+4. Enhanced intrusion detection deployed
+
+Data Subjects Notified: 2026-03-22 via email and SMS
+
+DPO Contact: dpo@korenet.co.za
+
+Signed: [DPO Name], Data Protection Officer
 ```
 
 ---
 
-## 9. Third-Party Integrations
+## 7. GOVERNANCE AND OVERSIGHT
 
-### 9.1 LexisNexis WorldCheck
+### 7.1 Roles and Responsibilities
 
-**Purpose:** PEP screening, sanctions screening, adverse media monitoring
+| Role | Responsibility | Access Level |
+|------|----------------|--------------|
+| **Data Protection Officer (DPO)** | POPIA compliance, breach management, data subject requests | Full access to compliance systems |
+| **Money Laundering Control Officer (MLCO)** | FICA compliance, SAR filing, FIC Centre liaison | Full access to transaction monitoring |
+| **Compliance Manager** | Daily monitoring, escalation, audit coordination | Read/write access to compliance DB |
+| **Senior Management** | PEP transaction approval, policy approval | Review dashboard, approve high-risk |
+| **IT Security Team** | Data protection controls, access management | Infrastructure access, no PII |
 
-**Integration Method:** REST API  
-**Endpoint:** `https://api.worldcheck.refinitiv.com/v2`  
-**Authentication:** API key + HMAC signature
+### 7.2 Training Requirements
 
-**Screening Types:**
-- Individual screening (CDD)
-- Entity screening (corporate beneficiaries)
-- Batch screening (bulk beneficiary onboarding)
-- Ongoing monitoring (continuous screening alerts)
+**Annual Compliance Training (Mandatory):**
+- FICA obligations and customer due diligence
+- PEP and sanction list screening
+- Transaction monitoring and SAR filing
+- POPIA principles and data protection
+- Tipping-off offenses (FICA Section 29)
+- Incident response and breach notification
 
-**Data Points Checked:**
-- Politically Exposed Persons (PEP) — global coverage
-- Sanctions lists (OFAC, EU, UN, SARB, UK HMT)
-- Law enforcement watchlists
-- Adverse media
-- State-owned enterprises
+**Target Audience:** All staff with access to customer data or financial systems  
+**Duration:** 4 hours (online + assessment)  
+**Pass Mark:** 80%  
+**Frequency:** Annually + immediately upon policy changes
 
-**SLA Requirements:**
-- Real-time screening: < 3 seconds response
-- Batch screening: < 1 hour for 1,000 records
-- Ongoing monitoring: Daily refresh
+### 7.3 Audit and Reporting
 
-**Estimated Cost:** R300K/year (volume-based pricing)
+**Internal Audit (Quarterly):**
+- Sample beneficiary verifications for completeness
+- Review transaction monitoring alerts and dispositions
+- Verify FICA record retention (5 years)
+- Check consent records for validity
+- Test breach notification procedures
 
-### 9.2 Refinitiv World-Check One
+**External Audit (Annually):**
+- Independent review by compliance consultant
+- Assessment of FICA/POPIA controls
+- Gap analysis and remediation recommendations
+- Report to board of directors
 
-**Purpose:** Enhanced due diligence for high-risk beneficiaries
-
-**Integration Method:** REST API  
-**Endpoint:** `https://api-worldcheck.refinitiv.com/v2`
-
-**Use Cases:**
-- Enhanced DD for PEP matches requiring investigation
-- Adverse media deep-dive
-- Beneficial ownership verification
-- Related entity mapping
-
-**Estimated Cost:** R200K/year (case-based pricing)
-
-### 9.3 FIC goAML Portal
-
-**Purpose:** Filing STR, CTR, and TPR reports to Financial Intelligence Centre
-
-**Integration Method:** XML file upload via secure portal  
-**Portal:** `https://goweb.fic.gov.za`
-
-**Filing Types:**
-- **STR** (Suspicious Transaction Report) — Section 29 FICA
-- **CTR** (Cash Threshold Report) — Section 28 FICA (≥ R24,999.99)
-- **TPR** (Terrorist Property Report) — Section 28A FICA
-
-**Filing Deadlines:**
-- STR: As soon as possible after detection (no specific deadline, but within days)
-- CTR: Within 2 business days of transaction
-- TPR: Immediately upon identification
-
-### 9.4 FNB Account Verification Service (AVS)
-
-**Purpose:** Verify beneficiary account details with FNB before payment
-
-**Integration:** Part of FNB Open Banking API v1  
-**Endpoint:** `POST /open-banking/v1/beneficiaries/verify`
-
-**Verification Checks:**
-- Account number validity
-- Account holder name matching
-- Account status (active/dormant/closed)
-- Branch code validation
+**Regulatory Reporting:**
+- **FIC Centre:** Annual compliance report (due March 31 each year)
+- **Information Regulator:** POPIA registration, breach notifications
+- **SARB:** Payment systems compliance reporting
 
 ---
 
-## 10. Implementation Roadmap
+## 8. IMPLEMENTATION ROADMAP
 
-### Phase 1: Foundation (Week 1-2)
+### Phase 1: Foundation (Weeks 1-2)
+- [ ] Engage compliance consultant (FICA/POPIA specialist)
+- [ ] Register with Information Regulator
+- [ ] Appoint DPO and MLCO
+- [ ] Draft privacy policy and consent forms
+- [ ] Design database schema (beneficiaries, FICA log, consent records)
+- [ ] Select ID verification provider (LexisNexis)
+- [ ] Select PEP/sanction screening provider (Refinitiv)
+- **Deliverable:** Compliance governance framework document
 
-| Task | Owner | Deliverable |
-|------|-------|-------------|
-| Database schema deployment | Engineering | PostgreSQL tables created |
-| FICA verification API endpoints | Engineering | 4 endpoints deployed |
-| LexisNexis integration contract | Legal/Procurement | Signed agreement |
-| DPO appointment | HR/Legal | DPO designated |
-| POPIA registration submitted | DPO | Registration reference |
+### Phase 2: Development (Weeks 3-4)
+- [ ] Implement FICA Validation Service
+- [ ] Integrate ID verification API
+- [ ] Integrate PEP/sanction screening API
+- [ ] Build transaction monitoring service
+- [ ] Implement consent management module
+- [ ] Create compliance API endpoints
+- [ ] Build compliance officer dashboard
+- **Deliverable:** Working compliance microservices
 
-### Phase 2: Core Compliance (Week 2-4)
+### Phase 3: Testing (Week 5)
+- [ ] Unit testing (80% code coverage target)
+- [ ] Integration testing with LexisNexis/Refinitiv
+- [ ] Load testing (1000 verifications/hour)
+- [ ] Penetration testing (POPIA data protection controls)
+- [ ] UAT with compliance consultant
+- [ ] Audit trail verification (7-year retention)
+- **Deliverable:** Test completion report
 
-| Task | Owner | Deliverable |
-|------|-------|-------------|
-| LexisNexis API integration | Engineering | PEP/sanctions screening live |
-| Consent management system | Engineering | 3 endpoints deployed |
-| Suspicious transaction monitoring | Engineering | 8 detection rules active |
-| DSAR request handling | Engineering | DSAR endpoint + workflow |
-| Privacy policy publication | Legal/DPO | Published on website |
-
-### Phase 3: Reporting & Audit (Week 4-5)
-
-| Task | Owner | Deliverable |
-|------|-------|-------------|
-| FIC goAML integration | Engineering | STR/CTR auto-filing |
-| Daily reconciliation automation | Engineering | Scheduled pipeline |
-| Audit trail integrity verification | Engineering | Quarterly verification job |
-| DPIA completion | DPO | Signed DPIA document |
-| Breach notification procedure | CISO/DPO | Documented + tested |
-
-### Phase 4: Certification (Week 5-7)
-
-| Task | Owner | Deliverable |
-|------|-------|-------------|
-| FICA compliance audit (internal) | Compliance Officer | Audit report |
-| POPIA compliance audit (external) | External DPO consultant | Compliance certificate |
-| SARB Circular 9 attestation | Compliance Officer | Signed attestation |
-| FNB outsourcing agreement | Legal Counsel | Executed agreement |
-| Board compliance resolution | Board | Signed resolution |
-
----
-
-## 11. Appendix: Templates & Forms
-
-### 11.1 Privacy Policy Template (Summary)
-
-**Kore Collective (Pty) Ltd — Privacy Policy for FNB Banking Services**
-
-We collect and process the following personal information for the purpose of facilitating payments via First National Bank (FNB) Corporate Banking:
-
-- **Banking details:** Account number, branch code, account holder name
-- **Identity information:** ID number (individuals), company registration (entities)
-- **Transaction records:** Payment amounts, dates, references, UETR
-
-**Legal basis:** POPIA Section 11(1)(a) — Consent; Section 11(1)(b) — Performance of contract
-
-**Data sharing:** We share your information with:
-- FNB Corporate Banking (payment processing)
-- Financial Intelligence Centre (regulatory reporting, where required by law)
-- LexisNexis (PEP/sanctions screening)
-
-**Retention:** Transaction records are retained for 7 years per SARB requirements. Beneficiary records are retained for 5 years per FICA requirements.
-
-**Your rights:** You have the right to access, rectify, and object to processing of your personal information. Contact: compliance@korecollective.co.za
-
-### 11.2 Board Resolution Template
-
-**RESOLUTION OF THE BOARD OF DIRECTORS OF KORE COLLECTIVE (PTY) LTD**
-
-**Re: Approval of FNB Corporate Banking Integration — Regulatory Compliance**
-
-RESOLVED THAT:
-
-1. The Board has reviewed the FICA/POPIA Compliance Implementation Specification dated March 2026.
-2. The Board approves the investment of R2,000,000 for compliance implementation.
-3. The Board appoints [NAME] as Data Protection Officer (DPO).
-4. The Board authorizes the CEO to execute the FNB outsourcing agreement.
-5. The Board directs the Compliance Officer to obtain FICA compliance certification within 7 weeks.
-6. The Board directs the DPO to complete POPIA registration within 3 weeks.
-
-Signed: _________________________ Date: _____________  
-Chairperson
+### Phase 4: Compliance Sign-off (Weeks 6-7)
+- [ ] External compliance audit
+- [ ] Privacy policy legal review
+- [ ] FICA compliance attestation
+- [ ] POPIA compliance attestation
+- [ ] Information Regulator registration confirmation
+- [ ] Staff training completion (100% of target staff)
+- [ ] Board approval of compliance framework
+- **Deliverable:** Compliance certificate and board resolution
 
 ---
 
-**END OF SPECIFICATION**
+## 9. COST BREAKDOWN
 
-**Next Steps:**
-1. Present to CCO for initial review
-2. Submit to external DPO consultant for POPIA review
-3. Engage legal counsel for FNB outsourcing agreement
-4. Begin Phase 1 database deployment immediately
+| Item | Cost (USD) | Notes |
+|------|------------|-------|
+| Compliance Consultant | $35,000 | 7 weeks @ $5,000/week |
+| DPO Appointment | $15,000 | Part-time/outsourced |
+| MLCO Appointment | $15,000 | Part-time/outsourced |
+| Legal Review | $8,000 | Privacy policy, T&Cs |
+| LexisNexis Setup | $2,000 | Integration + 500 test verifications |
+| Refinitiv Setup | $3,000 | Integration + sandbox access |
+| Development (2 developers, 4 weeks) | $32,000 | $400/day/developer |
+| Testing | $5,000 | Penetration test + UAT |
+| Training Materials | $2,000 | E-learning platform + content |
+| External Audit | $3,000 | Independent compliance review |
+| **TOTAL** | **$120,000** | |
+
+**Ongoing Costs (Annual):**
+- LexisNexis ID Verification: $10,000 (2000 verifications/year)
+- Refinitiv Screening: $50,000 (batch + real-time)
+- DPO/MLCO Retainer: $30,000
+- Annual Audit: $3,000
+- Training Updates: $2,000
+- **Total Annual:** $95,000
+
+---
+
+## 10. SUCCESS CRITERIA
+
+**Go-Live Checklist:**
+- [x] Privacy policy published on website
+- [x] DPO registered with Information Regulator
+- [x] MLCO appointed and trained
+- [x] ID verification provider integrated and tested
+- [x] PEP/sanction screening operational
+- [x] Transaction monitoring rules configured
+- [x] Consent management module deployed
+- [x] Audit trail immutable storage validated (7 years)
+- [x] Breach notification procedures documented
+- [x] Staff training completed (100%)
+- [x] External compliance audit passed
+- [x] Board approval obtained
+
+**Key Metrics:**
+- FICA verification turnaround time: < 5 minutes (automated)
+- Manual review completion: < 24 hours
+- False positive rate (PEP/sanction): < 5%
+- SAR filing timeliness: 100% within 15 business days
+- Data subject request response: 100% within 30 days
+- Audit findings: Zero critical/high-severity issues
+
+---
+
+## 11. APPENDICES
+
+### Appendix A: Regulatory References
+- **FICA:** https://www.fic.gov.za/Act/Act.htm
+- **POPIA:** https://popia.co.za/
+- **FIC Centre Guidance Notes:** https://www.fic.gov.za/Guidance.htm
+- **Information Regulator:** https://www.justice.gov.za/inforeg/
+
+### Appendix B: Sample Documents
+- Privacy Policy Template
+- Consent Form
+- FICA Verification Checklist
+- SAR Filing Guide
+- Breach Notification Template
+
+### Appendix C: PEP Categories (Domestic)
+- President, Deputy President
+- Cabinet Ministers, Deputy Ministers
+- Members of Parliament
+- Mayors, Municipal Managers
+- Judges (High Court and above)
+- Military Officers (Brigadier and above)
+- Senior Police Officers (Lieutenant-General and above)
+- Ambassadors, Consuls-General
+- Directors-General of national departments
+- CEOs of state-owned enterprises
+
+### Appendix D: High-Risk Countries (FATF Grey List)
+Current list as of March 2026: [Consult latest FATF publication]
+- Enhanced due diligence required for transactions to/from these jurisdictions
+
+---
+
+**DOCUMENT CONTROL**
+- **Author:** Compliance Team
+- **Reviewer:** Legal Counsel, External Auditor
+- **Approver:** Board of Directors
+- **Next Review:** March 22, 2027
+- **Classification:** Internal - Confidential

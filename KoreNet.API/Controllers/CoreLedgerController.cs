@@ -46,7 +46,7 @@ namespace KoreNet.API.Controllers
 
                 // Generate CoreLedger instrument ID if not provided
                 var instrumentId = request.InstrumentId ?? 
-                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}";
+                    $"CL-{request.InstrumentType?.ToUpper() ?? "INST"}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
                 // Compute anchor hash for the instrument
                 var anchorData = $"{instrumentId}|{request.Issuer}|{request.Holder}|{request.PrincipalAmount}|{request.Currency}|{DateTime.UtcNow:O}";
@@ -191,7 +191,6 @@ namespace KoreNet.API.Controllers
         private string ComputeSHA256Hash(string input)
         {
             using var sha256 = SHA256.Create();
-using KoreNet.API.Models;
             var bytes = Encoding.UTF8.GetBytes(input);
             var hash = sha256.ComputeHash(bytes);
             return Convert.ToHexString(hash).ToLowerInvariant();
@@ -245,7 +244,7 @@ using KoreNet.API.Models;
             {
                 ready = true,
                 service = "CoreLedger",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -265,7 +264,7 @@ using KoreNet.API.Models;
             return Ok(new
             {
                 service = "CoreLedger",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

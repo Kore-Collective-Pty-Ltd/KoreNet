@@ -57,7 +57,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
         public async Task<DetectionRunResult> RunDetectionAsync(DetectionRequest request, CancellationToken ct = default)
         {
-            var runIdBase = $"RUN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var runIdBase = $"RUN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var runId = runIdBase.Length > 64 ? runIdBase.Substring(0, 64) : runIdBase;
 
             _logger.LogInformation("Starting detection run {RunId} for window {Start} to {End}",
@@ -163,7 +163,7 @@ namespace MLG.AnomalyHunt.Module.Services
             MLGTransactionEntity transaction,
             CancellationToken ct = default)
         {
-            var caseIdBase = $"MLG-{transaction.BankCode}-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var caseIdBase = $"MLG-{transaction.BankCode}-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
             var caseId = caseIdBase.Length > 64 ? caseIdBase.Substring(0, 64) : caseIdBase;
 
             _logger.LogInformation("Creating case {CaseId} for transaction {TxnId}", caseId, transaction.TransactionId);

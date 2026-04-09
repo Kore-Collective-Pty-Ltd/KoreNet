@@ -1,0 +1,14 @@
+{
+  "cib_code": "KORECORP3",
+  "entity_id": "KORE_COLLECTIVE",
+  "entity_name": "Kore Collective Universal Banking Institution",
+  "code_type": "CIB_INSTITUTION_CODE",
+  "institution_code": "KORE",
+  "business_unit": "CORP",
+  "check_digit": "3",
+  "issuing_authority": "International Organization for Standardization",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CIB-HMAC-C112ABA969840D9571A5D9EE4992B9F9A1B44A1D96437FB6F41925941B47D970",
+  "iso_reference": "ISO/CIB/2026/938119348739"
+}

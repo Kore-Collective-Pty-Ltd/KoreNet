@@ -317,7 +317,7 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
             {
                 TransactionId = decisionId,
                 EscalationTier = 1, // Default tier
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                CorrelationId = Guid.NewGuid().ToString()
             };
             
             var grpcResponse = await _client.GenerateIncidentPackAsync(grpcRequest);
@@ -354,7 +354,7 @@ public class SentinelGrpcClient : ISentinelGrpcClient, IDisposable
                 EvidenceType = EvidenceTypeProto.ManualCreditConfirm,
                 Source = EvidenceSourceProto.ManualUpload,
                 ObservedAt = DateTime.UtcNow.ToString("O"),
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                CorrelationId = Guid.NewGuid().ToString(),
                 ExternalReference = request.UserApprovalId
             };
             

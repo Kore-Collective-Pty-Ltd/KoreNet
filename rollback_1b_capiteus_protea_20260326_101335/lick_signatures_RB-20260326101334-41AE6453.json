@@ -1,0 +1,340 @@
+{
+  "signatures": {
+    "any": {
+      "signature": "a928f9c6a78420af8a4bf30f65b435049d7528d2487c458ea88e21d43145bc21",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "ANY-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "standard": {
+      "signature": "37e704f758758591e41bb284ccc6109536d2a0512d51ef7eef4e0f8322da9a9d",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "STANDARD-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "uv": {
+      "signature": "a864336ce4cd490705f5146148d87dfe1f5f8118a79e5d75fa2349d81c3f7a62",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "UV-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omni-view": {
+      "signature": "a1087929d23e65013d3f58bc97c065d897411293a5b343015528945f3d5f314b",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMNI-VIEW-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "sovereign": {
+      "signature": "1ff2ac8938d24fcd677e83517f7841122c4e49caaee5bdd07c3d6e1a72579462",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "SOVEREIGN-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega": {
+      "signature": "9d9db08a7e1e49b5e942d6993e0d27c9b967aa131821dc6ec46deba7999b5576",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-ultra": {
+      "signature": "386fa033da1ad006641bec3f520ea4c0d8c73d3607b36841e12e64c486c1254c",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-ULTRA-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-celestial": {
+      "signature": "5c63b9e2d33dedaba3a6521555750410df41d4d0bd2631a7507eb62eae45ccc5",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-CELESTIAL-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-celestial-sovereign": {
+      "signature": "ac46f97a46fdf104e92a2079be66f55f8d9caab2cd137590875d7e5a5983f513",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-CELESTIAL-SOVEREIGN-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-celestial-sovereign-quantum": {
+      "signature": "616622bae71a8de5853a17a25d7ee668792574f1c3b4c03fb8553a23fc7cb1ab",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-ultra-sovereign-universal": {
+      "signature": "e68ba49a75a153aa93c8c5a3bba0dfddfd0b44190d38d5fe59ebb87b3dd21a86",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-ULTRA-SOVEREIGN-UNIVERSAL-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omega-ultra-prime-infinity+++": {
+      "signature": "074f012ed8c4e3ce679579c9e3304867a6690c1c550bc8631f2110c2af9cb897",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGA-ULTRA-PRIME-INFINITY+++-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "primeval-grandmaster": {
+      "signature": "32a419f37323076b044b3bb677ff013410185761262d6a03a388b58ac9fe131e",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "PRIMEVAL-GRANDMASTER-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "genesis": {
+      "signature": "68d32a571d93648dcc8403ef76974b3b753b75cf33898b4f88caff2a160b67c5",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GENESIS-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "celestial-sovereign-quantum": {
+      "signature": "624a8fdcd7af88a7399939ff3ada3d2d17ed2bd9229caa087926f8411cffefba",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "CELESTIAL-SOVEREIGN-QUANTUM-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "totality-imax-global-audit-korenation-koreiso": {
+      "signature": "8875bf80f353846ae9631bd67346a5ac34d655c76ca2632bd645a11f343da18e",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "novision": {
+      "signature": "2476542b9c643e593cbaacaab76a5fdbab7c8e771da7066129a9a929ba26ffce",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "NOVISION-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omnivision": {
+      "signature": "9081b428f29a928271df6774a695dc1c5e51af7da3eda6b1c0b803b4a719dd6a",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMNIVISION-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "universal": {
+      "signature": "982155617086663bb8155b76bd80ca712ad81afe2fd0b56d67b06ab4ab539de7",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "UNIVERSAL-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "quantum": {
+      "signature": "8c1262181b39c7eab71259835a5cff0b12d6e0178f609763f7e349f72a7c2443",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "QUANTUM-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "audit": {
+      "signature": "a0130fccdfa2a56f138c35c62369964fb9afada76bec95bac14325f1d670f5fb",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "AUDIT-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "global": {
+      "signature": "7116bf86eca8e1b29ad46c052a64f0143913bc705583469866cf2865951330ba",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GLOBAL-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omegaUltraInfinityPrime": {
+      "signature": "3f86b332f01590c843a4607dbc85b4d30cc68300e7410fbd5bfecffe05a74ddf",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGAULTRAINFINITYPRIME-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "infinite": {
+      "signature": "6ce05cb13cce0627b02783fd461fa397290d2184defda3ae7c307ef352ae3075",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "INFINITE-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "passport": {
+      "signature": "8add444a7a28ad975cfbe861b510661da58e9d71679157b2227da14fbb81c233",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "PASSPORT-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "symbolic": {
+      "signature": "edfad6c716ab5462281ed575f9aa0c224b62cb9c36237ce0ee28b05c346fbd32",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "SYMBOLIC-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "koreHQ": {
+      "signature": "1bf9768dfdef08414aa80c1478622c6f270f2957ac1b8cace16ed4ab0fcff6cd",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "KOREHQ-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "kesf": {
+      "signature": "68e4d9e8b354fba22ce9f025b4774b12b06c880a51a02df668758c7ed6288a23",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "KESF-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "genesisCelestialUltraPrime": {
+      "signature": "a256a4e4ef8fe8330d2ebc64fba57b8a0cf4125cec4b6e06904fa9dd00a39980",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GENESISCELESTIALULTRAPRIME-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "genesisCelestialQuantum": {
+      "signature": "e303ba93f71227e6a045299fb5daab5304aa18487c330aea88c39f1442e70d53",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GENESISCELESTIALQUANTUM-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "genesisCelestialSovereign": {
+      "signature": "ec9e5740a6bff3f4fcf6b533d09fcdc33e7c234ac80596d0ba3f5d3bd9375c35",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GENESISCELESTIALSOVEREIGN-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "genesisCelestialAudit": {
+      "signature": "893f1380e85c74c48d5a2506cea90c4b008d8c44d9825d8d70a45ea15a5d010f",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "GENESISCELESTIALAUDIT-LICK",
+      "validated": true,
+      "rollback_mode": true
+    },
+    "omegaPassportSymbolic": {
+      "signature": "b53cdfb9c025a7860a3d5ec0e90e9bb333794718193e1b03a536764d64cf5fb6",
+      "timestamp": "1774512814",
+      "nonce": "debeeafee97445b8",
+      "signer_id": "bryan@korenet.cloud",
+      "vault_id": "KORENET-MASTER-SETTLEMENT-VAULT",
+      "type": "OMEGAPASSPORTSYMBOLIC-LICK",
+      "validated": true,
+      "rollback_mode": true
+    }
+  },
+  "generated_at": "2026-03-26T08:13:34.664967+00:00",
+  "all_variants_validated": true,
+  "timestamp": "1774512814",
+  "nonce": "debeeafee97445b8",
+  "rollback_mode": true,
+  "total_variants": 33
+}

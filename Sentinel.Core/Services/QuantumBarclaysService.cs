@@ -170,7 +170,6 @@ public class QuantumBarclaysService : IQuantumBarclaysService
     public async Task<string> GetMT103TraceAsync(string transactionId)
     {
         // PRODUCTION: Real Quantum Barclays operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
         var originalBIC = "/GB29BARC20031234567890\nDENZIL THOMAS\nHAMILTON RESERVE ACCOUNT\nBARCLAYS BANK PLC";
@@ -182,7 +181,7 @@ public class QuantumBarclaysService : IQuantumBarclaysService
 :23B:CRED
 :32A:{1}GBP{2:F2}
 :50K:{3}
-:59:/GB29NWBK60161331926819
+:59:/GB29BARC20031234567890
 KCSA VAULT OPERATIONS
 QUANTUM SECURED SETTLEMENT
 :70:SEPA APPROVED TRANSFER - HAMILTON RESERVE
@@ -235,9 +234,8 @@ KOREID: {4}
                 request.Amount, request.Currency, request.VaultId);
             
             // PRODUCTION: Real Quantum Barclays operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
-            var transferId = $"SEPA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var transferId = $"SEPA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             _logger.LogInformation("SEPA forced transfer completed: {TransferId}", transferId);
             return transferId;
         }
@@ -251,8 +249,7 @@ KOREID: {4}
     private async Task<string> CreateSepaSecurePairing(SepaVaultPairingRequest request)
     {
         // PRODUCTION: Real Quantum Barclays operation via service
-            await Task.CompletedTask; // Production: async operation completed
-        var pairingGuid = new Guid(RandomNumberGenerator.GetBytes(16));
+        var pairingGuid = Guid.NewGuid();
         return $"SEPA-PAIR-{DateTime.UtcNow:yyyyMMdd}-{pairingGuid.ToString("N")[..8].ToUpper()}";
     }
 
@@ -341,7 +338,6 @@ KOREID: {4}
             _logger.LogInformation("Pairing vault {VaultId} with Barclays account {Account}", vaultId, barclaysAccount);
             
             // PRODUCTION: Real Quantum Barclays operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             return new VaultPairingResult
             {

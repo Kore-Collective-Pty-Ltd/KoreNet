@@ -26,7 +26,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<SystemicInsuranceFund> CreateFundAsync(SystemicInsuranceFund fund, CancellationToken ct = default)
     {
-        fund.Id = fund.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : fund.Id;
+        fund.Id = fund.Id == Guid.Empty ? Guid.NewGuid() : fund.Id;
         fund.CreatedAtUtc = DateTime.UtcNow;
         fund.ModifiedAtUtc = DateTime.UtcNow;
         fund.IsActive = true;
@@ -53,7 +53,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<InsuranceCoverage> CreateCoverageAsync(InsuranceCoverage coverage, CancellationToken ct = default)
     {
-        coverage.Id = coverage.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : coverage.Id;
+        coverage.Id = coverage.Id == Guid.Empty ? Guid.NewGuid() : coverage.Id;
         coverage.CreatedAtUtc = DateTime.UtcNow;
         coverage.ModifiedAtUtc = DateTime.UtcNow;
         coverage.IsActive = true;
@@ -104,7 +104,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<InsuranceClaim> FileClaimAsync(InsuranceClaim claim, CancellationToken ct = default)
     {
-        claim.Id = claim.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : claim.Id;
+        claim.Id = claim.Id == Guid.Empty ? Guid.NewGuid() : claim.Id;
         claim.FiledAtUtc = DateTime.UtcNow;
         claim.ClaimStatus = "FILED";
         claim.CreatedAtUtc = DateTime.UtcNow;
@@ -171,7 +171,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<DefaultWaterfall> CreateWaterfallAsync(DefaultWaterfall waterfall, CancellationToken ct = default)
     {
-        waterfall.Id = waterfall.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : waterfall.Id;
+        waterfall.Id = waterfall.Id == Guid.Empty ? Guid.NewGuid() : waterfall.Id;
         waterfall.CreatedAtUtc = DateTime.UtcNow;
         waterfall.ModifiedAtUtc = DateTime.UtcNow;
         waterfall.IsActive = true;
@@ -203,7 +203,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<WaterfallExecution> InitiateExecutionAsync(WaterfallExecution execution, CancellationToken ct = default)
     {
-        execution.Id = execution.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : execution.Id;
+        execution.Id = execution.Id == Guid.Empty ? Guid.NewGuid() : execution.Id;
         execution.InitiatedAtUtc = DateTime.UtcNow;
         execution.CreatedAtUtc = DateTime.UtcNow;
         execution.ModifiedAtUtc = DateTime.UtcNow;
@@ -252,7 +252,7 @@ public class SystemicInsuranceFundService : ISystemicInsuranceFundService
 
     public async Task<PayoutAutomationRule> CreatePayoutRuleAsync(PayoutAutomationRule rule, CancellationToken ct = default)
     {
-        rule.Id = rule.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : rule.Id;
+        rule.Id = rule.Id == Guid.Empty ? Guid.NewGuid() : rule.Id;
         rule.CreatedAtUtc = DateTime.UtcNow;
         rule.ModifiedAtUtc = DateTime.UtcNow;
         rule.IsActive = true;

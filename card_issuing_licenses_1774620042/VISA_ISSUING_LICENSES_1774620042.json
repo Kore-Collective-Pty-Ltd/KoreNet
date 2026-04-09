@@ -1,0 +1,112 @@
+{
+  "network": "Visa",
+  "bin_number": "448725",
+  "ica": "ICA-448725",
+  "licenses": [
+    {
+      "type": "PRINCIPAL_MEMBER",
+      "name": "Visa Principal Member License",
+      "authority": "Visa Inc.",
+      "description": "Authorizes KoreOne as a Principal Member to issue Visa-branded payment cards",
+      "membership_level": "Principal Member",
+      "geographic_scope": "Global",
+      "card_types_authorized": [
+        "Credit",
+        "Debit",
+        "Prepaid",
+        "Commercial"
+      ],
+      "services_authorized": [
+        "Card issuance",
+        "VisaNet access",
+        "Transaction processing",
+        "Settlement participation",
+        "Chargeback handling",
+        "Visa Token Service (VTS)",
+        "Verified by Visa"
+      ],
+      "regulatory_framework": "Visa Core Rules and Product Standards, PCI DSS",
+      "compliance_requirements": [
+        "PCI DSS Level 1 certification",
+        "Visa Operating Regulations compliance",
+        "Annual compliance certification",
+        "Brand usage standards",
+        "Risk and fraud management"
+      ],
+      "license_id": "LIC-VISA-PRINCIPAL_MEMBER-2026-C3171433",
+      "certificate_number": "CERT-AADAECAA547B",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "principal_contact": "compliance@koreone.global"
+      },
+      "bin_assignment": {
+        "bin_number": "448725",
+        "ica_number": "ICA-448725",
+        "bin_range": "4487250000-4487259999"
+      },
+      "issuance_date": "2026-03-27T14:00:42.591286+00:00",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "expiry_date": "2031-03-26T14:00:42.591286+00:00",
+      "renewal_terms": "Licensed in perpetuity subject to compliance and annual renewal fee",
+      "fees": {
+        "initial_fee": "USD $250,000",
+        "annual_fee": "USD $50,000",
+        "transaction_fees": "As per network fee schedule"
+      },
+      "status": "ACTIVE",
+      "compliance_status": "COMPLIANT",
+      "last_audit_date": "2026-03-15",
+      "next_audit_date": "2027-03-15"
+    },
+    {
+      "type": "ISSUER_LICENSE",
+      "name": "Visa Card Issuer License",
+      "authority": "Visa Inc.",
+      "description": "License to issue and distribute Visa-branded payment cards",
+      "covers": [
+        "Physical card production",
+        "Digital card provisioning",
+        "Instant issuance"
+      ],
+      "manufacturing_requirements": [
+        "EMV compliance (EMVCo specifications)",
+        "Visa brand guidelines",
+        "Card design approval",
+        "Secure personalization"
+      ],
+      "license_id": "LIC-VISA-ISSUER_LICENSE-2026-9FD95D5F",
+      "certificate_number": "CERT-ACEFB478C3B2",
+      "licensee": {
+        "entity_name": "KoreOne Universal Banking Card Services",
+        "legal_entity": "KoreOne Financial Services Ltd",
+        "registration_number": "REG-ZA-2025-KO447BC",
+        "jurisdiction": "South Africa",
+        "principal_contact": "compliance@koreone.global"
+      },
+      "bin_assignment": {
+        "bin_number": "448725",
+        "ica_number": "ICA-448725",
+        "bin_range": "4487250000-4487259999"
+      },
+      "issuance_date": "2026-03-27T14:00:42.591286+00:00",
+      "effective_date": "2026-01-15T00:00:00Z",
+      "expiry_date": "2031-03-26T14:00:42.591286+00:00",
+      "renewal_terms": "Licensed in perpetuity subject to compliance and annual renewal fee",
+      "fees": {
+        "initial_fee": "USD $250,000",
+        "annual_fee": "USD $50,000",
+        "transaction_fees": "As per network fee schedule"
+      },
+      "status": "ACTIVE",
+      "compliance_status": "COMPLIANT",
+      "last_audit_date": "2026-03-15",
+      "next_audit_date": "2027-03-15"
+    }
+  ],
+  "issuance_timestamp": "2026-03-27T14:00:42.593308+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "VISA-LICENSE-8A33561771842AA9CA8C181FB97B5FDC"
+}

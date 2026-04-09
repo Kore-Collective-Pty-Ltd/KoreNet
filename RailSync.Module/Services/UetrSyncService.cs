@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// UETR SYNC SERVICE
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// Synchronizes UETR (Unique End-to-end Transaction Reference) across all payment rails
     /// and internal systems. Ensures UETR consistency between:
@@ -73,7 +73,7 @@ namespace RailSync.Module.Services
                 {
                     record = new UetrStatusRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         Uetr = uetr,
                         KoreId = context.KoreId,
                         CreatedAt = DateTime.UtcNow,
@@ -207,7 +207,7 @@ namespace RailSync.Module.Services
                 {
                     record = new UetrStatusRecord
                     {
-                        Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                        Id = Guid.NewGuid(),
                         Uetr = uetr,
                         CreatedAt = DateTime.UtcNow,
                         Status = UetrStatus.INITIATED,

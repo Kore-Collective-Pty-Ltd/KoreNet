@@ -65,7 +65,7 @@ public class LickAuthenticationService : ILickAuthenticationService
 
     public async Task<LickAuthResult> ValidateRequestAsync(HttpContext context, string? requestBody = null)
     {
-        var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+        var traceId = Guid.NewGuid().ToString("N");
         context.Response.Headers["x-sentinel-trace"] = traceId;
 
         var result = new LickAuthResult
@@ -73,7 +73,7 @@ public class LickAuthenticationService : ILickAuthenticationService
             TraceId = traceId,
             Timestamp = DateTimeOffset.UtcNow,
             Module = "UMA",
-            Version = "7.7.7-genesis-celestial-quantum"
+            Version = "77.7.7-genesis-celestial-quantum"
         };
 
         try
@@ -228,8 +228,8 @@ public class LickAuthenticationService : ILickAuthenticationService
             await RefreshSecretsAsync();
         }
 
-        var traceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
-        var idempotencyKey = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        var traceId = Guid.NewGuid().ToString("N");
+        var idempotencyKey = Guid.NewGuid().ToString();
 
         string signature;
         if (!string.IsNullOrEmpty(_hmacSecret))
@@ -309,7 +309,7 @@ public class LickAuthenticationService : ILickAuthenticationService
         return new LickCapabilities
         {
             Module = "UMA",
-            Version = "7.7.7-genesis-celestial-quantum",
+            Version = "77.7.7-genesis-celestial-quantum",
             State = "omega-celestial-sovereign-quantum-grandmaster",
             SupportedVariants = new Dictionary<string, LickVariantCapability>
             {

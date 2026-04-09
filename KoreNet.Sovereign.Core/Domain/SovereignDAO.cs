@@ -9,7 +9,7 @@ namespace KoreNet.Sovereign.Core.Domain;
 /// </summary>
 public class SovereignDAO
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "Kore Nation Sovereign DAO";
     public string ConstitutionHash { get; set; } = string.Empty;
     public int ConstitutionVersion { get; set; } = 1;
@@ -32,7 +32,7 @@ public class SovereignDAO
 /// </summary>
 public class Chamber
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid DaoId { get; set; }
     public ChamberType Type { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -55,7 +55,7 @@ public class Chamber
 /// </summary>
 public class ChamberMember
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ChamberId { get; set; }
     public string EntityId { get; set; } = string.Empty;
     public string EntityName { get; set; } = string.Empty;
@@ -80,7 +80,7 @@ public class ChamberMember
 /// </summary>
 public class GovernanceProposal
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid DaoId { get; set; }
     public string ProposalNumber { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -124,7 +124,7 @@ public class GovernanceProposal
 /// </summary>
 public class ChamberVote
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ProposalId { get; set; }
     public Guid ChamberId { get; set; }
     public Guid MemberId { get; set; }
@@ -147,7 +147,7 @@ public class ChamberVote
 /// </summary>
 public class ProposalAmendment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ProposalId { get; set; }
     public string AmendmentNumber { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -167,7 +167,7 @@ public class ProposalAmendment
 /// </summary>
 public class ConstitutionalEvent
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid DaoId { get; set; }
     public string EventNumber { get; set; } = string.Empty;
     
@@ -197,7 +197,7 @@ public class ConstitutionalEvent
 /// </summary>
 public class EmergencyFramework
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid DaoId { get; set; }
     public string FrameworkName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -225,7 +225,7 @@ public class EmergencyFramework
 /// </summary>
 public class OversightAppointment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid DaoId { get; set; }
     public Guid ProposalId { get; set; }
     

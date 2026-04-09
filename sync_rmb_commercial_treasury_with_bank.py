@@ -35,6 +35,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Configuration
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_ID = "VAULT-RMB-COMMERCIAL-TREASURY-1764768411"
 ACCOUNT_NUMBER = "2506551203132653"

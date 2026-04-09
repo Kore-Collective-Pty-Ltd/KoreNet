@@ -29,7 +29,7 @@ spec:
       serviceAccountName: korebridge-sa
       containers:
       - name: korebridge
-        image: korenetsacr.azurecr.io/korenet/korebridge:10.7.7
+        image: korenetsacr.azurecr.io/korenet/korebridge:77.7.7
         ports:
         - name: http
           containerPort: 8080
@@ -76,7 +76,7 @@ spec:
         - name: tmp
           mountPath: /tmp
       - name: message-persister
-        image: korenetsacr.azurecr.io/korenet/message-persister:10.7.7
+        image: korenetsacr.azurecr.io/korenet/message-persister:77.7.7
         ports:
         - name: persister-metrics
           containerPort: 9101

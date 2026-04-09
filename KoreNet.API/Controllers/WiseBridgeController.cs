@@ -222,7 +222,7 @@ public class WiseFiatToCryptoRequest
 }
 
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "WiseBridge", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "WiseBridge", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "WiseBridge", checks = new[] { "database", "cache", "messaging" } });

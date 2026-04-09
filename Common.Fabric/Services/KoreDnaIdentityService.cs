@@ -132,7 +132,6 @@ namespace Common.Fabric.Services
 
         public async Task<bool> ValidateBiometricHashAsync(string biometricHash, string koreId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Validating biometric hash for KoreId {KoreId}", koreId);
             // PRODUCTION: Validate using cryptographic comparison
             using var sha256 = SHA256.Create();
@@ -142,7 +141,6 @@ namespace Common.Fabric.Services
 
         public async Task<string> GenerateKoreDnaHashAsync(string biometricData, string sovereignData)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating KoreDNA hash");
             using var sha256 = SHA256.Create();
             var combined = $"{biometricData}-{sovereignData}-{DateTime.UtcNow:O}";
@@ -151,7 +149,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateBiometricHashAsync(string biometricData)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating biometric hash");
             using var sha256 = SHA256.Create();
             return Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(biometricData))).ToLowerInvariant();
@@ -159,7 +156,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateQuantumSignatureAsync(string biometricHash, string koreDnaHash)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating quantum signature");
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(koreDnaHash));
             return Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(biometricHash)));
@@ -167,7 +163,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateInheritanceChainHashAsync(InheritanceChainRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating inheritance chain hash");
             using var sha256 = SHA256.Create();
             var chainData = $"{request.OriginatorKoreId}-{request.BeneficiaryKoreId}-{request.AssetKoreId}-{request.InheritanceType}";
@@ -176,7 +171,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateProofOfOriginAsync(string originatorKoreId, string assetKoreId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating proof of origin for {OriginatorKoreId}", originatorKoreId);
             using var sha256 = SHA256.Create();
             var proofData = $"ORIGIN-{originatorKoreId}-{assetKoreId}-{DateTime.UtcNow:O}";
@@ -185,7 +179,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignAssetProofRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating sovereign asset hash for {AssetKoreId}", request.AssetKoreId);
             using var sha256 = SHA256.Create();
             var assetData = $"SOVEREIGN-{request.AssetKoreId}-{request.SovereignRegistryKoreId}-{request.Jurisdiction}-{request.AssetClass}";
@@ -194,7 +187,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating regulatory trace for inheritance chain");
             using var sha256 = SHA256.Create();
             var traceData = $"REGULATORY-{request.OriginatorKoreId}-{request.BeneficiaryKoreId}-{DateTime.UtcNow:O}";
@@ -203,7 +195,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating timestamped history for {AssetKoreId}", assetKoreId);
             return JsonSerializer.Serialize(new
             {
@@ -215,7 +206,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateWalletAuthorizationAsync(SovereignAssetProofRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation("Generating wallet authorization for {AssetKoreId}", request.AssetKoreId);
             using var sha256 = SHA256.Create();
             var authData = $"WALLET-AUTH-{request.AssetKoreId}-{request.SovereignRegistryKoreId}-{DateTime.UtcNow:O}";

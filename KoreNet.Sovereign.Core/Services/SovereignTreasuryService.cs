@@ -26,7 +26,7 @@ public class SovereignTreasuryService : ISovereignTreasuryService
 
     public async Task<SovereignTreasury> CreateTreasuryAsync(SovereignTreasury treasury, CancellationToken ct = default)
     {
-        treasury.Id = treasury.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : treasury.Id;
+        treasury.Id = treasury.Id == Guid.Empty ? Guid.NewGuid() : treasury.Id;
         treasury.CreatedAtUtc = DateTime.UtcNow;
         treasury.ModifiedAtUtc = DateTime.UtcNow;
         treasury.IsActive = true;
@@ -43,7 +43,7 @@ public class SovereignTreasuryService : ISovereignTreasuryService
 
     public async Task<Budget> CreateBudgetAsync(Budget budget, CancellationToken ct = default)
     {
-        budget.Id = budget.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : budget.Id;
+        budget.Id = budget.Id == Guid.Empty ? Guid.NewGuid() : budget.Id;
         budget.CreatedAtUtc = DateTime.UtcNow;
         budget.ModifiedAtUtc = DateTime.UtcNow;
         budget.IsActive = true;
@@ -66,7 +66,7 @@ public class SovereignTreasuryService : ISovereignTreasuryService
     {
         var transfer = new BudgetTransfer
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             SourceBudgetId = fromBudgetId,
             DestinationBudgetId = toBudgetId,
             Amount = amount,
@@ -94,7 +94,7 @@ public class SovereignTreasuryService : ISovereignTreasuryService
 
     public async Task<SovereignGuarantee> IssueGuaranteeAsync(SovereignGuarantee guarantee, CancellationToken ct = default)
     {
-        guarantee.Id = guarantee.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : guarantee.Id;
+        guarantee.Id = guarantee.Id == Guid.Empty ? Guid.NewGuid() : guarantee.Id;
         guarantee.IssuedAtUtc = DateTime.UtcNow;
         guarantee.IsActive = true;
         _context.SovereignGuarantees.Add(guarantee);
@@ -135,7 +135,7 @@ public class SovereignTreasuryService : ISovereignTreasuryService
 
     public async Task<ReserveAllocation> CreateAllocationAsync(ReserveAllocation allocation, CancellationToken ct = default)
     {
-        allocation.Id = allocation.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : allocation.Id;
+        allocation.Id = allocation.Id == Guid.Empty ? Guid.NewGuid() : allocation.Id;
         allocation.AllocatedAtUtc = DateTime.UtcNow;
         allocation.IsActive = true;
         _context.ReserveAllocations.Add(allocation);

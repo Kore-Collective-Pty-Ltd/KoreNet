@@ -312,7 +312,7 @@ public class ViolationDetector : IViolationDetector
 
         return new SentinelInboundEvidenceEntity
         {
-            EvidenceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            EvidenceId = Guid.NewGuid().ToString(),
             IncidentId = incident.Id,
             EvidenceType = "VIOLATION_DETECTION",
             Description = "Violation detected: SLA breached without lawful end state",
@@ -336,7 +336,7 @@ public class ViolationDetector : IViolationDetector
 
         return new SentinelInboundEvidenceEntity
         {
-            EvidenceId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            EvidenceId = Guid.NewGuid().ToString(),
             IncidentId = incident.Id,
             EvidenceType = "RESOLUTION",
             Description = $"Incident resolved: {resolutionType}",

@@ -1,0 +1,19 @@
+using System;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+
+namespace KoreNet.SAPaymentVisibility.Module.Data;
+
+public class DesignTimeSAPaymentVisibilityDbContextFactory : IDesignTimeDbContextFactory<SAPaymentVisibilityDbContext>
+{
+    public SAPaymentVisibilityDbContext CreateDbContext(string[] args)
+    {
+        var cs = Environment.GetEnvironmentVariable("SAPaymentVisibility_DB_CONNECTION")
+                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set SAPaymentVisibility_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+        var opts = new DbContextOptionsBuilder<SAPaymentVisibilityDbContext>()
+            .UseNpgsql(cs)
+            .Options;
+        return new SAPaymentVisibilityDbContext(opts);
+    }
+}

@@ -2,8 +2,8 @@ apiVersion: v2
 name: uma
 description: Universal Money Address (UMA) module for KoreNet - Cross-VASP Lightning payments via uma.me
 type: application
-version: 7.7.7
-appVersion: "7.7.7"
+version: 77.7.7
+appVersion: "77.7.7"
 keywords:
   - uma
   - universal-money-address

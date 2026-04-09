@@ -23,7 +23,7 @@ namespace Common.Fabric.Services.PostSettlement
         public PaymentState NewState { get; set; }
         public FreezeReason Reason { get; set; }
         public string Actor { get; set; } = "SYSTEM";
-        public Guid CorrelationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid CorrelationId { get; set; } = Guid.NewGuid();
         public List<Guid> EvidenceIds { get; set; } = new();
         public string? Notes { get; set; }
     }
@@ -60,7 +60,7 @@ namespace Common.Fabric.Services.PostSettlement
         public string LickSignatureToken { get; set; } = string.Empty;
         public Guid? LickSignatureId { get; set; }
         public string Justification { get; set; } = string.Empty;
-        public Guid CorrelationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid CorrelationId { get; set; } = Guid.NewGuid();
         public bool SupervisorOverride { get; set; } = false;
     }
 

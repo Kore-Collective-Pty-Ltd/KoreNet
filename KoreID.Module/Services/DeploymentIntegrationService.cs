@@ -96,7 +96,6 @@ namespace KoreID.Module.Services
 
             _logger.LogInformation("Enabling biometric authentication for vault {VaultKoreId}", vaultKoreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
         }
 
@@ -108,7 +107,6 @@ namespace KoreID.Module.Services
 
             _logger.LogInformation("Enabling sovereign ID for vault {VaultKoreId}", vaultKoreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
         }
 

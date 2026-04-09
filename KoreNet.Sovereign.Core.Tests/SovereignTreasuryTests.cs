@@ -162,8 +162,8 @@ public class SovereignTreasuryTests
     {
         var transfer = new BudgetTransfer
         {
-            SourceBudgetId = new Guid(RandomNumberGenerator.GetBytes(16)),
-            DestinationBudgetId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            SourceBudgetId = Guid.NewGuid(),
+            DestinationBudgetId = Guid.NewGuid(),
             Amount = 100000m,
             Justification = "Emergency reallocation for disaster response",
             ApprovedBy = "Treasury Secretary"

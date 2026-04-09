@@ -27,7 +27,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<PeoplesBankNetwork> CreateNetworkAsync(PeoplesBankNetwork network, CancellationToken ct = default)
     {
-        network.Id = network.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : network.Id;
+        network.Id = network.Id == Guid.Empty ? Guid.NewGuid() : network.Id;
         network.CreatedAtUtc = DateTime.UtcNow;
         network.ModifiedAtUtc = DateTime.UtcNow;
         network.EstablishedAtUtc = DateTime.UtcNow;
@@ -45,7 +45,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<NetworkMember> RegisterMemberBankAsync(NetworkMember member, CancellationToken ct = default)
     {
-        member.Id = member.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : member.Id;
+        member.Id = member.Id == Guid.Empty ? Guid.NewGuid() : member.Id;
         member.JoinedAtUtc = DateTime.UtcNow;
         member.CreatedAtUtc = DateTime.UtcNow;
         member.ModifiedAtUtc = DateTime.UtcNow;
@@ -102,7 +102,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<NetworkService> CreateServiceAsync(NetworkService service, CancellationToken ct = default)
     {
-        service.Id = service.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : service.Id;
+        service.Id = service.Id == Guid.Empty ? Guid.NewGuid() : service.Id;
         service.CreatedAtUtc = DateTime.UtcNow;
         service.ModifiedAtUtc = DateTime.UtcNow;
         service.IsActive = true;
@@ -147,7 +147,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<NetworkSettlement> InitiateSettlementAsync(NetworkSettlement settlement, CancellationToken ct = default)
     {
-        settlement.Id = settlement.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : settlement.Id;
+        settlement.Id = settlement.Id == Guid.Empty ? Guid.NewGuid() : settlement.Id;
         settlement.InitiatedAtUtc = DateTime.UtcNow;
         settlement.SettlementStatus = "INITIATED";
         settlement.CreatedAtUtc = DateTime.UtcNow;
@@ -205,7 +205,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<NetworkAgreement> CreateAgreementAsync(NetworkAgreement agreement, CancellationToken ct = default)
     {
-        agreement.Id = agreement.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : agreement.Id;
+        agreement.Id = agreement.Id == Guid.Empty ? Guid.NewGuid() : agreement.Id;
         agreement.CreatedAtUtc = DateTime.UtcNow;
         agreement.ModifiedAtUtc = DateTime.UtcNow;
         agreement.IsActive = true;
@@ -250,7 +250,7 @@ public class PeoplesBankNetworkService : IPeoplesBankNetworkService
 
     public async Task<CorrespondentRelationship> EstablishCorrespondentAsync(CorrespondentRelationship relationship, CancellationToken ct = default)
     {
-        relationship.Id = relationship.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : relationship.Id;
+        relationship.Id = relationship.Id == Guid.Empty ? Guid.NewGuid() : relationship.Id;
         relationship.EffectiveDateUtc = DateTime.UtcNow;
         relationship.IsActive = true;
         relationship.CreatedAtUtc = DateTime.UtcNow;

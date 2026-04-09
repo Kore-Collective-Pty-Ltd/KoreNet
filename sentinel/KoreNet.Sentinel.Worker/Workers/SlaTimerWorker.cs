@@ -116,7 +116,7 @@ public class SlaTimerWorker : BackgroundService
             }
 
             // Generate event ID for the SLA breach
-            var eventId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var eventId = Guid.NewGuid().ToString();
 
             // Transition to ESCALATED state
             var transitionResult = await _opsClient.TransitionStateAsync(

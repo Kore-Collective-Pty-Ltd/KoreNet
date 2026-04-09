@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Services
     /// <summary>
     /// Posting Sentinel Service Implementation.
     /// 
-    /// Version 7.7.7 - Production Ready
+    /// Version 77.7.7 - Production Ready
     
     /// 
     /// Continuously monitors:
@@ -275,7 +275,7 @@ namespace PaymentFinality.Module.Services
 
             var alert = new SentinelAlertEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
                 KoreId = koreId,
                 CorrelationId = payment.CorrelationId,

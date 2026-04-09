@@ -1,5 +1,5 @@
 // KMASwiftUniversalSettlementService.cs
-// Version 7.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
+// Version 77.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
 // Parallel 15 Concurrency for all operations
 
 
@@ -20,7 +20,7 @@ namespace KMA.Module.Services
 {
     /// <summary>
     /// KMA SWIFT Universal Settlement Service Interface
-    /// Version 7.7.7 - Genesis Celestial Quantum State
+    /// Version 77.7.7 - Genesis Celestial Quantum State
     /// 
     /// Provides comprehensive SWIFT universal settlement for KMA operations with:
     /// - 18 Global Settlement Rails integration
@@ -59,7 +59,7 @@ namespace KMA.Module.Services
         private readonly IGenesisCelestialOrchestrationService _genesisOrchestrationService;
 
         private const int PARALLEL_CONCURRENCY = 15;
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -192,7 +192,7 @@ namespace KMA.Module.Services
                         ["sourceAccount"] = request.SourceAccount,
                         ["destinationAccount"] = request.DestinationAccount,
                         ["rail"] = request.PreferredRail,
-                        ["uetr"] = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                        ["uetr"] = request.UETR ?? Guid.NewGuid().ToString()
                     },
                     ct);
 
@@ -218,7 +218,7 @@ namespace KMA.Module.Services
                 result.Success = genesisResult.Success;
                 result.SettlementId = $"SWIFT-{koreId}";
                 result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
                 result.SettledAmount = request.Amount;
                 result.SettledCurrency = request.Currency;
                 result.SettledAt = DateTime.UtcNow;
@@ -277,7 +277,7 @@ namespace KMA.Module.Services
                                     SourceAccount = request.SenderKmaAddress,
                                     DestinationAccount = request.ReceiverKmaAddress,
                                     PreferredRail = "SWIFT-GPI",
-                                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                                    UETR = Guid.NewGuid().ToString()
                                 }, ct);
 
                                 return new KMASwiftTransferResult
@@ -337,7 +337,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"INFINITY-{request.InfinityAccountId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "KORE-INSTANT",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftInfinityPullResult
@@ -397,7 +397,7 @@ namespace KMA.Module.Services
                     SourceAccount = $"TREASURY-{request.TreasuryId}",
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = "SWIFT-GPI",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftTreasuryPullResult
@@ -460,7 +460,7 @@ namespace KMA.Module.Services
                     SourceAccount = request.SourceKmaAddress,
                     DestinationAccount = request.DestinationKmaAddress,
                     PreferredRail = bridge,
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KMASwiftCryptoConversionResult
@@ -1251,7 +1251,7 @@ namespace KMA.Module.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransactionHash(string koreId)

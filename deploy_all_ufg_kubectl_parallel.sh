@@ -4,7 +4,7 @@
 set -e
 
 NAMESPACE="default"
-VERSION="7.7.7"
+VERSION="77.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 
 # Module mappings

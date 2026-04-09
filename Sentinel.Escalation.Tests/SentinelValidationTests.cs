@@ -21,7 +21,7 @@ public class SentinelValidationTests
     {
         return new SentinelCaseActionRequestDto
         {
-            RequestId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            RequestId = Guid.NewGuid().ToString(),
             TimestampUtc = DateTimeOffset.UtcNow,
             Actor = new ActorDto { Type = ActorType.SYSTEM },
             HumanGate = new HumanGateDto
@@ -34,7 +34,7 @@ public class SentinelValidationTests
             Case = new CaseDto
             {
                 KoreId = "KORE-123",
-                CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                CorrelationId = Guid.NewGuid().ToString(),
                 Bank = "Test Bank",
                 Channel = "SWIFT",
                 Amount = 100000,

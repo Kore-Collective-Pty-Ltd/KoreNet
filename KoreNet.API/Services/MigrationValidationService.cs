@@ -247,13 +247,11 @@ namespace KoreNet.API.Services
 
         public async Task<List<MigrationValidationRule>> GetValidationRulesAsync(CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return _validationRules;
         }
 
         public async Task<bool> AddValidationRuleAsync(MigrationValidationRule rule, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
             _validationRules.Add(rule);
             return true;
         }

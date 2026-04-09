@@ -34,7 +34,7 @@ namespace KoreSettlement.Module.Services
 
     /// <summary>
     /// PRODUCTION Real-Time Settlement Service
-    /// All methods require real settlement rail integrations - no new Guid(RandomNumberGenerator.GetBytes(16)) ID generation or in-memory storage allowed
+    /// All methods require real settlement rail integrations - no Guid.NewGuid() ID generation or in-memory storage allowed
     /// </summary>
     public class RealTimeSettlementService : IRealTimeSettlementService
     {
@@ -307,7 +307,6 @@ namespace KoreSettlement.Module.Services
             steps.Add(step1);
 
             // PRODUCTION: Real blockchain transaction via validator service
-            await Task.CompletedTask; // Production: async operation completed
 
             var txHash = await ExecuteBlockchainTransactionAsync(request);
 
@@ -697,7 +696,6 @@ namespace KoreSettlement.Module.Services
         private async Task<SettlementValidation> ValidateSettlementRequirementsAsync(ProtoValidationRequest request)
         {
             // PRODUCTION: Real validation via settlement path validator
-            await Task.CompletedTask; // Production: async operation completed
 
             var requirements = new List<string>();
             var isValid = true;

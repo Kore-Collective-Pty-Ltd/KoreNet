@@ -325,7 +325,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
 
                 document.Add(new iText.Layout.Element.Paragraph("\n"));
                 var footer = new iText.Layout.Element.Paragraph(
-                    $"Generated: {DateTime.UtcNow:u} | MLG Banking Anomaly Hunt System | KoreNet v7.7.7")
+                    $"Generated: {DateTime.UtcNow:u} | MLG Banking Anomaly Hunt System | KoreNet v77.7.7")
                     .SetFont(bodyFont)
                     .SetFontSize(8)
                     .SetTextAlignment(iText.Layout.Properties.TextAlignment.CENTER);
@@ -493,7 +493,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
         {
             return new EvidenceArtifact
             {
-                ArtifactId = $"ART-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                ArtifactId = $"ART-{Guid.NewGuid():N}".Substring(0, 32),
                 ArtifactType = artifactType,
                 Hash = ComputeHash(content),
                 StoragePointer = storagePath,
@@ -507,7 +507,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
         {
             return new EvidenceArtifact
             {
-                ArtifactId = $"ART-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                ArtifactId = $"ART-{Guid.NewGuid():N}".Substring(0, 32),
                 ArtifactType = artifactType,
                 Hash = ComputeHash(content),
                 StoragePointer = storagePath,

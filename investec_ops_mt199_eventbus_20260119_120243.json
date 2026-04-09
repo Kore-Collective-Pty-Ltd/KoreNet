@@ -169,7 +169,7 @@
       },
       "redis": {
         "status": "error",
-        "error": "Error 111 connecting to localhost:6379. Connection refused."
+        "error": "Error 111 connecting to korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False. Connection refused."
       },
       "grpc": {
         "status": "error",

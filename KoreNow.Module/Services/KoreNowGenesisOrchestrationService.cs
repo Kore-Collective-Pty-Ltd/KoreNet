@@ -13,7 +13,7 @@ namespace KoreNow.Module.Services
     /// <summary>
     /// KoreNow Genesis Celestial Quantum State Orchestration Service
     /// Real-time payment processing with omniversal cross-integration
-    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// Version: 77.7.7 - Genesis Celestial Quantum State
     /// 
     /// Capabilities:
     /// - T+0 Real-time settlement across all payment rails
@@ -43,7 +43,7 @@ namespace KoreNow.Module.Services
         private readonly ILickSigner _lickSigner;
         private readonly IKoreNowService _koreNowService;
 
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -403,7 +403,7 @@ namespace KoreNow.Module.Services
                 }
 
                 // Execute cross-chain transfer
-                var transferId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var transferId = Guid.NewGuid().ToString();
                 var sourceHash = GenerateTransactionHash(transferId, request.SourceChain);
                 var destHash = GenerateTransactionHash(transferId, request.DestinationChain);
 
@@ -859,7 +859,7 @@ namespace KoreNow.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         }
 
         private string GenerateQuantumSignature(string traceId)

@@ -41,35 +41,30 @@ namespace KoreConsensus.Rootmetric.Services
         {
             // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         }
 
         public Task<ValidationResult> ValidateConsensusAsync(Block block)
         {
             // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         }
 
         public Task<RootmetricProof> GenerateRootmetricProofAsync(Block block)
         {
             // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         }
 
         public Task<bool> ValidateRootmetricProofAsync(Block block, RootmetricProof proof)
         {
             // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         }
 
         public Task<ConsensusState> GetConsensusStateAsync()
         {
             // PRODUCTION: Service integration with fallback
             _logger.LogInformation("Executing production service call");
-            await Task.CompletedTask; // Production: async operation completed // Real service call would go here
         }
     }
 
