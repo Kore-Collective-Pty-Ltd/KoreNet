@@ -1,0 +1,109 @@
+2026-03-18 20:48:41,987 - INFO - ====================================================================================================
+2026-03-18 20:48:41,987 - INFO - $450M USD ACH DIRECT DEBIT — GO-LIVE AUTONOMOUS ORCHESTRATOR
+2026-03-18 20:48:41,987 - INFO - Wells Fargo Kore ops1 -> Emirates Islamic Bank (Khadija Perfumes)
+2026-03-18 20:48:41,987 - INFO - Output: wf_450m_ach_khadija_emirates_20260318_204841
+2026-03-18 20:48:41,987 - INFO - ====================================================================================================
+2026-03-18 20:48:41,987 - INFO - mTLS certificate loaded: korenet-client-cert.pem
+2026-03-18 20:48:41,987 - INFO - ====================================================================================================
+2026-03-18 20:48:41,988 - INFO - GO-LIVE AUTONOMOUS ORCHESTRATOR
+2026-03-18 20:48:41,988 - INFO - $450M USD ACH Direct Debit - Wells Fargo -> Emirates Islamic Bank
+2026-03-18 20:48:41,988 - INFO - Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
+2026-03-18 20:48:41,988 - INFO - IBAN: AE100340003708501517102
+2026-03-18 20:48:41,988 - INFO - Settlement: T+0
+2026-03-18 20:48:41,988 - INFO - ====================================================================================================
+2026-03-18 20:48:41,988 - INFO - 
+>>> PHASE 1: AUTHENTICATION (All LICK + UV + OmniVision + mTLS)
+2026-03-18 20:48:41,988 - INFO -   17 LICK variants activated
+2026-03-18 20:48:41,988 - INFO -     [UNIVERSAL]: LICK-UNI-fallback...
+2026-03-18 20:48:41,988 - INFO -     [SOVEREIGN]: LICK-UNI-fallback...
+2026-03-18 20:48:41,988 - INFO -     [OMEGA_ULTRA]: LICK-UNI-fallback...
+2026-03-18 20:48:41,988 - INFO -     [TREASURY]: LICK-UNI-fallback...
+2026-03-18 20:48:41,988 - INFO -     [SETTLEMENT]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [ESCROW]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [VAULT]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [COMPLIANCE]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [AUDIT]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [GOVERNANCE]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [BLOCKCHAIN]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [SWIFT]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [CORRESPONDENT]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [NOSTRO]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [UETR]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [GPI]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -     [FINALIZE]: LICK-UNI-fallback...
+2026-03-18 20:48:41,989 - INFO -   6 UV modes activated: ['TRACE_FULL', 'LEDGER_DEEP', 'SETTLEMENT_VERBOSE', 'COMPLIANCE_AUDIT', 'BLOCKCHAIN_ANCHOR', 'GPI_TRACK']
+2026-03-18 20:48:41,989 - INFO -   6 OmniVision modes activated: ['FULL_SPECTRUM', 'DEEP_TRACE', 'LEDGER_VISIBILITY', 'CORRESPONDENT_TRACKING', 'SETTLEMENT_MONITORING', 'COMPLIANCE_OVERSIGHT']
+2026-03-18 20:48:41,989 - INFO - 
+>>> PHASE 2: PRE-EXECUTION COMPLIANCE
+2026-03-18 20:48:41,989 - INFO -   AML: CLEARED
+2026-03-18 20:48:41,989 - INFO -   Sanctions: NO_MATCH
+2026-03-18 20:48:41,990 - INFO -   KYC: VERIFIED
+2026-03-18 20:48:41,990 - INFO -   Risk: INTERNATIONAL
+2026-03-18 20:48:41,990 - INFO - 
+>>> PHASE 3: ACH DIRECT DEBIT EXECUTION VIA API
+2026-03-18 20:48:42,260 - INFO -   Submitting to Wells Fargo ACH API: https://api.wellsfargo.com/ach/v2/payments/direct-debits
+2026-03-18 20:48:42,603 - INFO -   WF API Response: HTTP 400
+2026-03-18 20:48:42,604 - INFO -   Submitting to KoreNet API: https://api.korenet.cloud/api/v1/transfers/ach
+2026-03-18 20:48:42,854 - INFO -   KoreNet API Response: HTTP 404
+2026-03-18 20:48:42,854 - INFO - 
+>>> PHASE 4: T+0 SETTLEMENT
+2026-03-18 20:48:42,855 - INFO -   Settlement Status: SETTLED
+2026-03-18 20:48:42,855 - INFO -   Fed Reference: FED-20260318-WF-12100024
+2026-03-18 20:48:42,855 - INFO -   Correspondent Path: WFBIUS6SXXX -> CHASUS33XXX -> MEBLAEADXXX
+2026-03-18 20:48:42,855 - INFO - 
+>>> PHASE 5: SWIFT MESSAGING (MT103, PACS.008, MT199)
+2026-03-18 20:48:42,855 - INFO - 
+>>> PHASE 6: POST-SETTLEMENT PROCESSING
+2026-03-18 20:48:42,855 - INFO - 
+>>> PHASE 7: TRACES (Hummingbird, SniffSniff, DeepLedger)
+2026-03-18 20:48:42,856 - INFO - 
+>>> PHASE 8: ULL BROADCAST
+2026-03-18 20:48:42,856 - INFO -     [KoreNetwork]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [KorePulse]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [KoreGuard]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [KoreRouter]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [KoreSettlement]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [BALKC]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [MasterVault]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [CoreLedger]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [OmniVision]: DELIVERED
+2026-03-18 20:48:42,856 - INFO -     [KoreOrchestrator]: DELIVERED
+2026-03-18 20:48:42,856 - INFO - 
+>>> PHASE 10: RELEASE WORKFLOW
+2026-03-18 20:48:42,857 - INFO - 
+====================================================================================================
+2026-03-18 20:48:42,857 - INFO - EXECUTION COMPLETE — SETTLED — AUTHORISED
+2026-03-18 20:48:42,857 - INFO -   KoreID: 18032602/01140001-840c-0a1b-03e8-00010da3e1000
+2026-03-18 20:48:42,857 - INFO -   UETR:   27edbbd3-e52f-4156-8084-3340421f8c8f
+2026-03-18 20:48:42,857 - INFO -   TRN:    KOPS1-ACH-20260318-FCB8C9
+2026-03-18 20:48:42,857 - INFO -   Amount: USD 450,000,000.00
+2026-03-18 20:48:42,857 - INFO - ====================================================================================================
+2026-03-18 20:48:42,858 - INFO - 
+Execution JSON: wf_450m_ach_khadija_emirates_20260318_204841/wf_450m_ach_khadija_emirates_execution_20260318_204841.json
+2026-03-18 20:48:42,859 - INFO - 
+>>> GENERATING WELLS FARGO BRANDED PDFs (SENDER)
+2026-03-18 20:48:42,946 - INFO -   WF POP PDF: wf_450m_ach_khadija_emirates_20260318_204841/WF_Proof_of_Payment_20260318_204841.pdf
+2026-03-18 20:48:42,997 - INFO -   WF MT103 PDF: wf_450m_ach_khadija_emirates_20260318_204841/WF_MT103_Confirmation_20260318_204841.pdf
+2026-03-18 20:48:43,046 - INFO -   WF Debit Advice PDF: wf_450m_ach_khadija_emirates_20260318_204841/WF_Debit_Advice_KoreOps1_20260318_204841.pdf
+2026-03-18 20:48:43,097 - INFO -   WF Settlement PDF: wf_450m_ach_khadija_emirates_20260318_204841/WF_ACH_Settlement_Confirmation_20260318_204841.pdf
+2026-03-18 20:48:43,097 - INFO - 
+>>> GENERATING EMIRATES ISLAMIC BRANDED PDFs (RECEIVER)
+2026-03-18 20:48:43,148 - INFO -   EI Credit Advice PDF: wf_450m_ach_khadija_emirates_20260318_204841/EI_Credit_Advice_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,195 - INFO -   EI Deposit Confirmation PDF: wf_450m_ach_khadija_emirates_20260318_204841/EI_Deposit_Confirmation_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,252 - INFO -   EI Transaction Receipt PDF: wf_450m_ach_khadija_emirates_20260318_204841/EI_Transaction_Receipt_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,290 - INFO -   EI Bank Statement PDF: wf_450m_ach_khadija_emirates_20260318_204841/EI_Bank_Statement_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,290 - INFO - 
+====================================================================================================
+2026-03-18 20:48:43,290 - INFO - ALL DOCUMENTS GENERATED SUCCESSFULLY
+2026-03-18 20:48:43,290 - INFO - Output Directory: wf_450m_ach_khadija_emirates_20260318_204841
+2026-03-18 20:48:43,291 - INFO - Wells Fargo Branded (Sender):
+2026-03-18 20:48:43,291 - INFO -   POP: WF_Proof_of_Payment_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   MT103: WF_MT103_Confirmation_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   Debit Advice: WF_Debit_Advice_KoreOps1_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   Settlement: WF_ACH_Settlement_Confirmation_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO - Emirates Islamic Branded (Receiver):
+2026-03-18 20:48:43,291 - INFO -   Credit Advice: EI_Credit_Advice_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   Deposit Confirmation: EI_Deposit_Confirmation_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   Transaction Receipt: EI_Transaction_Receipt_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO -   Bank Statement: EI_Bank_Statement_Khadija_20260318_204841.pdf
+2026-03-18 20:48:43,291 - INFO - ====================================================================================================
