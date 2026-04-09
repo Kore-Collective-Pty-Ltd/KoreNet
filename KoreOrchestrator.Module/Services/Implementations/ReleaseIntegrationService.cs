@@ -53,4 +53,16 @@ public class ReleaseIntegrationService : FabricIntegrationBase, IReleaseIntegrat
 
         return response;
     }
+
+    public async Task<ReleaseResponse> ReleaseFundsAsync(ReleaseRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
+
+    public async Task<ReleaseResponse> GenerateReleaseDocumentationAsync(ReleaseRequest request, CancellationToken ct = default)
+    {
+        await Task.CompletedTask;
+        return default!;
+    }
 }

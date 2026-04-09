@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Text.Json;
 using Fabric.Data.Data;
 using Microsoft.AspNetCore.Mvc;

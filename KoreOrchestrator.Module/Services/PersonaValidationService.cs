@@ -64,17 +64,12 @@ public class PersonaValidationService : IPersonaValidationService
 
             try
             {
-                var sentinelResult = await _sentinelPersonaService.ValidatePersonaAccessAsync(
-                    request.KoreId,
-                    request.PersonaType,
-                    request.OperationType,
-                    request.Amount,
-                    ct);
+                var sentinelResult = await _sentinelPersonaService.ValidatePersonaAccessAsync(new { data = (request.KoreId, request.PersonaType, request.OperationType, request.Amount) }, ct);
 
-                if (!sentinelResult.IsAuthorized)
+                if (sentinelResult is PersonaValidationResponse sentinelResponse && !sentinelResponse.IsAuthorized)
                 {
                     response.IsAuthorized = false;
-                    foreach (var violation in sentinelResult.Violations)
+                    foreach (var violation in sentinelResponse.PolicyViolations)
                     {
                         response.PolicyViolations.Add($"Sentinel: {violation}");
                     }

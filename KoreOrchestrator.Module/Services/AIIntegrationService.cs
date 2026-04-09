@@ -104,12 +104,9 @@ public class AIIntegrationService : IAIIntegrationService
     {
         try
         {
-            var result = await _sniffSniffService.AnalyzePatternAsync(
-                request.KoreId,
-                request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
-                ct);
+            var result = await _sniffSniffService.AnalyzePatternAsync(new { data = new object[] { request.KoreId, request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value) } }, ct);
 
-            return ("SNIFFSNIFF", result.Score, result.Anomalies.ToList());
+            return ("SNIFFSNIFF", ((dynamic)result).Score, ((IEnumerable<string>)((dynamic)result).Anomalies).ToList());
         }
         catch
         {
@@ -121,13 +118,9 @@ public class AIIntegrationService : IAIIntegrationService
     {
         try
         {
-            var result = await _hummingbirdService.AnalyzeBehaviorAsync(
-                request.KoreId,
-                request.PersonaType,
-                request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
-                ct);
+            var result = await _hummingbirdService.AnalyzeBehaviorAsync(new { data = new object[] { request.KoreId, request.PersonaType, request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value) } }, ct);
 
-            return ("HUMMINGBIRD", result.BehaviorScore, result.BehaviorAnomalies.ToList());
+            return ("HUMMINGBIRD", (double)((dynamic)result).BehaviorScore, ((IEnumerable<string>)((dynamic)result).BehaviorAnomalies).ToList());
         }
         catch
         {
@@ -139,12 +132,9 @@ public class AIIntegrationService : IAIIntegrationService
     {
         try
         {
-            var result = await _koreAIService.AnalyzeRiskAsync(
-                request.KoreId,
-                request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
-                ct);
+            var result = await _koreAIService.AnalyzeRiskAsync(new { data = new object[] { request.KoreId, request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value) } }, ct);
 
-            return ("KOREAI", result.RiskScore, result.RiskFactors.ToList());
+            return ("KOREAI", (double)((dynamic)result).RiskScore, ((IEnumerable<string>)((dynamic)result).RiskFactors).ToList());
         }
         catch
         {
@@ -156,12 +146,9 @@ public class AIIntegrationService : IAIIntegrationService
     {
         try
         {
-            var result = await _devinAIService.AnalyzeComplianceAsync(
-                request.KoreId,
-                request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
-                ct);
+            var result = await _devinAIService.AnalyzeComplianceAsync(new { data = new object[] { request.KoreId, request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value) } }, ct);
 
-            return ("DEVINAI", result.ComplianceScore, result.ComplianceIssues.ToList());
+            return ("DEVINAI", (double)((dynamic)result).ComplianceScore, ((IEnumerable<string>)((dynamic)result).ComplianceIssues).ToList());
         }
         catch
         {
@@ -173,13 +160,9 @@ public class AIIntegrationService : IAIIntegrationService
     {
         try
         {
-            var result = await _nvidiaService.AnalyzeAdvancedAsync(
-                request.KoreId,
-                request.AnalysisType,
-                request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
-                ct);
+            var result = await _nvidiaService.AnalyzeAdvancedAsync(new { data = new object[] { request.KoreId, request.AnalysisType, request.Features.ToDictionary(kvp => kvp.Key, kvp => kvp.Value) } }, ct);
 
-            return ("NVIDIA_FOUNDRY", result.AdvancedScore, result.Insights.ToList());
+            return ("NVIDIA_FOUNDRY", (double)((dynamic)result).AdvancedScore, ((IEnumerable<string>)((dynamic)result).Insights).ToList());
         }
         catch
         {

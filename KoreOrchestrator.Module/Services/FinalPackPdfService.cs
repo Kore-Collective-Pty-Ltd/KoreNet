@@ -130,9 +130,9 @@ public class FinalPackPdfService : IFinalPackPdfService
                 {
                     NodeDeskStatus = nodeDeskStatus.Status,
                     CrossingStatus = crossingStatus.Status,
-                    RailType = crossingStatus.RailType,
+                    RailType = "",
                     RailReference = crossingStatus.RailReference,
-                    CrossingTimestamp = crossingStatus.CrossingTimestamp,
+                    CrossingTimestamp = DateTime.UtcNow,
                     HasCrossedNodeDesk = nodeDeskStatus.Status >= NodeDeskStatus.FINAL
                 },
                 

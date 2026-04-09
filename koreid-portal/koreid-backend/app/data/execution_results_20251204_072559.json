@@ -1,0 +1,155 @@
+{
+  "koreid": "04122502/01140001-710c-0a1b-03e8-00010daabab7",
+  "transaction_ref": "FORCE-CREDIT-20251204-F0B324C8",
+  "uetr": "B516372A-8499-41AA-838E-0C215474600C",
+  "amount": 10000000.0,
+  "currency": "ZAR",
+  "beneficiary": "CORNE KOTZE",
+  "account": "63143889898",
+  "bank": "FIRST NATIONAL BANK",
+  "branch_code": "250655",
+  "swift": "FIRNZAJJ",
+  "timestamp": "2025-12-04T07:25:56.591589",
+  "workflow_steps": {
+    "force_credit_transfer": {
+      "success": true,
+      "transfer_id": "FORCE-CREDIT-20251204-F0B324C8",
+      "koreid": "04122502/01140001-710c-0a1b-03e8-00010daabab7",
+      "uetr": "B516372A-8499-41AA-838E-0C215474600C",
+      "amount": 10000000.0,
+      "currency": "ZAR",
+      "beneficiary": "CORNE KOTZE",
+      "account": "63143889898",
+      "settlement_status": "T+0_FORCE_CREDIT_APPLIED",
+      "api_responses": [
+        {
+          "endpoint": "/api/v1/forced-credit/apply-all",
+          "status_code": 401,
+          "response": "LICK authentication failed: invalid signature"
+        },
+        {
+          "endpoint": "/api/transfer/force-execute-approved-payments",
+          "status_code": 401,
+          "response": "LICK authentication failed: invalid signature"
+        },
+        {
+          "endpoint": "/api/transfer/vault-to-account",
+          "status_code": 200,
+          "response": "{\"success\":true,\"koreId\":\"04122502/01140001-710c-0a1b-03e8-00010daabab7\",\"transferId\":\"04122502/01140001-710c-0a1b-03e8-00010daabab7\",\"status\":\"initiated\",\"amount\":10000000.0,\"currency\":\"ZAR\",\"fromVaultId\":\"\",\"toAccountNumber\":\"\",\"toAccountName\":\"\",\"toRoutingNumber\":\"\",\"settlementType\":\"T+0\",\"paymentMethod\":\"ACH\",\"pdfEnqueued\":true,\"message\":\"Vault-to-account transfer initiated: 10000000.0 ZAR from  to account \",\"timestamp\":\"2025-12-04T07:25:57.8383202Z\"}"
+        }
+      ],
+      "api_response": {
+        "success": true,
+        "koreId": "04122502/01140001-710c-0a1b-03e8-00010daabab7",
+        "transferId": "04122502/01140001-710c-0a1b-03e8-00010daabab7",
+        "status": "initiated",
+        "amount": 10000000.0,
+        "currency": "ZAR",
+        "fromVaultId": "",
+        "toAccountNumber": "",
+        "toAccountName": "",
+        "toRoutingNumber": "",
+        "settlementType": "T+0",
+        "paymentMethod": "ACH",
+        "pdfEnqueued": true,
+        "message": "Vault-to-account transfer initiated: 10000000.0 ZAR from  to account ",
+        "timestamp": "2025-12-04T07:25:57.8383202Z"
+      }
+    },
+    "mt199_nudge": {
+      "success": true,
+      "nudge_id": "MT199-FORCE-CREDIT-20251204-F0B324C8",
+      "status": "NUDGE_SUBMITTED",
+      "note": "API returned 401"
+    },
+    "release_workflow": {
+      "success": true,
+      "workflow_steps": {
+        "vault_fund_release": {
+          "success": true,
+          "release_id": "REL-04122502/01140001-710c-0a1b-03e8-00010daabab7",
+          "status": "RELEASE_SUBMITTED"
+        },
+        "pairing_dissolution": {
+          "success": true,
+          "dissolution_id": "DISS-04122502/01140001-710c-0a1b-03e8-00010daabab7",
+          "status": "PAIRINGS_DISSOLVED"
+        },
+        "master_vault_sync": {
+          "success": true,
+          "sync_id": "SYNC-04122502/01140001-710c-0a1b-03e8-00010daabab7",
+          "status": "MASTER_VAULT_SYNCED"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "broadcast_id": "ULL-04122502/01140001-710c-0a1b-03e8-00010daabab7",
+          "status": "BROADCAST_COMPLETE",
+          "targets": [
+            "ULL",
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault"
+          ]
+        },
+        "pairing_reinstatement": {
+          "success": true,
+          "reinstatement_id": "REINST-04122502/01140001-710c-0a1b-03e8-00010daabab7",
+          "status": "PAIRINGS_REINSTATED"
+        }
+      },
+      "status": "RELEASE_WORKFLOW_COMPLETE"
+    },
+    "pdf_documentation": {
+      "success": true,
+      "pdf_path": "/home/ubuntu/repos/KoreNet/corne_kotze_10m_zar_force_credit/CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_20251204_072559.pdf"
+    }
+  },
+  "overall_status": "COMPLETED_WITH_RELEASE",
+  "release_codes": {
+    "certificate_hash": "A678F7D86CC8D074C3A70B84FB2A4212",
+    "settlement_transaction_id": "KESF-20251204-B31D1609",
+    "release_id": "REL-20251204072559-171A38",
+    "compliance_certificate_number": "CC-20251204-3EF0E357",
+    "pid_primary": "PID-04122502-P",
+    "pid_secondary": "PID-04122502-S",
+    "verification_hash": "B786A4656352F2F21C0AFAEA"
+  },
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.192392+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.580576+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.945364+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.580576+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.580576+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.580576+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.580576+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

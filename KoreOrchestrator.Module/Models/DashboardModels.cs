@@ -27,6 +27,8 @@ public class SystemHealthMetrics
 
 public class ModuleStatusData
 {
+    public DateTime LastCheck { get; set; } = DateTime.UtcNow;
+
     public string ModuleName { get; set; } = string.Empty;
     public string Status { get; set; } = "OPERATIONAL";
     public DateTime LastHealthCheck { get; set; } = DateTime.UtcNow;

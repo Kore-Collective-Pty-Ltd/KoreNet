@@ -67,10 +67,10 @@ public class VisibilitySlaOptions
 
         return level switch
         {
-            1 => new[] { "Teams" },
-            2 => new[] { "Teams", "Email" },
-            3 => new[] { "Teams", "Email", "CRM" },
-            4 => new[] { "Teams", "Email", "CRM", "ServiceBus" },
+            1 => new[] { "Teams", "Bank", "KORS" },
+            2 => new[] { "Teams", "Email", "Bank", "KORS", "GBCC" },
+            3 => new[] { "Teams", "Email", "CRM", "Bank", "KORS", "GBCC" },
+            4 => new[] { "Teams", "Email", "CRM", "ServiceBus", "Bank", "KORS", "GBCC" },
             _ => new[] { "Teams" }
         };
     }

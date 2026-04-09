@@ -39,6 +39,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ExecuteTreasuryOperationAsync(
         TreasuryHubOrchestrationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -166,6 +167,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> AllocateFundsWithOrchestrationAsync(
         TreasuryAllocationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Allocation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -274,6 +276,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ExecuteMultiVaultTransferAsync(
         MultiVaultTransferRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Multi-vault operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -426,6 +429,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ManageLiquidityPoolsAsync(
         LiquidityPoolManagementRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Liquidity operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -543,6 +547,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ExecuteEscrowSettlementAsync(
         EscrowSettlementRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Escrow operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -659,6 +664,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ProcessReserveOperationAsync(
         ReserveOperationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Reserve operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -774,6 +780,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> GenerateComprehensiveTreasuryReportAsync(
         TreasuryReportGenerationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Report operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -844,7 +851,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
 
             if (request.IncludeComplianceCertificates)
             {
-                var complianceRequest = new ComplianceRequest { KoreId = request.RequestId, VaultId = request.TreasuryId };
+                var complianceRequest = new ComplianceRequest { KoreId = request.RequestId};
                 var complianceResponse = await _complianceIntegration.GenerateComplianceReportAsync(complianceRequest, ct);
                 reportSections["complianceCertificates"] = new
                 {
@@ -914,6 +921,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> ValidateTreasuryComplianceAsync(
         TreasuryComplianceValidationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Compliance operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -945,8 +953,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
                 var complianceRequest = new ComplianceRequest
                 {
                     KoreId = $"{request.RequestId}-{check}",
-                    VaultId = request.TreasuryId,
-                    ComplianceType = check
+                                        ComplianceType = check
                 };
 
                 var result = await _complianceIntegration.ValidateComplianceAsync(complianceRequest, ct);
@@ -1036,6 +1043,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> SyncTreasuryWithMasterVaultAsync(
         TreasurySyncRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: Sync operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -1161,6 +1169,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
     public async Task<TreasuryHubOrchestrationResponse> BroadcastTreasuryOperationToULLAsync(
         ULLBroadcastRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var stopwatch = Stopwatch.StartNew();
         // PRODUCTION: ULL broadcast operation ID generation requires real KoreID service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
@@ -1228,7 +1237,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
-            var balanceResponse = await _treasuryIntegration.GetBalanceAsync(treasuryRequest, ct);
+            var balanceResponse = await _treasuryIntegration.GetBalanceAsync(new Models.TreasuryRequest(), ct);
 
             return new TreasuryHubBalanceResponse
             {
@@ -1356,8 +1365,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         var complianceRequest = new ComplianceRequest
         {
             KoreId = request.RequestId,
-            VaultId = request.TreasuryId,
-            Amount = request.Amount,
+                        Amount = request.Amount,
             Currency = request.Currency
         };
 
@@ -1379,8 +1387,7 @@ public class TreasuryHubOrchestrationService : FabricIntegrationBase, ITreasuryH
         var complianceRequest = new ComplianceRequest
         {
             KoreId = request.RequestId,
-            VaultId = request.TreasuryId,
-            Amount = request.Amount,
+                        Amount = request.Amount,
             Currency = request.Currency
         };
 

@@ -14,6 +14,8 @@ namespace KoreOrchestrator.Module.Models;
 
 public class GenesisOrchestrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+
     public string RequestId { get; set; } = $"GENESIS-REQ-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
     public string KoreId { get; set; } = $"KORE-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}";
     public string Tier { get; set; } = "Genesis-Final-Omega-Prime-Infinity+++";
@@ -435,6 +437,9 @@ public class GenesisWorkflowStep
 /// </summary>
 public class EnhancedGenesisRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+
     public string KoreId { get; set; } = $"KORE-ENHANCED-GENESIS-{DateTime.UtcNow:yyyyMMddHHmmss}";
     public string Tier { get; set; } = "Enhanced-Genesis-Final-Omega-Prime-Infinity+++";
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
@@ -604,6 +609,10 @@ public class GenesisFinalCompletionResult
 /// </summary>
 public class EscrowIntegrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+    public string KoreId { get; set; } = "";
+
     
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
@@ -674,6 +683,9 @@ public class EscrowWorkflowStep
 /// </summary>
 public class KoreRouterIntegrationRequest
 {
+    public string RequestId { get; set; } = "";
+    public string CorrelationId { get; set; } = "";
+
     
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "USD";
@@ -713,6 +725,9 @@ public class KoreRouterIntegrationResult
 /// </summary>
 public class KoreOracleIntegrationRequest
 {
+    public string RequestId { get; set; } = "";
+    public string CorrelationId { get; set; } = "";
+
     
     public List<string> FeedPairs { get; set; } = new() { "BTC/USD", "ETH/USD", "EUR/USD", "ZAR/USD" };
     public bool SyncAllFeeds { get; set; } = true;
@@ -755,6 +770,9 @@ public class OracleFeedStatus
 /// </summary>
 public class PersonaIntegrationRequest
 {
+    public string RequestId { get; set; } = "";
+    public string CorrelationId { get; set; } = "";
+
     
     public List<string> PersonaIds { get; set; } = new() 
     { 
@@ -776,6 +794,12 @@ public class PersonaIntegrationRequest
 /// </summary>
 public class PersonaIntegrationResult
 {
+    public string[] IntegratedPersonas { get; set; } = Array.Empty<string>();
+    public string[] FailedPersonas { get; set; } = Array.Empty<string>();
+    public List<PersonaIntegrationDetail> Details { get; set; } = new();
+    public long Duration { get; set; } = 0;
+    public int TotalPersonas { get; set; } = 0;
+
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -826,6 +850,9 @@ public class OperationalReadinessResult
 /// </summary>
 public class SentinelIntegrationRequest
 {
+    public string RequestId { get; set; } = "";
+    public string CorrelationId { get; set; } = "";
+
     
     public bool ActivateSentinel { get; set; } = true;
     public bool ActivateHummingbird { get; set; } = true;
@@ -843,6 +870,15 @@ public class SentinelIntegrationRequest
 /// </summary>
 public class SentinelIntegrationResult
 {
+    public int ActiveAlerts { get; set; } = 0;
+    public bool AlertSystemEnabled { get; set; } = false;
+    public long Duration { get; set; } = 0;
+    public bool HummingbirdEnabled { get; set; } = false;
+    public bool InspectorGadgetEnabled { get; set; } = false;
+    public bool LiveMonitorEnabled { get; set; } = false;
+    public bool RecoverySystemEnabled { get; set; } = false;
+    public bool SniffSniffEnabled { get; set; } = false;
+
     public string CorrelationId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = "Pending";
@@ -869,6 +905,9 @@ public class SentinelIntegrationResult
 /// </summary>
 public class BlockchainDeepIntegrationRequest
 {
+    public string RequestId { get; set; } = "";
+    public string CorrelationId { get; set; } = "";
+
     
     public List<string> TargetChains { get; set; } = new()
     {
@@ -918,6 +957,9 @@ public class ChainConnectivityStatus
 /// </summary>
 public class GlobalAuditIntegrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+
     
     public bool ExecuteQuantumVerification { get; set; } = true;
     public bool ExecuteMultiverseValidation { get; set; } = true;
@@ -972,6 +1014,10 @@ public class AuditTargetResult
 /// </summary>
 public class OmegaPrimeInfinityOrchestrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+    public string KoreId { get; set; } = "";
+
     public string Tier { get; set; } = "Omega-Omega-Prime-Infinity+++";
     
     public int WarmupRuns { get; set; } = 2;
