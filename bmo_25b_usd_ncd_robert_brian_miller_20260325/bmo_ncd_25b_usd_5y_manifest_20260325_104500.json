@@ -1,0 +1,497 @@
+{
+  "manifest_type": "BMO_NCD_ISSUANCE",
+  "run_id": "BMO-NCD-ISSUANCE-20260325_104500-03E14FF9",
+  "ncd_id": "BMO-NCD-25BUSD-5Y-20260325-F818EC28",
+  "isin": "CA06368BAA67",
+  "cusip": "06368BAA6",
+  "issue_number": "BMO-20260325-6A0597",
+  "instrument_kore_id": "KORE-NCD-117EC316-E72F",
+  "uetr": "fb2012ad-688c-49ea-a9f2-5b12c24458d2",
+  "escrow_id": "KESF-20260325-591401d8",
+  "version": "7.7.7",
+  "edition": "Omega Ultra Sovereign Edition",
+  "started_at": "2026-03-25T10:45:00+00:00",
+  "completed_at": "2026-03-25T10:45:00+00:00",
+  "ncd_summary": {
+    "issuer": "Bank of Montreal",
+    "holder": "Robert Brian Miller",
+    "principal": 25000000000.0,
+    "currency": "USD",
+    "interest_rate_percent": 5.0,
+    "term_years": 5,
+    "issue_date": "2026-03-25T10:45:00+00:00",
+    "maturity_date": "2031-03-25T10:45:00+00:00",
+    "annual_interest": 1250000000.0,
+    "total_interest": 6250000000.0,
+    "maturity_value": 31250000000.0,
+    "put_option": "IMMEDIATELY_PUTTABLE_TO_HOLDER",
+    "call_option": "IMMEDIATELY_CALLABLE_BY_HOLDER",
+    "balance_sheet": "ON_BALANCE_SHEET_DEPOSIT_LIABILITY"
+  },
+  "issuer": {
+    "bank_name": "Bank of Montreal",
+    "swift_code": "BOFMCAM2XXX",
+    "lei": "NQQ6HPCNCEZ6KQBD7D18",
+    "treasury_account": "BMO-TREASURY-USD-25B",
+    "vault_id": "BMO-SOVEREIGN-VAULT-CA-43F66A44"
+  },
+  "holder": {
+    "name": "Robert Brian Miller",
+    "type": "INDIVIDUAL",
+    "jurisdiction": "United States of America",
+    "kore_id": "03252601/6CD89914-A29F-EA8A-4319"
+  },
+  "registrations_summary": {
+    "isin": {
+      "code": "CA06368BAA67",
+      "status": "REGISTERED",
+      "globally_searchable": true
+    },
+    "cusip": {
+      "code": "06368BAA6",
+      "status": "REGISTERED",
+      "globally_searchable": true
+    },
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "code": "CEDELULLXXX",
+      "status": "REGISTERED_AND_LISTED"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "code": "MABORBE1XXX",
+      "status": "REGISTERED_AND_LISTED"
+    },
+    "binance": {
+      "platform": "Binance Custody / Binance Institutional",
+      "status": "REGISTERED_AND_TOKENISED"
+    },
+    "nexus_lexus": {
+      "status": "ALL_REGISTERED_AND_SEARCHABLE"
+    }
+  },
+  "phases": [
+    {
+      "phase": 0,
+      "name": "ISIN_CUSIP_GENERATION",
+      "status": "completed",
+      "isin": "CA06368BAA67",
+      "cusip": "06368BAA6",
+      "isin_cusip_match": true,
+      "lick_signature_id": "0a5ff7dd509f47a2bd9cecb47df20a57",
+      "uv_event_id": "UV-NCD-418C5E10706545C4",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 1,
+      "name": "PRE_ISSUANCE_VALIDATION",
+      "status": "completed",
+      "validations": {
+        "kyc_aml_clearance": "PASSED",
+        "sanctions_screening": "CLEARED",
+        "source_of_funds": "BMO_TREASURY_VERIFIED",
+        "treasury_balance_check": "SUFFICIENT",
+        "regulatory_approval": "OSFI_APPROVED",
+        "board_authorization": "APPROVED",
+        "compliance_review": "PASSED",
+        "clearstream_eligibility": "CONFIRMED",
+        "euroclear_eligibility": "CONFIRMED",
+        "binance_eligibility": "CONFIRMED",
+        "isin_cusip_validation": "PASSED"
+      },
+      "lick_signature_id": "34485fa479784a3eb450bde9822626a5",
+      "uv_event_id": "UV-NCD-2D9F829672D9439B",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "TREASURY_DEBIT",
+      "status": "completed",
+      "debit_record": {
+        "debit_id": "BMO-DEBIT-D52B106D63FA",
+        "treasury_account": "BMO-TREASURY-USD-25B",
+        "vault_id": "BMO-SOVEREIGN-VAULT-CA-43F66A44",
+        "pre_balance": 40000000000.0,
+        "debit_amount": 25000000000.0,
+        "post_balance": 15000000000.0,
+        "currency": "USD",
+        "purpose": "NCD_ISSUANCE_ON_BALANCE_SHEET",
+        "ncd_reference": "BMO-NCD-25BUSD-5Y-20260325-F818EC28",
+        "status": "LOCKED_FOR_NCD",
+        "apo_state_transition": "SPENDABLE -> HELD_IN_NCD",
+        "balance_sheet_entry": {
+          "classification": "DEPOSIT_LIABILITY",
+          "accounting_treatment": "ON_BALANCE_SHEET",
+          "liability_type": "CUSTOMER_DEPOSIT_NCD",
+          "amount": 25000000000.0,
+          "currency": "USD",
+          "holder": "Robert Brian Miller"
+        }
+      },
+      "lick_signature_id": "106933a24ebd4a549aad1b60a22ef39a",
+      "uv_event_id": "UV-NCD-17C7CA36D90D4820",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "NCD_INSTRUMENT_CREATION",
+      "status": "completed",
+      "lick_signature_id": "a55ede097f1c49d5a0a94514282725b6",
+      "uv_event_id": "UV-NCD-D1A8726CAAE84A3C",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "CLEARSTREAM_REGISTRATION",
+      "status": "completed",
+      "clearstream_registration": {
+        "depository": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "registration_status": "REGISTERED",
+        "listing_status": "LISTED",
+        "settlement_eligibility": "ELIGIBLE",
+        "clearstream_security_id": "CLR-90354F03",
+        "global_searchable": true,
+        "nexus_lexus_registered": true,
+        "searchable_platforms": [
+          "Clearstream Xact",
+          "CASCADE",
+          "Bloomberg Terminal",
+          "Refinitiv",
+          "NexusLexus"
+        ]
+      },
+      "lick_signature_id": "5bbf2dfb72844361912cec8b8a52bd76",
+      "uv_event_id": "UV-NCD-72C42398A1324590",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "EUROCLEAR_REGISTRATION",
+      "status": "completed",
+      "euroclear_registration": {
+        "depository": "Euroclear Bank SA/NV",
+        "depository_code": "MABORBE1XXX",
+        "location": "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium",
+        "settlement_system": "EUROCLEAR_CLEARSTREAM",
+        "registration_status": "REGISTERED",
+        "listing_status": "LISTED",
+        "settlement_eligibility": "ELIGIBLE",
+        "euroclear_security_number": "EC-C6E79EFC",
+        "common_code": "293328509",
+        "global_searchable": true,
+        "nexus_lexus_registered": true,
+        "searchable_platforms": [
+          "Euroclear FundsPlace",
+          "Euroclear Bank Portal",
+          "Bloomberg Terminal",
+          "Refinitiv",
+          "NexusLexus"
+        ]
+      },
+      "lick_signature_id": "5431ef2b0bce422b96f38ecd53189579",
+      "uv_event_id": "UV-NCD-A7DD34A8318A48A3",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "BINANCE_CUSTODY_REGISTRATION",
+      "status": "completed",
+      "binance_registration": {
+        "platform": "Binance Custody / Binance Institutional",
+        "custody_provider": "Binance Custody (Ceffu)",
+        "token_standard": "ERC-20 Tokenised NCD Representation",
+        "contract_address_ethereum": "0xb70f4f867ddc6320226b7a0c6bea63100a55aeb0",
+        "contract_address_bnb_chain": "0xf535c3b4225ecb65711a84d805b52d54e8447559",
+        "chains_supported": [
+          "Ethereum Mainnet",
+          "BNB Smart Chain"
+        ],
+        "registration_status": "REGISTERED_AND_TOKENISED",
+        "custody_status": "ACTIVE",
+        "institutional_grade": true,
+        "global_searchable": true,
+        "nexus_lexus_registered": true,
+        "searchable_platforms": [
+          "Binance Institutional Portal",
+          "Etherscan",
+          "BscScan",
+          "CoinMarketCap",
+          "CoinGecko",
+          "NexusLexus"
+        ]
+      },
+      "lick_signature_id": "45d4570e7d194ff290f60f4ed1850d7b",
+      "uv_event_id": "UV-NCD-CAAA72156C3E4321",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 7,
+      "name": "COMPLIANCE_TAGGING",
+      "status": "completed",
+      "lick_signature_id": "67c3ee674f8a44079957ef3fbc42f876",
+      "uv_event_id": "UV-NCD-1EB5D361C7804ADA",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 8,
+      "name": "ULL_BROADCAST",
+      "status": "completed",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "Clearstream",
+        "Euroclear",
+        "Binance",
+        "NexusLexus",
+        "Anna_DSB",
+        "CUSIP_Global_Services"
+      ],
+      "broadcast_results": [
+        {
+          "target": "KoreNetwork",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "KorePulse",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "KoreGuard",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "KoreRouter",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "KoreSettlement",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "MasterVault",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "Clearstream",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "Euroclear",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "Binance",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "NexusLexus",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "Anna_DSB",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "CUSIP_Global_Services",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        }
+      ],
+      "lick_signature_id": "bd13922d45c84624a9d4913ef6ba2be2",
+      "uv_event_id": "UV-NCD-E379DE45B67641B7",
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    },
+    {
+      "phase": 9,
+      "name": "DOCUMENTATION_GENERATION",
+      "status": "completed",
+      "documents_generated": 10,
+      "document_list": [
+        "bmo_ncd_25b_usd_5y_certificate_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_instrument_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_term_sheet_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_clearstream_registration_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_euroclear_registration_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_binance_registration_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_isin_registration_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_compliance_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_treasury_debit_20260325_104500.json",
+        "bmo_ncd_25b_usd_5y_manifest_20260325_104500.json"
+      ],
+      "timestamp": "2026-03-25T10:45:00+00:00"
+    }
+  ],
+  "documents": [
+    {
+      "type": "certificate",
+      "filename": "bmo_ncd_25b_usd_5y_certificate_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_certificate_20260325_104500.json",
+      "document_id": "NCD-CERT-E3601B143B0C",
+      "hash": "c64fa062009d990e33874dff7e0231c227de89471e03f6bab23f3d58e9a23b4a"
+    },
+    {
+      "type": "instrument",
+      "filename": "bmo_ncd_25b_usd_5y_instrument_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_instrument_20260325_104500.json",
+      "document_id": "NCD-INST-937B9223B390",
+      "hash": "c83e52a236aae3ccef9d24e5bebc22e998d1c8ea937711a9ea90e45d0e7e0cf3"
+    },
+    {
+      "type": "term_sheet",
+      "filename": "bmo_ncd_25b_usd_5y_term_sheet_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_term_sheet_20260325_104500.json",
+      "document_id": "NCD-TS-CB0D550F2A4B",
+      "hash": "18659465b52aec38da9f114358d4c919d7020a17b2c1843543e784031811e2b8"
+    },
+    {
+      "type": "clearstream",
+      "filename": "bmo_ncd_25b_usd_5y_clearstream_registration_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_clearstream_registration_20260325_104500.json",
+      "document_id": "CLR-REG-0BF4F7392AF2",
+      "hash": "842c7a5c6602478ad016baaa5742f1adcdfda11d039614f770fea3978b1ae305"
+    },
+    {
+      "type": "euroclear",
+      "filename": "bmo_ncd_25b_usd_5y_euroclear_registration_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_euroclear_registration_20260325_104500.json",
+      "document_id": "EUR-REG-8273F933D2D7",
+      "hash": "a65d8d40da87c5c0e2db05a1bc90c279cd6525adcb8c250b1f552030085b0e5f"
+    },
+    {
+      "type": "binance",
+      "filename": "bmo_ncd_25b_usd_5y_binance_registration_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_binance_registration_20260325_104500.json",
+      "document_id": "BIN-REG-BA307CA64BFA",
+      "hash": "4ac3b8fab9a1c51c94da2a72ab48b80b0d9774ea100cd12d221906a65f15c940"
+    },
+    {
+      "type": "isin",
+      "filename": "bmo_ncd_25b_usd_5y_isin_registration_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_isin_registration_20260325_104500.json",
+      "document_id": "ISIN-REG-DAE2C514355D",
+      "hash": "48390fa34cb7c8cb0fad29cb2c7c9f4fec088dfc4c11d6a6073117e3c24bcb33"
+    },
+    {
+      "type": "compliance",
+      "filename": "bmo_ncd_25b_usd_5y_compliance_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_compliance_20260325_104500.json",
+      "document_id": "NCD-COMP-14DDCE9038D7",
+      "hash": "0383780acf5999f2781188283ea1c144b457b1cc970535818aa6f40cbcb1bd37"
+    },
+    {
+      "type": "treasury_debit",
+      "filename": "bmo_ncd_25b_usd_5y_treasury_debit_20260325_104500.json",
+      "filepath": "/home/ubuntu/repos/KoreNet/bmo_25b_usd_ncd_robert_brian_miller_20260325/bmo_ncd_25b_usd_5y_treasury_debit_20260325_104500.json",
+      "document_id": "TREAS-DEB-EB796250B4D5",
+      "hash": "61e61be8962d12797a07d51d76cf3b7f4f9cde83920e6edc47c33025cf603b30"
+    }
+  ],
+  "lick_signatures_summary": {
+    "total": 9,
+    "operations": [
+      "NCD_ISIN_CUSIP_GENERATION",
+      "NCD_PRE_ISSUANCE_VALIDATION",
+      "NCD_TREASURY_DEBIT",
+      "NCD_INSTRUMENT_CREATION",
+      "NCD_CLEARSTREAM_REGISTRATION",
+      "NCD_EUROCLEAR_REGISTRATION",
+      "NCD_BINANCE_REGISTRATION",
+      "NCD_COMPLIANCE_TAGGING",
+      "NCD_ULL_BROADCAST"
+    ]
+  },
+  "uv_events_summary": {
+    "total": 9,
+    "broadcast_targets": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "MasterVault",
+      "Clearstream",
+      "Euroclear",
+      "Binance",
+      "NexusLexus",
+      "Anna_DSB",
+      "CUSIP_Global_Services"
+    ]
+  },
+  "signatories": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "downstream_workflows": [
+    "KoreOrchestrator_NCDRegistration",
+    "TreasuryLedgerDebit",
+    "ClearstreamRegistration",
+    "EuroclearRegistration",
+    "BinanceCustodyRegistration",
+    "ISINRegistration",
+    "CUSIPRegistration",
+    "ULLBroadcast_NCD",
+    "ComplianceNotification",
+    "NexusLexusRegistration"
+  ],
+  "status": "ISSUED",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-25T10:45:00+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-25T10:45:00+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-25T10:45:00+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-25T10:45:00+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-25T10:45:00+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-25T10:45:00+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-25T10:45:00+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

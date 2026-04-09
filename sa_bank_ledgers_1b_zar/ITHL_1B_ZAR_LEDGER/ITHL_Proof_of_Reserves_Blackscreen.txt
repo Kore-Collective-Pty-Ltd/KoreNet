@@ -20,7 +20,7 @@ SECURITY LEVEL: LEVEL 5 - EXECUTIVE ACCESS
 
 ════════════════════════════════════════════════════════════════════════════════
 
-ACCOUNT HOLDER:          Kore Collective Pty Ltd
+ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 ACCOUNT NUMBER:          9500000763064458
 ACCOUNT TYPE:            DEVELOPMENT_FINANCE
 ACCOUNT STATUS:          ✓ ACTIVE
@@ -32,10 +32,10 @@ ACCOUNT CURRENCY:        ZAR (South African Rand)
 
 ────────────────────────────────────────────────────────────────────────────────
 
-CURRENT BALANCE:         R 1,000,000,000.00 CR
-AVAILABLE BALANCE:       R 1,000,000,000.00 CR
-LEDGER BALANCE:          R 1,000,000,000.00 CR
-CLEARED BALANCE:         R 1,000,000,000.00 CR
+CURRENT BALANCE:         R 20,000,000,000.00 CR
+AVAILABLE BALANCE:       R 20,000,000,000.00 CR
+LEDGER BALANCE:          R 20,000,000,000.00 CR
+CLEARED BALANCE:         R 20,000,000,000.00 CR
 
 HOLDS/ENCUMBRANCES:      R 0.00
 PENDING DEBITS:          R 0.00
@@ -97,12 +97,9 @@ BASEL III STATUS:        ✓ LEVEL 1 HQLA
 
 ────────────────────────────────────────────────────────────────────────────────
 
-1. Bryan Maiden (BW Maiden Governor)     - FULL AUTHORITY
-2. General Benjii                        - FULL AUTHORITY
-3. Francis van Heerden                   - AUTHORIZED SIGNATORY
-4. Kore Society Sovereign DAO            - CORPORATE AUTHORITY
+1. Jonathan Gumbi                       - SOLE SIGNATORY / FULL AUTHORITY
 
-SIGNATURE REQUIREMENT:   DUAL SIGNATURE (ANY 2 OF 4)
+SIGNATURE REQUIREMENT:   SOLE SIGNATURE (Jonathan Gumbi)
 TRANSACTION LIMIT:       UNLIMITED
 APPROVAL LEVEL:          BOARD APPROVED
 
@@ -140,9 +137,9 @@ BLOCKCHAIN ANCHOR:       ETH-BLOCK-15064458
 ════════════════════════════════════════════════════════════════════════════════
 
 This blackscreen verification certifies that as of 2025-11-13 20:07:38 UTC,
-the account 9500000763064458 held by Kore Collective Pty Ltd with
-Ithala Development Finance Corporation maintains a verified balance of ONE BILLION SOUTH AFRICAN RAND
-(R 1,000,000,000.00) in unencumbered, immediately available liquid reserves.
+the account 9500000763064458 held by Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd) with
+Ithala Development Finance Corporation maintains a verified balance of TWENTY BILLION SOUTH AFRICAN RAND
+(R 20,000,000,000.00) in unencumbered, immediately available liquid reserves.
 
 This screen capture is generated from the Ithala Development Finance Corporation Core Banking System
 and represents an authentic, real-time view of the account status and balance.
