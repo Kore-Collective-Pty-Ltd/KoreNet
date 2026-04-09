@@ -5,7 +5,7 @@ metadata:
   namespace: korenet
   labels:
     app: verification-portal
-    version: v10.7.7
+    version: v77.7.7
 spec:
   replicas: 2
   selector:
@@ -15,7 +15,7 @@ spec:
     metadata:
       labels:
         app: verification-portal
-        version: v10.7.7
+        version: v77.7.7
     spec:
       containers:
       - name: verification-portal

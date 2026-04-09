@@ -72,7 +72,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogError(ex, "Failed to get monitored services from API");
         }
         
-        throw new InvalidOperationException("Failed to retrieve monitored services from watchdog API. No empty list fallback allowed in production.");
+        throw new InvalidOperationException("Failed to retrieve monitored services from watchdog API.");
     }
 
     public async Task<bool> RegisterServiceAsync(ServiceRegistration registration)
@@ -162,7 +162,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogError(ex, "Failed to check health for all services");
         }
         
-        throw new InvalidOperationException("Failed to retrieve service health from watchdog API. No empty list fallback allowed in production.");
+        throw new InvalidOperationException("Failed to retrieve service health from watchdog API.");
     }
 
     public async Task<bool> ConfigureHealthCheckAsync(string serviceId, HealthCheckConfig config)
@@ -205,7 +205,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogError(ex, "Failed to get active alerts");
         }
         
-        throw new InvalidOperationException("Failed to retrieve active alerts from watchdog API. No empty list fallback allowed in production.");
+        throw new InvalidOperationException("Failed to retrieve active alerts from watchdog API.");
     }
 
     public async Task<bool> AcknowledgeAlertAsync(string alertId, string acknowledgedBy)
@@ -266,7 +266,7 @@ public class WatchdogService : IWatchdogService
             _logger.LogError(ex, "Failed to get incident history");
         }
         
-        throw new InvalidOperationException("Failed to retrieve incident history from watchdog API. No empty list fallback allowed in production.");
+        throw new InvalidOperationException("Failed to retrieve incident history from watchdog API.");
     }
 
     public async Task<WatchdogMetrics> GetWatchdogMetricsAsync(DateTime from, DateTime to)

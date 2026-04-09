@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: koreops
-          image: registry.internal/koreops:latest
+          image: registry.internal/koreops:77.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

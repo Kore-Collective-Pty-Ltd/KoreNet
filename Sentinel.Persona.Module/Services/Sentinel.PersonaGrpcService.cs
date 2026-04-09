@@ -1,10 +1,9 @@
 using Grpc.Core;
 using Sentinel.Persona.Module;
-using GrpcProto = Sentinel.Persona.Module.SentinelPersonaService;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class SentinelPersonaGrpcService : GrpcProto.SentinelPersonaServiceBase
+public class SentinelPersonaGrpcService : SentinelPersonaService.SentinelPersonaServiceBase
 {
     private readonly ISentinelPersonaService _personaService;
 

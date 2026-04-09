@@ -45,6 +45,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
 
@@ -444,7 +451,7 @@ class TonyVaultRegistrationOrchestrator:
             "integrations": {
                 "omega777": {
                     "enabled": True,
-                    "version": "7.7.7",
+                    "version": "77.7.7",
                     "alphaOmegaMode": True,
                 },
                 "omniversal": {
@@ -908,7 +915,7 @@ def main():
     print(f"Vale Bridge: {VALE_BRIDGE['bridge_id']}")
     print(f"Advanced Features: {len(ADVANCED_FEATURES)} enabled")
     print("\nFeatures Enabled:")
-    print("  - Omega777 (AlphaOmega v7.7.7)")
+    print("  - Omega777 (AlphaOmega v77.7.7)")
     print("  - Military Sovereign Mode")
     print("  - Omniversal Workload Expert")
     print("  - Enhanced Integration")

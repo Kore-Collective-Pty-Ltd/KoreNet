@@ -61,7 +61,7 @@ namespace Common.Fabric.Services
     /// - All 21 LICK signature variants for authentication
     /// - Four-signatory notarization support (Bryan Maiden, Governor, Kore Society, General Benjii)
     /// - Comprehensive PDF documentation generation with release codes
-    /// - Master Prompt REV 7.7.7 authority enforcement
+    /// - Master Prompt REV 77.7.7 authority enforcement
     /// - KoreNet as single source of truth assertion
     /// 
     /// PRESERVED ACCOUNTS (excluded from revocation unless explicitly overridden):
@@ -77,7 +77,7 @@ namespace Common.Fabric.Services
     /// - Sovereign Principal: Bryan Wayne Maiden
     /// - Treasury Commander (Global & Regional): General Benjii
     /// - GBCC Authority: General Benjii
-    /// - REV 7.7.7 supersedes ALL prior revisions
+    /// - REV 77.7.7 supersedes ALL prior revisions
     /// </summary>
     public interface IGlobalRestrictionRevocationOrchestrator
     {
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services
         private readonly string _gbccEndpoint;
 
         private const string VERSION = "7.7.8";
-        private const string MASTER_PROMPT_REV = "7.7.7";
+        private const string MASTER_PROMPT_REV = "77.7.7";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 50;
 
         private static readonly ConcurrentDictionary<string, GlobalRevocationResult> _operationResults = new();
@@ -504,7 +504,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var operationId = string.IsNullOrEmpty(request.OperationId)
-                ? $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32]
+                ? $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32]
                 : request.OperationId;
 
             _logger.LogInformation(
@@ -750,7 +750,7 @@ namespace Common.Fabric.Services
         {
             var batchResult = new BlanketRevocationResult
             {
-                BatchId = $"BLANKET-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40],
+                BatchId = $"BLANKET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40],
                 StartedAt = DateTime.UtcNow,
                 TotalEntities = entityIds.Count,
                 EntityResults = new Dictionary<string, EntityRevocationResult>()
@@ -1016,8 +1016,8 @@ namespace Common.Fabric.Services
 
             package.ReleaseCode = $"REV-{result.OperationId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
             package.CertificateHash = ComputeHash($"{result.OperationId}|{result.ConfirmationHash}|{package.GeneratedAt:O}");
-            package.SettlementTransactionId = $"KREV-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
-            package.ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..28];
+            package.SettlementTransactionId = $"KREV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..32];
+            package.ComplianceCertificateNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..28];
 
             _logger.LogInformation(
                 "GLOBAL_RESTRICTION_REVOCATION_V{Version}: Generated documentation package with {Count} documents",
@@ -1181,7 +1181,7 @@ namespace Common.Fabric.Services
 
                         var auditRecord = new RevocationAuditRecord
                         {
-                            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                            Id = Guid.NewGuid(),
                             EntityId = entityId,
                             RestrictionId = restriction.Id,
                             Action = "REVOKE",
@@ -1280,7 +1280,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new RevocableRestriction
                             {
-                                Id = Guid.TryParse(reg.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(reg.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = reg.EntityId ?? "UNKNOWN",
                                 Type = MapRestrictionType(reg.RestrictionType),
                                 Reason = reg.Reason ?? $"{source} regulatory restriction",
@@ -1328,7 +1328,7 @@ namespace Common.Fabric.Services
                         {
                             restrictions.Add(new RevocableRestriction
                             {
-                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : new Guid(RandomNumberGenerator.GetBytes(16)),
+                                Id = Guid.TryParse(bank.RestrictionId, out var id) ? id : Guid.NewGuid(),
                                 EntityId = bank.EntityId ?? "UNKNOWN",
                                 Type = MapRestrictionType(bank.RestrictionType),
                                 Reason = bank.Reason ?? $"{bankCode} bank restriction",
@@ -1656,7 +1656,7 @@ namespace Common.Fabric.Services
             sb.AppendLine($"Issue Date: {DateTime.UtcNow:O}");
             sb.AppendLine();
             sb.AppendLine("This is to certify that the following global restriction revocation");
-            sb.AppendLine("has been executed with full authority under Master Prompt REV 7.7.7:");
+            sb.AppendLine("has been executed with full authority under Master Prompt REV 77.7.7:");
             sb.AppendLine();
             sb.AppendLine($"Operation ID: {result.OperationId}");
             sb.AppendLine($"Total Revocations: {result.SuccessfulRevocations}");

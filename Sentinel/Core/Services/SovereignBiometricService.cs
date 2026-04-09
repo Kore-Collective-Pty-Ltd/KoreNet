@@ -275,7 +275,6 @@ public class SovereignBiometricService : ISovereignBiometricService
         Dictionary<string, object> liveBiometric)
     {
         // PRODUCTION: Real biometric operation via service
-        await Task.CompletedTask; // Production: async operation completed
 
         if (!enrolledBiometric.TryGetValue("feature_vector", out var enrolledVectorObj) ||
             !liveBiometric.TryGetValue("feature_vector", out var liveVectorObj))
@@ -324,7 +323,6 @@ public class SovereignBiometricService : ISovereignBiometricService
     private async Task<string> GenerateSovereignBiometricIdentityAsync(string userId, string templateHash)
     {
         // PRODUCTION: Real biometric operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var sovereignSeed = $"{userId}:{templateHash}:{BitConverter.ToString(_sovereignRootKey)}";
         
@@ -379,7 +377,6 @@ public class SovereignBiometricService : ISovereignBiometricService
     private async Task<string> GenerateBiometricPublicKeyAsync(string sovereignId)
     {
         // PRODUCTION: Real biometric operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         using var rsa = RSA.Create(2048);
         var publicKeyBytes = rsa.ExportRSAPublicKey();
@@ -397,14 +394,12 @@ public class SovereignBiometricService : ISovereignBiometricService
     public async Task<BiometricEnrollmentRecord?> GetBiometricRecordAsync(string sovereignId)
     {
         // PRODUCTION: Real biometric operation via service
-        await Task.CompletedTask; // Production: async operation completed
         return _biometricTemplates.TryGetValue(sovereignId, out var record) ? record : null;
     }
 
     public async Task<List<BiometricEnrollmentRecord>> GetUserBiometricRecordsAsync(string userId)
     {
         // PRODUCTION: Real biometric operation via service
-        await Task.CompletedTask; // Production: async operation completed
         return _biometricTemplates.Values
             .Where(t => t.UserId == userId)
             .OrderByDescending(t => t.EnrollmentTimestamp)

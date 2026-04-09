@@ -17,7 +17,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
     {
         Title = "GSSC API",
-        Version = "7.7.7",
+        Version = "77.7.7",
         Description = "Global Systemic Stability Controller - KoreNet + KoreNation meta-orchestrator"
     });
 });
@@ -96,7 +96,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "GSSC",
-    version = "7.7.7",
+    version = "77.7.7",
     state = "omega-celestial-sovereign",
     engine = "Global Systemic Stability Controller"
 }));
@@ -104,14 +104,14 @@ app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "GSSC",
-    version = "7.7.7",
+    version = "77.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "GSSC",
-    version = "7.7.7"
+    version = "77.7.7"
 }));
 
 await app.RunAsync();

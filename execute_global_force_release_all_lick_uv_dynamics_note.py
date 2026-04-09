@@ -18,7 +18,7 @@ Operations:
 - EXCLUDE: koreID = KORE-TXN-DOM-ZAR-20250829105749
 
 Parallel Execution: 10 concurrent workers
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -121,6 +121,13 @@ PRESERVED_ESCROWS = [
     "50023258486"  # Investec Nostro ZAR account
 ]
 
+
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
 
 class LickVariant(Enum):
     """All LICK Authentication Variants"""

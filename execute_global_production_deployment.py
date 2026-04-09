@@ -8,7 +8,7 @@ Deploys full KoreNet to global production with:
 - Full authority activation
 - gBCC launch and go-live
 
-Version: 7.7.7
+Version: 77.7.7
 """
 
 import os
@@ -25,6 +25,13 @@ from typing import Dict, Any, List, Optional
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
 
 class LICKAuthenticator:
     """Universal LICK HMAC-SHA256 authentication with multi-variant support"""
@@ -334,7 +341,7 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("KORENET GLOBAL PRODUCTION DEPLOYMENT ORCHESTRATOR")
-    print("Version: 7.7.7 - Full Authority Mode")
+    print("Version: 77.7.7 - Full Authority Mode")
     print("=" * 80 + "\n")
     
     deployer = GlobalProductionDeployer()

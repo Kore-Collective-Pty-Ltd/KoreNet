@@ -1382,7 +1382,7 @@
           "NBitcoin": "[7.0.43, )",
           "Nethereum.Web3": "[4.24.0, )",
           "Npgsql": "[9.0.2, )",
-          "OmniView.Core": "[7.7.77.7, )",
+          "OmniView.Core": "[77.7.77.7, )",
           "Polly": "[8.5.0, )",
           "SSH.NET": "[2024.2.0, )"
         }
@@ -1393,7 +1393,7 @@
           "CsvHelper": "[33.0.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[9.0.0, )",
           "Microsoft.Extensions.Options": "[9.0.0, )",
-          "OmniView.Core": "[7.7.77.7, )",
+          "OmniView.Core": "[77.7.77.7, )",
           "QuestPDF": "[2024.10.2, )"
         }
       }

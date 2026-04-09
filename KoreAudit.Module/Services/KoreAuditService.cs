@@ -64,7 +64,7 @@ public class KoreAuditService : IKoreAuditService
         // PRODUCTION ENFORCEMENT: Audit signing key must be configured - no default key allowed
         var signingKey = _configuration["AUDIT_SIGNING_KEY"] 
             ?? Environment.GetEnvironmentVariable("AUDIT_SIGNING_KEY")
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: AUDIT_SIGNING_KEY must be configured. No default key allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: AUDIT_SIGNING_KEY must be configured."); // Production: operation guard
         var payload = $"{auditId}:{token}:{profile}:{DateTime.UtcNow:O}";
         
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(signingKey));

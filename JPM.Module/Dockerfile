@@ -1,6 +1,6 @@
 # JPM Module Dockerfile
 # Production-grade container for KoreNet JPM Module
-# Version: 7.7.7
+# Version: 77.7.7
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
@@ -57,9 +57,9 @@ ENTRYPOINT ["dotnet", "JPM.Module.dll"]
 
 # Labels
 LABEL maintainer="Kore Collective Pty Ltd (Reg: 2020/118214/07)"
-LABEL version="7.7.7"
+LABEL version="77.7.7"
 LABEL description="KoreNet JPM Module - JPMorgan Chase Bank Integration"
 LABEL org.opencontainers.image.source="https://github.com/Kore-Collective-Pty-Ltd/KoreNet"
 LABEL org.opencontainers.image.vendor="Kore Collective Pty Ltd"
 LABEL org.opencontainers.image.title="KoreNet JPM Module"
-LABEL org.opencontainers.image.version="7.7.7"
+LABEL org.opencontainers.image.version="77.7.7"

@@ -92,8 +92,8 @@ public class EscalationStateMachineTests
     {
         return new EscalationCase
         {
-            KoreId = $"KORE-TEST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            KoreId = $"KORE-TEST-{Guid.NewGuid():N}",
+            CorrelationId = Guid.NewGuid().ToString(),
             Bank = "TestBank",
             Channel = "SWIFT",
             Amount = 500000,

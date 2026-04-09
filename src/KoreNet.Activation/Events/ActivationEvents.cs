@@ -8,12 +8,12 @@ namespace KoreNet.Activation.Events;
 /// </summary>
 public abstract class ActivationEventBase
 {
-    public string EventId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N");
+    public string EventId { get; set; } = Guid.NewGuid().ToString("N");
     public string EventType { get; set; } = string.Empty;
     public string EpochId { get; set; } = string.Empty;
     public DateTime EmittedAtUtc { get; set; } = DateTime.UtcNow;
     public string Source { get; set; } = "KoreNet.Activation";
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     public string? CorrelationId { get; set; }
     public string LickSignature { get; set; } = string.Empty;
     public string AuditHash { get; set; } = string.Empty;

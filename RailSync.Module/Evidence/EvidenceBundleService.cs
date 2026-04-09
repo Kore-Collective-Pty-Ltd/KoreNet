@@ -223,7 +223,7 @@ namespace RailSync.Module.Evidence
             // Create bundle entity
             var bundle = new EvidenceBundleEntity
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 BundleId = GenerateBundleId(now),
                 PaymentId = paymentId,
                 KoreId = payment.KoreId,
@@ -372,7 +372,7 @@ namespace RailSync.Module.Evidence
             }
 
             var now = DateTime.UtcNow;
-            var exportReference = $"EXP-{exportType.ToUpper()}-{now:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8)}";
+            var exportReference = $"EXP-{exportType.ToUpper()}-{now:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8)}";
 
             try
             {
@@ -683,7 +683,7 @@ namespace RailSync.Module.Evidence
 
         private static string GenerateBundleId(DateTime timestamp)
         {
-            return $"EVB-{timestamp:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            return $"EVB-{timestamp:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         }
 
         private static string ComputeBundleHash(EvidenceBundleEntity bundle)

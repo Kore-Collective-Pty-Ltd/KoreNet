@@ -1,0 +1,19 @@
+{
+  "asn": 400008,
+  "entity_id": "ITHALA_SERVER",
+  "entity_name": "Ithala Development Finance Server",
+  "entity_legal_name": "Ithala Development Finance Infrastructure",
+  "entity_type": "DEVELOPMENT_BANK_SERVER",
+  "location": "Pietermaritzburg, KwaZulu-Natal, South Africa",
+  "country_code": "ZA",
+  "ipv4_range": "196.45.128.0/17",
+  "ipv6_range": "2001:43f8:6::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-26T21:08:05.005367+00:00",
+  "effective_date": "2026-03-26T21:08:05.005367+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-5B36A545BE2AF821EC09C10D3F9190663B2DC80A1E1DA56C2528FD58B80DEE4E",
+  "iana_reference": "IANA/ASN/2026/1B039F949BDC",
+  "afrinic_reference": "AFRINIC/ASN/2026/0AC54887EFA4"
+}

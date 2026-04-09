@@ -23,7 +23,7 @@ Features:
 - KoreChain DLT anchoring
 
 Author: KoreNet Systems
-Version: 7.7.7
+Version: 77.7.7
 Contract Reference: KORE-ZAH-JPM-001
 """
 
@@ -61,6 +61,13 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 # API Endpoints
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORECHAIN_API_URL = os.getenv("KORECHAIN_API_URL", "https://korechain.korenet.cloud/api/v1")
 OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud/api")
@@ -632,7 +639,7 @@ class CoreLedgerUVLICKService:
         
         proof = {
             "document_type": "CORELEDGER_UV_LICK_VISIBILITY_PROOF",
-            "version": "7.7.7",
+            "version": "77.7.7",
             "run_id": self.run_id,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "contract_reference": "KORE-ZAH-JPM-001",

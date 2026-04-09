@@ -221,7 +221,6 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("PRODUCTION: Verifying escrow for payment {PaymentId}", paymentId);
 
                 // PRODUCTION: Real escrow orchestration operation via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 return new EscrowVerificationResult
                 {
@@ -463,7 +462,6 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             // PRODUCTION: Real escrow orchestration operation via service
-            await Task.CompletedTask; // Production: async operation completed
             _logger.LogInformation(
                 "Broadcasted payment {PaymentId} with escrow {EscrowId} to {Target}", 
                 paymentId, escrowId, target);

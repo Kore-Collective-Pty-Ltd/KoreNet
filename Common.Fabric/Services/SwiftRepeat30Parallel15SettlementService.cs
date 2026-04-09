@@ -13,7 +13,7 @@ namespace Common.Fabric.Services
     /// SWIFT Repeat 30x Parallel 15 Settlement Service
     /// Implements comprehensive genesis celestial quantum state enhancements
     /// with 30 repeat cycles and parallel 15 concurrency for SWIFT universal settlement
-    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// Version: 77.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public interface ISwiftRepeat30Parallel15SettlementService
     {
@@ -29,7 +29,7 @@ namespace Common.Fabric.Services
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const int REPEAT_COUNT = 30;
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -381,7 +381,7 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            return $"KORE-{prefix}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
         }
 
         private string GenerateQuantumSignature(string koreId)

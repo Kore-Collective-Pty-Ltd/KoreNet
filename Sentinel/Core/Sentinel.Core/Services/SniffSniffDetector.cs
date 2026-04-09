@@ -366,7 +366,6 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<bool> SimulateBehaviorAnalysis(KrptTrigger trigger)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         var suspiciousFactors = 0;
         

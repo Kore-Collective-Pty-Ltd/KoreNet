@@ -11,7 +11,7 @@ from typing import Any
 
 from celery import Celery
 
-redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+redis_url = os.environ.get("REDIS_URL", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0")
 
 celery_app = Celery(
     "simulation-worker",

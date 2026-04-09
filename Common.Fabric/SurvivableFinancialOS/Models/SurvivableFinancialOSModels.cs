@@ -1,5 +1,5 @@
 // SurvivableFinancialOSModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Master Orchestrator Models - Unified State Across All 11 Phases
 // KoreNet is the single source of truth for all financial data, ledger states, and transaction records
 
@@ -47,9 +47,9 @@ public enum SurvivabilityLevel
 
 public class SurvivableFinancialOSState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     public string KoreNetAuthority { get; set; } = "SINGLE_SOURCE_OF_TRUTH";
     
     // Phase States
@@ -87,7 +87,7 @@ public class SurvivableFinancialOSState
 
 public class SurvivabilityAssessment
 {
-    public string AssessmentId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string AssessmentId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime AssessmentTimestamp { get; set; } = DateTime.UtcNow;
     
     // Can the system survive losing:
@@ -121,7 +121,7 @@ public class SurvivabilityAssessment
 
 public class UnifiedAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public int Phase { get; set; }
     public string PhaseName { get; set; } = string.Empty;
     public string AlertType { get; set; } = string.Empty;
@@ -154,9 +154,9 @@ public class PhaseHealthSummary
 
 public class SurvivabilityReport
 {
-    public string ReportId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string ReportId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public SurvivableFinancialOSState CurrentState { get; set; } = new();
     public List<PhaseHealthSummary> PhaseHealthSummaries { get; set; } = new();

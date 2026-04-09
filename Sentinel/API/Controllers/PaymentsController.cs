@@ -67,7 +67,6 @@ public class PaymentsController : ControllerBase
             }
 
             // PRODUCTION: Real Sentinel payments operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : new Guid("12345678-1234-5678-9abc-123456789012");
             
@@ -213,7 +212,6 @@ public class PaymentsController : ControllerBase
     public async Task<IActionResult> GetTransaction(Guid id)
     {
         // PRODUCTION: Real Sentinel payments operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         return Ok(new
         {
@@ -284,7 +282,6 @@ public class PaymentsController : ControllerBase
             }
 
             // PRODUCTION: Real Sentinel payments operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : new Guid("12345678-1234-5678-9abc-123456789012");
             

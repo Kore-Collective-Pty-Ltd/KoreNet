@@ -12,7 +12,7 @@ namespace KoreNow.Module.Services;
 /// <summary>
 /// KoreNow Service Implementation
 /// Real-time payment processing and instant settlement service
-/// Version: 7.7.7 - Genesis Celestial Quantum State
+/// Version: 77.7.7 - Genesis Celestial Quantum State
 /// </summary>
 public class KoreNowService : IKoreNowService
 {
@@ -20,7 +20,7 @@ public class KoreNowService : IKoreNowService
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
 
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
 
     public KoreNowService(
         ILogger<KoreNowService> logger,
@@ -711,42 +711,42 @@ public class KoreNowService : IKoreNowService
 
     private string GenerateTraceId(string prefix)
     {
-        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
     }
 
     private string GeneratePaymentId()
     {
-        return $"PAY-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"PAY-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateTransactionRef()
     {
-        return $"TXN-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+        return $"TXN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
     }
 
     private string GenerateSettlementId()
     {
-        return $"STL-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"STL-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateNotificationId()
     {
-        return $"NTF-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"NTF-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateReserveId()
     {
-        return $"RSV-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"RSV-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateRequestId()
     {
-        return $"REQ-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"REQ-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private string GenerateRecurringId()
     {
-        return $"REC-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}";
+        return $"REC-{Guid.NewGuid().ToString("N")[..16].ToUpper()}";
     }
 
     private decimal CalculateFee(decimal amount, string currency)
@@ -764,7 +764,7 @@ public class KoreNowService : IKoreNowService
 
     private string GenerateQRCode(QRPaymentRequest request)
     {
-        return $"KORENOW:{request.PayeeWalletId}:{request.Amount}:{request.Currency}:{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+        return $"KORENOW:{request.PayeeWalletId}:{request.Amount}:{request.Currency}:{Guid.NewGuid().ToString("N")[..8]}";
     }
 
     private string GenerateQRImageBase64(string qrCode)

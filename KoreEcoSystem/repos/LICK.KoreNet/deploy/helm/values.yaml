@@ -1,9 +1,9 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: korecollective.azurecr.io/lick.korenet
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: "77.7.7"
 
 service:
   type: ClusterIP

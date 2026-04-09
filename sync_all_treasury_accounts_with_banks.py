@@ -28,6 +28,13 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # API Configuration
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 # Kore Collective Registration
@@ -255,7 +262,7 @@ def get_auth_headers(body_dict, bank_name):
     if not token:
         try:
             token = get_production_jwt_token()
-        except:
+        except Exception:
             token = ""
 
     headers = {

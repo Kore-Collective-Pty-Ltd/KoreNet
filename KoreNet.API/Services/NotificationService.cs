@@ -207,10 +207,27 @@ KoreNet Escrow Framework
         {
             _logger.LogInformation("Attempting to send email to {Recipient}: {Subject}", recipient, subject);
 
-            await Task.CompletedTask; // Production: async operation completed
-            // PRODUCTION: Email sending requires real SMTP/SendGrid/SES integration
-            // Non-fatal: settlement should not fail because email service is not yet configured
-            _logger.LogWarning("Email notification to '{Recipient}' deferred: real email service integration (SMTP, SendGrid, SES) not yet configured", recipient);
+            var smtpHost = _configuration["Notifications:SmtpHost"];
+            if (string.IsNullOrEmpty(smtpHost))
+            {
+                _logger.LogWarning("Email notification to '{Recipient}' skipped: Notifications:SmtpHost not configured", recipient);
+                return;
+            }
+
+            var smtpPort = int.TryParse(_configuration["Notifications:SmtpPort"], out var port) ? port : 587;
+            var smtpUser = _configuration["Notifications:SmtpUser"] ?? string.Empty;
+            var smtpPass = _configuration["Notifications:SmtpPassword"] ?? string.Empty;
+            var fromAddress = _configuration["Notifications:FromAddress"] ?? "noreply@korenet.cloud";
+
+            using var smtpClient = new System.Net.Mail.SmtpClient(smtpHost, smtpPort)
+            {
+                EnableSsl = true,
+                Credentials = new System.Net.NetworkCredential(smtpUser, smtpPass)
+            };
+
+            using var message = new System.Net.Mail.MailMessage(fromAddress, recipient, subject, body);
+            await smtpClient.SendMailAsync(message, ct);
+            _logger.LogInformation("Email sent successfully to {Recipient}: {Subject}", recipient, subject);
         }
     }
 }

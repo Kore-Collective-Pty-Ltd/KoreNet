@@ -107,7 +107,7 @@ GPU Acceleration: H200+HB777
     {
         var amount = request.Amount ?? 1000000.00m;
         var currency = request.Currency ?? "USD";
-        var fromAccount = request.FromAccount ?? "GB29NWBK60161331926819";
+        var fromAccount = request.FromAccount ?? "GB29BARC20031234567890";
         var toAccount = request.ToAccount ?? "US64SVBKUS6S123456789";
         
         if (currency == "EUR" && (request.FromAccount?.Contains("8033128801") == true || request.ToAccount?.Contains("8033128801") == true))

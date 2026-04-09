@@ -28,33 +28,28 @@ public class InvisibleHandService : IInvisibleHandService
     public async Task<bool> InitiateInvisibleOperation(string operationType, JsonElement parameters)
     {
         _logger.LogInformation("Invisible Hand operation initiated: {OperationType}", operationType);
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<List<InvisibleOperation>> GetActiveOperations()
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return new List<InvisibleOperation>(); // Production: empty list return
     }
 
     public async Task<bool> TerminateOperation(Guid operationId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<bool> IntegrateWithUBWEngine(string ubwEndpoint, JsonElement economicData)
     {
         _logger.LogInformation("Integrating Invisible Hand with UBW Engine at {Endpoint}", ubwEndpoint);
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
     public async Task<bool> IntegrateWithLegalOracle(string legalEndpoint, JsonElement complianceData)
     {
         _logger.LogInformation("Integrating Invisible Hand with Legal Oracle at {Endpoint}", legalEndpoint);
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         return true;
     }
 
@@ -72,7 +67,6 @@ public class InvisibleHandService : IInvisibleHandService
             Timestamp = DateTime.UtcNow
         });
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         return new EconomicInterventionResult
         {

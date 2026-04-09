@@ -31,9 +31,9 @@ public class CardTokenSignerTests
     [Fact]
     public void SignToken_ReturnsNonEmptyToken()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
 
@@ -43,10 +43,10 @@ public class CardTokenSignerTests
     [Fact]
     public void SignToken_ReturnsDifferentTokensForDifferentInputs()
     {
-        var caseId1 = new Guid(RandomNumberGenerator.GetBytes(16));
-        var caseId2 = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId1 = Guid.NewGuid();
+        var caseId2 = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token1 = _signer.SignToken(caseId1, action, correlationId);
         var token2 = _signer.SignToken(caseId2, action, correlationId);
@@ -57,9 +57,9 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsTrueForValidToken()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
         var result = _signer.VerifyToken(token, caseId, action, correlationId);
@@ -70,10 +70,10 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsFalseForWrongCaseId()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
-        var wrongCaseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
+        var wrongCaseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
         var result = _signer.VerifyToken(token, wrongCaseId, action, correlationId);
@@ -84,10 +84,10 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsFalseForWrongAction()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
         var wrongAction = "escalate";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
         var result = _signer.VerifyToken(token, caseId, wrongAction, correlationId);
@@ -98,9 +98,9 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsFalseForTamperedToken()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
         var tamperedToken = token + "tampered";
@@ -112,9 +112,9 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsFalseForEmptyToken()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var result = _signer.VerifyToken("", caseId, action, correlationId);
 
@@ -124,9 +124,9 @@ public class CardTokenSignerTests
     [Fact]
     public void VerifyToken_ReturnsFalseForReplayedToken()
     {
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var action = "trace";
-        var correlationId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var correlationId = Guid.NewGuid();
 
         var token = _signer.SignToken(caseId, action, correlationId);
         

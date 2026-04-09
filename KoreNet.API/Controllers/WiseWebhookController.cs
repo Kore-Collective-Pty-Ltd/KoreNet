@@ -51,7 +51,6 @@ namespace KoreNet.API.Controllers
 
             string payload;
             using (var reader = new StreamReader(Request.Body, leaveOpen: true))
-using KoreNet.API.Models;
             {
                 payload = await reader.ReadToEndAsync();
                 Request.Body.Position = 0; // Reset for potential re-reads
@@ -226,7 +225,7 @@ using KoreNet.API.Models;
             {
                 ready = true,
                 service = "WiseWebhook",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -246,7 +245,7 @@ using KoreNet.API.Models;
             return Ok(new
             {
                 service = "WiseWebhook",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

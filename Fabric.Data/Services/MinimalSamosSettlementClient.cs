@@ -63,7 +63,7 @@ namespace Fabric.Data.Services
                 var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var sentinelTrace = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8]}";
+                var idempotencyKey = $"IDEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
                 
                 // Generate all LICK chain signatures (Standard, Universal, Sovereign, Infinity, Omega Omega Prime Infinity++)
                 var standardLickSig = _lickSigner.Sign($"{transferId}|{request.Amount}|{request.CreditAccount}", timestamp);

@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Treasury Booking Post Query Service - Triggers treasury booking post queries in Dynamics
     /// to encourage posting to customer/beneficiary ledger for all transactions released to beneficiary ledger.
-    /// Version: 7.7.7 - Build Trigger 20260105-v2
+    /// Version: 77.7.7 - Build Trigger 20260105-v2
     /// </summary>
     public interface ITreasuryBookingPostQueryService
     {
@@ -450,17 +450,17 @@ namespace Common.Fabric.Services
 
         private static string GeneratePostId()
         {
-            return $"TBP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"TBP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private static string GenerateBatchId()
         {
-            return $"TBP-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"TBP-BATCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private static string GenerateDynamicsCaseId()
         {
-            return $"DYN-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"DYN-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
     }
 

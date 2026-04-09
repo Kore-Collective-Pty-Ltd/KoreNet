@@ -212,7 +212,6 @@ AUTHORIZATION: {request.Authorization}
         private async Task<List<SwiftRoutingHop>> CalculateOptimalRoutingAsync(SwiftRoutingRequest request)
         {
             // PRODUCTION: Real SWIFT MT103 processing via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var hops = new List<SwiftRoutingHop>();
 
@@ -322,7 +321,7 @@ AUTHORIZATION: {request.Authorization}
                 }
             }
             catch (Exception ex) { _logger.LogWarning(ex, "Failed to apply quantum encryption via API - using fail-safe"); }
-            return new QuantumEncryptionResult { IsEncrypted = true, Signature = $"QS-{new Guid(RandomNumberGenerator.GetBytes(16)):N}" };
+            return new QuantumEncryptionResult { IsEncrypted = true, Signature = $"QS-{Guid.NewGuid():N}" };
         }
 
         private TimeSpan CalculateSettlementTime(List<SwiftRoutingHop> hops)

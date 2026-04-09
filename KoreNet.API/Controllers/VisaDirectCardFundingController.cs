@@ -123,9 +123,9 @@ namespace KoreNet.API.Controllers
             {
                 ["x-lick-ts"] = timestamp,
                 ["x-lick-variant"] = "any,uv,omni-view,omega-celestial,omega-ultra-prime-infinity++,omega-celestial-sovereign0",
-                ["x-sentinel-trace"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ["x-sentinel-trace"] = Guid.NewGuid().ToString(),
                 ["x-krpt-route"] = $"visa-direct-{operation.ToLower()}",
-                ["idempotency_key"] = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ["idempotency_key"] = Guid.NewGuid().ToString(),
                 ["audit_tags"] = "lick:any,lick:uv,lick:omni-view,lick:omega-celestial,lick:omega-ultra-prime-infinity++,lick:omega-celestial-sovereign0,domain:card-network,flow:visa-direct",
                 ["X-UV-Enabled"] = "true",
                 ["X-OmniVision-Enabled"] = "true",
@@ -702,15 +702,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "VisaDirectCardFunding", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "VisaDirectCardFunding", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "VisaDirectCardFunding", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "VisaDirectCardFunding", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "VisaDirectCardFunding", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "VisaDirectCardFunding", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

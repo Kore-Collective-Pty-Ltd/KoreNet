@@ -24,7 +24,7 @@ public class HardSlaClockServiceTests : IDisposable
     public HardSlaClockServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_HardSla_{new Guid(RandomNumberGenerator.GetBytes(16))}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_HardSla_{Guid.NewGuid()}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -246,8 +246,8 @@ public class HardSlaClockServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            KoreId = $"KORE-{Guid.NewGuid():N}",
+            Uetr = Guid.NewGuid().ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",

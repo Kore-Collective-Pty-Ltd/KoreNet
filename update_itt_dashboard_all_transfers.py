@@ -67,7 +67,7 @@ def main():
     print("🎨 Generating dashboard HTML...")
     dashboard_html = dashboard.generate_dashboard_html()
 
-    with open("itt_dashboard.html", "w") as f:
+    with open("itt_dashboard.html", "w", encoding="utf-8") as f:
         f.write(dashboard_html)
 
     print("   ✅ Dashboard saved: itt_dashboard.html")

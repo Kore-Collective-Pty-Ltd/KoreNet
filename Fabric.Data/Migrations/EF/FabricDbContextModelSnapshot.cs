@@ -17,7 +17,7 @@ namespace Fabric.Data.Migrations.EF
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.9")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -6299,6 +6299,92 @@ namespace Fabric.Data.Migrations.EF
                     b.ToTable("virtual_card_mirrors", "card_issuance");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CardNetworkBin", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("AuthorizedServices")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("authorized_services");
+
+                    b.Property<string>("BinNumber")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("bin_number");
+
+                    b.Property<string>("BinRangeEnd")
+                        .HasMaxLength(19)
+                        .HasColumnType("character varying(19)")
+                        .HasColumnName("bin_range_end");
+
+                    b.Property<string>("BinRangeStart")
+                        .HasMaxLength(19)
+                        .HasColumnType("character varying(19)")
+                        .HasColumnName("bin_range_start");
+
+                    b.Property<string>("CardType")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("card_type");
+
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CredentialJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("credential_json");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("IssuerIca")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issuer_ica");
+
+                    b.Property<string>("IssuerName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("issuer_name");
+
+                    b.Property<string>("Network")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("network");
+
+                    b.Property<string>("ProductCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("product_category");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("card_network_bins");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CompliancePolicyEntity", b =>
                 {
                     b.Property<string>("PolicyId")
@@ -6493,6 +6579,148 @@ namespace Fabric.Data.Migrations.EF
                     b.HasKey("EntryId");
 
                     b.ToTable("credential_lifecycle_entries");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CredentialRegistry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CredentialJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("credential_json");
+
+                    b.Property<string>("CredentialSignature")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("credential_signature");
+
+                    b.Property<string>("CredentialType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("credential_type");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("entity_id");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("IssuingAuthority")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("issuing_authority");
+
+                    b.Property<string>("RegulatoryFramework")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("regulatory_framework");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("credential_registry");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.EntityCredentialMap", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ApNumber")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("ap_number");
+
+                    b.Property<int>("CardBinCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_bin_count");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("entity_name");
+
+                    b.Property<bool>("HasBlockchainLicense")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_blockchain_license");
+
+                    b.Property<bool>("HasCardProcessor")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_card_processor");
+
+                    b.Property<bool>("HasCibCode")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_cib_code");
+
+                    b.Property<bool>("HasClearingLicense")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_clearing_license");
+
+                    b.Property<bool>("HasClearstreamMembership")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_clearstream_membership");
+
+                    b.Property<bool>("HasEuroclearMembership")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_euroclear_membership");
+
+                    b.Property<bool>("HasIsinAgency")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_isin_agency");
+
+                    b.Property<bool>("HasSovereigntyRegistration")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_sovereignty_registration");
+
+                    b.Property<bool>("HasTreasuryLicense")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_treasury_license");
+
+                    b.Property<string>("SwiftBic")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("swift_bic");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("entity_credential_maps");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.GovernanceAuditLogEntity", b =>
@@ -7715,6 +7943,86 @@ namespace Fabric.Data.Migrations.EF
                     b.HasIndex("TenantId");
 
                     b.ToTable("sre_slo_definitions", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SwiftBicConfiguration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("address_line1");
+
+                    b.Property<string>("AddressLine2")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("address_line2");
+
+                    b.Property<string>("BranchCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("branch_code");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CredentialJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("credential_json");
+
+                    b.Property<string>("InstitutionCode")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("institution_code");
+
+                    b.Property<string>("InstitutionName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("institution_name");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("LocationCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("location_code");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("postal_code");
+
+                    b.Property<string>("SwiftBic")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("swift_bic");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("swift_bic_configurations");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.TenantCredentialEntity", b =>
@@ -17494,8 +17802,8 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("character varying(64)");
 
                     b.Property<string>("CredentialValue")
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
 
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
@@ -24454,12 +24762,22 @@ namespace Fabric.Data.Migrations.EF
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
 
-                    b.Property<DateTimeOffset>("Timestamp")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<string>("Metadata")
+                        .HasColumnType("text")
+                        .HasColumnName("Metadata");
+
+                    b.Property<DateTime>("SnapshotAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("SnapshotAt");
 
                     b.Property<decimal>("UllValue")
                         .HasPrecision(38, 18)
                         .HasColumnType("numeric(38,18)");
+
+                    b.Property<string>("VaultId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("VaultId");
 
                     b.HasKey("Id");
 

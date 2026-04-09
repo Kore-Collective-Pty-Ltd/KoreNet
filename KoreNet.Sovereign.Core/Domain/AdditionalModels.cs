@@ -26,7 +26,7 @@ public class MemberBank : NetworkMember
 /// </summary>
 public class BeneficialOwner
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TitleId { get; set; }
     public string OwnerId { get; set; } = string.Empty;
     public string OwnerName { get; set; } = string.Empty;
@@ -43,7 +43,7 @@ public class BeneficialOwner
 /// </summary>
 public class LiquidityBackstop
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ReserveId { get; set; }
     public string Name { get; set; } = string.Empty;
     public decimal TotalCapacity { get; set; }
@@ -60,7 +60,7 @@ public class LiquidityBackstop
 /// </summary>
 public class BackstopDrawdown
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid BackstopId { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "EUR";
@@ -77,7 +77,7 @@ public class BackstopDrawdown
 /// </summary>
 public class BackstopReplenishment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid BackstopId { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "EUR";
@@ -91,7 +91,7 @@ public class BackstopReplenishment
 /// </summary>
 public class CurrencyBacking
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ReserveId { get; set; }
     public string Currency { get; set; } = string.Empty;
     public decimal BackingRatio { get; set; }
@@ -107,7 +107,7 @@ public class CurrencyBacking
 /// </summary>
 public class RebalancingEvent
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ReserveId { get; set; }
     public string Reason { get; set; } = string.Empty;
     public RebalancingStatus Status { get; set; } = RebalancingStatus.Initiated;
@@ -121,7 +121,7 @@ public class RebalancingEvent
 /// </summary>
 public class ForensicEvidence
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid InvestigationId { get; set; }
     public string EvidenceType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -139,7 +139,7 @@ public class ForensicEvidence
 /// </summary>
 public class PublicAuditReport
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid AuthorityId { get; set; }
     public Guid? EngagementId { get; set; }
     public string Title { get; set; } = string.Empty;
@@ -157,7 +157,7 @@ public class PublicAuditReport
 /// </summary>
 public class CoverageRule
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid FundId { get; set; }
     public string CoveredEntityId { get; set; } = string.Empty;
     public string EventType { get; set; } = string.Empty;
@@ -174,7 +174,7 @@ public class CoverageRule
 /// </summary>
 public class WaterfallTierRecord
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid FundId { get; set; }
     public string Name { get; set; } = string.Empty;
     public int TierOrder { get; set; }
@@ -190,7 +190,7 @@ public class WaterfallTierRecord
 /// </summary>
 public class InsurancePayout
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ClaimId { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "EUR";
@@ -204,7 +204,7 @@ public class InsurancePayout
 /// </summary>
 public class DefaultEvent
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid FundId { get; set; }
     public string EntityId { get; set; } = string.Empty;
     public string EventType { get; set; } = string.Empty;
@@ -219,7 +219,7 @@ public class DefaultEvent
 /// </summary>
 public class ServiceSubscription
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid MemberBankId { get; set; }
     public Guid ServiceId { get; set; }
     public SubscriptionStatus Status { get; set; } = SubscriptionStatus.ACTIVE;

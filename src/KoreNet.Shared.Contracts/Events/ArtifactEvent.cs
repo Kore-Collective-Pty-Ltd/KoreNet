@@ -15,7 +15,7 @@ public class ArtifactEvent : BaseEvent
     /// </summary>
     public ArtifactOperationType OperationType { get; set; }
 
-    public string ArtifactId { get; set; } = $"ART-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..36];
+    public string ArtifactId { get; set; } = $"ART-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
 
     /// <summary>
     /// Type of artifact generated.

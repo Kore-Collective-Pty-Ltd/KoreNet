@@ -15,7 +15,7 @@ namespace KMA.Module.Services
 {
     /// <summary>
     /// KMA-Cards Omniversal Integration Orchestrator
-    /// Version: 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+    /// Version: 77.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
     /// 
     /// Comprehensive cross-integration of kma.korenet.cloud and cards.korenet.cloud
     /// with the entire KoreNet ecosystem including ALL LICK variants, ALL UV variants,
@@ -101,7 +101,7 @@ namespace KMA.Module.Services
         private readonly IGenesisCelestialOrchestrationService _genesisService;
         private readonly IOmegaCelestialSovereignQuantumOrchestrator _omegaOrchestrator;
 
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string ORCHESTRATION_STATE = "KMA_CARDS_OMNIVERSAL_INTEGRATION";
         private const string ORCHESTRATION_LEVEL = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
@@ -1044,14 +1044,14 @@ namespace KMA.Module.Services
         private string GenerateTraceId(string prefix)
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpperInvariant();
+            var random = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
             return $"{prefix}-{timestamp}-{random}";
         }
 
         private string GenerateKoreId()
         {
             var timestamp = DateTime.UtcNow.ToString("ddMMyy");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 24).ToUpperInvariant();
+            var random = Guid.NewGuid().ToString("N").Substring(0, 24).ToUpperInvariant();
             return $"{timestamp}/02-{random.Substring(0, 8)}-{random.Substring(8, 4)}-{random.Substring(12, 4)}-{random.Substring(16, 4)}-{random.Substring(20, 4)}";
         }
 

@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Controller
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// Build: 20251220-101900
     ///
     /// Provides API endpoints for the FORCE_LOCAL_POSTING_EXECUTION Sentinel action
@@ -574,7 +574,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var startTime = DateTime.UtcNow;
-            var executionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+            var executionId = $"GRPA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
             var result = new GlobalReleaseAndPostAllResult
             {
                 ExecutionId = executionId,
@@ -880,8 +880,8 @@ namespace KoreNet.API.Controllers
                             LedgerId = position.LedgerId ?? "KORENET-MASTER-LEDGER",
                             AccountId = position.AccountId ?? position.VaultId,
                             VaultId = position.VaultId,
-                            KoreId = position.KoreId ?? $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}",
-                            Uetr = position.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                            KoreId = position.KoreId ?? $"KORE-{Guid.NewGuid().ToString("N")[..16].ToUpper()}",
+                            Uetr = position.Uetr ?? Guid.NewGuid().ToString(),
                             Currency = position.Currency ?? "USD",
                             Region = position.Region ?? "GLOBAL",
                             Correspondent = position.Correspondent ?? "KORENET",
@@ -974,15 +974,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "SentinelForceLocalPosting", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "SentinelForceLocalPosting", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "SentinelForceLocalPosting", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "SentinelForceLocalPosting", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)

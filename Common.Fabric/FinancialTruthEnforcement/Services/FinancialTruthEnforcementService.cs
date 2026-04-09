@@ -1,5 +1,5 @@
 // FinancialTruthEnforcementService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Master Orchestration Service
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -29,7 +29,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
     private readonly IEconomicFinalityService _finalityService;
     private readonly IAPOStateService _apoStateService;
     private readonly IDoubleCreditGuard _doubleCreditGuard;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     private readonly List<TruthViolation> _activeViolations = new();
 
@@ -59,7 +59,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
     public async Task<FinancialTruthState> AssessFinancialTruthAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting financial truth assessment", stateId);
 
         var state = new FinancialTruthState
@@ -109,7 +109,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
 
     public async Task<bool> EnforceFinancialTruthAsync(string transactionId, CancellationToken ct = default)
     {
-        var enforcementId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var enforcementId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{EnforcementId}] Enforcing financial truth for transaction {TransactionId}", enforcementId, transactionId);
 
         try
@@ -303,7 +303,7 @@ public class FinancialTruthEnforcementService : IFinancialTruthEnforcementServic
     {
         var violation = new TruthViolation
         {
-            ViolationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+            ViolationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
             ViolationType = violationType,
             Description = description,
             AffectedEntity = transactionId,

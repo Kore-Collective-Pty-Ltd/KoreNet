@@ -1,0 +1,21 @@
+apiVersion: v2
+name: signing-gateway
+description: KoreNet Signing Gateway - HSM-backed cryptographic operations
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://kore.network
+sources:
+  - https://github.com/korenet/itt-system
+maintainers:
+  - name: KoreNet Operations
+    email: ops@kore.network
+keywords:
+  - korenet
+  - signing
+  - hsm
+  - cryptography
+  - blockchain
+annotations:
+  category: Security
+  licenses: MIT

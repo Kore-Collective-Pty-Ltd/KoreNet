@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet BMO Courtesy Deposit Execution Script
-Version: 7.7.7
+Version: 77.7.7
 
 Executes 1.3B USD collateral transfer to Bank of Montreal to activate credit line
 for Le Groupe Surelink International Inc.
@@ -707,7 +707,7 @@ CREDIT LINE - COURTESY DEPOSIT
         
         story.append(Paragraph(f"Document Hash: {verification_hash}", self.styles['SmallText']))
         story.append(Paragraph(f"Generated: {self.timestamp.isoformat()}", self.styles['SmallText']))
-        story.append(Paragraph(f"Generator: KoreNet Execution Engine v7.7.7", self.styles['SmallText']))
+        story.append(Paragraph(f"Generator: KoreNet Execution Engine v77.7.7", self.styles['SmallText']))
         story.append(Spacer(1, 10))
         story.append(Paragraph(
             "This document constitutes an official execution record of the collateral transfer instruction. "
@@ -743,7 +743,7 @@ CREDIT LINE - COURTESY DEPOSIT
             "mt103": self.generate_mt103_message(),
             "pacs008": self.generate_pacs008_message(),
             "generatedAt": self.timestamp.isoformat(),
-            "generator": "KoreNet BMO Courtesy Deposit Executor v7.7.7"
+            "generator": "KoreNet BMO Courtesy Deposit Executor v77.7.7"
         }
         
         tracking_path = os.path.join(OUTPUT_DIR, f"{self.transaction_id}_tracking.json")
@@ -768,7 +768,7 @@ CREDIT LINE - COURTESY DEPOSIT
         """Execute the full workflow."""
         print("\n" + "=" * 80)
         print("KORENET BMO COURTESY DEPOSIT EXECUTION")
-        print("Version: 7.7.7")
+        print("Version: 77.7.7")
         print("=" * 80)
         print(f"Transaction ID: {self.transaction_id}")
         print(f"KoreID: {self.kore_id}")

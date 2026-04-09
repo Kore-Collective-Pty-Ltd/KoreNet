@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Recognition Controller - Handles recognition pack generation for KoreNet.
     /// Generates PDF, CSV, and MD artifacts for bank operations.
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate pack ID
-                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+                var packId = $"PACK-{request.BankProfile?.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate pack hash for verification
                 var packData = $"{packId}|{request.BankProfile}|{request.PackType}|{DateTime.UtcNow:O}";
@@ -98,7 +98,6 @@ namespace KoreNet.API.Controllers
                     "RECOGNITION_GENERATE: Created pack {PackId} for {BankProfile} with {FormatCount} formats",
                     packId, request.BankProfile, formats.Count);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -121,7 +120,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_GET: Retrieving pack {PackId}", packId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -138,7 +136,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_LIST: Listing packs for {BankProfile}", bankProfile);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -158,7 +155,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("RECOGNITION_DOWNLOAD: Downloading {Format} artifact for pack {PackId}", format, packId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             var content = format.ToUpper() switch
             {
@@ -263,15 +259,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "Recognition", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "Recognition", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Recognition", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Recognition", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Recognition", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Recognition", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

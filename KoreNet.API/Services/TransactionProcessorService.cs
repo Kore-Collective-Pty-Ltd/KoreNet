@@ -182,13 +182,11 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingStatus?> GetProcessingStatusAsync(string processingId)
         {
-            await Task.CompletedTask; // Production: async operation completed // For async signature consistency
             return _processingStatuses.TryGetValue(processingId, out var status) ? status : null;
         }
 
         public async Task<Dictionary<string, decimal>?> GetSettlementReportAsync(string processingId)
         {
-            await Task.CompletedTask; // Production: async operation completed // For async signature consistency
             return _settlementReports.TryGetValue(processingId, out var report) ? report : null;
         }
 
@@ -444,7 +442,6 @@ namespace KoreNet.API.Services
 
         private async Task<bool> MapBankAccountAsync(TransactionItem transaction, Dictionary<string, string>? bankAccounts)
         {
-            await Task.CompletedTask; // Production: async operation completed // PendingIntegration: Real mapping requires actual bank account mapping service
             
             if (bankAccounts != null && bankAccounts.TryGetValue(transaction.Currency, out var account))
             {
@@ -603,7 +600,6 @@ namespace KoreNet.API.Services
             }
             else
             {
-                await Task.CompletedTask; // Production: async operation completed // PendingIntegration: Real confirmation requires actual bank confirmation service
                 return transaction.BankAck == true;
             }
         }
@@ -842,7 +838,6 @@ namespace KoreNet.API.Services
                 transaction.Id, swiftMessage);
             
             // PendingIntegration: Real SWIFT submission requires actual SWIFT network integration
-            await Task.CompletedTask; // Production: async operation completed
             
             return new BankSubmissionResult
             {
@@ -909,7 +904,6 @@ namespace KoreNet.API.Services
         private async Task<string> CheckTransactionStatusAsync(TransactionItem transaction, string bankProvider)
         {
             // Check status with specific bank API
-            await Task.CompletedTask; // Production: async operation completed
             
             // In production, this would call the bank's status API
             // For now, simulate successful confirmation after delay

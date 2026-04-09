@@ -20,7 +20,7 @@ namespace Common.Fabric.Services
     /// Investec Open Banking Integration Service
     /// Comprehensive integration with all LICK variants, UV (Universal Visibility), 
     /// OmniVision, and Celestial Sovereign Quantum Audit capabilities
-    /// Version 7.7.7 - PRODUCTION READY
+    /// Version 77.7.7 - PRODUCTION READY
     /// </summary>
     public interface IInvestecOpenBankingService
     {
@@ -119,7 +119,7 @@ namespace Common.Fabric.Services
             InvestecAuthRequest request,
             CancellationToken ct = default)
         {
-            var authId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var authId = $"AUTH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
             
             try
             {
@@ -440,7 +440,7 @@ namespace Common.Fabric.Services
             InvestecPaymentRequest request,
             CancellationToken ct = default)
         {
-            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
             
             try
             {
@@ -589,7 +589,7 @@ namespace Common.Fabric.Services
             InvestecOnboardingRequest request,
             CancellationToken ct = default)
         {
-            var onboardingId = $"ONB-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var onboardingId = $"ONB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
             
             try
             {
@@ -698,7 +698,7 @@ namespace Common.Fabric.Services
                 var processedDocuments = new List<InvestecProcessedDocument>();
                 foreach (var doc in documents)
                 {
-                    var docId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 6).ToUpper()}";
+                    var docId = $"DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
                     
                     // Generate document hash for integrity
                     var docHash = ComputeDocumentHash(doc.Content);
@@ -1115,7 +1115,7 @@ namespace Common.Fabric.Services
             InvestecCelestialAuditRequest request,
             CancellationToken ct = default)
         {
-            var auditId = $"CELESTIAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var auditId = $"CELESTIAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
             
             try
             {

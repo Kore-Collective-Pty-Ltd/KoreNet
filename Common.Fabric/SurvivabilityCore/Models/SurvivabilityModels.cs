@@ -1,5 +1,5 @@
 // SurvivabilityModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 1: Survivability Core - Models and Data Structures
 // No layer may assume the existence of any other layer
 // Each layer must establish and preserve its own survivability guarantees
@@ -120,9 +120,9 @@ public enum DegradationLevel
 
 public class FinancialSurvivabilityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Assets vs Liabilities
     public decimal TotalAssets { get; set; }
@@ -206,9 +206,9 @@ public class StressSolvencyResult
 
 public class OperationalSurvivabilityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Event Sourcing Status
     public EventSourcingStatus EventSourcingStatus { get; set; } = new();
@@ -319,9 +319,9 @@ public class VendorDependency
 
 public class LegalSurvivabilityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Client vs House Segregation
     public SegregationStatus SegregationStatus { get; set; } = new();
@@ -434,9 +434,9 @@ public class InsolvencyWaterfallTier
 
 public class RegulatorySurvivabilityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Capital Ratios
     public CapitalRatios CapitalRatios { get; set; } = new();
@@ -531,9 +531,9 @@ public class RegulatoryRequirement
 
 public class EconomicSurvivabilityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Provable Balances
     public BalanceProvabilityStatus BalanceProvability { get; set; } = new();
@@ -639,9 +639,9 @@ public class ClientAssetPersistenceStatus
 
 public class SurvivabilityCoreState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     // Domain States
     public FinancialSurvivabilityState Financial { get; set; } = new();
@@ -679,7 +679,7 @@ public class CriticalSurvivabilityIssue
 
 public class SurvivabilityAssessmentRequest
 {
-    public string RequestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string RequestId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime RequestTimestamp { get; set; } = DateTime.UtcNow;
     public List<SurvivabilityDomain> DomainsToAssess { get; set; } = new();
     public List<StressScenarioType> StressScenariosToRun { get; set; } = new();
@@ -691,11 +691,11 @@ public class SurvivabilityAssessmentRequest
 
 public class SurvivabilityAssessmentResult
 {
-    public string AssessmentId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string AssessmentId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string RequestId { get; set; } = string.Empty;
     public DateTime AssessmentTimestamp { get; set; } = DateTime.UtcNow;
     public TimeSpan Duration { get; set; }
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public SurvivabilityCoreState State { get; set; } = new();
     public bool Success { get; set; }

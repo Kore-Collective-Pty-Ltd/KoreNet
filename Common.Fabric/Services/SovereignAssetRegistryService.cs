@@ -222,13 +222,11 @@ namespace Common.Fabric.Services
 
         public async Task<List<SovereignRegistryInfo>> GetAll155SovereignRegistriesAsync()
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return _sovereignRegistries.Values.ToList();
         }
 
         private async Task InitializeDefault155RegistriesAsync()
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var defaultRegistries = new[]
             {
@@ -270,7 +268,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignRegistryInfo registryInfo)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var hashData = JsonSerializer.Serialize(new
             {
@@ -287,7 +284,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateLegalProofAsync(SovereignRegistryInfo registryInfo)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var proofData = JsonSerializer.Serialize(new
             {
@@ -303,7 +299,6 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ProcessMultiJurisdictionalRecognitionAsync(SovereignRegistryInfo registryInfo)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var recognizedJurisdictions = new[] { "USA", "GBR", "DEU", "FRA", "JPN", "CHN", "IND", "BRA", "RUS", "CAN" };
             return Array.Exists(recognizedJurisdictions, j => j == registryInfo.Jurisdiction);
@@ -311,7 +306,6 @@ namespace Common.Fabric.Services
 
         private async Task<JurisdictionalApproval> ProcessJurisdictionalApprovalAsync(string assetKoreId, string jurisdiction)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             return new JurisdictionalApproval
             {
@@ -327,7 +321,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> ValidateTreatyComplianceAsync(List<string> jurisdictions)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var treatyData = JsonSerializer.Serialize(new
             {
@@ -342,7 +335,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> ProcessLegalHarmonizationAsync(List<JurisdictionalApproval> approvals)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var harmonizationData = JsonSerializer.Serialize(new
             {
@@ -357,7 +349,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<string>> GetStructuredFacilitiesAsync(string jurisdiction)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             return jurisdiction switch
             {
@@ -403,7 +394,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateSovereignHashAsync(string jurisdiction, string authority)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var hashData = $"{jurisdiction}:{authority}:{DateTime.UtcNow:yyyy-MM-dd}";
             using var sha256 = SHA256.Create();
@@ -413,7 +403,6 @@ namespace Common.Fabric.Services
 
         private async Task<string> GenerateLegalProofAsync(string jurisdiction)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var proofData = JsonSerializer.Serialize(new
             {

@@ -124,7 +124,6 @@ public class PACSProcessingService : IPACSProcessingService
 
     public async Task<string> GeneratePACSStatusReport(string transactionId)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         
         return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10"">
@@ -148,7 +147,7 @@ public class PACSProcessingService : IPACSProcessingService
         {
             Amount = 1000.00m,
             Currency = "USD",
-            DebtorAccount = "GB29NWBK60161331926819",
+            DebtorAccount = "GB29BARC20031234567890",
             CreditorAccount = "US64SVBKUS6S123456789",
             RemittanceInformation = "PACS.008 Transfer"
         };

@@ -1,12 +1,12 @@
 # ============================================================================
 # KoreNet.JPM.Genesis.Module Dockerfile
-# Version: 7.7.7 - Sovereign Genesis Edition
+# Version: 77.7.7 - Sovereign Genesis Edition
 # Military-Grade Sovereign Financial Genesis Infrastructure
 # ============================================================================
 
 # Build stage
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="7.7.7"
+LABEL version="77.7.7"
 WORKDIR /src
 
 # Copy solution and project files
@@ -60,7 +60,7 @@ COPY --from=publish /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080;https://+:8081
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV DOTNET_RUNNING_IN_CONTAINER=true
-ENV GENESIS_VERSION=7.7.7
+ENV GENESIS_VERSION=77.7.7
 ENV GENESIS_MODE=SOVEREIGN
 ENV GENESIS_VOLUMES=33
 ENV GENESIS_STEPS=333

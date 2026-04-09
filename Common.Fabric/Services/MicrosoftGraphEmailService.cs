@@ -153,7 +153,7 @@ namespace Common.Fabric.Services
                 await _graphClient.Users[from].SendMail.PostAsync(sendMailRequest, cancellationToken: ct);
 
                 result.Success = true;
-                result.MessageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                result.MessageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 result.SentAt = DateTime.UtcNow;
 
                 _logger.LogInformation(

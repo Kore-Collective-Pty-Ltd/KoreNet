@@ -10,8 +10,8 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-        "short": "Benjii",
-        "full": "Benjii - Strategic AI Orchestrator & Quantum Financial Architect"
+    "short": "Benjii",
+    "full": "Benjii - Strategic AI Orchestrator & Quantum Financial Architect"
   },
   "description": {
     "short": "Strategic AI orchestration, quantum finance, and blockchain architecture",
@@ -30,7 +30,7 @@
         "personal",
         "groupChat"
       ],
-      "supportsFiles": false,
+      "supportsFiles": true,
       "isNotificationOnly": false,
       "commandLists": [
         {
@@ -69,6 +69,26 @@
       ]
     }
   ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": ["personal"]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "7178fbe6-a8a9-4637-b28b-89f55ee03307",
+    "resource": "api://teams-bot.korenet.cloud/7178fbe6-a8a9-4637-b28b-89f55ee03307"
+  },
   "permissions": [
     "identity",
     "messageTeamMembers"
@@ -77,6 +97,8 @@
     "teams-bot.korenet.cloud",
     "api.korenet.cloud",
     "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
     "korenet.cloud"
   ]
 }

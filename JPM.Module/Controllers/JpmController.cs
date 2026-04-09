@@ -378,7 +378,6 @@ namespace JPM.Module.Controllers
             callback.DeliveryStatus = "RECEIVED";
             callback.DeliveredAt = DateTime.UtcNow;
 
-            await Task.CompletedTask; // Production: async operation completed
 
             return Ok(new { received = true, callbackId = callback.CallbackId });
         }

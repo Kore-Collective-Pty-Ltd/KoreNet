@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// GFO (Global Forced Operation) Protocol Controller
     /// Provides endpoints for executing the 16 LICK operations required for visibility repair
-    /// Version: 7.7.7 - Production-ready implementation
+    /// Version: 77.7.7 - Production-ready implementation
     /// 
     /// GFO Protocol Operations:
     /// 1. FORCED_INIT - Initialize forced operation session
@@ -99,7 +99,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing full protocol for KoreId {KoreId}, UETR {Uetr}",
                     request.KoreId, request.Uetr);
 
-                var sessionId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
                 var startTime = DateTime.UtcNow;
 
@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = $"Operation number must be between 1 and 16, got {operationNumber}" });
                 }
 
-                var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = request.SessionId ?? $"GFO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var result = ExecuteGfoOperation(operationNumber, request, sessionId);
 
                 if (result.Success)
@@ -240,7 +240,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing replay for session {SessionId}, mode {Mode}, scope {Scope}",
                     request.OriginalSessionId, request.Mode, request.TxnScope);
 
-                var replaySessionId = $"GFO-REPLAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var replaySessionId = $"GFO-REPLAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
 
                 var failedOps = request.FailedOperations ?? new List<int> { 14, 15, 16 };
@@ -358,7 +358,7 @@ namespace KoreNet.API.Controllers
                     "GFO: Executing visibility repair for account {AccountNumber}, vault {VaultId}",
                     request.AccountNumber, request.VaultId);
 
-                var sessionId = $"GFO-REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var sessionId = $"GFO-REPAIR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
                 var operations = new List<GfoOperationResult>();
 
                 for (int i = 1; i <= 16; i++)
@@ -429,7 +429,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GFO Protocol Controller",
                 status = "healthy",
-                version = "7.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 operations = GfoOperationNames,
                 operationCount = 16,
@@ -564,7 +564,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GfoProtocol",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -584,7 +584,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GfoProtocol",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

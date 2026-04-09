@@ -41,6 +41,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 PRODUCTION_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION") == "PRODUCTION"
 BRIDGE_MODE = os.getenv("BRIDGE_MODE", "production")
@@ -263,7 +270,7 @@ class OmegaEcosystemOrchestrator:
                 "run_number": run_number,
                 "production_mode": PRODUCTION_MODE,
                 "bridge_mode": BRIDGE_MODE,
-                "ecosystem_version": "7.7.7",
+                "ecosystem_version": "77.7.7",
                 "orchestration_level": "CELESTIAL_SOVEREIGN_QUANTUM_PRIMEVAL_GRANDMASTER"
             }
         )
@@ -815,7 +822,7 @@ def execute_orchestration_pattern(initial_runs: int = 2, parallel_runs: int = 10
             "average_run_duration": sum(r.duration_seconds for r in all_results) / len(all_results),
             "start_time": start_time.isoformat(),
             "end_time": end_time.isoformat(),
-            "ecosystem_version": "7.7.7",
+            "ecosystem_version": "77.7.7",
             "orchestration_level": "OMEGA_PRIME_INFINITY_PLUS_PLUS_PLUS"
         },
         "run_results": [asdict(r) for r in all_results]

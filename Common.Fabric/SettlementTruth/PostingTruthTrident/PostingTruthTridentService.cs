@@ -315,7 +315,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new PostingTruthTridentResult
             {
-                TridentId = $"TRIDENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                TridentId = $"TRIDENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = request.KoreId,
                 BankSwift = request.BankSwift,
                 ExecutedAt = DateTime.UtcNow,
@@ -517,7 +517,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
                     // Store breach record
                     var breachRecord = new SpendablePostingBreachRecord
                     {
-                        BreachId = $"BREACH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                        BreachId = $"BREACH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                         KoreId = koreId,
                         BankSwift = bankSwift,
                         BreachType = result.BreachType,
@@ -569,7 +569,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var instruction = new TreasuryPostingInstruction
             {
-                InstructionId = $"TPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                InstructionId = $"TPI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 GeneratedAt = DateTime.UtcNow,
@@ -642,7 +642,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var pack = new RegulatorEscalationPack
             {
-                PackId = $"REP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                PackId = $"REP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 Jurisdiction = jurisdiction,
                 GeneratedAt = DateTime.UtcNow
@@ -730,7 +730,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new SentinelEnforcementRuleResult
             {
-                RuleId = $"SER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                RuleId = $"SER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 ExecutedAt = DateTime.UtcNow,
@@ -1144,7 +1144,7 @@ Version: 10.0.0
         {
             var anchor = new EvidenceAnchor
             {
-                AnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                AnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = result.KoreId,
                 GeneratedAt = DateTime.UtcNow
             };
@@ -1167,7 +1167,6 @@ Version: 10.0.0
             // Chain anchor (would be blockchain anchor in production)
             anchor.ChainAnchorHash = ComputeChainAnchor(anchor.EvidenceHash);
 
-            await Task.CompletedTask; // Production: async operation completed
             return anchor;
         }
 

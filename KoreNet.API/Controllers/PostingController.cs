@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Posting Controller - Handles ledger posting operations for KoreNet.
     /// Provides endpoints for applying credit/debit entries to vaults.
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -59,7 +59,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Generate ledger entry ID
-                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+                var ledgerEntryId = $"LE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 
                 // Generate posting hash for audit trail
                 var postingData = $"{ledgerEntryId}|{request.VaultId}|{request.EntryType}|{request.Amount}|{request.Currency}|{DateTime.UtcNow:O}";
@@ -94,7 +94,6 @@ namespace KoreNet.API.Controllers
                     "POSTING_APPLY: Created ledger entry {LedgerEntryId} for vault {VaultId}, new balance: {NewBalance}",
                     ledgerEntryId, request.VaultId, newBalance);
 
-                await Task.CompletedTask; // Production: async operation completed
                 return Ok(result);
             }
             catch (Exception ex)
@@ -117,7 +116,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_HISTORY: Retrieving history for vault {VaultId}", vaultId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -136,7 +134,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("POSTING_GET_ENTRY: Retrieving ledger entry {LedgerEntryId}", ledgerEntryId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new
             {
                 success = true,
@@ -193,15 +190,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "Posting", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "Posting", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Posting", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Posting", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Posting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Posting", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

@@ -76,7 +76,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialInitResult
             {
-                InitId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                InitId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -178,7 +178,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialPrimeResult
             {
-                PrimeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                PrimeId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -267,7 +267,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialTotalityResult
             {
-                TotalityId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                TotalityId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -447,7 +447,6 @@ namespace Common.Fabric.Services
 
         private async Task<CelestialComponentStatus> AlignKoreLedgerAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.ClearingChannel);
 
@@ -477,7 +476,6 @@ namespace Common.Fabric.Services
 
         private async Task<CelestialComponentStatus> AlignKoreIDAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
 
@@ -507,7 +505,6 @@ namespace Common.Fabric.Services
 
         private async Task<CelestialComponentStatus> AlignVaultRegistryAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Vault);
 
@@ -537,7 +534,6 @@ namespace Common.Fabric.Services
 
         private async Task<CelestialComponentStatus> AlignNostroMapAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.AssetRegistry);
 
@@ -599,7 +595,6 @@ namespace Common.Fabric.Services
 
         private async Task<VisibilitySyncStatus> EnforceVisibilitySyncAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var dashboardData = await _visibilityService.GetSystemDashboardAsync(ct);
 
@@ -633,7 +628,6 @@ namespace Common.Fabric.Services
 
         private async Task<TotalityScopeResult> ProcessTransactionScopeAsync(bool reveal, bool correctMasking, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new TotalityScopeResult
             {
@@ -654,7 +648,6 @@ namespace Common.Fabric.Services
 
         private async Task<TotalityScopeResult> ProcessAccountScopeAsync(bool reveal, bool correctMasking, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new TotalityScopeResult
             {
@@ -675,7 +668,6 @@ namespace Common.Fabric.Services
 
         private async Task<TotalityScopeResult> ProcessVaultScopeAsync(bool reveal, bool correctMasking, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new TotalityScopeResult
             {
@@ -696,7 +688,6 @@ namespace Common.Fabric.Services
 
         private async Task<TotalityScopeResult> ProcessRailsScopeAsync(bool reveal, bool correctMasking, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new TotalityScopeResult
             {
@@ -788,7 +779,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialSyncResult
             {
-                SyncId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                SyncId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -868,7 +859,6 @@ namespace Common.Fabric.Services
 
         private async Task<CreditTraceResult> TraceCreditFlowsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new CreditTraceResult
             {
                 TotalCreditsTraced = 125000,
@@ -881,7 +871,6 @@ namespace Common.Fabric.Services
 
         private async Task<LedgerPostingResult> EnforceLedgerPostingAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new LedgerPostingResult
             {
                 PostingsEnforced = 450,
@@ -893,7 +882,6 @@ namespace Common.Fabric.Services
 
         private async Task<SuspenseJournalResult> CorrectSuspenseJournalsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new SuspenseJournalResult
             {
                 JournalsCorrected = 89,
@@ -905,7 +893,6 @@ namespace Common.Fabric.Services
 
         private async Task<VisibilityRepairResult> RepairVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new VisibilityRepairResult
             {
                 VisibilityIssuesFound = 125,
@@ -940,7 +927,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialUnmaskResult
             {
-                UnmaskId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                UnmaskId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1029,7 +1016,6 @@ namespace Common.Fabric.Services
 
         private async Task<NostroScanResult> ScanAllNostrosAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new NostroScanResult
             {
                 TotalNostrosScanned = 45000,
@@ -1041,7 +1027,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<MirroredBalanceEntry>> DetectMirroredBalancesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<MirroredBalanceEntry>
             {
                 new() { AccountId = "NOSTRO-JPM-001", MirroredAmount = 5000000m, Currency = "USD", DetectedAt = DateTime.UtcNow },
@@ -1052,7 +1037,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<MaskedEntry>> DetectMaskedEntriesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<MaskedEntry>
             {
                 new() { EntryId = "ENTRY-001", MaskedAmount = 1000000m, OriginalAmount = 1000000m, MaskType = "SUSPENSE", DetectedAt = DateTime.UtcNow },
@@ -1062,7 +1046,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<ShadowPosting>> DetectShadowPostingsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<ShadowPosting>
             {
                 new() { PostingId = "SHADOW-001", Amount = 500000m, Currency = "USD", ShadowType = "NOSTRO_MIRROR", DetectedAt = DateTime.UtcNow },
@@ -1072,7 +1055,6 @@ namespace Common.Fabric.Services
 
         private async Task<CustomerLedgerRepairResult> RepairPostingToCustomerLedgerAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new CustomerLedgerRepairResult
             {
                 TotalRepairsAttempted = 125,
@@ -1108,7 +1090,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialPostResult
             {
-                PostId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                PostId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1195,7 +1177,6 @@ namespace Common.Fabric.Services
 
         private async Task<BankCoreInspectionResult> InspectBankCoreSystemsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new BankCoreInspectionResult
             {
                 SystemsInspected = 15,
@@ -1207,7 +1188,6 @@ namespace Common.Fabric.Services
 
         private async Task<MirrorAccountInspectionResult> InspectMirrorAccountAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new MirrorAccountInspectionResult
             {
                 MirrorAccountsFound = 125,
@@ -1219,7 +1199,6 @@ namespace Common.Fabric.Services
 
         private async Task<SuspenseAccountInspectionResult> InspectSuspenseAccountAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new SuspenseAccountInspectionResult
             {
                 SuspenseAccountsFound = 89,
@@ -1231,7 +1210,6 @@ namespace Common.Fabric.Services
 
         private async Task<PostingEnforcementResult> EnforcePostingAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new PostingEnforcementResult
             {
                 PostingsEnforced = 214,
@@ -1244,11 +1222,10 @@ namespace Common.Fabric.Services
 
         private async Task<BankOfficerNotification> NotifyBankOfficerAsync(CelestialPostResult result, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new BankOfficerNotification
             {
                 IsNotified = true,
-                NotificationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                NotificationId = Guid.NewGuid().ToString(),
                 RecipientRole = "Bank Officer",
                 NotificationChannel = "SECURE_EMAIL",
                 NotifiedAt = DateTime.UtcNow
@@ -1280,7 +1257,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialMobiliseResult
             {
-                MobiliseId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                MobiliseId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1370,7 +1347,6 @@ namespace Common.Fabric.Services
 
         private async Task<MobilisationSource> MobiliseFromVaultAsync(string vaultType, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             var amounts = vaultType switch
             {
                 "INFINITY" => 500000000000m,
@@ -1382,7 +1358,7 @@ namespace Common.Fabric.Services
             return new MobilisationSource
             {
                 VaultType = vaultType,
-                VaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                VaultId = Guid.NewGuid().ToString(),
                 AmountMobilised = amounts,
                 Currency = "USD",
                 MobilisedAt = DateTime.UtcNow
@@ -1391,7 +1367,6 @@ namespace Common.Fabric.Services
 
         private async Task<BeneficiaryValidation> ValidateBeneficiaryAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new BeneficiaryValidation
             {
                 IsValid = true,
@@ -1403,7 +1378,6 @@ namespace Common.Fabric.Services
 
         private async Task<PairedAccountSettlement> SettleToPairedAccountsAsync(List<MobilisationSource> sources, bool immediate, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             var totalAmount = sources?.Sum(s => s.AmountMobilised) ?? 0;
 
             return new PairedAccountSettlement
@@ -1442,7 +1416,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialDissolveResult
             {
-                DissolveId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                DissolveId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1522,7 +1496,6 @@ namespace Common.Fabric.Services
 
         private async Task<DissolutionResult> DissolveFrozenFlowsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new DissolutionResult
             {
                 ItemsDissolved = 450,
@@ -1534,7 +1507,6 @@ namespace Common.Fabric.Services
 
         private async Task<DissolutionResult> DissolveNonPostedCreditsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new DissolutionResult
             {
                 ItemsDissolved = 325,
@@ -1546,7 +1518,6 @@ namespace Common.Fabric.Services
 
         private async Task<DissolutionResult> DissolveMirroredNostrosAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new DissolutionResult
             {
                 ItemsDissolved = 125,
@@ -1558,7 +1529,6 @@ namespace Common.Fabric.Services
 
         private async Task<CustomerLedgerReconstitution> ReconstituteCustomerLedgerAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new CustomerLedgerReconstitution
             {
                 EntriesReconstituted = 900,
@@ -1594,7 +1564,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialNostroResult
             {
-                NostroId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                NostroId = Guid.NewGuid().ToString(),
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1680,7 +1650,6 @@ namespace Common.Fabric.Services
 
         private async Task<IncomingCreditsTrace> TraceIncomingCreditsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new IncomingCreditsTrace
             {
                 TotalCreditsTraced = 125000,
@@ -1694,7 +1663,6 @@ namespace Common.Fabric.Services
 
         private async Task<NostroJournalsTrace> TraceNostroJournalsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new NostroJournalsTrace
             {
                 TotalJournalsTraced = 45000,
@@ -1708,7 +1676,6 @@ namespace Common.Fabric.Services
 
         private async Task<CentralBankLinesTrace> TraceCentralBankLinesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new CentralBankLinesTrace
             {
                 TotalLinesTraced = 150,
@@ -1723,7 +1690,6 @@ namespace Common.Fabric.Services
 
         private async Task<NostroPostingEnforcement> EnforceNostroPostingAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new NostroPostingEnforcement
             {
                 PostingsEnforced = 500,
@@ -1736,7 +1702,6 @@ namespace Common.Fabric.Services
 
         private async Task<NostroVisibilityEnforcement> EnforceNostroVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new NostroVisibilityEnforcement
             {
                 VisibilityEnforced = 45000,
@@ -1767,7 +1732,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialSentinelResult
             {
-                SentinelId = $"CELESTIAL-SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                SentinelId = $"CELESTIAL-SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -1867,7 +1832,6 @@ namespace Common.Fabric.Services
 
         private async Task<SentinelVisibilityRepairsResult> ExecuteSentinelVisibilityRepairsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new SentinelVisibilityRepairsResult
             {
                 VisibilityIssuesFound = 1250,
@@ -1880,7 +1844,6 @@ namespace Common.Fabric.Services
 
         private async Task<SentinelVaultMobilisationResult> ExecuteSentinelVaultMobilisationAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new SentinelVaultMobilisationResult
             {
                 VaultsMobilised = 45,
@@ -1894,7 +1857,6 @@ namespace Common.Fabric.Services
 
         private async Task<SentinelPostingEnforcementResult> ExecuteSentinelPostingEnforcementAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new SentinelPostingEnforcementResult
             {
                 PostingsEnforced = 8500,
@@ -1909,7 +1871,6 @@ namespace Common.Fabric.Services
 
         private async Task<SentinelDissolveReconstitutionResult> ExecuteSentinelDissolveReconstitutionAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new SentinelDissolveReconstitutionResult
             {
                 ItemsDissolved = 3500,
@@ -1925,7 +1886,6 @@ namespace Common.Fabric.Services
 
         private async Task<KorePulseAuditResult> AuditToKorePulseAsync(CelestialSentinelResult sentinelResult, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new KorePulseAuditResult
             {
                 AuditId = $"KOREPULSE-AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -1938,7 +1898,6 @@ namespace Common.Fabric.Services
 
         private async Task<FrontlinersAuditResult> AuditToFrontlinersAsync(CelestialSentinelResult sentinelResult, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new FrontlinersAuditResult
             {
                 AuditId = $"FRONTLINERS-AUDIT-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -1969,7 +1928,7 @@ namespace Common.Fabric.Services
         {
             var result = new CelestialGodModeResult
             {
-                GodModeId = $"CELESTIAL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                GodModeId = $"CELESTIAL-GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 StartedAt = DateTime.UtcNow
             };
 
@@ -2071,7 +2030,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeBanksScopeResult> ProcessGodModeBanksScopeAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeBanksScopeResult
             {
                 BanksProcessed = 150,
@@ -2093,7 +2051,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeVaultsScopeResult> ProcessGodModeVaultsScopeAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeVaultsScopeResult
             {
                 VaultsProcessed = 5000,
@@ -2108,7 +2065,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeRailsScopeResult> ProcessGodModeRailsScopeAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeRailsScopeResult
             {
                 RailsProcessed = 25,
@@ -2127,7 +2083,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeAccountsScopeResult> ProcessGodModeAccountsScopeAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeAccountsScopeResult
             {
                 AccountsProcessed = 2500000,
@@ -2142,7 +2097,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeComplianceEnforcementResult> EnforceGodModeComplianceAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeComplianceEnforcementResult
             {
                 ComplianceChecksPerformed = 5000000,
@@ -2159,7 +2113,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModePostingFailureCorrectionResult> CorrectAllPostingFailuresAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModePostingFailureCorrectionResult
             {
                 PostingFailuresFound = 15000,
@@ -2177,7 +2130,6 @@ namespace Common.Fabric.Services
 
         private async Task<GodModeShadowBalanceOverrideResult> OverrideShadowBalancesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new GodModeShadowBalanceOverrideResult
             {
                 ShadowBalancesFound = 8500,

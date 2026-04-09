@@ -1,5 +1,5 @@
 // SettlementVerificationService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Settlement Verification
 // Funds must NOT be marked as "credited", "posted", or "available" until PASA rails have actually crossed the node desk
 
@@ -26,7 +26,7 @@ public class SettlementVerificationService : ISettlementVerificationService
     private readonly ITripleAuditService _tripleAudit;
     private readonly ILickSigner _lickSigner;
     private readonly INodeDeskVerificationService _nodeDeskVerification;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     public SettlementVerificationService(
         ILogger<SettlementVerificationService> logger,
@@ -44,7 +44,7 @@ public class SettlementVerificationService : ISettlementVerificationService
 
     public async Task<SettlementVerification> VerifySettlementAsync(string transactionId, CancellationToken ct = default)
     {
-        var verificationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var verificationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{VerificationId}] Starting settlement verification for transaction {TransactionId}", verificationId, transactionId);
 
         var verification = new SettlementVerification
@@ -127,7 +127,7 @@ public class SettlementVerificationService : ISettlementVerificationService
 
     public async Task<SettlementBatch> ProcessSettlementBatchAsync(List<string> transactionIds, SettlementRail rail, CancellationToken ct = default)
     {
-        var batchId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var batchId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{BatchId}] Processing settlement batch with {Count} transactions on {Rail}", batchId, transactionIds.Count, rail);
 
         var batch = new SettlementBatch

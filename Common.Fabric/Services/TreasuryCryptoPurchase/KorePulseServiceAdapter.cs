@@ -56,7 +56,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     payload,
                     timestamp,
                     source = "TreasuryCryptoPurchase",
-                    version = "7.7.7"
+                    version = "77.7.7"
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(eventPayload, new JsonSerializerOptions
@@ -68,7 +68,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 var httpRequest = new HttpRequestMessage(HttpMethod.Post, $"{_korePulseApiBaseUrl}/events");
                 httpRequest.Headers.Add("X-LICK-TS", timestamp.ToString());
                 httpRequest.Headers.Add("X-LICK-SIG", _lickSigner.Sign(jsonPayload, timestamp));
-                httpRequest.Headers.Add("X-Sentinel-Trace", $"PULSE-{correlationId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")}");
+                httpRequest.Headers.Add("X-Sentinel-Trace", $"PULSE-{correlationId ?? Guid.NewGuid().ToString("N")}");
                 httpRequest.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);

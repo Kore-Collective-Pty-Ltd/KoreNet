@@ -1,5 +1,5 @@
 // OperationalSurvivabilityService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 1: Operational Survivability - Event sourcing, deterministic replay, cold-start recovery
 // System must survive: Payment rail failures, Core banking outages, Treasury system failures,
 // Regional infrastructure loss, Key vendor collapse
@@ -25,7 +25,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
     private readonly ILogger<OperationalSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
 
     private static readonly List<InfrastructureComponent> CoreComponents = new()
     {
@@ -65,7 +65,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<OperationalSurvivabilityState> AssessOperationalSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting operational survivability assessment", stateId);
 
@@ -177,7 +177,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<bool> TestDeterministicReplayAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting deterministic replay test", stateId);
 
         try
@@ -208,7 +208,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
 
     public async Task<bool> TestColdStartRecoveryAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting cold-start recovery test", stateId);
 
         try

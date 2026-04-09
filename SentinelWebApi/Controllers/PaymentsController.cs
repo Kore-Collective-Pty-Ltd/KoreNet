@@ -200,7 +200,6 @@ public class PaymentsController : ControllerBase
     public async Task<IActionResult> GetTransaction(Guid id)
     {
         // PRODUCTION: Real payment operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         return Ok(new
         {
@@ -271,7 +270,6 @@ public class PaymentsController : ControllerBase
             }
 
             // PRODUCTION: Real payment operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             var transactionId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : new Guid("12345678-1234-5678-9abc-123456789012");
             

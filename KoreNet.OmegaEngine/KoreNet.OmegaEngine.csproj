@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.OmegaEngine</RootNamespace>
     <AssemblyName>KoreNet.OmegaEngine</AssemblyName>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Omega Engine - 3 Omega evaluation layers (Reflexive, Teleological, SovereignFoundational)</Description>
   </PropertyGroup>

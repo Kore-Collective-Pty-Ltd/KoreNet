@@ -151,7 +151,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new MasterEnforcementResult
             {
-                EnforcementId = $"MASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                EnforcementId = $"MASTER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = request.KoreId,
                 BankSwift = request.BankSwift,
                 ExecutedAt = DateTime.UtcNow,
@@ -344,7 +344,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new StateTransitionResult
             {
-                TransitionId = $"TRANS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                TransitionId = $"TRANS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 TargetState = targetState,
                 TransitionedAt = DateTime.UtcNow,
@@ -453,7 +453,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new ForcedPostingResult
             {
-                ForcedPostingId = $"FORCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                ForcedPostingId = $"FORCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 ExecutedAt = DateTime.UtcNow,
@@ -574,7 +574,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new ChainedExecutionResult
             {
-                ChainId = $"CHAIN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                ChainId = $"CHAIN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 ExecutedAt = DateTime.UtcNow,
                 Success = false
@@ -704,7 +704,7 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
         {
             var result = new NarrativeKillSwitchResult
             {
-                KillSwitchId = $"KILL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35),
+                KillSwitchId = $"KILL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35),
                 KoreId = koreId,
                 BankSwift = bankSwift,
                 ActivatedAt = DateTime.UtcNow,
@@ -970,7 +970,7 @@ Failure to comply will result in:
         {
             var anchor = new MasterEvidenceAnchor
             {
-                AnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                AnchorId = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                 KoreId = result.KoreId,
                 GeneratedAt = DateTime.UtcNow
             };
@@ -995,7 +995,6 @@ Failure to comply will result in:
             var chainHashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(chainData));
             anchor.ChainAnchorHash = Convert.ToHexString(chainHashBytes);
 
-            await Task.CompletedTask; // Production: async operation completed
             return anchor;
         }
 

@@ -19,7 +19,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("status")]
-        public async Task<IActionResult> GetStatus() => Ok(new { success = true, nation = "KoreNation", status = "ACTIVE", citizens = 0, governance = "DAO", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetStatus() => Ok(new { success = true, nation = "KoreNation", status = "ACTIVE", citizens = 0, governance = "DAO", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpPost("citizen/register")]
         public async Task<IActionResult> RegisterCitizen([FromBody] CitizenRegisterRequest request)
@@ -47,15 +47,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "KoreNation", status = "HEALTHY", version = "7.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, governance = true, korePulse = true }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "KoreNation", status = "HEALTHY", version = "77.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, governance = true, korePulse = true }, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreNation", version = "7.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreNation", version = "77.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KoreNation", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "KoreNation", version = "77.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
     
 
         [HttpPost("lick/authenticate")]
