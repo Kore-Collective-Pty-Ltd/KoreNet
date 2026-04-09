@@ -1,0 +1,171 @@
+{
+  "pay_pack_id": "PPK-d0014578-21e2-43bd-8313-342e77a9e65a",
+  "version": "7.7.7",
+  "generated_at": "2026-03-26T06:11:27.101816+00:00",
+  "kore_id": "KID-TXN-800cf8aa-9c0c-456f-8435-e5a4c1605e5c",
+  "uetr": "4dd8ecce-7aeb-4ade-b8b7-ad7e8fed94b8",
+  "sections": {
+    "01_treasury_transfer_confirmation": {
+      "amount": "ZAR 814,992.75",
+      "amount_words": "Eight Hundred and Fourteen Thousand Nine Hundred and Ninety Two South African Rand",
+      "sender": "BW Maiden",
+      "beneficiary": "Clark Laing Inc",
+      "reference": "CHEN/BUSHULA-20260326061127",
+      "settlement_type": "T+0 RTGS",
+      "status": "SETTLED - CREDITED - SPENDABLE"
+    },
+    "02_pacs008": {
+      "message_id": "PACS008-20260326061127-43C15E16",
+      "instruction_id": "INSTR-2026-03-26-DE3D"
+    },
+    "03_mt103": {
+      "reference": "MT103-20260326061127-24E25CEA"
+    },
+    "04_mt910": {
+      "reference": "MT910-20260326061127-F0F621E9"
+    },
+    "05_settlement_details": {
+      "rail": "SAMOS_RTGS",
+      "corridor": "ZA-ZA"
+    },
+    "06_uip": {
+      "kore_id": "KID-TXN-800cf8aa-9c0c-456f-8435-e5a4c1605e5c",
+      "uetr": "4dd8ecce-7aeb-4ade-b8b7-ad7e8fed94b8"
+    },
+    "07_deep_ledger_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Nedbank Ltd (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Clark Laing Inc (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "08_hummingbird_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Nedbank Ltd (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Clark Laing Inc (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "09_sniff_sniff_trace": [
+      {
+        "hop": 1,
+        "entity": "Standard Bank of South Africa Limited (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "Nedbank Ltd (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "Clark Laing Inc (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "10_sender_ledger": {
+      "debit": "DR ZAR 814,992.75"
+    },
+    "11_receiver_ledger": {
+      "credit": "CR ZAR 814,992.75"
+    },
+    "12_nostro_reconciliation": {
+      "status": "RECONCILED"
+    },
+    "13_compliance_certificate": {
+      "cert_id": "CC-2026-03-26-294E27D0",
+      "aml": "CLEARED",
+      "kyc": "VERIFIED"
+    },
+    "14_remittance_advice": {
+      "beneficiary": "Clark Laing Inc"
+    },
+    "15_release_codes": {
+      "release_id": "REL-20260326061127-A5C2D0",
+      "settlement_tx_id": "KESF-2026-03-26-329358be"
+    },
+    "16_dynamics_ledger_note": {
+      "note": "RELEASE_TO_BENEFICIARY_LEDGER"
+    },
+    "17_gbcc_monitoring": {
+      "status": "COMPLIANT"
+    },
+    "18_escrow_smart_contract": {
+      "escrow_id": "ESC-SAMOS_RTGS-2026-03-26-62948C41",
+      "layers": 6,
+      "status": "RELEASED"
+    },
+    "19_gfo_force_local_post": {
+      "session": "GFO-E0D1BDB06184",
+      "operations": 16
+    },
+    "20_digital_notarization": {
+      "blockchain_anchor": "70814246fcc214228d2aca0191fd510254a707a56687c182da286851a15500b4"
+    },
+    "21_lick_authentication": {
+      "variants": 33
+    },
+    "22_uv_authentication": {
+      "variants": 9
+    },
+    "23_quantum_handshake": {
+      "entanglement_id": "QH-283F9BE0F35E4110",
+      "status": "CONFIRMED"
+    }
+  },
+  "sections_count": 23,
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "verification_hash": "b8e97e5bcb9e1bb2cb40a51e57ce3e54d1ffe57afce54a31aaae33149615abd8"
+}
