@@ -38,11 +38,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateCinematicReportAsync(string transactionId, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating cinematic report {ReportId} for {TransactionId}", reportId, transactionId);
 
             try
@@ -194,11 +190,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateComprehensiveReportAsync(ComprehensiveReportRequest request, CancellationToken ct = default)
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating comprehensive report {ReportId}", reportId);
 
             try

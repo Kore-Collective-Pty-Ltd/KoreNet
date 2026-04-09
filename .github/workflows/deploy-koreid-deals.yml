@@ -108,6 +108,20 @@ jobs:
             -n ${{ env.NAMESPACE }} \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      - name: Sync wildcard TLS cert into koreid-deals namespace
+        run: |
+          echo "🔒 Syncing wildcardcloudcert into ${{ env.NAMESPACE }} namespace as koreid-deals-tls..."
+          if kubectl get secret wildcardcloudcert -n korenet >/dev/null 2>&1; then
+            kubectl get secret wildcardcloudcert -n korenet -o json | \
+              jq --arg ns "${{ env.NAMESPACE }}" \
+                '.metadata.namespace = $ns | .metadata.name = "koreid-deals-tls" | del(.metadata.resourceVersion, .metadata.uid, .metadata.selfLink, .metadata.creationTimestamp, .metadata.managedFields, .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"])' | \
+              kubectl apply -f -
+            echo "✅ koreid-deals-tls secret synced from wildcardcloudcert"
+          else
+            echo "::error::wildcardcloudcert secret not found in korenet namespace. TLS will not work for deals.korenet.cloud."
+            exit 1
+          fi
+
       - name: Update image tag in deployment
         run: |
           SHORT_SHA=$(echo "${{ needs.build-and-push.outputs.short_sha }}" | head -c 7)

@@ -85,11 +85,7 @@ namespace OmniView.Core.Interfaces
 
         public class AnchorResult
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string AnchorId { get; set; } = string.Empty;
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
@@ -186,11 +182,7 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string CorrectionId { get; set; } = string.Empty;
             public string TransactionId { get; set; } = string.Empty;
             public string CorrectionType { get; set; } = string.Empty;
             public Dictionary<string, object> AppliedCorrections { get; set; } = new();
@@ -220,11 +212,7 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string OverrideId { get; set; } = string.Empty;
             public string TransactionId { get; set; } = string.Empty;
             public string OverrideType { get; set; } = string.Empty;
         
@@ -241,11 +229,7 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string AssertionId { get; set; } = string.Empty;
             public string TransactionId { get; set; } = string.Empty;
             public string? UniversalSignature { get; set; }
             public List<string> TargetSystems { get; set; } = new();
@@ -267,11 +251,7 @@ namespace OmniView.Core.Interfaces
             public bool Success { get; set; }
             public string? ErrorMessage { get; set; }
         
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            public string TriggerId { get; set; } = string.Empty;
             public string TransactionId { get; set; } = string.Empty;
             public string TriggerType { get; set; } = string.Empty;
             public string? Response { get; set; }
@@ -297,11 +277,7 @@ namespace OmniView.Core.Interfaces
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        public string EventId { get; set; } = string.Empty;
         public string TransactionId { get; set; } = string.Empty;
         public UvEventType EventType { get; set; }
         
