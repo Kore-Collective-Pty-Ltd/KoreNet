@@ -331,6 +331,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> InitializeLiquidityPoolAsync(InitializeLiquidityPoolRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -466,6 +467,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> SyncWithBankSystemsAsync(BankSyncRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -570,6 +572,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> MergeCoreLedgerWithKoreLedgerAsync(LedgerMergeRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -713,6 +716,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> ApplyOmniVisionUVAsync(OmniVisionUVRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -822,6 +826,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> RegisterWithWorldExpertOrchestratorAsync(WorldExpertRegistrationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -973,6 +978,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> IntegrateSovereignKoreNationAsync(SovereignKoreNationRequest request, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation(
@@ -1162,6 +1168,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
 
     public async Task<CommonwealthTreasuryResponse> GetTreasuryStatusAsync(string treasuryId, CancellationToken ct = default)
     {
+        var operationId = Guid.NewGuid().ToString("N");
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
 
         _logger.LogInformation("Getting status for treasury {TreasuryId}", treasuryId);
@@ -1246,6 +1253,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         var signatureBytes = hmac.ComputeHash(messageBytes);
         var signature = Convert.ToHexString(signatureBytes).ToLower();
 
+        var signatureId = Guid.NewGuid().ToString("N");
         return new LICKSignatureInfo
         {
             SignatureId = signatureId,

@@ -319,6 +319,11 @@ public class BicDirectoryPopulationService : IHostedService
             totalBanks);
         _logger.LogCritical(
             "[BIC-POPULATION] ══════════════════════════════════════════════════════════════════");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogCritical(ex, "[BIC-POPULATION] Fatal error during BIC directory population");
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

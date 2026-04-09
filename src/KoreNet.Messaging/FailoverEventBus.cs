@@ -4,6 +4,12 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreNet.Messaging;
 
+/// <summary>
+/// DEPRECATED: Multi-provider failover is no longer needed on KoreNet Azure.
+/// Azure Service Bus (ServiceBusEventBus) is the sole event transport.
+/// This class is retained for migration reference only and is NOT registered in DI.
+/// </summary>
+[Obsolete("FailoverEventBus is not used on KoreNet Azure. Use ServiceBusEventBus directly.")]
 public class FailoverEventBus : IEventBus
 {
     private readonly ILogger<FailoverEventBus> _logger;

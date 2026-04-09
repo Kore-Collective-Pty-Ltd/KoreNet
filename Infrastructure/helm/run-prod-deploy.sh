@@ -81,8 +81,8 @@ export CONTROLCENTER_ENABLED="${CONTROLCENTER_ENABLED:-true}"
 if [ -n "$PROD_VALUES" ] && [ -f "$PROD_VALUES" ]; then
   helm upgrade --install "$RELEASE_NAME" "${CHART_DIR}/korenet-umbrella" \
     --namespace="${NAMESPACE}" \
-    --values="${CHART_DIR}/korenet-umbrella/values.yaml" \
     --values="$PROD_VALUES" \
+    --post-renderer="${CHART_DIR}/fix-env-post-renderer.sh" \
     --timeout=7m \
     --wait \
     $HELM_EXTRA_ARGS
