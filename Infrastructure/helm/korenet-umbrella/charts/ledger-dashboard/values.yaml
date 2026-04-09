@@ -36,7 +36,7 @@ resources:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 env:
   - name: KORENET_API_URL

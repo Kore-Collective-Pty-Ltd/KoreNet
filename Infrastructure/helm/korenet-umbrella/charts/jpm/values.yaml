@@ -81,8 +81,8 @@ resources:
     cpu: 2000m
     memory: 4Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 100m
+    memory: 256Mi
 autoscaling:
   enabled: true
   minReplicas: 3
