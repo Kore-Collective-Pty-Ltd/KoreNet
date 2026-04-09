@@ -410,7 +410,8 @@ class ISINRegistry:
         ncd_id: str = None,
         coreledger_ref: str = None,
         deposit_reference: str = None,
-        additional_data: Dict[str, Any] = None
+        additional_data: Dict[str, Any] = None,
+        nsin_base: str = None
     ) -> Dict[str, Any]:
         """
         Register a new ISIN or reissue if there's a conflict with existing data.
@@ -433,6 +434,7 @@ class ISINRegistry:
             coreledger_ref: CoreLedger reference (optional)
             deposit_reference: Deposit reference (optional)
             additional_data: Additional metadata (optional)
+            nsin_base: Optional 9-character NSIN base to embed in the ISIN (e.g., a valid CUSIP for CA/US)
         
         Returns:
             Registration record with ISIN (new or existing)
@@ -481,7 +483,8 @@ class ISINRegistry:
                 ncd_id=ncd_id,
                 coreledger_ref=coreledger_ref,
                 deposit_reference=deposit_reference,
-                additional_data=additional_data
+                additional_data=additional_data,
+                nsin_base=nsin_base
             )
             
             # Link old and new records
@@ -505,7 +508,8 @@ class ISINRegistry:
             ncd_id=ncd_id,
             coreledger_ref=coreledger_ref,
             deposit_reference=deposit_reference,
-            additional_data=additional_data
+            additional_data=additional_data,
+            nsin_base=nsin_base
         )
     
     def register_existing_isin(
