@@ -37,18 +37,16 @@ import os
 import sys
 import uuid
 from datetime import datetime, timedelta, timezone
-from io import BytesIO
 
 from PIL import Image as PILImage
 from PIL import ImageDraw, ImageFont
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.lib.pagesizes import letter
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     Image,
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -394,37 +392,6 @@ def _header_footer_kore(canvas, doc):
         0.75 * inch,
         0.45 * inch,
         f"Generated: {TIMESTAMP_STR}  |  CONFIDENTIAL - {KORE_COLLECTIVE_NAME}",
-    )
-    canvas.drawRightString(doc.width + 0.75 * inch, 0.45 * inch, f"Page {doc.page}")
-    canvas.restoreState()
-
-
-def _header_footer_adcb(canvas, doc):
-    canvas.saveState()
-    # ADCB green header bar
-    canvas.setFillColorRGB(0, 0.3, 0.25)
-    canvas.rect(0, doc.height + 1.55 * inch, doc.width + 1.5 * inch, 0.4 * inch, fill=1)
-    canvas.setFillColorRGB(1, 1, 1)
-    canvas.setFont("Helvetica-Bold", 15)
-    canvas.drawString(
-        0.75 * inch, doc.height + 1.65 * inch, "ABU DHABI COMMERCIAL BANK PJSC"
-    )
-    canvas.setFillColorRGB(0, 0, 0)
-    canvas.setFont("Helvetica", 7)
-    canvas.drawString(
-        0.75 * inch, doc.height + 1.05 * inch, f"SWIFT: {SWIFT_CODE}  |  {BANK_ADDRESS}"
-    )
-    canvas.drawString(
-        0.75 * inch,
-        doc.height + 0.90 * inch,
-        "Internal Confirmation Copy - Issued under authority of ADCB Corporate & Institutional Banking",
-    )
-    # Footer
-    canvas.setFont("Helvetica", 7)
-    canvas.drawString(
-        0.75 * inch,
-        0.45 * inch,
-        f"Generated: {TIMESTAMP_STR}  |  CONFIDENTIAL - {BANK_NAME}",
     )
     canvas.drawRightString(doc.width + 0.75 * inch, 0.45 * inch, f"Page {doc.page}")
     canvas.restoreState()
@@ -789,7 +756,6 @@ def sec_enhanced_blackscreen(S):
     w = (255, 255, 255)
     g = (0, 255, 0)
     c = (0, 153, 204)
-    o = (255, 165, 0)
     lines = [
         ("---", w),
         ("## DUAL-CURRENCY VAULT OVERVIEW", c),
@@ -2125,7 +2091,7 @@ def build_pdf():
     )
     doc = SimpleDocTemplate(
         output_path,
-        pagesize=letter,
+        pagesize=A4,
         topMargin=1.8 * inch,
         bottomMargin=0.7 * inch,
         leftMargin=0.75 * inch,
@@ -2222,17 +2188,16 @@ def build_pdf():
     story += sec_handshake_ceremony(S)
 
     # 20. Ops Handbook
-    print("  [22/22] Ops & Treasury Ops Handbook")
+    print("  [22/24] Ops & Treasury Ops Handbook")
     story += sec_ops_handbook(S)
 
     # 21. Operational Manual
+    print("  [23/24] Operational Manual for the Vault")
     story += sec_operational_manual(S)
 
     # 22. Credential Welcome Pack
+    print("  [24/24] Credential Welcome Pack & Rails")
     story += sec_credential_welcome_pack(S)
-
-    # Alternate header/footer logic - use Kore for most, ADCB for bank certs
-    # For simplicity in a single doc, use Kore letterhead throughout
     doc.build(
         story,
         onFirstPage=_header_footer_kore,
