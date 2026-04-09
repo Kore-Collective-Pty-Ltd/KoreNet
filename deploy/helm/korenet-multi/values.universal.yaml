@@ -1,0 +1,8 @@
+# KoreNet Universal — applied to ALL 41 clusters alongside their tier/regional values.
+# Enables: validators (DaemonSet, every node) and bridges (Deployment, cross-cluster mesh).
+
+korenet-validators:
+  enabled: true
+
+korenet-bridges:
+  enabled: true

@@ -214,6 +214,51 @@ env:
   value: http://omnifinal-mx.korenet.svc:80
 - name: OMNIBRIDGE_ENDPOINT
   value: http://omnibridge.korenet.svc:80
+- name: ConnectionStrings__ServiceBus
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-servicebus-connection-string
+- name: Messaging__ServiceBus__ConnectionString
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-servicebus-connection-string
+- name: AZURE_SERVICEBUS_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-servicebus-connection-string
+- name: SERVICEBUS_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: azure-servicebus-connection-string
+- name: ConnectionStrings__DefaultConnection
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: ConnectionStrings__FabricDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: ConnectionStrings__KoreNetDb
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: FABRIC_DB_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
+- name: AZURE_POSTGRESQL_CONNECTION_STRING
+  valueFrom:
+    secretKeyRef:
+      name: korenet-secrets
+      key: database-connection-string
 omniversalIntegration:
   enabled: true
   aiMl:

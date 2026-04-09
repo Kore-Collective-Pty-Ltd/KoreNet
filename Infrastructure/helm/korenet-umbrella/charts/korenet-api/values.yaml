@@ -139,7 +139,7 @@ resources:
     cpu: 1000m
     memory: 1Gi
   requests:
-    cpu: 500m
+    cpu: 100m
     memory: 512Mi
 autoscaling:
   enabled: true
@@ -201,8 +201,6 @@ env:
   value: 'true'
 - name: Validation__CrossModule__ValidateCompliance
   value: 'true'
-- name: ASPNETCORE_URLS
-  value: http://0.0.0.0:8080
 - name: JWT__Issuer
   value: korenet.cloud
 - name: JWT__Audience

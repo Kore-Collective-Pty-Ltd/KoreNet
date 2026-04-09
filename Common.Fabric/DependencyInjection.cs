@@ -95,6 +95,7 @@ namespace Common.Fabric
             services.AddScoped<IComplianceGatewayService, ComplianceGatewayService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
+            services.AddScoped<IAuditPersistence, NpgsqlAuditPersistence>();
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
