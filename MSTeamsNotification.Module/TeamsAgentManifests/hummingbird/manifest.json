@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "a8051401-8508-4fd8-a972-13a9b297dc99",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Hummingbird",
+    "full": "Hummingbird — Transaction Verification & Trace Intelligence"
+  },
+  "description": {
+    "short": "Transaction verification and trace intelligence.",
+    "full": "Hummingbird verifies transactions and traces financial flows across KoreNet with precision and speed. Rapid detection of anomalies, confirmations, and audit trail analysis."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#00B4D8",
+  "bots": [
+    {
+      "botId": "a8051401-8508-4fd8-a972-13a9b297dc99",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "verify",
+              "description": "Verify a transaction or payment record"
+            },
+            {
+              "title": "trace",
+              "description": "Trace a transaction or financial flow"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
