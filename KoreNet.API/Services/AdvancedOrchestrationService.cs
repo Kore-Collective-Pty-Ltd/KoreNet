@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Orchestration.Adapters;
 
 namespace KoreNet.API.Services
 {
@@ -19,16 +20,22 @@ namespace KoreNet.API.Services
         private readonly ILogger<AdvancedOrchestrationService> _logger;
         private readonly IValidationMonitoringService _validationService;
         private readonly ICrossModuleIntegrationService _crossModuleService;
+        private readonly IMLDataIntegrationAdapter _mlAdapter;
+        private readonly INvidiaFoundryAdapter _nvidiaAdapter;
         private readonly Dictionary<string, AdvancedWorkflowExecution> _workflowExecutions = new();
 
         public AdvancedOrchestrationService(
             ILogger<AdvancedOrchestrationService> logger,
             IValidationMonitoringService validationService,
-            ICrossModuleIntegrationService crossModuleService)
+            ICrossModuleIntegrationService crossModuleService,
+            IMLDataIntegrationAdapter mlAdapter,
+            INvidiaFoundryAdapter nvidiaAdapter)
         {
             _logger = logger;
             _validationService = validationService;
             _crossModuleService = crossModuleService;
+            _mlAdapter = mlAdapter;
+            _nvidiaAdapter = nvidiaAdapter;
         }
 
         public async Task<AdvancedOrchestrationResult> ExecuteComplexWorkflowAsync(AdvancedWorkflowDefinition workflow)
@@ -127,6 +134,12 @@ namespace KoreNet.API.Services
                             await ExecuteComplexWorkflowAsync(nestedWorkflow);
                         }
                         break;
+                    case "ml":
+                        await ExecuteMLStepAsync(step);
+                        break;
+                    case "ai":
+                        await ExecuteAIStepAsync(step);
+                        break;
                 }
 
                 stepExecution.Success = true;
@@ -159,6 +172,68 @@ namespace KoreNet.API.Services
             }
 
             return await Task.FromResult(true);
+        }
+
+        private async Task ExecuteMLStepAsync(AdvancedWorkflowStep step)
+        {
+            step.Parameters.TryGetValue("operation", out var operationObj);
+            var operation = operationObj?.ToString() ?? "predict";
+
+            switch (operation.ToLowerInvariant())
+            {
+                case "train":
+                    step.Parameters.TryGetValue("modelName", out var modelNameObj);
+                    step.Parameters.TryGetValue("dataSource", out var dataSourceObj);
+                    var modelName = modelNameObj?.ToString() ?? string.Empty;
+                    var trainResult = await _mlAdapter.TrainModelAsync(new MLTrainRequest
+                    {
+                        ModelName = modelName,
+                        DataSource = dataSourceObj?.ToString() ?? string.Empty,
+                        Parameters = step.Parameters
+                    });
+                    if (!trainResult.Success)
+                        throw new InvalidOperationException($"ML training failed for model '{modelName}': {trainResult.Message}");
+                    break;
+
+                case "integrate":
+                    step.Parameters.TryGetValue("dataSources", out var dataSourcesObj);
+                    step.Parameters.TryGetValue("purpose", out var purposeObj);
+                    var sources = dataSourcesObj?.ToString()?.Split(',') ?? Array.Empty<string>();
+                    var purpose = purposeObj?.ToString() ?? "system-integration";
+                    var integrateResult = await _mlAdapter.IntegrateSystemDataAsync(new SystemDataRequest
+                    {
+                        DataSources = sources,
+                        Purpose = purpose
+                    });
+                    if (!integrateResult.Success)
+                        throw new InvalidOperationException($"ML data integration failed for sources '{string.Join(",", sources)}' with purpose '{purpose}': {integrateResult.Message}");
+                    break;
+
+                default:
+                    step.Parameters.TryGetValue("modelId", out var modelIdObj);
+                    var modelId = modelIdObj?.ToString() ?? string.Empty;
+                    var predictResult = await _mlAdapter.PredictAsync(new MLPredictRequest
+                    {
+                        ModelId = modelId,
+                        Input = step.Parameters
+                    });
+                    if (!predictResult.Success)
+                        throw new InvalidOperationException($"ML prediction failed for model '{modelId}': {predictResult.Message}");
+                    break;
+            }
+        }
+
+        private async Task ExecuteAIStepAsync(AdvancedWorkflowStep step)
+        {
+            step.Parameters.TryGetValue("modelName", out var modelNameObj);
+            var modelName = modelNameObj?.ToString() ?? "default";
+            var aiResult = await _nvidiaAdapter.ProcessAsync(new NvidiaRequest
+            {
+                ModelName = modelName,
+                Input = step.Parameters
+            });
+            if (!aiResult.Success)
+                throw new InvalidOperationException($"AI processing failed for model '{modelName}': {aiResult.Message}");
         }
 
         public async Task<AdvancedWorkflowStatus> GetWorkflowStatusAsync(string workflowId)
@@ -205,7 +280,7 @@ namespace KoreNet.API.Services
     {
         public string StepId { get; set; }
         public string StepName { get; set; }
-        public string StepType { get; set; } // validation, integration, orchestration, monitoring
+        public string StepType { get; set; } // validation, integration, orchestration, monitoring, ai, ml
         public Dictionary<string, object> Parameters { get; set; }
         public bool ContinueOnError { get; set; }
         public int RetryCount { get; set; }

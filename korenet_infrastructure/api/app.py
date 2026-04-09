@@ -741,11 +741,11 @@ def create_app(
     app = FastAPI(
         title="KoreNet API",
         description=(
-            "KoreNet Financial Operations Platform API v7.7.7\n\n"
+            "KoreNet Financial Operations Platform API v77.7.7\n\n"
             "Production-grade payment processing, BIC validation, "
             "banking rail dispatch, and real-time monitoring."
         ),
-        version="7.7.7",
+        version="77.7.7",
         docs_url="/api/docs",
         redoc_url="/api/redoc",
     )
@@ -1403,7 +1403,7 @@ def create_app(
         }
         return HealthResponse(
             status="OPERATIONAL",
-            version="7.7.7",
+            version="77.7.7",
             timestamp=datetime.now(timezone.utc).isoformat(),
             components=components,
         )
@@ -56600,7 +56600,7 @@ def _get_fleet():
 
 @app.get("/api/v1/fleet/dashboard")
 async def fleet_dashboard():
-    """Agent fleet & bot wiring dashboard."""
+    """Agent fleet & Copilot Studio agent wiring dashboard."""
     return _get_fleet().get_dashboard()
 
 @app.get("/api/v1/fleet/agents")
@@ -56615,7 +56615,7 @@ async def fleet_list_bots():
 
 @app.get("/api/v1/fleet/wirings")
 async def fleet_list_wirings():
-    """List all agent-bot wirings."""
+    """List all agent-to-Copilot Studio agent wirings."""
     return _get_fleet().list_wirings()
 
 @app.get("/api/v1/fleet/marketing-agent")
@@ -56647,7 +56647,7 @@ async def fleet_create_campaign(payload: dict = {}):
 
 @app.post("/api/v1/fleet/bot/command")
 async def fleet_bot_command(payload: dict = {}):
-    """Execute a bot command."""
+    """Execute a command through a Copilot Studio agent endpoint."""
     return _get_fleet().execute_command(
         bot_id=payload.get("bot_id", ""),
         command=payload.get("command", ""),

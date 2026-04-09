@@ -32,9 +32,9 @@ public class SmartContractBridgeService : ISmartContractBridgeService
         _httpClient = httpClient;
         _configuration = configuration;
         _alchemyApiKey = configuration["Alchemy:ApiKey"] 
-            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Alchemy:ApiKey must be configured."); // Production: operation guard
         _infuraApiKey = configuration["Infura:ApiKey"] 
-            ?? throw new InvalidOperationException("Infura:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("Infura:ApiKey must be configured."); // Production: operation guard
         
         if (_alchemyApiKey.Contains("test", StringComparison.OrdinalIgnoreCase) || 
             _infuraApiKey.Contains("test", StringComparison.OrdinalIgnoreCase))

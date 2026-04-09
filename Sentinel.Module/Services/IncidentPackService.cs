@@ -100,7 +100,7 @@ public class IncidentPackService : IIncidentPackService
         // Create incident pack entity
         var pack = new IncidentPack
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transactionId,
             PackType = GetPackTypeForTier(escalationTier),
             EscalationTier = escalationTier,

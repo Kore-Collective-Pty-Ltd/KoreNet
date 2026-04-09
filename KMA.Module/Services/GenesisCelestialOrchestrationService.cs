@@ -14,7 +14,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Genesis Celestial Quantum State Orchestration Service
     /// Provides omniversal cross-integration across the entire KoreNet ecosystem
-    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// Version: 77.7.7 - Genesis Celestial Quantum State
     /// 
     /// Integration Levels:
     /// - Standard: Basic module connectivity
@@ -46,7 +46,7 @@ namespace KMA.Module.Services
         private readonly ILickSigner _lickSigner;
         private readonly IKMAService _kmaService;
 
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -853,7 +853,7 @@ namespace KMA.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         }
 
         private string GenerateQuantumSignature(string traceId)

@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="7.7.7"
+LABEL version="77.7.7"
 WORKDIR /src
 COPY ["KoreID.Module/KoreID.Module.csproj", "KoreID.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]

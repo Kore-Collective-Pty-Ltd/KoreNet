@@ -33,7 +33,6 @@ public class ChainLaunchService : IChainLaunchService
                 throw new InvalidOperationException("Chain launch validation failed"); // Production: operation guard
             }
             
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Chain launched successfully: {ChainId}", chainId);
@@ -53,7 +52,6 @@ public class ChainLaunchService : IChainLaunchService
 
     public async Task<bool> ValidateChainLaunch(ChainLaunchRequest request)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
         var supportedTypes = await GetSupportedChainTypes();
         return !string.IsNullOrEmpty(request.ChainName) && 
                supportedTypes.Contains(request.ChainType) && 

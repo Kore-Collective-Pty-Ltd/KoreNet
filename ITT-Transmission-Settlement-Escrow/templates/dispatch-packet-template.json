@@ -1,0 +1,87 @@
+{
+  "header": {
+    "koreId": "550e8400-e29b-41d4-a716-446655440000",
+    "dispatch_token": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+    "message_type": "MT103",
+    "version": "1.0",
+    "timestamp": "2025-01-19T06:00:00.000Z",
+    "priority": "STANDARD",
+    "correlation_id": "CORR_20250119_001"
+  },
+  "body": {
+    "transaction_details": {
+      "amount": "10000000",
+      "currency": "USD",
+      "sender": {
+        "name": "KoreVault Treasury",
+        "address": "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6",
+        "account": "KORE_VAULT_001",
+        "bic": "KOREUS33XXX"
+      },
+      "receiver": {
+        "name": "HSBC Hong Kong",
+        "address": "0x9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+        "account": "HSBC_HK_001",
+        "bic": "HSBCHKHHXXX"
+      },
+      "purpose": "International Trade Settlement",
+      "reference": "TRADE_SETTLEMENT_20250119_001"
+    },
+    "compliance_snapshot": {
+      "kycStatus": "VERIFIED",
+      "amlStatus": "CLEAR",
+      "sanctionsCheck": "PASSED",
+      "riskScore": 25,
+      "complianceOfficer": "0x1111111111111111111111111111111111111111",
+      "lastUpdated": "2025-01-19T05:45:00.000Z"
+    },
+    "block_reference": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+    "routing_info": {
+      "corridor": "USD_HK",
+      "intermediary_bank": "JPMORGAN_CHASE",
+      "correspondent_bank": "HSBC_HK",
+      "estimated_settlement_time": "2025-01-19T12:00:00.000Z",
+      "fees": {
+        "sender_fee": "50000",
+        "intermediary_fee": "25000",
+        "receiver_fee": "0"
+      }
+    },
+    "encryption": {
+      "algorithm": "AES-256-GCM",
+      "key_id": "KORE_VAULT_KEY_001",
+      "iv": "0x1234567890abcdef1234567890abcdef",
+      "tag": "0xabcdef1234567890abcdef1234567890"
+    }
+  },
+  "attestations": {
+    "vault_attestation": {
+      "vault": "korevaulteastus2",
+      "balance_verified": true,
+      "balance_amount": "1000000000000000000000",
+      "attestation_time": "2025-01-19T06:00:00.000Z",
+      "signature": "0x1a2b3c4d5e6f7890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab1b"
+    },
+    "compliance_attestation": {
+      "compliance_verified": true,
+      "risk_assessment": "LOW",
+      "attestation_time": "2025-01-19T05:45:00.000Z",
+      "signature": "0x2b3c4d5e6f7890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab1b2c"
+    },
+    "routing_attestation": {
+      "routing_verified": true,
+      "corridor_available": true,
+      "liquidity_sufficient": true,
+      "attestation_time": "2025-01-19T05:50:00.000Z",
+      "signature": "0x3c4d5e6f7890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab1b2c3d"
+    }
+  },
+  "metadata": {
+    "created_by": "KoreSentinel",
+    "created_at": "2025-01-19T06:00:00.000Z",
+    "expires_at": "2025-01-19T18:00:00.000Z",
+    "retry_count": 0,
+    "max_retries": 3,
+    "encryption_key_version": "v1.0"
+  }
+}

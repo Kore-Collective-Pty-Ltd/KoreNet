@@ -1,0 +1,26 @@
+{
+  "bic_code": "ROYAZASAXXX",
+  "entity_id": "ROYAL_SIKHOMO_SERVER",
+  "entity_name": "Royal Sikhomo Bank Server",
+  "institution_code": "ROYA",
+  "country_code": "ZA",
+  "location_code": "SA",
+  "branch_code": "XXX",
+  "full_bic_11": "ROYAZASAXXX",
+  "full_bic_8": "ROYAZASA",
+  "issuing_authority": "Society for Worldwide Interbank Financial Telecommunication (SWIFT)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "SWIFT-HMAC-EBA264573903AC2A7431440442B77606D9F9B866F5E92B1A4C731A92E0F26C15",
+  "swift_reference": "SWIFT/BIC/2026/FEB544829136",
+  "swift_services": [
+    "FIN - Financial Messaging",
+    "FileAct - File Transfer",
+    "InterAct - Real-time Messages",
+    "Swift.Net - Network Services",
+    "Sanctions Screening",
+    "KYC Registry",
+    "gpi Tracker - Payment Tracking"
+  ]
+}

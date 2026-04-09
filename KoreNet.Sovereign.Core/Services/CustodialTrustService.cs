@@ -28,7 +28,7 @@ public class CustodialTrustService : ICustodialTrustService
 
     public async Task<CustodialTrust> CreateTrustAsync(CustodialTrust trust, CancellationToken ct = default)
     {
-        trust.Id = trust.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : trust.Id;
+        trust.Id = trust.Id == Guid.Empty ? Guid.NewGuid() : trust.Id;
         trust.CreatedAtUtc = DateTime.UtcNow;
         trust.ModifiedAtUtc = DateTime.UtcNow;
         trust.EstablishedAtUtc = DateTime.UtcNow;
@@ -46,7 +46,7 @@ public class CustodialTrustService : ICustodialTrustService
 
     public async Task<TitleRegistration> RegisterTitleAsync(TitleRegistration title, CancellationToken ct = default)
     {
-        title.Id = title.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : title.Id;
+        title.Id = title.Id == Guid.Empty ? Guid.NewGuid() : title.Id;
         title.RegistrationDateUtc = DateTime.UtcNow;
         title.CreatedAtUtc = DateTime.UtcNow;
         title.ModifiedAtUtc = DateTime.UtcNow;
@@ -68,7 +68,7 @@ public class CustodialTrustService : ICustodialTrustService
 
         var transfer = new TitleTransfer
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TitleRegistrationId = titleId,
             TransferorId = title.PreviousOwnerId,
             TransferorName = title.PreviousOwnerName,
@@ -108,7 +108,7 @@ public class CustodialTrustService : ICustodialTrustService
 
     public async Task<BeneficialOwnership> RegisterBeneficialOwnershipAsync(BeneficialOwnership ownership, CancellationToken ct = default)
     {
-        ownership.Id = ownership.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : ownership.Id;
+        ownership.Id = ownership.Id == Guid.Empty ? Guid.NewGuid() : ownership.Id;
         ownership.EffectiveDateUtc = DateTime.UtcNow;
         ownership.CreatedAtUtc = DateTime.UtcNow;
         ownership.ModifiedAtUtc = DateTime.UtcNow;
@@ -145,7 +145,7 @@ public class CustodialTrustService : ICustodialTrustService
 
     public async Task<VaultAttestation> CreateVaultAttestationAsync(VaultAttestation attestation, CancellationToken ct = default)
     {
-        attestation.Id = attestation.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : attestation.Id;
+        attestation.Id = attestation.Id == Guid.Empty ? Guid.NewGuid() : attestation.Id;
         attestation.AttestationDateUtc = DateTime.UtcNow;
         attestation.CreatedAtUtc = DateTime.UtcNow;
         attestation.IsPublished = false;
@@ -179,7 +179,7 @@ public class CustodialTrustService : ICustodialTrustService
 
     public async Task<RehypothecationControl> CreateRehypothecationControlAsync(RehypothecationControl control, CancellationToken ct = default)
     {
-        control.Id = control.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : control.Id;
+        control.Id = control.Id == Guid.Empty ? Guid.NewGuid() : control.Id;
         control.EffectiveDateUtc = DateTime.UtcNow;
         control.CreatedAtUtc = DateTime.UtcNow;
         control.ModifiedAtUtc = DateTime.UtcNow;

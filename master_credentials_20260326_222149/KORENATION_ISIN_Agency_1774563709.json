@@ -1,0 +1,24 @@
+{
+  "agency_code": "ANNA-ZA-C4F98C12",
+  "entity_id": "KORENATION",
+  "entity_name": "KoreNation Universal Banking Institution",
+  "country_code": "ZA",
+  "isin_prefix": "ZA",
+  "number_range_start": 1000000000,
+  "number_range_end": 1999999999,
+  "authorized_activities": [
+    "ISIN code generation",
+    "Security identifier allocation",
+    "CFI code assignment",
+    "FISN generation",
+    "Identifier maintenance",
+    "Database management",
+    "Regulatory reporting",
+    "Cross-border coordination"
+  ],
+  "issuing_authority": "Association of National Numbering Agencies",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "ISIN-HMAC-B96F6289E759176CD25A6A6C36741DD1B8E7B3776FF2E4AE620C8E5C61F29648",
+  "anna_member_id": "ANNA-ZA-492F2E8C"
+}

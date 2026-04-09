@@ -1,179 +1,26 @@
-# Git
 .git
 .github
-
-# Documentation
+**/*.tgz
+**/*.tar.gz
+**/node_modules
+**/bin/Debug
+**/obj
+**/.terraform
+**/.venv
+**/venv
+**/__pycache__
 *.md
-*.txt
-!requirements*.txt
+!README.md
+LICENSE
 docs/
-Documentation/
-
-# Docker
-Dockerfile*
-.dockerignore
-
-# Node modules and dependencies
-node_modules/
-**/node_modules/
-
-# Build outputs
-bin/
-obj/
-out/
-build/
-dist/
-target/
-
-# IDE and editor files
-.vs/
-.vscode/
-*.sln.user
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-.idea/
-
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Package files
-*.zip
-*.tar.gz
-*.tgz
-*.rar
-*.7z
-
-# Logs
+archive/
+layer-*-*/
+config/accounts/
+config/banks/
+config/corridors/
+config/fx/
+config/settlement/
+compliance_audit_report_*.json
 *.log
-logs/
-
-# Test results
-TestResults/
-test-results/
-coverage/
-
-# Temporary files
-tmp/
-temp/
-*.tmp
-*.bak
-*.swp
-
-# Environment files
-.env
-.env.local
-.env.development
-.env.test
-.env.production
-
-# Certificates
-*.pfx
-*.p12
-*.key
-*.pem
-*.crt
-
-# Database files
-*.db
-*.sqlite
-*.mdf
-*.ldf
-
-# Large data files
-*.json
-!ledger-watcher-config.json
-!package*.json
-!stripe_korevault_integration.json
-!global.json
-!appsettings*.json
-*.xml
-data/
-migrations/
-
-# Infrastructure files not needed for build
-Infrastructure/
-infrastructure/
-infra/
-terraform/
-k8s/
-kubernetes/
-
-# CI/CD files
-.github/
-.gitlab-ci.yml
-azure-pipelines.yml
-Jenkinsfile
-
-# Backup files
-*.backup
-
-# Large media files
-*.mp4
-*.mp3
-*.wav
-*.avi
-*.mov
-*.mkv
-*.webm
 *.pdf
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.svg
-*.ico
-*.bmp
-*.tiff
-
-# Python virtual environments
-venv/
-.venv/
-__pycache__/
-*.pyc
-
-# Large documentation directories
-Comprehensive_Payment_Documentation*/
-*_Documentation*/
-*_documentation*/
-Payment_Documentation*/
-COMPREHENSIVE_*/
-
-# Sentinel directories with large files
-Sentinel/
-SentinelCLI/
-sentinel-ecosystem/
-
-# Frontend build artifacts
-frontend/
-AdminPortal/
-wwwroot/
-# But include KMA.Module wwwroot for dashboard
-!KMA.Module/wwwroot/
-
-# Test and sample data
-samples/
-sample_data/
-test_data/
-
-# Charts and helm (not needed for module builds)
-charts/
-helm/
-
-# Python scripts (not needed for .NET builds)
-*.py
-execute_*.py
-tools/
-
-# Large binary directories
-**/bin/Debug/
-**/bin/Release/
-**/obj/Debug/
-**/obj/Release/
+.agents/

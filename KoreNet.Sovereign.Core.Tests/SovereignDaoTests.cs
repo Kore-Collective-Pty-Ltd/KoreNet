@@ -82,7 +82,7 @@ public class SovereignDaoTests
     {
         var vote = new ChamberVote
         {
-            MemberId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            MemberId = Guid.NewGuid(),
             IsInFavor = true,
             IsAbstention = false,
             VotingWeight = 50

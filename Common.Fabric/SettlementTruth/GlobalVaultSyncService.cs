@@ -183,7 +183,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new GlobalVaultSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 KoreId = koreId,
                 MasterVaultId = MASTER_VAULT_ID,
                 StartedAt = DateTime.UtcNow,
@@ -288,7 +288,7 @@ namespace Common.Fabric.SettlementTruth
         {
             var result = new GlobalVaultSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 KoreId = koreId,
                 MasterVaultId = MASTER_VAULT_ID,
                 StartedAt = DateTime.UtcNow,
@@ -312,7 +312,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new LedgerSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 KoreId = koreId,
                 StartedAt = DateTime.UtcNow,
                 LedgerStatuses = new Dictionary<string, LedgerSyncStatus>()
@@ -719,7 +719,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -739,7 +738,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsActivated = true;
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
     }

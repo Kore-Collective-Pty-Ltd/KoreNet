@@ -169,7 +169,7 @@ namespace Common.Fabric.Services
             GlobalKIPResetRequest request,
             CancellationToken ct = default)
         {
-            var workflowId = $"KIP-RESET-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var workflowId = $"KIP-RESET-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new GlobalKIPResetResult
             {
                 WorkflowId = workflowId,
@@ -251,7 +251,7 @@ namespace Common.Fabric.Services
             EscrowSettlementOmnifinalRequest request,
             CancellationToken ct = default)
         {
-            var workflowId = $"ESC-OMNIFINAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var workflowId = $"ESC-OMNIFINAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new EscrowSettlementOmnifinalResult
             {
                 WorkflowId = workflowId,
@@ -359,7 +359,7 @@ namespace Common.Fabric.Services
             CompletePostTransferT0Request request,
             CancellationToken ct = default)
         {
-            var workflowId = $"POST-T0-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var workflowId = $"POST-T0-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new CompletePostTransferT0Result
             {
                 WorkflowId = workflowId,
@@ -465,7 +465,7 @@ namespace Common.Fabric.Services
             CombinedWorkflowRequest request,
             CancellationToken ct = default)
         {
-            var workflowId = $"COMBINED-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var workflowId = $"COMBINED-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new CombinedWorkflowResult
             {
                 WorkflowId = workflowId,
@@ -818,7 +818,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 2: Generating escrow contract with on-chain anchor");
 
-                var escrowId = $"ESC-OMNIFINAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var escrowId = $"ESC-OMNIFINAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 var createResult = await _escrowContractService.CreateEscrowAsync(
                     new CreateEscrowRequest
@@ -870,7 +870,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 3: Reserving funds in treasury ledger");
 
-                var treasuryHoldId = $"THOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var treasuryHoldId = $"THOLD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 var reserveResult = await _ullService.ReserveTreasuryFundsAsync(
                     escrowId, request.Amount, request.Currency, treasuryHoldId, ct);
@@ -903,8 +903,8 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 4: Composing bank payment instruction (RTGS/Wire with UETR)");
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpperInvariant();
-                var bankInstructionRef = $"BINST-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+                var bankInstructionRef = $"BINST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 var instructionResult = await _ullService.CreateBankPaymentInstructionAsync(
                     new BankPaymentInstructionRequest
@@ -1077,7 +1077,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 9: Marking funds visible/spendable in client portal");
 
-                var clientPortalRef = $"PORTAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                var clientPortalRef = $"PORTAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 var updateResult = await _ullService.UpdateClientPortalVisibilityAsync(
                     escrowId, request.DestinationAccount, "SPENDABLE", clientPortalRef, ct);
@@ -1451,7 +1451,7 @@ namespace Common.Fabric.Services
                 var kipRequest = new KipResyncRequest
                 {
                     KoreId = request.DealId,
-                    Uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N"),
+                    Uetr = request.Uetr ?? Guid.NewGuid().ToString("N"),
                     ResyncMode = "COMPREHENSIVE_PDF"
                 };
 

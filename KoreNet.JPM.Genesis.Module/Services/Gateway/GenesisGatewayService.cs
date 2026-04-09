@@ -47,7 +47,6 @@ public class GenesisGatewayService : IGenesisGatewayService
     public async Task<GenesisGatewayResult> ValidateGenesisStateAsync(string genesisId)
     {
         _logger.LogInformation("Validating Genesis state: {GenesisId}", genesisId);
-        await Task.CompletedTask; // Production: async operation completed
 
         // PRODUCTION: Genesis state validation requires real Genesis gateway service integration
         // PRODUCTION: Generate ID via KoreID service with cryptographic fallback

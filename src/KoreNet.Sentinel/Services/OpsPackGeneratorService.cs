@@ -662,7 +662,7 @@ public class OpsPackGeneratorService : IOpsPackGeneratorService
     private string GenerateOpsPackId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"OPS-{timestamp}-{random}";
     }
 

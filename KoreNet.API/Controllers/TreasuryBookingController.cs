@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Treasury Booking Controller - Handles treasury booking post queries and visibility operations
-    /// Version: 7.7.7 - Production-ready implementation
+    /// Version: 77.7.7 - Production-ready implementation
     /// </summary>
     [ApiController]
     [Route("api/treasury")]
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers
                     "Treasury: Executing booking post query for KoreId {KoreId}, Amount {Amount} {Currency}",
                     request.KoreId, request.Amount, request.Currency);
 
-                var bookingId = $"BOOK-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var bookingId = $"BOOK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
                 // Default ledger targets for full visibility
                 var ledgerTargets = request.LedgerTargets ?? new List<string>
@@ -137,7 +137,7 @@ namespace KoreNet.API.Controllers
                     "Treasury: Executing vault-to-account transfer. Vault: {VaultId}, Account: {AccountNumber}, Amount: {Amount}",
                     request.VaultId, request.AccountNumber, request.Amount);
 
-                var transferId = $"XFER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8]}";
+                var transferId = $"XFER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}";
 
                 var result = new VaultToAccountTransferResult
                 {
@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Treasury Booking Controller",
                 status = "healthy",
-                version = "7.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow,
                 features = new[]
                 {
@@ -273,7 +273,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "TreasuryBooking",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -293,7 +293,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "TreasuryBooking",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

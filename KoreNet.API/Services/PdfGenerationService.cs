@@ -34,7 +34,6 @@ namespace KoreNet.API.Services
                 var fileName = $"Nostro_{nostroAccountId}_{documentType}_{timestamp:yyyyMMdd_HHmmss}.pdf";
                 var filePath = Path.Combine(baseDir, fileName);
 
-                await Task.CompletedTask; // Production: async operation completed
 
                 _logger.LogInformation("PDF document path prepared: {FilePath}", filePath);
 

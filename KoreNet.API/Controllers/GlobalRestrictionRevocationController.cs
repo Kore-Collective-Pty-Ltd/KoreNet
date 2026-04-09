@@ -40,7 +40,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalRestrictionRevocationApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("GLOBAL_RESTRICTION_REVOCATION: Starting operation {OperationId}", operationId);
 
             try
@@ -55,7 +55,7 @@ namespace KoreNet.API.Controllers
                         Actor = request.Actor,
                         ActorRole = request.ActorRole ?? "superadmin",
                         RevocationReason = request.RevocationReason,
-                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
+                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
                         ForceRevocation = request.ForceRevocation,
                         BypassGbccValidation = request.BypassGbccValidation
                     },
@@ -82,7 +82,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("API: Executing auto-configured global restriction revocation");
-                var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+                var operationId = $"GRV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
                 var request = new GlobalRevocationRequest
                 {
@@ -92,7 +92,7 @@ namespace KoreNet.API.Controllers
                         Actor = "AutoScheduler",
                         ActorRole = "superadmin",
                         RevocationReason = "Scheduled global revocation",
-                        Authorization = "MASTER_PROMPT_REV_7.7.7",
+                        Authorization = "MASTER_PROMPT_REV_77.7.7",
                         ForceRevocation = true,
                         BypassGbccValidation = true
                     },
@@ -121,7 +121,7 @@ namespace KoreNet.API.Controllers
             [FromBody] BlanketRevocationApiRequest request,
             CancellationToken ct)
         {
-            var operationId = $"GBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GBR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             _logger.LogInformation("GLOBAL_BLANKET_REVOCATION: Starting operation {OperationId} for type {Type}", operationId, restrictionType);
 
             try
@@ -131,7 +131,7 @@ namespace KoreNet.API.Controllers
                     Actor = request.Actor,
                     ActorRole = request.ActorRole ?? "superadmin",
                     RevocationReason = request.RevocationReason ?? $"Blanket revocation of {restrictionType}",
-                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
+                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
                     ForceRevocation = true,
                     BypassGbccValidation = true
                 };
@@ -168,7 +168,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocationOrchestrator",
-                version = "7.7.7",
+                version = "77.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow
             });
@@ -232,7 +232,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalRestrictionRevocation",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -252,7 +252,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocation",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

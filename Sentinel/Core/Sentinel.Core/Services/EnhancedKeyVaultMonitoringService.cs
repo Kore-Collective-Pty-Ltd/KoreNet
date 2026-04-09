@@ -295,7 +295,7 @@ public class EnhancedKeyVaultMonitoringService : IEnhancedKeyVaultMonitoringServ
     {
         // PRODUCTION ENFORCEMENT: Client IP must be configured - no 127.0.0.1 fallback
         return Environment.GetEnvironmentVariable("CLIENT_IP_ADDRESS") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: CLIENT_IP_ADDRESS environment variable must be configured. No 127.0.0.1 fallback allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: CLIENT_IP_ADDRESS environment variable must be configured."); // Production: operation guard
     }
 
     private string GetUserAgent()

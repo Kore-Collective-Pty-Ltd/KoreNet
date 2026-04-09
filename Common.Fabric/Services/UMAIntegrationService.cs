@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// UMA (Universal Money Address) Integration Service
     /// Cross-module integration for UMA protocol across the entire KoreNet ecosystem
-    /// Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - UMA address resolution and validation
@@ -206,7 +206,7 @@ namespace Common.Fabric.Services
     {
         public bool IsHealthy { get; set; }
         public string ModuleName { get; set; } = "UMA";
-        public string Version { get; set; } = "7.7.7";
+        public string Version { get; set; } = "77.7.7";
         public DateTime LastChecked { get; set; }
         public List<string> ActiveIntegrations { get; set; } = new();
         public Dictionary<string, bool> SubsystemHealth { get; set; } = new();
@@ -321,12 +321,12 @@ namespace Common.Fabric.Services
                     Success = true,
                     UmaAddress = umaAddress,
                     ReceiverName = user,
-                    ReceiverIdentifier = $"KOREID-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20).ToUpper(),
+                    ReceiverIdentifier = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
                     VaspDomain = domain,
                     Currency = "USD",
                     SupportedCurrencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" },
                     LnurlpUrl = $"https://{domain}/.well-known/lnurlp/{user}",
-                    KoreId = $"KOREID-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20).ToUpper(),
+                    KoreId = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
                     TraceId = traceId,
                     ResolvedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -400,7 +400,7 @@ namespace Common.Fabric.Services
         public async Task<UMAPaymentResult> CreatePaymentRequestAsync(UMAPaymentRequest request)
         {
             var traceId = GenerateTraceId();
-            var paymentId = $"UMA-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32).ToUpper();
+            var paymentId = $"UMA-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32).ToUpper();
 
             _logger.LogInformation("Creating UMA payment request {PaymentId}, TraceId: {TraceId}", paymentId, traceId);
 
@@ -452,7 +452,7 @@ namespace Common.Fabric.Services
                     Success = true,
                     PaymentId = paymentId,
                     Status = "PENDING",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    UETR = Guid.NewGuid().ToString(),
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -461,7 +461,7 @@ namespace Common.Fabric.Services
                         ["receiverUma"] = request.ReceiverUmaAddress,
                         ["amount"] = request.Amount,
                         ["currency"] = request.Currency,
-                        ["ecosystemVersion"] = "7.7.7"
+                        ["ecosystemVersion"] = "77.7.7"
                     }
                 };
 
@@ -539,7 +539,7 @@ namespace Common.Fabric.Services
                     PaymentId = paymentId,
                     Status = "EXECUTED",
                     TransactionHash = txHash,
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    UETR = Guid.NewGuid().ToString(),
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow
                 };
@@ -650,7 +650,7 @@ namespace Common.Fabric.Services
         public async Task<UMATravelRuleResult> ProcessTravelRuleAsync(UMATravelRuleRequest request)
         {
             var traceId = GenerateTraceId();
-            var travelRuleId = $"TR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 24).ToUpper();
+            var travelRuleId = $"TR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 24).ToUpper();
 
             _logger.LogInformation("Processing Travel Rule {TravelRuleId}, TraceId: {TraceId}", travelRuleId, traceId);
 
@@ -691,7 +691,7 @@ namespace Common.Fabric.Services
             {
                 eventType = eventType.ToString(),
                 source = "UMA",
-                version = "7.7.7",
+                version = "77.7.7",
                 traceId,
                 timestamp = DateTime.UtcNow,
                 data = eventData,
@@ -723,7 +723,7 @@ namespace Common.Fabric.Services
             {
                 IsHealthy = true,
                 ModuleName = "UMA",
-                Version = "7.7.7",
+                Version = "77.7.7",
                 LastChecked = DateTime.UtcNow,
                 ActiveIntegrations = IntegratedModules,
                 SubsystemHealth = new Dictionary<string, bool>
@@ -887,7 +887,7 @@ namespace Common.Fabric.Services
 
         private static string GenerateTraceId()
         {
-            return $"UMA-TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 48).ToUpper();
+            return $"UMA-TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}".Substring(0, 48).ToUpper();
         }
 
         private static string GenerateTransactionHash(string paymentId, UMAPaymentExecution execution)

@@ -1,5 +1,5 @@
 // LegalSurvivabilityService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 1: Legal Survivability - Client vs house segregation, trust/custody structures,
 // bankruptcy remoteness, jurisdictional ownership rules
 // System must compute: "If we enter insolvency now, what survives, and who owns what?"
@@ -24,7 +24,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
     private readonly ILogger<LegalSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
 
     private static readonly List<JurisdictionalOwnership> SupportedJurisdictions = new()
     {
@@ -52,7 +52,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
 
     public async Task<LegalSurvivabilityState> AssessLegalSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{StateId}] Starting legal survivability assessment", stateId);
 
@@ -109,7 +109,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             violations.Add(new SegregationViolation
             {
-                ViolationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                ViolationId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Description = "Client asset segregation deficit detected",
                 Amount = deficit,
                 DetectedAt = DateTime.UtcNow,
@@ -143,7 +143,7 @@ public class LegalSurvivabilityService : ILegalSurvivabilityService
         {
             risks.Add(new BankruptcyRisk
             {
-                RiskId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                RiskId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 Description = "Significant non-remote assets exposed to bankruptcy estate",
                 AffectedStructure = "House Assets",
                 ExposureAmount = nonRemoteAssets,

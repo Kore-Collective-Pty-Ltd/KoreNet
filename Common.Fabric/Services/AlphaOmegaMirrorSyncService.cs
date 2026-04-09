@@ -222,7 +222,6 @@ namespace Common.Fabric.Services
         private async Task<GenesisBlockLinkInfo> CreateGenesisBlockLinkAsync(string assetKoreId)
         {
             // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             var genesisBlockHash = "0x000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f";
             var linkProof = await GenerateGenesisLinkProofAsync(assetKoreId, genesisBlockHash);
@@ -237,7 +236,6 @@ namespace Common.Fabric.Services
         private async Task<SovereignFundMirrorInfo> CreateSovereignFundMirrorAsync(string sovereignFundKoreId)
         {
             // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             var mirrorHash = await GenerateSovereignFundMirrorHashAsync(sovereignFundKoreId);
             
@@ -247,18 +245,13 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<long> CreateVaultTimelineIndexAsync(string vaultKoreId)
+        private Task<long> CreateVaultTimelineIndexAsync(string vaultKoreId)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return DateTime.UtcNow.Ticks;
+            return Task.FromResult(DateTime.UtcNow.Ticks);
         }
 
-        private async Task<string> CreateAssetTimelineMappingAsync(string assetKoreId, long vaultTimelineIndex)
+        private Task<string> CreateAssetTimelineMappingAsync(string assetKoreId, long vaultTimelineIndex)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var mappingData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
@@ -266,7 +259,7 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow
             });
             
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData));
+            return Task.FromResult(Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData)));
         }
 
         private string GetGenesisBlockHash(string blockchainNetwork)
@@ -280,11 +273,8 @@ namespace Common.Fabric.Services
             };
         }
 
-        private async Task<string> GenerateGenesisLinkProofAsync(string assetKoreId, string genesisBlockHash)
+        private Task<string> GenerateGenesisLinkProofAsync(string assetKoreId, string genesisBlockHash)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var proofData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
@@ -293,25 +283,21 @@ namespace Common.Fabric.Services
                 linkType = "ALPHA_OMEGA_SYNC"
             });
             
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData));
+            return Task.FromResult(Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData)));
         }
 
-        private async Task<string> CreateBlockchainAnchorAsync(string assetKoreId, string genesisBlockHash)
+        private Task<string> CreateBlockchainAnchorAsync(string assetKoreId, string genesisBlockHash)
         {
             // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             var anchorData = $"ANCHOR:{assetKoreId}:{genesisBlockHash}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var anchorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(anchorData));
-            return Convert.ToHexString(anchorBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(anchorBytes).ToLower());
         }
 
-        private async Task<string> GenerateSovereignFundMirrorHashAsync(SovereignFundMirrorRequest request)
+        private Task<string> GenerateSovereignFundMirrorHashAsync(SovereignFundMirrorRequest request)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var mirrorData = JsonSerializer.Serialize(new
             {
                 sovereignFundKoreId = request.SovereignFundKoreId,
@@ -322,25 +308,19 @@ namespace Common.Fabric.Services
             
             using var sha256 = SHA256.Create();
             var mirrorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mirrorData));
-            return Convert.ToHexString(mirrorBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(mirrorBytes).ToLower());
         }
 
-        private async Task<string> GenerateSovereignFundMirrorHashAsync(string sovereignFundKoreId)
+        private Task<string> GenerateSovereignFundMirrorHashAsync(string sovereignFundKoreId)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var mirrorData = $"MIRROR:{sovereignFundKoreId}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var mirrorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mirrorData));
-            return Convert.ToHexString(mirrorBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(mirrorBytes).ToLower());
         }
 
-        private async Task<string> CreateReserveMappingAsync(string sovereignFundKoreId, double fundValue)
+        private Task<string> CreateReserveMappingAsync(string sovereignFundKoreId, double fundValue)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var mappingData = JsonSerializer.Serialize(new
             {
                 sovereignFundKoreId = sovereignFundKoreId,
@@ -349,14 +329,11 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow
             });
             
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData));
+            return Task.FromResult(Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData)));
         }
 
-        private async Task<string> GenerateComplianceProofAsync(string jurisdiction)
+        private Task<string> GenerateComplianceProofAsync(string jurisdiction)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var complianceData = JsonSerializer.Serialize(new
             {
                 jurisdiction = jurisdiction,
@@ -364,41 +341,32 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow
             });
             
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(complianceData));
+            return Task.FromResult(Convert.ToBase64String(Encoding.UTF8.GetBytes(complianceData)));
         }
 
-        private async Task<string> GenerateVaultTimelineHashAsync(string vaultKoreId, long timelineIndex)
+        private Task<string> GenerateVaultTimelineHashAsync(string vaultKoreId, long timelineIndex)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var timelineData = $"TIMELINE:{vaultKoreId}:{timelineIndex}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var timelineBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(timelineData));
-            return Convert.ToHexString(timelineBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(timelineBytes).ToLower());
         }
 
-        private async Task<string> CreateTimelineAuditTrailAsync(string vaultKoreId)
+        private Task<string> CreateTimelineAuditTrailAsync(string vaultKoreId)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var auditData = JsonSerializer.Serialize(new
             {
                 vaultKoreId = vaultKoreId,
                 auditType = "TIMELINE_CREATION",
                 timestamp = DateTime.UtcNow,
-                auditHash = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                auditHash = Guid.NewGuid().ToString()
             });
             
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(auditData));
+            return Task.FromResult(Convert.ToBase64String(Encoding.UTF8.GetBytes(auditData)));
         }
 
-        private async Task<string> GenerateAssetTimelineMappingHashAsync(AssetTimelineMappingRequest request)
+        private Task<string> GenerateAssetTimelineMappingHashAsync(AssetTimelineMappingRequest request)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var mappingData = JsonSerializer.Serialize(new
             {
                 assetKoreId = request.AssetKoreId,
@@ -408,18 +376,15 @@ namespace Common.Fabric.Services
             
             using var sha256 = SHA256.Create();
             var mappingBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mappingData));
-            return Convert.ToHexString(mappingBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(mappingBytes).ToLower());
         }
 
-        private async Task<string> CreateAssetTimelineAnchorAsync(string assetKoreId, long vaultTimelineIndex)
+        private Task<string> CreateAssetTimelineAnchorAsync(string assetKoreId, long vaultTimelineIndex)
         {
-            // PRODUCTION: Real alpha omega mirror sync operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            
             var anchorData = $"ASSET_ANCHOR:{assetKoreId}:{vaultTimelineIndex}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var anchorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(anchorData));
-            return Convert.ToHexString(anchorBytes).ToLower();
+            return Task.FromResult(Convert.ToHexString(anchorBytes).ToLower());
         }
 
         private class AlphaOmegaSyncInfo

@@ -39,7 +39,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var key = $"reconciliation:tx:{transactionId}";
                 var result = new ReconciliationResult
                 {
-                    ReconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ReconciliationId = Guid.NewGuid().ToString(),
                     TransactionId = transactionId,
                     Status = "RECONCILED",
                     ReconciledAt = DateTime.UtcNow,
@@ -73,7 +73,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 var key = $"reconciliation:account:{accountId}:{fromDate:yyyyMMdd}:{toDate:yyyyMMdd}";
                 var result = new ReconciliationResult
                 {
-                    ReconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ReconciliationId = Guid.NewGuid().ToString(),
                     AccountId = accountId,
                     Status = "RECONCILED",
                     ReconciledAt = DateTime.UtcNow,

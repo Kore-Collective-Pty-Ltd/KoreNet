@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
     {
         public BitcoinFastValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
             : base(auditTrail, configuration, encryption, "BitcoinFast",
-                   configuration["KoreChain:Validators:BitcoinFast:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinFast:NodeUrl must be configured. No localhost fallback allowed."),
+                   configuration["KoreChain:Validators:BitcoinFast:NodeUrl"] ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: KoreChain:Validators:BitcoinFast:NodeUrl must be configured."),
                    configuration["KoreChain:Validators:BitcoinFast:PrivateKey"])
         {
         }

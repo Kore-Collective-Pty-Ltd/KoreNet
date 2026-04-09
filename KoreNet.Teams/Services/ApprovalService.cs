@@ -49,7 +49,7 @@ public sealed class ApprovalService : IApprovalService
     {
         _logger.LogInformation("Creating approval for case {CaseId}, action {Action}", caseId, actionName);
 
-        var approvalId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var approvalId = Guid.NewGuid();
         var actionHash = ComputeActionHash(caseId, actionName, correlationId);
 
         var approval = new TeamsApprovalDto
@@ -146,7 +146,7 @@ public sealed class ApprovalService : IApprovalService
 
         var decisionDto = new TeamsApprovalDecisionDto
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             ApprovalId = approvalId,
             ActorAadId = actorAadId,
             ActorDisplayName = actorDisplayName,

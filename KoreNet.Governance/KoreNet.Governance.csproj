@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.Governance</RootNamespace>
     <AssemblyName>KoreNet.Governance</AssemblyName>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Governance - Core contracts, models, engines, and audit for mandatory transaction governance pipeline</Description>
   </PropertyGroup>

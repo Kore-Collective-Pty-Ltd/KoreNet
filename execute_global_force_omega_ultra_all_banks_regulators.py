@@ -13,7 +13,7 @@ Executes comprehensive global force workflow for the ENTIRE KoreNet ecosystem:
 
 This script applies to EVERY bank, regulator, and country in the KoreNet system.
 
-Version: 7.7.7 - Omega Ultra Sovereign Edition
+Version: 77.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -30,6 +30,13 @@ from typing import Dict, Any, Optional, List
 
 # Configuration
 LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
 
 # Four signatories for all documents
@@ -805,7 +812,7 @@ class GlobalForceOmegaUltraOrchestrator:
             f"Countries Covered: {len(self.processed_countries)}",
             "",
             f"Generated: {datetime.now(timezone.utc).isoformat()}",
-            "KoreNet Omega Ultra Sovereign Edition v7.7.7"
+            "KoreNet Omega Ultra Sovereign Edition v77.7.7"
         ]
         
         y_position = 80
@@ -917,7 +924,7 @@ class GlobalForceOmegaUltraOrchestrator:
         manifest = {
             "manifest_type": "GLOBAL_FORCE_OMEGA_ULTRA_ALL_ENTITIES",
             "run_id": self.run_id,
-            "version": "7.7.7",
+            "version": "77.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "scope": "ALL_BANKS_REGULATORS_COUNTRIES",
             "started_at": self.timestamp.isoformat(),

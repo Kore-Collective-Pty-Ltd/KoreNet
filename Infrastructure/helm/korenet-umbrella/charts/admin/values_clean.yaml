@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: korenetsacr.azurecr.io/korenet/controlcenter-backend

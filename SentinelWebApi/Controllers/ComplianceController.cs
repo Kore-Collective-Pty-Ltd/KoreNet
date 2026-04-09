@@ -260,7 +260,6 @@ public class ComplianceController : ControllerBase
     private async Task<object> PerformComplianceValidation(ComplianceValidationRequest request)
     {
         // PRODUCTION: Real compliance validation performed
-        await Task.CompletedTask; // Production: async operation completed
 
         return request.Standard.ToLowerInvariant() switch
         {

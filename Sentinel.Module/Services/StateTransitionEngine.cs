@@ -284,7 +284,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         // Create state transition record
         var transition = new TransactionStateTransition
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             FromState = previousState,
             ToState = targetState,
@@ -311,7 +311,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         // Create STATE_CHANGED sentinel event
         var sentinelEvent = new SentinelEvent
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EventType = SentinelEventType.STATE_CHANGED,
             Severity = Severity.INFO,

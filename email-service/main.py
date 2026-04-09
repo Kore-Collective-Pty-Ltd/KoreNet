@@ -14,7 +14,7 @@ import base64
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KoreNet Email Service", version="7.7.7")
+app = FastAPI(title="KoreNet Email Service", version="77.7.7")
 
 
 class EmailHeaders(BaseModel):
@@ -43,7 +43,7 @@ async def health():
     return {
         "status": "healthy",
         "timestamp": datetime.utcnow().isoformat(),
-        "version": "7.7.7",
+        "version": "77.7.7",
         "service": "email-service",
     }
 

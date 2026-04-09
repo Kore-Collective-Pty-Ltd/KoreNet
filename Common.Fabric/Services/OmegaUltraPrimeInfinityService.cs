@@ -64,7 +64,7 @@ namespace Common.Fabric.Services
             OmegaUltraPrimeInfinityRequest request,
             CancellationToken ct = default)
         {
-            var runId = $"OMEGA-ULTRA-PRIME-INFINITY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var runId = $"OMEGA-ULTRA-PRIME-INFINITY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaUltraPrimeInfinityResult
             {
                 RunId = runId,
@@ -285,7 +285,7 @@ namespace Common.Fabric.Services
             OmegaUniversalVisibilityRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaUniversalVisibilityResult
             {
                 OperationId = operationId,
@@ -344,7 +344,7 @@ namespace Common.Fabric.Services
             OmegaLedgerMergeRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"LM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"LM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaLedgerMergeResult
             {
                 OperationId = operationId,
@@ -396,7 +396,7 @@ namespace Common.Fabric.Services
             OmegaKoreLedgerSyncRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"KLS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"KLS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaKoreLedgerSyncResult
             {
                 OperationId = operationId,
@@ -442,7 +442,7 @@ namespace Common.Fabric.Services
             OmegaInfinityVaultToBankRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"IVTB-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"IVTB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaInfinityVaultToBankResult
             {
                 OperationId = operationId,
@@ -488,7 +488,7 @@ namespace Common.Fabric.Services
             OmegaBeneficiaryTraceRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"BTF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"BTF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaBeneficiaryTraceFullResult
             {
                 OperationId = operationId,
@@ -534,7 +534,7 @@ namespace Common.Fabric.Services
             OmegaUllEscReconciliationRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"UER-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"UER-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaUllEscReconciliationResult
             {
                 OperationId = operationId,
@@ -581,7 +581,7 @@ namespace Common.Fabric.Services
             OmegaSwiftIsoGpiVisibilityRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"SIGV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"SIGV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaSwiftIsoGpiVisibilityResult
             {
                 OperationId = operationId,
@@ -631,7 +631,7 @@ namespace Common.Fabric.Services
             OmegaLickUltimateSignatureRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"LUSV-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"LUSV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaLickUltimateSignatureResult
             {
                 OperationId = operationId,
@@ -679,7 +679,7 @@ namespace Common.Fabric.Services
             OmegaKrptGlobalBroadcastRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"KGB-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"KGB-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaKrptGlobalBroadcastResult
             {
                 OperationId = operationId,
@@ -726,7 +726,7 @@ namespace Common.Fabric.Services
             OmegaRegulatorPrimeSyncRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"RPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"RPS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaRegulatorPrimeSyncResult
             {
                 OperationId = operationId,
@@ -777,7 +777,7 @@ namespace Common.Fabric.Services
             OmegaMobileAppVisibilitySyncRequest request,
             CancellationToken ct = default)
         {
-            var operationId = $"MAVS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var operationId = $"MAVS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new OmegaMobileAppVisibilitySyncResult
             {
                 OperationId = operationId,
@@ -821,7 +821,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaVaultVisibilityEntry>> GatherVaultVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaVaultVisibilityEntry>
             {
                 new() { VaultId = "VAULT-MASTER-001", VaultType = "MasterVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
@@ -834,7 +833,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaBankVisibilityEntry>> GatherBankVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaBankVisibilityEntry>
             {
                 new() { BankId = "BANK-CHASE-001", BankName = "JPMorgan Chase", SwiftCode = "CHASUS33", Status = "Connected", IsVisible = true },
@@ -847,7 +845,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaRailsVisibilityEntry>> GatherRailsVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaRailsVisibilityEntry>
             {
                 new() { RailId = "RAIL-SWIFT-001", RailName = "SWIFT Network", Status = "Operational", IsVisible = true },
@@ -860,7 +857,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaRegulatorVisibilityEntry>> GatherRegulatorVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaRegulatorVisibilityEntry>
             {
                 new() { RegulatorId = "REG-SARB-001", RegulatorName = "South African Reserve Bank", Jurisdiction = "ZA", Status = "Compliant", IsVisible = true },
@@ -872,7 +868,6 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaBeneficiaryVisibilityEntry>> GatherBeneficiaryVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaBeneficiaryVisibilityEntry>
             {
                 new() { BeneficiaryId = "BEN-001", BeneficiaryName = "Kore Treasury Operations", AccountNumber = "1234567890", BankSwift = "CHASUS33", Status = "Verified", KycStatus = "Approved", IsVisible = true },
@@ -883,23 +878,20 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaMergedLedgerEntry>> FetchLedgerDataAsync(string system, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaMergedLedgerEntry>
             {
-                new() { EntryId = $"{system}-ENTRY-001", Source = system, TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Amount = GenerateRandomBalance(), Currency = "USD", EntryType = "Credit", Timestamp = DateTime.UtcNow },
-                new() { EntryId = $"{system}-ENTRY-002", Source = system, TransactionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Amount = GenerateRandomBalance(), Currency = "USD", EntryType = "Debit", Timestamp = DateTime.UtcNow }
+                new() { EntryId = $"{system}-ENTRY-001", Source = system, TransactionId = Guid.NewGuid().ToString(), Amount = GenerateRandomBalance(), Currency = "USD", EntryType = "Credit", Timestamp = DateTime.UtcNow },
+                new() { EntryId = $"{system}-ENTRY-002", Source = system, TransactionId = Guid.NewGuid().ToString(), Amount = GenerateRandomBalance(), Currency = "USD", EntryType = "Debit", Timestamp = DateTime.UtcNow }
             };
         }
 
         private async Task<OmegaSyncedSystemEntry> SyncLedgerWithSystemAsync(string system, bool enableRealTime, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaSyncedSystemEntry { SystemId = system, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RecordsSync = 0, RealTimeEnabled = enableRealTime };
         }
 
         private async Task<List<OmegaInfinityVaultInfo>> GetInfinityVaultsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaInfinityVaultInfo>
             {
                 new() { VaultId = "INF-VAULT-001", VaultName = "Primary Infinity Vault", Balance = GenerateRandomBalance(), Currency = "USD" },
@@ -909,13 +901,11 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBridgedAccountEntry> BridgeVaultToBankAsync(OmegaInfinityVaultInfo vault, bool syncWithCommon, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
-            return new OmegaBridgedAccountEntry { VaultId = vault.VaultId, BankAccountId = $"BANK-ACC-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20), BridgeSuccess = true, BridgeTimestamp = DateTime.UtcNow, SyncedWithCommonAccount = syncWithCommon };
+            return new OmegaBridgedAccountEntry { VaultId = vault.VaultId, BankAccountId = $"BANK-ACC-{Guid.NewGuid():N}".Substring(0, 20), BridgeSuccess = true, BridgeTimestamp = DateTime.UtcNow, SyncedWithCommonAccount = syncWithCommon };
         }
 
         private async Task<List<OmegaBeneficiaryInfo>> GetAllBeneficiariesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaBeneficiaryInfo>
             {
                 new() { BeneficiaryId = "BEN-001", Name = "Kore Treasury Operations", AccountNumber = "1234567890" },
@@ -926,13 +916,11 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaBeneficiaryTraceEntry> TraceBeneficiaryAsync(OmegaBeneficiaryInfo beneficiary, bool includeAuditTrail, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaBeneficiaryTraceEntry { BeneficiaryId = beneficiary.BeneficiaryId, BeneficiaryName = beneficiary.Name, AccountNumber = beneficiary.AccountNumber, TraceSuccess = true, TraceTimestamp = DateTime.UtcNow, AuditTrailIncluded = includeAuditTrail, TransactionCount = 0 };
         }
 
         private async Task<List<OmegaEscrowInfo>> GetAllActiveEscrowsAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaEscrowInfo>
             {
                 new() { EscrowId = "ESC-001", Amount = GenerateRandomBalance(), Currency = "USD", Status = "Active" },
@@ -943,24 +931,21 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaEscrowReconciliationEntry> ReconcileEscrowWithUllAsync(OmegaEscrowInfo escrow, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaEscrowReconciliationEntry { EscrowId = escrow.EscrowId, ExpectedAmount = escrow.Amount, ActualAmount = escrow.Amount, IsReconciled = true, ReconciliationTimestamp = DateTime.UtcNow };
         }
 
         private async Task<List<OmegaSwiftMessageVisibility>> GatherSwiftMessageVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaSwiftMessageVisibility>
             {
-                new() { MessageId = "MT103-001", MessageType = "MT103", Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT202-001", MessageType = "MT202", Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
-                new() { MessageId = "MT199-001", MessageType = "MT199", Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Status = "Acknowledged", Timestamp = DateTime.UtcNow }
+                new() { MessageId = "MT103-001", MessageType = "MT103", Uetr = Guid.NewGuid().ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
+                new() { MessageId = "MT202-001", MessageType = "MT202", Uetr = Guid.NewGuid().ToString(), Status = "Delivered", Timestamp = DateTime.UtcNow },
+                new() { MessageId = "MT199-001", MessageType = "MT199", Uetr = Guid.NewGuid().ToString(), Status = "Acknowledged", Timestamp = DateTime.UtcNow }
             };
         }
 
         private async Task<List<OmegaIso20022MessageVisibility>> GatherIso20022MessageVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaIso20022MessageVisibility>
             {
                 new() { MessageId = "PACS008-001", MessageType = "pacs.008", Status = "Processed", Timestamp = DateTime.UtcNow },
@@ -971,17 +956,15 @@ namespace Common.Fabric.Services
 
         private async Task<List<OmegaGpiTransactionVisibility>> GatherGpiTransactionVisibilityAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaGpiTransactionVisibility>
             {
-                new() { TransactionId = "GPI-TXN-001", Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Status = "ACSC", StatusDescription = "AcceptedSettlementCompleted", Timestamp = DateTime.UtcNow },
-                new() { TransactionId = "GPI-TXN-002", Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(), Status = "ACSP", StatusDescription = "AcceptedSettlementInProcess", Timestamp = DateTime.UtcNow }
+                new() { TransactionId = "GPI-TXN-001", Uetr = Guid.NewGuid().ToString(), Status = "ACSC", StatusDescription = "AcceptedSettlementCompleted", Timestamp = DateTime.UtcNow },
+                new() { TransactionId = "GPI-TXN-002", Uetr = Guid.NewGuid().ToString(), Status = "ACSP", StatusDescription = "AcceptedSettlementInProcess", Timestamp = DateTime.UtcNow }
             };
         }
 
         private async Task<List<OmegaPendingSignatureInfo>> GetPendingSignaturesAsync(CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new List<OmegaPendingSignatureInfo>
             {
                 new() { SignatureId = "SIG-001", Payload = "TransactionPayload001", SignerId = "SIGNER-BENJII" },
@@ -992,25 +975,21 @@ namespace Common.Fabric.Services
 
         private async Task<OmegaSignatureValidationEntry> ValidateSignatureWithLickAsync(OmegaPendingSignatureInfo signature, bool militaryGrade, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaSignatureValidationEntry { SignatureId = signature.SignatureId, SignerId = signature.SignerId, IsValid = true, ValidationTimestamp = DateTime.UtcNow, MilitaryGradeValidation = militaryGrade, Algorithm = militaryGrade ? "HMAC-SHA256-FIPS" : "HMAC-SHA256" };
         }
 
         private async Task<OmegaBroadcastTargetEntry> BroadcastToTargetSystemAsync(string system, string operationId, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaBroadcastTargetEntry { TargetSystem = system, BroadcastSuccess = true, BroadcastTimestamp = DateTime.UtcNow, OperationId = operationId };
         }
 
         private async Task<OmegaRegulatorSyncEntry> SyncWithRegulatorAsync(string regulator, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaRegulatorSyncEntry { RegulatorId = regulator, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, ComplianceScore = 98.5 };
         }
 
         private async Task<OmegaMobileAppSyncEntry> SyncMobileAppVisibilityAsync(string app, bool realTimeUpdates, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new OmegaMobileAppSyncEntry { AppId = app, SyncSuccess = true, SyncTimestamp = DateTime.UtcNow, RealTimeEnabled = realTimeUpdates };
         }
 

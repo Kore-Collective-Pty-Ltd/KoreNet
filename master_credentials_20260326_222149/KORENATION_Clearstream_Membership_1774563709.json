@@ -1,0 +1,23 @@
+{
+  "member_code": "CS-36359EC3E18C",
+  "entity_id": "KORENATION",
+  "entity_name": "KoreNation Universal Banking Institution",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "CS-CASH-E20E9E0CB250",
+  "securities_account": "CS-SEC-E376245B1237",
+  "authorized_activities": [
+    "Eurobond settlement",
+    "International fund processing",
+    "Securities lending",
+    "Collateral management",
+    "Investment fund services",
+    "Corporate actions",
+    "Tax services",
+    "Custody services"
+  ],
+  "issuing_authority": "Clearstream Banking S.A.",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "CLEARSTREAM-HMAC-C5A55C5CDD4164BFAA2F9E984FBF7D764BB05647782D7F0BC7A225B55FC78EBD",
+  "participant_id": "CS-0C4DF3D5AD"
+}

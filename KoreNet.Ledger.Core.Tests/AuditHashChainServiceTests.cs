@@ -56,7 +56,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task AppendEntry_ShouldCreateValidHash()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChain(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -69,7 +69,7 @@ public class AuditHashChainServiceTests
         var request = new AppendEntryRequest
         {
             EventType = AuditEventType.ENTRY_CREATED,
-            EntityId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            EntityId = Guid.NewGuid(),
             KoreId = "TEST-KOREID-001",
             ActorId = "test-actor",
             ActorRole = InstitutionalRole.TREASURY_OPERATOR,
@@ -86,7 +86,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task VerifyChainIntegrity_ValidChain_ShouldPass()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -101,7 +101,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task VerifyChainIntegrity_TamperedChain_ShouldFail()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithTamperedBlock(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -116,7 +116,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task CreateCheckpoint_ShouldRecordCurrentState()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -133,7 +133,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task PublishToSovereignRepository_ShouldCreateEntry()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -152,7 +152,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task ExecuteLegalReplay_ShouldReturnFilteredEntries()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         var entries = new List<AuditEntry>
         {
@@ -183,7 +183,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task SealChain_ShouldPreventFurtherModifications()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChainWithBlocks(chainId);
         
                 _repositoryMock.Setup(r => r.GetChainAsync(chainId, It.IsAny<CancellationToken>()))
@@ -200,7 +200,7 @@ public class AuditHashChainServiceTests
     [Fact]
     public async Task AppendEntry_ToSealedChain_ShouldFail()
     {
-        var chainId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var chainId = Guid.NewGuid();
         var chain = CreateTestChain(chainId);
         chain.IsSealed = true;
         
@@ -210,7 +210,7 @@ public class AuditHashChainServiceTests
         var request = new AppendEntryRequest
         {
             EventType = AuditEventType.ENTRY_CREATED,
-            EntityId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            EntityId = Guid.NewGuid(),
             ActorId = "test-actor"
         };
 
@@ -235,7 +235,7 @@ public class AuditHashChainServiceTests
             {
                 new()
                 {
-                    Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                    Id = Guid.NewGuid(),
                     ChainId = chainId,
                     BlockNumber = 0,
                     BlockHash = "0000000000000000000000000000000000000000000000000000000000000000",
@@ -254,7 +254,7 @@ public class AuditHashChainServiceTests
         
         chain.Blocks.Add(new AuditBlock
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             ChainId = chainId,
             BlockNumber = 1,
             BlockHash = "a1b2c3d4e5f6789012345678901234567890123456789012345678901234abcd",
@@ -280,16 +280,16 @@ public class AuditHashChainServiceTests
     {
         return new AuditEntry
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
-            BlockId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
+            BlockId = Guid.NewGuid(),
             Sequence = 1,
             EventType = eventType,
-            EntityId = new Guid(RandomNumberGenerator.GetBytes(16)),
-            KoreId = $"TEST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+            EntityId = Guid.NewGuid(),
+            KoreId = $"TEST-{Guid.NewGuid():N}",
             ActorId = "test-actor",
             ActorRole = InstitutionalRole.TREASURY_OPERATOR,
             TimestampUtc = DateTime.UtcNow,
-            EntryHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N") + new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")
+            EntryHash = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")
         };
     }
 }

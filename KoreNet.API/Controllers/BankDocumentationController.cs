@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
                 success = true,
                 documentId = packId,
                 documentType = "COMPREHENSIVE_PAY_PACK",
-                version = "7.7.7",
+                version = "77.7.7",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 sections = new[]
@@ -172,7 +172,7 @@ namespace KoreNet.API.Controllers
                 success = true,
                 documentId = $"FPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
                 documentType = "FINAL_PACK",
-                version = "7.7.7",
+                version = "77.7.7",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 sections = new[]
@@ -288,7 +288,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Bank Documentation",
                 status = "HEALTHY",
-                version = "7.7.7",
+                version = "77.7.7",
                 crossIntegration = new
                 {
                     sentinel = true, lick = true, uv = true, orchestrator = true,
@@ -308,7 +308,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "Bank Documentation",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -327,7 +327,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "Bank Documentation",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -12,7 +12,7 @@ namespace KoreNet.Ledger.Core.Domain;
 public class AuditHashChain
 {
     /// <summary>Unique identifier for this chain</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>Chain identifier (e.g., OPERATIONAL-2024, SETTLEMENT-2024)</summary>
     public string ChainId { get; set; } = string.Empty;
@@ -81,7 +81,7 @@ public class AuditHashChain
 public class AuditBlock
 {
     /// <summary>Unique identifier for this block</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>Chain ID this block belongs to</summary>
     public Guid ChainId { get; set; }
@@ -138,7 +138,7 @@ public class AuditBlock
 public class AuditEntry
 {
     /// <summary>Unique identifier for this entry</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>Block ID this entry belongs to</summary>
     public Guid BlockId { get; set; }
@@ -212,7 +212,7 @@ public class AuditEntry
 /// </summary>
 public class ChainCheckpoint
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid ChainId { get; set; }
     public long BlockNumber { get; set; }
     public string BlockHash { get; set; } = string.Empty;
@@ -233,7 +233,7 @@ public class ChainCheckpoint
 /// </summary>
 public class LegalReplayRequest
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string RequestReference { get; set; } = string.Empty;
     public Guid ChainId { get; set; }
     public long? FromBlockNumber { get; set; }
@@ -274,7 +274,7 @@ public enum LegalReplayStatus
 /// </summary>
 public class LegalReplayResult
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid RequestId { get; set; }
     public bool Success { get; set; }
     public string? ErrorMessage { get; set; }
@@ -299,7 +299,7 @@ public class LegalReplayResult
 /// </summary>
 public class SovereignRepositoryEntry
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string RepositoryId { get; set; } = string.Empty;
     public string EntryReference { get; set; } = string.Empty;
     public string EntryType { get; set; } = string.Empty;

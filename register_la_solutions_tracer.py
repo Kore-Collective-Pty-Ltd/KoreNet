@@ -49,6 +49,13 @@ LA_SOLUTIONS_DATA = {
 }
 
 # API Configuration
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 
@@ -61,7 +68,7 @@ def canonicalize_json(body_json: str) -> str:
     try:
         parsed = json.loads(body_json)
         return json.dumps(parsed, separators=(',', ':'), sort_keys=False)
-    except:
+    except Exception:
         return body_json.strip()
 
 
@@ -83,7 +90,7 @@ def get_lick_key_bytes() -> bytes:
     # This matches server behavior exactly
     try:
         return base64.b64decode(lick_key)
-    except:
+    except Exception:
         return lick_key.encode('utf-8')
 
 

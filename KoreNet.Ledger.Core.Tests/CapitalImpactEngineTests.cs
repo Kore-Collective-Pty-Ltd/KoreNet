@@ -151,9 +151,9 @@ public class CapitalImpactEngineTests
     {
         return new LedgerEntry
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
-            KoreId = $"TEST-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            Id = Guid.NewGuid(),
+            KoreId = $"TEST-{Guid.NewGuid():N}",
+            CorrelationId = Guid.NewGuid().ToString(),
             Layer = LedgerLayer.OPERATIONAL,
             EntryType = "CREDIT",
             PromotionState = PromotionState.RECOGNIZED,

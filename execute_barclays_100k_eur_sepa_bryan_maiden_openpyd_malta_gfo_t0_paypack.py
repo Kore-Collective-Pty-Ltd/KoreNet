@@ -5,7 +5,7 @@ Barclays 100K EUR SEPA Transfer - Bryan Maiden to OpenPayd Financial Services Ma
 Execute 100K EUR SEPA transfer from Barclays Bryan Maiden account to OpenPayd Malta,
 with full Kore Router, Kore Orchestrator, T+0 escrow settlement, GFO 16-operation protocol,
 post-transfer completion workflow, force local posting, last mile closing, post-settlement
-monitoring, and comprehensive Pay Pack PDF v7.7.7 generation.
+monitoring, and comprehensive Pay Pack PDF v77.7.7 generation.
 
 Source Account: Barclays - Bryan Maiden
 Beneficiary: Bryan Maiden
@@ -206,7 +206,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "7.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -612,7 +612,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
 
 
 # ============================================================================
-# PDF GENERATION - PAY PACK V7.7.7
+# PDF GENERATION - PAY PACK V77.7.7
 # ============================================================================
 
 class BarcodeFlowable(Flowable):
@@ -631,7 +631,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict, escrow_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v7.7.7 PDF"""
+    """Generate comprehensive Pay Pack v77.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -717,7 +717,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict, escrow_resul
 
     # PAGE 1: Transaction Details
     story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V7.7.7 - T+0 SEPA INSTANT SETTLEMENT", styles["SubHeader"]))
+    story.append(Paragraph("PAY PACK V77.7.7 - T+0 SEPA INSTANT SETTLEMENT", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     
     p1_data = [
@@ -1209,7 +1209,7 @@ Receiver BIC: {BENEFICIARY['bic']}
     story.append(Paragraph("[KORE COLLECTIVE STAMP - DIGITALLY NOTARIZED - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v7.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -1299,7 +1299,7 @@ def save_execution_summary(transfer_result, escrow_result, gfo_results, release_
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
             "pages": 19,
-            "template": "Pay Pack v7.7.7 LOCKED",
+            "template": "Pay Pack v77.7.7 LOCKED",
         },
     }
 
@@ -1317,7 +1317,7 @@ def save_execution_summary(transfer_result, escrow_result, gfo_results, release_
 def main():
     print("=" * 80)
     print("BARCLAYS 100K EUR SEPA - BRYAN MAIDEN TO OPENPYD MALTA")
-    print("KORE ROUTER + KORE ORCHESTRATOR + T+0 ESCROW + GFO + PAY PACK V7.7.7")
+    print("KORE ROUTER + KORE ORCHESTRATOR + T+0 ESCROW + GFO + PAY PACK V77.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
@@ -1345,7 +1345,7 @@ def main():
     lick_sigs = generate_lick_variant_signatures()
     print(f"\n[LICK] {len(lick_sigs)} variant signatures generated and verified")
 
-    # Step 8: Generate Pay Pack v7.7.7 PDF
+    # Step 8: Generate Pay Pack v77.7.7 PDF
     pdf_path = generate_pay_pack_v777(gfo_results, release_result, escrow_result)
 
     # Step 9: Save Execution Summary

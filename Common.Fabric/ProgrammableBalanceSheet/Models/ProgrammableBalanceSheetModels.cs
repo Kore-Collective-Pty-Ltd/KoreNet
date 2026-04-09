@@ -1,5 +1,5 @@
 // ProgrammableBalanceSheetModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 8: Programmable Balance Sheet
 // Internal capital markets, Dynamic credit creation, Collateral optimization, Netting engines, Synthetic liquidity
 // Invariant: Capital reallocation must preserve systemic solvency
@@ -24,9 +24,9 @@ public enum LiquidityType { Real, Synthetic, Contingent, Committed, Uncommitted 
 
 public class InternalCapitalMarketState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalInternalCapital { get; set; }
     public decimal AllocatedCapital { get; set; }
@@ -68,9 +68,9 @@ public class InternalCapitalTransfer
 
 public class DynamicCreditState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalCreditCreated { get; set; }
     public decimal TotalCreditUtilized { get; set; }
@@ -111,9 +111,9 @@ public class CreditDrawdown
 
 public class CollateralOptimizationState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalCollateralValue { get; set; }
     public decimal PledgedCollateral { get; set; }
@@ -166,9 +166,9 @@ public class CollateralPledge
 
 public class NettingEngineState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal GrossExposure { get; set; }
     public decimal NetExposure { get; set; }
@@ -207,9 +207,9 @@ public class NettingResult
 
 public class SyntheticLiquidityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalSyntheticLiquidity { get; set; }
     public decimal UtilizedSyntheticLiquidity { get; set; }
@@ -238,9 +238,9 @@ public class SyntheticLiquiditySource
 
 public class ProgrammableBalanceSheetState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public InternalCapitalMarketState CapitalMarketState { get; set; } = new();
     public DynamicCreditState CreditState { get; set; } = new();
@@ -258,7 +258,7 @@ public class ProgrammableBalanceSheetState
 
 public class BalanceSheetAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Severity { get; set; } = string.Empty;

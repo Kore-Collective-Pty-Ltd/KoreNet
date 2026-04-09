@@ -40,10 +40,19 @@
     "TokenEndpoint": "https://login.microsoftonline.com/korenet.onmicrosoft.com/oauth2/v2.0/token",
     "GraphEndpoint": "https://graph.microsoft.com/v1.0",
     "Scopes": [
-      "https://graph.microsoft.com/.default",
+      "https://graph.microsoft.com/.default"
+    ],
+    "ApplicationPermissions": [
+      "ChannelMessage.Send",
+      "Channel.ReadBasic.All",
+      "Team.ReadBasic.All",
+      "TeamMember.Read.All",
+      "User.Read.All",
+      "Group.Read.All",
+      "GroupMember.Read.All",
+      "Files.ReadWrite.All",
       "Mail.Send",
-      "User.Read",
-      "Team.ReadBasic.All"
+      "Calendars.ReadWrite"
     ]
   }
 }

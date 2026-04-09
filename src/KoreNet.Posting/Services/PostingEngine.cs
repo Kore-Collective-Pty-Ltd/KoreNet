@@ -22,7 +22,7 @@ namespace KoreNet.Posting.Services;
 
 /// <summary>
 /// Posting engine implementation for Phase 2 ledger posting operations
-/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining
@@ -738,14 +738,14 @@ public class PostingEngine : IPostingEngine
     private string GeneratePostingId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"POST-{timestamp}-{random}";
     }
 
     private string GenerateReconciliationId()
     {
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-        var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+        var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"RECON-{timestamp}-{random}";
     }
 

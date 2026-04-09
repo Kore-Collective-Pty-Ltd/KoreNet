@@ -19,7 +19,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Restriction Import Controller - Version 7.7.7
+    /// Global Restriction Import Controller - Version 77.7.7
     /// 
     /// Provides API endpoints for importing restrictions from ALL data sources globally.
     /// Supports importing from regulatory sources (SARB, OFAC, ECB, Fed) and bank datastores
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
 
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
 
         private static readonly string[] REGULATORY_SOURCES = new[]
         {
@@ -107,7 +107,7 @@ namespace KoreNet.API.Controllers
             [FromBody] GlobalRestrictionImportRequest? request,
             CancellationToken ct)
         {
-            var operationId = request?.OperationId ?? $"GRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = request?.OperationId ?? $"GRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
             var requestedBy = request?.RequestedBy ?? "system";
 
             _logger.LogInformation(
@@ -162,7 +162,6 @@ namespace KoreNet.API.Controllers
             // Generate confirmation hash
             var hashInput = $"{operationId}|{result.TotalRestrictionsImported}|{result.CompletedAt:O}";
             using var sha256 = SHA256.Create();
-using KoreNet.API.Models;
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashInput));
             result.ConfirmationHash = Convert.ToHexString(hashBytes);
 
@@ -200,7 +199,7 @@ using KoreNet.API.Models;
             [FromBody] SourceImportRequest? request,
             CancellationToken ct)
         {
-            var operationId = request?.OperationId ?? $"SRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = request?.OperationId ?? $"SRI-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
             _logger.LogInformation(
                 "SOURCE_RESTRICTION_IMPORT: Starting import from {Source} - OperationId: {OperationId}",
@@ -408,11 +407,11 @@ using KoreNet.API.Models;
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 
     
@@ -425,7 +424,7 @@ using KoreNet.API.Models;
             {
                 service = "GlobalRestrictionImport",
                 status = "HEALTHY",
-                version = "7.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

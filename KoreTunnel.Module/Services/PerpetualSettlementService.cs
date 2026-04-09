@@ -115,7 +115,6 @@ namespace KoreTunnel.Module.Services
             });
 
             // PRODUCTION: Real perpetual settlement operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
             string proof;
             if (request.ProofType == "Plonk")

@@ -1,5 +1,5 @@
 // MilitaryGradeAuditParallel15Service.cs
-// Version 7.7.7 - Genesis Celestial Quantum State
+// Version 77.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all audit operations - Repeat 15x
 
 
@@ -20,7 +20,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Military Grade Audit Parallel 15 Service Interface
-    /// Version 7.7.7 - Genesis Celestial Quantum State
+    /// Version 77.7.7 - Genesis Celestial Quantum State
     /// 
     /// Provides comprehensive military-grade audit capabilities with parallel 15 concurrency:
     /// - 15 Audit Layers
@@ -51,7 +51,7 @@ namespace Common.Fabric.Services
         private readonly ILickSigner _lickSigner;
 
         private const int PARALLEL_CONCURRENCY = 15;
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string AUDIT_LEVEL = "MILITARY_SOVEREIGN";
 
@@ -362,7 +362,6 @@ namespace Common.Fabric.Services
             var koreId = GenerateKoreId("AUDIT-HEALTH");
             _logger.LogInformation("[{KoreId}] Getting military-grade audit health status", koreId);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             return new MilitaryAuditHealthResult
             {
@@ -448,7 +447,7 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateAuditHash(string koreId, MilitaryAuditRequest request)

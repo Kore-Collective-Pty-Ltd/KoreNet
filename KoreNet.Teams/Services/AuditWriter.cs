@@ -52,7 +52,7 @@ public sealed class AuditWriter : IAuditWriter
     {
         var auditLog = new TeamsAuditLogDto
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             CaseId = caseId,
             ActorAadId = actorAadId,
             ActorDisplayName = actorDisplayName,

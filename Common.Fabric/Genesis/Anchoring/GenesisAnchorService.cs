@@ -17,7 +17,7 @@ namespace Common.Fabric.Genesis.Anchoring
 {
     /// <summary>
     /// Phase 1: Genesis Anchor Service
-    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides immutable anchoring of KoreNet genesis state with:
     /// - SHA-256 GenesisHash from canonical JSON
@@ -551,7 +551,7 @@ namespace Common.Fabric.Genesis.Anchoring
         private string GenerateEpochId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"EPOCH-{timestamp}-{random}";
         }
 

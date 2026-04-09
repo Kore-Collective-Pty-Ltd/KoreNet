@@ -10,7 +10,7 @@ namespace KoreNet.Ledger.Core.Domain;
 public class InstitutionalIdentity
 {
     /// <summary>Unique identifier for this identity</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>Institution code</summary>
     public string InstitutionCode { get; set; } = string.Empty;
@@ -78,7 +78,7 @@ public class InstitutionalIdentity
 /// </summary>
 public class AuthorizedSignatory
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid InstitutionId { get; set; }
     public string UserId { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
@@ -108,7 +108,7 @@ public class AuthorizedSignatory
 /// </summary>
 public class SigningMandate
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid InstitutionId { get; set; }
     public string MandateCode { get; set; } = string.Empty;
     public string MandateName { get; set; } = string.Empty;
@@ -136,7 +136,7 @@ public class SigningMandate
 /// </summary>
 public class RoleAssignment
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid InstitutionId { get; set; }
     public string UserId { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
@@ -158,7 +158,7 @@ public class RoleAssignment
 /// </summary>
 public class SigningSession
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid MandateId { get; set; }
     public Guid EntryId { get; set; }
     public Guid InstitutionId { get; set; }
@@ -193,7 +193,7 @@ public enum SigningSessionStatus
 /// </summary>
 public class SignatureRecord
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SessionId { get; set; }
     public Guid SignatoryId { get; set; }
     public string SignatoryUserId { get; set; } = string.Empty;

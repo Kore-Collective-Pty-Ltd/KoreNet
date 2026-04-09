@@ -36,7 +36,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             {
                 _logger.LogInformation("Optimizing liquidity for portfolio {PortfolioId}", portfolioId);
                 
-                var optimizationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var optimizationId = Guid.NewGuid().ToString();
                 var key = $"optimization:{portfolioId}:{optimizationId}";
                 
                 var result = new OptimizationResult

@@ -305,7 +305,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 var responseJson = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var entryId = responseJson.TryGetProperty("id", out var idProp)
                     ? Guid.Parse(idProp.GetString()!)
-                    : new Guid(RandomNumberGenerator.GetBytes(16));
+                    : Guid.NewGuid();
 
                 var walletModel = new WhitelistedWalletModel
                 {

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.BankingLayers</RootNamespace>
     <AssemblyName>KoreNet.BankingLayers</AssemblyName>
-    <Version>10.7.7</Version>
+    <Version>77.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreNet Banking Layers - 12 mandatory banking evaluation layers for transaction governance</Description>
   </PropertyGroup>

@@ -1,5 +1,5 @@
 // CapitalLiquidityGovernanceService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 4: Capital & Liquidity Governance - Master Orchestration Service
 // LCR/NSFR enforcement, Intraday liquidity limits, Capital rationing, Kill-switches for unsafe actions
 // System must automatically block any action that threatens survivability
@@ -29,7 +29,7 @@ public class CapitalLiquidityGovernanceService : ICapitalLiquidityGovernanceServ
     private readonly ICapitalRationingService _capitalService;
     private readonly IKillSwitchService _killSwitchService;
     private readonly ILimitManagementService _limitService;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     public CapitalLiquidityGovernanceService(
         ILogger<CapitalLiquidityGovernanceService> logger,
@@ -53,7 +53,7 @@ public class CapitalLiquidityGovernanceService : ICapitalLiquidityGovernanceServ
 
     public async Task<CapitalLiquidityGovernanceState> AssessGovernanceStateAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting capital & liquidity governance assessment", stateId);
 
         var state = new CapitalLiquidityGovernanceState

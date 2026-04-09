@@ -755,7 +755,6 @@ namespace Common.Fabric.Services
         {
             _logger.LogInformation("OMEGA ESCROW: Monitoring bank confirmation for UETR {Uetr} with timeout {Timeout} minutes", uetr, timeoutMinutes);
 
-            await Task.CompletedTask; // Production: async operation completed
 
             await _auditTrail.LogAsync("OmegaEscrowBankConfirmationReceived", new
             {

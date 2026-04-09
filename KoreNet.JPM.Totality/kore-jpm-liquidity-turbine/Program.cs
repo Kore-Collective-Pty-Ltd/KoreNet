@@ -14,7 +14,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Liquidity Turbine",
-        Version = "7.7.7",
+        Version = "77.7.7",
         Description = "JPMorgan Chase Liquidity Turbine - Real-time liquidity management, optimization, and ULL broadcasting",
         Contact = new OpenApiContact
         {
@@ -72,7 +72,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Liquidity Turbine",
-    version = "7.7.7",
+    version = "77.7.7",
     features = new[]
     {
         "Real-time Liquidity Management",
