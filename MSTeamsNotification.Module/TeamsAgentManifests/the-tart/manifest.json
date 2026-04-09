@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Tart",
+    "full": "The Tart — Sharp Intelligence & Candid Advisor"
+  },
+  "description": {
+    "short": "Sharp, candid intelligence and direct advisory.",
+    "full": "The Tart delivers sharp, unfiltered intelligence and candid advisory across KoreNet operations. No fluff, just precise insights and direct recommendations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#8B1A4A",
+  "bots": [
+    {
+      "botId": "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "advise",
+              "description": "Request candid advisory on a topic or situation"
+            },
+            {
+              "title": "analyse",
+              "description": "Sharp analysis of data, events, or operations"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
