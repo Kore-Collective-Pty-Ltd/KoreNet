@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
-Send Investec Ops Email via SMTP
-================================
-Sends the ops email using SMTP relay.
+Send Investec Ops Email via Microsoft Graph API
+------------------------------------------------
+Uses Azure Service Principal for OAuth2 authentication.
 """
 
-import smtplib
 import os
 import json
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import requests
 from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 # ============================================================================
 # CONFIGURATION
@@ -20,13 +19,86 @@ REFERENCE = "OPS-IB-ACT-20260119_061250"
 UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 
 # Email addresses
-FROM_EMAIL = "bryan@korenet.cloud"
+FROM_EMAIL = "ops@korenet.cloud"
 TO_EMAILS = ["treasury.ops@investec.co.za", "digital.banking@investec.co.za"]
 CC_EMAILS = ["jarrett.geldenhuys@investec.com"]
 
-# M365 SMTP settings
-SMTP_HOST = "smtp.office365.com"
-SMTP_PORT = 587
+# =============================================================================
+# AZURE SERVICE PRINCIPAL CONFIGURATION
+# =============================================================================
+
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+
+
+def get_graph_access_token() -> Optional[str]:
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("[!] Azure Service Principal credentials not configured")
+        return None
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("[+] Graph API access token acquired")
+                return token
+        print(f"[!] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"[!] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(
+    access_token: str,
+    subject: str,
+    html_body: str,
+    to_emails: List[str],
+    cc_emails: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Send email via Microsoft Graph API."""
+    to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
+    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+
+    email_message: Dict[str, Any] = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": to_recipients,
+            "ccRecipients": cc_recipients,
+            "from": {"emailAddress": {"address": FROM_EMAIL}},
+            "importance": "high",
+        },
+        "saveToSentItems": True,
+    }
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202}
+        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
 
 # ============================================================================
 # EMAIL CONTENT
@@ -206,7 +278,7 @@ def get_email_body():
 
 def main():
     print("=" * 70)
-    print("INVESTEC OPS - EMAIL SEND VIA SMTP")
+    print("INVESTEC OPS - EMAIL SEND VIA MICROSOFT GRAPH API")
     print("=" * 70)
     print(f"Reference: {REFERENCE}")
     print(f"UETR: {UETR}")
@@ -220,57 +292,26 @@ def main():
     print(f"To: {', '.join(TO_EMAILS)}")
     print(f"CC: {', '.join(CC_EMAILS)}")
     print(f"Subject: {subject}")
-    print(f"\nSMTP Host: {SMTP_HOST}:{SMTP_PORT}")
     
-    # Get SMTP password from environment or prompt
-    smtp_password = os.environ.get("SMTP_PASSWORD", "")
+    print("\n[+] Authenticating with Microsoft Graph API...")
+    access_token = get_graph_access_token()
     
-    if not smtp_password:
-        print("\n[!] SMTP_PASSWORD environment variable not set")
-        print("[!] Please provide SMTP password to send email")
-        print("\nTo send manually, set SMTP_PASSWORD and run again:")
-        print("  export SMTP_PASSWORD='your-password'")
-        print("  python3 send_investec_ops_email_smtp.py")
-        
-        # Save email for manual sending
-        eml_file = f"/home/ubuntu/repos/KoreNet/investec_ops_email_smtp_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
-        with open(eml_file, 'w') as f:
-            f.write(body_html)
-        print(f"\n[+] Email HTML saved to: {eml_file}")
+    if not access_token:
+        print("\n[!] Failed to obtain Graph API access token")
+        print("[!] Ensure Azure_Service_Principal env var is configured")
+        print("\n" + "=" * 70)
+        print("EXECUTION FAILED - No Graph API credentials")
+        print("=" * 70)
         return
     
-    # Create message
-    msg = MIMEMultipart("alternative")
-    msg["From"] = FROM_EMAIL
-    msg["To"] = ", ".join(TO_EMAILS)
-    msg["Cc"] = ", ".join(CC_EMAILS)
-    msg["Subject"] = subject
+    print("[+] Sending email via Microsoft Graph API...")
+    result = send_email_via_graph(access_token, subject, body_html, TO_EMAILS, CC_EMAILS)
     
-    html_part = MIMEText(body_html, "html")
-    msg.attach(html_part)
-    
-    # Send via SMTP
-    print("\n[+] Connecting to SMTP server...")
-    try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=60) as server:
-            server.set_debuglevel(1)
-            server.starttls()
-            print("[+] TLS established")
-            
-            server.login(FROM_EMAIL, smtp_password)
-            print("[+] Authenticated successfully")
-            
-            recipients = TO_EMAILS + CC_EMAILS
-            server.sendmail(FROM_EMAIL, recipients, msg.as_string())
-            print("\n[+] EMAIL SENT SUCCESSFULLY!")
-            
-    except smtplib.SMTPAuthenticationError as e:
-        print(f"\n[!] SMTP Authentication failed: {e}")
-        print("[!] Check your email and password")
-    except smtplib.SMTPException as e:
-        print(f"\n[!] SMTP Error: {e}")
-    except Exception as e:
-        print(f"\n[!] Error: {e}")
+    if result["success"]:
+        print("\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")
+    else:
+        print(f"\n[!] Email send failed: {result['status']}")
+        print(f"    Response: {result.get('message', '')}")
     
     print("\n" + "=" * 70)
     print("EXECUTION COMPLETE")

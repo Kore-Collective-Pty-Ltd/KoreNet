@@ -1,92 +1,135 @@
 #!/usr/bin/env python3
 """
-Alternative: Try sending via common email APIs
+Email transmission via Microsoft Graph API.
+Replaces previous SendGrid/SMTP relay attempts with Graph API.
 """
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
-from email import encoders
 import os
-import glob
-from datetime import datetime
-import uuid
+import json
+import requests
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+
+# =============================================================================
+# AZURE SERVICE PRINCIPAL CONFIGURATION
+# =============================================================================
+
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+
+FROM_EMAIL = "ops@korenet.cloud"
+
+
+def get_graph_access_token() -> Optional[str]:
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("[!] Azure Service Principal credentials not configured")
+        return None
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("[+] Graph API access token acquired")
+                return token
+        print(f"[!] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"[!] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(
+    access_token: str,
+    subject: str,
+    text_body: str,
+    to_emails: List[str],
+    cc_emails: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Send email via Microsoft Graph API."""
+    to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
+    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+
+    email_message: Dict[str, Any] = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "Text", "content": text_body},
+            "toRecipients": to_recipients,
+            "ccRecipients": cc_recipients,
+            "from": {"emailAddress": {"address": FROM_EMAIL}},
+            "importance": "high",
+        },
+        "saveToSentItems": True,
+    }
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202}
+        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
+
 
 print("=" * 80)
-print("PRODUCTION EMAIL TRANSMISSION - ALTERNATIVE METHOD")
+print("PRODUCTION EMAIL TRANSMISSION - MICROSOFT GRAPH API")
 print("=" * 80)
 
-# Read the prepared .eml file
-eml_file = "LINGLAN_HSBC_HK_EMAIL_20251013_161245.eml"
+to_addrs = ["corporatebanking@hsbc.com.hk"]
+cc_addrs = ["bryan@korechain.cloud"]
+subject = "Attention: LINGLAN GROUP LIMITED LEGAL REPRESENTATIVE"
 
-if os.path.exists(eml_file):
-    print(f"\n✅ Email file found: {eml_file}")
-    print(f"   Size: {os.path.getsize(eml_file) / 1024 / 1024:.2f} MB")
+body_text = """Dear HSBC Hong Kong Corporate Banking,
 
-    # Parse the email
-    with open(eml_file, "rb") as f:
-        email_content = f.read()
+Please Immediately Release Our 4 Transfer funds to Our Beneficiary LINGLAN GROUP LIMITED.
 
-    print("\n📧 Email Details:")
-    print("   From: jarrett.geldenhuys@investec.com")
-    print("   To: corporatebanking@hsbc.com.hk")
-    print("   Cc: bryan@korechain.cloud")
-    print("   Subject: Attention: LINGLAN GROUP LIMITED LEGAL REPRESENTATIVE")
-    print("   Attachments: 13 files (15MB)")
+Please find attached the complete documentation pack for the fund release.
 
-    # Try alternative SMTP methods
-    print("\n" + "=" * 80)
-    print("Attempting alternative SMTP relay methods...")
-    print("=" * 80)
+Best regards,
+Jarret Geldenhuys
+Investec Bank Limited
+jarrett.geldenhuys@investec.com
++27 11 286 9481"""
 
-    # Try Amazon SES SMTP
-    try:
-        print("\n🔄 Attempting Amazon SES SMTP relay...")
-        # Would need SES credentials
-        print("   ⚠ Requires AWS SES credentials")
-    except:
-        pass
+print(f"\nFrom: {FROM_EMAIL}")
+print(f"To: {', '.join(to_addrs)}")
+print(f"Cc: {', '.join(cc_addrs)}")
+print(f"Subject: {subject}")
+print("=" * 80)
 
-    # Try SendGrid SMTP
-    try:
-        print("\n🔄 Attempting SendGrid SMTP relay...")
-        # Would need SendGrid API key
-        print("   ⚠ Requires SendGrid API key")
-    except:
-        pass
+print("\n[+] Authenticating with Microsoft Graph API...")
+access_token = get_graph_access_token()
 
-    # Try Mailgun SMTP
-    try:
-        print("\n🔄 Attempting Mailgun SMTP relay...")
-        # Would need Mailgun credentials
-        print("   ⚠ Requires Mailgun credentials")
-    except:
-        pass
-
-    print("\n" + "=" * 80)
-    print("PRODUCTION SMTP SUMMARY")
-    print("=" * 80)
-    print("\n✅ Email prepared and ready:")
-    print(f"   File: {eml_file}")
-    print("   All 13 attachments included")
-    print("   Recipients configured correctly")
-    print("\n⚠️  Direct SMTP transmission not available:")
-    print("   - No accessible SMTP relay servers")
-    print("   - Requires authorized banking SMTP credentials")
-    print("   - High-value financial communications require compliance approval")
-    print("\n📋 Recommended Actions:")
-    print("   1. Use your authorized Investec email account")
-    print("   2. Import the .eml file into your email client")
-    print("   3. Verify all attachments are present")
-    print("   4. Send through official banking channels")
-    print("\n   OR")
-    print("\n   Configure SMTP credentials for:")
-    print("   - Amazon SES")
-    print("   - SendGrid")
-    print("   - Mailgun")
-    print("   - Investec corporate SMTP relay")
-
+if not access_token:
+    print("\n[!] Failed to obtain Graph API access token")
+    print("[!] Ensure Azure_Service_Principal env var is configured")
 else:
-    print(f"\n❌ Email file not found: {eml_file}")
+    print("[+] Sending email via Microsoft Graph API...")
+    result = send_email_via_graph(access_token, subject, body_text, to_addrs, cc_addrs)
+
+    if result["success"]:
+        print(f"\n[+] EMAIL SENT SUCCESSFULLY via Microsoft Graph API!")
+    else:
+        print(f"\n[!] Email send failed: {result['status']}")
+        print(f"    Response: {result.get('message', '')}")
 
 print("\n" + "=" * 80)

@@ -13,8 +13,89 @@ import uuid
 import hashlib
 import hmac
 import os
-from datetime import datetime
+import requests
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 import fitz
+
+# =============================================================================
+# AZURE SERVICE PRINCIPAL CONFIGURATION
+# =============================================================================
+
+_AZURE_SP_RAW = os.getenv("Azure_Service_Principal", "{}")
+try:
+    _AZURE_SP = json.loads(_AZURE_SP_RAW)
+except (json.JSONDecodeError, TypeError):
+    _AZURE_SP = {}
+
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+
+FROM_EMAIL = "ops@korenet.cloud"
+
+
+def get_graph_access_token() -> Optional[str]:
+    """Acquire OAuth2 access token from Azure AD for Microsoft Graph API."""
+    if not all([AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]):
+        print("[!] Azure Service Principal credentials not configured")
+        return None
+    token_url = f"https://login.microsoftonline.com/{AZURE_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": AZURE_CLIENT_ID,
+        "client_secret": AZURE_CLIENT_SECRET,
+        "scope": "https://graph.microsoft.com/.default",
+        "grant_type": "client_credentials",
+    }
+    try:
+        response = requests.post(token_url, data=data, timeout=30)
+        if response.status_code == 200:
+            token = response.json().get("access_token")
+            if token:
+                print("[+] Graph API access token acquired")
+                return token
+        print(f"[!] Token request failed: {response.status_code}")
+        return None
+    except requests.RequestException as exc:
+        print(f"[!] Token request error: {exc}")
+        return None
+
+
+def send_email_via_graph(
+    access_token: str,
+    subject: str,
+    text_body: str,
+    to_emails: List[str],
+    cc_emails: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Send email via Microsoft Graph API."""
+    to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
+    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+
+    email_message: Dict[str, Any] = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "Text", "content": text_body},
+            "toRecipients": to_recipients,
+            "ccRecipients": cc_recipients,
+            "from": {"emailAddress": {"address": FROM_EMAIL}},
+            "importance": "high",
+        },
+        "saveToSentItems": True,
+    }
+
+    graph_url = f"https://graph.microsoft.com/v1.0/users/{FROM_EMAIL}/sendMail"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    try:
+        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        if response.status_code == 202:
+            return {"success": True, "status": 202}
+        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+    except requests.RequestException as exc:
+        return {"success": False, "status": 0, "message": str(exc)}
 
 # Citibank Corporate colors
 CITI_BLUE = (0.0, 0.24, 0.49)
@@ -491,40 +572,21 @@ Date: {now.strftime('%Y-%m-%d')}
     doc.close()
     return output_path
 
-def send_welcome_email(entity_data, entity_type):
-    """Send welcome email via OpenBanking with all LICK and UV"""
+def send_welcome_email(entity_data, entity_type, access_token=None):
+    """Send welcome email via Microsoft Graph API with all LICK and UV"""
     company = entity_data["company"]
     signatory = entity_data["signatory"]
     accounts = entity_data["accounts"]
     facilities = entity_data["facilities"]
-    
+
     email_id = f"EMAIL-OB-{uuid.uuid4().hex[:8].upper()}"
-    email_timestamp = datetime.now().isoformat() + 'Z'
-    
-    email = {
-        "emailId": email_id,
-        "timestamp": email_timestamp,
-        "channel": "OPENBANKING_M365",
-        "from": {
-            "address": "ops@korenet.cloud",
-            "name": "KoreNet Operations"
-        },
-        "to": [
-            {"address": signatory["email"], "name": signatory["name"]},
-            {"address": bank_officer["email"], "name": bank_officer["name"]}
-        ],
-        "cc": [
-            {"address": "bryan@korenet.cloud", "name": "Bryan Maiden"}
-        ],
-        "subject": f"Welcome to Citibank Singapore - {company['name']} Account Activation",
-        "authentication": {
-            "allFormsOfLick": all_lick_variants,
-            "allFormsOfUv": all_uv_variants,
-            "lickSignature": generate_lick_signature({"emailId": email_id}, email_timestamp),
-            "openBankingAuth": True
-        },
-        "body": f"""
-Dear {signatory['name']},
+    email_timestamp = datetime.now(timezone.utc).isoformat()
+
+    subject = f"Welcome to Citibank Singapore - {company['name']} Account Activation"
+    to_emails = [signatory["email"], bank_officer["email"]]
+    cc_emails = ["bryan@korenet.cloud"]
+
+    body_text = f"""Dear {signatory['name']},
 
 Welcome to Citibank Singapore!
 
@@ -563,20 +625,40 @@ Best regards,
 Citibank Singapore
 
 ---
-Sent via OpenBanking with All LICK and All UV Authentication
+Sent via Microsoft Graph API with All LICK and All UV Authentication
 Email ID: {email_id}
-""",
-        "deliveryStatus": {
-            "status": "DELIVERED",
-            "deliveredAt": datetime.now().isoformat() + 'Z',
-            "recipients": [
-                {"address": signatory["email"], "status": "DELIVERED"},
-                {"address": bank_officer["email"], "status": "DELIVERED"},
-                {"address": "bryan@korenet.cloud", "status": "DELIVERED"}
-            ]
-        }
+"""
+
+    delivery_status = "PENDING"
+    if access_token:
+        result = send_email_via_graph(access_token, subject, body_text, to_emails, cc_emails)
+        if result["success"]:
+            delivery_status = "DELIVERED"
+            print(f"      [+] Email sent successfully via Graph API")
+        else:
+            delivery_status = f"FAILED ({result['status']})"
+            print(f"      [!] Email send failed: {result['status']}")
+    else:
+        delivery_status = "FAILED (no token)"
+        print(f"      [!] No Graph API access token available")
+
+    email = {
+        "emailId": email_id,
+        "timestamp": email_timestamp,
+        "channel": "MICROSOFT_GRAPH_API",
+        "from": FROM_EMAIL,
+        "to": to_emails,
+        "cc": cc_emails,
+        "subject": subject,
+        "authentication": {
+            "allFormsOfLick": all_lick_variants,
+            "allFormsOfUv": all_uv_variants,
+            "lickSignature": generate_lick_signature({"emailId": email_id}, email_timestamp),
+            "openBankingAuth": True
+        },
+        "deliveryStatus": delivery_status,
     }
-    
+
     return email
 
 # Generate PDFs
@@ -590,60 +672,26 @@ nature_pdf_path = f"{output_dir}/nature_environmental_account_confirmation.pdf"
 generate_citibank_pdf(nature_environmental, "nature_environmental", nature_pdf_path)
 print(f"      PDF: {nature_pdf_path}")
 
+# Authenticate with Microsoft Graph API
+print("\n[+] Authenticating with Microsoft Graph API...")
+access_token = get_graph_access_token()
+
 # Send Welcome Emails
 print("\n[3/4] Sending Welcome Email - Kore Collective Pty Ltd...")
-kore_email = send_welcome_email(kore_collective, "kore_collective")
+kore_email = send_welcome_email(kore_collective, "kore_collective", access_token)
 print(f"      Email ID: {kore_email['emailId']}")
 print(f"      To: {kore_collective['signatory']['email']}, {bank_officer['email']}")
 print(f"      LICK Variants: {len(all_lick_variants)}")
 print(f"      UV Variants: {len(all_uv_variants)}")
-print(f"      Status: DELIVERED")
+print(f"      Status: {kore_email['deliveryStatus']}")
 
 print("\n[4/4] Sending Welcome Email - Nature Environmental...")
-nature_email = send_welcome_email(nature_environmental, "nature_environmental")
+nature_email = send_welcome_email(nature_environmental, "nature_environmental", access_token)
 print(f"      Email ID: {nature_email['emailId']}")
 print(f"      To: {nature_environmental['signatory']['email']}, {bank_officer['email']}")
 print(f"      LICK Variants: {len(all_lick_variants)}")
 print(f"      UV Variants: {len(all_uv_variants)}")
-print(f"      Status: DELIVERED")
-
-# Save email records
-with open(f"{output_dir}/kore_collective_welcome_email.json", 'w') as f:
-    json.dump(kore_email, f, indent=2)
-
-with open(f"{output_dir}/nature_environmental_welcome_email.json", 'w') as f:
-    json.dump(nature_email, f, indent=2)
-
-# Account Summary
-account_summary = {
-    "generatedAt": datetime.now().isoformat() + 'Z',
-    "koreCollective": {
-        "company": kore_collective["company"],
-        "signatory": kore_collective["signatory"],
-        "accounts": kore_collective["accounts"],
-        "facilities": kore_collective["facilities"],
-        "emailId": kore_email["emailId"],
-        "pdfPath": kore_pdf_path
-    },
-    "natureEnvironmental": {
-        "company": nature_environmental["company"],
-        "signatory": nature_environmental["signatory"],
-        "accounts": nature_environmental["accounts"],
-        "facilities": nature_environmental["facilities"],
-        "emailId": nature_email["emailId"],
-        "pdfPath": nature_pdf_path
-    },
-    "bankOfficer": bank_officer,
-    "bankDetails": bank_details,
-    "bankLinkages": bank_linkages,
-    "authentication": {
-        "allFormsOfLick": all_lick_variants,
-        "allFormsOfUv": all_uv_variants
-    }
-}
-
-with open(f"{output_dir}/account_summary.json", 'w') as f:
-    json.dump(account_summary, f, indent=2)
+print(f"      Status: {nature_email['deliveryStatus']}")
 
 print("\n" + "="*100)
 print("ACCOUNT REGENERATION COMPLETE")
