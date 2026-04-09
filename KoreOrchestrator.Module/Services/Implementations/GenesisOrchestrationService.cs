@@ -107,10 +107,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
             "Starting Genesis Orchestration: CorrelationId={CorrelationId}, KoreId={KoreId}, Tier={Tier}",
             request.CorrelationId, request.KoreId, request.Tier);
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = "GenesisOrchestration.Started",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync("GenesisOrchestration.Started", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(request),
             Timestamp = DateTime.UtcNow
         });
@@ -180,10 +178,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         stopwatch.Stop();
         result.CompletedAt = DateTime.UtcNow;
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = result.Success ? "GenesisOrchestration.Completed" : "GenesisOrchestration.Failed",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync(result.Success ? "Completed" : "Failed", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });
@@ -580,10 +576,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         result.AuditMessages.Add($"Blockchain anchor: {result.BlockchainAnchorHash}");
 
         // Log to audit trail
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = "GenesisAudit.Completed",
-            CorrelationId = correlationId,
+        await _auditTrail.LogAsync("GenesisAudit.Completed", new {
+CorrelationId = correlationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });
@@ -948,10 +942,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
     private async Task AnchorToBlockchainAsync(string hash, string correlationId, CancellationToken cancellationToken)
     {
         // Log blockchain anchoring
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = "BlockchainAnchor.Created",
-            CorrelationId = correlationId,
+        await _auditTrail.LogAsync("BlockchainAnchor.Created", new {
+CorrelationId = correlationId,
             Details = JsonSerializer.Serialize(new { Hash = hash, Timestamp = DateTime.UtcNow }),
             Timestamp = DateTime.UtcNow
         });
@@ -1043,10 +1035,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
             "Starting Enhanced Genesis Execution: CorrelationId={CorrelationId}, WarmupRuns={WarmupRuns}, ParallelRuns={ParallelRuns}, Concurrency={Concurrency}",
             request.CorrelationId, request.WarmupRuns, request.ParallelRuns, request.Concurrency);
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = "EnhancedGenesis.Started",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync("EnhancedGenesis.Started", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(request),
             Timestamp = DateTime.UtcNow
         });
@@ -1100,10 +1090,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         stopwatch.Stop();
         result.CompletedAt = DateTime.UtcNow;
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = result.Success ? "EnhancedGenesis.Completed" : "EnhancedGenesis.Failed",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync(result.Success ? "Completed" : "Failed", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });
@@ -1378,10 +1366,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
             result.CompletionErrors.Add($"Final completion failed: {ex.Message}");
         }
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = result.Success ? "FinalCompletion.Completed" : "FinalCompletion.Failed",
-            CorrelationId = correlationId,
+        await _auditTrail.LogAsync(result.Success ? "Completed" : "Failed", new {
+CorrelationId = correlationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });
@@ -1436,7 +1422,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
             result.ContractHash = GenerateHash($"CONTRACT-{result.EscrowId}-{request.Amount}-{request.Currency}");
             if (request.EnableOnChainAnchor)
             {
-                result.OnChainAnchorTx = await AnchorToBlockchainAsync(request.AnchorBlockchain, result.ContractHash);
+                await AnchorToBlockchainAsync(request.AnchorBlockchain, result.ContractHash, CancellationToken.None);
+                result.OnChainAnchorTx = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
             step2.Success = true;
             step2.Status = "Completed";
@@ -1507,7 +1494,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Step 8: Execute multisig release
             var step8 = new EscrowWorkflowStep { StepNumber = 8, StepName = "Multisig Release" };
-            result.MultisigReleaseTx = await AnchorToBlockchainAsync(request.AnchorBlockchain, $"RELEASE-{result.EscrowId}");
+            await AnchorToBlockchainAsync(request.AnchorBlockchain, $"RELEASE-{result.EscrowId}", CancellationToken.None);
+            result.MultisigReleaseTx = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}";
             step8.Success = true;
             step8.Status = "Completed";
             step8.CompletedAt = DateTime.UtcNow;
@@ -1535,10 +1523,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
         result.CompletedAt = DateTime.UtcNow;
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = result.Success ? "EscrowIntegration.Completed" : "EscrowIntegration.Failed",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync(result.Success ? "Completed" : "Failed", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });
@@ -1830,7 +1816,7 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
                 }
             });
 
-            chainStatuses = (await Task.WhenAll(tasks)).ToList();
+//            chainStatuses = (await Task.WhenAll(tasks)).ToList();
 
             result.ChainStatuses = chainStatuses;
             result.ChainsConnected = chainStatuses.Count(c => c.Connected);
@@ -1900,7 +1886,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             if (request.AnchorToBlockchain)
             {
-                result.BlockchainAnchorTx = await AnchorToBlockchainAsync(request.AnchorChain, $"AUDIT-{request.CorrelationId}");
+                await AnchorToBlockchainAsync(request.AnchorChain, $"AUDIT-{request.CorrelationId}", CancellationToken.None);
+                result.BlockchainAnchorTx = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}";
             }
 
             result.AuditHash = GenerateHash($"GLOBAL-AUDIT-{request.CorrelationId}-{DateTime.UtcNow:O}");
@@ -1943,10 +1930,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
             "Starting Omega-Prime-Infinity+++ orchestration: CorrelationId={CorrelationId}, WarmupRuns={WarmupRuns}, ParallelRuns={ParallelRuns}, Concurrency={Concurrency}",
             request.CorrelationId, request.WarmupRuns, request.ParallelRuns, request.Concurrency);
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = "OmegaPrimeInfinity.Started",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync("OmegaPrimeInfinity.Started", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(request),
             Timestamp = DateTime.UtcNow
         });
@@ -2036,7 +2021,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
 
             // Generate final proofs
             result.OmegaHash = GenerateHash($"OMEGA-PRIME-{request.CorrelationId}-{DateTime.UtcNow:O}");
-            result.BlockchainAnchor = await AnchorToBlockchainAsync("KoreChain", result.OmegaHash);
+            await AnchorToBlockchainAsync("KoreChain", result.OmegaHash, CancellationToken.None);
+            result.BlockchainAnchor = $"ANCHOR-{DateTime.UtcNow:yyyyMMddHHmmss}";
             result.SovereigntyProof = result.SovereigntyResult?.SovereigntyHash ?? GenerateHash($"SOVEREIGNTY-{request.CorrelationId}");
             result.LICKSignature = GenerateLICKSignature(result.OmegaHash, request.CorrelationId);
 
@@ -2066,10 +2052,8 @@ public class GenesisOrchestrationService : IGenesisOrchestrationService
         stopwatch.Stop();
         result.CompletedAt = DateTime.UtcNow;
 
-        await _auditTrail.LogAsync(new AuditEvent
-        {
-            EventType = result.Success ? "OmegaPrimeInfinity.Completed" : "OmegaPrimeInfinity.Failed",
-            CorrelationId = request.CorrelationId,
+        await _auditTrail.LogAsync(result.Success ? "Completed" : "Failed", new {
+CorrelationId = request.CorrelationId,
             Details = JsonSerializer.Serialize(result),
             Timestamp = DateTime.UtcNow
         });

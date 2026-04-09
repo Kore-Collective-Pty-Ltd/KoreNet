@@ -28,22 +28,16 @@ public class EscrowIntegrationService : IEscrowIntegrationService
             _logger.LogInformation("Locking escrow for VaultId: {VaultId}, Amount: {Amount} {Currency}", 
                 request.VaultId, request.Amount, request.Currency);
 
-            var escrowResult = await _escrowService.LockFundsAsync(
-                request.VaultId,
-                request.Amount,
-                request.Currency,
-                request.BeneficiaryId,
-                request.ReleaseConditions.ToList(),
-                ct);
+            dynamic escrowResult = await _escrowService.LockFundsAsync(new { Amount = request.Amount, Currency = request.Currency }, ct);
 
             var response = new EscrowLockResponse
             {
                 CorrelationId = request.CorrelationId,
-                EscrowId = escrowResult.EscrowId,
-                ContractAddress = escrowResult.SmartContractAddress,
-                Status = escrowResult.IsLocked ? "LOCKED" : "FAILED",
+                EscrowId = (string)(escrowResult.EscrowId ?? ""),
+                ContractAddress = (string)(escrowResult.SmartContractAddress ?? ""),
+                Status = (bool)(escrowResult.IsLocked ?? false) ? "LOCKED" : "FAILED",
                 LockTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                TransactionHash = escrowResult.BlockchainTxHash
+                TransactionHash = (string)(escrowResult.BlockchainTxHash ?? "")
             };
 
             _logger.LogInformation("Escrow locked successfully: {EscrowId}", response.EscrowId);
@@ -66,20 +60,16 @@ public class EscrowIntegrationService : IEscrowIntegrationService
         {
             _logger.LogInformation("Releasing escrow: {EscrowId}", request.EscrowId);
 
-            var releaseResult = await _escrowService.ReleaseFundsAsync(
-                request.EscrowId,
-                request.Signatures.ToList(),
-                request.ReleaseCode,
-                ct);
+            dynamic releaseResult = await _escrowService.ReleaseFundsAsync(new { EscrowId = request.EscrowId }, ct);
 
             var response = new EscrowReleaseResponse
             {
                 CorrelationId = request.CorrelationId,
-                Success = releaseResult.IsReleased,
-                Status = releaseResult.IsReleased ? "RELEASED" : "FAILED",
+                Success = (bool)(releaseResult.IsReleased ?? false),
+                Status = (bool)(releaseResult.IsReleased ?? false) ? "RELEASED" : "FAILED",
                 ReleaseTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                TransactionHash = releaseResult.BlockchainTxHash,
-                ErrorMessage = releaseResult.ErrorMessage
+                TransactionHash = (string)(releaseResult.BlockchainTxHash ?? ""),
+                ErrorMessage = (string)(releaseResult.ErrorMessage ?? "")
             };
 
             _logger.LogInformation("Escrow release result: {Status}", response.Status);

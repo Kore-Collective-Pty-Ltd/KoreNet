@@ -44,6 +44,9 @@ public enum ModuleCategory
 
 public class OmegaOrchestrationRequest
 {
+    public string CorrelationId { get; set; } = "";
+    public string RequestId { get; set; } = "";
+
     public string KoreId { get; set; } = string.Empty;
     public OmegaTier Tier { get; set; } = OmegaTier.OmegaOmegaPrimeInfinity;
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
@@ -118,6 +121,8 @@ public class OmegaRunResult
 
 public class OmegaCompleteOrchestrationResult
 {
+    public string OrchestrationId { get; set; } = "";
+
     public string KoreId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
@@ -214,28 +219,6 @@ public class AIServiceDetail
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
     public string? ModelVersion { get; set; }
-    public string? ErrorMessage { get; set; }
-}
-
-public class PersonaIntegrationResult
-{
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public int TotalPersonas { get; set; }
-    public int IntegratedPersonas { get; set; }
-    public int FailedPersonas { get; set; }
-    public TimeSpan Duration { get; set; }
-    public List<PersonaIntegrationDetail> Details { get; set; } = new();
-    public List<string> Errors { get; set; } = new();
-}
-
-public class PersonaIntegrationDetail
-{
-    public string PersonaName { get; set; } = string.Empty;
-    public string PersonaType { get; set; } = string.Empty;
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public List<string> Capabilities { get; set; } = new();
     public string? ErrorMessage { get; set; }
 }
 
@@ -341,21 +324,6 @@ public class QuantumIntegrationResult
     public List<string> Errors { get; set; } = new();
 }
 
-public class SentinelIntegrationResult
-{
-    public bool Success { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public bool LiveMonitorEnabled { get; set; }
-    public bool AlertSystemEnabled { get; set; }
-    public bool RecoverySystemEnabled { get; set; }
-    public bool SniffSniffEnabled { get; set; }
-    public bool HummingbirdEnabled { get; set; }
-    public bool InspectorGadgetEnabled { get; set; }
-    public int ActiveAlerts { get; set; }
-    public TimeSpan Duration { get; set; }
-    public List<string> Errors { get; set; } = new();
-}
-
 public class EscrowSmartContractResult
 {
     public bool Success { get; set; }
@@ -372,6 +340,10 @@ public class EscrowSmartContractResult
 
 public class GlobalAuditResult
 {
+    public int TotalAuditEntries { get; set; }
+    public List<string> AuditEntries { get; set; } = new();
+    public string AuditSummary { get; set; } = "";
+    public bool AuditPassed { get; set; }
     public bool Success { get; set; }
     public string Status { get; set; } = string.Empty;
     public bool QuantumAuditEnabled { get; set; }

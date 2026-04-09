@@ -466,10 +466,11 @@ public class RemyAlchemyValeBridgeRequest
     public IActionResult OrchestratorExecute([FromBody] object request)
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "RemyAlchemy", timestamp = DateTime.UtcNow });
+    }
 
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness()
+    [HttpGet("readiness")]
+    [AllowAnonymous]
+    public IActionResult Readiness()
         {
             return Ok(new
             {
@@ -503,7 +504,5 @@ public class RemyAlchemyValeBridgeRequest
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
-    }
 
 }

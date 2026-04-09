@@ -318,19 +318,6 @@ namespace KoreNet.API.Controllers
     }
 
 
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-            return Ok(new
-            {
-                service = "StripeWebhook",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
-        }
-
 }
 
 }

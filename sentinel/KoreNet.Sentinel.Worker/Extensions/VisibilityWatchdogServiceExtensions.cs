@@ -26,6 +26,9 @@ public static class VisibilityWatchdogServiceExtensions
         services.Configure<EmailEscalationOptions>(configuration.GetSection("Escalation:Email"));
         services.Configure<CrmEscalationOptions>(configuration.GetSection("Escalation:Crm"));
         services.Configure<ServiceBusEscalationOptions>(configuration.GetSection("Escalation:ServiceBus"));
+        services.Configure<BankEscalationOptions>(configuration.GetSection("Escalation:Bank"));
+        services.Configure<KorsEscalationOptions>(configuration.GetSection("Escalation:Kors"));
+        services.Configure<GbccEscalationOptions>(configuration.GetSection("Escalation:Gbcc"));
 
         // Add DbContext
         var connectionString = configuration.GetConnectionString("SentinelDb") 
@@ -50,6 +53,9 @@ public static class VisibilityWatchdogServiceExtensions
 
         // Register escalation channel services
         services.AddSingleton<IServiceBusEscalationService, ServiceBusEscalationService>();
+        services.AddSingleton<IBankEscalationService, BankEscalationService>();
+        services.AddSingleton<IKorsEscalationService, KorsEscalationService>();
+        services.AddSingleton<IGbccEscalationService, GbccEscalationService>();
         
         // Register all escalation channels as IEscalationChannelService
         services.AddTransient<IEscalationChannelService>(sp => 
@@ -60,6 +66,12 @@ public static class VisibilityWatchdogServiceExtensions
             sp.GetRequiredService<ICrmEscalationService>());
         services.AddTransient<IEscalationChannelService>(sp => 
             sp.GetRequiredService<IServiceBusEscalationService>());
+        services.AddTransient<IEscalationChannelService>(sp => 
+            sp.GetRequiredService<IBankEscalationService>());
+        services.AddTransient<IEscalationChannelService>(sp => 
+            sp.GetRequiredService<IKorsEscalationService>());
+        services.AddTransient<IEscalationChannelService>(sp => 
+            sp.GetRequiredService<IGbccEscalationService>());
 
         // Register main watchdog service
         services.AddScoped<IVisibilityWatchdogService, VisibilityWatchdogService>();
