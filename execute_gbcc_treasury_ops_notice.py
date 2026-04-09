@@ -19,11 +19,8 @@ import uuid
 import hmac
 import hashlib
 import base64
-import smtplib
 import requests
 from datetime import datetime, timedelta
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -815,9 +812,9 @@ def send_via_microsoft_graph(
     try:
         # Parse Azure credentials
         creds = json.loads(azure_creds)
-        tenant_id = creds.get("tenantId")
-        client_id = creds.get("clientId")
-        client_secret = creds.get("clientSecret")
+        tenant_id = creds.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
+        client_id = creds.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
+        client_secret = creds.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
         
         if not all([tenant_id, client_id, client_secret]):
             return False, "Incomplete Azure credentials", "microsoft_graph"
@@ -853,7 +850,7 @@ def send_via_microsoft_graph(
                     }
                 }
             },
-            "saveToSentItems": "true"
+            "saveToSentItems": True
         }
         
         # Send email
@@ -875,114 +872,6 @@ def send_via_microsoft_graph(
         return False, f"Microsoft Graph error: {str(e)}", "microsoft_graph"
 
 
-def send_via_sendgrid(
-    to_emails: List[str],
-    cc_emails: List[str],
-    subject: str,
-    html_body: str,
-    plaintext_body: str
-) -> Tuple[bool, str, Optional[str]]:
-    """
-    Send email via SendGrid API.
-    Returns tuple of (success, message_id_or_error, provider_name)
-    """
-    api_key = os.environ.get("SENDGRID_API_KEY")
-    if not api_key:
-        return False, "SendGrid API key not configured", "sendgrid"
-    
-    try:
-        email_data = {
-            "personalizations": [{
-                "to": [{"email": email} for email in to_emails],
-                "cc": [{"email": email} for email in cc_emails] if cc_emails else []
-            }],
-            "from": {"email": GBCC_OPS_MAILBOX, "name": "GBCC Operations"},
-            "subject": subject,
-            "content": [
-                {"type": "text/plain", "value": plaintext_body},
-                {"type": "text/html", "value": html_body}
-            ]
-        }
-        
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
-        }
-        
-        response = requests.post(
-            "https://api.sendgrid.com/v3/mail/send",
-            json=email_data,
-            headers=headers,
-            timeout=30
-        )
-        
-        if response.status_code in [200, 202]:
-            message_id = response.headers.get("X-Message-Id", f"SG-{uuid.uuid4()}")
-            return True, message_id, "sendgrid"
-        else:
-            return False, f"SendGrid error: {response.text}", "sendgrid"
-            
-    except Exception as e:
-        return False, f"SendGrid error: {str(e)}", "sendgrid"
-
-
-def send_via_smtp(
-    to_emails: List[str],
-    cc_emails: List[str],
-    subject: str,
-    html_body: str,
-    plaintext_body: str
-) -> Tuple[bool, str, Optional[str]]:
-    """
-    Send email via SMTP relay.
-    Returns tuple of (success, message_id_or_error, provider_name)
-    """
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.korenet.cloud")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER", GBCC_OPS_MAILBOX)
-    smtp_password = os.environ.get("SMTP_PASSWORD")
-    
-    try:
-        # Create message
-        msg = MIMEMultipart("alternative")
-        msg["From"] = GBCC_OPS_MAILBOX
-        msg["To"] = ", ".join(to_emails)
-        if cc_emails:
-            msg["Cc"] = ", ".join(cc_emails)
-        msg["Subject"] = subject
-        
-        # Generate message ID
-        message_id = f"<GBCC-{uuid.uuid4()}@korenet.cloud>"
-        msg["Message-ID"] = message_id
-        msg["Date"] = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
-        
-        # Add LICK headers
-        timestamp = int(datetime.utcnow().timestamp() * 1000)
-        lick_sig, key_id, _ = generate_lick_signature(plaintext_body, timestamp)
-        msg["X-LICK-Timestamp"] = str(timestamp)
-        msg["X-LICK-Signature"] = lick_sig
-        msg["X-LICK-KeyId"] = key_id
-        msg["X-GBCC-Controller"] = GBCC_CONTROLLER
-        
-        # Attach plaintext and HTML parts
-        msg.attach(MIMEText(plaintext_body, "plain"))
-        msg.attach(MIMEText(html_body, "html"))
-        
-        if smtp_password:
-            # Send via authenticated SMTP
-            with smtplib.SMTP(smtp_host, smtp_port) as server:
-                server.starttls()
-                server.login(smtp_user, smtp_password)
-                all_recipients = to_emails + cc_emails
-                server.sendmail(GBCC_OPS_MAILBOX, all_recipients, msg.as_string())
-            return True, message_id, "smtp"
-        else:
-            # SMTP password not configured - fail the operation
-            print(f"[ERROR] SMTP password not configured - email cannot be sent")
-            return False, "SMTP password not configured", "smtp"
-            
-    except Exception as e:
-        return False, f"SMTP error: {str(e)}", "smtp"
 
 
 def send_notice_email(
@@ -990,8 +879,7 @@ def send_notice_email(
     template_version: str = TEMPLATE_VERSION_PRIMARY
 ) -> Tuple[bool, str, str, str]:
     """
-    Send notice email using configured mail providers.
-    Priority: Microsoft Graph > SendGrid > SMTP
+    Send notice email via Microsoft Graph API.
     Returns tuple of (success, message_id_or_error, provider_used, content_hash)
     """
     to_emails = bank.treasury_ops_emails
@@ -1007,27 +895,14 @@ def send_notice_email(
     
     content_hash = compute_content_hash(plaintext_body)
     
-    # Try Microsoft Graph first
+    # Send via Microsoft Graph API
     success, result, provider = send_via_microsoft_graph(
         to_emails, cc_emails, NOTICE_SUBJECT, html_body, plaintext_body
     )
     if success:
         return True, result, provider, content_hash
-    print(f"[INFO] Microsoft Graph failed: {result}")
-    
-    # Try SendGrid
-    success, result, provider = send_via_sendgrid(
-        to_emails, cc_emails, NOTICE_SUBJECT, html_body, plaintext_body
-    )
-    if success:
-        return True, result, provider, content_hash
-    print(f"[INFO] SendGrid failed: {result}")
-    
-    # Try SMTP
-    success, result, provider = send_via_smtp(
-        to_emails, cc_emails, NOTICE_SUBJECT, html_body, plaintext_body
-    )
-    return success, result, provider, content_hash
+    print(f"[ERROR] Microsoft Graph failed: {result}")
+    return False, result, provider, content_hash
 
 
 # =============================================================================

@@ -1,13 +1,13 @@
-using System.Net;
-using System.Net.Mail;
+using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 
 namespace KoreNet.Sentinel.Worker.Services;
 
 /// <summary>
 /// Email escalation channel implementation.
-/// Supports SMTP and SendGrid for sending escalation emails.
+/// Uses Microsoft Graph API for sending escalation emails via M365 mailboxes.
 /// </summary>
 public class EmailEscalationService : IEmailEscalationService
 {
@@ -15,8 +15,13 @@ public class EmailEscalationService : IEmailEscalationService
     private readonly ILogger<EmailEscalationService> _logger;
     private readonly HttpClient _httpClient;
 
+    private string? _cachedAccessToken;
+    private DateTime _tokenExpiresAt = DateTime.MinValue;
+
     public string ChannelName => "Email";
-    public bool IsConfigured => !string.IsNullOrEmpty(_options.SmtpHost) || !string.IsNullOrEmpty(_options.SendGridApiKey);
+    public bool IsConfigured => !string.IsNullOrEmpty(_options.TenantId)
+        && !string.IsNullOrEmpty(_options.ClientId)
+        && !string.IsNullOrEmpty(_options.ClientSecret);
 
     public EmailEscalationService(
         IOptions<EmailEscalationOptions> options,
@@ -47,15 +52,7 @@ public class EmailEscalationService : IEmailEscalationService
             var subject = BuildSubject(payload);
             var body = BuildHtmlBody(payload);
 
-            bool success;
-            if (!string.IsNullOrEmpty(_options.SendGridApiKey))
-            {
-                success = await SendViaSendGridAsync(recipients, subject, body);
-            }
-            else
-            {
-                success = await SendViaSmtpAsync(recipients, subject, body);
-            }
+            var success = await SendViaGraphApiAsync(recipients, subject, body);
 
             result.Success = success;
             result.ReferenceId = $"EMAIL-{payload.EscalationId}";
@@ -175,73 +172,105 @@ public class EmailEscalationService : IEmailEscalationService
 </html>";
     }
 
-    private async Task<bool> SendViaSendGridAsync(List<string> recipients, string subject, string htmlBody)
+    private async Task<string?> AcquireGraphAccessTokenAsync()
+    {
+        if (_cachedAccessToken != null && DateTime.UtcNow < _tokenExpiresAt)
+        {
+            return _cachedAccessToken;
+        }
+
+        try
+        {
+            var tokenUrl = $"https://login.microsoftonline.com/{_options.TenantId}/oauth2/v2.0/token";
+            var content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["client_id"] = _options.ClientId!,
+                ["client_secret"] = _options.ClientSecret!,
+                ["scope"] = "https://graph.microsoft.com/.default",
+                ["grant_type"] = "client_credentials"
+            });
+
+            var response = await _httpClient.PostAsync(tokenUrl, content);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Graph API token request failed with status {Status}", response.StatusCode);
+                return null;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var token = doc.RootElement.GetProperty("access_token").GetString();
+            var expiresIn = doc.RootElement.GetProperty("expires_in").GetInt32();
+
+            _cachedAccessToken = token;
+            _tokenExpiresAt = DateTime.UtcNow.AddSeconds(expiresIn - 60);
+
+            _logger.LogInformation("Graph API access token acquired for email escalation");
+            return token;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to acquire Graph API access token");
+            return null;
+        }
+    }
+
+    private async Task<bool> SendViaGraphApiAsync(List<string> recipients, string subject, string htmlBody)
     {
         try
         {
+            var accessToken = await AcquireGraphAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                _logger.LogError("Cannot send email escalation - no Graph API access token");
+                return false;
+            }
+
+            var fromEmail = _options.FromEmail ?? "ops@korenet.cloud";
+            var toRecipients = recipients.Select(r => new
+            {
+                emailAddress = new { address = r }
+            }).ToArray();
+
             var payload = new
             {
-                personalizations = new[]
+                message = new
                 {
-                    new
+                    subject,
+                    body = new
                     {
-                        to = recipients.Select(r => new { email = r }).ToArray()
-                    }
+                        contentType = "HTML",
+                        content = htmlBody
+                    },
+                    toRecipients
                 },
-                from = new { email = _options.FromEmail, name = _options.FromName },
-                subject = subject,
-                content = new[]
-                {
-                    new { type = "text/html", value = htmlBody }
-                }
+                saveToSentItems = true
             };
 
-            var request = new HttpRequestMessage(HttpMethod.Post, "https://api.sendgrid.com/v3/mail/send");
-            request.Headers.Add("Authorization", $"Bearer {_options.SendGridApiKey}");
+            var graphUrl = $"https://graph.microsoft.com/v1.0/users/{fromEmail}/sendMail";
+            var request = new HttpRequestMessage(HttpMethod.Post, graphUrl);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
             request.Content = new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(payload),
+                JsonSerializer.Serialize(payload),
                 Encoding.UTF8,
                 "application/json");
 
             var response = await _httpClient.SendAsync(request);
-            return response.IsSuccessStatusCode;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "SendGrid email failed");
-            return false;
-        }
-    }
-
-    private async Task<bool> SendViaSmtpAsync(List<string> recipients, string subject, string htmlBody)
-    {
-        try
-        {
-            using var client = new SmtpClient(_options.SmtpHost, _options.SmtpPort)
+            if (response.StatusCode == System.Net.HttpStatusCode.Accepted || response.IsSuccessStatusCode)
             {
-                EnableSsl = _options.SmtpUseSsl,
-                Credentials = new NetworkCredential(_options.SmtpUsername, _options.SmtpPassword)
-            };
-
-            var message = new MailMessage
-            {
-                From = new MailAddress(_options.FromEmail ?? "sentinel@korenet.cloud", _options.FromName ?? "Sentinel Visibility Watchdog"),
-                Subject = subject,
-                Body = htmlBody,
-                IsBodyHtml = true
-            };
-
-            foreach (var recipient in recipients)
-            {
-                message.To.Add(recipient);
+                _logger.LogInformation("Email escalation sent via Microsoft Graph API to {Recipients}",
+                    string.Join(", ", recipients));
+                return true;
             }
 
-            await client.SendMailAsync(message);
-            return true;
+            var errorBody = await response.Content.ReadAsStringAsync();
+            _logger.LogError("Graph API email failed with status {Status}: {Error}",
+                response.StatusCode, errorBody);
+            return false;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "SMTP email failed");
+            _logger.LogError(ex, "Graph API email escalation failed");
             return false;
         }
     }
@@ -257,16 +286,13 @@ public class EmailEscalationService : IEmailEscalationService
 }
 
 /// <summary>
-/// Configuration options for email escalation.
+/// Configuration options for email escalation via Microsoft Graph API.
 /// </summary>
 public class EmailEscalationOptions
 {
-    public string? SendGridApiKey { get; set; }
-    public string? SmtpHost { get; set; }
-    public int SmtpPort { get; set; } = 587;
-    public bool SmtpUseSsl { get; set; } = true;
-    public string? SmtpUsername { get; set; }
-    public string? SmtpPassword { get; set; }
+    public string? TenantId { get; set; }
+    public string? ClientId { get; set; }
+    public string? ClientSecret { get; set; }
     public string? FromEmail { get; set; }
     public string? FromName { get; set; }
     public string[]? OpsDistroEmail { get; set; }

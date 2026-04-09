@@ -7,13 +7,13 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
                     LEDGER DEPOSIT INSTRUCTIONS
-                    FOR Kore Collective Pty Ltd
+                    FOR Strategic Five Energy Pty Ltd
 
 ═══════════════════════════════════════════════════════════════════════════════
 
 DOCUMENT DATE:           13 November 2025
 ACCOUNT NUMBER:          9500000763064458
-ACCOUNT HOLDER:          Kore Collective Pty Ltd
+ACCOUNT HOLDER:          Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd)
 BANK:                    Ithala Development Finance Corporation
 SWIFT CODE:              ITHLZAJJ
 
@@ -27,7 +27,7 @@ OPTION 1: DOMESTIC WIRE TRANSFER (SOUTH AFRICA)
 
 For transfers within South Africa via EFT or RTGS:
 
-Beneficiary Name:        Kore Collective Pty Ltd
+Beneficiary Name:        Strategic Five Energy Pty Ltd
 Bank Name:               Ithala Development Finance Corporation
 Branch Code:             950000
 Account Number:          9500000763064458
@@ -44,7 +44,7 @@ OPTION 2: INTERNATIONAL WIRE TRANSFER (SWIFT)
 
 For international transfers via SWIFT network:
 
-Beneficiary Name:        Kore Collective Pty Ltd
+Beneficiary Name:        Strategic Five Energy Pty Ltd
 Beneficiary Bank:        Ithala Development Finance Corporation
 SWIFT/BIC Code:          ITHLZAJJ
 Account Number:          9500000763064458
@@ -67,7 +67,7 @@ OPTION 3: INTERNAL TRANSFER (EXISTING ITHALA DEVELOPMENT FINANCE CORPORATION CUS
 For transfers from another Ithala Development Finance Corporation account:
 
 Method:                  Online Banking / Mobile App / Branch
-Beneficiary:             Kore Collective Pty Ltd
+Beneficiary:             Strategic Five Energy Pty Ltd
 Account Number:          9500000763064458
 Branch Code:             950000
 Reference:               LEDGER-DEPOSIT-INTERNAL
@@ -84,7 +84,7 @@ For cash deposits at Ithala Development Finance Corporation branches:
 Visit:                   Ithala Corporate
 Address:                 Durban, South Africa
 Deposit To:              Account 9500000763064458
-Account Name:            Kore Collective Pty Ltd
+Account Name:            Strategic Five Energy Pty Ltd
 Reference:               CASH-DEPOSIT-ITHL
 
 Requirements:            Valid ID, Proof of Source of Funds
@@ -99,7 +99,7 @@ OPTION 5: CHEQUE DEPOSIT
 
 For cheque deposits:
 
-Payable To:              Kore Collective Pty Ltd
+Payable To:              Strategic Five Energy Pty Ltd
 Account Number:          9500000763064458
 Bank:                    Ithala Development Finance Corporation
 Branch:                  950000
@@ -240,7 +240,7 @@ REPORT SUSPICIOUS ACTIVITY: fraud@ithl.co.za
                     END OF DEPOSIT INSTRUCTIONS
 
 This document provides comprehensive instructions for depositing funds to the
-ledger account maintained by Kore Collective Pty Ltd with Ithala Development Finance Corporation.
+ledger account maintained by Strategic Five Energy Pty Ltd (Custodian for Kore Collective Pty Ltd) with Ithala Development Finance Corporation.
 
 For additional assistance, please contact Corporate Banking.
 
