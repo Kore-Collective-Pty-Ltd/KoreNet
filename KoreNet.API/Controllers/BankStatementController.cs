@@ -482,28 +482,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "BankStatement", timestamp = DateTime.UtcNow });
 
-    }
-
-    public class MT950BalanceRequest
-    {
-        public string? AccountNumber { get; set; }
-        public string? AccountHolder { get; set; }
-        public string? SwiftCode { get; set; }
-        public string? BankName { get; set; }
-        public string? BranchCode { get; set; }
-        public string? Currency { get; set; }
-    }
-
-    public class MT950TransactionsRequest
-    {
-        public string? AccountNumber { get; set; }
-        public string? AccountHolder { get; set; }
-        public string? SwiftCode { get; set; }
-        public string? BankName { get; set; }
-        public string? BranchCode { get; set; }
-        public string? Currency { get; set; }
-        public DateTime? FromDate { get; set; }
-        public DateTime? ToDate { get; set; }
 
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
@@ -534,6 +512,7 @@ namespace KoreNet.API.Controllers
             return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
         }
 
+
         [HttpGet("banks")]
         [AllowAnonymous]
         public IActionResult ListSupportedBanks()
@@ -556,6 +535,29 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
+
+    }
+
+    public class MT950BalanceRequest
+    {
+        public string? AccountNumber { get; set; }
+        public string? AccountHolder { get; set; }
+        public string? SwiftCode { get; set; }
+        public string? BankName { get; set; }
+        public string? BranchCode { get; set; }
+        public string? Currency { get; set; }
+    }
+
+    public class MT950TransactionsRequest
+    {
+        public string? AccountNumber { get; set; }
+        public string? AccountHolder { get; set; }
+        public string? SwiftCode { get; set; }
+        public string? BankName { get; set; }
+        public string? BranchCode { get; set; }
+        public string? Currency { get; set; }
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
 
     }
 

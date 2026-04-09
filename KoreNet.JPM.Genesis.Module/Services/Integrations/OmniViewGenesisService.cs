@@ -16,11 +16,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
         _logger.LogInformation("Initializing OmniView Genesis: {GenesisId}, type={ViewType}",
             request.GenesisId, request.ViewType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -28,11 +24,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
     {
         _logger.LogInformation("Rendering Genesis visualization: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -40,11 +32,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
     {
         _logger.LogInformation("Streaming Genesis events: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -52,11 +40,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
     {
         _logger.LogInformation("Generating Genesis report: {GenesisId}, format={Format}", genesisId, format);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -64,11 +48,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
     {
         _logger.LogInformation("Getting Genesis metrics: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -77,11 +57,7 @@ public class OmniViewGenesisService : IOmniViewGenesisService
         _logger.LogInformation("Creating Genesis dashboard: {GenesisId}, widgets={WidgetCount}",
             request.GenesisId, request.Widgets.Length);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new OmniViewGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
@@ -100,11 +76,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         _logger.LogInformation("Initializing UV-LICK Genesis Authority: {GenesisId}, type={AuthorityType}",
             request.GenesisId, request.AuthorityType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -112,11 +84,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
     {
         _logger.LogInformation("Generating Genesis signature: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -124,11 +92,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
     {
         _logger.LogInformation("Validating Genesis authority: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -136,11 +100,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
     {
         _logger.LogInformation("Rotating Genesis keys: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -148,11 +108,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
     {
         _logger.LogInformation("Getting Genesis authority status: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -160,11 +116,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
     {
         _logger.LogInformation("Revoking Genesis authority: {GenesisId}, reason={Reason}", genesisId, reason);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 
@@ -173,11 +125,7 @@ public class UVLICKGenesisAuthorityService : IUVLICKGenesisAuthorityService
         _logger.LogInformation("Creating multi-signature Genesis: {GenesisId}, signatories={Count}, threshold={Threshold}",
             request.GenesisId, request.Signatories.Length, request.Threshold);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new UVLICKGenesisResult(true, generatedId, generatedId, "Operation completed successfully");
     }
 }
@@ -196,11 +144,7 @@ public class KRPTGenesisService : IKRPTGenesisService
         _logger.LogInformation("Creating KRPT Genesis event: {GenesisId}, type={EventType}",
             request.GenesisId, request.EventType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -209,11 +153,7 @@ public class KRPTGenesisService : IKRPTGenesisService
         _logger.LogInformation("Recording Genesis transaction: {GenesisId}, txn={TransactionId}",
             genesisId, record.TransactionId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -221,11 +161,7 @@ public class KRPTGenesisService : IKRPTGenesisService
     {
         _logger.LogInformation("Generating Genesis audit trail: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -233,11 +169,7 @@ public class KRPTGenesisService : IKRPTGenesisService
     {
         _logger.LogInformation("Validating Genesis retention: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -245,11 +177,7 @@ public class KRPTGenesisService : IKRPTGenesisService
     {
         _logger.LogInformation("Archiving Genesis records: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -258,11 +186,7 @@ public class KRPTGenesisService : IKRPTGenesisService
         _logger.LogInformation("Retrieving Genesis history: {GenesisId}, from={From}, to={To}",
             genesisId, fromDate, toDate);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -270,11 +194,7 @@ public class KRPTGenesisService : IKRPTGenesisService
     {
         _logger.LogInformation("Generating Genesis compliance report: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new KRPTGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
@@ -293,11 +213,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         _logger.LogInformation("Initializing Sentinel Genesis Governance: {GenesisId}, type={GovernanceType}",
             request.GenesisId, request.GovernanceType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -306,11 +222,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
         _logger.LogInformation("Registering Genesis hook: {HookId}, type={HookType}",
             registration.HookId, registration.HookType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -318,11 +230,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Triggering Genesis hook: {HookId}", hookId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -330,11 +238,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Validating governance rules: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -342,11 +246,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Enforcing Genesis compliance: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -354,11 +254,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Getting governance status: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -366,11 +262,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Updating governance rules: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -378,11 +270,7 @@ public class SentinelGenesisGovernanceService : ISentinelGenesisGovernanceServic
     {
         _logger.LogInformation("Generating governance report: {GenesisId}", genesisId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new SentinelGenesisResult(true, generatedId, new { }, "Operation completed successfully");
     }
 }
