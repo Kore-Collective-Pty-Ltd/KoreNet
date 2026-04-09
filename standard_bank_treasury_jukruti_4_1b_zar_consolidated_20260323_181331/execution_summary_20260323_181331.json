@@ -1,0 +1,1777 @@
+{
+  "executionId": "EXEC-20260323181332-74AB10",
+  "executionTimestamp": "2026-03-23T18:13:32.320801+00:00",
+  "transferDetails": {
+    "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+    "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+    "trn": "CONS-T0-20260323-D9AF",
+    "amount": 4100000000.0,
+    "currency": "ZAR",
+    "sourceAccount": {
+      "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+      "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "051001",
+      "branchName": "Standard Bank Corporate",
+      "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "currency": "ZAR",
+      "accountType": "Operational / Treasury",
+      "nostroAccount": "SBZA-NOSTRO-ZAR-001",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+      "vaultType": "OPERATIONAL_TREASURY",
+      "custodyEntity": "KoreNet INF-01-SOV Vault Custody",
+      "color": "#0033A1",
+      "operationalEntity": "Kore Collective Pty Ltd",
+      "operationalRegNo": "2020/118214/07"
+    },
+    "beneficiaryAccount": {
+      "accountName": "JUKRUTI LOGISTICS PTY LTD",
+      "accountNumber": "4110362532",
+      "bankName": "ABSA Bank",
+      "swiftCode": "ABSAZAJJ",
+      "branchCode": "632005",
+      "branchName": "ABSA Bank Corporate",
+      "bankAddress": "ABSA Towers, Johannesburg, South Africa",
+      "accountType": "BUSINESS CURRENT ACCOUNT",
+      "currency": "ZAR",
+      "signatory": "Mr JJ Dumba",
+      "contactAddress": "25 Van Riebeeck St, Olifantshoek, 8450, South Africa"
+    },
+    "settlementType": "T+0",
+    "transferType": "CONSOLIDATED (4B + 100M = 4.1B)"
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-CONS-20260323-B4A11402",
+    "escrowAddress": "0x7e776aa9deebea2b98b2528657b002bc116a6ec7",
+    "releaseCodes": {
+      "certificateHash": "3C30BDC2CF5CE91D16B4E8A85C10C2D2",
+      "settlementTxId": "KESF-20260323-b44543fc",
+      "releaseId": "REL-20260323181331-9FDB59",
+      "complianceCertNo": "CC-20260323-0C6F0040",
+      "primaryPidCode": "PID-P-04C7954C",
+      "secondaryPidCode": "PID-S-78C24E41",
+      "verificationHash": "F329E013254D38AC4F1246299244AF34",
+      "blockchainAnchor": "75d0e60ef3366362e42beba682f9188b4922b0fef75ac70f15ad5548b33138d2"
+    }
+  },
+  "balanceSnapshots": {
+    "treasury_before": {
+      "availableBalance": 20000000000.0,
+      "ledgerBalance": 20000000000.0
+    },
+    "treasury_after": {
+      "availableBalance": 15900000000.0,
+      "ledgerBalance": 15900000000.0
+    },
+    "beneficiary_before": {
+      "availableBalance": 0.0,
+      "ledgerBalance": 0.0
+    },
+    "beneficiary_after": {
+      "availableBalance": 4100000000.0,
+      "ledgerBalance": 4100000000.0
+    }
+  },
+  "nostroConfig": {
+    "nostroAccountId": "SBZA-NOSTRO-ZAR-001",
+    "nostroAccountName": "Standard Bank Nostro - Kore Collective Treasury",
+    "bankName": "Standard Bank of South Africa Limited",
+    "swiftCode": "SBZAZAJJ",
+    "currency": "ZAR",
+    "nostroType": "OPERATIONAL_NOSTRO",
+    "reconciliationMode": "REAL_TIME",
+    "mirrorLedgerEnabled": true,
+    "linkedVaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+    "linkedOperationalAccount": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001"
+  },
+  "gbccConfig": {
+    "bank": "ABSA",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "24h",
+    "earlyEscalation": "STANDARD",
+    "escalationTimeline": {
+      "T+6h": "Treasury reconciliation",
+      "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+      "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+    },
+    "diversionEmphasis": "Nostro/Vostro reconciliation delay, compliance queue exposure",
+    "defaultAction": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+  },
+  "lickVariants": [
+    "any",
+    "uv",
+    "omniView",
+    "omniVision",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "quantum",
+    "audit",
+    "global",
+    "omegaUltraInfinityPrime",
+    "infinite",
+    "passport",
+    "symbolic",
+    "koreHQ",
+    "kesf",
+    "genesisCelestialUltraPrime",
+    "genesisCelestialQuantum",
+    "genesisCelestialSovereign",
+    "genesisCelestialAudit",
+    "genesisCelestialPassport",
+    "genesisCelestialSymbolic",
+    "ultraPrimeAuditQuantum",
+    "omegaPassportSymbolic",
+    "primeval",
+    "grandmaster",
+    "omega",
+    "celestial",
+    "celestialSovereignQuantum",
+    "totality",
+    "imax"
+  ],
+  "uvModes": [
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_SOVEREIGN",
+    "UV_OMNIVISION",
+    "UV_QUANTUM",
+    "UV_CELESTIAL",
+    "UV_TOTALITY",
+    "UV_APEX"
+  ],
+  "gfoOperations": [
+    "GFO_INIT",
+    "GFO_VALIDATE",
+    "GFO_PREPARE",
+    "GFO_STAGE",
+    "GFO_VERIFY",
+    "GFO_COMMIT",
+    "GFO_BROADCAST",
+    "GFO_SYNC",
+    "GFO_RECONCILE",
+    "GFO_AUDIT",
+    "GFO_CERTIFY",
+    "GFO_ANCHOR",
+    "GFO_NOTIFY",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE"
+  ],
+  "ullHubs": [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "ULL",
+    "CoreLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
+    "BeneficiaryLedger"
+  ],
+  "goLiveAutonomousOrchestrator": true,
+  "blockchainAnchorRelease": true,
+  "forcedFinalRelease": true,
+  "results": {
+    "ssi": {
+      "ssiId": "SSI-20260323181331-EF7E1A",
+      "requestTimestamp": "2026-03-23T18:13:31.399790+00:00",
+      "sourceBank": {
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "051001",
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "nostroAccount": "SBZA-NOSTRO-ZAR-001"
+      },
+      "beneficiaryBank": {
+        "bankName": "ABSA Bank",
+        "swiftCode": "ABSAZAJJ",
+        "branchCode": "632005",
+        "accountNumber": "4110362532"
+      },
+      "clearingSystem": "SAMOS_RTGS",
+      "settlementMethod": "RTGS",
+      "currency": "ZAR",
+      "status": "CONFIRMED"
+    },
+    "kip_resync": {
+      "kipResyncId": "KIP-RESYNC-20260323181331-97DF25",
+      "resyncTimestamp": "2026-03-23T18:13:31.399851+00:00",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "ledgerMerge": {
+        "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+        "targetVault": "4110362532",
+        "mergeType": "COMPREHENSIVE",
+        "ledgersSynced": [
+          "CoreLedger",
+          "GovernanceLedger",
+          "ComplianceLedger",
+          "BeneficiaryLedger"
+        ],
+        "recordsMerged": 4,
+        "status": "SYNCED"
+      },
+      "indexReset": true,
+      "nodeRecalibration": true,
+      "status": "COMPLETED"
+    },
+    "orchestrator": {
+      "workflowId": "WF-GOLIVE-20260323181331-AE792E96",
+      "workflowType": "GOLIVE_AUTONOMOUS_INTER_BANK_CONSOLIDATED_T0",
+      "orchestratorType": "GOLIVE_AUTONOMOUS",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "amount": 4100000000.0,
+      "currency": "ZAR",
+      "sourceAccount": {
+        "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "051001",
+        "branchName": "Standard Bank Corporate",
+        "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+        "currency": "ZAR",
+        "accountType": "Operational / Treasury",
+        "nostroAccount": "SBZA-NOSTRO-ZAR-001",
+        "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+        "vaultType": "OPERATIONAL_TREASURY",
+        "custodyEntity": "KoreNet INF-01-SOV Vault Custody",
+        "color": "#0033A1",
+        "operationalEntity": "Kore Collective Pty Ltd",
+        "operationalRegNo": "2020/118214/07"
+      },
+      "beneficiaryAccount": {
+        "accountName": "JUKRUTI LOGISTICS PTY LTD",
+        "accountNumber": "4110362532",
+        "bankName": "ABSA Bank",
+        "swiftCode": "ABSAZAJJ",
+        "branchCode": "632005",
+        "branchName": "ABSA Bank Corporate",
+        "bankAddress": "ABSA Towers, Johannesburg, South Africa",
+        "accountType": "BUSINESS CURRENT ACCOUNT",
+        "currency": "ZAR",
+        "signatory": "Mr JJ Dumba",
+        "contactAddress": "25 Van Riebeeck St, Olifantshoek, 8450, South Africa"
+      },
+      "nostroConfig": {
+        "nostroAccountId": "SBZA-NOSTRO-ZAR-001",
+        "nostroAccountName": "Standard Bank Nostro - Kore Collective Treasury",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "currency": "ZAR",
+        "nostroType": "OPERATIONAL_NOSTRO",
+        "reconciliationMode": "REAL_TIME",
+        "mirrorLedgerEnabled": true,
+        "linkedVaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+        "linkedOperationalAccount": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001"
+      },
+      "settlementType": "T+0",
+      "transferConfig": {
+        "transferType": "INTER_BANK_DOMESTIC",
+        "clearingRail": "SAMOS_RTGS",
+        "settlementMethod": "RTGS",
+        "domesticTransfer": true,
+        "sameDay": true,
+        "t0Settlement": true,
+        "interBankTransfer": true,
+        "riskClassification": "DOMESTIC",
+        "messageFormat": "PACS.008/009 MX"
+      },
+      "gbccConfig": {
+        "bank": "ABSA",
+        "riskClass": "MEDIUM",
+        "slaPostingMax": "24h",
+        "earlyEscalation": "STANDARD",
+        "escalationTimeline": {
+          "T+6h": "Treasury reconciliation",
+          "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+          "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+        },
+        "diversionEmphasis": "Nostro/Vostro reconciliation delay, compliance queue exposure",
+        "defaultAction": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+      },
+      "lickVariants": [
+        "any",
+        "uv",
+        "omniView",
+        "omniVision",
+        "omegaCelestial",
+        "omegaUltraPrimeInfinity",
+        "omegaCelestialSovereign0",
+        "universal",
+        "sovereign",
+        "quantum",
+        "audit",
+        "global",
+        "omegaUltraInfinityPrime",
+        "infinite",
+        "passport",
+        "symbolic",
+        "koreHQ",
+        "kesf",
+        "genesisCelestialUltraPrime",
+        "genesisCelestialQuantum",
+        "genesisCelestialSovereign",
+        "genesisCelestialAudit",
+        "genesisCelestialPassport",
+        "genesisCelestialSymbolic",
+        "ultraPrimeAuditQuantum",
+        "omegaPassportSymbolic",
+        "primeval",
+        "grandmaster",
+        "omega",
+        "celestial",
+        "celestialSovereignQuantum",
+        "totality",
+        "imax"
+      ],
+      "uvModes": [
+        "UV_STANDARD",
+        "UV_ENHANCED",
+        "UV_SOVEREIGN",
+        "UV_OMNIVISION",
+        "UV_QUANTUM",
+        "UV_CELESTIAL",
+        "UV_TOTALITY",
+        "UV_APEX"
+      ],
+      "gfoOperations": [
+        "GFO_INIT",
+        "GFO_VALIDATE",
+        "GFO_PREPARE",
+        "GFO_STAGE",
+        "GFO_VERIFY",
+        "GFO_COMMIT",
+        "GFO_BROADCAST",
+        "GFO_SYNC",
+        "GFO_RECONCILE",
+        "GFO_AUDIT",
+        "GFO_CERTIFY",
+        "GFO_ANCHOR",
+        "GFO_NOTIFY",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE"
+      ],
+      "ullHubs": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "ULL",
+        "CoreLedger",
+        "GovernanceLedger",
+        "ComplianceLedger",
+        "BeneficiaryLedger"
+      ],
+      "autonomyState": {
+        "globalAutonomyState": "ACTIVE",
+        "sentinelStatus": "ARMED_ACTIVE",
+        "gbccStatus": "ARMED_ACTIVE",
+        "korsStatus": "ARMED_ACTIVE"
+      },
+      "goLiveConfig": {
+        "autoApproval": true,
+        "signatureOverride": true,
+        "fullAutonomy": true,
+        "governanceArmed": true,
+        "blockchainAnchorEnabled": true,
+        "forcedFinalReleaseEnabled": true
+      },
+      "initiatedAt": "2026-03-23T18:13:31.399985+00:00",
+      "status": "GOLIVE_INITIALIZED"
+    },
+    "golive_orchestrator": {
+      "workflowId": "WF-GOLIVE-20260323181331-AE792E96",
+      "workflowType": "GOLIVE_AUTONOMOUS_INTER_BANK_CONSOLIDATED_T0",
+      "orchestratorType": "GOLIVE_AUTONOMOUS",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "amount": 4100000000.0,
+      "currency": "ZAR",
+      "sourceAccount": {
+        "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "051001",
+        "branchName": "Standard Bank Corporate",
+        "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
+        "currency": "ZAR",
+        "accountType": "Operational / Treasury",
+        "nostroAccount": "SBZA-NOSTRO-ZAR-001",
+        "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+        "vaultType": "OPERATIONAL_TREASURY",
+        "custodyEntity": "KoreNet INF-01-SOV Vault Custody",
+        "color": "#0033A1",
+        "operationalEntity": "Kore Collective Pty Ltd",
+        "operationalRegNo": "2020/118214/07"
+      },
+      "beneficiaryAccount": {
+        "accountName": "JUKRUTI LOGISTICS PTY LTD",
+        "accountNumber": "4110362532",
+        "bankName": "ABSA Bank",
+        "swiftCode": "ABSAZAJJ",
+        "branchCode": "632005",
+        "branchName": "ABSA Bank Corporate",
+        "bankAddress": "ABSA Towers, Johannesburg, South Africa",
+        "accountType": "BUSINESS CURRENT ACCOUNT",
+        "currency": "ZAR",
+        "signatory": "Mr JJ Dumba",
+        "contactAddress": "25 Van Riebeeck St, Olifantshoek, 8450, South Africa"
+      },
+      "nostroConfig": {
+        "nostroAccountId": "SBZA-NOSTRO-ZAR-001",
+        "nostroAccountName": "Standard Bank Nostro - Kore Collective Treasury",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "currency": "ZAR",
+        "nostroType": "OPERATIONAL_NOSTRO",
+        "reconciliationMode": "REAL_TIME",
+        "mirrorLedgerEnabled": true,
+        "linkedVaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+        "linkedOperationalAccount": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001"
+      },
+      "settlementType": "T+0",
+      "transferConfig": {
+        "transferType": "INTER_BANK_DOMESTIC",
+        "clearingRail": "SAMOS_RTGS",
+        "settlementMethod": "RTGS",
+        "domesticTransfer": true,
+        "sameDay": true,
+        "t0Settlement": true,
+        "interBankTransfer": true,
+        "riskClassification": "DOMESTIC",
+        "messageFormat": "PACS.008/009 MX"
+      },
+      "gbccConfig": {
+        "bank": "ABSA",
+        "riskClass": "MEDIUM",
+        "slaPostingMax": "24h",
+        "earlyEscalation": "STANDARD",
+        "escalationTimeline": {
+          "T+6h": "Treasury reconciliation",
+          "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+          "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+        },
+        "diversionEmphasis": "Nostro/Vostro reconciliation delay, compliance queue exposure",
+        "defaultAction": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+      },
+      "lickVariants": [
+        "any",
+        "uv",
+        "omniView",
+        "omniVision",
+        "omegaCelestial",
+        "omegaUltraPrimeInfinity",
+        "omegaCelestialSovereign0",
+        "universal",
+        "sovereign",
+        "quantum",
+        "audit",
+        "global",
+        "omegaUltraInfinityPrime",
+        "infinite",
+        "passport",
+        "symbolic",
+        "koreHQ",
+        "kesf",
+        "genesisCelestialUltraPrime",
+        "genesisCelestialQuantum",
+        "genesisCelestialSovereign",
+        "genesisCelestialAudit",
+        "genesisCelestialPassport",
+        "genesisCelestialSymbolic",
+        "ultraPrimeAuditQuantum",
+        "omegaPassportSymbolic",
+        "primeval",
+        "grandmaster",
+        "omega",
+        "celestial",
+        "celestialSovereignQuantum",
+        "totality",
+        "imax"
+      ],
+      "uvModes": [
+        "UV_STANDARD",
+        "UV_ENHANCED",
+        "UV_SOVEREIGN",
+        "UV_OMNIVISION",
+        "UV_QUANTUM",
+        "UV_CELESTIAL",
+        "UV_TOTALITY",
+        "UV_APEX"
+      ],
+      "gfoOperations": [
+        "GFO_INIT",
+        "GFO_VALIDATE",
+        "GFO_PREPARE",
+        "GFO_STAGE",
+        "GFO_VERIFY",
+        "GFO_COMMIT",
+        "GFO_BROADCAST",
+        "GFO_SYNC",
+        "GFO_RECONCILE",
+        "GFO_AUDIT",
+        "GFO_CERTIFY",
+        "GFO_ANCHOR",
+        "GFO_NOTIFY",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE"
+      ],
+      "ullHubs": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "ULL",
+        "CoreLedger",
+        "GovernanceLedger",
+        "ComplianceLedger",
+        "BeneficiaryLedger"
+      ],
+      "autonomyState": {
+        "globalAutonomyState": "ACTIVE",
+        "sentinelStatus": "ARMED_ACTIVE",
+        "gbccStatus": "ARMED_ACTIVE",
+        "korsStatus": "ARMED_ACTIVE"
+      },
+      "goLiveConfig": {
+        "autoApproval": true,
+        "signatureOverride": true,
+        "fullAutonomy": true,
+        "governanceArmed": true,
+        "blockchainAnchorEnabled": true,
+        "forcedFinalReleaseEnabled": true
+      },
+      "initiatedAt": "2026-03-23T18:13:31.399985+00:00",
+      "status": "GOLIVE_INITIALIZED"
+    },
+    "lick_authentication": {
+      "total_variants": 33,
+      "authenticated_variants": 33,
+      "results": {
+        "any": {
+          "variant": "any",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400228+00:00"
+        },
+        "uv": {
+          "variant": "uv",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400311+00:00"
+        },
+        "omniView": {
+          "variant": "omniView",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400374+00:00"
+        },
+        "omniVision": {
+          "variant": "omniVision",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400432+00:00"
+        },
+        "omegaCelestial": {
+          "variant": "omegaCelestial",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400468+00:00"
+        },
+        "omegaUltraPrimeInfinity": {
+          "variant": "omegaUltraPrimeInfinity",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400516+00:00"
+        },
+        "omegaCelestialSovereign0": {
+          "variant": "omegaCelestialSovereign0",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400548+00:00"
+        },
+        "universal": {
+          "variant": "universal",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400593+00:00"
+        },
+        "sovereign": {
+          "variant": "sovereign",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400644+00:00"
+        },
+        "quantum": {
+          "variant": "quantum",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400677+00:00"
+        },
+        "audit": {
+          "variant": "audit",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400722+00:00"
+        },
+        "global": {
+          "variant": "global",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400770+00:00"
+        },
+        "omegaUltraInfinityPrime": {
+          "variant": "omegaUltraInfinityPrime",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400816+00:00"
+        },
+        "infinite": {
+          "variant": "infinite",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400862+00:00"
+        },
+        "passport": {
+          "variant": "passport",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400907+00:00"
+        },
+        "symbolic": {
+          "variant": "symbolic",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.400977+00:00"
+        },
+        "koreHQ": {
+          "variant": "koreHQ",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401065+00:00"
+        },
+        "kesf": {
+          "variant": "kesf",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401119+00:00"
+        },
+        "genesisCelestialUltraPrime": {
+          "variant": "genesisCelestialUltraPrime",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401166+00:00"
+        },
+        "genesisCelestialQuantum": {
+          "variant": "genesisCelestialQuantum",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401224+00:00"
+        },
+        "genesisCelestialSovereign": {
+          "variant": "genesisCelestialSovereign",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401269+00:00"
+        },
+        "genesisCelestialAudit": {
+          "variant": "genesisCelestialAudit",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401314+00:00"
+        },
+        "genesisCelestialPassport": {
+          "variant": "genesisCelestialPassport",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401359+00:00"
+        },
+        "genesisCelestialSymbolic": {
+          "variant": "genesisCelestialSymbolic",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401404+00:00"
+        },
+        "ultraPrimeAuditQuantum": {
+          "variant": "ultraPrimeAuditQuantum",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401449+00:00"
+        },
+        "omegaPassportSymbolic": {
+          "variant": "omegaPassportSymbolic",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401492+00:00"
+        },
+        "primeval": {
+          "variant": "primeval",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401538+00:00"
+        },
+        "grandmaster": {
+          "variant": "grandmaster",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401584+00:00"
+        },
+        "omega": {
+          "variant": "omega",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401629+00:00"
+        },
+        "celestial": {
+          "variant": "celestial",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401673+00:00"
+        },
+        "celestialSovereignQuantum": {
+          "variant": "celestialSovereignQuantum",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401717+00:00"
+        },
+        "totality": {
+          "variant": "totality",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401760+00:00"
+        },
+        "imax": {
+          "variant": "imax",
+          "signature": "1f9075a6ee0ca85b15e9c5d80923940edbc5ac617f21b8592531bba686f54ad1",
+          "authenticated": true,
+          "timestamp": "2026-03-23T18:13:31.401804+00:00"
+        }
+      },
+      "success": true
+    },
+    "uv_authentication": {
+      "total_modes": 8,
+      "activated_modes": 8,
+      "results": {
+        "UV_STANDARD": {
+          "mode": "UV_STANDARD",
+          "signature": "574954499e2f9153a485d6776e46357f3fdc36ba6134e11a4bac070138b34ebb",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.401878+00:00"
+        },
+        "UV_ENHANCED": {
+          "mode": "UV_ENHANCED",
+          "signature": "d7c321e3d43214434360ca54c31fbd5931aa83a5eff2a6091c91ffca413d3608",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.401926+00:00"
+        },
+        "UV_SOVEREIGN": {
+          "mode": "UV_SOVEREIGN",
+          "signature": "0b6603b96cf5d235204c3e84155e3f03da0af87bd0e7ff481d4e9f24fb6c6dbf",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402082+00:00"
+        },
+        "UV_OMNIVISION": {
+          "mode": "UV_OMNIVISION",
+          "signature": "18a773532a68094f5a32d6e321db092b3fba39a61b746b7647f3c245f83736ee",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402140+00:00"
+        },
+        "UV_QUANTUM": {
+          "mode": "UV_QUANTUM",
+          "signature": "df74e98d77299b7a5f698c2799bc51220146befb2c82b58e1c10d02fc6a34367",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402188+00:00"
+        },
+        "UV_CELESTIAL": {
+          "mode": "UV_CELESTIAL",
+          "signature": "8c843483fa64e3c4c57814c596da594ed029348ccf39677732711cd079cdac69",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402234+00:00"
+        },
+        "UV_TOTALITY": {
+          "mode": "UV_TOTALITY",
+          "signature": "fe7e2fb126e853eee541c9acba7a46f1a97dca08e004a385d5b1bd5abbc35cbd",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402280+00:00"
+        },
+        "UV_APEX": {
+          "mode": "UV_APEX",
+          "signature": "3817561d41f4d4784415c8ea9634e492fabead8f55fbdb010f5c4c5c5a33fb39",
+          "activated": true,
+          "visibility_level": "OMNIVISION",
+          "timestamp": "2026-03-23T18:13:31.402325+00:00"
+        }
+      },
+      "success": true
+    },
+    "gfo_operations": {
+      "total_operations": 16,
+      "executed_operations": 16,
+      "results": [
+        {
+          "operation_index": 1,
+          "operation_name": "GFO_INIT",
+          "operation_id": "GFO-23032601-01",
+          "status": "EXECUTED",
+          "signature": "95b5c3ba469d4f69b7e77c9940a27686b03c786cf79744bbda27b0f3b653f690",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402421+00:00"
+        },
+        {
+          "operation_index": 2,
+          "operation_name": "GFO_VALIDATE",
+          "operation_id": "GFO-23032601-02",
+          "status": "EXECUTED",
+          "signature": "eb82f4e721f42076c9cece329c1429f632cce6565cda006ec82eaabba43eb3c0",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402478+00:00"
+        },
+        {
+          "operation_index": 3,
+          "operation_name": "GFO_PREPARE",
+          "operation_id": "GFO-23032601-03",
+          "status": "EXECUTED",
+          "signature": "0efef94bb559aa26bed31bf58fd4d79398d94cb6cf020015de81b5a6bdd9bcfe",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402539+00:00"
+        },
+        {
+          "operation_index": 4,
+          "operation_name": "GFO_STAGE",
+          "operation_id": "GFO-23032601-04",
+          "status": "EXECUTED",
+          "signature": "92df051baf031b91ab2bee6c4486a0135073202b0a3ee6d87b3c10a9d69d91d7",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402577+00:00"
+        },
+        {
+          "operation_index": 5,
+          "operation_name": "GFO_VERIFY",
+          "operation_id": "GFO-23032601-05",
+          "status": "EXECUTED",
+          "signature": "fe9ad36928b2002ce79d80227f2f7e38972b491d199239fe08ca27cb19da184f",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402627+00:00"
+        },
+        {
+          "operation_index": 6,
+          "operation_name": "GFO_COMMIT",
+          "operation_id": "GFO-23032601-06",
+          "status": "EXECUTED",
+          "signature": "7430296176da773907c00bc4319040860ba068d22042515f66cb835e6bba9c41",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402687+00:00"
+        },
+        {
+          "operation_index": 7,
+          "operation_name": "GFO_BROADCAST",
+          "operation_id": "GFO-23032601-07",
+          "status": "EXECUTED",
+          "signature": "c0334da5a96c2b7f1300085ae0ff2731ff5dc4451bab5826f72fc574d8619673",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402725+00:00"
+        },
+        {
+          "operation_index": 8,
+          "operation_name": "GFO_SYNC",
+          "operation_id": "GFO-23032601-08",
+          "status": "EXECUTED",
+          "signature": "e22e23eac3f5c4205bdf7177c770c46704595eb1f041030bc4898e872c2a5e81",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402775+00:00"
+        },
+        {
+          "operation_index": 9,
+          "operation_name": "GFO_RECONCILE",
+          "operation_id": "GFO-23032601-09",
+          "status": "EXECUTED",
+          "signature": "0d032a5952dfb33d4fdaec1c8607813bd079133beab809bee67df1004efe021c",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402825+00:00"
+        },
+        {
+          "operation_index": 10,
+          "operation_name": "GFO_AUDIT",
+          "operation_id": "GFO-23032601-10",
+          "status": "EXECUTED",
+          "signature": "66314d89b21de83679e6cd3e0df1fa1e210a15443b4edf13e46fcf32771ff054",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402875+00:00"
+        },
+        {
+          "operation_index": 11,
+          "operation_name": "GFO_CERTIFY",
+          "operation_id": "GFO-23032601-11",
+          "status": "EXECUTED",
+          "signature": "f6d92139b4310bd546629bb275b88ef338cb4374ff6a0e851a3a56845262b23e",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.402925+00:00"
+        },
+        {
+          "operation_index": 12,
+          "operation_name": "GFO_ANCHOR",
+          "operation_id": "GFO-23032601-12",
+          "status": "EXECUTED",
+          "signature": "89b28f65b63908703073a08a9dc8a64147d51caf1e5f570db46aad1be2ee456b",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.403006+00:00"
+        },
+        {
+          "operation_index": 13,
+          "operation_name": "GFO_NOTIFY",
+          "operation_id": "GFO-23032601-13",
+          "status": "EXECUTED",
+          "signature": "4c492abe8a97a06c27245ce80c5067581d5239005a2f34cede1538df83b781a2",
+          "is_tail_operation": false,
+          "executed_at": "2026-03-23T18:13:31.403044+00:00"
+        },
+        {
+          "operation_index": 14,
+          "operation_name": "FORCED_INDEX_RESET",
+          "operation_id": "GFO-23032601-14",
+          "status": "EXECUTED",
+          "signature": "2c779bfef56b5fe24c749fd7e69c74273c2fd34a6447a6f80e2b2284617fc254",
+          "is_tail_operation": true,
+          "executed_at": "2026-03-23T18:13:31.403094+00:00"
+        },
+        {
+          "operation_index": 15,
+          "operation_name": "FORCED_NODE_RECALIBRATE",
+          "operation_id": "GFO-23032601-15",
+          "status": "EXECUTED",
+          "signature": "c399b281b693fbd05d6ba26c4526f6f7d99edd6f4ae5f98d0971a81fa2cde78b",
+          "is_tail_operation": true,
+          "executed_at": "2026-03-23T18:13:31.403143+00:00"
+        },
+        {
+          "operation_index": 16,
+          "operation_name": "FORCED_FINALIZE",
+          "operation_id": "GFO-23032601-16",
+          "status": "EXECUTED",
+          "signature": "6d291d3cc125a4ef2bc36d5c4f603a41149df920dabb9c1c93cacc1e2f63def9",
+          "is_tail_operation": true,
+          "executed_at": "2026-03-23T18:13:31.403192+00:00"
+        }
+      ],
+      "tail_operations_completed": true,
+      "success": true
+    },
+    "escrow_contract": {
+      "escrowId": "ESC-CONS-20260323-B4A11402",
+      "escrowAddress": "0x7e776aa9deebea2b98b2528657b002bc116a6ec7",
+      "contractHash": "761f470dc8ac84d084331166a4cff228ff35d6c29ceeb3ca5ef9e28bdbbca1db",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "amount": 4100000000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+      "beneficiaryAccount": "4110362532",
+      "beneficiaryName": "JUKRUTI LOGISTICS PTY LTD",
+      "releaseConditions": {
+        "settlementConfirmation": true,
+        "complianceApproval": true,
+        "multiSigRequired": true,
+        "signaturesRequired": 4
+      },
+      "createdAt": "2026-03-23T18:13:31.403251+00:00",
+      "status": "INITIATED"
+    },
+    "escrow_lock": {
+      "lockId": "LOCK-20260323181331-FDD156",
+      "escrowId": "ESC-CONS-20260323-B4A11402",
+      "amount": 4100000000.0,
+      "currency": "ZAR",
+      "sourceVault": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+      "lockedAt": "2026-03-23T18:13:31.403340+00:00",
+      "lockHash": "9a9bc5d999554b84d9e0d11c4cfb2a25a0cbb018ae38a4651b0f6d0b647d0a83",
+      "status": "FUNDS_LOCKED"
+    },
+    "routing": {
+      "routingId": "ROUTE-20260323181331-114B4A",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "selectedRail": "SAMOS_RTGS",
+      "routingPath": [
+        {
+          "hop": 1,
+          "entity": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+          "type": "ORIGINATOR"
+        },
+        {
+          "hop": 2,
+          "entity": "SARB SAMOS",
+          "type": "CLEARING_HOUSE"
+        },
+        {
+          "hop": 3,
+          "entity": "ABSA Bank",
+          "type": "BENEFICIARY_BANK"
+        },
+        {
+          "hop": 4,
+          "entity": "Jukruti Logistics",
+          "type": "BENEFICIARY"
+        }
+      ],
+      "comprehensiveRelease": {
+        "forceLocalPost": true,
+        "lastMileClosing": true,
+        "postTransferCompletion": true,
+        "comprehensiveFinalRelease": true
+      },
+      "estimatedSettlement": "T+0",
+      "routedAt": "2026-03-23T18:13:31.403456+00:00",
+      "status": "ROUTED"
+    },
+    "posting": {
+      "postingId": "POST-20260323181331-9C44D7",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "debitPosting": {
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+        "bankName": "Standard Bank of South Africa Limited",
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "postingTimestamp": "2026-03-23T18:13:31.403583+00:00",
+        "forceLocalPost": true,
+        "status": "POSTED"
+      },
+      "creditPosting": {
+        "accountNumber": "4110362532",
+        "accountName": "JUKRUTI LOGISTICS PTY LTD",
+        "bankName": "ABSA Bank",
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "postingTimestamp": "2026-03-23T18:13:31.403588+00:00",
+        "forceLocalPost": true,
+        "status": "POSTED"
+      },
+      "clearingReference": "SAMOS-20260323-AD31CC42",
+      "settlementTimestamp": "2026-03-23T18:13:31.403603+00:00",
+      "lastMileClosing": true,
+      "postTransferCompletion": true,
+      "status": "SETTLED"
+    },
+    "bank_slips": {
+      "debitSlip": {
+        "slipId": "DEBIT-SLIP-20260323181331-A15D58",
+        "slipType": "DEBIT",
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+        "bankName": "Standard Bank of South Africa Limited",
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "balanceBefore": 20000000000.0,
+        "balanceAfter": 15900000000.0,
+        "valueDate": "2026-03-23",
+        "narrative": "CONSOLIDATED TRANSFER TO JUKRUTI LOGISTICS PTY LTD - SBZA-OPS-ABSA-JUKRUTI-4.1B-ZAR-CONSOLIDATED-T0",
+        "generatedAt": "2026-03-23T18:13:31.403714+00:00"
+      },
+      "creditSlip": {
+        "slipId": "CREDIT-SLIP-20260323181331-49E2D4",
+        "slipType": "CREDIT",
+        "accountNumber": "4110362532",
+        "accountName": "JUKRUTI LOGISTICS PTY LTD",
+        "bankName": "ABSA Bank",
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "balanceBefore": 0.0,
+        "balanceAfter": 4100000000.0,
+        "valueDate": "2026-03-23",
+        "narrative": "CONSOLIDATED TRANSFER FROM Kore Collective Pty Ltd - Standard Bank Treasury Operational Account - SBZA-OPS-ABSA-JUKRUTI-4.1B-ZAR-CONSOLIDATED-T0",
+        "generatedAt": "2026-03-23T18:13:31.403736+00:00"
+      },
+      "t0Settlement": true,
+      "settlementTimestamp": "2026-03-23T18:13:31.403739+00:00"
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "field_20": "CONS-T0-20260323-D9AF",
+      "field_23B": "CRED",
+      "field_32A": "260323ZAR4100000000.00",
+      "field_33B": "ZAR4100000000.00",
+      "field_50K": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account\n5 Simmonds Street, Johannesburg, 2001, South Africa",
+      "field_52A": "SBZAZAJJ",
+      "field_53A": "SBZAZAJJ",
+      "field_57A": "ABSAZAJJ",
+      "field_59": "/4110362532\nJUKRUTI LOGISTICS PTY LTD",
+      "field_70": "/INV/SBZA-OPS-ABSA-JUKRUTI-4.1B-ZAR-CONSOLIDATED-T0\n/KORE/23032601/79312B42-21C4-47DC-99E8-D34F",
+      "field_71A": "OUR",
+      "field_72": "/ACK/REQUEST ACKNOWLEDGMENT",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "generatedAt": "2026-03-23T18:13:31.403821+00:00"
+    },
+    "pacs008": {
+      "messageType": "pacs.008.001.08",
+      "messageId": "PACS008-20260323181331-1597BF4F",
+      "creationDateTime": "2026-03-23T18:13:31.403899+00:00",
+      "numberOfTransactions": 1,
+      "settlementMethod": "CLRG",
+      "paymentInformation": {
+        "paymentInformationId": "CONS-T0-20260323-D9AF",
+        "paymentMethod": "TRF",
+        "requestedExecutionDate": "2026-03-23",
+        "debtor": {
+          "name": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+          "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+          "bankName": "Standard Bank of South Africa Limited",
+          "swiftCode": "SBZAZAJJ"
+        },
+        "creditor": {
+          "name": "JUKRUTI LOGISTICS PTY LTD",
+          "accountNumber": "4110362532",
+          "bankName": "ABSA Bank",
+          "swiftCode": "ABSAZAJJ"
+        },
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+        "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F"
+      },
+      "generatedAt": "2026-03-23T18:13:31.403910+00:00"
+    },
+    "compliance": {
+      "certificateId": "COMP-CERT-20260323-BCEF7B4F",
+      "certificateTimestamp": "2026-03-23T18:13:31.404019+00:00",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "complianceStatus": "APPROVED",
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "sarb": "COMPLIANT",
+        "fsca": "COMPLIANT",
+        "fic": "COMPLIANT"
+      },
+      "riskClassification": "DOMESTIC",
+      "riskScore": 12,
+      "approvalTimestamp": "2026-03-23T18:13:31.404025+00:00",
+      "approvedBy": "Bryan Wayne Maiden",
+      "digitalSignature": "ca53819a1acadc61d5b942067dde5b13850c771f45eb7028055f9f6d9dc54ee8"
+    },
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260323181331-650D78",
+      "monitoringTimestamp": "2026-03-23T18:13:31.404135+00:00",
+      "bank": "ABSA",
+      "riskClass": "MEDIUM",
+      "slaPostingMax": "24h",
+      "earlyEscalation": "STANDARD",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "transactionAmount": 4100000000.0,
+      "transactionCurrency": "ZAR",
+      "beneficiaryAccount": "4110362532",
+      "beneficiaryName": "JUKRUTI LOGISTICS PTY LTD",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "escalationTimeline": {
+        "T+6h": "Treasury reconciliation",
+        "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+        "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+      },
+      "currentEscalationLevel": "NONE",
+      "diversionEmphasis": "Nostro/Vostro reconciliation delay, compliance queue exposure",
+      "defaultAction": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)",
+      "sentinelIntegration": {
+        "sentinelTraceId": "b4a2c3f3-5ceb-46e2-8068-9851dc2ba283",
+        "opsNotified": true,
+        "monitoringActive": true
+      },
+      "status": "MONITORING_ACTIVE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260323181331-B3D09C",
+      "monitoringTimestamp": "2026-03-23T18:13:31.404273+00:00",
+      "sentinelTraceId": "b0ef4a56-4721-4846-b1ad-e854eb9c1b75",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-03-23T18:13:31.404284+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+              "status": "DEBITED",
+              "timestamp": "2026-03-23T18:13:31.404288+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "SARB SAMOS",
+              "status": "CLEARED",
+              "timestamp": "2026-03-23T18:13:31.404290+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "ABSA Bank",
+              "status": "CREDITED",
+              "timestamp": "2026-03-23T18:13:31.404293+00:00"
+            },
+            {
+              "hop": 4,
+              "entity": "Jukruti Logistics",
+              "status": "CREDITED",
+              "timestamp": "2026-03-23T18:13:31.404295+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.01,
+          "anomalyDetected": false
+        },
+        "deepRootTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "rootAnalysis": "VERIFIED"
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260323181331-3EF442",
+      "reconciliationTimestamp": "2026-03-23T18:13:31.404414+00:00",
+      "nostroAccount": "SBZA-NOSTRO-ZAR-001",
+      "nostroAccountName": "Standard Bank Nostro - Kore Collective Treasury",
+      "nostroType": "OPERATIONAL_NOSTRO",
+      "reconciliationMode": "REAL_TIME",
+      "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+      "linkedOperationalAccount": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "debitReconciliation": {
+        "expectedDebit": 4100000000.0,
+        "actualDebit": 4100000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 4100000000.0,
+        "actualCredit": 4100000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "ledgerBalance": {
+        "before": 20000000000.0,
+        "after": 15900000000.0,
+        "movement": -4100000000.0
+      },
+      "mirrorLedgerSync": {
+        "enabled": true,
+        "status": "SYNCED",
+        "syncTimestamp": "2026-03-23T18:13:31.404421+00:00"
+      },
+      "status": "RECONCILED"
+    },
+    "master_vault_sync": {
+      "syncId": "SYNC-20260323181331-F9BD68",
+      "syncTimestamp": "2026-03-23T18:13:31.404562+00:00",
+      "masterVaultId": "KORENET-MASTER-SETTLEMENT-VAULT-SBZA",
+      "sourceVault": "SBZA-NOSTRO-ZAR-001",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "syncedBalances": {
+        "availableBalance": 15900000000.0,
+        "ledgerBalance": 15900000000.0
+      },
+      "transactionsSynced": 1,
+      "status": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260323181331-66ED9D",
+      "broadcastTimestamp": "2026-03-23T18:13:31.404642+00:00",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "ULL",
+        "CoreLedger",
+        "GovernanceLedger",
+        "ComplianceLedger",
+        "BeneficiaryLedger"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404648+00:00",
+          "ackId": "ACK-KoreNetwork-EC8A6439"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404675+00:00",
+          "ackId": "ACK-KorePulse-2ADDAF3F"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404696+00:00",
+          "ackId": "ACK-KoreGuard-538F2E1F"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404711+00:00",
+          "ackId": "ACK-KoreRouter-AA1DA97D"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404725+00:00",
+          "ackId": "ACK-KoreSettlement-9B023BB9"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404750+00:00",
+          "ackId": "ACK-BALKC-40F01240"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404768+00:00",
+          "ackId": "ACK-MasterVault-B5246020"
+        },
+        "ULL": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404782+00:00",
+          "ackId": "ACK-ULL-C9FD834B"
+        },
+        "CoreLedger": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404795+00:00",
+          "ackId": "ACK-CoreLedger-632CFAA2"
+        },
+        "GovernanceLedger": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404818+00:00",
+          "ackId": "ACK-GovernanceLedger-79DA18F3"
+        },
+        "ComplianceLedger": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404844+00:00",
+          "ackId": "ACK-ComplianceLedger-EBA0065A"
+        },
+        "BeneficiaryLedger": {
+          "status": "RECEIVED",
+          "timestamp": "2026-03-23T18:13:31.404861+00:00",
+          "ackId": "ACK-BeneficiaryLedger-D61BFA81"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    },
+    "comprehensive_final_release": {
+      "releaseId": "REL-20260323181331-9FDB59",
+      "releaseTimestamp": "2026-03-23T18:13:31.404907+00:00",
+      "escrowId": "ESC-CONS-20260323-B4A11402",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "releaseCodes": {
+        "certificateHash": "3C30BDC2CF5CE91D16B4E8A85C10C2D2",
+        "settlementTxId": "KESF-20260323-b44543fc",
+        "releaseId": "REL-20260323181331-9FDB59",
+        "complianceCertNo": "CC-20260323-0C6F0040",
+        "primaryPidCode": "PID-P-04C7954C",
+        "secondaryPidCode": "PID-S-78C24E41",
+        "verificationHash": "F329E013254D38AC4F1246299244AF34",
+        "blockchainAnchor": "75d0e60ef3366362e42beba682f9188b4922b0fef75ac70f15ad5548b33138d2"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "Investec Nostro Account 50023258486",
+            "BOC_VALE_LIQUIDITY_BRIDGE",
+            "Vault_BOC_CBDC_Reserve",
+            "Vault_BOC_Institutional"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_SETTLEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 9,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 10,
+          "action": "COMPREHENSIVE_FINAL_RELEASE",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "Bryan Wayne Maiden",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "notarizationTimestamp": "2026-03-23T18:13:31.404915+00:00",
+        "notarizationHash": "f8aabeb9df2323e9a641e7d34fdfd726716d333f8194c6dd7a9c5b05532113b5",
+        "signatures": {
+          "Bryan Wayne Maiden": "985a73f249c688274a94ebff2c1731a57c078f7644f77f19933709cc1b90bfc3",
+          "General Benjii": "0c4ebfecd29c7ace648613b9563e895a9ec305098b699bc37ed47396d51c473a",
+          "Kore Society Sovereign DAO Cooperative": "e7369b263c7b79ed12ae422da32474e12220e38c312c20805d7d3eeda810e6d0",
+          "Notary Public": "a5d3cc4722f44a870dea18ceaf8004f65c1b2ed1e4198860bcc13db081c4773c"
+        }
+      },
+      "escrowSettlement": {
+        "escrowId": "ESC-CONS-20260323-B4A11402",
+        "settlementAmount": 4100000000.0,
+        "settlementCurrency": "ZAR",
+        "settlementTimestamp": "2026-03-23T18:13:31.405000+00:00",
+        "status": "SETTLED"
+      },
+      "status": "RELEASED"
+    },
+    "blockchain_anchor_release": {
+      "anchorReleaseId": "BANCHOR-20260323181331-EDE82B",
+      "anchorTimestamp": "2026-03-23T18:13:31.405248+00:00",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "escrowId": "ESC-CONS-20260323-B4A11402",
+      "blockchainNetwork": "KoreChain",
+      "anchorType": "TAMPER_LOCK_IMMUTABLE",
+      "anchorData": {
+        "transactionHash": "c6fd959c26897fb1612c36b9406b657604bd90ad388540bc3f073e9a8215fed5",
+        "blockHash": "c9fe3de5ec62de055468ac6281cba42a3e64eb1ca1112502c2d2c9cdf0a96fa3",
+        "merkleRoot": "b07e3be44026471011a76360ee0f3e658a0a6213f897b6ca025ae0da6fa08458",
+        "blockHeight": 289611,
+        "confirmations": 6,
+        "anchoredAmount": 4100000000.0,
+        "anchoredCurrency": "ZAR",
+        "sourceAccount": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "beneficiaryAccount": "4110362532",
+        "nostroAccount": "SBZA-NOSTRO-ZAR-001"
+      },
+      "koreChainConfig": {
+        "transport": "REST",
+        "endpoint": "https://korechain.korenet.cloud/api/v1/anchor",
+        "authMethod": "Bearer JWT (jwt-api-key from koreconfigsa Azure Key Vault)",
+        "anchorProtocol": "TAMPER_LOCK_V2"
+      },
+      "releaseCodes": {
+        "anchorCertificateHash": "3C30BDC2CF5CE91D16B4E8A85C10C2D2",
+        "blockchainAnchor": "75d0e60ef3366362e42beba682f9188b4922b0fef75ac70f15ad5548b33138d2",
+        "verificationHash": "F329E013254D38AC4F1246299244AF34"
+      },
+      "digitalSignatures": {
+        "Bryan Wayne Maiden": "5d83f1cd05ef9a6b250f6eaef1c3b082d1657f31b4bb8b8dfc4d326e8425e127",
+        "General Benjii": "1a508bf0937beadaf9092eae8a2b3b2fbb42eb9368e9d0d88099f18c0cb081c6",
+        "Kore Society Sovereign DAO Cooperative": "c9ce2b37245dd1856b00de1ba82d0201e21883fa13a4fa3b4f966dfbc56d4a12",
+        "Notary Public": "e9ca32d646d0ee1c90c7d25ab90d6e55fe2b0698dd80f7724aeb9725ce48c12d"
+      },
+      "anchorVerification": {
+        "verified": true,
+        "verificationTimestamp": "2026-03-23T18:13:31.405329+00:00",
+        "immutabilityConfirmed": true,
+        "tamperLockActive": true
+      },
+      "status": "ANCHORED_AND_RELEASED"
+    },
+    "forced_final_release": {
+      "forcedReleaseId": "FREL-20260323181331-C4C769",
+      "forcedReleaseTimestamp": "2026-03-23T18:13:31.405498+00:00",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "escrowId": "ESC-CONS-20260323-B4A11402",
+      "forcedOperations": [
+        {
+          "operation": "FORCED_ESCROW_CONCLUSION",
+          "escrowId": "ESC-CONS-20260323-B4A11402",
+          "escrowAddress": "0x7e776aa9deebea2b98b2528657b002bc116a6ec7",
+          "amount": 4100000000.0,
+          "currency": "ZAR",
+          "status": "CONCLUDED",
+          "timestamp": "2026-03-23T18:13:31.405503+00:00"
+        },
+        {
+          "operation": "FORCED_HOLD_RELEASE",
+          "holdTypes": [
+            "fraud_pending",
+            "aml_hold",
+            "internal_review",
+            "settlement_only",
+            "ledger_premerge",
+            "treasury_restriction"
+          ],
+          "allHoldsReleased": true,
+          "status": "RELEASED",
+          "timestamp": "2026-03-23T18:13:31.405507+00:00"
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "gfoOperation": "GFO_OP_14",
+          "indexState": "RESET_COMPLETE",
+          "status": "EXECUTED",
+          "timestamp": "2026-03-23T18:13:31.405509+00:00"
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "gfoOperation": "GFO_OP_15",
+          "nodeState": "RECALIBRATED",
+          "status": "EXECUTED",
+          "timestamp": "2026-03-23T18:13:31.405512+00:00"
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "gfoOperation": "GFO_OP_16",
+          "lockInCommit": true,
+          "clslStatus": "FINALIZED",
+          "lcrStatus": "COMMITTED",
+          "shadeTagsFinalized": true,
+          "status": "EXECUTED",
+          "timestamp": "2026-03-23T18:13:31.405514+00:00"
+        },
+        {
+          "operation": "FORCED_SETTLEMENT_CONFIRMATION",
+          "coreStatus": "SETTLED",
+          "koreStatus": "VERIFIED",
+          "apoStatus": {
+            "visible": true,
+            "dependable": true,
+            "available": true,
+            "spendable": true
+          },
+          "status": "CONFIRMED",
+          "timestamp": "2026-03-23T18:13:31.405518+00:00"
+        }
+      ],
+      "nostroForcedSync": {
+        "nostroAccount": "SBZA-NOSTRO-ZAR-001",
+        "nostroName": "Standard Bank Nostro - Kore Collective Treasury",
+        "syncForced": true,
+        "status": "SYNCED"
+      },
+      "governanceState": {
+        "globalAutonomyState": "ACTIVE",
+        "sentinelStatus": "ARMED_ACTIVE",
+        "gbccStatus": "ARMED_ACTIVE",
+        "korsStatus": "ARMED_ACTIVE"
+      },
+      "releaseCodes": {
+        "certificateHash": "3C30BDC2CF5CE91D16B4E8A85C10C2D2",
+        "settlementTxId": "KESF-20260323-b44543fc",
+        "releaseId": "REL-20260323181331-9FDB59",
+        "complianceCertNo": "CC-20260323-0C6F0040",
+        "primaryPidCode": "PID-P-04C7954C",
+        "secondaryPidCode": "PID-S-78C24E41",
+        "verificationHash": "F329E013254D38AC4F1246299244AF34",
+        "blockchainAnchor": "75d0e60ef3366362e42beba682f9188b4922b0fef75ac70f15ad5548b33138d2"
+      },
+      "digitalNotarization": {
+        "notarizedBy": [
+          "Bryan Wayne Maiden",
+          "General Benjii",
+          "Kore Society Sovereign DAO Cooperative",
+          "Notary Public"
+        ],
+        "notarizationTimestamp": "2026-03-23T18:13:31.405522+00:00",
+        "notarizationHash": "8ed492366ebdba8264af58d685e7db845469b469d7005299b7d23e22db611aa7",
+        "signatures": {
+          "Bryan Wayne Maiden": "f7756d13047b0e76dba78b6d08f283520fe56ec5e1bb73af6c3d5268bb19cad0",
+          "General Benjii": "a327699d88bf60b0d285e815f391b210d303dd23c2d59681e7668ad0c4a5bbcc",
+          "Kore Society Sovereign DAO Cooperative": "35ac35494bd3070e0fa1a3a81034f4199b009687d1663bf8bc76c201f304b2cd",
+          "Notary Public": "9335087b3b1513c851bc92ef74c559b2df918f3b97cb4a8a679569a4b4a0f322"
+        }
+      },
+      "status": "FORCED_FINAL_RELEASED"
+    },
+    "blackscreens": [
+      {
+        "blackscreenId": "BS-TREASURY-20260323181331",
+        "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+        "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+        "bankName": "Standard Bank of South Africa Limited",
+        "balanceBefore": {
+          "availableBalance": 20000000000.0,
+          "ledgerBalance": 20000000000.0
+        },
+        "balanceAfter": {
+          "availableBalance": 15900000000.0,
+          "ledgerBalance": 15900000000.0
+        },
+        "transactionAmount": 4100000000.0,
+        "transactionCurrency": "ZAR",
+        "timestamp": "2026-03-23T18:13:31.405746+00:00"
+      },
+      {
+        "blackscreenId": "BS-BENEFICIARY-20260323181331",
+        "accountName": "JUKRUTI LOGISTICS PTY LTD",
+        "accountNumber": "4110362532",
+        "bankName": "ABSA Bank",
+        "balanceBefore": {
+          "availableBalance": 0.0,
+          "ledgerBalance": 0.0
+        },
+        "balanceAfter": {
+          "availableBalance": 4100000000.0,
+          "ledgerBalance": 4100000000.0
+        },
+        "transactionAmount": 4100000000.0,
+        "transactionCurrency": "ZAR",
+        "timestamp": "2026-03-23T18:13:31.405776+00:00"
+      },
+      {
+        "blackscreenId": "BS-TRANSACTION-20260323181331",
+        "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+        "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+        "trn": "CONS-T0-20260323-D9AF",
+        "amount": 4100000000.0,
+        "currency": "ZAR",
+        "source": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account (SBZA-OPS-KORE-COLLECTIVE-ZAR-001)",
+        "beneficiary": "JUKRUTI LOGISTICS PTY LTD (4110362532)",
+        "status": "SETTLED - CREDITED - SPENDABLE",
+        "timestamp": "2026-03-23T18:13:31.405792+00:00"
+      }
+    ],
+    "pay_pack_v777_path": "/home/ubuntu/repos/KoreNet/standard_bank_treasury_jukruti_4_1b_zar_consolidated_20260323_181331/PAY_PACK_V777_4_1B_ZAR_Jukruti_Logistics_Consolidated_20260323_181331.pdf"
+  },
+  "blackscreens": [
+    {
+      "blackscreenId": "BS-TREASURY-20260323181331",
+      "accountName": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account",
+      "accountNumber": "SBZA-OPS-KORE-COLLECTIVE-ZAR-001",
+      "bankName": "Standard Bank of South Africa Limited",
+      "balanceBefore": {
+        "availableBalance": 20000000000.0,
+        "ledgerBalance": 20000000000.0
+      },
+      "balanceAfter": {
+        "availableBalance": 15900000000.0,
+        "ledgerBalance": 15900000000.0
+      },
+      "transactionAmount": 4100000000.0,
+      "transactionCurrency": "ZAR",
+      "timestamp": "2026-03-23T18:13:31.405746+00:00"
+    },
+    {
+      "blackscreenId": "BS-BENEFICIARY-20260323181331",
+      "accountName": "JUKRUTI LOGISTICS PTY LTD",
+      "accountNumber": "4110362532",
+      "bankName": "ABSA Bank",
+      "balanceBefore": {
+        "availableBalance": 0.0,
+        "ledgerBalance": 0.0
+      },
+      "balanceAfter": {
+        "availableBalance": 4100000000.0,
+        "ledgerBalance": 4100000000.0
+      },
+      "transactionAmount": 4100000000.0,
+      "transactionCurrency": "ZAR",
+      "timestamp": "2026-03-23T18:13:31.405776+00:00"
+    },
+    {
+      "blackscreenId": "BS-TRANSACTION-20260323181331",
+      "koreId": "23032601/79312B42-21C4-47DC-99E8-D34F",
+      "uetr": "56ACE7C4-967C-4983-93AE-2302B8083E45",
+      "trn": "CONS-T0-20260323-D9AF",
+      "amount": 4100000000.0,
+      "currency": "ZAR",
+      "source": "Kore Collective Pty Ltd - Standard Bank Treasury Operational Account (SBZA-OPS-KORE-COLLECTIVE-ZAR-001)",
+      "beneficiary": "JUKRUTI LOGISTICS PTY LTD (4110362532)",
+      "status": "SETTLED - CREDITED - SPENDABLE",
+      "timestamp": "2026-03-23T18:13:31.405792+00:00"
+    }
+  ],
+  "status": "COMPLETED"
+}
