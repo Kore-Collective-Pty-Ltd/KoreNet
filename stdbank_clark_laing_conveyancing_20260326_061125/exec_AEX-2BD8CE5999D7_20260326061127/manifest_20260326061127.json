@@ -1,0 +1,21 @@
+{
+  "title": "T+0 RTGS Deposit -- Clark Laing Inc",
+  "amount": "ZAR 814,992.75",
+  "kore_id": "KID-TXN-800cf8aa-9c0c-456f-8435-e5a4c1605e5c",
+  "uetr": "4dd8ecce-7aeb-4ade-b8b7-ad7e8fed94b8",
+  "reference": "CHEN/BUSHULA",
+  "sender": "BW Maiden (SBZAZAJJ)",
+  "beneficiary": "Clark Laing Inc -- Acct 1057234249",
+  "rail": "SAMOS_RTGS",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "pipeline": [
+    "Kore Router -> SAMOS_RTGS (ZA-ZA)",
+    "Kore Oracle -> ZAR/ZAR 1.0, fee $106.50",
+    "Kore Orchestrator -> 33 phases, 23 variants, quantum handshake",
+    "Last Mile Closing -> 10 phases COMPLETED",
+    "Force Local Posting -> FORCED_POSTED, APO: SPENDABLE",
+    "GFO -> 16 operations COMPLETED",
+    "Pay Pack PDF 7.7.7 -> 23 sections, 4 signatures"
+  ],
+  "generated_at": "2026-03-26T06:11:27.101816+00:00"
+}
