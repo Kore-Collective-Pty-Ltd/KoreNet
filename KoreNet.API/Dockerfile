@@ -82,7 +82,7 @@ RUN dotnet build "KoreNet.API.csproj" -c Release -o /app/build
 FROM build AS publish
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
 RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -delete || true
-RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false
 
 FROM base AS final
 WORKDIR /app

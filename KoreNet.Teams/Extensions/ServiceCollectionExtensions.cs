@@ -50,6 +50,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAdaptiveCardFactory, AdaptiveCardFactory>();
         services.AddSingleton<ICaseStateMachine, CaseStateMachine>();
         services.AddSingleton<ILickSignatureVerifier, LickSignatureVerifier>();
+        services.AddSingleton<IAgentMemoryStore, AgentMemoryStore>();
 
         // Register stateful services (scoped for request-based state)
         services.AddScoped<ICaseService, CaseService>();
@@ -100,6 +101,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAdaptiveCardFactory, AdaptiveCardFactory>();
         services.AddSingleton<ICaseStateMachine, CaseStateMachine>();
         services.AddSingleton<ILickSignatureVerifier, LickSignatureVerifier>();
+        services.AddSingleton<IAgentMemoryStore, AgentMemoryStore>();
 
         // Register stateful services (scoped for request-based state)
         services.AddScoped<ICaseService, CaseService>();

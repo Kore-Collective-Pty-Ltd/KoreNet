@@ -230,7 +230,8 @@ public enum TopologyGraphType
     Vault = 1,
     Treasury = 2,
     Corridor = 3,
-    Liquidity = 4
+    Liquidity = 4,
+    Account = 5
 }
 
 /// <summary>

@@ -133,7 +133,13 @@ app.MapGet("/health", () => Results.Ok(new
     status = "healthy",
     module = "Teams.Integration",
     version = "7.7.7",
-    timestamp = DateTime.UtcNow
+    timestamp = DateTime.UtcNow,
+    configuration = new
+    {
+        serviceBus = sbConnConfigured,
+        graphApi = graphConfigured,
+        storage = storageConfigured
+    }
 }));
 
 app.MapGet("/health/ready", () => Results.Ok(new
@@ -141,7 +147,13 @@ app.MapGet("/health/ready", () => Results.Ok(new
     status = "ready",
     module = "Teams.Integration",
     version = "7.7.7",
-    teamsIntegration = true
+    teamsIntegration = true,
+    configuration = new
+    {
+        serviceBus = sbConnConfigured,
+        graphApi = graphConfigured,
+        storage = storageConfigured
+    }
 }));
 
 app.MapGet("/health/live", () => Results.Ok(new
@@ -150,6 +162,28 @@ app.MapGet("/health/live", () => Results.Ok(new
     module = "Teams.Integration",
     version = "7.7.7"
 }));
+
+app.MapGet("/health/config", () => Results.Ok(new
+{
+    module = "Teams.Integration",
+    version = "7.7.7",
+    timestamp = DateTime.UtcNow,
+    keyVault = new
+    {
+        connected = keyVaultSuccessCount > 0,
+        secretsLoaded = keyVaultSuccessCount,
+        secretsFailed = keyVaultFailCount
+    },
+    serviceBus = new { configured = sbConnConfigured },
+    graphApi = new
+    {
+        configured = graphConfigured,
+        tenantId = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:TenantId"]),
+        clientId = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:ClientId"]),
+        teamId = !string.IsNullOrEmpty(builder.Configuration["Teams:Graph:TeamId"])
+    },
+    storage = new { configured = storageConfigured }
+})).RequireAuthorization();
 
 app.MapPost("/api/teams/test-message", async (HttpContext context, KoreNet.Shared.Teams.Interfaces.ITeamsClient teamsClient) =>
 {
