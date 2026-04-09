@@ -138,14 +138,14 @@ namespace Common.Fabric.SettlementTruth
         private readonly IBankRegulatorProfileService _bankProfileService;
 
         // In-memory state tracking (in production, this would be backed by a database)
-        private static readonly ConcurrentDictionary<string, TransactionSettlementState> _transactionStates = new();
-        private static readonly ConcurrentDictionary<string, DateTime> _slaStartTimes = new();
-        private static int _regulatorEscalationsIssued = 0;
-        private static int _legalNoticesSent = 0;
-        private static int _treasuryBypassActivations = 0;
-        private static readonly List<TreasuryBypassSummary> _treasuryBypasses = new();
-        private static readonly List<LegalIncidentSummary> _legalIncidents = new();
-        private static readonly object _metricsLock = new();
+        private readonly ConcurrentDictionary<string, TransactionSettlementState> _transactionStates = new();
+        private readonly ConcurrentDictionary<string, DateTime> _slaStartTimes = new();
+        private int _regulatorEscalationsIssued = 0;
+        private int _legalNoticesSent = 0;
+        private int _treasuryBypassActivations = 0;
+        private readonly List<TreasuryBypassSummary> _treasuryBypasses = new();
+        private readonly List<LegalIncidentSummary> _legalIncidents = new();
+        private readonly object _metricsLock = new();
 
         public SettlementTruthDashboardService(
             ILogger<SettlementTruthDashboardService> logger,

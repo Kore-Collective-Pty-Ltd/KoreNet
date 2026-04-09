@@ -8,8 +8,8 @@
 ENTITY:                  Kore Collective Pty Ltd
 REGISTRATION:            2020/118214/07
 LEDGER AMOUNT:           R 1,000,000,000.00 (One Billion ZAR per bank)
-TOTAL BANKS:             12 South African Banks
-PACKAGES GENERATED:      11 ZIP Files (FNB & RMB share FIRNZAJJ)
+TOTAL BANKS:             14 South African Banks
+PACKAGES GENERATED:      13 ZIP Files (FNB & RMB share FIRNZAJJ)
 GENERATION DATE:         13 November 2025
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -30,6 +30,8 @@ GENERATION DATE:         13 November 2025
 10. Bidvest Bank                         (BIDVZAJJ) - BIDV_1B_ZAR_Ledger_Package.zip
 11. Access Bank South Africa             (ABNGZAJJ) - ABNG_1B_ZAR_Ledger_Package.zip
 12. Rand Merchant Bank                   (FIRNZAJJ) - FIRN_1B_ZAR_Ledger_Package.zip
+13. Standard Bank Infinity               (SINFZAJJ) - SINF_1B_ZAR_Ledger_Package.zip
+14. Investec NOMFC                       (IVNMZAJJ) - IVNM_1B_ZAR_Ledger_Package.zip
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -91,10 +93,10 @@ Each ZIP package contains 5 comprehensive documents:
 
 ═══════════════════════════════════════════════════════════════════════════════
 
-Total Banks:             12 South African Banks
+Total Banks:             14 South African Banks
 Ledger per Bank:         R 1,000,000,000.00
-TOTAL LEDGER VALUE:      R 12,000,000,000.00 (Twelve Billion ZAR)
-USD EQUIVALENT:          Approximately $648,648,648.65
+TOTAL LEDGER VALUE:      R 14,000,000,000.00 (Fourteen Billion ZAR)
+USD EQUIVALENT:          Approximately $756,756,756.00
 
 This represents substantial liquidity and collateral capacity across the
 South African banking system for Kore Collective Pty Ltd.

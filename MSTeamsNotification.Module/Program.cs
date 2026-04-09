@@ -8,6 +8,7 @@ using MSTeamsNotification.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Azure.Messaging.ServiceBus;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
@@ -20,6 +21,9 @@ builder.Services.AddSingleton<PersonaRouter>();
 builder.Services.AddSingleton<IConversationalAIService, ConversationalAIService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBot>();
 
+// Two-way ServiceBus EventBus — enables agents to send/receive events to/from Teams
+builder.Services.AddSingleton(sp =>
+    new ServiceBusClient(builder.Configuration["ServiceBus__ConnectionString"]));
 
 builder.WebHost.ConfigureKestrel(options =>
 {
