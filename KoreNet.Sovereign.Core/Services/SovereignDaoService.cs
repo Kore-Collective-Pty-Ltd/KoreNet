@@ -28,7 +28,7 @@ public class SovereignDaoService : ISovereignDaoService
 
     public async Task<SovereignDAO> CreateDaoAsync(SovereignDAO dao, CancellationToken ct = default)
     {
-        dao.Id = dao.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : dao.Id;
+        dao.Id = dao.Id == Guid.Empty ? Guid.NewGuid() : dao.Id;
         dao.CreatedAtUtc = DateTime.UtcNow;
         dao.ModifiedAtUtc = DateTime.UtcNow;
         dao.IsActive = true;
@@ -53,7 +53,7 @@ public class SovereignDaoService : ISovereignDaoService
 
     public async Task<Chamber> CreateChamberAsync(Chamber chamber, CancellationToken ct = default)
     {
-        chamber.Id = chamber.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : chamber.Id;
+        chamber.Id = chamber.Id == Guid.Empty ? Guid.NewGuid() : chamber.Id;
         chamber.CreatedAtUtc = DateTime.UtcNow;
         chamber.ModifiedAtUtc = DateTime.UtcNow;
         chamber.IsActive = true;
@@ -64,7 +64,7 @@ public class SovereignDaoService : ISovereignDaoService
 
     public async Task<ChamberMember> AddMemberAsync(ChamberMember member, CancellationToken ct = default)
     {
-        member.Id = member.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : member.Id;
+        member.Id = member.Id == Guid.Empty ? Guid.NewGuid() : member.Id;
         member.JoinedAtUtc = DateTime.UtcNow;
         member.IsActive = true;
         _context.ChamberMembers.Add(member);
@@ -91,7 +91,7 @@ public class SovereignDaoService : ISovereignDaoService
 
     public async Task<GovernanceProposal> SubmitProposalAsync(GovernanceProposal proposal, CancellationToken ct = default)
     {
-        proposal.Id = proposal.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : proposal.Id;
+        proposal.Id = proposal.Id == Guid.Empty ? Guid.NewGuid() : proposal.Id;
         proposal.SubmittedAtUtc = DateTime.UtcNow;
         proposal.Status = ProposalStatus.SUBMITTED;
         _context.GovernanceProposals.Add(proposal);
@@ -101,7 +101,7 @@ public class SovereignDaoService : ISovereignDaoService
 
     public async Task<ChamberVote> RecordVoteAsync(ChamberVote vote, CancellationToken ct = default)
     {
-        vote.Id = vote.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : vote.Id;
+        vote.Id = vote.Id == Guid.Empty ? Guid.NewGuid() : vote.Id;
         vote.VotedAtUtc = DateTime.UtcNow;
         _context.ChamberVotes.Add(vote);
         await _context.SaveChangesAsync(ct);

@@ -160,7 +160,6 @@ public class ChatController : ControllerBase
         };
 
         // PRODUCTION: Real Sentinel chat operation via service
-        await Task.CompletedTask; // Production: async operation completed
 
         return request.Model switch
         {

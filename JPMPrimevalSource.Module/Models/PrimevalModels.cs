@@ -69,8 +69,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalFlowInstance
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string InstanceId { get; set; } = string.Empty;
+        public string InstanceId { get; set; } = Guid.NewGuid().ToString();
         public string FlowName { get; set; } = string.Empty;
         public DateTime StartedAt { get; set; } = DateTime.UtcNow;
         public DateTime? CompletedAt { get; set; }
@@ -96,8 +95,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalFieldState
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string FieldId { get; set; } = string.Empty;
+        public string FieldId { get; set; } = Guid.NewGuid().ToString();
         public string QuantumState { get; set; } = "SUPERPOSITION";
         public decimal EnergyLevel { get; set; }
         public Dictionary<string, decimal> FieldVectors { get; set; } = new();
@@ -108,8 +106,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalFieldInteraction
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string InteractionId { get; set; } = string.Empty;
+        public string InteractionId { get; set; } = Guid.NewGuid().ToString();
         public string SourceFieldId { get; set; } = string.Empty;
         public string TargetFieldId { get; set; } = string.Empty;
         public string InteractionType { get; set; } = string.Empty;
@@ -119,8 +116,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalDistinction
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string DistinctionId { get; set; } = string.Empty;
+        public string DistinctionId { get; set; } = Guid.NewGuid().ToString();
         public string Category { get; set; } = string.Empty;
         public string PrimaryElement { get; set; } = string.Empty;
         public string SecondaryElement { get; set; } = string.Empty;
@@ -131,8 +127,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalImpulse
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string ImpulseId { get; set; } = string.Empty;
+        public string ImpulseId { get; set; } = Guid.NewGuid().ToString();
         public string TransactionId { get; set; } = string.Empty;
         public string ImpulseType { get; set; } = string.Empty;
         public decimal Magnitude { get; set; }
@@ -144,8 +139,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalHarmonic
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string HarmonicId { get; set; } = string.Empty;
+        public string HarmonicId { get; set; } = Guid.NewGuid().ToString();
         public string Frequency { get; set; } = string.Empty;
         public decimal Amplitude { get; set; }
         public decimal Phase { get; set; }
@@ -157,8 +151,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalLatticeNode
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string NodeId { get; set; } = string.Empty;
+        public string NodeId { get; set; } = Guid.NewGuid().ToString();
         public int X { get; set; }
         public int Y { get; set; }
         public int Z { get; set; }
@@ -170,8 +163,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalValuePrecursor
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string PrecursorId { get; set; } = string.Empty;
+        public string PrecursorId { get; set; } = Guid.NewGuid().ToString();
         public string ValueType { get; set; } = string.Empty;
         public decimal BaseValue { get; set; }
         public decimal ProjectedValue { get; set; }
@@ -183,8 +175,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalRegulatorPack
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string PackId { get; set; } = string.Empty;
+        public string PackId { get; set; } = Guid.NewGuid().ToString();
         public string RegulatorCode { get; set; } = string.Empty;
         public string RegulatorName { get; set; } = string.Empty;
         public string Jurisdiction { get; set; } = string.Empty;
@@ -198,8 +189,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalComplianceCheck
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string CheckId { get; set; } = string.Empty;
+        public string CheckId { get; set; } = Guid.NewGuid().ToString();
         public string CheckName { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public bool IsMandatory { get; set; }
@@ -211,8 +201,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalKRPTEvent
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string EventId { get; set; } = string.Empty;
+        public string EventId { get; set; } = Guid.NewGuid().ToString();
         public string EventType { get; set; } = string.Empty;
         public string FlowInstanceId { get; set; } = string.Empty;
         public int StepIndex { get; set; }
@@ -224,8 +213,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class PrimevalGovernanceDecision
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string DecisionId { get; set; } = string.Empty;
+        public string DecisionId { get; set; } = Guid.NewGuid().ToString();
         public string FlowInstanceId { get; set; } = string.Empty;
         public int StepIndex { get; set; }
         public string DecisionType { get; set; } = string.Empty;
@@ -263,8 +251,7 @@ namespace JPMPrimevalSource.Module.Models
 
     public class OmniViewPrimevalReport
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        public string ReportId { get; set; } = string.Empty;
+        public string ReportId { get; set; } = Guid.NewGuid().ToString();
         public string Mode { get; set; } = "PRIMEVAL";
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public PrimevalFlowInstance? ActiveFlow { get; set; }

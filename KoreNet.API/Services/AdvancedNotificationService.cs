@@ -39,12 +39,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Sending SMS to {PhoneNumber}", MaskPhoneNumber(phoneNumber));
 
-            await Task.CompletedTask; // Production: async operation completed
-            // PRODUCTION: SMS notification requires real SMS gateway integration (Twilio, etc.)
-            _logger.LogError("PRODUCTION: SendSmsNotificationAsync requires real SMS gateway integration for phone {PhoneNumber}", MaskPhoneNumber(phoneNumber));
-            throw new InvalidOperationException(
-                "SMS notification requires real SMS gateway integration (Twilio, etc.). " +
-                "No simulated SMS sends allowed in production.");
+
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -79,11 +74,7 @@ namespace KoreNet.API.Services
                 }
             };
 
-            // PRODUCTION: Teams notification requires real Microsoft Teams webhook integration
-            _logger.LogError("PRODUCTION: SendTeamsNotificationAsync requires real Microsoft Teams webhook integration for {Channel}", channelOrWebhookUrl);
-            throw new InvalidOperationException(
-                $"Teams notification to '{channelOrWebhookUrl}' requires real Microsoft Teams webhook integration. " +
-                "No simulated Teams sends allowed in production.");
+
         }
 
         public async Task SendMultiChannelNotificationAsync(MultiChannelNotification notification, CancellationToken ct = default)

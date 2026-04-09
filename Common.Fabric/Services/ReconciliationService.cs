@@ -555,7 +555,7 @@ namespace Common.Fabric.Services
         {
             var result = new ForcedReconciliationResult
             {
-                ReconciliationId = $"FORCED-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                ReconciliationId = $"FORCED-{Guid.NewGuid():N}",
                 KoreId = request.KoreId,
                 VaultId = request.VaultId,
                 InternalAmount = request.InternalLedgerAmount,
@@ -614,7 +614,7 @@ namespace Common.Fabric.Services
         /// </summary>
         public async Task<ContinuousReconciliationLoopResult> StartContinuousReconciliationLoopAsync(ContinuousReconciliationLoopRequest request, CancellationToken ct = default)
         {
-            var loopId = $"LOOP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+            var loopId = $"LOOP-{Guid.NewGuid():N}";
             var result = new ContinuousReconciliationLoopResult
             {
                 LoopId = loopId,

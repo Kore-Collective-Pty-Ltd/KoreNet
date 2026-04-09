@@ -651,7 +651,6 @@ namespace Common.Fabric.Services
         {
 
             // PRODUCTION: Real reporting operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
 
 
@@ -696,7 +695,6 @@ All data sourced from actual vault transactions and ledger records.
         {
 
             // PRODUCTION: Real reporting operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
 
 
@@ -739,7 +737,6 @@ All data sourced from actual compliance checks and ULL broadcast systems.
         {
 
             // PRODUCTION: Real reporting operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
 
 
@@ -782,7 +779,6 @@ All data sourced from actual vault balances and transaction records.
         {
 
             // PRODUCTION: Real reporting operation via service
-            await Task.CompletedTask; // Production: async operation completed
 
 
 

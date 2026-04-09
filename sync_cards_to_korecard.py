@@ -8,6 +8,13 @@ import glob
 import requests
 from datetime import datetime
 
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "http://korecard.korenet-prod.svc.cluster.local")
 
 def load_all_card_records():

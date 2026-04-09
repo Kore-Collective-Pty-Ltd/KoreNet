@@ -1,0 +1,19 @@
+{
+  "asn": 400002,
+  "entity_id": "KORENET_SECONDARY_SERVER",
+  "entity_name": "KoreNet Secondary Banking Server",
+  "entity_legal_name": "KoreNet Banking Infrastructure - Secondary",
+  "entity_type": "SECONDARY_BANKING_SERVER",
+  "location": "Johannesburg, Gauteng, South Africa",
+  "country_code": "ZA",
+  "ipv4_range": "196.43.192.0/18",
+  "ipv6_range": "2001:43f8:1::/48",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-27T13:37:47.266674+00:00",
+  "effective_date": "2026-03-27T13:37:47.266674+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-C65253A823479FD800EADD17E366893FFFEAE7E453903247A625B4BF6FDCDC09",
+  "iana_reference": "IANA/ASN/2026/BABE0F701EF0",
+  "afrinic_reference": "AFRINIC/ASN/2026/2726A0E457EA"
+}

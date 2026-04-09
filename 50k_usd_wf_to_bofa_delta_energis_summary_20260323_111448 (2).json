@@ -1,0 +1,72 @@
+{
+  "execution_timestamp": "20260323_111448",
+  "execution_date": "2026-03-23T11:14:48.127868+00:00",
+  "payment_details": {
+    "kore_id": "230326/49e1449e-285c-464b-9f32-c7cfda6fc19e",
+    "uetr": "ffcc0c94-bda5-4693-be8f-ba74b748bd3b",
+    "payment_id": "WF-ACH-EF06FA51BA7D4FB8",
+    "rail_reference": "ACH-20260323-4F11A225",
+    "confirmation_number": "WF-CNF-721B13396C",
+    "amount": 50000.0,
+    "currency": "USD",
+    "fee": 0.5,
+    "total_debited": 50000.5,
+    "settlement_date": "2026-03-24",
+    "settlement_speed": "SAME_DAY",
+    "payment_rail": "ACH",
+    "status": "DISPATCHED",
+    "rail_status": "ACCEPTED_SETTLEMENT_IN_PROCESS"
+  },
+  "source_account": {
+    "bank": "Wells Fargo Bank",
+    "routing": "121000248",
+    "account_holder": "Bryan Maiden",
+    "account_type": "Treasury Operational Account"
+  },
+  "beneficiary_account": {
+    "name": "Delta Energis LLC",
+    "bank": "Bank of America",
+    "routing": "026009593",
+    "account": "898156729463"
+  },
+  "documents_retrieved": [
+    {
+      "document_id": "WF-POP-3695A3418D6E412E",
+      "document_type": "Wells Fargo Proof of Payment (POP)",
+      "bank_name": "Wells Fargo Bank",
+      "format": "TXT",
+      "bank_issued": true,
+      "verifiable": true,
+      "retrieved_at": "2026-03-23T11:14:47.967411+00:00"
+    },
+    {
+      "document_id": "WF-ACH-WF260323001",
+      "document_type": "ACH NACHA Format File",
+      "bank_name": "Wells Fargo Bank",
+      "format": "NACHA",
+      "bank_issued": true,
+      "verifiable": true,
+      "retrieved_at": "2026-03-23T11:14:47.971409+00:00"
+    },
+    {
+      "document_id": "WF-SLIP-AC4C691F1A2C",
+      "document_type": "Wells Fargo Payment Slip",
+      "bank_name": "Wells Fargo Bank",
+      "format": "TXT",
+      "bank_issued": true,
+      "verifiable": true,
+      "retrieved_at": "2026-03-23T11:14:47.975544+00:00"
+    },
+    {
+      "document_id": "BOFA-CONF-A4EFB454D44440E7",
+      "document_type": "Bank of America Credit Confirmation",
+      "bank_name": "Bank of America",
+      "format": "TXT",
+      "bank_issued": true,
+      "verifiable": true,
+      "retrieved_at": "2026-03-23T11:14:47.979002+00:00"
+    }
+  ],
+  "execution_status": "SUCCESS",
+  "execution_message": "Payment of $50,000.00 USD executed successfully via ACH. Settlement scheduled for 2026-03-24."
+}

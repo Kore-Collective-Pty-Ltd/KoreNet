@@ -23,7 +23,7 @@ def generate_hamilton_mt103_message():
 :20:{sepa_transfer_id}
 :23B:CRED
 :32A:{datetime.utcnow().strftime('%y%m%d')}{CURRENCY}{AMOUNT:.2f}
-:50K:/GB29NWBK60161331926819
+:50K:/GB29BARC20031234567890
 KCSA VAULT OPERATIONS
 QUANTUM SECURED SETTLEMENT
 LONDON GB

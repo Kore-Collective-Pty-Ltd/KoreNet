@@ -1,0 +1,107 @@
+{
+  "payment_execution": {
+    "status": "SUCCESS",
+    "timestamp": "2026-03-20T13:06:55.890997+00:00",
+    "kore_id": "KORE-TXN-35K-STD-FNB-78154C0F",
+    "uetr": "1ff14815-008f-436e-856b-9505977043b7",
+    "provider_reference": "STD-OPS-FNB-35K-20260320150618"
+  },
+  "payment_config": {
+    "timestamp": "2026-03-20T13:06:18.074714+00:00",
+    "kore_id": "KORE-TXN-35K-STD-FNB-78154C0F",
+    "uetr": "1ff14815-008f-436e-856b-9505977043b7",
+    "provider_reference": "STD-OPS-FNB-35K-20260320150618",
+    "source_account": {
+      "name": "Kore Operations 1 - Standard Bank",
+      "account_type": "OPERATIONAL",
+      "account_number": "000411071",
+      "branch_code": "051001",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_bic": "SBZAZAJJ",
+      "account_holder": "Kore Collective Pty Ltd",
+      "currency": "ZAR",
+      "kore_id": "KORE-OPS-1-STD",
+      "vault_id": "STD-OPS-1-VAULT"
+    },
+    "beneficiary": {
+      "name": "Ambient Morrison Connect",
+      "account_type": "CHEQUES",
+      "account_number": "63137403232",
+      "branch_code": "250655",
+      "bank_name": "First National Bank",
+      "swift_bic": "FIRNZAJJ",
+      "currency": "ZAR"
+    },
+    "payment_details": {
+      "amount": 35000.0,
+      "currency": "ZAR",
+      "settlement_type": "T+0",
+      "payment_method": "DOMESTIC_EFT",
+      "payment_rail": "PASA_EFT_SAMEDAY",
+      "settlement_rail": "SARB_SAMOS_RTGS",
+      "reference": "GoLive Autonomous Payment - R35K",
+      "purpose": "Operational Transfer",
+      "debit_method": "BANK_API_ACH_DEBIT"
+    },
+    "orchestration": {
+      "orchestrator": "GOLIVE_AUTONOMOUS",
+      "mode": "PRODUCTION",
+      "autonomous_approval": true,
+      "flash_settle": true,
+      "t0_settlement": true,
+      "blockchain_anchoring": true,
+      "escrow_enabled": true
+    },
+    "security": {
+      "mtls_enabled": true,
+      "lick_auth": true,
+      "quantum_handshake": true,
+      "uv_visibility": true
+    }
+  },
+  "workflow_results": {
+    "debit": {
+      "status": "EXECUTED",
+      "account": "000411071",
+      "amount": 35000.0,
+      "currency": "ZAR",
+      "debit_method": "BANK_API_ACH_DEBIT",
+      "timestamp": "2026-03-20T13:06:55.878651+00:00",
+      "transaction_ref": "STD-OPS-FNB-35K-20260320150618"
+    },
+    "settlement": {
+      "status": "SETTLED",
+      "settlement_type": "T+0_RTGS",
+      "rail": "SARB_SAMOS",
+      "timestamp": "2026-03-20T13:06:55.879650+00:00",
+      "settlement_id": "SAMOS-6D2B9170236846D9"
+    },
+    "credit": {
+      "status": "CREDITED",
+      "account": "63137403232",
+      "beneficiary": "Ambient Morrison Connect",
+      "bank": "First National Bank",
+      "amount": 35000.0,
+      "currency": "ZAR",
+      "timestamp": "2026-03-20T13:06:55.883647+00:00"
+    },
+    "blockchain": {
+      "status": "ANCHORED",
+      "blockchain": "KORENET_ENTERPRISE_CHAIN",
+      "block_height": 8547293,
+      "transaction_hash": "0x471eec1ec64644b7b628b5c89887167a6554f61389cb40c9b210e0c8e13dc666",
+      "timestamp": "2026-03-20T13:06:55.884644+00:00"
+    }
+  },
+  "security": {
+    "lick_signature": "3a44345b0083d466422e4313de5ad60e3048260b8d20c6bc2a281d67fd618dfa",
+    "mtls_enabled": true,
+    "quantum_handshake": true
+  },
+  "compliance": {
+    "settlement_type": "T+0",
+    "regulatory_rail": "SARB_SAMOS_RTGS",
+    "anti_fraud_checks": "PASSED",
+    "aml_screening": "PASSED"
+  }
+}

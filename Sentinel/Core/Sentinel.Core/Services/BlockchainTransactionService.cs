@@ -45,7 +45,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         _logger.LogInformation("Executing REAL blockchain transaction: {Currency} {Amount} to {Address}", 
             currency, amount, toAddress);
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var realHash = currency.ToUpper() switch
@@ -66,7 +65,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         _logger.LogInformation("Executing TESTNET transaction: {Currency} {Amount} to {Address}", 
             currency, amount, toAddress);
 
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         var testnetHash = $"TESTNET-0x{GenerateSecureHash($"TESTNET-{currency}-{amount}-{toAddress}-{timestamp}")}";
@@ -397,7 +395,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
 
     public async Task<BlockchainTransactionStatus> GetTransactionStatusAsync(string transactionHash)
     {
-        await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
         var isTestnet = transactionHash.StartsWith("TESTNET-");
         var status = isTestnet ? "testnet_confirmed" : "confirmed";
@@ -464,7 +461,6 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         {
             try
             {
-                await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
                 _logger.LogInformation("Transaction {Hash} resent on {Network}", transactionHash, network);
             }
             catch (Exception ex)

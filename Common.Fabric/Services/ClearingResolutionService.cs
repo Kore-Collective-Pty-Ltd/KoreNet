@@ -744,7 +744,6 @@ namespace Common.Fabric.Services
             string transactionReference,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var random = new Random(transactionReference.GetHashCode());
             return new TransactionDelayFactors
@@ -760,7 +759,6 @@ namespace Common.Fabric.Services
             OpsNativeResolutionInstruction instruction,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Dispatching Ops instruction {InstructionId} to {ReceivingBank}",
@@ -771,7 +769,7 @@ namespace Common.Fabric.Services
                 Success = true,
                 DispatchedAt = DateTime.UtcNow,
                 DispatchMethod = "TREASURY_OPS_QUEUE",
-                AcknowledgementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                AcknowledgementId = Guid.NewGuid().ToString()
             };
         }
 
@@ -782,7 +780,6 @@ namespace Common.Fabric.Services
             string escalationReason,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             _logger.LogInformation(
                 "CLEARING_RESOLUTION: Sending escalation notification to {Role} ({Email})",
@@ -792,7 +789,7 @@ namespace Common.Fabric.Services
             {
                 Success = true,
                 SentAt = DateTime.UtcNow,
-                MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                MessageId = Guid.NewGuid().ToString()
             };
         }
 
@@ -800,7 +797,6 @@ namespace Common.Fabric.Services
             CreditConfirmationRequest request,
             CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (!request.HasCreditAdvice && !request.HasValueDateConfirmation && !request.HasBalanceAvailabilitySignal)
             {

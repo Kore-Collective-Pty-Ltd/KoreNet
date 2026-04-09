@@ -17,7 +17,7 @@ public class TestFixture : IDisposable
     public TestFixture()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Test_{new Guid(RandomNumberGenerator.GetBytes(16))}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Test_{Guid.NewGuid()}")
             .Options;
 
         DbContext = new LedgerFinalityDbContext(options);

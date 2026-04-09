@@ -43,7 +43,7 @@ public sealed class CaseService : ICaseService
     {
         _logger.LogInformation("Creating new case for KoreId {KoreId}, Bank {Bank}", eventDto.KoreId, eventDto.Bank);
 
-        var caseId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var caseId = Guid.NewGuid();
         var routing = _routingPolicy.GetRoutingForEvent(eventDto);
 
         var caseDto = new TeamsCaseDto

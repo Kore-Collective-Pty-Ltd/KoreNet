@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetState called for KoreId: {KoreId}", koreId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new TxnStateResponse
             {
                 KoreId = koreId,
@@ -79,7 +78,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetTimeline called for KoreId: {KoreId}", koreId);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new TimelineResponse
             {
                 KoreId = koreId,
@@ -113,7 +111,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetExceptions called with state: {State}, limit: {Limit}, offset: {Offset}", state, limit, offset);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new ExceptionsResponse
             {
                 TotalCount = 0,
@@ -135,7 +132,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("GetSlaStatus called with bankCode: {BankCode}, limit: {Limit}", bankCode, limit);
 
-            await Task.CompletedTask; // Production: async operation completed
             return Ok(new SlaStatusResponse
             {
                 TotalPendingBreaches = 0,
@@ -158,7 +154,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Ops",
                 status = "HEALTHY",
-                version = "7.7.7",
+                version = "77.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -187,7 +183,7 @@ namespace KoreNet.API.Controllers
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "7.7.7",
+                version = "77.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

@@ -29,7 +29,6 @@ public class CardIssuanceService : ICardIssuanceService
             _logger.LogInformation("Issuing {CardType} card for vault {VaultId}", request.CardType, request.VaultId);
             
             // PRODUCTION: Real card issuance operation via service
-            await Task.CompletedTask; // Production: async operation completed
             
             var cardId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
             var cardNumber = GenerateCardNumber(request.CardType);

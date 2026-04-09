@@ -35,7 +35,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task ScheduleRetryAsync(string webhookId, WebhookPayload payload, RetryPolicy policy, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var retryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Scheduling retry {RetryId} for webhook {WebhookId}", retryId, webhookId);
 
             try
@@ -107,11 +107,126 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                 retryItem.AttemptCount++;
                 retryItem.LastAttemptAt = DateTime.UtcNow;
 
-                // PRODUCTION: Random data generation not allowed - requires real service integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+                if (retryItem.AttemptCount >= retryItem.MaxAttempts)
+                {
+                    await MoveToDeadLetterAsync(retryId, $"Max attempts ({retryItem.MaxAttempts}) reached", ct);
+                    return new RetryResult
+                    {
+                        Success = false,
+                        RetryId = retryId,
+                        ErrorMessage = "Max retry attempts reached; moved to dead letter queue"
+                    };
+                }
+
+                var nextDelay = CalculateNextDelay(retryItem.Policy, retryItem.AttemptCount);
+                retryItem.NextRetryAt = DateTime.UtcNow.Add(nextDelay);
+                retryItem.Status = RetryStatus.Pending;
+
+                await db.StringSetAsync(
+                    $"retry:{retryId}",
+                    JsonSerializer.Serialize(retryItem),
+                    TimeSpan.FromDays(7));
+
+                await db.SortedSetAddAsync("retry:scheduled", retryId, retryItem.NextRetryAt.Ticks);
+
+                _logger.LogInformation("Rescheduled retry {RetryId}, attempt {Attempt}/{Max}, next at {NextRetryAt}",
+                    retryId, retryItem.AttemptCount, retryItem.MaxAttempts, retryItem.NextRetryAt);
+
+                return new RetryResult
+                {
+                    Success = true,
+                    RetryId = retryId,
+                    NextRetryAt = retryItem.NextRetryAt
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process retry {RetryId}", retryId);
+                return new RetryResult
+                {
+                    Success = false,
+                    RetryId = retryId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<List<RetryItem>> GetPendingRetriesAsync(int limit, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Getting pending retries, limit: {Limit}", limit);
+
+            try
+            {
+                var db = _redis.GetDatabase();
+                var now = DateTime.UtcNow.Ticks;
+                var retryIds = await db.SortedSetRangeByScoreAsync("retry:scheduled", 0, now, take: limit);
+
+                var items = new List<RetryItem>();
+                foreach (var retryId in retryIds)
+                {
+                    var itemJson = await db.StringGetAsync($"retry:{retryId}");
+                    if (itemJson.HasValue)
+                    {
+                        var item = JsonSerializer.Deserialize<RetryItem>(itemJson!);
+                        if (item != null)
+                            items.Add(item);
+                    }
+                }
+
+                return items;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get pending retries");
+                return new List<RetryItem>();
+            }
+        }
+
+        public async Task<RetryResult> CancelRetryAsync(string retryId, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Cancelling retry {RetryId}", retryId);
+
+            try
+            {
+                var db = _redis.GetDatabase();
+                var retryJson = await db.StringGetAsync($"retry:{retryId}");
+
+                if (!retryJson.HasValue)
+                {
+                    return new RetryResult
+                    {
+                        Success = false,
+                        RetryId = retryId,
+                        ErrorMessage = "Retry item not found"
+                    };
+                }
+
+                var retryItem = JsonSerializer.Deserialize<RetryItem>(retryJson!);
+                if (retryItem != null)
+                {
+                    retryItem.Status = RetryStatus.Cancelled;
+                    await db.StringSetAsync($"retry:{retryId}", JsonSerializer.Serialize(retryItem), TimeSpan.FromDays(1));
+                }
+
+                await db.SortedSetRemoveAsync("retry:scheduled", retryId);
+
+                return new RetryResult { Success = true, RetryId = retryId };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cancel retry {RetryId}", retryId);
+                return new RetryResult
+                {
+                    Success = false,
+                    RetryId = retryId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<DeadLetterResult> MoveToDeadLetterAsync(string retryId, string reason, CancellationToken ct = default)
+        {
+            var deadLetterId = $"KORE-DL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Moving retry {RetryId} to dead letter queue as {DeadLetterId}", retryId, deadLetterId);
 
             try
@@ -148,6 +263,8 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     TimeSpan.FromDays(30));
 
                 await db.ListRightPushAsync("deadletter:all", deadLetterId);
+                await db.SortedSetRemoveAsync("retry:scheduled", retryId);
+                await db.KeyDeleteAsync($"retry:{retryId}");
 
                 return new DeadLetterResult
                 {

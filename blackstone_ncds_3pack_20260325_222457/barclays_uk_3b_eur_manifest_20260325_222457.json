@@ -1,0 +1,30 @@
+{
+  "ncd_number": "NCD-BLKS-20260325-E5BBF7A2",
+  "isin": "GBBLKST855272",
+  "cusip": "BLKST013187630",
+  "principal": 3000000000.0,
+  "principal_formatted": "EUR \u20ac3.00 Billion",
+  "currency": "EUR",
+  "issue_date": "25 March 2026",
+  "maturity_date": "24 March 2031",
+  "interest_rate": "3.75% per annum",
+  "holder": {
+    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "registration": "GB-BLKSTONE-001",
+    "jurisdiction": "United Kingdom",
+    "address": "40 Berkeley Square, London W1J 5AL, United Kingdom",
+    "account": "EUR:GB29NWBK60161331926819"
+  },
+  "issuer": {
+    "name": "Barclays Bank UK PLC",
+    "swift": "BARCGB22",
+    "jurisdiction": "United Kingdom",
+    "address": "1 Churchill Place, London E14 5HP, United Kingdom"
+  },
+  "security_hash": "1c832428dd624b6699d4f4d12c38873c298d2bdedf412613e9d6e470ef522fcc3b85de06f1c65e9f4ccda673cd460c32417285d8d084a18ce9453439d2b46666",
+  "doc_hash": "9af42089bb89ab8e7f0043fb005a18754d046e9625d80ca246056b18f4d5602a",
+  "euroclear_ref": "ECL-GBBLKST855272-E36C6350",
+  "clearstream_ref": "CST-GBBLKST855272-E2BA4A28",
+  "binance_ref": "BNC-BLKST013187630-63CFC414",
+  "custody_ref": "KC-CUST-EC5A42F8-189"
+}

@@ -13,7 +13,7 @@ namespace Common.Fabric.CardIssuance.Cosmos
     public abstract class CardIssuanceEventBase
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [JsonPropertyName("partitionKey")]
         public string PartitionKey { get; set; } = string.Empty;

@@ -27,11 +27,11 @@ LICK_SECRET = "kore-lick-secret-key-2024"
 
 # KoreLedger Systems (Service Layer)
 KORELEDGER_SYSTEMS = [
-    {"name": "KoreLedger.Module", "type": "Service", "version": "7.7.77.7.7", "status": "ACTIVE"},
-    {"name": "KoreLedgerService", "type": "Core", "version": "7.7.77.7.7", "status": "ACTIVE"},
-    {"name": "KoreLedgerGrpcService", "type": "gRPC", "version": "7.7.77.7.7", "status": "ACTIVE"},
-    {"name": "KoreLedgerAdapter", "type": "Adapter", "version": "7.7.77.7.7", "status": "ACTIVE"},
-    {"name": "LedgerMergeEngine", "type": "Engine", "version": "7.7.77.7.7", "status": "ACTIVE"},
+    {"name": "KoreLedger.Module", "type": "Service", "version": "77.7.7", "status": "ACTIVE"},
+    {"name": "KoreLedgerService", "type": "Core", "version": "77.7.7", "status": "ACTIVE"},
+    {"name": "KoreLedgerGrpcService", "type": "gRPC", "version": "77.7.7", "status": "ACTIVE"},
+    {"name": "KoreLedgerAdapter", "type": "Adapter", "version": "77.7.7", "status": "ACTIVE"},
+    {"name": "LedgerMergeEngine", "type": "Engine", "version": "77.7.7", "status": "ACTIVE"},
 ]
 
 # CoreLedger Systems (Database Layer)

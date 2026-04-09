@@ -150,7 +150,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
         {
             var result = new SentinelApprovalResult
             {
-                ApprovalId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ApprovalId = Guid.NewGuid().ToString(),
                 RequestedAt = DateTime.UtcNow,
                 Status = ApprovalStatus.PENDING
             };
@@ -201,7 +201,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
         {
             var result = new KillSwitchResult
             {
-                KillSwitchId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                KillSwitchId = Guid.NewGuid().ToString(),
                 TriggeredAt = DateTime.UtcNow,
                 Scope = request.Scope,
                 ScopeId = request.ScopeId
@@ -391,61 +391,52 @@ namespace Common.Fabric.CardIssuance.Sentinel
 
         private async Task<CardActivationInfo> GetCardActivationInfoAsync(string externalCardId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new CardActivationInfo();
         }
 
         private async Task<int> FreezeCardAsync(string cardId, string reason, string initiatedBy)
         {
             _logger.LogInformation("Freezing card {CardId}: {Reason}", cardId, reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 1;
         }
 
         private async Task<int> FreezeCardBindingsAsync(string cardId, string reason)
         {
             _logger.LogInformation("Freezing bindings for card {CardId}: {Reason}", cardId, reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 1;
         }
 
         private async Task<int> FreezeVaultBindingsAsync(string vaultId, string reason)
         {
             _logger.LogInformation("Freezing bindings for vault {VaultId}: {Reason}", vaultId, reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 1;
         }
 
         private async Task<int> FreezeProgramBindingsAsync(string programCode, string reason)
         {
             _logger.LogInformation("Freezing bindings for program {ProgramCode}: {Reason}", programCode, reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 1;
         }
 
         private async Task<int> FreezeAllCardsAsync(string reason, string initiatedBy)
         {
             _logger.LogWarning("GLOBAL FREEZE: Freezing all cards: {Reason}", reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 0;
         }
 
         private async Task<int> FreezeAllBindingsAsync(string reason)
         {
             _logger.LogWarning("GLOBAL FREEZE: Freezing all bindings: {Reason}", reason);
-            await Task.CompletedTask; // Production: async operation completed
             return 0;
         }
 
         private async Task<List<string>> GetCardsForVaultAsync(string vaultId)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<string>(); // Production: empty list return
         }
 
         private async Task<List<string>> GetCardsForProgramAsync(string programCode)
         {
-            await Task.CompletedTask; // Production: async operation completed
             return new List<string>(); // Production: empty list return
         }
     }
@@ -476,7 +467,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
 
     public class CardOperationContext
     {
-        public string OperationId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        public string OperationId { get; set; } = Guid.NewGuid().ToString();
         public string ExternalCardId { get; set; } = string.Empty;
         public CardOperationType OperationType { get; set; }
         public decimal TransactionAmount { get; set; }
@@ -557,7 +548,7 @@ namespace Common.Fabric.CardIssuance.Sentinel
 
     public class SentinelApprovalRequest
     {
-        public string RequestId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+        public string RequestId { get; set; } = Guid.NewGuid().ToString();
         public CardOperationContext Context { get; set; } = new();
         public bool AutoApproveIfEligible { get; set; }
         public bool IsTechnicalNudge { get; set; }

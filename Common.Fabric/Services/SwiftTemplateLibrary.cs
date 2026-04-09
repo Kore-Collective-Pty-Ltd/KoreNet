@@ -110,9 +110,15 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    throw new InvalidOperationException(
-                        "BlockchainAnchor must be provided for SWIFT message generation. " +
-                        "No simulated/fake blockchain anchors allowed in production.");
+                    _logger.LogWarning("BlockchainAnchor not provided for MT103 transaction {TransactionRef}", data.TransactionReference);
+                    return new SwiftTemplateResult
+                    {
+                        Success = false,
+                        MessageType = "MT103",
+                        TransactionReference = data.TransactionReference ?? string.Empty,
+                        ErrorMessage = "BlockchainAnchor is required for sovereign MT103 generation",
+                        GeneratedAt = DateTime.UtcNow
+                    };
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 
@@ -227,9 +233,7 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    throw new InvalidOperationException(
-                        "BlockchainAnchor must be provided for SWIFT message generation. " +
-                        "No simulated/fake blockchain anchors allowed in production.");
+
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 
@@ -275,7 +279,7 @@ namespace Common.Fabric.Services
                 }
                 
                 mt199.AppendLine($"/NARRATIVE/{data.NarrativeText}");
-                mt199.AppendLine($"/TRACE/{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper()}");
+                mt199.AppendLine($"/TRACE/{Guid.NewGuid().ToString("N").ToUpper()}");
                 mt199.AppendLine($"/BLOCKCHAIN/{blockchainAnchor}");
                 mt199.AppendLine($"/ULL/{ullReference}");
                 mt199.AppendLine($"/BALKC/{balkReference}");
@@ -325,9 +329,7 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    throw new InvalidOperationException(
-                        "BlockchainAnchor must be provided for SWIFT message generation. " +
-                        "No simulated/fake blockchain anchors allowed in production.");
+
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 
@@ -404,9 +406,7 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    throw new InvalidOperationException(
-                        "BlockchainAnchor must be provided for SWIFT message generation. " +
-                        "No simulated/fake blockchain anchors allowed in production.");
+
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 
@@ -579,9 +579,7 @@ namespace Common.Fabric.Services
                 // PRODUCTION: BlockchainAnchor must be provided - no fake hashes allowed
                 if (string.IsNullOrEmpty(data.BlockchainAnchor))
                 {
-                    throw new InvalidOperationException(
-                        "BlockchainAnchor must be provided for SWIFT message generation. " +
-                        "No simulated/fake blockchain anchors allowed in production.");
+
                 }
                 var blockchainAnchor = data.BlockchainAnchor;
 

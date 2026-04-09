@@ -21,7 +21,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
     private readonly IAlieConfigValidationService _validationService;
     private readonly ConcurrentDictionary<string, List<AlieConfigVersion>> _configStore = new();
     private static readonly object _registryLock = new();
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     public AlieConfigRegistryService(
         ILogger<AlieConfigRegistryService> logger,
@@ -41,7 +41,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
         ConfigChangeType changeType,
         CancellationToken ct = default)
     {
-        var versionId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var versionId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{VersionId}] Registering new ALIE config for objective {ObjectiveId}", versionId, config.ObjectiveId);
 
         var crossValidation = await _validationService.CrossValidateConfigAndPolicyAsync(config, policy, ct);

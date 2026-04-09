@@ -25,7 +25,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     public SentinelAutoExecutionServiceTests()
     {
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
-            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Sentinel_{new Guid(RandomNumberGenerator.GetBytes(16))}")
+            .UseInMemoryDatabase(databaseName: $"LedgerFinality_Sentinel_{Guid.NewGuid()}")
             .Options;
 
         _dbContext = new LedgerFinalityDbContext(options);
@@ -186,7 +186,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     [Fact]
     public async Task ExecuteActionAsync_ShouldThrowForNonExistentTransaction()
     {
-        var nonExistentId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var nonExistentId = Guid.NewGuid();
 
         var act = async () => await _service.ExecuteActionAsync(
             nonExistentId,
@@ -200,8 +200,8 @@ public class SentinelAutoExecutionServiceTests : IDisposable
     {
         return await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
         {
-            KoreId = $"KORE-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
-            Uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            KoreId = $"KORE-{Guid.NewGuid():N}",
+            Uetr = Guid.NewGuid().ToString(),
             AmountMinorUnits = 100000,
             Currency = "USD",
             SenderBankCode = "SENDER001",
@@ -234,7 +234,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
             Severity = 4,
             ResponsibleBankCode = "RECEIVER001",
             HasTriggeredAutoEscalation = autoEscalationTriggered,
-            RecordHash = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+            RecordHash = Guid.NewGuid().ToString()
         };
 
         _dbContext.ViolationEvents.Add(violation);

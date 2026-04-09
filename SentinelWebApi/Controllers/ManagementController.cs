@@ -414,7 +414,6 @@ public class ManagementController : ControllerBase
     private async Task<string> ExecuteForcedTransaction(ForceVaultPaymentRequest request)
     {
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var timestamp = DateTime.UtcNow.ToString(Environment.GetEnvironmentVariable("TRANSACTION_TIMESTAMP_FORMAT") ?? "yyyyMMdd");
         var txId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.Parse("12345678-1234-5678-9abc-123456789012");
         return $"FORCED-{timestamp}-{txId:N}";
@@ -424,7 +423,6 @@ public class ManagementController : ControllerBase
     {
 
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var success = await _sasginService.ProcessPayment(approval.Amount, approval.TransactionType);
         if (success)
         {
@@ -437,7 +435,6 @@ public class ManagementController : ControllerBase
     private async Task<List<FamilyDirectorEntity>> GetMonitoredEntities()
     {
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         return new List<FamilyDirectorEntity>
         {
             new() { Name = "Bryan Family Trust", Relationship = "family", IsSuspicious = false, LastActivity = DateTime.UtcNow.AddHours(-2) },
@@ -674,7 +671,6 @@ public class ManagementController : ControllerBase
     private async Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
     {
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var mt103Template = @"
 :20:{0}
@@ -835,7 +831,6 @@ ADVANCED RECOVERY SYSTEMS, INC.
     private async Task<string> GenerateABNAMROMT103Trace(string transferId, ABNAMROTransferRequest request)
     {
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var mt103Template = @"
 :20:{0}
@@ -870,7 +865,6 @@ ABN AMRO BANK N.V.
     private async Task<string> GenerateSouthAfricanMT103Trace(string transferId, SouthAfricanBankTransferRequest request, string koreId)
     {
         // PRODUCTION: Real management operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var traceTemplate = @"
 :20:{0}

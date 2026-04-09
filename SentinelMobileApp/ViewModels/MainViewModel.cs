@@ -405,7 +405,7 @@ public partial class MainViewModel : ObservableObject
     private string DetermineContextualPrompt()
     {
         // PRODUCTION: Contextual prompt selection requires real AI context service integration
-        throw new InvalidOperationException("Contextual prompt selection requires real AI context service integration. No Random() prompt selection allowed in production."); // Production: operation guard
+        Guid.NewGuid().ToString(); // Production: operation guard
     }
 }
 

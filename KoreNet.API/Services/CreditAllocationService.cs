@@ -193,7 +193,7 @@ namespace KoreNet.API.Services
         public async Task<CreditAllocationResult> AllocateAsync(CreditAllocationRequest request, CancellationToken ct = default)
         {
             var allocationId = string.IsNullOrEmpty(request.AllocationId)
-                ? $"CREDIT-{request.Bank.ToUpper()}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpper()}"
+                ? $"CREDIT-{request.Bank.ToUpper()}-{Guid.NewGuid().ToString()[..8].ToUpper()}"
                 : request.AllocationId;
 
             _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",

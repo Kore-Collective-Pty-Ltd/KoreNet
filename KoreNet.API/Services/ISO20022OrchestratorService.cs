@@ -204,7 +204,6 @@ namespace KoreNet.API.Services
 
         public async Task<string> GeneratePain001XmlAsync(ISO20022PaymentRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var document = new Pain001Document
             {
@@ -275,7 +274,6 @@ namespace KoreNet.API.Services
 
         public async Task<string> GeneratePacs008XmlAsync(ISO20022PaymentRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var document = new Pacs008Document
             {

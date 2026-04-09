@@ -17,7 +17,7 @@ app:
 # API Gateway Configuration
 apiGateway:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenet/api-gateway
     tag: "2024.1"
@@ -64,7 +64,7 @@ microservices:
   # Authentication Service
   auth:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/auth-service
       tag: "2024.1"
@@ -92,7 +92,7 @@ microservices:
   # Payment Processing Service
   payment:
     enabled: true
-    replicaCount: 5
+    replicaCount: 1
     image:
       repository: korenet/payment-service
       tag: "2024.1"
@@ -125,7 +125,7 @@ microservices:
   # Settlement Engine
   settlement:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/settlement-engine
       tag: "2024.1"
@@ -150,7 +150,7 @@ microservices:
   # Compliance Service
   compliance:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/compliance-service
       tag: "2024.1"
@@ -173,7 +173,7 @@ microservices:
   # Audit Service
   audit:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/audit-service
       tag: "2024.1"
@@ -190,7 +190,7 @@ microservices:
   # Notification Service
   notification:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/notification-service
       tag: "2024.1"
@@ -207,7 +207,7 @@ microservices:
   # Risk Management Service
   risk:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/risk-service
       tag: "2024.1"
@@ -224,7 +224,7 @@ microservices:
   # Reporting Service
   reporting:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/reporting-service
       tag: "2024.1"
@@ -241,7 +241,7 @@ microservices:
   # Configuration Service
   config:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/config-service
       tag: "2024.1"
@@ -258,7 +258,7 @@ microservices:
   # Health Check Service
   health:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/health-service
       tag: "2024.1"
@@ -275,7 +275,7 @@ microservices:
   # Escrow Service - Multi-stage escrow pipeline (8-step)
   escrow:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/escrow-service
       tag: "2024.1"
@@ -305,7 +305,7 @@ microservices:
   # Vault Service - KoreVault secure asset management
   vault:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/vault-service
       tag: "2024.1"
@@ -338,7 +338,7 @@ microservices:
   # Ledger Service - Universal Liquidity Ledger posting engine
   ledger:
     enabled: true
-    replicaCount: 5
+    replicaCount: 1
     image:
       repository: korenet/ledger-service
       tag: "2024.1"
@@ -371,7 +371,7 @@ microservices:
   # Sentinel Service - Real-time monitoring and enforcement
   sentinel:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/sentinel-service
       tag: "2024.1"
@@ -401,7 +401,7 @@ microservices:
   # ULL Service - Universal Liquidity Ledger broadcast
   ull:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/ull-service
       tag: "2024.1"
@@ -429,7 +429,7 @@ microservices:
   # Genesis Service - System initialization and rerun orchestration
   genesis:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/genesis-service
       tag: "2024.1"
@@ -454,7 +454,7 @@ microservices:
   # Reconciliation Service - Nostro/Vostro and payment reconciliation
   reconciliation:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/reconciliation-service
       tag: "2024.1"
@@ -482,7 +482,7 @@ microservices:
   # Fabric Data Service - gRPC data layer
   fabric:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/fabric-data
       tag: "2024.1"
@@ -512,7 +512,7 @@ microservices:
   # Nostro Service - Correspondent banking and nostro account management
   nostro:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/nostro-service
       tag: "2024.1"
@@ -535,7 +535,7 @@ microservices:
   # Treasury Service - Treasury operations and fund management
   treasury:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/treasury-service
       tag: "2024.1"
@@ -558,7 +558,7 @@ microservices:
   # KIP Service - KoreNet Instruction Pack documentation
   kip:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/kip-service
       tag: "2024.1"
@@ -575,7 +575,7 @@ microservices:
   # Orchestrator Service - Central workflow orchestration
   orchestrator:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/orchestrator-service
       tag: "2024.1"
@@ -600,7 +600,7 @@ microservices:
   # Crypto Service - Blockchain and cryptocurrency operations
   crypto:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/crypto-service
       tag: "2024.1"
@@ -628,7 +628,7 @@ microservices:
   # LICK Service - Ledger Integrity Cryptographic Key authentication
   lick:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/lick-service
       tag: "2024.1"
@@ -656,7 +656,7 @@ microservices:
   # Cards Service - Card issuance, tokenization, and management
   cards:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/cards-service
       tag: "2024.1"
@@ -684,7 +684,7 @@ microservices:
   # Bonds Service - Bond lifecycle management
   bonds:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/bonds-service
       tag: "2024.1"
@@ -701,7 +701,7 @@ microservices:
   # OmniView Service - Unified monitoring dashboard
   omniview:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/omniview-service
       tag: "2024.1"
@@ -718,7 +718,7 @@ microservices:
   # SWIFT Service - SWIFT messaging and GPI tracking
   swift:
     enabled: true
-    replicaCount: 3
+    replicaCount: 1
     image:
       repository: korenet/swift-service
       tag: "2024.1"
@@ -743,7 +743,7 @@ microservices:
   # Forensics Service - Transaction forensics and audit trails
   forensics:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/forensics-service
       tag: "2024.1"
@@ -760,7 +760,7 @@ microservices:
   # Visibility Service - UV visibility pipeline (5-stage)
   visibility:
     enabled: true
-    replicaCount: 2
+    replicaCount: 1
     image:
       repository: korenet/visibility-service
       tag: "2024.1"
@@ -969,7 +969,7 @@ ingress:
   nginx:
     enabled: true
     controller:
-      replicaCount: 3
+      replicaCount: 1
       resources:
         limits:
           cpu: 1000m

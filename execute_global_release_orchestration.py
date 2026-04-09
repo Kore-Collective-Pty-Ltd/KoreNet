@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Global Release Orchestration Execution Script
-KoreNet Omega Ultra v7.7.7
+KoreNet Omega Ultra v77.7.7
 
 Executes comprehensive global release and account orchestration with:
 - Global force release and global force final release
@@ -119,6 +119,13 @@ GFO_OPERATIONS = [
 
 
 @dataclass
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 class LickSignature:
     """LICK signature result"""
     variant: str
@@ -738,7 +745,7 @@ class GlobalReleaseOrchestrator:
 
 def main():
     """Main execution function"""
-    logger.info("KoreNet Global Release Orchestration v7.7.7")
+    logger.info("KoreNet Global Release Orchestration v77.7.7")
     logger.info("=" * 80)
     
     # Initialize orchestrator

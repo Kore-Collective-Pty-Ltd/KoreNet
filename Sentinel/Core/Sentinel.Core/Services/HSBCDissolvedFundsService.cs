@@ -68,7 +68,6 @@ public class HSBCDissolvedFundsService : IHSBCDissolvedFundsService
     public async Task<string> GenerateDissolvedFundsReport(string fundType, decimal amount)
     {
         // PRODUCTION: Real HSBC dissolved funds operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         
@@ -107,7 +106,6 @@ Timestamp: {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}
     public async Task<DissolvedFundsAuditTrail> CreateAuditTrail(string fundType, decimal amount)
     {
         // PRODUCTION: Real HSBC dissolved funds operation via service
-        await Task.CompletedTask; // Production: async operation completed
         
         return new DissolvedFundsAuditTrail
         {

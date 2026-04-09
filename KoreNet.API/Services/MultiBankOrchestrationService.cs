@@ -262,7 +262,6 @@ namespace KoreNet.API.Services
         private async Task<MultiBankPaymentResult> ExecuteBankPaymentAsync(string bankCode, BankPaymentRequest request)
         {
             _logger.LogInformation("Executing bank payment via {BankCode} for {Amount} {Currency}", bankCode, request.Amount, request.Currency);
-            await Task.CompletedTask; // Production: async operation completed
             return new MultiBankPaymentResult
             {
                 Success = true,

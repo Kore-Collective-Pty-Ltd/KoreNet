@@ -194,7 +194,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = isHealthy,
-                Version = "7.7.7",
+                Version = "77.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -205,7 +205,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = false,
-                Version = "7.7.7",
+                Version = "77.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -317,7 +317,6 @@ public static class Fabric
     {
         public async Task<HealthCheckResponse> HealthCheckAsync(Empty request)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
             return new HealthCheckResponse { IsHealthy = true };
         }
     }

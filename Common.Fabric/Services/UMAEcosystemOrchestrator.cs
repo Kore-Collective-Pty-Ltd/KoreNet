@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// UMA Ecosystem Orchestrator - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// Provides deep cross-integration of UMA (Universal Money Address) protocol with:
     /// - ComprehensiveSettlementOrchestrator for global deal processing
@@ -110,7 +110,7 @@ namespace Common.Fabric.Services
             _crossModuleService = crossModuleService;
 
             _logger.LogInformation(
-                "UMAEcosystemOrchestrator initialized - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military v7.7.7");
+                "UMAEcosystemOrchestrator initialized - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military v77.7.7");
         }
 
         #region UMA-Enhanced Settlement Operations
@@ -120,7 +120,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("SETTLE");
-            var settlementId = $"UMA-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var settlementId = $"UMA-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Processing UMA settlement {SettlementId} from {SenderUma} to {ReceiverUma}, TraceId: {TraceId}",
@@ -301,7 +301,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("TREASURY");
-            var bookingId = $"UMA-TREAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var bookingId = $"UMA-TREAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Processing UMA treasury booking {BookingId} for {UmaAddress}, TraceId: {TraceId}",
@@ -326,7 +326,7 @@ namespace Common.Fabric.Services
                 var treasuryRequest = new TreasuryBookingPostRequest
                 {
                     KoreId = request.KoreId ?? beneficiaryResult.KoreId,
-                    Uetr = request.Uetr ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    Uetr = request.Uetr ?? Guid.NewGuid().ToString(),
                     Amount = request.Amount,
                     Currency = request.Currency,
                     BeneficiaryName = beneficiaryResult.BeneficiaryName,
@@ -452,7 +452,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var traceId = GenerateTraceId("ESCROW");
-            var escrowId = $"UMA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            var escrowId = $"UMA-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
 
             _logger.LogInformation(
                 "Creating UMA escrow {EscrowId} for {BeneficiaryUma}, TraceId: {TraceId}",
@@ -678,7 +678,7 @@ namespace Common.Fabric.Services
                 {
                     eventType = eventData.EventType,
                     source = "UMAEcosystemOrchestrator",
-                    version = "7.7.7",
+                    version = "77.7.7",
                     traceId,
                     timestamp = DateTime.UtcNow,
                     data = eventData,
@@ -777,7 +777,7 @@ namespace Common.Fabric.Services
                 {
                     Success = true,
                     IsHealthy = umaHealth.IsHealthy,
-                    Version = "7.7.7",
+                    Version = "77.7.7",
                     TotalModules = EcosystemModules.Count,
                     HealthyModules = moduleHealth.Count(h => h.IsHealthy),
                     UnhealthyModules = moduleHealth.Count(h => !h.IsHealthy),
@@ -832,7 +832,7 @@ namespace Common.Fabric.Services
                 {
                     Success = true,
                     State = "GENESIS_CELESTIAL_QUANTUM_STATE_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY",
-                    Version = "7.7.7",
+                    Version = "77.7.7",
                     IsInitialized = true,
                     GenesisState = new GenesisState
                     {
@@ -910,7 +910,7 @@ namespace Common.Fabric.Services
                 await _auditTrail.LogAsync("UMA.GenesisQuantumStateInitialized", new
                 {
                     state = "GENESIS_CELESTIAL_QUANTUM_STATE_ORCHESTRATED_INFINITE_GRANDMASTER_WORLD_EXPERT_MILITARY",
-                    version = "7.7.7",
+                    version = "77.7.7",
                     traceId,
                     timestamp = DateTime.UtcNow
                 });
@@ -935,7 +935,7 @@ namespace Common.Fabric.Services
 
         private static string GenerateTraceId(string prefix)
         {
-            return $"UMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..48].ToUpper();
+            return $"UMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid():N}"[..48].ToUpper();
         }
 
         private static string GenerateGenesisHash()

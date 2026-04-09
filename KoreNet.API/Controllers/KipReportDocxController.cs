@@ -107,7 +107,7 @@ public class KipReportDocxController : ControllerBase
             {
                 ready = true,
                 service = "KipReportDocx",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -127,7 +127,7 @@ public class KipReportDocxController : ControllerBase
             return Ok(new
             {
                 service = "KipReportDocx",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

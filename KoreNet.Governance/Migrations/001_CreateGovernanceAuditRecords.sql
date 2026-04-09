@@ -1,7 +1,7 @@
 -- KoreNet Governance Audit Records Table
 -- Target: Azure Database for PostgreSQL
 -- Migration: 001_CreateGovernanceAuditRecords
--- Version: 10.7.7
+-- Version: 77.7.7
 
 CREATE TABLE IF NOT EXISTS governance_audit_records (
     id                          BIGSERIAL PRIMARY KEY,

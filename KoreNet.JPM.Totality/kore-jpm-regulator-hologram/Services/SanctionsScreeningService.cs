@@ -51,7 +51,6 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             try
             {
                 // PRODUCTION: Real sanctions screening via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 var result = new SanctionsScreeningResult
                 {
@@ -102,7 +101,6 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             try
             {
                 // PRODUCTION: Real sanctions screening via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 var matches = new List<SanctionsMatch>();
                 var isSanctioned = SanctionedEntities.Exists(e => 
@@ -172,7 +170,6 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             try
             {
                 // PRODUCTION: Real sanctions screening via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 var isSanctioned = SanctionedCountries.Contains(countryCode.ToUpperInvariant());
                 var matches = new List<SanctionsMatch>();
@@ -247,7 +244,6 @@ namespace KoreNet.JPM.RegulatorHologram.Services
             try
             {
                 // PRODUCTION: Real sanctions screening via service
-                await Task.CompletedTask; // Production: async operation completed
 
                 var result = new SanctionsUpdateResult
                 {

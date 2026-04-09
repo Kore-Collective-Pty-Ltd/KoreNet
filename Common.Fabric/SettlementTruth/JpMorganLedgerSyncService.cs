@@ -167,7 +167,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new JpMorganSyncResult
             {
-                SyncId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                SyncId = Guid.NewGuid().ToString(),
                 KoreId = request.KoreId,
                 Uetr = request.Uetr,
                 StartedAt = DateTime.UtcNow,
@@ -380,7 +380,7 @@ namespace Common.Fabric.SettlementTruth
 
             var result = new JpMorganReconciliationResult
             {
-                ReconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                ReconciliationId = Guid.NewGuid().ToString(),
                 KoreId = request.KoreId,
                 StartedAt = DateTime.UtcNow
             };
@@ -525,7 +525,6 @@ namespace Common.Fabric.SettlementTruth
             }
 
             result.AllVariantsAuthenticated = result.VariantResults.Values.All(v => v);
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 
@@ -557,7 +556,6 @@ namespace Common.Fabric.SettlementTruth
 
             result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
             result.OmniVisionEnabled = result.VariantResults.GetValueOrDefault("UV_OMNIVISION", false);
-            await Task.CompletedTask; // Production: async operation completed
             return result;
         }
 

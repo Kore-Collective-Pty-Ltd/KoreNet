@@ -30,7 +30,7 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/", () => Results.Ok(new
 {
     Service = "KoreNet.Sovereign.Core",
-    Version = "7.7.7",
+    Version = "77.7.7",
     Description = "Kore Nation Sovereign Financial Architecture",
     Modules = new[]
     {

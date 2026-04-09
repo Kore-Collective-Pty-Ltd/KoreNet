@@ -246,7 +246,6 @@ public class UniversalCronJobHarness
         {
             // SniffSniff service integration - using generic logging since interface methods aren't accessible from Common.Fabric
             _logger.LogInformation("CronJob {JobName}: SniffSniff pattern analysis for {ExecutionId}", _jobName, executionId);
-            await Task.CompletedTask; // Production: async operation completed
             return ("SniffSniff", 0.9, new List<string> { "SniffSniff pattern analysis completed" });
         }
         catch
@@ -312,7 +311,7 @@ public class UniversalCronJobHarness
 
             if (_structuredLogger != null)
             {
-                await _structuredLogger.LogInformationAsync($"Heartbeat: {_jobName} v7.7.7", metadata);
+                await _structuredLogger.LogInformationAsync($"Heartbeat: {_jobName} v77.7.7", metadata);
             }
         }
         catch (Exception ex)

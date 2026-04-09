@@ -1,5 +1,5 @@
 // KoreNowSwiftUniversalSettlementService.cs
-// Version 7.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
+// Version 77.7.7 - Genesis Celestial Quantum State with SWIFT Universal Settlement
 // Parallel 15 Concurrency for all operations
 
 
@@ -19,7 +19,7 @@ namespace KoreNow.Module.Services
 {
     /// <summary>
     /// KoreNow SWIFT Universal Settlement Service Interface
-    /// Version 7.7.7 - Genesis Celestial Quantum State
+    /// Version 77.7.7 - Genesis Celestial Quantum State
     /// 
     /// Provides comprehensive SWIFT universal settlement for KoreNow real-time payment operations with:
     /// - 18 Global Settlement Rails integration
@@ -60,7 +60,7 @@ namespace KoreNow.Module.Services
         private readonly string _apiUrl;
 
         private const int PARALLEL_CONCURRENCY = 15;
-        private const string VERSION = "7.7.7";
+        private const string VERSION = "77.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -228,7 +228,7 @@ namespace KoreNow.Module.Services
                 result.Success = genesisResult.Success;
                 result.SettlementId = $"SWIFT-{koreId}";
                 result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
                 result.SettledAmount = request.Amount;
                 result.SettledCurrency = request.Currency;
                 result.SettledAt = DateTime.UtcNow;
@@ -284,7 +284,7 @@ namespace KoreNow.Module.Services
                     SourceAccount = request.SourceAccount,
                     DestinationAccount = request.DestinationAccount,
                     PreferredRail = "KORE-INSTANT",
-                    UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString()
+                    UETR = Guid.NewGuid().ToString()
                 }, ct);
 
                 return new KoreNowInstantPaymentResult
@@ -1164,7 +1164,7 @@ namespace KoreNow.Module.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant()}";
+            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateTransactionHash(string koreId)

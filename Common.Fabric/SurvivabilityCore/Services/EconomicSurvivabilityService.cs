@@ -1,5 +1,5 @@
 // EconomicSurvivabilityService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 1: Economic Survivability - Provable balances, fund integrity, withdrawal solvency, economic finality
 // If the firm fails, client assets must persist
 
@@ -24,7 +24,7 @@ public class EconomicSurvivabilityService : IEconomicSurvivabilityService
     private readonly ILogger<EconomicSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
 
     public EconomicSurvivabilityService(
         ILogger<EconomicSurvivabilityService> logger,
@@ -38,7 +38,7 @@ public class EconomicSurvivabilityService : IEconomicSurvivabilityService
 
     public async Task<EconomicSurvivabilityState> AssessEconomicSurvivabilityAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting economic survivability assessment", stateId);
 
         var state = new EconomicSurvivabilityState
@@ -110,7 +110,7 @@ public class EconomicSurvivabilityService : IEconomicSurvivabilityService
         {
             discrepancies.Add(new FundDiscrepancy
             {
-                DiscrepancyId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                DiscrepancyId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                 AccountId = "RECONCILIATION",
                 ExpectedAmount = expectedFunds,
                 ActualAmount = actualFunds,
@@ -235,7 +235,7 @@ public class EconomicSurvivabilityService : IEconomicSurvivabilityService
 
     public async Task<bool> ValidateBalanceProvabilityAsync(string accountId, CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Validating balance provability for account {AccountId}", stateId, accountId);
 
         try

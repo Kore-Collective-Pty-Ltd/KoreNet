@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
 
                 var payloadHash = ComputePayloadHash(request.RawPayload);
 
-                var ackId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var ackId = Guid.NewGuid();
                 var now = DateTime.UtcNow;
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
@@ -91,7 +91,7 @@ namespace KoreNet.API.Controllers
 
                 var payloadHash = ComputePayloadHash(request.RawPayload);
 
-                var confirmationId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var confirmationId = Guid.NewGuid();
                 var now = DateTime.UtcNow;
 
                 var classificationResult = await ClassifyPaymentAsync(request.PaymentId ?? request.KoreId, ct);
@@ -131,12 +131,12 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Either PaymentId or KoreId is required" });
                 }
 
-                var visibilityId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var visibilityId = Guid.NewGuid();
                 var now = DateTime.UtcNow;
 
                 var visibilityState = DetermineVisibilityState(request);
                 var triggerArmed = !request.IsCustomerVisible;
-                var triggerId = triggerArmed ? new Guid(RandomNumberGenerator.GetBytes(16)) : (Guid?)null;
+                var triggerId = triggerArmed ? Guid.NewGuid() : (Guid?)null;
 
                 _logger.LogInformation("Posting visibility {VisibilityId} ingested for payment {PaymentId}",
                     visibilityId, request.PaymentId);
@@ -175,7 +175,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    paymentId = Guid.NewGuid().ToString(),
                     koreId = koreId,
                     currentState = "INITIATED",
                     visibilityState = "UNKNOWN",
@@ -298,7 +298,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var rerunRequestId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var rerunRequestId = Guid.NewGuid();
 
                 _logger.LogInformation("Rerun request {RerunRequestId} approved for payment {KoreId}",
                     rerunRequestId, koreId);
@@ -347,7 +347,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var lickSignatureId = new Guid(RandomNumberGenerator.GetBytes(16));
+                var lickSignatureId = Guid.NewGuid();
                 var resolvedAt = DateTime.UtcNow;
 
                 _logger.LogInformation("Trigger {TriggerId} resolved by actor {Actor}", triggerId, request.Actor);
@@ -442,7 +442,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    paymentId = Guid.NewGuid().ToString(),
                     koreId = koreId,
                     transitions = new List<object>()
                 });
@@ -470,7 +470,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    paymentId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    paymentId = Guid.NewGuid().ToString(),
                     bankAcks = new List<object>(),
                     settlements = new List<object>(),
                     visibilities = new List<object>()
@@ -602,7 +602,7 @@ namespace KoreNet.API.Controllers
         {
             if (string.IsNullOrEmpty(rawPayload))
             {
-                return $"EMPTY-{new Guid(RandomNumberGenerator.GetBytes(16)):N}";
+                return $"EMPTY-{Guid.NewGuid():N}";
             }
 
             using var sha256 = SHA256.Create();
@@ -679,15 +679,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "PostSettlement", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "PostSettlement", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "PostSettlement", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "PostSettlement", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "PostSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "PostSettlement", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

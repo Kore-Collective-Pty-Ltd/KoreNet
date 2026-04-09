@@ -24,7 +24,7 @@ public class StateTransitionEngineTests
     public StateTransitionEngineTests()
     {
         var options = new DbContextOptionsBuilder<SentinelDbContext>()
-            .UseInMemoryDatabase(databaseName: new Guid(RandomNumberGenerator.GetBytes(16)).ToString())
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
         _dbContext = new SentinelDbContext(options);
@@ -80,7 +80,7 @@ public class StateTransitionEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-TEST-001",
             Amount = 1000m,
             Currency = "USD",
@@ -108,7 +108,7 @@ public class StateTransitionEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-TEST-002",
             Amount = 1000m,
             Currency = "USD",
@@ -116,7 +116,7 @@ public class StateTransitionEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrelationId = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -125,7 +125,7 @@ public class StateTransitionEngineTests
         // Add qualifying evidence (BANK_ACK for SUBMITTED → BANK_ACCEPTED)
         var evidence = new ExternalObservation
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transaction.Id,
             EvidenceType = EvidenceType.BANK_ACK,
             Source = EvidenceSource.BANK_FEED,
@@ -152,7 +152,7 @@ public class StateTransitionEngineTests
     public async Task EvaluateTransactionAsync_TransactionNotFound_ReturnsError()
     {
         // Act
-        var result = await _engine.EvaluateTransactionAsync(new Guid(RandomNumberGenerator.GetBytes(16)));
+        var result = await _engine.EvaluateTransactionAsync(Guid.NewGuid());
 
         // Assert
         result.TransitionOccurred.Should().BeFalse();
@@ -181,7 +181,7 @@ public class StateTransitionEngineTests
         // Arrange
         var transaction = new SentinelTransaction
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             KoreId = "KORE-TEST-003",
             Amount = 1000m,
             Currency = "USD",
@@ -189,7 +189,7 @@ public class StateTransitionEngineTests
             Direction = TransactionDirection.OUT,
             CurrentState = TransactionState.SUBMITTED,
             StateVersion = 1,
-            CorrelationId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            CorrelationId = Guid.NewGuid(),
             CreatedAt = DateTime.UtcNow
         };
 

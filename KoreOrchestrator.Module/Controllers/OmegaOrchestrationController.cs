@@ -21,7 +21,7 @@ namespace KoreOrchestrator.Module.Controllers;
 /// - Run 2 times sequentially first (warmup)
 /// - Then run 100 times in parallel with 10 concurrency
 /// 
-/// Version: 7.7.7 Omega-Omega-Prime-Infinity+++
+/// Version: 77.7.7 Omega-Omega-Prime-Infinity+++
 /// </summary>
 [ApiController]
 [Route("api/omega-orchestration")]
@@ -452,7 +452,7 @@ public class OmegaOrchestrationController : ControllerBase
         {
             status = "healthy",
             service = "OmegaOmegaPrimeInfinityOrchestration",
-            version = "7.7.7",
+            version = "77.7.7",
             tier = "Omega-Omega-Prime-Infinity+++",
             timestamp = DateTime.UtcNow,
             capabilities = new

@@ -340,8 +340,38 @@ public class ServiceBusEventBus : IEventBus
 
 public class ServiceBusOptions
 {
+    /// <summary>
+    /// Azure Service Bus connection string (REQUIRED in production).
+    /// </summary>
     public string? ConnectionString { get; set; }
+    
+    /// <summary>
+    /// Enable message encryption (default: true, REQUIRED in production).
+    /// </summary>
     public bool EnableEncryption { get; set; } = true;
+    
+    /// <summary>
+    /// Maximum concurrent message processing calls per processor.
+    /// </summary>
     public int MaxConcurrentCalls { get; set; } = 10;
+    
+    /// <summary>
+    /// Number of messages to prefetch for improved throughput.
+    /// </summary>
     public int PrefetchCount { get; set; } = 20;
+    
+    /// <summary>
+    /// Auto-create topics if they don't exist (Azure requires admin permissions).
+    /// </summary>
+    public bool AutoCreateTopics { get; set; } = false;
+    
+    /// <summary>
+    /// Topics to subscribe to on startup. Empty = no automatic subscriptions.
+    /// </summary>
+    public List<string> SubscribeOnStartup { get; set; } = new();
+    
+    /// <summary>
+    /// Enable all KoreNet event topics (bank messaging, Teams, agent sync, ledgers).
+    /// </summary>
+    public bool EnableAllTopics { get; set; } = true;
 }

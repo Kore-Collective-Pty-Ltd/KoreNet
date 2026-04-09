@@ -2885,7 +2885,7 @@ class TestSWIFTConnector:
             sender_bic="SBZAZAJJ",
             beneficiary_name="Test UK Beneficiary",
             beneficiary_account="GB29NWBK60161331926819",
-            beneficiary_bic="BARCGB22",
+            beneficiary_bic="NWBKGB2L",
             amount=1000.00,
             currency="GBP",
             rail_type=BankingRailType.SWIFT_MT103,
@@ -77387,6 +77387,7 @@ class TestAgentFleetManager:
         assert result["status"] == "INITIALIZED"
         assert result["all_agents_wired"] is True
         assert result["all_autonomous"] is True
+        assert result["bots_deployed"] == result["agents_deployed"]
 
     def test_fleet_marketing_agent(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -77403,6 +77404,7 @@ class TestAgentFleetManager:
         bot = fleet.get_marketing_bot()
         assert bot is not None
         assert bot["bot_type"] == "MARKETING"
+        assert bot["platform"] == "COPILOT_STUDIO"
 
     def test_fleet_create_campaign(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -77422,6 +77424,42 @@ class TestAgentFleetManager:
         dash = fleet.get_dashboard()
         assert dash["marketing_agent_active"] is True
         assert dash["marketing_bot_active"] is True
+
+    def test_build_copilot_studio_agent_definitions(self):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        definitions = afb._build_copilot_studio_agent_definitions()
+        assert len(definitions) == len({agent_type for _, agent_type, _, _ in afb.AGENT_DEFINITIONS})
+        for name, agent_type, platform, description in definitions:
+            assert name.startswith("KoreNet ")
+            assert agent_type
+            assert platform == "COPILOT_STUDIO"
+            assert "Copilot Studio agent for" in description
+
+    def test_build_copilot_studio_agent_definitions_empty(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [])
+        assert afb._build_copilot_studio_agent_definitions() == []
+
+    def test_build_copilot_studio_agent_definitions_duplicate_type(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [
+            ("Agent A", "DUPLICATE", "role_a", ["cap_a"]),
+            ("Agent B", "DUPLICATE", "role_b", ["cap_b"]),
+        ])
+        with pytest.raises(ValueError, match="Duplicate agent type"):
+            afb._build_copilot_studio_agent_definitions()
+
+    def test_fleet_init_raises_when_mapping_missing(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [
+            ("Agent A", "UNMAPPED_TYPE", "role_a", ["cap_a"]),
+        ])
+        monkeypatch.setattr(afb, "BOT_DEFINITIONS", [
+            ("Other Agent", "OTHER_TYPE", "COPILOT_STUDIO", "desc"),
+        ])
+        fleet = afb.AgentFleetManager()
+        with pytest.raises(ValueError, match="No Copilot Studio agent mapping found for agent type: UNMAPPED_TYPE"):
+            fleet.initialize()
 
 
 # ===================================================================
@@ -146800,6 +146838,7 @@ class TestAgentFleetManager:
         assert result["status"] == "INITIALIZED"
         assert result["all_agents_wired"] is True
         assert result["all_autonomous"] is True
+        assert result["bots_deployed"] == result["agents_deployed"]
 
     def test_fleet_marketing_agent(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -146816,6 +146855,7 @@ class TestAgentFleetManager:
         bot = fleet.get_marketing_bot()
         assert bot is not None
         assert bot["bot_type"] == "MARKETING"
+        assert bot["platform"] == "COPILOT_STUDIO"
 
     def test_fleet_create_campaign(self):
         from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
@@ -146835,6 +146875,42 @@ class TestAgentFleetManager:
         dash = fleet.get_dashboard()
         assert dash["marketing_agent_active"] is True
         assert dash["marketing_bot_active"] is True
+
+    def test_build_copilot_studio_agent_definitions(self):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        definitions = afb._build_copilot_studio_agent_definitions()
+        assert len(definitions) == len({agent_type for _, agent_type, _, _ in afb.AGENT_DEFINITIONS})
+        for name, agent_type, platform, description in definitions:
+            assert name.startswith("KoreNet ")
+            assert agent_type
+            assert platform == "COPILOT_STUDIO"
+            assert "Copilot Studio agent for" in description
+
+    def test_build_copilot_studio_agent_definitions_empty(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [])
+        assert afb._build_copilot_studio_agent_definitions() == []
+
+    def test_build_copilot_studio_agent_definitions_duplicate_type(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [
+            ("Agent A", "DUPLICATE", "role_a", ["cap_a"]),
+            ("Agent B", "DUPLICATE", "role_b", ["cap_b"]),
+        ])
+        with pytest.raises(ValueError, match="Duplicate agent type"):
+            afb._build_copilot_studio_agent_definitions()
+
+    def test_fleet_init_raises_when_mapping_missing(self, monkeypatch):
+        from korenet_infrastructure.sovereign import agent_fleet_bots as afb
+        monkeypatch.setattr(afb, "AGENT_DEFINITIONS", [
+            ("Agent A", "UNMAPPED_TYPE", "role_a", ["cap_a"]),
+        ])
+        monkeypatch.setattr(afb, "BOT_DEFINITIONS", [
+            ("Other Agent", "OTHER_TYPE", "COPILOT_STUDIO", "desc"),
+        ])
+        fleet = afb.AgentFleetManager()
+        with pytest.raises(ValueError, match="No Copilot Studio agent mapping found for agent type: UNMAPPED_TYPE"):
+            fleet.initialize()
 
 
 # ===================================================================

@@ -1,5 +1,5 @@
 FROM golang:1.21-alpine AS builder
-LABEL version="7.7.7"
+LABEL version="77.7.7"
 
 WORKDIR /app
 

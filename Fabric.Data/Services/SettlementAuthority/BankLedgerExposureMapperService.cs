@@ -58,8 +58,8 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<ExposureResult> MapExposureAsync(ExposureInput input, CancellationToken ct = default)
         {
-            var operationId = $"BLEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
-            _logger.LogInformation("BLEM_V7.7.7: Mapping exposure - EventId={EventId}, Bank={Bank}", input.EventId, input.BankName);
+            var operationId = $"BLEM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
+            _logger.LogInformation("BLEM_V77.7.7: Mapping exposure - EventId={EventId}, Bank={Bank}", input.EventId, input.BankName);
 
             try
             {
@@ -69,8 +69,8 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 var exposure = new SettlementAuthorityLedgerExposureEntity
                 {
-                    ExposureId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                    EventId = input.EventId ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ExposureId = Guid.NewGuid().ToString(),
+                    EventId = input.EventId ?? Guid.NewGuid().ToString(),
                     KoreId = input.KoreId ?? _koreIdService.GenerateSettlementKoreId(),
                     UETR = input.UETR,
                     BankName = input.BankName ?? "UNKNOWN",
@@ -88,7 +88,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     ContradictionDetails = GenerateContradictionDetails(input.BankNarrative, contradictionIndex),
                     IsExposureActive = true,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "BLEM_V7.7.7"
+                    CreatedBy = "BLEM_V77.7.7"
                 };
                 exposure.ExposureHash = ComputeHash($"{exposure.ExposureId}|{exposure.EventId}|{exposure.TrapState}|{DateTime.UtcNow:O}");
 
@@ -100,7 +100,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "BLEM_V7.7.7: Failed to map exposure");
+                _logger.LogError(ex, "BLEM_V77.7.7: Failed to map exposure");
                 return new ExposureResult { OperationId = operationId, Success = false, Error = ex.Message };
             }
         }
@@ -130,7 +130,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                 var exposures = await _dbContext.SettlementAuthorityLedgerExposures.Where(e => e.EventId == eventId).ToListAsync(ct);
                 var report = new ExposureReport
                 {
-                    ReportId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                    ReportId = Guid.NewGuid().ToString(),
                     EventId = eventId,
                     GeneratedAt = DateTime.UtcNow,
                     TotalExposures = exposures.Count,

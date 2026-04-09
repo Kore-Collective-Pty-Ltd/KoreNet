@@ -98,7 +98,6 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed
             
             var keyId = $"QKD-{DateTime.UtcNow:yyyyMMddHHmmss}";
             return new QuantumLayerResult
@@ -132,7 +131,6 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed
             
             return new QuantumLayerResult
             {
@@ -165,7 +163,6 @@ public class QuantumIntegrationService : IQuantumIntegrationService
     {
         try
         {
-            await Task.CompletedTask; // Production: async operation completed
             
             return new QuantumLayerResult
             {

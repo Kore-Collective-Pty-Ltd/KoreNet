@@ -9,7 +9,7 @@ namespace KoreNet.Recognition.Models
     /// <summary>
     /// Epoch identifier for operational artefacts.
     /// References the genesis state of the recognition engine.
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// </summary>
     public class EpochIdentifier
     {
@@ -28,7 +28,7 @@ namespace KoreNet.Recognition.Models
         public static EpochIdentifier Generate()
         {
             var timestamp = DateTime.UtcNow;
-            var epochId = $"EPOCH-{timestamp:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper()}";
+            var epochId = $"EPOCH-{timestamp:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
             var genesisHash = ComputeGenesisHash(epochId, timestamp);
 
             return new EpochIdentifier

@@ -292,7 +292,7 @@ namespace Common.Fabric.GBCC
 
         // PRODUCTION ENFORCEMENT: GBCC LICK HMAC key must be configured - no default key allowed
         private static readonly string LICK_HMAC_KEY = Environment.GetEnvironmentVariable("GBCC_LICK_HMAC_KEY") 
-            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GBCC_LICK_HMAC_KEY environment variable must be configured. No default key allowed."); // Production: operation guard
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GBCC_LICK_HMAC_KEY environment variable must be configured."); // Production: operation guard
 
         public GBCCOperationalDashboardService(
             ILogger<GBCCOperationalDashboardService> logger,

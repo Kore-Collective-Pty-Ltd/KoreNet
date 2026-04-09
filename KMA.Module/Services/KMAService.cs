@@ -15,7 +15,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// KMA (Kore Money Access) Service Implementation
     /// Universal Money Address System for KoreNet - Similar to UMA.me
-    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// Version: 77.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class KMAService : IKMAService
     {
@@ -29,7 +29,7 @@ namespace KMA.Module.Services
         private readonly ICryptoConversionService _cryptoConversion;
 
         private const string KMA_DOMAIN = "kma.korenet.cloud";
-        private const string KMA_VERSION = "7.7.7";
+        private const string KMA_VERSION = "77.7.7";
 
         // Supported currencies
         private static readonly List<string> SupportedFiatCurrencies = new()
@@ -371,7 +371,7 @@ namespace KMA.Module.Services
 
                 // Execute based on source type
                 string transactionHash = string.Empty;
-                string uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                string uetr = Guid.NewGuid().ToString();
                 decimal fee = CalculateFee(request.Amount, request.Currency, request.PreferredSettlementMethod);
 
                 if (sourceType == "Infinity" && usedInfinityPull)
@@ -900,18 +900,18 @@ namespace KMA.Module.Services
 
         private string GenerateTraceId(string prefix)
         {
-            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
         }
 
         private string GenerateTransferId()
         {
-            return $"KMA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..36].ToUpper();
+            return $"KMA-TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36].ToUpper();
         }
 
         private string GenerateKoreId(string typeCode)
         {
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper();
+            var guid = Guid.NewGuid().ToString("N").ToUpper();
             return $"{date}{typeCode}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
         }
 

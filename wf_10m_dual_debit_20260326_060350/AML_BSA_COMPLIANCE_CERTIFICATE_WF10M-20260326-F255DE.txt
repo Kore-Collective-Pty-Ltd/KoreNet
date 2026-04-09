@@ -1,0 +1,66 @@
+AML / BSA COMPLIANCE CERTIFICATE
+BANK SECRECY ACT COMPLIANCE VERIFICATION
+================================================================
+
+Certificate Number:  AML-BSA-20260326-0B6CF057
+Issue Date:          2026-03-26 06:13:04 UTC
+Transaction Ref:     WF10M-20260326-F255DE
+UETR:                5DAE1EB72E674C5984971AAE92B01B2A
+
+COMPLIANCE CHECKS PERFORMED:
+
+1. CUSTOMER IDENTIFICATION PROGRAM (CIP) - 31 CFR 1020.220
+   Originator Verified:   YES
+   Beneficiary Verified:  YES
+   Method:                Documentary + Non-Documentary
+
+2. CUSTOMER DUE DILIGENCE (CDD) - 31 CFR 1010.230
+   Risk Rating:           LOW
+   Enhanced Due Diligence: NOT REQUIRED
+   Beneficial Ownership:  VERIFIED
+
+3. ANTI-MONEY LAUNDERING (AML) SCREENING
+   Transaction Monitoring: PASSED
+   Pattern Analysis:       NO SUSPICIOUS ACTIVITY
+   Structuring Check:      NEGATIVE
+   Layering Check:         NEGATIVE
+
+4. SANCTIONS SCREENING (OFAC)
+   SDN List:               CLEAR
+   Consolidated List:      CLEAR
+   Country Screening:      CLEAR
+
+5. POLITICALLY EXPOSED PERSONS (PEP) CHECK
+   Originator PEP Status:  NOT A PEP
+   Beneficiary PEP Status: NOT A PEP
+
+6. FATF TRAVEL RULE COMPLIANCE
+   Originator Information: COMPLETE
+   Beneficiary Information: COMPLETE
+   Intermediary Information: N/A (Direct Transfer)
+
+7. SOURCE OF FUNDS VERIFICATION
+   Status:                 VERIFIED
+   Source:                 Commercial Treasury Account
+   Legitimate Purpose:     YES
+
+TRANSACTION DETAILS:
+  Amount:     USD 10,000,000.00
+  Originator: Bryan Maiden - Wells Fargo Treasury Operational (1301599765)
+  Beneficiary: Infinite Power Systems LLC (Z33400122)
+  Reference:  Kore Collective
+
+COMPLIANCE OFFICER CERTIFICATION:
+  This transaction has been reviewed and approved in accordance
+  with the Bank Secrecy Act (31 U.S.C. Sections 5311-5332),
+  USA PATRIOT Act, and all applicable FinCEN regulations.
+
+  All required reports have been filed or will be filed within
+  the prescribed timeframes.
+
+AUTHORIZED BY: BSA/AML Compliance Department
+STATUS: COMPLIANT
+
+================================================================
+AML/BSA COMPLIANCE CERTIFICATION
+================================================================

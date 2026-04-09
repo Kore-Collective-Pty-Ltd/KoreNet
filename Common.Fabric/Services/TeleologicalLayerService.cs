@@ -124,7 +124,7 @@ namespace Common.Fabric.Services
         {
             var result = new ObjectiveFunctionResult
             {
-                EvaluationId = $"TELE-EVAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                EvaluationId = $"TELE-EVAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 EvaluatedAt = DateTime.UtcNow
             };
 
@@ -193,7 +193,7 @@ namespace Common.Fabric.Services
         {
             var result = new MetricsCollectionResult
             {
-                CollectionId = $"TELE-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                CollectionId = $"TELE-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 CollectedAt = DateTime.UtcNow,
                 MetricType = "SETTLEMENT"
             };
@@ -237,7 +237,7 @@ namespace Common.Fabric.Services
         {
             var result = new MetricsCollectionResult
             {
-                CollectionId = $"TELE-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                CollectionId = $"TELE-ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 CollectedAt = DateTime.UtcNow,
                 MetricType = "ESCALATION"
             };
@@ -282,7 +282,7 @@ namespace Common.Fabric.Services
         {
             var result = new MetricsCollectionResult
             {
-                CollectionId = $"TELE-ROUTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                CollectionId = $"TELE-ROUTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 CollectedAt = DateTime.UtcNow,
                 MetricType = "ROUTE"
             };
@@ -338,7 +338,7 @@ namespace Common.Fabric.Services
         {
             var result = new MetricsCollectionResult
             {
-                CollectionId = $"TELE-CP-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                CollectionId = $"TELE-CP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 CollectedAt = DateTime.UtcNow,
                 MetricType = "COUNTERPARTY"
             };
@@ -393,7 +393,7 @@ namespace Common.Fabric.Services
         {
             var result = new RouteOptimizationResult
             {
-                OptimizationId = $"TELE-OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                OptimizationId = $"TELE-OPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 OptimizedAt = DateTime.UtcNow
             };
 
@@ -469,7 +469,7 @@ namespace Common.Fabric.Services
         {
             var result = new SLAAdjustmentResult
             {
-                AdjustmentId = $"TELE-SLA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                AdjustmentId = $"TELE-SLA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 AdjustedAt = DateTime.UtcNow
             };
 
@@ -543,7 +543,7 @@ namespace Common.Fabric.Services
         {
             var result = new CounterpartyTrustResult
             {
-                QueryId = $"TELE-TRUST-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                QueryId = $"TELE-TRUST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 QueriedAt = DateTime.UtcNow
             };
 
@@ -586,7 +586,7 @@ namespace Common.Fabric.Services
         {
             var result = new PathologicalIntermediaryResult
             {
-                IdentificationId = $"TELE-PATH-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                IdentificationId = $"TELE-PATH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 IdentifiedAt = DateTime.UtcNow
             };
 
@@ -634,7 +634,7 @@ namespace Common.Fabric.Services
         {
             var result = new OptimizationRecommendationsResult
             {
-                RecommendationId = $"TELE-REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}",
+                RecommendationId = $"TELE-REC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                 GeneratedAt = DateTime.UtcNow
             };
 

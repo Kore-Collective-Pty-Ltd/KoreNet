@@ -1,5 +1,5 @@
 // MilitarySovereignOrchestrator.cs
-// Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+// Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 5: Military-Sovereign Orchestration with Blockchain Bridge Integration and Compliance
 // Parallel 20 Concurrency for all operations
 
@@ -45,7 +45,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     private readonly IPriorityServiceOrchestrator _priorityOrchestrator;
 
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
 
     // Blockchain Bridge Definitions - 7 supported chains with cross-chain bridges
     public static readonly IReadOnlyList<BlockchainBridgeDefinition> BlockchainBridges = new List<BlockchainBridgeDefinition>
@@ -112,7 +112,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     /// </summary>
     public async Task<MilitarySovereignHealthResult> AggregateHealthAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting Military-Sovereign health aggregation with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -178,7 +178,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     /// </summary>
     public async Task<BlockchainBridgeResult> OrchestrateBlockchainBridgesAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting blockchain bridge orchestration with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -222,7 +222,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     /// </summary>
     public async Task<ComplianceOrchestrationResult> OrchestrateComplianceAsync(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting compliance orchestration with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;
@@ -266,7 +266,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     /// </summary>
     public async Task<MilitaryCommandResult> ExecuteMilitaryCommandAsync(MilitaryCommand command, CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Executing military command: {CommandType} with priority {Priority}", koreId, command.CommandType, command.Priority);
 
         var startTime = DateTime.UtcNow;
@@ -315,7 +315,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
     /// </summary>
     public async Task<GenesisPhase5Result> ExecuteGenesisPhase5Async(CancellationToken ct = default)
     {
-        var koreId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var koreId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{KoreId}] Starting Genesis Phase 5 execution with parallel {Concurrency} concurrency", koreId, PARALLEL_CONCURRENCY);
 
         var startTime = DateTime.UtcNow;

@@ -438,8 +438,6 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
 
         public async Task<AckStatusResult> GetAckStatusAsync(string txId, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
-
             if (!_txRecords.TryGetValue(txId, out var record))
             {
                 return new AckStatusResult
@@ -449,33 +447,29 @@ namespace Common.Fabric.KoreChain.BeneficiaryAck
                 };
             }
 
-            return MapToStatusResult(record);
+            return await Task.FromResult(MapToStatusResult(record));
         }
 
         public async Task<AckStatusResult> GetAckStatusByKoreIdAsync(string koreId, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
-
             var record = _txRecords.Values.FirstOrDefault(r => r.KoreId == koreId);
             if (record == null)
             {
                 return new AckStatusResult { KoreId = koreId, TxStatus = TxStatus.INIT };
             }
 
-            return MapToStatusResult(record);
+            return await Task.FromResult(MapToStatusResult(record));
         }
 
         public async Task<AckStatusResult> GetAckStatusByUetrAsync(string uetr, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
-
             var record = _txRecords.Values.FirstOrDefault(r => r.Uetr == uetr);
             if (record == null)
             {
                 return new AckStatusResult { Uetr = uetr, TxStatus = TxStatus.INIT };
             }
 
-            return MapToStatusResult(record);
+            return await Task.FromResult(MapToStatusResult(record));
         }
 
         public async Task<BeneficiaryAckResult> RevealAckAsync(

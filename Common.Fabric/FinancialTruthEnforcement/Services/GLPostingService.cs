@@ -1,5 +1,5 @@
 // GLPostingService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - General Ledger Posting
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -22,7 +22,7 @@ public class GLPostingService : IGLPostingService
 {
     private readonly ILogger<GLPostingService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     private readonly Dictionary<string, GLPosting> _postings = new();
     private readonly Dictionary<string, decimal> _accountBalances = new();
@@ -37,7 +37,7 @@ public class GLPostingService : IGLPostingService
 
     public async Task<GLPosting> CreatePostingAsync(string transactionId, List<GLEntry> entries, CancellationToken ct = default)
     {
-        var postingId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var postingId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{PostingId}] Creating GL posting for transaction {TransactionId} with {EntryCount} entries",
             postingId, transactionId, entries.Count);
 
@@ -151,7 +151,7 @@ public class GLPostingService : IGLPostingService
 
         var reversalEntries = originalPosting.Entries.Select(e => new GLEntry
         {
-            EntryId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant(),
+            EntryId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant(),
             AccountCode = e.AccountCode,
             AccountName = e.AccountName,
             LedgerType = e.LedgerType,

@@ -50,7 +50,7 @@ public sealed class EscalationPackService : IEscalationPackService
     {
         _logger.LogInformation("Generating escalation pack for case {CaseId}, bank {Bank}", caseId, bank);
 
-        var packId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var packId = Guid.NewGuid();
         var timestamp = DateTime.UtcNow;
 
         // Generate pack components
@@ -345,8 +345,8 @@ public sealed class EscalationPackService : IEscalationPackService
             },
             Acknowledgments = new[]
             {
-                new { Source = "SWIFT", Reference = $"ACK-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-20) },
-                new { Source = "BANK", Reference = $"BNK-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-18) }
+                new { Source = "SWIFT", Reference = $"ACK-{Guid.NewGuid():N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-20) },
+                new { Source = "BANK", Reference = $"BNK-{Guid.NewGuid():N}".Substring(0, 20), ReceivedAt = timestamp.AddHours(-18) }
             },
             Issue = new
             {

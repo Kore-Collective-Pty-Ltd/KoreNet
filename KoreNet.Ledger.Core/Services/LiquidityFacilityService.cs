@@ -619,11 +619,11 @@ public class LiquidityFacilityService : ILiquidityFacilityService
     
     private static string GenerateDepositReference()
     {
-        return $"DEP-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+        return $"DEP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
     }
     
     private static string GenerateDrawdownReference()
     {
-        return $"DRW-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString()[..8].ToUpperInvariant()}";
+        return $"DRW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
     }
 }
