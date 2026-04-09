@@ -472,6 +472,44 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("validate-address")]
+        [AllowAnonymous]
+        public IActionResult ValidateAddress([FromBody] BlockchainAddressValidationRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Address)) return BadRequest(new { success = false, error = "Address is required" });
+            string network = DetermineNetwork(request.Asset ?? "USDT", request.Address);
+            bool valid = network != "unknown";
+            return Ok(new { success = true, address = request.Address, network, valid, asset = request.Asset, timestamp = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpPost("bridge")]
+        public async Task<IActionResult> BridgeTransfer([FromBody] BlockchainBridgeRequest request)
+        {
+            _logger.LogInformation("Bridge transfer: {Amount} {Asset} from {SourceChain} to {TargetChain}", request.Amount, request.Asset, request.SourceChain, request.TargetChain);
+            if (request.Amount <= 0) return BadRequest(new { success = false, error = "Amount must be positive" });
+            return Ok(new { success = true, bridgeId = $"BRG-{Guid.NewGuid().ToString()[..8].ToUpper()}", sourceChain = request.SourceChain, targetChain = request.TargetChain, amount = request.Amount, asset = request.Asset, status = "BRIDGING", estimatedTime = "5-15 minutes", initiatedAt = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpPost("atomic-swap")]
+        public async Task<IActionResult> AtomicSwap([FromBody] AtomicSwapControllerRequest request)
+        {
+            _logger.LogInformation("Atomic swap: {GiveAmount} {GiveAsset} -> {ReceiveAsset}", request.GiveAmount, request.GiveAsset, request.ReceiveAsset);
+            return Ok(new { success = true, swapId = $"ASWP-{Guid.NewGuid().ToString()[..8].ToUpper()}", giveAsset = request.GiveAsset, giveAmount = request.GiveAmount, receiveAsset = request.ReceiveAsset, estimatedReceiveAmount = request.GiveAmount, hashLock = $"0x{Guid.NewGuid():N}", status = "INITIATED", expiresAt = DateTime.UtcNow.AddMinutes(30).ToString("O"), initiatedAt = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpGet("validators")]
+        [AllowAnonymous]
+        public IActionResult GetValidators() => Ok(new { success = true, validators = new object[] { new { network = "Bitcoin", status = "ACTIVE" }, new { network = "Ethereum", status = "ACTIVE" }, new { network = "Tron", status = "ACTIVE" }, new { network = "Polygon", status = "ACTIVE" }, new { network = "BSC", status = "ACTIVE" }, new { network = "Avalanche", status = "ACTIVE" }, new { network = "Arbitrum", status = "ACTIVE" } }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("networks")]
+        [AllowAnonymous]
+        public IActionResult GetSupportedNetworks() => Ok(new { success = true, networks = new object[] { new { name = "Bitcoin", assets = new[] { "BTC" } }, new { name = "Ethereum", assets = new[] { "ETH", "USDT", "USDC" } }, new { name = "Tron", assets = new[] { "TRX", "USDT" } }, new { name = "Polygon", assets = new[] { "MATIC", "USDT", "USDC" } }, new { name = "BSC", assets = new[] { "BNB", "USDT" } }, new { name = "Avalanche", assets = new[] { "AVAX", "USDT" } }, new { name = "Solana", assets = new[] { "SOL", "USDT" } } }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("gas-estimates")]
+        [AllowAnonymous]
+        public IActionResult GetGasEstimates() => Ok(new { success = true, estimates = new object[] { new { network = "Ethereum", gasPrice = "30 gwei", estimatedFee = "0.005 ETH" }, new { network = "Tron", gasPrice = "420 SUN", estimatedFee = "10 TRX" }, new { network = "Bitcoin", gasPrice = "20 sat/vB", estimatedFee = "0.0001 BTC" }, new { network = "Polygon", gasPrice = "100 gwei", estimatedFee = "0.01 MATIC" } }, timestamp = DateTime.UtcNow.ToString("O") });
+
 }
 
     public class BlockchainTransferRequest
@@ -490,44 +528,28 @@ namespace KoreNet.API.Controllers
     {
         public double Amount { get; set; }
         public string ToAddress { get; set; }
-    
     }
 
-    public partial class BlockchainController
+    public class BlockchainAddressValidationRequest
     {
-    [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
+        public string Address { get; set; } = string.Empty;
+        public string? Asset { get; set; }
     }
 
-    [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
+    public class BlockchainBridgeRequest
     {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Blockchain", timestamp = DateTime.UtcNow });
+        public string SourceChain { get; set; } = string.Empty;
+        public string TargetChain { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Asset { get; set; } = "USDT";
+        public string Destination { get; set; } = string.Empty;
     }
 
-    [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
+    public class AtomicSwapControllerRequest
     {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
+        public string GiveAsset { get; set; } = string.Empty;
+        public decimal GiveAmount { get; set; }
+        public string ReceiveAsset { get; set; } = string.Empty;
     }
 
-
-    [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Blockchain", timestamp = DateTime.UtcNow });
-    }
-
-    [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
-    {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Blockchain", timestamp = DateTime.UtcNow });
-    }
-
-}
 }
