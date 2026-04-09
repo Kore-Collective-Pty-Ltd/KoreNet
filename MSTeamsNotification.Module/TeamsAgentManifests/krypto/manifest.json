@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "7.7.7",
+  "id": "d1c44770-5cfa-43d8-aab3-f7a14a1287b6",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Krypto",
+    "full": "Krypto — Crypto Asset Intelligence & Blockchain Navigator"
+  },
+  "description": {
+    "short": "Crypto asset intelligence and blockchain navigation.",
+    "full": "Krypto tracks crypto asset movements, navigates blockchain transactions, and delivers intelligence on digital currency operations across KoreNet."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#F7931A",
+  "bots": [
+    {
+      "botId": "d1c44770-5cfa-43d8-aab3-f7a14a1287b6",
+      "scopes": ["team", "personal", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team", "personal", "groupChat"],
+          "commands": [
+            {
+              "title": "track",
+              "description": "Track a crypto asset or wallet address"
+            },
+            {
+              "title": "navigate",
+              "description": "Navigate blockchain transactions and records"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
