@@ -8,7 +8,7 @@ namespace KoreNet.GenesisFinalization.Application.Executors;
 
 /// <summary>
 /// Section 16 — Global Topology Graph Update.
-/// Updates system graphs: Bank, Vault, Treasury, Corridor, Liquidity topology.
+/// Updates system graphs: Bank, Vault, Treasury, Corridor, Liquidity, Account topology.
 /// </summary>
 public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
 {
@@ -34,8 +34,10 @@ public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
         _logger.LogInformation("Section 16: Updating global topology graphs for STANLIB");
 
         // Idempotency check — use GraphType filter to distinguish S16 entries from S11
-        var existingEntries = await _graphRepo.GetByGraphTypeAsync(context.RunId, TopologyGraphType.Bank, ct);
-        if (existingEntries.Any(e => e.NodeName.StartsWith("STANLIB_INSTITUTION")))
+        // Verify both bank and account topology entries exist to guard against partial failures
+        var existingBankEntries = await _graphRepo.GetByGraphTypeAsync(context.RunId, TopologyGraphType.Bank, ct);
+        var existingAccountEntries = await _graphRepo.GetByGraphTypeAsync(context.RunId, TopologyGraphType.Account, ct);
+        if (existingBankEntries.Any(e => e.NodeName.StartsWith("STANLIB_INSTITUTION")) && existingAccountEntries.Count > 0)
         {
             return new SectionExecutionResult
             {
@@ -83,6 +85,15 @@ public sealed class S16_TopologyGraphUpdateExecutor : ISectionExecutor
                 context.TenantId, context.RunId,
                 TopologyGraphType.Liquidity, $"GLOBAL_{routeKey}", "LiquidityNode",
                 routeId, "GLOBAL_LIQUIDITY_TOPOLOGY", context.InstitutionId));
+        }
+
+        // Account topology — register all accounts in global account graph
+        foreach (var (accountKey, accountId) in context.AccountIds)
+        {
+            entries.Add(TopologyGraphEntry.Create(
+                context.TenantId, context.RunId,
+                TopologyGraphType.Account, $"GLOBAL_{accountKey}", "AccountNode",
+                accountId, "GLOBAL_ACCOUNT_TOPOLOGY", context.InstitutionId));
         }
 
         await _graphRepo.AddRangeAsync(entries, ct);
