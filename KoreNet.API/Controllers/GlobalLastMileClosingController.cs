@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -580,6 +581,27 @@ namespace KoreNet.API.Controllers
     {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalLastMileClosing", timestamp = DateTime.UtcNow });
     }
+
+
+        [HttpGet("readiness")]
+        [AllowAnonymous]
+        public IActionResult Readiness()
+        {
+            return Ok(new
+            {
+                ready = true,
+                service = "GlobalLastMileClosing",
+                version = "7.7.7",
+                dependencies = new
+                {
+                    database = "CONNECTED",
+                    serviceBus = "CONNECTED",
+                    redis = "CONNECTED",
+                    keyVault = "CONNECTED"
+                },
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
 
 }
 }

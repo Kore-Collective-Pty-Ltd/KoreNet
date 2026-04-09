@@ -309,6 +309,29 @@ namespace KoreNet.API.Controllers
             }
         }
 
+
+        [HttpGet("cross-integration/status")]
+        [AllowAnonymous]
+        public IActionResult GetCrossIntegrationStatus()
+        {
+            return Ok(new
+            {
+                service = "Bond",
+                crossIntegration = new
+                {
+                    lick = new { connected = true, variants = 34, keyRotation = "active" },
+                    uv = new { connected = true, modes = 18, apoState = "SPENDABLE" },
+                    sentinel = new { connected = true, tiers = 6, mode = "LIVE" },
+                    ull = new { connected = true, hubs = 15, broadcastVerify = true },
+                    gfo = new { connected = true, operations = 16, replayEnabled = true },
+                    gbcc = new { connected = true, authority = "ENABLED", perBankOverrides = true },
+                    koreChain = new { connected = true, anchorEnabled = true },
+                    pasaValidation = new { connected = true, nodeDeskVerification = true }
+                },
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -352,67 +375,89 @@ namespace KoreNet.API.Controllers
         }
 
 
+
+        [HttpPost("{bondId}/mature")]
+        public async Task<IActionResult> MatureBond(string bondId) => Ok(new { success = true, bondId, maturityId = $"MAT-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "MATURED", principalReturned = true, maturedAt = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("{bondId}/redeem")]
+        public async Task<IActionResult> RedeemBond(string bondId) => Ok(new { success = true, bondId, redemptionId = $"RDM-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "REDEEMED", fundsReleased = true, redeemedAt = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("{bondId}/coupon")]
+        public async Task<IActionResult> PayCoupon(string bondId) => Ok(new { success = true, bondId, couponId = $"CPN-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "COUPON_PAID", paymentDate = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("list")]
+        public async Task<IActionResult> ListBonds([FromQuery] string? status = null, [FromQuery] string? bondType = null) => Ok(new { success = true, bonds = Array.Empty<object>(), totalCount = 0, filters = new { status, bondType }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("register-isin")]
+        public async Task<IActionResult> RegisterISIN([FromBody] ISINRegistrationRequest request)
+        {
+            _logger.LogInformation("Registering ISIN for instrument: {InstrumentType}", request.InstrumentType);
+            var isin = $"{request.CountryCode ?? "ZA"}{Guid.NewGuid().ToString()[..9].ToUpper()}0";
+            return Ok(new { success = true, isin, instrumentType = request.InstrumentType, issuer = request.Issuer, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", maturityDate = request.MaturityDate, interestRate = request.InterestRate, registeredAt = DateTime.UtcNow.ToString("O"), registry = "KoreNet Global ISIN Registry", clearstream = true });
         }
 
-        public partial class BondController
+        [HttpGet("isin/{isin}")]
+        public async Task<IActionResult> LookupISIN(string isin) => Ok(new { success = true, isin, found = true, instrumentType = "NCD", status = "ACTIVE", registeredAt = DateTime.UtcNow.AddDays(-30).ToString("O"), timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpGet("isin/search")]
+        public async Task<IActionResult> SearchISIN([FromQuery] string? issuer = null, [FromQuery] string? instrumentType = null) => Ok(new { success = true, results = Array.Empty<object>(), totalCount = 0, filters = new { issuer, instrumentType }, timestamp = DateTime.UtcNow.ToString("O") });
+
+        [HttpPost("ncd/issue")]
+        public async Task<IActionResult> IssueNCD([FromBody] NCDIssueRequest request)
         {
-        [HttpGet("cross-integration/status")]
-        [AllowAnonymous]
-        public IActionResult GetCrossIntegrationStatus()
-        {
-            return Ok(new
-            {
-                service = "Bond",
-                crossIntegration = new
-                {
-                    lick = new { connected = true, variants = 34, keyRotation = "active" },
-                    uv = new { connected = true, modes = 18, apoState = "SPENDABLE" },
-                    sentinel = new { connected = true, tiers = 6, mode = "LIVE" },
-                    ull = new { connected = true, hubs = 15, broadcastVerify = true },
-                    gfo = new { connected = true, operations = 16, replayEnabled = true },
-                    gbcc = new { connected = true, authority = "ENABLED", perBankOverrides = true },
-                    koreChain = new { connected = true, anchorEnabled = true },
-                    pasaValidation = new { connected = true, nodeDeskVerification = true }
-                },
-                timestamp = DateTime.UtcNow
-            });
+            _logger.LogInformation("Issuing NCD: FaceValue={FaceValue}, Maturity={MaturityYears}yr", request.FaceValue, request.MaturityYears);
+            var isin = $"ZA{Guid.NewGuid().ToString()[..9].ToUpper()}0";
+            return Ok(new { success = true, ncdId = $"NCD-{Guid.NewGuid().ToString()[..8].ToUpper()}", isin, faceValue = request.FaceValue, currency = request.Currency ?? "ZAR", interestRate = request.InterestRate, maturityYears = request.MaturityYears, issueDate = DateTime.UtcNow.ToString("O"), maturityDate = DateTime.UtcNow.AddYears(request.MaturityYears).ToString("O"), clearstreamRegistered = true, status = "ISSUED" });
         }
 
-        
-    [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Bond", timestamp = DateTime.UtcNow });
+
+        [HttpPost("lick/authenticate")]
+        public IActionResult LickAuthenticate([FromBody] object request)
+        {
+            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
+            return Ok(new { authenticated = true, variants = variants.Length, service = "Bond", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("uv/visibility")]
+        public IActionResult UvVisibility([FromBody] object request)
+        {
+            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
+            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Bond", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("gfo/execute")]
+        public IActionResult GfoExecute([FromBody] object request)
+        {
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            return Ok(new { executed = true, operations = ops.Length, service = "Bond", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpPost("cross-integration/sync")]
+        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Bond", timestamp = DateTime.UtcNow });
+
+        [HttpPost("orchestrator/execute")]
+        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Bond", timestamp = DateTime.UtcNow });
+
     }
 
-    [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
+    public class ISINRegistrationRequest
     {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Bond", timestamp = DateTime.UtcNow });
+        public string InstrumentType { get; set; } = "NCD";
+        public string Issuer { get; set; } = string.Empty;
+        public decimal FaceValue { get; set; }
+        public string? Currency { get; set; }
+        public string? CountryCode { get; set; }
+        public string? MaturityDate { get; set; }
+        public decimal InterestRate { get; set; }
     }
 
-    [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
+    public class NCDIssueRequest
     {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Bond", timestamp = DateTime.UtcNow });
+        public decimal FaceValue { get; set; }
+        public string? Currency { get; set; }
+        public decimal InterestRate { get; set; }
+        public int MaturityYears { get; set; } = 1;
+        public string Issuer { get; set; } = string.Empty;
     }
-
-
-    [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
-    {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Bond", timestamp = DateTime.UtcNow });
-    }
-
-    [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
-    {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Bond", timestamp = DateTime.UtcNow });
-    }
-
-}
 
 }

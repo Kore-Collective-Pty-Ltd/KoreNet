@@ -110,4 +110,16 @@ namespace KoreNet.API.Models
         public DateTime SubmittedAt { get; set; }
         public string? Error { get; set; }
     }
+
+    /// <summary>
+    /// Shared request model for global account validation across all bank controllers.
+    /// Used by the validate-global endpoint.
+    /// </summary>
+    public class GlobalAccountValidationRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BankCode { get; set; } = string.Empty;
+        public string? AccountType { get; set; }
+        public string? Currency { get; set; }
+    }
 }
