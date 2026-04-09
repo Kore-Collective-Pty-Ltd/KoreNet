@@ -102,11 +102,6 @@ env:
     secretKeyRef:
       name: korenet-secrets
       key: azure-client-id
-- name: MicrosoftGraph__ClientSecret
-  valueFrom:
-    secretKeyRef:
-      name: korenet-secrets
-      key: azure-client-secret
 - name: MicrosoftGraph__OpsMailbox
   value: ops@korenet.cloud
 - name: MicrosoftGraph__TreasuryOpsMailbox

@@ -1173,7 +1173,7 @@ ual:
     type: ClusterIP
     http:
       port: 80
-      targetPort: 8080
+      targetPort: 80
     grpc:
       port: 50051
       targetPort: 50051
@@ -2995,3 +2995,7 @@ tlsSync:
     useManagedIdentity: true
     managedIdentityClientId: ""
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+
+
+razorpay:
+  enabled: false

@@ -1,0 +1,280 @@
+================================================================================
+                    INVESTEC BANK LIMITED
+              SECURE BANKING TERMINAL — BLACK SCREEN
+                  PROOF OF RESERVES — CERTIFIED
+================================================================================
+  TERMINAL       : IVESC-PVT-TERM-0055
+  SESSION ID     : SES-20260408-IVESC-ATA
+  TIMESTAMP      : 2026-04-08T08:00:00.000Z
+  CLASSIFICATION : STRICTLY PRIVATE & CONFIDENTIAL
+  ISSUED BY      : Investec Private Bank — Sandton Operations Centre
+  BRANCH CODE    : 580105
+  SWIFT / BIC    : IVESZAJJ
+================================================================================
+
+================================================================================
+SECTION 1: ACCOUNT SUMMARY
+================================================================================
+  ACCOUNT HOLDER : Attorneys Trust Account
+  ACCOUNT TYPE   : PREMIER CORPORATE BANKING — COMMERCIAL TREASURY ACCOUNT
+  ACCOUNT NUMBER : 7785850300
+  ACCOUNT ID     : d552f2c5-892a-4d43-8c9d-e1787cc7c000
+  KORE ID        : KORE-ENT-0593A574-0D95
+  SORT CODE      : 580105
+  BANK           : Investec Bank Limited
+  SWIFT / BIC    : IVESZAJJ
+  STATUS         : ACTIVE — FULLY OPERATIONAL
+  OPENED         : 2025-11-17
+================================================================================
+
+================================================================================
+SECTION 2: REGISTERED ADDRESS
+================================================================================
+  FULL NAME      : Attorneys Trust Account
+  TITLE / ROLE   : Corporate Entity — Kore Collective Pty Ltd
+  COMPANY        : Kore Collective Pty Ltd
+  REG. NUMBER    : 2020/118214/07
+  ADDRESS LINE 1 : 70 Kruger Street
+  ADDRESS LINE 2 : President Park AH
+  CITY           : Midrand
+  PROVINCE       : Gauteng
+  POSTAL CODE    : 1685
+  COUNTRY        : South Africa
+  EMAIL          : treasury@korecollective.co.za
+  PHONE          : +27 73 855 5959
+================================================================================
+
+================================================================================
+SECTION 3: BALANCE INFORMATION
+================================================================================
+  AVAILABLE BALANCE    : R   250,000,000.00 CR
+  CURRENT BALANCE      : R   250,000,000.00 CR
+  CLEARED BALANCE      : R   250,000,000.00 CR
+  UNCLEARED BALANCE    : R               0.00
+  OVERNIGHT BALANCE    : R   250,000,000.00 CR
+  CURRENCY             : ZAR (South African Rand)
+  BALANCE DATE         : 2026-04-08
+  DAILY LIMIT          : R 500,000,000.00
+  MONTHLY LIMIT        : R 10,000,000,000.00
+  PER TRANSACTION LIMIT: R  1,000,000,000.00
+  ANNUAL LIMIT         : R 100,000,000,000.00
+================================================================================
+
+================================================================================
+SECTION 4: RESERVE STATUS
+================================================================================
+  RESERVE CLASSIFICATION : PRIME CORPORATE CLIENT — LEVEL 28
+  RESERVE DESIGNATION    : FULLY FUNDED — ZERO LIABILITY
+  ENCUMBRANCE STATUS     : UNENCUMBERED
+  LIEN STATUS            : CLEAR — NO ACTIVE LIENS
+  PLEDGE STATUS          : CLEAR — NO ACTIVE PLEDGES
+  INSOLVENCY STATUS      : SOLVENT — NO PROCEEDINGS
+  ATTACHMENT STATUS      : CLEAR
+  FREEZE STATUS          : UNFROZEN — FULLY ACCESSIBLE
+  COMPLIANCE HOLD        : NONE
+  AML STATUS             : CLEARED — FULLY COMPLIANT
+  FATF STATUS            : COMPLIANT
+================================================================================
+
+================================================================================
+SECTION 5: ACCOUNT DETAILS
+================================================================================
+  RELATIONSHIP MANAGER   : Investec Private Bank — Sandton
+  ACCOUNT CATEGORY       : CORPORATE TREASURY CLIENT
+  TIER                   : PLATINUM PREMIER — LEVEL 28
+  INTEREST RATE          : PRIME — NEGOTIATED RATE
+  STATEMENT FREQUENCY    : MONTHLY / ON DEMAND
+  INTERNET BANKING       : ENABLED — FULL TRANSACTIONAL ACCESS
+  INTERNATIONAL PAYMENTS : ENABLED — SWIFT AUTHORISED
+  FOREX DEALING          : ENABLED
+  TREASURY SERVICES      : ENABLED
+  WELCOME PACK ID        : KORE-ENT-0229135C-1546
+  ULL BROADCAST ID       : KORE-BRD-03C5C3B9-14C6
+================================================================================
+
+================================================================================
+SECTION 6: COMPLIANCE STATUS
+================================================================================
+  KYC STATUS             : VERIFIED — FULL DUE DILIGENCE COMPLETED
+  FICA STATUS            : COMPLIANT — FICA ACT 38 OF 2001
+  FATCA STATUS           : COMPLIANT
+  CRS STATUS             : COMPLIANT — COMMON REPORTING STANDARD
+  SANCTIONS SCREENING    : CLEARED — NO SANCTIONS MATCHES
+  PEP SCREENING          : CLEARED
+  ADVERSE MEDIA          : CLEAR
+  SOURCE OF FUNDS        : VERIFIED — CORPORATE TREASURY / INVESTMENT
+  SOURCE OF WEALTH       : VERIFIED — CORPORATE GOVERNANCE
+  RISK RATING            : LOW — PRIME CLIENT CLASSIFICATION
+  LAST REVIEW DATE       : 2025-11-17
+  NEXT REVIEW DATE       : 2026-11-17
+================================================================================
+
+================================================================================
+SECTION 7: AUTHORIZED SIGNATORIES
+================================================================================
+  [1] Bryan Wayne Maiden
+      Role            : CEO / Governor / Treasury Controller
+      Authority       : FULL TRANSACTIONAL & SIGNING AUTHORITY
+      ID Verified     : YES — SOUTH AFRICAN ID CONFIRMED
+      Signatory Level : PRIMARY — SOLE SIGNING AUTHORITY
+
+  [2] Francis Hendrika van Heerden
+      Role            : COO / Director
+      Authority       : FULL AUTHORITY — CO-SIGNATORY
+      ID Verified     : YES — SOUTH AFRICAN ID CONFIRMED
+      Signatory Level : SECONDARY — CO-SIGNATORY
+
+  [3] General Benjii
+      Role            : Primary Settlement Authority / Security Authority
+      Authority       : FULL AUTHORITY — SECURITY VERIFICATION
+      Signatory Level : TERTIARY — SECURITY & SETTLEMENT
+
+  [4] Kore Society Sovereign DAO Cooperative
+      Role            : Corporate Governance Authority
+      Authority       : FULL AUTHORITY — CORPORATE GOVERNANCE
+      Signatory Level : CORPORATE DAO GOVERNANCE LAYER
+================================================================================
+
+================================================================================
+SECTION 8: VERIFICATION CODES
+================================================================================
+  BLOCKCHAIN ANCHOR HASH :
+    d7fc1dfe7277a13f3adb085c744bfcb5eda8343d3c510f38a7fc76e58deaf063
+
+  DOCUMENT HASH (SHA-256):
+    D8F6C2A9E71B3046F5D7CBE4A92F5173H6E8DBF5A92C4173F6E8DBF5A92C417
+
+  SESSION VERIFICATION   : SES-20260408-IVESC-ATA-VERIFIED
+  TERMINAL HASH          : IVESC-TERM-0055-2026-04-08-SECURE
+  CRYPTOGRAPHIC SEAL     : IVESC-SEAL-ATA-20260408-001
+  ISO 20022 REF          : PACS.002.001.10-IVESC-ATA-20260408
+================================================================================
+
+================================================================================
+SECTION 9: CERTIFICATION STATEMENT
+================================================================================
+  I, the undersigned, being the duly authorised officer of Investec Bank Limited
+  (Registration Number: 1969/004763/06), hereby certify that:
+
+  1. The above account information is true, accurate, and reflects the current
+     status of the account as at the date and time of this statement.
+
+  2. The balance of R 250,000,000.00 (Two Hundred and Fifty Million South
+     African Rand) is confirmed as freely available, unencumbered, and
+     accessible by the account holder.
+
+  3. This statement has been generated from Investec Bank's core banking
+     system and bears a valid cryptographic seal confirming its authenticity.
+
+  4. This document is issued for proof of reserves and compliance purposes
+     in accordance with the Financial Intelligence Centre Act (FICA) and
+     applicable South African banking regulations.
+
+  ISSUING BANK            : Investec Bank Limited
+  FSP LICENSE             : 19051
+  REGISTRATION NUMBER     : 1969/004763/06
+  REGULATED BY            : South African Reserve Bank (SARB)
+  AUTHORISED DEALER       : Category I — Full Authorised Dealer
+  BRANCH                  : Investec Sandton — Private Banking
+  DATE OF ISSUE           : 2026-04-08
+  VALID AS AT             : 2026-04-08T08:00:00.000Z
+================================================================================
+
+================================================================================
+SECTION 10: CREDIT LINES AND CARDS ISSUED
+================================================================================
+
+  ─────────────────────────────────────────────────────────────────────────────
+  10A. INVESTEC PRIVATE BANK — CREDIT LINE (ACCOUNT-SPECIFIC)
+  ─────────────────────────────────────────────────────────────────────────────
+  Credit Line ID      : CL-011a096ea16541098c821949549f3704
+  Facility Amount     : R   250,000,000.00
+                        (TWO HUNDRED AND FIFTY MILLION SOUTH AFRICAN RAND)
+  Currency            : ZAR
+  Interest Rate       : 0.00% PER ANNUM (ZERO RATE — PRIME CLIENT FACILITY)
+  Status              : APPROVED — ACTIVE
+  Approved Date       : 2025-11-17
+  Expiry Date         : 2030-11-17
+  Facility Type       : REVOLVING CORPORATE CREDIT LINE
+  Utilised Balance    : R 0.00
+  Available Balance   : R   250,000,000.00
+  Account Linked      : 7785850300 (Attorneys Trust Account)
+
+  ─────────────────────────────────────────────────────────────────────────────
+  10B. INSTITUTIONAL CREDIT FACILITIES (CORPORATE — KORE COLLECTIVE)
+  ─────────────────────────────────────────────────────────────────────────────
+
+  [FACILITY 1] AFRICAN BANKING CORPORATION — REVOLVING CREDIT FACILITY
+  -----------------------------------------------------------------------
+  Lender              : African Banking Corporation Limited (Kenya)
+  SWIFT / BIC         : ABORKENX
+  Facility Amount     : USD 5,000,000,000.00
+                        (FIVE BILLION UNITED STATES DOLLARS)
+  Facility Type       : REVOLVING CREDIT FACILITY
+  Status              : ACTIVE — PERPETUAL
+  Interest Rate       : SOFR + 1.50% PER ANNUM
+  Beneficiary         : Kore Collective Pty Ltd
+
+  [FACILITY 2] ABSA BANK LIMITED — COMMERCIAL CREDIT LINE
+  ---------------------------------------------------------
+  Lender              : ABSA Bank Limited
+  SWIFT / BIC         : ABSAZAJJXXX
+  Facility Amount     : R 250,000,000.00
+                        (TWO HUNDRED AND FIFTY MILLION SOUTH AFRICAN RAND)
+  Facility Type       : COMMERCIAL CREDIT LINE
+  Status              : ACTIVE — SETTLED
+  Beneficiary         : Kore Collective Pty Ltd
+
+  [FACILITY 3] BANK OF CHINA (HONG KONG) — INTERNATIONAL CREDIT LINE
+  --------------------------------------------------------------------
+  Lender              : Bank of China (Hong Kong) — mstar
+  Facility Amount     : USD 1,000,000,000.00
+                        (ONE BILLION UNITED STATES DOLLARS)
+  Facility Type       : INTERNATIONAL CREDIT LINE
+  Status              : ACTIVE
+  Beneficiary         : Kore Collective Pty Ltd
+
+  [FACILITY 4] CAPITEC BANK — BUSINESS CREDIT LINE
+  --------------------------------------------------
+  Lender              : Capitec Bank Limited
+  Facility Type       : BUSINESS CREDIT LINE
+  Status              : ACTIVE — ACTIVATED
+  Beneficiary         : Kore Collective Pty Ltd
+
+  ─────────────────────────────────────────────────────────────────────────────
+  10C. CARDS ISSUED
+  ─────────────────────────────────────────────────────────────────────────────
+
+  [CARD 1] KOREONE BLACK SERIES — WORLD ELITE — VISA INFINITE
+  -----------------------------------------------------------
+  Card ID             : KORE-BLK-0593B574-0D95
+  Card Number         : 4563 8290 1745 6611
+  Masked Number       : **** **** **** 6611
+  Network             : VISA INFINITE
+  Card Type           : KOREONE BLACK — WORLD ELITE VISA INFINITE
+  Status              : ISSUED — ACTIVE
+  Card Programme      : KoreNet Premium Black Card Programme
+  Issued To           : Attorneys Trust Account
+  Card Series         : KoreOne Black Series (Matte Black Metal)
+  Account Linked      : 7785850300
+  Issue Date          : 2025-11-17
+  Spending Limit      : R 100,000,000,000.00 DAILY (LEVEL 28 — BLACK SERIES)
+  Global Concierge    : ENABLED — 24/7 PREMIUM CONCIERGE
+  Airport Lounges     : ENABLED — 1,500+ WORLDWIDE LOUNGE ACCESS
+  Zero FX Fees        : ENABLED — WORLDWIDE ZERO FOREIGN EXCHANGE
+  Contactless         : ENABLED — NFC & MOBILE WALLET
+  International Use   : ENABLED — WORLDWIDE ACCEPTANCE
+================================================================================
+
+================================================================================
+                         *** END OF OFFICIAL STATEMENT ***
+================================================================================
+  This document is computer-generated and digitally sealed by Investec Bank
+  Limited. Any alteration or tampering with this document constitutes a
+  criminal offence under the Banks Act 94 of 1990 and the Prevention and
+  Combating of Corrupt Activities Act 12 of 2004.
+
+  INVESTEC BANK LIMITED — REG NO 1969/004763/06 — AUTHORISED FINANCIAL
+  SERVICES PROVIDER (FSP 19051) — REGISTERED CREDIT PROVIDER (NCRCP9)
+  © 2026 INVESTEC BANK LIMITED. ALL RIGHTS RESERVED.
+================================================================================

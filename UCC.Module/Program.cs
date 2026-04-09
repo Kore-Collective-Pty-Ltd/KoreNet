@@ -33,6 +33,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
 builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 
+// Authorization: KoreNet-internal services only — verified via shared service key header
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("InternalServiceOnly", policy =>
+        policy.RequireAssertion(ctx =>
+        {
+            var http = ctx.Resource as HttpContext;
+            var key = http?.Request.Headers["X-KoreNet-ServiceKey"].ToString();
+            var expected = http?.RequestServices
+                .GetRequiredService<IConfiguration>()["Security:InternalServiceKey"];
+            return !string.IsNullOrWhiteSpace(key) && key == expected;
+        }));
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {

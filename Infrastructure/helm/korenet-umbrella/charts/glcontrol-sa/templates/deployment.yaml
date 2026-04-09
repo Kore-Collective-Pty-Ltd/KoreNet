@@ -24,9 +24,9 @@ spec:
             - containerPort: {{ .Values.service.port }}
               protocol: TCP
           env:
-            {{- range $key, $val := .Values.env }}
-            - name: {{ $key }}
-              value: "{{ $val }}"
+            {{- range .Values.env }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
             {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

@@ -10,11 +10,15 @@ namespace Common.Fabric.Audit
     {
         private readonly ILogger<AuditTrail> _logger;
         private readonly IEncryptionService _encryption;
+        private readonly IAuditPersistence _persistence;
 
-        public AuditTrail(ILogger<AuditTrail> logger, IEncryptionService encryption)
+        public AuditTrail(ILogger<AuditTrail> logger,
+                          IEncryptionService encryption,
+                          IAuditPersistence persistence)
         {
             _logger = logger;
             _encryption = encryption;
+            _persistence = persistence;
         }
 
         public async Task LogAsync(string action, object data)
@@ -31,6 +35,7 @@ namespace Common.Fabric.Audit
             var encrypted = await _encryption.EncryptAsync(serialized);
 
             _logger.LogInformation("AUDIT: {EncryptedData}", encrypted);
+            await _persistence.PersistAsync(action, encrypted, auditEntry.TraceId);
         }
 
         public async Task LogSecurityEventAsync(string eventType, string userId, object details)

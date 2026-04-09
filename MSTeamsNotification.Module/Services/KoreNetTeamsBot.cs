@@ -1,3 +1,5 @@
+using Azure.Messaging.ServiceBus;
+using KoreNet.Common.Constants;
 using System.Security.Claims;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Teams;
@@ -16,19 +18,22 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly ITeamsNotificationService _notificationService;
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
+    private readonly ServiceBusClient _serviceBusClient;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
         IConfiguration configuration,
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
-        IConversationalAIService aiService)
+        IConversationalAIService aiService,
+        ServiceBusClient serviceBusClient)
     {
         _logger = logger;
         _configuration = configuration;
         _notificationService = notificationService;
         _personaRouter = personaRouter;
         _aiService = aiService;
+        _serviceBusClient = serviceBusClient;
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
@@ -159,72 +164,135 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         return Task.FromResult(card);
     }
 
-    private Task<IActivity> HandleNotifyCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private async Task<IActivity> HandleNotifyCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         var parts = args.Split(' ', 2);
         if (parts.Length < 2)
-            return Task.FromResult(CreateTextResponse("Usage: **notify [channel] [message]**\nExample: `notify ops Payment XYZ completed`"));
+            return CreateTextResponse("Usage: **notify [channel] [message]**\nExample: `notify ops Payment XYZ completed`");
 
         var channel = parts[0];
         var message = parts[1];
 
         _logger.LogInformation("Notify command: channel={Channel}, message={Message}", channel, message);
-        return Task.FromResult(CreateTextResponse($"Notification sent to **{channel}**: {message}"));
+
+        await using var sender = _serviceBusClient.CreateSender(TeamsConstants.ServiceBusTopics.TeamsEvents);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            command = "notify",
+            channel,
+            message,
+            userId = turnContext.Activity.From?.Id,
+            conversationId = turnContext.Activity.Conversation?.Id,
+            timestamp = DateTime.UtcNow
+        });
+        await sender.SendMessageAsync(new ServiceBusMessage(payload), cancellationToken);
+
+        return CreateTextResponse($"Notification queued for **{channel}**: {message}");
     }
 
-    private Task<IActivity> HandleAlertCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private async Task<IActivity> HandleAlertCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         var parts = args.Split(' ', 2);
         if (parts.Length < 2)
-            return Task.FromResult(CreateTextResponse("Usage: **alert [severity] [message]**\nSeverity: critical, warning, info"));
+            return CreateTextResponse("Usage: **alert [severity] [message]**\nSeverity: critical, warning, info");
 
         var severity = parts[0];
         var message = parts[1];
-        var color = severity.ToLowerInvariant() switch
-        {
-            "critical" => "Attention",
-            "warning" => "Warning",
-            _ => "Good"
-        };
 
         _logger.LogInformation("Alert command: severity={Severity}, message={Message}", severity, message);
-        return Task.FromResult(CreateTextResponse($"**[{severity.ToUpperInvariant()}]** {message}"));
+
+        await using var sender = _serviceBusClient.CreateSender(TeamsConstants.ServiceBusTopics.TeamsEvents);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            command = "alert",
+            severity,
+            message,
+            userId = turnContext.Activity.From?.Id,
+            conversationId = turnContext.Activity.Conversation?.Id,
+            timestamp = DateTime.UtcNow
+        });
+        await sender.SendMessageAsync(new ServiceBusMessage(payload), cancellationToken);
+
+        return CreateTextResponse($"**[{severity.ToUpperInvariant()}]** alert queued: {message}");
     }
 
-    private Task<IActivity> HandleCaseCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private async Task<IActivity> HandleCaseCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         var parts = args.Split(' ', 2);
         var action = parts[0].ToLowerInvariant();
 
+        if (action != "view" && action != "create" && action != "list")
+            return CreateTextResponse("Usage: **case [view|create|list] [id/description]**");
+
+        _logger.LogInformation("Case command: action={Action}", action);
+
+        await using var sender = _serviceBusClient.CreateSender(TeamsConstants.ServiceBusTopics.TeamsCases);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            command = "case",
+            action,
+            parameter = parts.Length > 1 ? parts[1] : null,
+            userId = turnContext.Activity.From?.Id,
+            conversationId = turnContext.Activity.Conversation?.Id,
+            timestamp = DateTime.UtcNow
+        });
+        await sender.SendMessageAsync(new ServiceBusMessage(payload), cancellationToken);
+
         return action switch
         {
-            "view" when parts.Length > 1 => Task.FromResult(CreateTextResponse($"Retrieving case **{parts[1]}**...")),
-            "create" when parts.Length > 1 => Task.FromResult(CreateTextResponse($"Creating new case: **{parts[1]}**\nCase ID will be assigned shortly.")),
-            "list" => Task.FromResult(CreateTextResponse("Fetching recent cases...")),
-            _ => Task.FromResult(CreateTextResponse("Usage: **case [view|create|list] [id/description]**"))
+            "view" when parts.Length > 1 => CreateTextResponse($"Case **{parts[1]}** retrieval queued."),
+            "create" when parts.Length > 1 => CreateTextResponse($"New case queued: **{parts[1]}**"),
+            "list" => CreateTextResponse("Case list request queued."),
+            _ => CreateTextResponse("Usage: **case [view|create|list] [id/description]**")
         };
     }
 
-    private Task<IActivity> HandleTraceCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private async Task<IActivity> HandleTraceCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(args))
-            return Task.FromResult(CreateTextResponse("Usage: **trace [transaction-id]**\nExample: `trace TXN-20260228-ABC123`"));
+            return CreateTextResponse("Usage: **trace [transaction-id]**\nExample: `trace TXN-20260228-ABC123`");
 
-        _logger.LogInformation("Trace command for transaction: {TransactionId}", args.Trim());
-        return Task.FromResult(CreateTextResponse($"Initiating trace for transaction **{args.Trim()}**...\nYou will be notified when the trace completes."));
+        var transactionId = args.Trim();
+        _logger.LogInformation("Trace command for transaction: {TransactionId}", transactionId);
+
+        await using var sender = _serviceBusClient.CreateSender(TeamsConstants.ServiceBusTopics.TeamsEvents);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            command = "trace",
+            transactionId,
+            userId = turnContext.Activity.From?.Id,
+            conversationId = turnContext.Activity.Conversation?.Id,
+            timestamp = DateTime.UtcNow
+        });
+        await sender.SendMessageAsync(new ServiceBusMessage(payload), cancellationToken);
+
+        return CreateTextResponse($"Trace queued for transaction **{transactionId}**.\nYou will be notified when the trace completes.");
     }
 
-    private Task<IActivity> HandleEscalateCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
+    private async Task<IActivity> HandleEscalateCommandAsync(string args, ITurnContext turnContext, CancellationToken cancellationToken)
     {
         var parts = args.Split(' ', 2);
         if (parts.Length < 2)
-            return Task.FromResult(CreateTextResponse("Usage: **escalate [case-id] [reason]**"));
+            return CreateTextResponse("Usage: **escalate [case-id] [reason]**");
 
         var caseId = parts[0];
         var reason = parts[1];
 
         _logger.LogInformation("Escalation for case {CaseId}: {Reason}", caseId, reason);
-        return Task.FromResult(CreateTextResponse($"Case **{caseId}** escalated.\nReason: {reason}\n\nEscalation pack will be generated and sent to the bank-escalations channel."));
+
+        await using var sender = _serviceBusClient.CreateSender(TeamsConstants.ServiceBusTopics.TeamsEscalations);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            command = "escalate",
+            caseId,
+            reason,
+            userId = turnContext.Activity.From?.Id,
+            conversationId = turnContext.Activity.Conversation?.Id,
+            timestamp = DateTime.UtcNow
+        });
+        await sender.SendMessageAsync(new ServiceBusMessage(payload), cancellationToken);
+
+        return CreateTextResponse($"Case **{caseId}** escalation queued.\nReason: {reason}\n\nEscalation pack will be generated and sent to the bank-escalations channel.");
     }
 
     private static IActivity CreateTextResponse(string text)
