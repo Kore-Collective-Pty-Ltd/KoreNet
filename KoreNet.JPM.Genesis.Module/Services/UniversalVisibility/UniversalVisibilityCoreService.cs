@@ -23,11 +23,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
         _logger.LogInformation("Initializing Universal Visibility Core: {SourceCount} sources, type={AggregationType}",
             request.DataSources.Length, request.AggregationType);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -36,11 +32,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
         _logger.LogInformation("Broadcasting visibility event: {EventType} from {SourceId}",
             visibilityEvent.EventType, visibilityEvent.SourceId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -48,11 +40,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
     {
         _logger.LogInformation("Aggregating visibility data: {SourceCount} sources", sourceIds.Length);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -60,11 +48,7 @@ public class UniversalVisibilityCoreService : IUniversalVisibilityCoreService
     {
         _logger.LogInformation("Generating visibility report: {EntityId}", entityId);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new VisibilityResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -95,11 +79,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
     {
         _logger.LogInformation("Broadcasting to all nodes");
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 
@@ -107,11 +87,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
     {
         _logger.LogInformation("Broadcasting to region: {Region}", region);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 
@@ -119,11 +95,7 @@ public class VisibilityBroadcastService : IVisibilityBroadcastService
     {
         _logger.LogInformation("Broadcasting to subscribers: {Topic}", topic);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new BroadcastResult(true, generatedId, 0, "Operation completed successfully");
     }
 }
@@ -141,11 +113,7 @@ public class VisibilityAggregationService : IVisibilityAggregationService
     {
         _logger.LogInformation("Aggregating from sources: {SourceCount} sources", sourceIds.Length);
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new AggregationResult(true, generatedId, new { }, "Operation completed successfully");
     }
 
@@ -153,11 +121,7 @@ public class VisibilityAggregationService : IVisibilityAggregationService
     {
         _logger.LogInformation("Filtering aggregated data");
 
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         return new AggregationResult(true, generatedId, new { }, "Operation completed successfully");
     }
 

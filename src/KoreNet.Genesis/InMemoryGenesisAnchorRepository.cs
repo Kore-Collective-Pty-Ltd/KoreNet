@@ -63,6 +63,16 @@ public class InMemoryGenesisAnchorRepository : IGenesisAnchorRepository
         return Task.CompletedTask;
     }
 
+    public Task UpdateEpochStateAsync(GenesisAnchorRecord anchor, CancellationToken ct = default)
+    {
+        if (_anchors.TryGetValue(anchor.EpochId, out var existing))
+        {
+            existing.State = anchor.State;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task InsertAuditLogAsync(GenesisAuditLogEntry entry, CancellationToken ct = default)
     {
         entry.Id = Interlocked.Increment(ref _nextAuditId);

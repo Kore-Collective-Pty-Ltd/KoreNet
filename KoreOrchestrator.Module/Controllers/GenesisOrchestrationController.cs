@@ -302,11 +302,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var corrId = correlationId ?? Guid.NewGuid().ToString("N");
         _logger.LogInformation(
             "Executing warmup runs: CorrelationId={CorrelationId}, WarmupCount={WarmupCount}",
             corrId, warmupCount);
@@ -333,11 +329,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var corrId = correlationId ?? Guid.NewGuid().ToString("N");
         _logger.LogInformation(
             "Executing parallel genesis runs: CorrelationId={CorrelationId}, RunCount={RunCount}, Concurrency={Concurrency}",
             corrId, runCount, concurrency);
@@ -362,11 +354,7 @@ public class GenesisOrchestrationController : ControllerBase
         [FromQuery] string? correlationId = null,
         CancellationToken cancellationToken = default)
     {
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var corrId = correlationId ?? Guid.NewGuid().ToString("N");
         _logger.LogInformation("Executing final ecosystem completion: CorrelationId={CorrelationId}", corrId);
 
         try

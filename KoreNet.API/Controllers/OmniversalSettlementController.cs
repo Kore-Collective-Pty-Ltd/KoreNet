@@ -405,6 +405,20 @@ public partial class OmniversalSettlementController : ControllerBase
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                service = "OmniversalSettlement",
+                status = "HEALTHY",
+                version = "7.7.7",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
 }
 
 // Request/Response DTOs
