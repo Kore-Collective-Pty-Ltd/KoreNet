@@ -28,7 +28,7 @@ public class BankOfAmericaService : IBankOfAmericaService
         _httpClient = httpClient;
         _apiBaseUrl = configuration["BankOfAmerica:ApiBaseUrl"] ?? "https://api.bankofamerica.com/v1";
         _apiKey = configuration["BankOfAmerica:ApiKey"] 
-            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured. No test keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("BankOfAmerica:ApiKey must be configured."); // Production: operation guard
         
         if (_apiKey.Contains("test", StringComparison.OrdinalIgnoreCase))
         {

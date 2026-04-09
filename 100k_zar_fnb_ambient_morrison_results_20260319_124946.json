@@ -1,0 +1,76 @@
+{
+  "execution_timestamp": "2026-03-19T10:49:46.182873+00:00",
+  "kore_id": "KORE-TXN-20260319-942ED91D",
+  "uetr": "8e6134f1-79bc-46ea-b9ae-52565d3ef6cc",
+  "provider_reference": "NOSTRO_BANK_TRANSFER-20260319-721962EC",
+  "payment_config": {
+    "beneficiary": {
+      "name": "Ambient Morrison Connect",
+      "bank": "FNB",
+      "bank_full_name": "First National Bank",
+      "account_number": "63137403232",
+      "branch_code": "250655",
+      "swift_bic": "FIRNZAJJ",
+      "country": "South Africa",
+      "currency": "ZAR"
+    },
+    "amount": 35000.0,
+    "currency": "ZAR",
+    "settlement_type": "T+0",
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
+    "source_vault_type": "sovereign_perpetual_vault",
+    "payment_route": "omega-prime->sarb-samos->fnb",
+    "signers": [
+      "bryan-maiden",
+      "general-benjii",
+      "settlement.executor@korenet.vip"
+    ],
+    "multi_sig_threshold": 2,
+    "flash_settle": true,
+    "blockchain_anchoring": true,
+    "escrow_enabled": true,
+    "production_mode": true
+  },
+  "transfer_success": false,
+  "transfer_data": null,
+  "workflow_results": {
+    "fund_release": {
+      "success": false,
+      "error": "API returned 404",
+      "data": {
+        "status": "failed",
+        "amount": 35000.0
+      }
+    },
+    "dissolve_pairings": {
+      "success": false,
+      "error": "API returned 404",
+      "data": {
+        "status": "failed"
+      }
+    },
+    "master_vault_sync": {
+      "success": false,
+      "error": "API returned 500",
+      "data": {
+        "status": "failed"
+      }
+    },
+    "ull_broadcast": {
+      "success": false,
+      "error": "API returned 400",
+      "data": {
+        "status": "failed"
+      }
+    },
+    "reinstate_pairings": {
+      "success": false,
+      "error": "API returned 404",
+      "data": {
+        "status": "failed"
+      }
+    }
+  },
+  "pdf_documentation": "KIP_PACK_100K_ZAR_FNB_AMBIENT_MORRISON_CONNECT_20260319_124946.pdf",
+  "status": "TRANSFER_INITIATED"
+}

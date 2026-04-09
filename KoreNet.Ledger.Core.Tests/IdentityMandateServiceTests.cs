@@ -58,7 +58,7 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task AddSignatory_ShouldSucceed()
     {
-        var institutionId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
         _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
@@ -88,7 +88,7 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task CreateMandate_DualControl_ShouldRequireTwoSignatories()
     {
-        var institutionId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
         _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
@@ -120,8 +120,8 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task InitiateSigningSession_ShouldCreatePendingSession()
     {
-        var mandateId = new Guid(RandomNumberGenerator.GetBytes(16));
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var mandateId = Guid.NewGuid();
+        var entryId = Guid.NewGuid();
         var mandate = CreateTestMandate(mandateId);
         
         _repositoryMock.Setup(r => r.GetMandateAsync(mandateId, It.IsAny<CancellationToken>()))
@@ -139,8 +139,8 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task AddSignature_FirstSignature_ShouldUpdateSession()
     {
-        var sessionId = new Guid(RandomNumberGenerator.GetBytes(16));
-        var signatoryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var sessionId = Guid.NewGuid();
+        var signatoryId = Guid.NewGuid();
         var session = CreateTestSession(sessionId, requiredSignatures: 2);
         var signatory = CreateTestSignatory(signatoryId);
         
@@ -169,12 +169,12 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task AddSignature_DuplicateSignatory_ShouldFail()
     {
-        var sessionId = new Guid(RandomNumberGenerator.GetBytes(16));
-        var signatoryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var sessionId = Guid.NewGuid();
+        var signatoryId = Guid.NewGuid();
         var session = CreateTestSession(sessionId, requiredSignatures: 2);
         session.Signatures.Add(new SignatureRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             SessionId = sessionId,
             SignatoryId = signatoryId,
             SignatoryName = "John Doe",
@@ -203,7 +203,7 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task ValidateDualControl_WithSufficientSignatures_ShouldBeValid()
     {
-        var entryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var entryId = Guid.NewGuid();
         var signatoryIds = new List<string> { "user-001", "user-002" };
 
         var result = await _identityMandateService.ValidateDualControlAsync(entryId, signatoryIds);
@@ -215,7 +215,7 @@ public class IdentityMandateServiceTests
     [Fact]
     public async Task SuspendSignatory_ShouldPreventFutureSigning()
     {
-        var signatoryId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var signatoryId = Guid.NewGuid();
         var signatory = CreateTestSignatory(signatoryId);
         
         _repositoryMock.Setup(r => r.GetSignatoryAsync(signatoryId, It.IsAny<CancellationToken>()))
@@ -237,7 +237,7 @@ public class IdentityMandateServiceTests
     public async Task CreateMandate_DifferentThresholds_ShouldSetCorrectRequirements(
         SigningThresholdType thresholdType, int expectedMinSignatures)
     {
-        var institutionId = new Guid(RandomNumberGenerator.GetBytes(16));
+        var institutionId = Guid.NewGuid();
         var institution = CreateTestInstitution(institutionId);
         
         _repositoryMock.Setup(r => r.GetIdentityAsync(institutionId, It.IsAny<CancellationToken>()))
@@ -282,7 +282,7 @@ public class IdentityMandateServiceTests
         return new SigningMandate
         {
             Id = id,
-            InstitutionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            InstitutionId = Guid.NewGuid(),
             MandateCode = "MANDATE-001",
             MandateName = "Test Mandate",
             ThresholdType = SigningThresholdType.DUAL,
@@ -297,9 +297,9 @@ public class IdentityMandateServiceTests
         return new SigningSession
         {
             Id = id,
-            MandateId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            MandateId = Guid.NewGuid(),
             SessionReference = $"SESSION-{id:N}",
-            EntryId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            EntryId = Guid.NewGuid(),
             RequiredSignatures = requiredSignatures,
             CollectedSignatures = collectedSignatures,
             Status = SigningSessionStatus.PENDING,
@@ -313,7 +313,7 @@ public class IdentityMandateServiceTests
         return new AuthorizedSignatory
         {
             Id = id,
-            InstitutionId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            InstitutionId = Guid.NewGuid(),
             UserId = "user-001",
             UserName = "Test User",
             Email = "test@example.com",

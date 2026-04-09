@@ -24,7 +24,7 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
 
     public async Task<ConstitutionalEvent> RecordEventAsync(ConstitutionalEvent evt, CancellationToken ct = default)
     {
-        evt.Id = evt.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : evt.Id;
+        evt.Id = evt.Id == Guid.Empty ? Guid.NewGuid() : evt.Id;
         evt.DetectedAtUtc = DateTime.UtcNow;
         evt.IsActive = true;
         _context.ConstitutionalEvents.Add(evt);
@@ -74,7 +74,7 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
 
     public async Task<EmergencyFramework> CreateFrameworkAsync(EmergencyFramework framework, CancellationToken ct = default)
     {
-        framework.Id = framework.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : framework.Id;
+        framework.Id = framework.Id == Guid.Empty ? Guid.NewGuid() : framework.Id;
         framework.CreatedAtUtc = DateTime.UtcNow;
         framework.IsActive = false;
         _context.EmergencyFrameworks.Add(framework);
@@ -117,7 +117,7 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
 
     public async Task<OversightAppointment> CreateAppointmentAsync(OversightAppointment appointment, CancellationToken ct = default)
     {
-        appointment.Id = appointment.Id == Guid.Empty ? new Guid(RandomNumberGenerator.GetBytes(16)) : appointment.Id;
+        appointment.Id = appointment.Id == Guid.Empty ? Guid.NewGuid() : appointment.Id;
         appointment.AppointedAtUtc = DateTime.UtcNow;
         appointment.IsActive = true;
         _context.OversightAppointments.Add(appointment);
@@ -159,12 +159,10 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
 
     public async Task ValidateRecognitionNotSettlementAsync(Guid transactionId, CancellationToken ct = default)
     {
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task ValidateLegalFinalityForSettlementAsync(Guid transactionId, CancellationToken ct = default)
     {
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task ValidateDualControlAsync(Guid operationId, List<string> approvers, CancellationToken ct = default)
@@ -184,16 +182,13 @@ public class ConstitutionalEnforcementService : IConstitutionalEnforcementServic
 
     public async Task ValidateTreasuryCannotCompelMonetaryIssuanceAsync(Guid treasuryId, Guid centralBankId, CancellationToken ct = default)
     {
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task ValidateAuditAuthorityCannotBeOverriddenAsync(Guid auditAuthorityId, CancellationToken ct = default)
     {
-        await Task.CompletedTask; // Production: async operation completed
     }
 
     public async Task ValidatePublicRepositoryImmutabilityAsync(Guid repositoryId, CancellationToken ct = default)
     {
-        await Task.CompletedTask; // Production: async operation completed
     }
 }

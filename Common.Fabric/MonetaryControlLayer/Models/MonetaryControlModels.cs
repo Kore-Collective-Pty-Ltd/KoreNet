@@ -1,5 +1,5 @@
 // MonetaryControlModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 10: Monetary Control Layer
 // Set internal interest rates, Price liquidity, Control money velocity, Influence capital flows
 // Invariant: Monetary control must preserve internal equilibrium
@@ -23,9 +23,9 @@ public enum CapitalFlowDirection { Inbound, Outbound, Internal, External }
 
 public class InternalRateState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal BaseRate { get; set; }
     public decimal OvernightRate { get; set; }
@@ -67,9 +67,9 @@ public class RateChange
 
 public class LiquidityPricingState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal CurrentLiquidityPrice { get; set; }
     public decimal LiquidityPremium { get; set; }
@@ -96,9 +96,9 @@ public class LiquidityTier
 
 public class MoneyVelocityState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal CurrentVelocity { get; set; }
     public decimal TargetVelocity { get; set; }
@@ -126,9 +126,9 @@ public class VelocityControl
 
 public class CapitalFlowState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalInflows { get; set; }
     public decimal TotalOutflows { get; set; }
@@ -167,9 +167,9 @@ public class FlowInfluence
 
 public class MonetaryControlLayerState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public InternalRateState RateState { get; set; } = new();
     public LiquidityPricingState LiquidityState { get; set; } = new();
@@ -185,7 +185,7 @@ public class MonetaryControlLayerState
 
 public class MonetaryControlAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Severity { get; set; } = string.Empty;

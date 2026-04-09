@@ -67,7 +67,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Creating SkR token for {IpType} owned by {Owner}", 
                     request.IpType, request.Owner);
 
-                var skrId = $"SKR-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..16].ToUpper();
+                var skrId = $"SKR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}"[..16].ToUpper();
                 var koreId = _koreIdService.GenerateVaultKoreId();
 
                 var legalReviewResult = await PerformLegalReviewAsync(request, ct);
@@ -156,7 +156,7 @@ namespace Common.Fabric.Services
                     ("custody", $"custody://{skrId}", assetModifiers.Custody.CustodyAgreementHash)
                 };
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-SKR-{DateTime.UtcNow:yyyyMMddHHmmss}-{skrId[^6..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -209,7 +209,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Collateralizing SkR {SkrId} for loan of {Amount} {Currency}", 
                     request.SkrId, request.LoanAmount, request.Currency);
 
-                var collateralId = $"SKR-COL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+                var collateralId = $"SKR-COL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -261,7 +261,7 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-COL-{DateTime.UtcNow:yyyyMMddHHmmss}-{collateralId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -313,7 +313,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Transferring {Percentage}% of SkR {SkrId} from {From} to {To}", 
                     request.TransferPercentage * 100, request.SkrId, request.FromOwner, request.ToOwner);
 
-                var transferId = $"SKR-TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+                var transferId = $"SKR-TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -360,7 +360,7 @@ namespace Common.Fabric.Services
                     ("ownership_change", $"ownership://{transferId}", ComputeHash($"{request.FromOwner}:{request.ToOwner}:{request.TransferPercentage}"))
                 };
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -462,7 +462,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Distributing royalties of {Amount} {Currency} for SkR {SkrId}", 
                     request.TotalRoyaltyAmount, request.Currency, request.SkrId);
 
-                var distributionId = $"SKR-ROY-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+                var distributionId = $"SKR-ROY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -497,7 +497,7 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-ROY-{DateTime.UtcNow:yyyyMMddHHmmss}-{distributionId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -550,7 +550,7 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Liquidating SkR {SkrId} due to {Reason}", request.SkrId, request.LiquidationReason);
 
-                var liquidationId = $"SKR-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+                var liquidationId = $"SKR-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24];
                 var koreId = _koreIdService.GenerateTransactionKoreId();
 
                 var verificationResult = await VerifySkrAsync(request.SkrId, ct);
@@ -609,7 +609,7 @@ namespace Common.Fabric.Services
                     ("skr_reference", $"skr://{request.SkrId}", verificationResult.TokenHash)
                 };
 
-                var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+                var uetr = Guid.NewGuid().ToString();
                 var pid = $"PID-LIQ-{DateTime.UtcNow:yyyyMMddHHmmss}-{liquidationId[^8..]}";
 
                 var anchorRequest = new AnchorRequest(uetr, pid, koreId, artifacts);
@@ -657,7 +657,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Verifying SkR {SkrId}", skrId);
 
-                await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
                 var token = new SkrToken
                 {
@@ -727,7 +726,7 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                var auditId = $"SKR-AUD-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..24];
+                var auditId = $"SKR-AUD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..24];
 
                 var auditChecks = new List<AuditCheck>
                 {
@@ -776,7 +775,6 @@ namespace Common.Fabric.Services
 
         private async Task<LegalReviewResult> PerformLegalReviewAsync(SkrTokenRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new LegalReviewResult
             {
@@ -790,7 +788,6 @@ namespace Common.Fabric.Services
 
         private async Task<ValuationResult> PerformValuationAsync(SkrTokenRequest request, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var baseValuation = request.EstimatedValueUsd;
             var valuationReports = new List<ValuationReport>
@@ -814,7 +811,6 @@ namespace Common.Fabric.Services
 
         private async Task<MarketConditions> GetMarketConditionsAsync(string ipType, CancellationToken ct)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             return new MarketConditions
             {

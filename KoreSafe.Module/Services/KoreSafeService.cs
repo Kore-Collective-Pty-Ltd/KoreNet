@@ -32,18 +32,25 @@ public class KoreSafeService : IKoreSafeService
     {
         return Task.FromResult(new HealthStatus(
             IsHealthy: true,
-            Version: "7.7.7",
+            Version: "77.7.7",
             Timestamp: DateTime.UtcNow
         ));
     }
 
     public Task<WalletCreationResult> CreateWalletAsync(WalletCreationRequest request)
     {
-        // PRODUCTION: Wallet ID and KoreID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var wallet = new WalletInfo
+        {
+            WalletId = generatedId,
+            OwnerId = request.OwnerId,
+            WalletType = request.WalletType,
+            CreatedAt = DateTime.UtcNow
+        };
+        _wallets[generatedId] = wallet;
+        return Task.FromResult(new WalletCreationResult { Success = true, WalletId = generatedId });
     }
 
     public Task<WalletInfo> GetWalletAsync(string walletId)

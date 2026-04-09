@@ -522,7 +522,7 @@ class EventCoordinator:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://localhost:6379")
+            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
             self.redis_client = await aioredis.from_url(redis_url)
 
             # Test connection
@@ -1381,7 +1381,7 @@ async def main():
             "kafka_bootstrap_servers": "localhost:9092",
             "schema_registry_url": "https://api.korenet.cloud",
             "database_url": "postgresql://localhost/korenet_events",
-            "redis_url": "redis://localhost:6379",
+            "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "dead_letter_topic": "korenet-dead-letter",
         }
 

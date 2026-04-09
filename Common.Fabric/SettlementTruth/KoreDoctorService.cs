@@ -440,7 +440,7 @@ namespace Common.Fabric.SettlementTruth
                 timeoutCts.CancelAfter(TimeSpan.FromSeconds(10));
 
                 var request = new HttpRequestMessage(HttpMethod.Get, url);
-                request.Headers.Add("User-Agent", "KoreDoctor/7.7.7");
+                request.Headers.Add("User-Agent", "KoreDoctor/77.7.7");
                 var response = await _httpClient.SendAsync(request, timeoutCts.Token);
                 sw.Stop();
                 check.DurationMs = sw.ElapsedMilliseconds;

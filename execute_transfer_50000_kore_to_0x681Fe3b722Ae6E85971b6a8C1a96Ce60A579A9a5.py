@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KORE Coin Transfer Execution Script
-Version: 7.7.7 - Production Grade
+Version: 77.7.7 - Production Grade
 
 This script executes a transfer of 50,000 KORE coin from the treasury to the
 specified recipient address with full LICK authentication, ULL broadcasting,
@@ -62,7 +62,7 @@ def get_lick_headers(body: str, variant: str = "standard") -> Dict[str, str]:
         "x-lick-ts": str(timestamp),
         "x-lick-sig": signature,
         "x-lick-variant": variant,
-        "x-korenet-version": "7.7.7"
+        "x-korenet-version": "77.7.7"
     }
 
 
@@ -290,7 +290,7 @@ def save_confirmation(result: Dict[str, Any], output_dir: str = ".") -> str:
     
     confirmation = {
         "operation": "KORE_TRANSFER",
-        "version": "7.7.7",
+        "version": "77.7.7",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "parameters": {
             "amount": TRANSFER_AMOUNT,

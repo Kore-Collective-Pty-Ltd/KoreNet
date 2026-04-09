@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
       - name: wise
-        image: wiseplatform/wise-api:latest
+        image: wiseplatform/wise-api:77.7.7
         ports:
         - containerPort: 8080
         env:

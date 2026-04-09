@@ -1,5 +1,5 @@
 // SurvivableFinancialOSService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Master Orchestrator Service - Coordinates All 11 Phases
 // KoreNet is the single source of truth for all financial data, ledger states, and transaction records
 
@@ -47,7 +47,7 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
     private readonly IMonetaryControlLayerService _phase10Service;
     private readonly ISystemicRiskAdversarialService _phase11Service;
     
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "77.7.7";
     private const string KORENET_AUTHORITY = "SINGLE_SOURCE_OF_TRUTH";
 
     public SurvivableFinancialOSService(
@@ -82,7 +82,7 @@ public class SurvivableFinancialOSService : ISurvivableFinancialOSService
 
     public async Task<SurvivableFinancialOSState> AssessSystemStateAsync(CancellationToken ct = default)
     {
-        var stateId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var stateId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         _logger.LogInformation("[{StateId}] Starting comprehensive Financial Operating System assessment", stateId);
         _logger.LogInformation("[{StateId}] KoreNet Authority: {Authority}", stateId, KORENET_AUTHORITY);
 

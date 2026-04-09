@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Liquidity
 {
     /// <summary>
     /// Phase 4: Liquidity Enablement Service
-    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - 8 Liquidity state flags: VISIBLE, POSTED, SPENDABLE, RESTRICTED, HELD, PENDING_RELEASE, COMPLIANCE_BLOCKED, SOFT_LOCKED
@@ -272,7 +272,7 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateStateId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"LIQ-{timestamp}-{random}";
         }
 
@@ -476,14 +476,14 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateMirrorId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"MIR-{timestamp}-{random}";
         }
 
         private string GenerateDriftId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"DRF-{timestamp}-{random}";
         }
     }
@@ -714,7 +714,7 @@ namespace Common.Fabric.Genesis.Liquidity
         private string GenerateTriggerId()
         {
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
-            var random = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpper();
+            var random = Guid.NewGuid().ToString("N")[..8].ToUpper();
             return $"TRIG-{timestamp}-{random}";
         }
     }

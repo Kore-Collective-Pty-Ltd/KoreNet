@@ -50,7 +50,7 @@ public class TranscendentalService : ITranscendentalService
 
         var divergence = new DivergenceRecord
         {
-            Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+            Id = Guid.NewGuid(),
             TransactionId = transactionId,
             KoreId = transaction.KoreId,
             IntendedState = intendedState,
@@ -137,7 +137,7 @@ public class TranscendentalService : ITranscendentalService
         {
             tracker = new PatternTracker
             {
-                Id = new Guid(RandomNumberGenerator.GetBytes(16)),
+                Id = Guid.NewGuid(),
                 RailType = railType,
                 Counterparty = counterparty,
                 AmountBand = amountBand,

@@ -15,7 +15,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "KoreNet JPM Visibility God Mode",
-        Version = "7.7.7",
+        Version = "77.7.7",
         Description = "JPMorgan Chase Visibility God Mode - Comprehensive transaction visibility, APO state tracking, and cinematic reporting",
         Contact = new OpenApiContact
         {
@@ -76,7 +76,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Visibility God Mode",
-    version = "7.7.7",
+    version = "77.7.7",
     features = new[]
     {
         "Real-time Transaction Visibility",

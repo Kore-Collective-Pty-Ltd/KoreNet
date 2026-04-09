@@ -27,7 +27,7 @@ Malta Banks Supported:
 Mode: PRODUCTION
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: Bryan Wayne Maiden (Governor), General Benjii (COO)
-Version: 7.7.7
+Version: 77.7.7
 """
 
 import os
@@ -478,7 +478,7 @@ class NostroReconciliationService:
         
         report = {
             "report_type": "NOSTRO_RECONCILIATION",
-            "report_version": "7.7.7",
+            "report_version": "77.7.7",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "session_id": self.session_id,
             "transfer": {
@@ -734,7 +734,7 @@ def main():
     print("="*80)
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"Mode: PRODUCTION")
-    print(f"Version: 7.7.7")
+    print(f"Version: 77.7.7")
     print("="*80 + "\n")
     
     # Initialize service

@@ -15,7 +15,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Force Release Controller - Version 7.7.7
+    /// Global Force Release Controller - Version 77.7.7
     /// Provides endpoints for global force release operations with override auth/ack.
     /// Supports all vault types: Standard, PayLockX, Institutional, Sovereign, Reserve,
     /// Perpetual, Callable, Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
@@ -86,7 +86,7 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..32];
+            var operationId = $"GFR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
 
             _logger.LogInformation(
                 "GLOBAL_FORCE_RELEASE: Starting operation {OperationId} - Actor: {Actor}, " +
@@ -126,7 +126,7 @@ namespace KoreNet.API.Controllers
             var serviceRequest = new GlobalForceReleaseOperationRequest
             {
                 OperationId = operationId,
-                IdempotencyKey = request.IdempotencyKey ?? new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                IdempotencyKey = request.IdempotencyKey ?? Guid.NewGuid().ToString(),
                 TargetVaultTypes = MapVaultTypes(request.TargetVaultTypes),
                 TargetVaultIds = request.TargetVaultIds ?? new List<string>(),
                 Currencies = request.Currencies ?? new List<string>(),
@@ -314,7 +314,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalForceReleaseService",
-                version = "7.7.7",
+                version = "77.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
@@ -413,7 +413,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalForceRelease",
-                version = "7.7.7",
+                version = "77.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -433,7 +433,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalForceRelease",
-                version = "7.7.7",
+                version = "77.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

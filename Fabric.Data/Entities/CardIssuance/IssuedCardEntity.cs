@@ -20,7 +20,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("external_card_id")]
-        public Guid ExternalCardId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+        public Guid ExternalCardId { get; set; } = Guid.NewGuid();
 
         [Required]
         [Column("program_code")]

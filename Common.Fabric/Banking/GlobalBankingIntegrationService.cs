@@ -274,14 +274,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "MT103/MT202",
-                SupportedOperations = new List<string> { "payment", "inquiry", "confirmation" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var payload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "SWIFT", bank_id = config.BankId });
+                var content = new System.Net.Http.StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+                var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/swift/connect", content, ct);
+                if (response.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "MT103/MT202", SupportedOperations = new List<string> { "payment", "inquiry", "confirmation" } };
+                _logger.LogWarning("SWIFT connect returned {StatusCode}", response.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"SWIFT connect returned {response.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SWIFT connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -289,7 +299,7 @@ namespace Common.Fabric.Banking
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
-                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
                 var payload = new
@@ -303,23 +313,21 @@ namespace Common.Fabric.Banking
 
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
                 if (!string.IsNullOrEmpty(lickKey))
                 {
                     var canonical = json + "\n" + timestamp;
                     using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
                     var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
                     var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
                     httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
                     httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
                 }
 
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/banking/swift/execute", content, ct);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync(ct);
@@ -360,14 +368,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "ISO20022",
-                SupportedOperations = new List<string> { "sepa_payment", "sepa_direct_debit", "sepa_inquiry" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "SEPA", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/sepa/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "ISO20022", SupportedOperations = new List<string> { "sepa_payment", "sepa_direct_debit", "sepa_inquiry" } };
+                _logger.LogWarning("SEPA connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"SEPA connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "SEPA connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -446,14 +464,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "Fedwire v2.1",
-                SupportedOperations = new List<string> { "wire_transfer", "fed_inquiry", "settlement" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "FEDWIRE", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/fedwire/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "Fedwire v2.1", SupportedOperations = new List<string> { "wire_transfer", "fed_inquiry", "settlement" } };
+                _logger.LogWarning("FEDWIRE connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"FEDWIRE connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "FEDWIRE connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -532,14 +560,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "CHAPS v3.0",
-                SupportedOperations = new List<string> { "chaps_payment", "chaps_inquiry", "sterling_settlement" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "CHAPS", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/chaps/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "CHAPS v3.0", SupportedOperations = new List<string> { "chaps_payment", "chaps_inquiry", "sterling_settlement" } };
+                _logger.LogWarning("CHAPS connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"CHAPS connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CHAPS connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -618,14 +656,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "RTP v1.2",
-                SupportedOperations = new List<string> { "real_time_payment", "rtp_inquiry", "instant_settlement" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "RTP", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/rtp/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "RTP v1.2", SupportedOperations = new List<string> { "real_time_payment", "rtp_inquiry", "instant_settlement" } };
+                _logger.LogWarning("RTP connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"RTP connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "RTP connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -704,14 +752,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "OpenBanking v3.1",
-                SupportedOperations = new List<string> { "account_info", "payment_initiation", "funds_confirmation" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "OPEN_BANKING", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/openbanking/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "OpenBanking v3.1", SupportedOperations = new List<string> { "account_info", "payment_initiation", "funds_confirmation" } };
+                _logger.LogWarning("OPEN_BANKING connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"OPEN_BANKING connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "OPEN_BANKING connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -790,14 +848,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "ISO20022 v2023",
-                SupportedOperations = new List<string> { "pacs.008", "pacs.002", "camt.054", "pain.001" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "ISO20022", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/iso20022/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "ISO20022 v2023", SupportedOperations = new List<string> { "pacs.008", "pacs.002", "camt.054", "pain.001" } };
+                _logger.LogWarning("ISO20022 connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"ISO20022 connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ISO20022 connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)
@@ -876,14 +944,24 @@ namespace Common.Fabric.Banking
 
         public async Task<BankConnectionResult> ConnectAsync(BankConnectionConfig config, CancellationToken ct = default)
         {
-            // PRODUCTION: Real global banking operation via service
-            await Task.CompletedTask; // Production: async operation completed
-            return new BankConnectionResult
+            try
             {
-                IsSuccess = true,
-                ApiVersion = "Universal v1.0",
-                SupportedOperations = new List<string> { "generic_payment", "generic_inquiry", "generic_settlement" }
-            };
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+                var connectPayload = System.Text.Json.JsonSerializer.Serialize(new { adapter_type = "UNIVERSAL", bank_id = config.BankId });
+                var connectContent = new System.Net.Http.StringContent(connectPayload, System.Text.Encoding.UTF8, "application/json");
+                var connectResponse = await httpClient.PostAsync($"{fabricEndpoint}/banking/universal/connect", connectContent, ct);
+                if (connectResponse.IsSuccessStatusCode)
+                    return new BankConnectionResult { IsSuccess = true, ApiVersion = "Universal v1.0", SupportedOperations = new List<string> { "generic_payment", "generic_inquiry", "generic_settlement" } };
+                _logger.LogWarning("UNIVERSAL connect returned {StatusCode}", connectResponse.StatusCode);
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = $"UNIVERSAL connect returned {connectResponse.StatusCode}" };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "UNIVERSAL connect failed");
+                return new BankConnectionResult { IsSuccess = false, ErrorMessage = ex.Message };
+            }
         }
 
         public async Task<UniversalApiResponse> ExecuteApiCallAsync(UniversalApiRequest request, CancellationToken ct = default)

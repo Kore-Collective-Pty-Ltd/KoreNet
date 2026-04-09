@@ -3,7 +3,7 @@
 Barclays UK Treasury Transfer to SIDNEY PHILLIPS LIMITED (HSBC)
 ================================================================
 Execute transfer from Barclays UK Treasury T+0 OmniFinal-MX GFO,
-post T+0 settlement completion, and generate Pay Pack PDF v7.7.7.
+post T+0 settlement completion, and generate Pay Pack PDF v77.7.7.
 
 Beneficiary: SIDNEY PHILLIPS LIMITED
 Registered Office: Shepherds Meadow, Eaton Bishop, Hereford. HR2 9UA
@@ -236,7 +236,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "7.7.7",
+        "X-KoreNet-Version": "77.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -624,7 +624,7 @@ class BarcodeFlowable(Flowable):
 
 
 def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v7.7.7 PDF"""
+    """Generate comprehensive Pay Pack v77.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -881,7 +881,7 @@ def generate_pay_pack_v777(gfo_results: Dict, release_result: Dict) -> str:
     )
     story.append(
         Paragraph(
-            "T+0 OMNIFINAL-MX GFO SETTLEMENT - PAY PACK V7.7.7", styles["SubHeader"]
+            "T+0 OMNIFINAL-MX GFO SETTLEMENT - PAY PACK V77.7.7", styles["SubHeader"]
         )
     )
     story.append(Spacer(1, 0.1 * inch))
@@ -1310,7 +1310,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
 
     # Build the PDF
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v7.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
     return pdf_path
 
 
@@ -1387,7 +1387,7 @@ def save_execution_summary(
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
             "pages": 25,
-            "template": "Pay Pack v7.7.7 LOCKED",
+            "template": "Pay Pack v77.7.7 LOCKED",
         },
     }
 
@@ -1401,7 +1401,7 @@ def save_execution_summary(
 def main():
     print("=" * 80)
     print("BARCLAYS UK TREASURY -> HSBC SIDNEY PHILLIPS LIMITED")
-    print("T+0 OMNIFINAL-MX GFO PROTOCOL + PAY PACK V7.7.7")
+    print("T+0 OMNIFINAL-MX GFO PROTOCOL + PAY PACK V77.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")

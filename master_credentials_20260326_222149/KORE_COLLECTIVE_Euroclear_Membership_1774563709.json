@@ -1,0 +1,23 @@
+{
+  "member_code": "EC-18A1FD73360A",
+  "entity_id": "KORE_COLLECTIVE",
+  "entity_name": "Kore Collective Universal Banking Institution",
+  "membership_type": "DIRECT_PARTICIPANT",
+  "cash_account": "EC-CASH-F9EB4896D902",
+  "securities_account": "EC-SEC-DCEDFD90E756",
+  "authorized_activities": [
+    "International securities settlement",
+    "Cross-border collateral management",
+    "Securities lending and borrowing",
+    "Triparty collateral management",
+    "Fund settlement services",
+    "Investment fund processing",
+    "Global reach facilitation",
+    "Corporate actions processing"
+  ],
+  "issuing_authority": "Euroclear Bank SA/NV",
+  "issuance_date": "2026-03-26T22:21:49.289770+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "EUROCLEAR-HMAC-77A86D04E395736BB4066C5D3529B6EB4D9410D26829DAAA2AFE6AC9B515BEAB",
+  "participant_id": "EC-01A06EB2B1"
+}

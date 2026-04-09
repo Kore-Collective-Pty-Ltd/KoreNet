@@ -2,11 +2,20 @@
 """
 Pay 100,000 ZAR to Capitec Business Kore Collective Account from Vault T+0
 Omega Ultra Sovereign Edition - Military Sovereign Omniversal Universal
-Version 7.7.7 - GLOBALLY ACTIVATED
+Version 77.7.7 - GLOBALLY ACTIVATED
 
 T+0 Settlement: Same-day value transfer
 APO State: SPENDABLE (Final Visibility Complete)
 """
+
+import os
+import sys
+
+# Ensure tools directory is in path
+script_dir = os.path.dirname(os.path.abspath(__file__))
+tools_path = os.path.join(script_dir, "tools")
+if os.path.exists(tools_path) and tools_path not in sys.path:
+    sys.path.insert(0, tools_path)
 
 import os
 import sys
@@ -20,6 +29,13 @@ from datetime import datetime
 from requests.exceptions import RequestException
 
 # API Configuration - Production mode
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
 # Fallback to localhost for development
@@ -234,7 +250,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
             "omegaUltra": {
                 "tier": "Omega Ultra",
                 "mode": "Military Sovereign",
-                "version": "7.7.7",
+                "version": "77.7.7",
                 "status": "GLOBALLY_ACTIVATED"
             }
         }
@@ -246,7 +262,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         print(f"\n{'='*70}")
         print(f"OMEGA ULTRA SOVEREIGN EDITION - PAYMENT EXECUTION")
         print(f"Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator")
-        print(f"Version 7.7.7 - GLOBALLY ACTIVATED")
+        print(f"Version 77.7.7 - GLOBALLY ACTIVATED")
         print(f"{'='*70}")
         print(f"\nPayment: 100,000 ZAR to Capitec Business Kore Collective")
         print(f"Source: Vault T+0 (Same-day settlement)")

@@ -77,7 +77,7 @@ public class ServiceBusEscalationService : IServiceBusEscalationService, IAsyncD
         var escalationEvent = new EscalationRaisedEvent
         {
             EventType = "EscalationRaised",
-            EventId = new Guid(RandomNumberGenerator.GetBytes(16)),
+            EventId = Guid.NewGuid(),
             Timestamp = payload.EscalationTimestamp,
             KoreId = payload.KoreId,
             TransferId = payload.TransferId,

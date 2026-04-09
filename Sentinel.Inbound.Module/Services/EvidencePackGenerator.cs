@@ -194,7 +194,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
         var pack = new EvidencePack
         {
-            PackId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+            PackId = Guid.NewGuid().ToString(),
             IncidentId = incidentId,
             KoreId = incident.KoreId,
             GeneratedAtUtc = DateTime.UtcNow,

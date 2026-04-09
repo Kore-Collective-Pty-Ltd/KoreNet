@@ -331,7 +331,7 @@ public sealed class KrptTriggerAdapter : IKrptTriggerAdapter
     private static string GenerateLedgerHash()
     {
         using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var bytes = System.Text.Encoding.UTF8.GetBytes($"{DateTime.UtcNow:O}-{new Guid(RandomNumberGenerator.GetBytes(16))}");
+        var bytes = System.Text.Encoding.UTF8.GetBytes($"{DateTime.UtcNow:O}-{Guid.NewGuid()}");
         var hash = sha256.ComputeHash(bytes);
         return Convert.ToHexString(hash).ToLowerInvariant();
     }

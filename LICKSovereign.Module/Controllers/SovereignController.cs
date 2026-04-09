@@ -101,7 +101,7 @@ namespace LICKSovereign.Module.Controllers
             {
                 // PRODUCTION ENFORCEMENT: Sovereign domain must be provided - no example fallback
                 var sovereignDomain = request.GetValueOrDefault("sovereignDomain") 
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: sovereignDomain must be provided in request. No example domain fallback allowed."); // Production: operation guard
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: sovereignDomain must be provided in request."); // Production: operation guard
                 var collection = await _postmanGenerator.GenerateCollectionAsync(sovereignDomain);
                 var json = await _postmanGenerator.ExportCollectionAsync(collection);
 
@@ -124,7 +124,7 @@ namespace LICKSovereign.Module.Controllers
             {
                 // PRODUCTION ENFORCEMENT: Sovereign domain must be provided - no example fallback
                 var sovereignDomain = request.GetValueOrDefault("sovereignDomain") 
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: sovereignDomain must be provided in request. No example domain fallback allowed."); // Production: operation guard
+                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: sovereignDomain must be provided in request."); // Production: operation guard
                 var jwtToken = request.GetValueOrDefault("jwtToken", "<INSERT-JWT>");
                 var jwksUrl = request.GetValueOrDefault("jwksUrl", $"https://{sovereignDomain}/.well-known/jwks.json");
 

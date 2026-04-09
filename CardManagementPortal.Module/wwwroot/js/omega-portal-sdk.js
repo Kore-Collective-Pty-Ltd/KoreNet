@@ -978,6 +978,110 @@ const OmegaPortalSDK = (() => {
         return omegaFetch(`/passport/validate/${passportId}`);
     }
 
+    // ==================== Treasury Integration Credentials ====================
+
+    /**
+     * Helper for calling the main KoreNet API directly (not via omega-portal prefix)
+     */
+    async function apiFetch(path, options = {}) {
+        const authHeader = options.authHeader || (typeof localStorage !== 'undefined' ? localStorage.getItem('authToken') : null);
+        const headers = {
+            'Content-Type': 'application/json',
+            'X-Omega-SDK-Version': SDK_VERSION,
+            'X-Request-Id': generateRequestId(),
+            ...(authHeader ? { 'Authorization': `Bearer ${authHeader}` } : {}),
+            ...options.headers
+        };
+        const response = await fetch(path, { credentials: 'include', ...options, headers });
+        if (!response.ok) {
+            let msg = `API request failed: ${response.status}`;
+            try { const d = await response.json(); msg = d.error || d.message || msg; } catch (_) {}
+            throw new Error(msg);
+        }
+        const ct = response.headers.get('content-type') || '';
+        return ct.includes('application/json') ? response.json() : response;
+    }
+
+    /**
+     * List all supported integration tiers and their privilege sets.
+     */
+    async function getTreasuryIntegrationTiers() {
+        return apiFetch('/api/v1/treasury/credentials/tiers');
+    }
+
+    /**
+     * Issue API credentials for a treasury account on a specific integration tier.
+     * @param {string} accountId - Treasury account ID
+     * @param {string} tier - Integration tier (sovereign|quantum|global|celestial|transcendental|world-expert|enterprise|military|omega-ultra|infinity|prime|primeval|grandmaster|passport|symbolic|universal|omniversal|onekore|korehq|quest)
+     * @param {boolean} isExistingUser - Whether this is an existing user (ensures privileges are elevated)
+     * @param {string} requestedBy - KoreID of the requesting operator
+     */
+    async function issueTreasuryCredentials(accountId, tier, isExistingUser = false, requestedBy = null) {
+        return apiFetch('/api/v1/treasury/credentials/issue', {
+            method: 'POST',
+            body: JSON.stringify({
+                accountId,
+                tier,
+                isExistingUser,
+                requestedBy,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Issue API credentials for ALL integration tiers for a treasury account in one call.
+     * @param {string} accountId - Treasury account ID
+     * @param {string} requestedBy - KoreID of the requesting operator
+     */
+    async function issueAllTierCredentials(accountId, requestedBy = null) {
+        return apiFetch('/api/v1/treasury/credentials/issue-all-tiers', {
+            method: 'POST',
+            body: JSON.stringify({
+                accountId,
+                requestedBy,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Ensure sufficient privileges are granted to an existing user for a given tier.
+     * @param {string} userId - User/account ID
+     * @param {string} tier - Integration tier
+     * @param {string} requestedBy - KoreID of the requesting operator
+     */
+    async function ensureTreasuryPrivileges(userId, tier, requestedBy = null) {
+        return apiFetch('/api/v1/treasury/credentials/ensure-privileges', {
+            method: 'POST',
+            body: JSON.stringify({
+                userId,
+                tier,
+                requestedBy,
+                timestamp: new Date().toISOString()
+            })
+        });
+    }
+
+    /**
+     * Validate that an account has active credentials and sufficient privileges for a tier.
+     * @param {string} accountId - Account ID
+     * @param {string} tier - Integration tier
+     */
+    async function validateTreasuryCredentials(accountId, tier) {
+        return apiFetch(`/api/v1/treasury/credentials/validate/${encodeURIComponent(accountId)}/${encodeURIComponent(tier)}`);
+    }
+
+    /**
+     * Issue credentials for all tiers covering the full omniversal integration stack.
+     * Covers: sovereign, quantum, global, celestial, transcendental, world-expert,
+     * enterprise, military, omega-ultra, infinity, prime, primeval, grandmaster,
+     * passport, symbolic, universal, omniversal, onekore, korehq, quest
+     */
+    async function issueOmniversalTreasuryCredentials(accountId, requestedBy = null) {
+        return issueAllTierCredentials(accountId, requestedBy);
+    }
+
     // ==================== Primeval Audit Operations ====================
 
     /**
@@ -1455,6 +1559,14 @@ const OmegaPortalSDK = (() => {
         issueSymbolicPassport,
         validateSymbolicPassport,
         
+        // Treasury Integration Credentials
+        getTreasuryIntegrationTiers,
+        issueTreasuryCredentials,
+        issueAllTierCredentials,
+        ensureTreasuryPrivileges,
+        validateTreasuryCredentials,
+        issueOmniversalTreasuryCredentials,
+
         // Primeval Audit operations
         getPrimevalAuditTrail,
         recordPrimevalAuditEvent,

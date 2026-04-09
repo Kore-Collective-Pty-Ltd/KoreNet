@@ -16,7 +16,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// REAL-TIME EXECUTIVE DASHBOARD SERVICE (Section 8)
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// Dashboard: Settlement Truth Control Panel
     /// 
@@ -393,7 +393,7 @@ namespace Common.Fabric.SettlementTruth
                 _legalNoticesSent++;
                 _legalIncidents.Add(new LegalIncidentSummary
                 {
-                    IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40),
+                    IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
                     KoreId = koreId,
                     IncidentType = noticeType.ToString(),
                     Status = "ISSUED",

@@ -1,5 +1,5 @@
 // LegalStructureModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 5: Legal Structure Encoding
 // Legal ownership graph, Insolvency waterfalls, Netting rules, Trust boundaries
 // System knows what survives liquidation, in code
@@ -101,9 +101,9 @@ public enum JurisdictionCode
 
 public class LegalOwnershipGraph
 {
-    public string GraphId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string GraphId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public List<LegalEntity> Entities { get; set; } = new();
     public List<OwnershipLink> OwnershipLinks { get; set; } = new();
@@ -168,11 +168,11 @@ public class TrustStructure
 
 public class InsolvencyWaterfall
 {
-    public string WaterfallId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string WaterfallId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string EntityId { get; set; } = string.Empty;
     public JurisdictionCode Jurisdiction { get; set; }
     public DateTime ComputedAt { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalAssets { get; set; }
     public decimal TotalLiabilities { get; set; }
@@ -228,7 +228,7 @@ public class ClaimantClass
 
 public class NettingAgreement
 {
-    public string AgreementId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string AgreementId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string AgreementName { get; set; } = string.Empty;
     public NettingType NettingType { get; set; }
     public JurisdictionCode GoverningLaw { get; set; }
@@ -272,9 +272,9 @@ public class NettablePosition
 
 public class NettingFramework
 {
-    public string FrameworkId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string FrameworkId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public List<NettingAgreement> Agreements { get; set; } = new();
     public List<NettingSet> NettingSets { get; set; } = new();
@@ -291,7 +291,7 @@ public class NettingFramework
 
 public class TrustBoundary
 {
-    public string BoundaryId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string BoundaryId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public string BoundaryName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     
@@ -325,9 +325,9 @@ public class TrustBoundaryRule
 
 public class LegalStructureState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public LegalOwnershipGraph OwnershipGraph { get; set; } = new();
     public List<InsolvencyWaterfall> InsolvencyWaterfalls { get; set; } = new();
@@ -347,7 +347,7 @@ public class LegalStructureState
 
 public class LegalStructureAlert
 {
-    public string AlertId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string AlertId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public string AlertType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Severity { get; set; } = string.Empty;

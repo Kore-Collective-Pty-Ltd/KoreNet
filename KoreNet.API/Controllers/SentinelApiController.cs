@@ -48,7 +48,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("Sentinel observation created - TransactionId: {TransactionId}, Type: {Type}", 
                 request?.TransactionId, request?.ObservationType);
 
-            var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             return Ok(new
             {
@@ -89,7 +89,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Sentinel",
                 status = "operational",
-                version = "7.7.7",
+                version = "77.7.7",
                 mode = currentMode,
                 policyBoundary = policyBoundary,
                 timestamp = DateTime.UtcNow,
@@ -220,7 +220,7 @@ namespace KoreNet.API.Controllers
                 "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
                 request?.Condition, request?.TransactionId);
 
-            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").Substring(0, 8).ToUpper()}";
+            var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
 
             // Determine if alert should be emitted based on condition
             var alertEmitted = request?.Condition?.ToUpper() switch
@@ -303,15 +303,15 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "SentinelApi", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "SentinelApi", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "SentinelApi", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "SentinelApi", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelApi", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "SentinelApi", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

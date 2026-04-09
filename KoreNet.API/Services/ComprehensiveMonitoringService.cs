@@ -30,7 +30,6 @@ namespace KoreNet.API.Services
         public async Task<TelemetryData> CollectTelemetryAsync()
         {
             _logger.LogDebug("Collecting telemetry data");
-            await Task.CompletedTask; // Production: async operation completed
             return new TelemetryData
             {
                 CollectionTimestamp = DateTime.UtcNow,
@@ -106,13 +105,11 @@ namespace KoreNet.API.Services
             };
 
             _activeAlerts.Add(alert);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<DistributedTraceData> GetDistributedTraceAsync(string traceId)
         {
             _logger.LogDebug("Retrieving distributed trace: {TraceId}", traceId);
-            await Task.CompletedTask; // Production: async operation completed
             return new DistributedTraceData
             {
                 TraceId = traceId,
@@ -126,7 +123,6 @@ namespace KoreNet.API.Services
         public async Task<LogAggregationResult> AggregateLogsAsync(LogQuery query)
         {
             _logger.LogDebug("Aggregating logs with query: {Query}", query.QueryString);
-            await Task.CompletedTask; // Production: async operation completed
             return new LogAggregationResult
             {
                 QueryId = $"LOG-{DateTime.UtcNow:yyyyMMddHHmmss}",

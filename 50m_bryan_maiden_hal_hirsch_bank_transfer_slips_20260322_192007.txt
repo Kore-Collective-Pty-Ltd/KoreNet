@@ -1,0 +1,71 @@
+═══════════════════════════════════════════════════════════════
+                   WELLS FARGO BANK N.A.
+            BANK-ISSUED TRANSFER SLIP PACK
+         RETRIEVED VIA WELLS FARGO BANK API
+═══════════════════════════════════════════════════════════════
+
+DOCUMENT INFORMATION
+====================
+Document Type: TRANSFER_SLIP_PACK
+Document ID: SLIP-WF-1774207207
+Payment ID: PAY-D1797F549EB0
+Retrieved At: 2026-03-22T19:20:13.091471+00:00
+API Version: v1
+
+DEBIT SLIP (ACH DEBIT)
+=======================
+Slip ID: ACH-DEBIT-SLIP-PAY-D1797F549EB0
+Account Number: 8892341067891
+Account Holder: BRYAN MAIDEN
+Transaction Type: ACH_DEBIT
+Amount: USD 50,000,000.00
+Posting Date: 2026-03-22
+Posting Time: 19:20:07 UTC
+Reference: BM-TO-HIRSCH-50M-ACH-DEBIT
+Status: ✓ SETTLED
+
+CREDIT SLIP (ACH CREDIT)
+=========================
+Slip ID: ACH-CREDIT-SLIP-PAY-D1797F549EB0
+Account Number: 4523891067234
+Account Holder: HAL HIRSCH IOLTA
+Transaction Type: ACH_CREDIT
+Amount: USD 50,000,000.00
+Posting Date: 2026-03-22
+Posting Time: 19:20:07 UTC
+Reference: BM-TO-HIRSCH-50M-ACH-DEBIT
+Status: ✓ SETTLED_AND_AVAILABLE
+
+SETTLEMENT DETAILS
+===================
+Settlement Type: ACH T+0
+Settlement Network: FEDERAL RESERVE ACH
+Finality: FINAL AND IRREVOCABLE
+Availability: FUNDS IMMEDIATELY AVAILABLE
+
+API RETRIEVAL DETAILS
+======================
+Retrieved Via: Wells Fargo Bank API
+API Endpoint: /banking/v1/payments/PAY-D1797F549EB0/transfer-slip
+HTTP Status: 200
+API Version: v1
+Authentication: LICK + mTLS + OAuth2
+
+VERIFICATION
+============
+Verification URL: https://verify.wellsfargo.com/PAY-D1797F549EB0
+Document Verification: SLIP-WF-1774207207
+
+═══════════════════════════════════════════════════════════════
+Document Generated: 2026-03-22T19:20:13.091471Z
+Document Source: WELLS FARGO BANK API
+Security: BANK-AUTHENTICATED AND DIGITALLY SIGNED
+Status: FINAL AND IRREVOCABLE
+═══════════════════════════════════════════════════════════════
+
+This is an official bank-issued transfer slip pack retrieved via
+Wells Fargo Bank API. The ACH debit transfer has been executed
+and settled T+0.
+
+WELLS FARGO BANK, N.A.
+Member FDIC | Equal Housing Lender

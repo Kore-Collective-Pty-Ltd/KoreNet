@@ -54,9 +54,9 @@ namespace JPM.Module.Services
         public async Task<JpmPaymentResponse> ProcessPaymentAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
             // Generate unique identifiers for this payment
-            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
-            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
+            var instructionId = $"JPM-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var uetr = Guid.NewGuid().ToString();
+            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
 
             try
             {
@@ -235,12 +235,11 @@ namespace JPM.Module.Services
 
         public async Task<Pacs008Message> GeneratePacs008Async(JpmPaymentRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var messageId = $"JPM{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var instructionId = $"{messageId}-001";
-            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
-            var uetr = new Guid(RandomNumberGenerator.GetBytes(16)).ToString();
+            var endToEndId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
+            var uetr = Guid.NewGuid().ToString();
 
             return new Pacs008Message
             {
@@ -345,7 +344,6 @@ namespace JPM.Module.Services
 
         public async Task<string> GeneratePacs008XmlAsync(Pacs008Message message, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             var ns = XNamespace.Get("urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08");
             var transaction = message.CreditTransferTransactions.FirstOrDefault() ?? new CreditTransferTransaction();
@@ -565,7 +563,6 @@ namespace JPM.Module.Services
 
         public async Task<bool> ValidatePaymentAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
-            await Task.CompletedTask; // Production: async operation completed
 
             if (request.Amount <= 0)
             {
@@ -636,7 +633,7 @@ namespace JPM.Module.Services
 
         private async Task<string> BroadcastToULLAsync(string instructionId, string uetr, JpmPaymentRequest request, CancellationToken ct)
         {
-            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
+            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Broadcasting to ULL: {BroadcastId}", broadcastId);
             
@@ -681,7 +678,7 @@ namespace JPM.Module.Services
 
         private async Task<string> CreateEscrowAsync(string instructionId, JpmPaymentRequest request, CancellationToken ct)
         {
-            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 35);
+            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
             
             _logger.LogInformation("[JPM-ORCHESTRATION] Creating escrow {EscrowId} for high-value payment {InstructionId}", 
                 escrowId, instructionId);

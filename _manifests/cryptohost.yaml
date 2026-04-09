@@ -5,10 +5,10 @@ kind: NetworkPolicy
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   podSelector:
@@ -39,10 +39,10 @@ kind: ServiceAccount
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: cryptohost-service/templates/service.yaml
@@ -51,10 +51,10 @@ kind: Service
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -73,10 +73,10 @@ kind: Deployment
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
@@ -103,7 +103,7 @@ spec:
             readOnlyRootFilesystem: false
             runAsNonRoot: true
             runAsUser: 1001
-          image: "korenetsacr.azurecr.io/korenet/cryptohost-service:10.7.7"
+          image: "korenetsacr.azurecr.io/korenet/cryptohost-service:77.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -158,10 +158,10 @@ kind: HorizontalPodAutoscaler
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   scaleTargetRef:
@@ -190,10 +190,10 @@ kind: Ingress
 metadata:
   name: cryptohost-cryptohost-service
   labels:
-    helm.sh/chart: cryptohost-service-10.7.7
+    helm.sh/chart: cryptohost-service-77.7.7
     app.kubernetes.io/name: cryptohost-service
     app.kubernetes.io/instance: cryptohost
-    app.kubernetes.io/version: "10.7.7"
+    app.kubernetes.io/version: "77.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"

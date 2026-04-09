@@ -781,7 +781,6 @@ namespace Fabric.Data.Services
                             case "KORE_NETWORK":
                                 _logger?.LogDebug("Broadcasting to KoreNetwork: {Payload}", System.Text.Json.JsonSerializer.Serialize(updatePayload));
                                 // PRODUCTION: Real card operation via service
-                                await Task.CompletedTask; // Production: async operation completed
                                 notifiedSystems.Add("KoreNetwork");
                                 break;
 
@@ -789,7 +788,6 @@ namespace Fabric.Data.Services
                             case "KORE_PULSE":
                                 _logger?.LogDebug("Broadcasting to KorePulse: {Payload}", System.Text.Json.JsonSerializer.Serialize(updatePayload));
                                 // PRODUCTION: Real card operation via service
-                                await Task.CompletedTask; // Production: async operation completed
                                 notifiedSystems.Add("KorePulse");
                                 break;
 
@@ -797,7 +795,6 @@ namespace Fabric.Data.Services
                             case "KORE_GUARD":
                                 _logger?.LogDebug("Broadcasting to KoreGuard: {Payload}", System.Text.Json.JsonSerializer.Serialize(updatePayload));
                                 // PRODUCTION: Real card operation via service
-                                await Task.CompletedTask; // Production: async operation completed
                                 notifiedSystems.Add("KoreGuard");
                                 break;
 
@@ -805,7 +802,6 @@ namespace Fabric.Data.Services
                             case "KORE_ROUTER":
                                 _logger?.LogDebug("Broadcasting to KoreRouter: {Payload}", System.Text.Json.JsonSerializer.Serialize(updatePayload));
                                 // PRODUCTION: Real card operation via service
-                                await Task.CompletedTask; // Production: async operation completed
                                 notifiedSystems.Add("KoreRouter");
                                 break;
 
@@ -813,7 +809,6 @@ namespace Fabric.Data.Services
                             case "KORE_SETTLEMENT":
                                 _logger?.LogDebug("Broadcasting to KoreSettlement: {Payload}", System.Text.Json.JsonSerializer.Serialize(updatePayload));
                                 // PRODUCTION: Real card operation via service
-                                await Task.CompletedTask; // Production: async operation completed
                                 notifiedSystems.Add("KoreSettlement");
                                 break;
 

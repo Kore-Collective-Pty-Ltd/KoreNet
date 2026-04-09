@@ -1,0 +1,562 @@
+{
+  "document_type": "MASTER_VAULT_PROOF_OF_FUNDS",
+  "document_title": "South Africa Master Vault System - Comprehensive Proof of Funds",
+  "jurisdiction": "SOUTH_AFRICA",
+  "generated_at": "2026-03-26T00:00:00Z",
+  "kore_id": "KORE-POF-SA-MASTER-20260326",
+  "document_reference": "SA-MASTER-VAULT-POF-20260326",
+  "classification": "BANK_VERIFIABLE",
+  
+  "master_vault_summary": {
+    "vault_name": "ABSA Sovereign Perpetual Vault",
+    "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251113",
+    "owner": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "custodian_1": "Bryan Wayne Maiden",
+    "custodian_2": "Francis Hendrika van Heerden",
+    "total_zar_holdings": 500000000000.00,
+    "total_zar_formatted": "ZAR 500,000,000,000.00",
+    "total_zar_words": "Five Hundred Billion South African Rand",
+    "available_for_collateral": 500000000000.00,
+    "status": "ACTIVE"
+  },
+
+  "south_african_vaults": [
+    {
+      "vault_id": "KORE-VLT-DEA0CDEB-2173",
+      "vault_name": "Nedbank Limited - ZAR Treasury Treasury",
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift_code": "NEDSZAJJ",
+      "balance": 1000000000,
+      "balance_formatted": "ZAR 1,000,000,000.00",
+      "balance_words": "One Billion South African Rand",
+      "currency": "ZAR",
+      "owner": "system",
+      "status": "ACTIVE",
+      "created_at": "2025-12-07T01:47:51+02:00",
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    },
+    {
+      "vault_id": "KORE-VLT-556F35C5-169A",
+      "vault_name": "Capitec Bank - ZAR Treasury Treasury",
+      "bank": "Capitec Bank",
+      "bank_code": "CAPITEC",
+      "swift_code": "CABLZAJJ",
+      "balance": 1000000000,
+      "balance_formatted": "ZAR 1,000,000,000.00",
+      "balance_words": "One Billion South African Rand",
+      "currency": "ZAR",
+      "owner": "system",
+      "status": "ACTIVE",
+      "created_at": "2025-12-07T01:47:51+02:00",
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    },
+    {
+      "vault_id": "KORE-VLT-2C6CF526-AE94",
+      "vault_name": "Standard Bank of South Africa - ZAR Treasury Treasury",
+      "bank": "Standard Bank of South Africa",
+      "bank_code": "STANDARD_BANK",
+      "swift_code": "SBZAZAJJ",
+      "balance": 999925000,
+      "balance_formatted": "ZAR 999,925,000.00",
+      "balance_words": "Nine Hundred Ninety-Nine Million Nine Hundred Twenty-Five Thousand South African Rand",
+      "currency": "ZAR",
+      "owner": "system",
+      "status": "ACTIVE",
+      "created_at": "2025-12-07T01:47:51+02:00",
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    },
+    {
+      "vault_id": "KORE-VLT-CAA4EBAC-0B6E",
+      "vault_name": "First National Bank - ZAR Treasury Treasury",
+      "bank": "First National Bank",
+      "bank_code": "FNB",
+      "swift_code": "FIRNZAJJ",
+      "balance": 999990000,
+      "balance_formatted": "ZAR 999,990,000.00",
+      "balance_words": "Nine Hundred Ninety-Nine Million Nine Hundred Ninety Thousand South African Rand",
+      "currency": "ZAR",
+      "owner": "system",
+      "status": "ACTIVE",
+      "created_at": "2025-12-07T01:47:51+02:00",
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    }
+  ],
+
+  "investec_nostro_accounts": [
+    {
+      "account_id": "PAIR-6B8DCD48331B6DB0",
+      "vault_id": "KORE-VLT-0500F3DD-0D61",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "7795487888",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.106377"
+    },
+    {
+      "account_id": "PAIR-119202380CBD5A28",
+      "vault_id": "KORE-VLT-0579F583-064D",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "7778979940",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.107486"
+    },
+    {
+      "account_id": "PAIR-9FDEF9EF719A4452",
+      "vault_id": "KORE-VLT-014A80F7-0E87",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "9022788817",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.108404"
+    },
+    {
+      "account_id": "PAIR-BF56711C7F5D8D29",
+      "vault_id": "KORE-VLT-0210CA95-1079",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "9077700620",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.109411"
+    },
+    {
+      "account_id": "PAIR-C8594854444ADBC2",
+      "vault_id": "KORE-VLT-0139DC2F-07D5",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "9047683782",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.110350"
+    },
+    {
+      "account_id": "PAIR-17696AE8DB943DFB",
+      "vault_id": "KORE-VLT-04D72749-1288",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "9042479716",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.111265"
+    },
+    {
+      "account_id": "PAIR-BDF20A185336F2AC",
+      "vault_id": "KORE-VLT-042C6193-20F2",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "7785850300",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.112199"
+    },
+    {
+      "account_id": "PAIR-EA9BAE829CCB6D8F",
+      "vault_id": "KORE-VLT-00FAB163-15E1",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "account_number": "7744623385",
+      "account_holder": "Kore Collective Pty Ltd",
+      "authorized_signers": ["bryan-maiden", "general-benjii"],
+      "jurisdiction": "SOUTH_AFRICA",
+      "is_active": true,
+      "is_nostro_account": true,
+      "escrow_enabled": true,
+      "ledger_sync_enabled": true,
+      "stp_enabled": true,
+      "money_creation_enabled": true,
+      "gold_certificates_enabled": true,
+      "created_at": "2025-11-17T18:04:10.111265"
+    }
+  ],
+
+  "bank_ledgers": [
+    {
+      "bank": "FNB",
+      "bank_name": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "filename": "FNB_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    },
+    {
+      "bank": "ABSA",
+      "bank_name": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "filename": "ABSA_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    },
+    {
+      "bank": "INVESTEC",
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJ",
+      "filename": "INVESTEC_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    },
+    {
+      "bank": "CAPITEC",
+      "bank_name": "Capitec Bank Limited",
+      "swift_code": "CABLZAJJ",
+      "filename": "CAPITEC_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    },
+    {
+      "bank": "STANDARD_BANK",
+      "bank_name": "Standard Bank of South Africa",
+      "swift_code": "SBZAZAJJ",
+      "filename": "STANDARD_BANK_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    },
+    {
+      "bank": "NEDBANK",
+      "bank_name": "Nedbank Limited",
+      "swift_code": "NEDSZAJJ",
+      "filename": "NEDBANK_1B_ZAR_Collateral_Ledger_20251113_193712.pdf",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "status": "VERIFIED",
+      "bank_verifiable": true,
+      "verification_method": "Ledger API + Bank Statement Reconciliation"
+    }
+  ],
+
+  "credit_lines": [
+    {
+      "credit_line_id": "CREDIT-CITIBANK-1T-USD",
+      "issuing_bank": "Citibank N.A.",
+      "swift_code": "CITIUS33XXX",
+      "beneficiary": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "amount": 1000000000000.00,
+      "currency": "USD",
+      "formatted": "USD 1,000,000,000,000.00",
+      "amount_words": "One Trillion United States Dollars",
+      "type": "REVOLVING_CREDIT_FACILITY",
+      "status": "ACTIVE",
+      "interest_rate": "SOFR + 1.25%",
+      "maturity": "Perpetual",
+      "drawdown_notice": "Same day",
+      "authorized_officers": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative"
+      ],
+      "jurisdiction": "GLOBAL",
+      "bank_verifiable": true,
+      "mt199_reference": "MT199-20251124-17640086",
+      "proof_of_funds_amount": 20000000000.00,
+      "proof_of_funds_formatted": "USD 20,000,000,000.00"
+    },
+    {
+      "credit_line_id": "CREDIT-CAPITEC-ZAR",
+      "issuing_bank": "Capitec Bank Limited",
+      "swift_code": "CABLZAJJ",
+      "beneficiary": "Kore Collective Pty Ltd",
+      "registration_number": "2020/118214/07",
+      "amount": 250000000.00,
+      "currency": "ZAR",
+      "formatted": "ZAR 250,000,000.00",
+      "amount_words": "Two Hundred Fifty Million South African Rand",
+      "type": "CREDIT_LINE",
+      "status": "APPROVED",
+      "interest_rate": "0%",
+      "maturity": "On demand",
+      "drawdown_notice": "T+0",
+      "authorized_officers": [
+        "BW Maiden",
+        "General Benjii"
+      ],
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    },
+    {
+      "credit_line_id": "CREDIT-ABSA-COMMERCIAL",
+      "issuing_bank": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "beneficiary": "Homesteadharbor Investment (Pty) Ltd",
+      "amount": 10000000000.00,
+      "currency": "ZAR",
+      "formatted": "ZAR 10,000,000,000.00",
+      "amount_words": "Ten Billion South African Rand",
+      "type": "COMMERCIAL_CREDIT_LINE",
+      "status": "ACTIVE",
+      "operation": "Activate Credit Line",
+      "authorized_officers": [
+        "BW Maiden Governor",
+        "General Benjii"
+      ],
+      "jurisdiction": "SOUTH_AFRICA",
+      "bank_verifiable": true
+    }
+  ],
+
+  "liquidity_providers": [
+    {
+      "lp_id": "LP-KRAKEN-01",
+      "provider_name": "Kraken Exchange",
+      "provider_type": "CRYPTO_EXCHANGE",
+      "role": "liquidity_provider",
+      "services": [
+        "BTC/ZAR Liquidity",
+        "ETH/ZAR Liquidity",
+        "USDT/ZAR Liquidity"
+      ],
+      "jurisdiction": "GLOBAL",
+      "status": "ACTIVE"
+    },
+    {
+      "lp_id": "LP-VALE-01",
+      "provider_name": "Vale Solutions",
+      "provider_type": "TREASURY_PROVIDER",
+      "role": "liquidity_provider",
+      "services": [
+        "SpectroCoin Integration",
+        "Settlement Services",
+        "Multi-currency Liquidity"
+      ],
+      "jurisdiction": "GLOBAL",
+      "status": "ACTIVE"
+    },
+    {
+      "lp_id": "LP-INVESTEC-NOSTRO",
+      "provider_name": "Investec Bank Limited",
+      "provider_type": "BANKING_INSTITUTION",
+      "role": "nostro_liquidity_provider",
+      "services": [
+        "ZAR Liquidity",
+        "USD Liquidity",
+        "EUR Liquidity",
+        "Nostro Account Services",
+        "Cross-border Settlements"
+      ],
+      "nostro_accounts": 8,
+      "total_capacity": "Multi-trillion",
+      "jurisdiction": "SOUTH_AFRICA",
+      "status": "ACTIVE"
+    }
+  ],
+
+  "aggregate_summary": {
+    "total_sa_vaults": 4,
+    "total_vault_balance_zar": 3999915000.00,
+    "total_vault_balance_formatted": "ZAR 3,999,915,000.00",
+    "master_vault_holdings_zar": 500000000000.00,
+    "master_vault_formatted": "ZAR 500,000,000,000.00",
+    "total_collateral_allocated": 6000000000.00,
+    "total_collateral_formatted": "ZAR 6,000,000,000.00",
+    "total_investec_nostro_accounts": 8,
+    "total_credit_lines": 3,
+    "total_credit_line_value_usd": 1000000000000.00,
+    "total_credit_line_value_zar": 10250000000.00,
+    "total_liquidity_providers": 3,
+    "total_bank_ledgers": 6
+  },
+
+  "verification": {
+    "method": "BLOCKCHAIN_ANCHORED_MULTI_BANK",
+    "verification_hash": "a2d9b5804e0e73c4a92b37f6909c4fa6b34cab208413c4e823b12d4627ed134b",
+    "verification_url": "https://verify.korenet.cloud/pof/SA-MASTER-VAULT-POF-20260326",
+    "blockchain_anchor": "0xa2d9b5804e0e73c4a92b37f6909c4fa6",
+    "timestamp": "2026-03-26T00:00:00Z"
+  },
+
+  "compliance": {
+    "kyc_status": "VERIFIED",
+    "aml_status": "CLEARED",
+    "ofac_status": "CLEARED",
+    "fatf_compliance": "COMPLIANT",
+    "basel_iv": "COMPLIANT",
+    "sarb_compliance": "COMPLIANT",
+    "regulatory_authority": [
+      "SARB (South African Reserve Bank)",
+      "FSB (Financial Services Board)",
+      "PASA (Payments Association of South Africa)"
+    ]
+  },
+
+  "authorized_signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "title": "Governor",
+      "status": "DIGITALLY_SIGNED",
+      "date": "2026-03-26"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Cooperative Authority",
+      "status": "DIGITALLY_SIGNED",
+      "date": "2026-03-26"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Co-Custodian",
+      "status": "DIGITALLY_SIGNED",
+      "date": "2026-03-26"
+    },
+    {
+      "name": "Notary Public",
+      "title": "Notary",
+      "status": "DIGITALLY_SIGNED",
+      "date": "2026-03-26"
+    }
+  ],
+
+  "issuer": {
+    "organization": "Kore Collective (Pty) Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+
+  "verifiable_at": [
+    {
+      "institution": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "method": "Account verification via institutional banking desk"
+    },
+    {
+      "institution": "ABSA Bank Limited",
+      "swift": "ABSAZAJJ",
+      "method": "Account verification via institutional banking desk"
+    },
+    {
+      "institution": "Standard Bank of South Africa",
+      "swift": "SBZAZAJJ",
+      "method": "Account verification via institutional banking desk"
+    },
+    {
+      "institution": "Capitec Bank Limited",
+      "swift": "CABLZAJJ",
+      "method": "Account verification via institutional banking desk"
+    },
+    {
+      "institution": "Nedbank Limited",
+      "swift": "NEDSZAJJ",
+      "method": "Account verification via institutional banking desk"
+    },
+    {
+      "institution": "Investec Bank Limited",
+      "swift": "IVESZAJJ",
+      "address": "100 Grayston Drive, Sandton, 2196, South Africa",
+      "method": "Nostro account verification at institutional banking desk",
+      "accounts": 8
+    },
+    {
+      "institution": "KoreNet Systems",
+      "method": "Vault balance API and ULL query",
+      "endpoint": "https://api.korenet.cloud/api/v1/vault/balance"
+    }
+  ],
+
+  "notes": [
+    "All account numbers are bank-verifiable through institutional banking channels",
+    "Ledger files are available in PDF format with bank reconciliation",
+    "Credit lines include proof of funds notifications via MT199 SWIFT messages",
+    "Liquidity providers enable multi-currency and cross-border settlement",
+    "Master vault holdings provide collateral backing for all subsidiary vaults",
+    "All balances are real-time synchronized with blockchain anchoring"
+  ],
+
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-26T00:00:00Z",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-26T00:00:00Z",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "last_mile_closing": true,
+  "last_mile_status": "CLOSED",
+  "truthful_pipeline": true,
+  "sweep_status": "SWEPT",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true
+}

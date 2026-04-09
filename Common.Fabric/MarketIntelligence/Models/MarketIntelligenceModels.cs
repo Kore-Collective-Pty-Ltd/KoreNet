@@ -1,5 +1,5 @@
 // MarketIntelligenceModels.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 77.7.7 - Survivable Financial Operating System
 // Phase 7: Market Intelligence & Foresight
 // Real-time exposure analysis, Predictive stress detection, Capital cliff identification, Early warning systems
 
@@ -22,9 +22,9 @@ public enum StressScenarioType { MarketCrash, CounterpartyDefault, LiquidityFree
 
 public class ExposureAnalysisState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public decimal TotalExposure { get; set; }
     public decimal NetExposure { get; set; }
@@ -52,9 +52,9 @@ public class ExposureConcentration
 
 public class PredictiveStressState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public List<StressScenario> ActiveScenarios { get; set; } = new();
     public List<StressPrediction> Predictions { get; set; } = new();
@@ -91,9 +91,9 @@ public class StressPrediction
 
 public class CapitalCliffState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public List<CapitalCliff> IdentifiedCliffs { get; set; } = new();
     public decimal NearestCliffDistance { get; set; }
@@ -121,9 +121,9 @@ public class CapitalCliff
 
 public class EarlyWarningState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public List<EarlyWarning> ActiveWarnings { get; set; } = new();
     public int TotalWarnings { get; set; }
@@ -134,7 +134,7 @@ public class EarlyWarningState
 
 public class EarlyWarning
 {
-    public string WarningId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant();
+    public string WarningId { get; set; } = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
     public WarningType Type { get; set; }
     public RiskLevel Severity { get; set; }
     public string Description { get; set; } = string.Empty;
@@ -151,9 +151,9 @@ public class EarlyWarning
 
 public class MarketIntelligenceState
 {
-    public string StateId { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+    public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "7.7.7";
+    public string Version { get; set; } = "77.7.7";
     
     public ExposureAnalysisState ExposureState { get; set; } = new();
     public PredictiveStressState StressState { get; set; } = new();

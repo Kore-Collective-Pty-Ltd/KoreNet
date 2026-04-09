@@ -91,7 +91,6 @@ public class KrptController : ControllerBase
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
-        await Task.CompletedTask; // Production: async operation completed
         _logger.LogInformation("PRODUCTION: Getting trigger status for {TriggerId}", id);
         
         // PRODUCTION: Return trigger status structure

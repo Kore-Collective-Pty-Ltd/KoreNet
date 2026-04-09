@@ -227,7 +227,6 @@ public sealed class RbacEvaluator : IRbacEvaluator
         if (_options.AllowAdminOverride && actorRoles.Contains(TeamsConstants.RbacRoles.Admin))
         {
             _logger.LogDebug("Actor {ActorId} has admin role, granting access via admin override", actorAadId);
-            await Task.CompletedTask; // Production: async operation completed
             return new RbacEvaluationResponse
             {
                 Allowed = true,
@@ -245,7 +244,6 @@ public sealed class RbacEvaluator : IRbacEvaluator
         if (hasRequiredRole)
         {
             _logger.LogDebug("Actor {ActorId} has required role {RequiredRole}, granting access", actorAadId, requiredRole);
-            await Task.CompletedTask; // Production: async operation completed
             return new RbacEvaluationResponse
             {
                 Allowed = true,
@@ -261,7 +259,6 @@ public sealed class RbacEvaluator : IRbacEvaluator
         var denialReason = $"Actor does not have required role: {requiredRole}";
         _logger.LogWarning("RBAC denied for actor {ActorId}: {Reason}", actorAadId, denialReason);
 
-        await Task.CompletedTask; // Production: async operation completed
         return new RbacEvaluationResponse
         {
             Allowed = false,

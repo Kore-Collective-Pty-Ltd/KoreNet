@@ -11,7 +11,7 @@ namespace KoreNet.Ledger.Core.Domain;
 public class LedgerEntry
 {
     /// <summary>Unique identifier for this entry</summary>
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     /// <summary>KoreID following the display specification (34-character pattern)</summary>
     public string KoreId { get; set; } = string.Empty;
@@ -155,7 +155,7 @@ public class LedgerEntry
 /// </summary>
 public class PromotionHistoryEntry
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntryId { get; set; }
     public PromotionState PreviousState { get; set; }
     public PromotionState NewState { get; set; }
@@ -176,7 +176,7 @@ public class PromotionHistoryEntry
 /// </summary>
 public class EntryApproval
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntryId { get; set; }
     public string ApproverId { get; set; } = string.Empty;
     public string ApproverName { get; set; } = string.Empty;
@@ -193,7 +193,7 @@ public class EntryApproval
 /// </summary>
 public class AuditRecord
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntryId { get; set; }
     public AuditEventType EventType { get; set; }
     public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
@@ -214,7 +214,7 @@ public class AuditRecord
 /// </summary>
 public class CapitalImpact
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EntryId { get; set; }
     
     /// <summary>Risk-Weighted Asset amount</summary>
@@ -268,7 +268,7 @@ public class CapitalImpact
 /// </summary>
 public class StressTestResult
 {
-    public Guid Id { get; set; } = new Guid(RandomNumberGenerator.GetBytes(16));
+    public Guid Id { get; set; } = Guid.NewGuid();
     public StressScenarioType ScenarioType { get; set; }
     public string ScenarioName { get; set; } = string.Empty;
     public decimal StressedRwa { get; set; }

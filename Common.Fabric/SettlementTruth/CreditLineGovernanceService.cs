@@ -16,7 +16,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// CREDIT LINE GOVERNANCE SERVICE (Section 10)
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// 
     /// IF Settlement_Status == PROVEN
     /// AND Acceleration_Window &lt; 48h
@@ -45,7 +45,7 @@ namespace Common.Fabric.SettlementTruth
 
     public class BridgeCreditApproval
     {
-        public string ApprovalId { get; set; } = $"BCA-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 40);
+        public string ApprovalId { get; set; } = $"BCA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40);
         public string KoreId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;

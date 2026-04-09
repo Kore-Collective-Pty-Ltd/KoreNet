@@ -167,7 +167,7 @@ namespace KoreNet.API.Controllers
         // Use the authenticated /validate endpoint with real transaction data
     
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "SwiftCompliance", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "SwiftCompliance", timestamp = DateTime.UtcNow, version = "77.7.7" });
 
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true, service = "SwiftCompliance", checks = new[] { "database", "cache", "messaging" } });

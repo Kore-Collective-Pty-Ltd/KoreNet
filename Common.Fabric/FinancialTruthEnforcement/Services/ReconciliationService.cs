@@ -1,5 +1,5 @@
 // ReconciliationService.cs
-// Version 7.7.7 - Survivable Financial Operating System
+// Version 777.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Reconciliation
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -20,7 +20,7 @@ public class ReconciliationService : IReconciliationService
 {
     private readonly ILogger<ReconciliationService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "7.7.7";
+    private const string VERSION = "777.7.7";
 
     private readonly List<ReconciliationBreak> _openBreaks = new();
 
@@ -34,7 +34,7 @@ public class ReconciliationService : IReconciliationService
 
     public async Task<ReconciliationResult> ReconcileAsync(string sourceId, string targetId, ReconciliationRule rule, CancellationToken ct = default)
     {
-        var reconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var reconciliationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{ReconciliationId}] Starting reconciliation: Source={Source}, Target={Target}, Rule={Rule}",
             reconciliationId, sourceId, targetId, rule.RuleName);
@@ -76,7 +76,7 @@ public class ReconciliationService : IReconciliationService
                     result.UnmatchedItems++;
                     var breakItem = new ReconciliationBreak
                     {
-                        BreakId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                        BreakId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                         BreakType = "SOURCE_UNMATCHED",
                         Description = $"Source item {sourceItem.Reference} not found in target",
                         Amount = sourceItem.Amount,
@@ -95,7 +95,7 @@ public class ReconciliationService : IReconciliationService
                 result.UnmatchedItems++;
                 var breakItem = new ReconciliationBreak
                 {
-                    BreakId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..8].ToUpperInvariant(),
+                    BreakId = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
                     BreakType = "TARGET_UNMATCHED",
                     Description = $"Target item {unmatchedTarget.Reference} not found in source",
                     Amount = unmatchedTarget.Amount,
@@ -133,7 +133,7 @@ public class ReconciliationService : IReconciliationService
 
     public async Task<ReconciliationResult> RunFullReconciliationAsync(CancellationToken ct = default)
     {
-        var reconciliationId = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpperInvariant();
+        var reconciliationId = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
         var startTime = DateTime.UtcNow;
         _logger.LogInformation("[{ReconciliationId}] Starting full system reconciliation", reconciliationId);
 

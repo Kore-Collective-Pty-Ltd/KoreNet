@@ -381,7 +381,7 @@ class UIBackendService:
         try:
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://localhost:6379")
+                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
             )
 
             # Load user sessions from Redis
@@ -1409,7 +1409,7 @@ async def main():
     try:
         # Configuration
         config = {
-            "redis_url": "redis://localhost:6379",
+            "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "database_url": "postgresql+asyncpg://localhost/korenet",
             "jwt_secret": "your-secret-key-here",
             "cors_origins": ["https://app.korenet.cloud", "http://api.korenet.cloud"],

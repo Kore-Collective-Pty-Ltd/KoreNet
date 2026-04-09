@@ -66,6 +66,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 HOOKS_BASE_URL = os.getenv("KORENET_HOOKS_URL", "https://hooks.korenet.cloud/api")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
@@ -285,7 +292,7 @@ class GlobalTransactionDiscovery:
                                             tx.is_simulation = False
                                             transactions.append(tx)
                                             self.seen_ids.add(tx.id)
-                        except:
+                        except Exception:
                             pass
         
         logger.info(f"   Found {len(transactions)} transactions from files")
@@ -499,7 +506,7 @@ class GlobalForcedOperationsOrchestrator:
                 with open(self.idempotency_file, "r") as f:
                     self.idempotency_state = json.load(f)
                 logger.info(f"Loaded idempotency state for {len(self.idempotency_state)} transactions")
-            except:
+            except Exception:
                 self.idempotency_state = {}
     
     def _save_idempotency_state(self):
@@ -547,7 +554,7 @@ class GlobalForcedOperationsOrchestrator:
                 lick_secret = client.get_secret(LICK_SECRET_NAME).value
                 try:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
-                except:
+                except Exception:
                     self.hmac_key_bytes = lick_secret.encode("utf-8")
                 
                 # Fetch JWT secret and generate token
@@ -607,7 +614,7 @@ class GlobalForcedOperationsOrchestrator:
                 "exp": int(time.time()) + 86400,
             }
             return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except:
+        except Exception:
             return f"fallback-jwt-{self.session_id}"
     
     def _setup_pdf_styles(self):

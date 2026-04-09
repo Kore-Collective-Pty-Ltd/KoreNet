@@ -73,7 +73,7 @@ public class MessageEnvelope<T> where T : class
     /// <summary>
     /// Unique message ID.
     /// </summary>
-    public string MessageId { get; set; } = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40];
+    public string MessageId { get; set; } = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40];
 
     /// <summary>
     /// Message type discriminator.

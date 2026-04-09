@@ -428,7 +428,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Storage.Blobs": "[12.23.0, )",
-          "KoreNet.Cases.Core": "[7.7.7, )",
+          "KoreNet.Cases.Core": "[77.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
@@ -436,7 +436,7 @@
       "korenet.cases.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.Postgres": "[77.7.7, )"
         }
       },
       "korenet.persistence.postgres": {

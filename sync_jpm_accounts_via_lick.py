@@ -49,6 +49,13 @@ logger = logging.getLogger(__name__)
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "jwt-secret"
+
+# Environment defaults for production
+if not os.getenv("KORENET_API_URL"):
+    os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
+if not os.getenv("ENVIRONMENT"):
+    os.environ["ENVIRONMENT"] = "production"
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # JPMorgan Chase Bank Configuration
@@ -223,7 +230,7 @@ class JPMAccountSynchronizer:
             # Canonicalize JSON (re-serialize with compact format)
             body_obj = json.loads(body)
             canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
-        except:
+        except Exception:
             canonical = body.strip()
         
         # Server-side format: canonical + "\n" + ts (WITH newline)
@@ -272,7 +279,7 @@ class JPMAccountSynchronizer:
                     import base64
                     try:
                         self.hmac_key_bytes = base64.b64decode(hmac_key_env)
-                    except:
+                    except Exception:
                         self.hmac_key_bytes = hmac_key_env.encode("utf-8")
                     logger.info("Using LICK HMAC key from environment")
                 else:
@@ -321,7 +328,7 @@ class JPMAccountSynchronizer:
         try:
             body_obj = json.loads(body)
             canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
-        except:
+        except Exception:
             canonical = body.strip()
         
         message = f"{canonical}{timestamp}"

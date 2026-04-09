@@ -129,7 +129,6 @@ namespace Fabric.Data.Services
 
             criterion.Compliant = criterion.Controls.All(c => c.Implemented && c.Tested && c.Effective);
             result.TrustServicesCriteria.Add(criterion);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateAvailabilityCriteria(SOC2ComplianceResult result)
@@ -173,7 +172,6 @@ namespace Fabric.Data.Services
 
             criterion.Compliant = criterion.Controls.All(c => c.Implemented && c.Tested && c.Effective);
             result.TrustServicesCriteria.Add(criterion);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateProcessingIntegrityCriteria(SOC2ComplianceResult result)
@@ -217,7 +215,6 @@ namespace Fabric.Data.Services
 
             criterion.Compliant = criterion.Controls.All(c => c.Implemented && c.Tested && c.Effective);
             result.TrustServicesCriteria.Add(criterion);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateConfidentialityCriteria(SOC2ComplianceResult result)
@@ -251,7 +248,6 @@ namespace Fabric.Data.Services
 
             criterion.Compliant = criterion.Controls.All(c => c.Implemented && c.Tested && c.Effective);
             result.TrustServicesCriteria.Add(criterion);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidatePrivacyCriteria(SOC2ComplianceResult result)
@@ -305,7 +301,6 @@ namespace Fabric.Data.Services
 
             criterion.Compliant = criterion.Controls.All(c => c.Implemented && c.Tested && c.Effective);
             result.TrustServicesCriteria.Add(criterion);
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<ISO27001ComplianceResult> ExecuteISO27001Validation()
@@ -365,7 +360,6 @@ namespace Fabric.Data.Services
                 Evidence = "RACI matrix, job descriptions, security awareness training"
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateA6PeopleControls(ISO27001ComplianceResult result)
@@ -397,7 +391,6 @@ namespace Fabric.Data.Services
                 Evidence = "Security awareness program, phishing simulations, training records"
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateA7PhysicalControls(ISO27001ComplianceResult result)
@@ -420,7 +413,6 @@ namespace Fabric.Data.Services
                 Evidence = "Badge access, visitor management, security guards"
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateA8TechnologicalControls(ISO27001ComplianceResult result)
@@ -461,7 +453,6 @@ namespace Fabric.Data.Services
                 Evidence = "Encryption at rest and in transit, key management, quantum-resistant algorithms"
             });
 
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         public async Task<PCIDSSComplianceResult> ExecutePCIDSSValidation()
@@ -518,7 +509,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Firewall rules, network segmentation, DMZ, intrusion detection/prevention"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement2(PCIDSSComplianceResult result)
@@ -530,7 +520,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Hardened configurations, no default passwords, configuration management"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement3(PCIDSSComplianceResult result)
@@ -542,7 +531,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Encryption at rest, tokenization, data masking, secure key management"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement4(PCIDSSComplianceResult result)
@@ -554,7 +542,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "TLS 1.3, encryption in transit, certificate management, secure protocols"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement5(PCIDSSComplianceResult result)
@@ -566,7 +553,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Antivirus, anti-malware, endpoint protection, regular updates"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement6(PCIDSSComplianceResult result)
@@ -578,7 +564,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Secure SDLC, code reviews, vulnerability scanning, patch management"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement7(PCIDSSComplianceResult result)
@@ -590,7 +575,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Role-based access control, least privilege, access reviews"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement8(PCIDSSComplianceResult result)
@@ -602,7 +586,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Multi-factor authentication, unique user IDs, password policies"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement9(PCIDSSComplianceResult result)
@@ -614,7 +597,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Physical access controls, visitor management, surveillance, secure disposal"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement10(PCIDSSComplianceResult result)
@@ -626,7 +608,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Comprehensive logging, SIEM, log retention, audit trails"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement11(PCIDSSComplianceResult result)
@@ -638,7 +619,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Vulnerability scanning, penetration testing, security assessments"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private async Task ValidateRequirement12(PCIDSSComplianceResult result)
@@ -650,7 +630,6 @@ namespace Fabric.Data.Services
                 Compliant = true,
                 Evidence = "Security policies, risk assessments, security awareness training"
             });
-            await Task.CompletedTask; // Production: async operation completed
         }
 
         private double CalculateComplianceScore(List<TrustServiceCriterion> criteria)

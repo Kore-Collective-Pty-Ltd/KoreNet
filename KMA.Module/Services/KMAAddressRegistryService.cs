@@ -20,7 +20,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// KMA Address Registry Service - Manages KMA address registration and resolution
     /// KMA Address format: $user@kma.korenet.cloud
-    /// Version: 7.7.7 - Genesis Celestial Quantum State
+    /// Version: 77.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class KMAAddressRegistryService : IKMAAddressRegistryService
     {
@@ -518,13 +518,13 @@ namespace KMA.Module.Services
         private string GenerateKoreId(string typeCode)
         {
             var date = DateTime.UtcNow.ToString("ddMMyy");
-            var guid = new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N").ToUpper();
+            var guid = Guid.NewGuid().ToString("N").ToUpper();
             return $"{date}{typeCode}/{guid[..8]}-{guid[8..12]}-{guid[12..16]}-{guid[16..20]}-{guid[20..32]}";
         }
 
         private string GenerateTraceId(string prefix)
         {
-            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}"[..40].ToUpper();
+            return $"KMA-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..40].ToUpper();
         }
 
         #endregion

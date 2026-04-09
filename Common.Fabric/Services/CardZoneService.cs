@@ -342,7 +342,6 @@ namespace Common.Fabric.Services
 
         private async Task<CardRiskScore> CalculateRiskScore(CardValidationRequest request)
         {
-            await Task.CompletedTask; // Production: async operation completed // PRODUCTION: Real operation - no artificial delays
 
             var score = 10m;
             var riskFactors = new List<string>();

@@ -1,4 +1,4 @@
-# KoreNet Migration Runner v7.7.7
+# KoreNet Migration Runner v77.7.7
 
 Enhanced PostgreSQL migration runner with comprehensive orchestration capabilities.
 
@@ -57,6 +57,8 @@ METRICS_PORT: "9090"           # Prometheus metrics port
 HEALTH_PORT: "8080"            # Health check endpoints port
 ENABLE_ROLLBACK: "true"        # Enable rollback support framework
 DRY_RUN: "false"               # Dry-run mode (test without executing)
+ENABLE_EF_MIGRATIONS: "true"   # Run dotnet ef orchestration before SQL/Python scripts
+EF_MIGRATION_NAME: ""          # Optional migration name for `dotnet ef migrations add` (empty skips add)
 # Azure Service Bus - replaces RabbitMQ
 AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
 AZURE_SERVICEBUS_PORT: "5671"
@@ -131,6 +133,14 @@ Supported script types:
 - `.sql` - PostgreSQL scripts executed via `psql`
 - `.py` - Python scripts executed via `python3`
 
+## EF Core Orchestration
+
+Before SQL/Python scripts run, the runner can orchestrate EF Core for `Fabric.Data`:
+- `dotnet ef migrations add <EF_MIGRATION_NAME>` (only when `EF_MIGRATION_NAME` is non-empty)
+- `dotnet ef database update`
+
+This behavior is enabled by default via `ENABLE_EF_MIGRATIONS=true`.
+
 ## Logs
 
 Migration logs are written to `/tmp/migration_log_{timestamp}.json` with:
@@ -202,7 +212,7 @@ kubectl logs -n korenet-prod $POD
 
 ## Version History
 
-### v7.7.7 (Current)
+### v77.7.7 (Current)
 - Added Prometheus metrics tracking
 - Added health check endpoints (/health, /ready, /live, /metrics)
 - Added RabbitMQ event publishing for migration lifecycle

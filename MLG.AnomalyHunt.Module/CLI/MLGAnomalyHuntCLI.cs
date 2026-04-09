@@ -518,9 +518,9 @@ namespace MLG.AnomalyHunt.Module.CLI
                 BookingDate = baseDate.AddDays(10),
                 Narrative = "SETTLEMENT PAYMENT - CASE REF MLG-2024-1547 - PROPERTY TRANSFER",
                 CounterpartyName = "STANDARD BANK / PROPERTY SELLER TRUST",
-                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                UETR = Guid.NewGuid().ToString(),
                 MT103Reference = $"MT103-ABSA-{baseDate:yyyyMMdd}-001",
-                InternalTxnId = $"INT-ABSA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-ABSA-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(10)
             });
 
@@ -536,9 +536,9 @@ namespace MLG.AnomalyHunt.Module.CLI
                 BookingDate = baseDate.AddDays(25),
                 Narrative = "CLIENT TRUST DEPOSIT - ESTATE MATTER REF EST-2024-892",
                 CounterpartyName = "NEDBANK / ESTATE EXECUTOR",
-                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                UETR = Guid.NewGuid().ToString(),
                 MT103Reference = $"MT103-FNB-{baseDate:yyyyMMdd}-002",
-                InternalTxnId = $"INT-FNB-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-FNB-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(25)
             });
 
@@ -554,11 +554,11 @@ namespace MLG.AnomalyHunt.Module.CLI
                 BookingDate = baseDate.AddDays(45),
                 Narrative = "INTERNATIONAL SETTLEMENT - CROSS-BORDER LITIGATION AWARD",
                 CounterpartyName = "HSBC UK / DEFENDANT SOLICITORS",
-                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                UETR = Guid.NewGuid().ToString(),
                 IMAD = $"20240{random.Next(100, 999)}MMQFMP{random.Next(100000, 999999)}",
                 OMAD = $"20240{random.Next(100, 999)}MMQFMP{random.Next(100000, 999999)}",
                 MT103Reference = $"MT103-BOA-{baseDate:yyyyMMdd}-003",
-                InternalTxnId = $"INT-BOA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-BOA-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(45)
             });
 
@@ -576,7 +576,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                 Narrative = "EFT CREDIT - CLIENT RETAINER PAYMENT",
                 CounterpartyName = "INVESTEC / CLIENT COMPANY",
                 ACHTraceNumber = $"ACH{random.Next(100000000, 999999999)}",
-                InternalTxnId = $"INT-CAP-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-CAP-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(60)
             });
 
@@ -593,7 +593,7 @@ namespace MLG.AnomalyHunt.Module.CLI
                 Narrative = "CHECK DEPOSIT - SETTLEMENT PAYMENT CASE 2024-MLG-445",
                 CounterpartyName = "WELLS FARGO / INSURANCE COMPANY",
                 ACHTraceNumber = $"ACH{random.Next(100000000, 999999999)}",
-                InternalTxnId = $"INT-CIR-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-CIR-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(75)
             });
 
@@ -609,9 +609,9 @@ namespace MLG.AnomalyHunt.Module.CLI
                 BookingDate = baseDate.AddDays(90),
                 Narrative = "SWIFT TRANSFER - COMMERCIAL LITIGATION SETTLEMENT",
                 CounterpartyName = "CITIBANK NY / DEFENDANT CORPORATION",
-                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
+                UETR = Guid.NewGuid().ToString(),
                 MT103Reference = $"MT103-ABSA-{baseDate:yyyyMMdd}-004",
-                InternalTxnId = $"INT-ABSA-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                InternalTxnId = $"INT-ABSA-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(90)
             });
 
@@ -628,8 +628,8 @@ namespace MLG.AnomalyHunt.Module.CLI
                 BookingDate = baseDate.AddDays(100),
                 Narrative = "NORMAL CLIENT PAYMENT - PROPERLY PROCESSED",
                 CounterpartyName = "STANDARD BANK / REGULAR CLIENT",
-                UETR = new Guid(RandomNumberGenerator.GetBytes(16)).ToString(),
-                InternalTxnId = $"INT-FNB-{new Guid(RandomNumberGenerator.GetBytes(16)):N}".Substring(0, 32),
+                UETR = Guid.NewGuid().ToString(),
+                InternalTxnId = $"INT-FNB-{Guid.NewGuid():N}".Substring(0, 32),
                 CreatedAt = baseDate.AddDays(100)
             });
 

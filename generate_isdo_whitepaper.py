@@ -170,7 +170,7 @@ def generate_isdo_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper & Implementation Guide", styles['KoreSubtitle']))
     story.append(Spacer(1, 1*inch))
-    story.append(Paragraph(f"Version 7.7.7", styles['KoreBodyText']))
+    story.append(Paragraph(f"Version 77.7.7", styles['KoreBodyText']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBodyText']))
     story.append(Spacer(1, 1.5*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))

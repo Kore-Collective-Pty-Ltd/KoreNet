@@ -1,0 +1,14 @@
+{
+  "as_number": "AS400009",
+  "entity_id": "BARCLAYS_BANK_PRIMARY",
+  "entity_name": "Barclays Bank PLC",
+  "server_location": "London, United Kingdom",
+  "ipv4_range": "196.43.192.0/18",
+  "ipv6_range": "2001:43f8:8000::/48",
+  "iana_reference": "IANA/ASN/2026/F2340FAB0214",
+  "afrinic_reference": "AFRINIC/ASN/2026/A9C269C8DB4E",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA) / African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-26T22:56:51.615921+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-9931ABA5DCE5E7BD8F4C8E502FF4DD21B7FD94EC941827FD85DDCC20D8BF768A"
+}

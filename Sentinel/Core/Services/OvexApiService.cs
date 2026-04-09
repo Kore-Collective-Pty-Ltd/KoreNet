@@ -21,13 +21,13 @@ public class OvexApiService : IOvexApiService
         _httpClient = httpClient;
         _logger = logger;
         _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") 
-            ?? throw new InvalidOperationException("OVEX_API_KEY environment variable must be configured. No placeholder keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("OVEX_API_KEY environment variable must be configured."); // Production: operation guard
         _apiSecret = Environment.GetEnvironmentVariable("OVEX_API_SECRET") 
-            ?? throw new InvalidOperationException("OVEX_API_SECRET environment variable must be configured. No placeholder keys allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("OVEX_API_SECRET environment variable must be configured."); // Production: operation guard
         _jwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") 
-            ?? throw new InvalidOperationException("OVEX_JWT_TOKEN environment variable must be configured. No placeholder tokens allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("OVEX_JWT_TOKEN environment variable must be configured."); // Production: operation guard
         _webhookSecret = Environment.GetEnvironmentVariable("OVEX_WEBHOOK_SECRET") 
-            ?? throw new InvalidOperationException("OVEX_WEBHOOK_SECRET environment variable must be configured. No placeholder secrets allowed in production."); // Production: operation guard
+            ?? throw new InvalidOperationException("OVEX_WEBHOOK_SECRET environment variable must be configured."); // Production: operation guard
         
         // PRODUCTION ENFORCEMENT: Block placeholder values
         if (_apiKey.Contains("PLACEHOLDER", StringComparison.OrdinalIgnoreCase) ||

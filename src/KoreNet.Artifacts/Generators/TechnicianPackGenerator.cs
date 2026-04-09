@@ -14,7 +14,7 @@ namespace KoreNet.Artifacts.Generators
     /// <summary>
     /// Technician Pack Generator Interface.
     /// Generates comprehensive operational artefacts for bank technicians.
-    /// Version: 7.7.7
+    /// Version: 77.7.7
     /// </summary>
     public interface ITechnicianPackGenerator
     {
@@ -99,7 +99,7 @@ namespace KoreNet.Artifacts.Generators
                     PackType = "STANDARD",
                     OperationReference = request.OperationReference,
                     GeneratedAt = DateTime.UtcNow,
-                    GeneratedBy = "KoreNet Recognition Engine v7.7.7",
+                    GeneratedBy = "KoreNet Recognition Engine v77.7.7",
                     Status = "GENERATED"
                 };
 
@@ -281,7 +281,7 @@ namespace KoreNet.Artifacts.Generators
             sb.AppendLine("--------------------------------------------------------------------------------");
             sb.AppendLine($"Generated:          {DateTime.UtcNow:O}");
             sb.AppendLine($"Total Instructions: {instructions.Count}");
-            sb.AppendLine($"Document Version:   7.7.7");
+            sb.AppendLine($"Document Version:   77.7.7");
             sb.AppendLine();
             sb.AppendLine("================================================================================");
             sb.AppendLine("                         POSTING INSTRUCTIONS");
@@ -359,11 +359,11 @@ namespace KoreNet.Artifacts.Generators
             sb.AppendLine("================================================================================");
             sb.AppendLine();
             sb.AppendLine($"Certificate Hash:           {ComputeDocumentHash(sb.ToString())}");
-            sb.AppendLine($"Settlement Transaction ID:  KESF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}");
+            sb.AppendLine($"Settlement Transaction ID:  KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
             sb.AppendLine($"Release ID:                 REL-{DateTime.UtcNow:yyyyMMddHHmmss}");
-            sb.AppendLine($"Compliance Certificate:     CC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}");
-            sb.AppendLine($"Primary PID Code:           PID-P-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}");
-            sb.AppendLine($"Secondary PID Code:         PID-S-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}");
+            sb.AppendLine($"Compliance Certificate:     CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
+            sb.AppendLine($"Primary PID Code:           PID-P-{Guid.NewGuid().ToString("N")[..16].ToUpper()}");
+            sb.AppendLine($"Secondary PID Code:         PID-S-{Guid.NewGuid().ToString("N")[..16].ToUpper()}");
             sb.AppendLine($"Verification Hash:          {ComputeShortHash(epoch.GenesisHash)}");
             sb.AppendLine();
             sb.AppendLine("================================================================================");
@@ -385,7 +385,7 @@ namespace KoreNet.Artifacts.Generators
             sb.AppendLine($"# Genesis Hash: {epoch.GenesisHash}");
             sb.AppendLine($"# Generated: {DateTime.UtcNow:O}");
             sb.AppendLine($"# Total Mappings: {mappings.Count}");
-            sb.AppendLine($"# Document Version: 7.7.7");
+            sb.AppendLine($"# Document Version: 77.7.7");
             sb.AppendLine();
 
             sb.AppendLine("MappingId,VaultId,VaultName,VaultType,BankAccountId,BankAccountNumber,BankAccountName,BankCode,BankBic,BankCountry,GeneralLedgerCode,GeneralLedgerName,GeneralLedgerCategory,Currency,MappingStatus,SyncStatus,CreatedAt,LastSyncAt,EpochId,GenesisHash");
@@ -569,11 +569,11 @@ namespace KoreNet.Artifacts.Generators
             sb.AppendLine("## Release Codes");
             sb.AppendLine();
             sb.AppendLine($"- **Certificate Hash:** {ComputeDocumentHash(pack.PackId)}");
-            sb.AppendLine($"- **Settlement Transaction ID:** KESF-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}");
+            sb.AppendLine($"- **Settlement Transaction ID:** KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
             sb.AppendLine($"- **Release ID:** REL-{DateTime.UtcNow:yyyyMMddHHmmss}");
-            sb.AppendLine($"- **Compliance Certificate:** CC-{DateTime.UtcNow:yyyyMMdd}-{new Guid(RandomNumberGenerator.GetBytes(16)):N}");
-            sb.AppendLine($"- **Primary PID Code:** PID-P-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}");
-            sb.AppendLine($"- **Secondary PID Code:** PID-S-{new Guid(RandomNumberGenerator.GetBytes(16)).ToString("N")[..16].ToUpper()}");
+            sb.AppendLine($"- **Compliance Certificate:** CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}");
+            sb.AppendLine($"- **Primary PID Code:** PID-P-{Guid.NewGuid().ToString("N")[..16].ToUpper()}");
+            sb.AppendLine($"- **Secondary PID Code:** PID-S-{Guid.NewGuid().ToString("N")[..16].ToUpper()}");
             sb.AppendLine($"- **Verification Hash:** {ComputeShortHash(pack.GenesisHash)}");
             sb.AppendLine();
             sb.AppendLine("---");
@@ -585,7 +585,7 @@ namespace KoreNet.Artifacts.Generators
             sb.AppendLine();
             sb.AppendLine("---");
             sb.AppendLine();
-            sb.AppendLine("*Document generated by KoreNet Recognition Engine v7.7.7*");
+            sb.AppendLine("*Document generated by KoreNet Recognition Engine v77.7.7*");
 
             return Task.FromResult(sb.ToString());
         }

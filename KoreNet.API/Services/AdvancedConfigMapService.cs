@@ -33,7 +33,7 @@ namespace KoreNet.API.Services
             {
                 { "ENVIRONMENT", "production" },
                 { "LOG_LEVEL", "Information" },
-                { "API_VERSION", "7.7.7" },
+                { "API_VERSION", "77.7.7" },
                 { "ENABLE_METRICS", "true" },
                 { "ENABLE_TRACING", "true" }
             };
@@ -142,7 +142,6 @@ namespace KoreNet.API.Services
         public async Task<List<ConfigMapInfo>> ListConfigMapsAsync(string namespaceFilter = null)
         {
             _logger.LogDebug("Listing ConfigMaps");
-            await Task.CompletedTask; // Production: async operation completed
             
             var configMaps = _configMaps.Select(kvp => new ConfigMapInfo
             {

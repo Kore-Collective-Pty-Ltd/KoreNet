@@ -113,7 +113,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     public async Task<string> PairVaultWithBankAccount(string vaultId, string bankAccountId)
     {
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         _logger.LogInformation("Vault {VaultId} paired with bank account {BankAccountId}: {PairingId}", vaultId, bankAccountId, pairingId);
         return pairingId;
@@ -128,7 +127,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
     {
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         _logger.LogInformation("Capitec EFT processed: {Amount} ZAR to account {BankAccountId}", amount, bankAccountId);
         return withdrawalId;
@@ -169,7 +167,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessPhilippineTransfer(PhilippineBankTransferRequest request, decimal usdAmount)
     {
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         _logger.LogInformation("Philippine SWIFT transfer processed: {Amount} USD to {BankName} account {AccountNumber}", 
             usdAmount, request.BankName, request.AccountNumber);
@@ -179,7 +176,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessSouthAfricanTransfer(SouthAfricanBankTransferRequest request, decimal zarAmount)
     {
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         _logger.LogInformation("South African EFT processed: {Amount} ZAR to {BankName} account {AccountNumber} with reference {Reference}", 
             zarAmount, request.BankName, request.AccountNumber, request.Reference);
@@ -221,7 +217,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private async Task<string> ProcessABNAMROTransfer(ABNAMROTransferRequest request, decimal eurAmount)
     {
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         _logger.LogInformation("ABN AMRO SEPA transfer processed: {Amount} EUR to {AccountHolder} for {Purpose}", 
             eurAmount, request.AccountHolder, request.Purpose);
@@ -234,7 +229,6 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
             request.Amount, request.Currency);
 
         // PRODUCTION: Real vault bank withdrawal operation via service
-        await Task.CompletedTask; // Production: async operation completed
 
         var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         

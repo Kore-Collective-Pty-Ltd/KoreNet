@@ -113,21 +113,18 @@ namespace Common.Fabric.Services
         public async Task<UnifiedAuditEntry> GetAuditEntryAsync(string auditId)
         {
             // PRODUCTION: Real database lookup via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _auditEntries.TryGetValue(auditId, out var entry) ? entry : null;
         }
 
         public async Task<UnifiedAuditEntry> GetAuditEntryByTxidAsync(string txid)
         {
             // PRODUCTION: Real database lookup via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _auditEntries.Values.FirstOrDefault(e => e.BitcoinTxId == txid);
         }
 
         public async Task<UnifiedAuditEntry> GetAuditEntryByUetrAsync(string uetr)
         {
             // PRODUCTION: Real database lookup via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _auditEntries.Values.FirstOrDefault(e => e.Uetr == uetr);
         }
 
@@ -161,7 +158,6 @@ namespace Common.Fabric.Services
         public async Task<List<UnifiedAuditEntry>> GetAuditTrailAsync(DateTime startDate, DateTime endDate)
         {
             // PRODUCTION: Real database query via repository
-            await Task.CompletedTask; // Production: async operation completed
             return _auditChain
                 .Where(e => e.Timestamp >= startDate && e.Timestamp <= endDate)
                 .OrderBy(e => e.Timestamp)
@@ -260,7 +256,6 @@ namespace Common.Fabric.Services
         private async Task StoreToBitcoinLedgerAsync(UnifiedAuditEntry entry)
         {
             // PRODUCTION: Real Bitcoin ledger storage via blockchain service
-            await Task.CompletedTask; // Production: async operation completed
             
             await _auditTrail.LogAsync("AuditStoredToBitcoinLedger", new
             {
@@ -277,7 +272,6 @@ namespace Common.Fabric.Services
         private async Task StoreToSwiftLedgerAsync(UnifiedAuditEntry entry)
         {
             // PRODUCTION: Real SWIFT ledger storage via messaging service
-            await Task.CompletedTask; // Production: async operation completed
             
             await _auditTrail.LogAsync("AuditStoredToSwiftLedger", new
             {
