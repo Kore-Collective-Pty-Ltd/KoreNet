@@ -248,12 +248,8 @@ for cfg in NCD_CONFIGS:
 # ---------------------------------------------------------------------------
 # CUSIP generation (Luhn-based check digit)
 # ---------------------------------------------------------------------------
-def generate_cusip(issuer_prefix: str) -> str:
-    """Generate a valid 9-character CUSIP with proper check digit."""
-    base = issuer_prefix.upper()[:6].ljust(6, "0")
-    issue_num = uuid.uuid4().hex[:2].upper()
-    cusip8 = base + issue_num
-    # CUSIP check digit (mod-10 double-add-double)
+def _cusip_check_digit(cusip8: str) -> int:
+    """Compute the CUSIP mod-10 double-add-double check digit for an 8-char base."""
     values = []
     for i, ch in enumerate(cusip8):
         if ch.isdigit():
@@ -269,7 +265,22 @@ def generate_cusip(issuer_prefix: str) -> str:
         if i % 2 == 1:
             v *= 2
         values.append(v // 10 + v % 10)
-    check = (10 - (sum(values) % 10)) % 10
+    return (10 - (sum(values) % 10)) % 10
+
+
+def generate_cusip(issuer_prefix: str) -> str:
+    """Generate a valid 9-character CUSIP with proper check digit."""
+    base = issuer_prefix.upper()[:6].ljust(6, "0")
+    issue_num = uuid.uuid4().hex[:2].upper()
+    cusip8 = base + issue_num
+    check = _cusip_check_digit(cusip8)
+    return cusip8 + str(check)
+
+
+def generate_numeric_cusip() -> str:
+    """Generate a valid 9-digit numeric CUSIP suitable for embedding in a Canadian ISIN."""
+    cusip8 = str(uuid.uuid4().int)[:8]
+    check = _cusip_check_digit(cusip8)
     return cusip8 + str(check)
 
 
@@ -723,8 +734,13 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record
 # ---------------------------------------------------------------------------
 # ISIN registration
 # ---------------------------------------------------------------------------
-def register_isin_for_ncd(ncd_cfg):
-    """Register ISIN in the KoreNet ISIN Registry (idempotent)."""
+def register_isin_for_ncd(ncd_cfg, cusip: str):
+    """Register ISIN in the KoreNet ISIN Registry (idempotent).
+
+    Args:
+        ncd_cfg: NCD configuration dictionary.
+        cusip: Pre-computed 9-character CUSIP to embed as NSIN in the ISIN.
+    """
     from isin_registry import ISINRegistry
 
     registry = ISINRegistry()
@@ -756,11 +772,12 @@ def register_isin_for_ncd(ncd_cfg):
             "escrow_id": ncd_cfg["escrow_id"],
             "immediately_callable": True,
             "immediately_puttable": True,
-            "coupon_rate": f"{float(ncd_cfg['interest_rate']):.2f}%",
+            "coupon_rate": "Zero Coupon" if ncd_cfg["is_zero_coupon"] else f"{float(ncd_cfg['interest_rate']):.2f}%",
         },
+        nsin_base=cusip,
     )
 
-    # Mark ISIN as globally searchable in the registry
+    # Mark ISIN as globally searchable in the registry with correct CUSIP
     isin_code = record["isin"]
     registry_path = Path(__file__).parent / "registries" / "isin_registry.json"
     with open(registry_path, "r") as f:
@@ -769,11 +786,11 @@ def register_isin_for_ncd(ncd_cfg):
         reg_data["isins"][isin_code]["globally_searchable"] = True
         reg_data["isins"][isin_code]["searchable_identifiers"] = {
             "isin": isin_code,
-            "cusip": ncd_cfg.get("cusip", ""),
+            "cusip": cusip,
             "ncd_id": ncd_cfg["ncd_id"],
             "instrument_kore_id": ncd_cfg["instrument_kore_id"],
             "clearstream_code": "CEDELULLXXX",
-            "euroclear_code": "MABORBEAXXX",
+            "euroclear_code": "MGTCBEBEECL",
             "binance_registered": True,
         }
         with open(registry_path, "w") as f:
@@ -1890,18 +1907,20 @@ def main():
         ncd_dir = os.path.join(output_base, f"NCD_{label}_USD")
         os.makedirs(ncd_dir, exist_ok=True)
 
-        # 1. Register ISIN
-        print(f"\n[1/12] Registering ISIN in KoreNet Registry...")
-        isin_record = register_isin_for_ncd(ncd_cfg)
+        # 1. Generate CUSIP with valid check digit
+        print(f"\n[1/12] Generating CUSIP...")
+        cusip = generate_numeric_cusip()
+        print(f"  CUSIP: {cusip}")
+        print(f"  CUSIP Check Digit: {cusip[-1]}")
+
+        # 2. Register ISIN (embeds CUSIP as NSIN so ISIN = CA + CUSIP + ISIN check digit)
+        print(f"\n[2/12] Registering ISIN in KoreNet Registry...")
+        isin_record = register_isin_for_ncd(ncd_cfg, cusip)
         print(f"  ISIN: {isin_record['isin']}")
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
-
-        # 2. Derive CUSIP from ISIN (for CA ISINs: CA + 9-char CUSIP + check digit)
-        print(f"\n[2/12] Deriving CUSIP from ISIN...")
-        cusip = isin_record["isin"][2:11]  # Extract embedded CUSIP from Canadian ISIN
-        print(f"  CUSIP: {cusip}")
-        print(f"  ISIN/CUSIP match verified: ISIN {isin_record['isin']} embeds CUSIP {cusip}")
+        print(f"  ISIN/CUSIP match verified: ISIN {isin_record['isin']} embeds CUSIP {isin_record['isin'][2:11]}")
+        assert isin_record["isin"][2:11] == cusip, f"CUSIP mismatch: ISIN embeds {isin_record['isin'][2:11]} but CUSIP is {cusip}"
 
         # 3. NCD Long Form Certificate
         print(f"\n[3/12] Generating NCD Long Form Certificate...")
