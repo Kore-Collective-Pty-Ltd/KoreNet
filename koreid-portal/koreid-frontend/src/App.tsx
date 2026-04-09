@@ -7,7 +7,9 @@ import {
 } from 'lucide-react'
 
 // Parse API URL - handle credentials for tunnel URLs
-const RAW_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+// When VITE_API_URL is undefined, use same-origin (empty string) for production.
+// Only fall back to localhost:8000 when not defined at all (local dev without .env).
+const RAW_API_URL = import.meta.env.VITE_API_URL !== undefined ? import.meta.env.VITE_API_URL : 'http://localhost:8000'
 const BASIC_AUTH = import.meta.env.VITE_API_BASIC_AUTH || ''
 let API_URL = RAW_API_URL
 try {
@@ -15,7 +17,7 @@ try {
   if (u.username || u.password) {
     API_URL = `${u.protocol}//${u.host}${u.pathname}`
   }
-} catch { /* keep as-is */ }
+} catch { /* keep as-is — empty string or relative path */ }
 
 function apiHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const h: Record<string, string> = { 'Content-Type': 'application/json', ...extra }

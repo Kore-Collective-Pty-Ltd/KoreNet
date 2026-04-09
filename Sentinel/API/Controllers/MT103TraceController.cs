@@ -140,11 +140,7 @@ LONDON GB
     private string GenerateHamiltonEURTrace(decimal amount, string fromAccount, string toAccount)
     {
         var transferId = $"TRF-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
-        // PRODUCTION: ID generation requires real KoreID service integration
-        // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         var currency = "EUR"; // Use EUR for SEPA transfers
         
         var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
@@ -179,11 +175,7 @@ EUR ACCOUNT: 8033128801
         var transactionId = $"TXN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8]}";
         try
         {
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var timestamp = DateTime.UtcNow;
             
             var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";

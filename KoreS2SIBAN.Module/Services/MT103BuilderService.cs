@@ -43,11 +43,7 @@ public class MT103BuilderService : IMT103BuilderService
                 Currency = request.Currency
             });
 
-            // PRODUCTION: ID generation requires real KoreID service integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
-            var idBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             var valueDate = request.ValueDate.ToString("yyMMdd");
             var amount = request.Amount.ToString("F2", CultureInfo.InvariantCulture);
             

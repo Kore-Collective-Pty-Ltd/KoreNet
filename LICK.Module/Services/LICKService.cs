@@ -310,7 +310,7 @@ public class LICKModuleService : ILICKService
     public async Task<IEnumerable<NotarizationRecord>> GetNotarizationHistoryAsync(NotarizationQuery query)
     {
         _logger.LogInformation("PRODUCTION: Querying notarization history");
-        await _auditTrail.LogAsync("LickNotarizationHistoryQuery", new { query.DocumentType });
+        await _auditTrail.LogAsync("LickNotarizationHistoryQuery", new { query.State });
         return Array.Empty<NotarizationRecord>();
     }
 
