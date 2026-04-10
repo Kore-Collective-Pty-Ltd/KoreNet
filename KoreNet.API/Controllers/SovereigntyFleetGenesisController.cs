@@ -31,6 +31,7 @@ namespace KoreNet.API.Controllers
         // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
         // [HttpPost("api/v1/sovereignty/assert")]
         // [AllowAnonymous]
+        [NonAction]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
