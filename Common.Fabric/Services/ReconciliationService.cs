@@ -623,7 +623,30 @@ namespace Common.Fabric.Services
                     ? "Ledger discrepancy identified via Fabric API"
                     : $"Ledger discrepancy identification returned {discrepancyResp.StatusCode}");
 
-                // Step 2: Force posting via settlement endpoint
+                // Gate: Do NOT proceed with force-posting if discrepancy identification failed
+                if (!discrepancyResp.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Aborting forced reconciliation for KoreId {KoreId}: discrepancy identification failed with {StatusCode}",
+                        request.KoreId, discrepancyResp.StatusCode);
+
+                    result.Status = "FAILED";
+                    result.CompletedAt = DateTime.UtcNow;
+                    result.IsReconciled = false;
+                    result.ReconciliationMethod = "FORCED_POSTING";
+                    result.Success = false;
+                    result.ActionsTaken.Add("Force-posting aborted: discrepancy not confirmed");
+
+                    await _auditTrail.LogAsync("forced_reconciliation_aborted", new
+                    {
+                        result.ReconciliationId,
+                        reason = "Discrepancy identification failed",
+                        statusCode = (int)discrepancyResp.StatusCode
+                    });
+
+                    return result;
+                }
+
+                // Step 2: Force posting via settlement endpoint (only if Step 1 succeeded)
                 var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/settlement";
@@ -649,12 +672,11 @@ namespace Common.Fabric.Services
                     ? "Forced posting executed via Settlement API"
                     : $"Forced posting returned {postingResp.StatusCode}");
 
-                var allSucceeded = discrepancyResp.IsSuccessStatusCode && postingResp.IsSuccessStatusCode;
-                result.Status = allSucceeded ? "COMPLETED" : "PARTIAL";
+                result.Status = postingResp.IsSuccessStatusCode ? "COMPLETED" : "PARTIAL";
                 result.CompletedAt = DateTime.UtcNow;
-                result.IsReconciled = allSucceeded;
+                result.IsReconciled = postingResp.IsSuccessStatusCode;
                 result.ReconciliationMethod = "FORCED_POSTING";
-                result.Success = allSucceeded;
+                result.Success = postingResp.IsSuccessStatusCode;
 
                 await _auditTrail.LogAsync("forced_reconciliation_completed", new
                 {
