@@ -6,7 +6,7 @@ Get-ChildItem $chartsDir -Recurse -Filter "values.yaml" | ForEach-Object {
     $path = $_.FullName
     $content = Get-Content $path -Raw -Encoding UTF8
     
-    # Replace all 77.7.7 image tags but not 8.5.0 (external images)
+    # Replace all 7.7.7 image tags but not 8.5.0 (external images)
     $new = $content -replace '\btag: "?77\.7\.7"?', 'tag: 77.7.11'
     $new = $new -replace '\bimageTag: "?77\.7\.7"?', 'imageTag: 77.7.11'
     

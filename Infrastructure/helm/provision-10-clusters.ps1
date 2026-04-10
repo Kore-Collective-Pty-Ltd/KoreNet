@@ -10,7 +10,7 @@ param(
     [string]$Subscription  = "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
     [string]$ResourceGroup = "korenetprod",
     [string]$K8sVersion    = "1.32",
-    [string]$ImageTag      = "77.7.7",
+    [string]$ImageTag      = "7.7.7",
     [switch]$SkipCreate,        # Skip cluster creation (resume from RBAC step)
     [switch]$SkipNodepools,     # Skip adding worker node pools
     [switch]$SkipRbac,          # Skip RBAC grants
