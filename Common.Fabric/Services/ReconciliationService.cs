@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -17,17 +19,20 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<ReconciliationService> _logger;
         private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
         private readonly List<ReconciliationJobConfig> _scheduledJobs;
         private readonly ConcurrentDictionary<string, ContinuousReconciliationLoopResult> _activeLoops = new();
 
         public ReconciliationService(
             IAuditTrail auditTrail,
             ILogger<ReconciliationService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory)
         {
             _auditTrail = auditTrail;
             _logger = logger;
             _configuration = configuration;
+            _httpClient = httpClientFactory.CreateClient("FabricGateway");
             _scheduledJobs = new List<ReconciliationJobConfig>();
         }
 
@@ -273,7 +278,7 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
@@ -287,7 +292,7 @@ namespace Common.Fabric.Services
                 };
 
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
-                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
@@ -329,7 +334,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/settlement";
@@ -337,9 +342,9 @@ namespace Common.Fabric.Services
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
 
-                using var requestMessage = new System.Net.Http.HttpRequestMessage(
-                    System.Net.Http.HttpMethod.Get,
-                    $"{settlementEndpoint}/verify?transactionId={Uri.EscapeDataString(transaction.Id)}&amount={transaction.Amount}&currency={Uri.EscapeDataString(transaction.Currency)}");
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"{settlementEndpoint}/verify?transactionId={Uri.EscapeDataString(transaction.Id)}&amount={transaction.Amount.ToString(CultureInfo.InvariantCulture)}&currency={Uri.EscapeDataString(transaction.Currency)}");
 
                 if (!string.IsNullOrEmpty(lickKey))
                 {
@@ -379,7 +384,7 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
@@ -424,7 +429,7 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
@@ -469,7 +474,7 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var vaultEndpoint = _configuration["KoreVault:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("KOREVAULT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/vault";
@@ -515,7 +520,7 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var settlementEndpoint = _configuration["KoreSettlement:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/settlement";
@@ -572,7 +577,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
                     paymentId, amount, currency);
 
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/settlement";
@@ -589,10 +594,10 @@ namespace Common.Fabric.Services
                 };
 
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
-                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
-                using var requestMessage = new System.Net.Http.HttpRequestMessage(
-                    System.Net.Http.HttpMethod.Post, $"{settlementEndpoint}/reconcile");
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Post, $"{settlementEndpoint}/reconcile");
                 requestMessage.Content = content;
 
                 if (!string.IsNullOrEmpty(lickKey))
@@ -659,7 +664,7 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Forced reconciliation started for KoreId {KoreId}, discrepancy {Discrepancy}",
                     request.KoreId, result.Discrepancy);
 
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClient;
                 var fabricEndpoint = _configuration["FabricData:Endpoint"]
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
                     ?? "https://api.korenet.cloud/api/v1/fabric";
@@ -678,9 +683,9 @@ namespace Common.Fabric.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                using var discrepancyRequest = new System.Net.Http.HttpRequestMessage(
-                    System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/reconciliation/identify-discrepancy");
-                discrepancyRequest.Content = new System.Net.Http.StringContent(
+                using var discrepancyRequest = new HttpRequestMessage(
+                    HttpMethod.Post, $"{fabricEndpoint}/reconciliation/identify-discrepancy");
+                discrepancyRequest.Content = new StringContent(
                     discrepancyPayload, System.Text.Encoding.UTF8, "application/json");
 
                 if (!string.IsNullOrEmpty(lickKey))
@@ -714,9 +719,9 @@ namespace Common.Fabric.Services
                 });
 
                 var ts2 = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                using var postingRequest = new System.Net.Http.HttpRequestMessage(
-                    System.Net.Http.HttpMethod.Post, $"{settlementEndpoint}/force-posting");
-                postingRequest.Content = new System.Net.Http.StringContent(
+                using var postingRequest = new HttpRequestMessage(
+                    HttpMethod.Post, $"{settlementEndpoint}/force-posting");
+                postingRequest.Content = new StringContent(
                     postingPayload, System.Text.Encoding.UTF8, "application/json");
 
                 if (!string.IsNullOrEmpty(lickKey))
