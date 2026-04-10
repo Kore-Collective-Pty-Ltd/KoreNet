@@ -345,40 +345,8 @@ namespace KoreNet.API.Controllers
 
         // NOTE: api/universal-settlement/initiate is already registered in PaymentOpsController.
         // NOTE: api/settlement/complete is already registered in SettlementController.
+        // NOTE: api/escrow/settlement/initiate is already registered in EscrowSettlementController.
         // These are NOT duplicated here to avoid AmbiguousMatchException at runtime.
-
-        /// <summary>
-        /// Initiate escrow settlement.
-        /// POST api/escrow/settlement/initiate
-        /// </summary>
-        [HttpPost("api/escrow/settlement/initiate")]
-        [AllowAnonymous]
-        public async Task<IActionResult> EscrowSettlementInitiate([FromBody] Dictionary<string, object> request)
-        {
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Escrow] Settlement initiate for KoreId={KoreId}", koreId);
-
-            var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await _auditTrail.LogAsync("EscrowSettlementInitiated", new
-            {
-                escrowId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                escrowId,
-                koreId,
-                status = "SETTLED",
-                escrowStatus = "RELEASED",
-                settlementTime = DateTime.UtcNow.ToString("O"),
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
-        }
 
         #endregion
 
@@ -715,7 +683,6 @@ namespace KoreNet.API.Controllers
                     "nostro/hydrate",
                     "autonomous-orchestrator/execute",
                     "swift/iso20022/generate/pacs008",
-                    "escrow/settlement/initiate",
                     "orchestration/resync",
                     "kip/resync",
                     "monitoring/post-settlement",
