@@ -54,18 +54,22 @@ ALL_MODULES = [
     "corridor_mesh_engine",
 ]
 
-BANNED_PATTERNS = [
-    "stub",
-    "placeholder",
-    "simulator",
-    "mock",
-    "fake",
-    "TODO",
-    "FIXME",
-    "HACK",
-    "not implemented",
-    "pass  #",
-]
+# Single source of truth: each banned pattern mapped to its category.
+# Adding a pattern here automatically includes it in the regex and in
+# the per-category counters (stubs_found / placeholders_found / simulators_found).
+BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
+    "stub": "stubs",
+    "not implemented": "stubs",
+    "pass  #": "stubs",
+    "placeholder": "placeholders",
+    "TODO": "placeholders",
+    "FIXME": "placeholders",
+    "HACK": "placeholders",
+    "simulator": "simulators",
+    "mock": "simulators",
+    "fake": "simulators",
+}
+BANNED_PATTERNS: List[str] = list(BANNED_PATTERN_CATEGORIES)
 
 
 def _utcnow() -> str:
@@ -201,21 +205,18 @@ class FailGateEnforcer:
         simulators = 0
         found_patterns: List[str] = []
 
-        stub_keywords = {"stub", "not implemented", "pass  #"}
-        placeholder_keywords = {"placeholder", "TODO", "FIXME", "HACK"}
-        simulator_keywords = {"simulator", "mock", "fake"}
-
         banned_re = self._get_banned_re()
 
         for line in source.splitlines():
             for match in banned_re.finditer(line):
                 matched_text = match.group()
                 found_patterns.append(f"{matched_text} -> {line.strip()[:120]}")
-                if matched_text in stub_keywords:
+                category = BANNED_PATTERN_CATEGORIES.get(matched_text)
+                if category == "stubs":
                     stubs += 1
-                elif matched_text in placeholder_keywords:
+                elif category == "placeholders":
                     placeholders += 1
-                elif matched_text in simulator_keywords:
+                elif category == "simulators":
                     simulators += 1
 
         passed = len(found_patterns) == 0
@@ -231,18 +232,29 @@ class FailGateEnforcer:
     def validate_module(self, module_name: str) -> ModuleValidationResult:
         """Validate a single module — scan its source for banned patterns.
 
-        Fail-closed: if a module cannot be imported, it is marked as failed.
+        Fail-closed: if a module cannot be imported or its source cannot be
+        retrieved, it is marked as failed.
         """
         fq_name = self._resolve_module_package(module_name)
         try:
             mod = importlib.import_module(fq_name)
-            source = inspect.getsource(mod)
         except Exception as exc:
             result = ModuleValidationResult(
                 module_name=module_name,
                 passed=False,
                 production_grade=False,
                 banned_patterns_found=[f"IMPORT_FAILED: {exc}"],
+            )
+            self.validation_results[module_name] = result
+            return result
+        try:
+            source = inspect.getsource(mod)
+        except Exception as exc:
+            result = ModuleValidationResult(
+                module_name=module_name,
+                passed=False,
+                production_grade=False,
+                banned_patterns_found=[f"SOURCE_UNAVAILABLE: {exc}"],
             )
             self.validation_results[module_name] = result
             return result
