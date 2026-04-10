@@ -519,9 +519,9 @@ namespace KoreNet.API.Controllers
 
         /// <summary>
         /// Resync via orchestration engine.
-        /// POST api/orchestration/resync
+        /// POST api/v1/orchestration/resync
         /// </summary>
-        [HttpPost("api/orchestration/resync")]
+        [HttpPost("api/v1/orchestration/resync")]
         public async Task<IActionResult> OrchestrationResync([FromBody] Dictionary<string, object> request)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
