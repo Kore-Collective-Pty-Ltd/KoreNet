@@ -27,7 +27,7 @@ public class KoreNetEvent
     public string Source { get; set; } = "KoreNet";
 
     [JsonPropertyName("version")]
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
 
     [JsonPropertyName("payload")]
     public object? Payload { get; set; }

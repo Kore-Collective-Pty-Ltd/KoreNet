@@ -113,7 +113,7 @@ public abstract class MessagingRailAdapterBase : IMessagingRailAdapter
 
     public abstract string AdapterId { get; }
     public abstract string RailName { get; }
-    public virtual string Version => "77.7.7";
+    public virtual string Version => "7.7.7";
 
     protected MessagingRailAdapterBase(
         Microsoft.Extensions.Logging.ILogger logger,

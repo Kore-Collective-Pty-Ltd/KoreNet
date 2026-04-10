@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Global Force Release Models - Version 77.7.7
+    /// Global Force Release Models - Version 7.7.7
     /// Supports force release operations with override auth/ack for all vault types.
     /// </summary>
 

@@ -16,7 +16,7 @@ namespace KoreNet.Activation.Services;
 
 /// <summary>
 /// Activation service implementation for Phase 2 state machine operations
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// State Machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
 /// Posting only allowed in ACTIVE state

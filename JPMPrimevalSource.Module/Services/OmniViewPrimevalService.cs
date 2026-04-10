@@ -142,7 +142,7 @@ namespace JPMPrimevalSource.Module.Services
             {
                 ["timestamp"] = DateTime.UtcNow,
                 ["mode"] = "PRIMEVAL",
-                ["version"] = "77.7.7",
+                ["version"] = "7.7.7",
                 ["totalPhases"] = _flowEngine.TotalPhases,
                 ["totalSteps"] = _flowEngine.TotalSteps,
                 ["activeFields"] = fieldStates.Count,
@@ -213,7 +213,7 @@ namespace JPMPrimevalSource.Module.Services
                 Metadata = new Dictionary<string, string>
                 {
                     ["source"] = "OmniViewPrimevalService",
-                    ["version"] = "77.7.7"
+                    ["version"] = "7.7.7"
                 }
             };
 

@@ -174,8 +174,8 @@ Required secret keys:
 
 2. **Build Escrow Webhook Image**
    ```bash
-   docker build -t korenetsacr.azurecr.io/korenet/escrow-webhook:77.7.7 .
-   docker push korenetsacr.azurecr.io/korenet/escrow-webhook:77.7.7
+   docker build -t korenetsacr.azurecr.io/korenet/escrow-webhook:7.7.7 .
+   docker push korenetsacr.azurecr.io/korenet/escrow-webhook:7.7.7
    ```
 
 3. **Test End-to-End Workflows**
@@ -191,7 +191,7 @@ Required secret keys:
 
 ## Known Limitations
 
-1. **Container Image**: `korenetsacr.azurecr.io/korenet/escrow-webhook:77.7.7` needs to be built
+1. **Container Image**: `korenetsacr.azurecr.io/korenet/escrow-webhook:7.7.7` needs to be built
 2. **Dependencies**: `requests` module needs to be installed in operations pods (done manually, should be in container image)
 3. **API Paths**: Some korectl.py API paths may need adjustment to match actual controller routes
 4. **End-to-End Testing**: Orchestrator endpoints deployed but not tested with real orchestration requests

@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 
 /// <summary>
 /// Kraken Exchange Integration Controller
-/// Version: 77.7.7 - Production Grade
+/// Version: 7.7.7 - Production Grade
 ///
 /// Full Kraken exchange integration: spot orders, withdrawals, balances,
 /// price/ticker feeds, LICK authentication, UV visibility, GFO,
@@ -143,7 +143,7 @@ public class KrakenController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "Kraken", version = "77.7.7", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "Kraken", version = "7.7.7", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -167,7 +167,7 @@ public class KrakenController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "Kraken", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => Ok(new { service = "Kraken", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Lick Authenticate.

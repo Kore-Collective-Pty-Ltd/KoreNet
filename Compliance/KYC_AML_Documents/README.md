@@ -443,6 +443,6 @@ For questions or issues with the KYC/AML system:
 ---
 
 **Document Generated**: 2025-10-30
-**System Version**: KoreNet 77.7.7
+**System Version**: KoreNet 7.7.7
 **Compliance Framework**: SARB/FIC/FATF/Basel III-IV
 **Entity**: Kore Collective Pty Ltd (2020/118214/07)

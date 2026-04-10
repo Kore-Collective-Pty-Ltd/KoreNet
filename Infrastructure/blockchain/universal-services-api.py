@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 with open("/etc/services/config.yaml", "r") as f:
     config = yaml.safe_load(f)
 
-app = FastAPI(title="Universal Blockchain Services API", version="77.7.7")
+app = FastAPI(title="Universal Blockchain Services API", version="7.7.7")
 
 
 class TransactionRequest(BaseModel):

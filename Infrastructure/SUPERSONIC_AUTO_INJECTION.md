@@ -51,8 +51,8 @@ Go application that implements the mutating webhook logic.
 **Build and deploy:**
 ```bash
 cd Infrastructure/supersonic-injector
-docker build -t korenetsacr.azurecr.io/supersonic-injector:77.7.7 .
-docker push korenetsacr.azurecr.io/supersonic-injector:77.7.7
+docker build -t korenetsacr.azurecr.io/supersonic-injector:7.7.7 .
+docker push korenetsacr.azurecr.io/supersonic-injector:7.7.7
 ```
 
 ### 5. Unified Deployment Script (`deploy-with-supersonic.sh`)
@@ -184,8 +184,8 @@ For production, deploy the mutating webhook for automatic injection:
 ```bash
 # 1. Build and push webhook image
 cd Infrastructure/supersonic-injector
-docker build -t korenetsacr.azurecr.io/supersonic-injector:77.7.7 .
-docker push korenetsacr.azurecr.io/supersonic-injector:77.7.7
+docker build -t korenetsacr.azurecr.io/supersonic-injector:7.7.7 .
+docker push korenetsacr.azurecr.io/supersonic-injector:7.7.7
 
 # 2. Generate TLS certificates for webhook
 kubectl create secret tls supersonic-injector-certs \

@@ -34,7 +34,7 @@ public class DiagnosticsController : ControllerBase
         return Ok(new
         {
             service = "payment-diagnostics",
-            version = "77.7.7",
+            version = "7.7.7",
             status = "healthy",
             timestamp = DateTimeOffset.UtcNow,
             environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production",

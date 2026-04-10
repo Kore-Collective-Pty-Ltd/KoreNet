@@ -191,7 +191,7 @@ Secrets injected via **CSI SecretProviderClass + Workload Identity**:
 2. Add dependency to `Chart.yaml`:
    ```yaml
    - name: {module-name}
-     version: 77.7.7
+     version: 7.7.7
      repository: "file://./charts/{module-name}"
      condition: {module-name}.enabled
    ```
@@ -249,4 +249,4 @@ T6 requires `bryan@korenet.cloud` approval. No delegation. No auto-resolve.
 - Set at API boundary, flows through all layers
 
 ## Version
-All modules: version **77.7.7**, .NET **9.0**, image tag **77.7.7**
+All modules: version **7.7.7**, .NET **9.0**, image tag **7.7.7**

@@ -595,7 +595,7 @@ namespace OmniView.Reporting.Services
                 {
                     row.RelativeItem().Text(text =>
                     {
-                        text.Span("OmniView Universal Visibility v77.7.77.7 | ").FontSize(8);
+                        text.Span("OmniView Universal Visibility v7.7.77.7 | ").FontSize(8);
                         text.Span("Kore Collective Pty Ltd").FontSize(8);
                     });
 

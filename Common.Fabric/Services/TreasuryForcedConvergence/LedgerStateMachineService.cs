@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// LEDGER STATE MACHINE SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Implements the canonical state machine for Treasury Forced Convergence:
     /// INITIATED -> ACKNOWLEDGED -> SETTLED -> POSTED -> AVAILABLE -> SPENDABLE

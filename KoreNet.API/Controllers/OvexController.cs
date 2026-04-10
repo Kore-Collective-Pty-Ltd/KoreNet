@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 
 /// <summary>
 /// OVEX Exchange Integration Controller
-/// Version: 77.7.7 - Production Grade
+/// Version: 7.7.7 - Production Grade
 ///
 /// Full OVEX (South African crypto exchange) integration:
 /// Bitcoin purchases, vault-to-wallet transfers, exchange rates,
@@ -111,7 +111,7 @@ public class OvexController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "OVEX", version = "77.7.7", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "OVEX", version = "7.7.7", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -135,7 +135,7 @@ public class OvexController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "OVEX", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => Ok(new { service = "OVEX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Lick Authenticate.

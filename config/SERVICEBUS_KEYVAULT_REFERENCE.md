@@ -1,5 +1,5 @@
 # Azure Service Bus - Key Vault Configuration
-**KoreNet Production Environment - Version 77.7.7**
+**KoreNet Production Environment - Version 7.7.7**
 
 ## 🔐 Key Vault Secret Details
 

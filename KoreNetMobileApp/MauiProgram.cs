@@ -28,7 +28,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPdfGenerationService, PdfGenerationService>();
         builder.Services.AddHttpClient();
         
-        // Enhanced Ecosystem Integration Services (v77.7.7)
+        // Enhanced Ecosystem Integration Services (v7.7.7)
         builder.Services.AddSingleton<EcosystemGatewayService>();
         builder.Services.AddSingleton<OmniViewService>();
 

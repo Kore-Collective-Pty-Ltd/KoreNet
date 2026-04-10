@@ -1,5 +1,5 @@
 """
-Azure Service Bus Error Event Bus - Sovereign Production Implementation v77.7.7
+Azure Service Bus Error Event Bus - Sovereign Production Implementation v7.7.7
 
 All errors MUST be:
 1. Logged (to structured logging)
