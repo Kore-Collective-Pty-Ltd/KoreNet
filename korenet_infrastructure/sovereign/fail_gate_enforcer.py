@@ -195,11 +195,19 @@ class FailGateEnforcer:
 
     @staticmethod
     def _build_pattern_regex() -> re.Pattern[str]:
-        """Build a compiled regex that matches banned patterns at word boundaries."""
+        """Build a compiled regex that matches banned patterns at word boundaries.
+
+        Word boundaries are applied conditionally: ``\b`` is only added on the
+        side of the pattern where the boundary character is a word character
+        (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
+        like ``"pass  #"`` remain matchable.
+        """
         parts: List[str] = []
         for pat in BANNED_PATTERNS:
             escaped = re.escape(pat)
-            parts.append(rf"\b{escaped}\b")
+            left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
+            right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
+            parts.append(f"{left}{escaped}{right}")
         return re.compile("|".join(parts))
 
     _BANNED_RE: re.Pattern[str] | None = None
@@ -224,8 +232,7 @@ class FailGateEnforcer:
         banned_re = self._get_banned_re()
 
         for line in source.splitlines():
-            match = banned_re.search(line)
-            if match:
+            for match in banned_re.finditer(line):
                 matched_text = match.group()
                 found_patterns.append(f"{matched_text} -> {line.strip()[:120]}")
                 if matched_text in stub_keywords:
