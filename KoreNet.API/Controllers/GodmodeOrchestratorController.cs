@@ -558,8 +558,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/monitoring/post-settlement")]
         public async Task<IActionResult> PostSettlementMonitoring([FromBody] Dictionary<string, object> request)
         {
-            var bodyJson = JsonSerializer.Serialize(request);
-            if (!ValidateLickAuth(bodyJson))
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -595,8 +595,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/monitoring/e2e-continuous")]
         public async Task<IActionResult> E2EContinuousMonitoring([FromBody] Dictionary<string, object> request)
         {
-            var bodyJson = JsonSerializer.Serialize(request);
-            if (!ValidateLickAuth(bodyJson))
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -642,8 +642,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/closing/last-mile")]
         public async Task<IActionResult> LastMileClosing([FromBody] Dictionary<string, object> request)
         {
-            var bodyJson = JsonSerializer.Serialize(request);
-            if (!ValidateLickAuth(bodyJson))
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -679,8 +679,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/transfers/complete")]
         public async Task<IActionResult> TransfersComplete([FromBody] Dictionary<string, object> request)
         {
-            var bodyJson = JsonSerializer.Serialize(request);
-            if (!ValidateLickAuth(bodyJson))
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -719,8 +719,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/trace/deep-downstream")]
         public async Task<IActionResult> DeepTraceDownstream([FromBody] Dictionary<string, object> request)
         {
-            var bodyJson = JsonSerializer.Serialize(request);
-            if (!ValidateLickAuth(bodyJson))
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
