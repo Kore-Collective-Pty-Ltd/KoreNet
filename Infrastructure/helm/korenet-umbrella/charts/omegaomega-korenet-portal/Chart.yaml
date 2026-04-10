@@ -2,8 +2,8 @@ apiVersion: v2
 name: omegaomega-korenet-portal
 description: Omega Omega Prime Infinity++ Portal - Military-Grade Omniversal Visibility and Oversight Portal for KoreNet
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - omega
   - visibility

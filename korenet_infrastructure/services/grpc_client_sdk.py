@@ -142,7 +142,7 @@ class KoreNetClient:
         })
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "KoreNet-gRPC-Client-SDK/77.7.7",
+            "User-Agent": "KoreNet-gRPC-Client-SDK/7.7.7",
         }
         if self._config.auth_token:
             headers["Authorization"] = f"Bearer {self._config.auth_token}"

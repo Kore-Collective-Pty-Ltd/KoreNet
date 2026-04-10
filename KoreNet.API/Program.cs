@@ -66,7 +66,7 @@ QuestPDF.Settings.License = LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
 
 // ═══════════════════════════════════════════════════════════════════════════
-// PRODUCTION ENVIRONMENT ENFORCEMENT — Version 77.7.7
+// PRODUCTION ENVIRONMENT ENFORCEMENT — Version 7.7.7
 // Force Production environment for all Azure Service Bus and messaging operations
 // ═══════════════════════════════════════════════════════════════════════════
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")))
@@ -174,7 +174,7 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
 
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
-        .AddService("korenet-orchestration", serviceVersion: "77.7.7"))
+        .AddService("korenet-orchestration", serviceVersion: "7.7.7"))
     .WithTracing(tracerProviderBuilder =>
     {
         tracerProviderBuilder
@@ -281,7 +281,7 @@ builder.Services.AddScoped<global::Common.Fabric.SurvivableFinancialOS.Data.ISur
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
-// Investec Open Banking Integration Service - Version 77.7.7
+// Investec Open Banking Integration Service - Version 7.7.7
 // Comprehensive integration with all LICK variants, UV (Universal Visibility),
 // OmniVision, and Celestial Sovereign Quantum Audit capabilities
 builder.Services.AddScoped<global::Common.Fabric.Services.IInvestecOpenBankingService, global::Common.Fabric.Services.InvestecOpenBankingService>();
@@ -317,11 +317,11 @@ builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, Kor
 builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, KoreNet.API.Services.BlackscreenValidationService>();
 
 // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
-// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
 builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
 
-// Sentinel Ledger Finality Services - Version 77.7.7
+// Sentinel Ledger Finality Services - Version 7.7.7
 // Irreversible Ledger Finality Enforcement System
 // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE
 // or triggers automated escalation with evidentiary force.
@@ -333,7 +333,7 @@ builder.Services.AddFabricData(builder.Configuration);
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 
-// Survivable Financial Operating System Data Access - Version 77.7.7
+// Survivable Financial Operating System Data Access - Version 7.7.7
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
@@ -450,7 +450,7 @@ builder.Services.Configure<GovernanceOptions>(
 // GOVERNANCE LAYER — 12 Banking Layers + 3 Omega Layers + Enforcement
 // All transactions must pass through governance evaluation before execution.
 // Settlement release requires revalidation through the release gate.
-// Version 77.7.7 — Full production wiring
+// Version 7.7.7 — Full production wiring
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Core governance engine (CompositeGovernanceEngine + PostgreSQL audit persistence)
@@ -492,7 +492,14 @@ builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityServic
 builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
 
 // Genesis anchor repository — queried for SEALED epoch state
-builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository, KoreNet.Genesis.InMemoryGenesisAnchorRepository>();
+builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
+{
+    var genesisDbCs = builder.Configuration.GetConnectionString("GenesisDb")
+        ?? Environment.GetEnvironmentVariable("GENESIS_DB_CONNECTION_STRING")
+        ?? throw new InvalidOperationException(
+            "[PRODUCTION ENFORCEMENT] GenesisDb connection string is required. No InMemory fallback allowed.");
+    return new KoreNet.Genesis.PostgresGenesisAnchorRepository(genesisDbCs);
+});
 
 // IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
 // GoLiveControlValidator FAILS CLOSED if this is not registered
@@ -700,7 +707,7 @@ builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRemovalOrche
 // invalidation of ALL types of restrictions with full authority.
 // DISTINCTION: REMOVAL = temporary/conditional; REVOCATION = permanent.
 // Four-signatory notarization: Bryan Maiden, Governor, Kore Society,
-// General Benjii. Master Prompt REV 77.7.7 authority enforcement.
+// General Benjii. Master Prompt REV 7.7.7 authority enforcement.
 // Regulatory Sources: SARB, OFAC, ECB, Fed, BaFin, FCA, FSCA, OCC.
 // Blockchain anchor for immutable revocation records.
 // All 21 LICK variants, OmniVision enabled.
@@ -797,7 +804,7 @@ builder.Services.AddControllers()
 // - Universal ledger sync (UBL, ULL, UAL, UTL, general ledger sync)
 // - Core events (ledger, Sentinel alerts, artifacts, forensics)
 // - Operations (vault, treasury, compliance, settlement, governance, audit)
-// Version 77.7.7 — Full production wiring with encryption and failover
+// Version 7.7.7 — Full production wiring with encryption and failover
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKoreNetServiceBusOnly(builder.Configuration);
 

@@ -95,7 +95,7 @@ builder.Services.AddAuthentication("Bearer")
 builder.Services.AddHttpClient("KoreNetAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["KoreNet:API:BaseUrl"] ?? "https://api.korenet.cloud");
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-WCF/77.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-WCF/7.7.7");
 });
 
 builder.Services.AddScoped<IVaultOrchestrationService, VaultOrchestrationService>();
@@ -148,7 +148,7 @@ app.MapHealthChecks("/health");
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     Log.Information("KoreNet WCF Services started successfully");
-    Log.Information("Version: 77.7.7");
+    Log.Information("Version: 7.7.7");
     Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
     Log.Information("Fabric Endpoint: {Endpoint}", builder.Configuration["KoreNet:Fabric:GrpcEndpoint"]);
     Log.Information("Application Insights Enabled: {Enabled}", !string.IsNullOrEmpty(builder.Configuration["ApplicationInsights:ConnectionString"]));

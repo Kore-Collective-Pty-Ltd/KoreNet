@@ -30,16 +30,13 @@ public sealed class KrptPublisherService : IKrptPublisherService, IAsyncDisposab
         var connectionString = _configuration["ServiceBus:ConnectionString"]
             ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION");
 
-        if (!string.IsNullOrEmpty(connectionString))
-        {
-            _serviceBusClient = new ServiceBusClient(connectionString);
-            _triggerSender = _serviceBusClient.CreateSender("krpt.triggers");
-            _logger.LogInformation("Service Bus initialized for KRPT publishing");
-        }
-        else
-        {
-            _logger.LogWarning("Service Bus connection string not configured, KRPT publishing will be simulated");
-        }
+        if (string.IsNullOrEmpty(connectionString))
+            throw new InvalidOperationException(
+                "[PRODUCTION ENFORCEMENT] ServiceBus:ConnectionString or KORENET_SERVICEBUS_CONNECTION is required for KRPT publishing. No simulation allowed.");
+
+        _serviceBusClient = new ServiceBusClient(connectionString);
+        _triggerSender = _serviceBusClient.CreateSender("krpt.triggers");
+        _logger.LogInformation("Service Bus initialized for KRPT publishing");
     }
 
     public async Task<bool> PublishOmniViewTriggerAsync(
@@ -87,35 +84,27 @@ public sealed class KrptPublisherService : IKrptPublisherService, IAsyncDisposab
             WriteIndented = false
         });
 
-        if (_triggerSender != null)
+        try
         {
-            try
+            var message = new ServiceBusMessage(payloadJson)
             {
-                var message = new ServiceBusMessage(payloadJson)
-                {
-                    ContentType = "application/json",
-                    Subject = $"OMNIVIEW_{job.Mode}_SWEEP",
-                    CorrelationId = job.KrptId,
-                    MessageId = job.JobRunId
-                };
+                ContentType = "application/json",
+                Subject = $"OMNIVIEW_{job.Mode}_SWEEP",
+                CorrelationId = job.KrptId,
+                MessageId = job.JobRunId
+            };
 
-                message.ApplicationProperties["mode"] = job.Mode.ToString();
-                message.ApplicationProperties["triggered_by"] = job.TriggeredBy ?? "system";
-                message.ApplicationProperties["job_run_id"] = job.JobRunId;
+            message.ApplicationProperties["mode"] = job.Mode.ToString();
+            message.ApplicationProperties["triggered_by"] = job.TriggeredBy ?? "system";
+            message.ApplicationProperties["job_run_id"] = job.JobRunId;
 
-                await _triggerSender.SendMessageAsync(message, ct);
-                _logger.LogInformation("Published KRPT trigger for job {JobRunId} with KRPT ID {KrptId}", job.JobRunId, job.KrptId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to publish KRPT trigger for job {JobRunId}", job.JobRunId);
-                return false;
-            }
+            await _triggerSender!.SendMessageAsync(message, ct);
+            _logger.LogInformation("Published KRPT trigger for job {JobRunId} with KRPT ID {KrptId}", job.JobRunId, job.KrptId);
+            return true;
         }
-        else
+        catch (Exception ex)
         {
-            _logger.LogWarning("Service Bus not configured. Attempting HTTP fallback for KRPT trigger.");
+            _logger.LogError(ex, "Failed to publish KRPT trigger via Service Bus for job {JobRunId}, attempting HTTP fallback", job.JobRunId);
             return await PublishViaHttpFallbackAsync(job, payloadJson, ct);
         }
     }

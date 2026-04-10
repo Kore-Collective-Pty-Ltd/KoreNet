@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-krpt-api
 description: Sentinel KRPT Ingestion API - HTTP endpoint for KRPT visibility events from OmniView
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - sentinel

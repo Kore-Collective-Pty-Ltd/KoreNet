@@ -42,7 +42,7 @@ public class SniffSniffService : ISniffSniffService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
     }
 
     public async Task<CreateTraceResult> CreateTraceAsync(CreateTraceRequest request, CancellationToken ct = default)

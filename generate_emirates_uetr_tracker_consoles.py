@@ -242,7 +242,7 @@ class UETRTrackerConsoleGenerator:
         y += self.line_height
 
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")
-        footer = f"Generated: {timestamp}  |  UETR: {transfer_data['uetr']}  |  KoreNet SWIFT gpi Tracker v77.7.7"
+        footer = f"Generated: {timestamp}  |  UETR: {transfer_data['uetr']}  |  KoreNet SWIFT gpi Tracker v7.7.7"
         draw.text((self.padding, y), footer, fill=self.text_color, font=font)
 
         return img

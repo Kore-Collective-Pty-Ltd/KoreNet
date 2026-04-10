@@ -39,7 +39,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
     private readonly ILogger<GlobalTreasuryOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly string[] SupportedCurrencies = { "ZAR", "USD", "EUR", "GBP", "JPY", "CHF", "AUD", "BTC", "ETH" };
 

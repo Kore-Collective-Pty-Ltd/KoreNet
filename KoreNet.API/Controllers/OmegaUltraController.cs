@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Omega Ultra Sovereign Edition API Controller
     /// Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// 
     /// Provides endpoints for:
     /// - Universal Visibility Sweep (read-only)
@@ -66,7 +66,7 @@ namespace KoreNet.API.Controllers
 
                 var dashboard = new OmegaUltraDashboardResponse
                 {
-                    Version = "77.7.7",
+                    Version = "7.7.7",
                     Tier = "Omega Ultra",
                     Mode = "READ_ONLY",
                     GeneratedAt = DateTime.UtcNow,
@@ -674,7 +674,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "OmegaUltra", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "OmegaUltra", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Metrics.
@@ -686,7 +686,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OmegaUltra", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "OmegaUltra", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -777,7 +777,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "OmegaUltra",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -788,7 +788,7 @@ namespace KoreNet.API.Controllers
 
     public class OmegaUltraDashboardResponse
     {
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public string Tier { get; set; } = "Omega Ultra";
         public string Mode { get; set; } = "READ_ONLY";
         public DateTime GeneratedAt { get; set; }

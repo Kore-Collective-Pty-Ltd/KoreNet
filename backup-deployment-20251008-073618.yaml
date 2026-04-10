@@ -33,7 +33,7 @@ spec:
       - env:
         - name: SKIP_CONNECTIVITY_CHECK
           value: "true"
-        image: korenetsacr.azurecr.io/korenet/ledger-watcher:v77.7.7
+        image: korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7
         imagePullPolicy: IfNotPresent
         name: transaction-processor
         resources: {}

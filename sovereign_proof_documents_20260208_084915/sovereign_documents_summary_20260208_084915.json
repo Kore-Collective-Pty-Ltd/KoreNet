@@ -1,7 +1,7 @@
 {
   "generation_timestamp": "2026-02-08T08:49:15.197029+00:00",
   "generated_by": "KoreNet Sovereign Document Generator",
-  "version": "Omega Ultra v77.7.7",
+  "version": "Omega Ultra v7.7.7",
   "documents": [],
   "entities": {
     "kore_collective": {
@@ -26,7 +26,7 @@
     },
     "korenet": {
       "name": "KoreNet",
-      "version": "Omega Ultra v77.7.7",
+      "version": "Omega Ultra v7.7.7",
       "type": "Distributed Financial Operations Platform",
       "operator": "Kore Collective (Pty) Ltd",
       "infrastructure": "Azure Kubernetes Service (AKS)",

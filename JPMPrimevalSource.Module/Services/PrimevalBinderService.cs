@@ -502,7 +502,7 @@ story.append(Paragraph('{volumeDef.Title}', subtitle_style))
 story.append(Paragraph('{volumeDef.Subtitle}', subtitle_style))
 story.append(Spacer(1, 0.5*inch))
 story.append(Paragraph('Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator', body_style))
-story.append(Paragraph('Version 77.7.7 - GLOBALLY ACTIVATED', body_style))
+story.append(Paragraph('Version 7.7.7 - GLOBALLY ACTIVATED', body_style))
 story.append(Spacer(1, 1*inch))
 
 # Volume Information

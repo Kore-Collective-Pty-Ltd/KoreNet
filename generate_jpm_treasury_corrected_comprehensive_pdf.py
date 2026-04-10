@@ -67,7 +67,7 @@ def generate_transfer_pdf(transfer_data: dict, output_path: Path, styles, note: 
     amount = transfer_data['amount']
     currency = transfer_data['currency']
     
-    elements.append(Paragraph("KORENET OMEGA ULTRA v77.7.7", styles['Title_Custom']))
+    elements.append(Paragraph("KORENET OMEGA ULTRA v7.7.7", styles['Title_Custom']))
     elements.append(Paragraph("COMPREHENSIVE FEDWIRE TRANSFER DOCUMENTATION", styles['Heading1_Custom']))
     if note:
         elements.append(Paragraph(f"<b>{note}</b>", styles['Heading2_Custom']))
@@ -336,7 +336,7 @@ def generate_transfer_pdf(transfer_data: dict, output_path: Path, styles, note: 
     
     elements.append(Spacer(1, 30))
     elements.append(Paragraph("--- END OF DOCUMENT ---", styles['Footer']))
-    elements.append(Paragraph(f"KoreNet Omega Ultra v77.7.7 | Document ID: {transfer_data['transfer_id']}", styles['Footer']))
+    elements.append(Paragraph(f"KoreNet Omega Ultra v7.7.7 | Document ID: {transfer_data['transfer_id']}", styles['Footer']))
     elements.append(Paragraph(f"Kore Collective Registration: 2020/118214/07", styles['Footer']))
     
     doc = SimpleDocTemplate(str(output_path), pagesize=letter, rightMargin=50, leftMargin=50, topMargin=50, bottomMargin=50)

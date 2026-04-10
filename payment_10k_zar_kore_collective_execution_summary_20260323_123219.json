@@ -258,7 +258,7 @@
     "initiatedBy": "MASS Orchestration System",
     "executionEnvironment": "PRODUCTION",
     "apiEndpoint": "https://api.korenet.cloud",
-    "version": "77.7.7",
+    "version": "7.7.7",
     "platform": "KoreNet Treasury Platform v1.0.0",
     "globalActivation": true
   },

@@ -13,7 +13,7 @@ namespace Common.Fabric.GAPA
     /// Periodically invokes LocalPostingExecutionTracker.RunSlaMonitoringCycleAsync
     /// to detect and escalate overdue posting executions.
     /// Interval is configurable via GAPA_SLA_MONITOR_INTERVAL_SECONDS (default: 60s).
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public class GapaSlaMonitoringService : BackgroundService
     {

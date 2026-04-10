@@ -62,7 +62,7 @@ public static class SentinelInboundServiceExtensions
         services.AddHttpClient("SentinelWebhook", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
-            client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Sentinel/77.7.7");
+            client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Sentinel/7.7.7");
         });
 
         services.AddHttpClient("LickService", client =>
@@ -104,7 +104,7 @@ public static class SentinelInboundServiceExtensions
         services.AddHttpClient("SentinelWebhook", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
-            client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Sentinel/77.7.7");
+            client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Sentinel/7.7.7");
         });
 
         services.AddHttpClient("LickService", client =>

@@ -2,8 +2,8 @@ apiVersion: v2
 name: teams-integration
 description: Microsoft Teams Integration Service - Ops visibility, approvals, command control, and bank escalation pipeline
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - teams

@@ -437,7 +437,7 @@ gssc:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/gssc
-    tag: "77.7.7"
+    tag: "7.7.7"
   ports:
     http: 8080
     grpc: 50051

@@ -153,7 +153,7 @@ namespace Fabric.Data.Entities.NationOnboarding
         public string ModuleName { get; set; } = string.Empty;
 
         [Column("module_version")]
-        public string ModuleVersion { get; set; } = "77.7.7";
+        public string ModuleVersion { get; set; } = "7.7.7";
 
         [Column("status")]
         public string Status { get; set; } = "disabled";

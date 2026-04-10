@@ -48,8 +48,8 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
     private readonly ILogger<GodModeAutonomousOrchestrator> _logger;
     private readonly IMessageBus _messageBus;
     private const int PARALLEL_CONCURRENCY = 50;
-    private const string VERSION = "77.7.7";
-    private const string MASTER_PROMPT_REV = "77.7.7";
+    private const string VERSION = "7.7.7";
+    private const string MASTER_PROMPT_REV = "7.7.7";
 
     private static readonly string[] GodModeCapabilities =
     {

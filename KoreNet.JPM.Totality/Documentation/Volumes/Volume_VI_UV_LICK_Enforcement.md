@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume VI: UV-LICK Enforcement
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025
@@ -106,7 +106,7 @@ Master Key (HSM-protected)
     "jti": "token-uuid-001",
     "scope": ["payments:read", "payments:write"],
     "sovereign_level": "GOLD",
-    "lick_version": "77.7.7",
+    "lick_version": "7.7.7",
     "constraints": {
       "max_amount": 10000000,
       "allowed_rails": ["SWIFT", "FEDWIRE"],
