@@ -325,12 +325,52 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ReconcileProductionTransactionAsync(ProductionTransaction transaction)
         {
-            // Production implementation: Verify transaction against settlement records
             _logger.LogDebug("Reconciling production transaction {TransactionId}", transaction.Id);
-            
-            // This would verify against actual settlement data in production
-            // For now, assume reconciled - actual implementation would check ledgers
-            return true;
+
+            try
+            {
+                using var httpClient = new System.Net.Http.HttpClient();
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                using var requestMessage = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Get,
+                    $"{settlementEndpoint}/verify?transactionId={Uri.EscapeDataString(transaction.Id)}&amount={transaction.Amount}&currency={Uri.EscapeDataString(transaction.Currency)}");
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = transaction.Id + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                    requestMessage.Headers.Add("x-lick-ts", timestamp);
+                    requestMessage.Headers.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.SendAsync(requestMessage);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var verifyResult = System.Text.Json.JsonSerializer.Deserialize<SettlementVerifyResponse>(content,
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return verifyResult?.Reconciled ?? false;
+                }
+
+                _logger.LogWarning("Settlement verification returned {StatusCode} for transaction {TransactionId}",
+                    response.StatusCode, transaction.Id);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify transaction {TransactionId} against settlement records", transaction.Id);
+                return false;
+            }
         }
 
         private async Task<List<ReconciliationDiscrepancy>> GetProductionUnreconciledItemsAsync(string category)
@@ -529,17 +569,57 @@ namespace Common.Fabric.Services
         {
             try
             {
+                _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
+                    paymentId, amount, currency);
+
+                using var httpClient = new System.Net.Http.HttpClient();
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                var payload = new
+                {
+                    paymentId,
+                    amount,
+                    currency,
+                    timestamp = DateTime.UtcNow
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                using var requestMessage = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Post, $"{settlementEndpoint}/reconcile");
+                requestMessage.Content = content;
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = json + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                    requestMessage.Headers.Add("x-lick-ts", timestamp);
+                    requestMessage.Headers.Add("x-lick-sig", signature);
+                }
+
+                var response = await httpClient.SendAsync(requestMessage);
+
+                var reconciled = response.IsSuccessStatusCode;
+
                 await _auditTrail.LogAsync("reconcile_settlement", new
                 {
                     paymentId,
                     amount,
-                    currency
+                    currency,
+                    reconciled,
+                    statusCode = (int)response.StatusCode
                 });
 
-                _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
-                    paymentId, amount, currency);
-
-                return true;
+                return reconciled;
             }
             catch (Exception ex)
             {
@@ -579,16 +659,87 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Forced reconciliation started for KoreId {KoreId}, discrepancy {Discrepancy}",
                     request.KoreId, result.Discrepancy);
 
-                // Production implementation: Force reconciliation logic
-                result.ActionsTaken.Add("Ledger discrepancy identified");
-                result.ActionsTaken.Add("Forced posting initiated");
-                result.ActionsTaken.Add("Reconciliation completed");
-                
-                result.Status = "COMPLETED";
+                using var httpClient = new System.Net.Http.HttpClient();
+                var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+                // Step 1: Identify ledger discrepancy via Fabric API
+                var discrepancyPayload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    koreId = request.KoreId,
+                    vaultId = request.VaultId,
+                    internalAmount = request.InternalLedgerAmount,
+                    acknowledgedAmount = request.AcknowledgedAmount,
+                    discrepancy = result.Discrepancy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                using var discrepancyRequest = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Post, $"{fabricEndpoint}/reconciliation/identify-discrepancy");
+                discrepancyRequest.Content = new System.Net.Http.StringContent(
+                    discrepancyPayload, System.Text.Encoding.UTF8, "application/json");
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical = discrepancyPayload + "\n" + timestamp;
+                    using var hmac = new HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+                    discrepancyRequest.Headers.Add("x-lick-ts", timestamp);
+                    discrepancyRequest.Headers.Add("x-lick-sig", signature);
+                }
+
+                var discrepancyResp = await httpClient.SendAsync(discrepancyRequest);
+                result.ActionsTaken.Add(discrepancyResp.IsSuccessStatusCode
+                    ? "Ledger discrepancy identified via Fabric API"
+                    : $"Ledger discrepancy identification returned {discrepancyResp.StatusCode}");
+
+                // Step 2: Force posting via settlement endpoint
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var postingPayload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    reconciliationId = result.ReconciliationId,
+                    koreId = request.KoreId,
+                    vaultId = request.VaultId,
+                    amount = request.AcknowledgedAmount,
+                    method = "FORCED_POSTING",
+                    timestamp = DateTime.UtcNow
+                });
+
+                var ts2 = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                using var postingRequest = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Post, $"{settlementEndpoint}/force-posting");
+                postingRequest.Content = new System.Net.Http.StringContent(
+                    postingPayload, System.Text.Encoding.UTF8, "application/json");
+
+                if (!string.IsNullOrEmpty(lickKey))
+                {
+                    var canonical2 = postingPayload + "\n" + ts2;
+                    using var hmac2 = new HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                    var hash2 = hmac2.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical2));
+                    var signature2 = BitConverter.ToString(hash2).Replace("-", "").ToLowerInvariant();
+                    postingRequest.Headers.Add("x-lick-ts", ts2);
+                    postingRequest.Headers.Add("x-lick-sig", signature2);
+                }
+
+                var postingResp = await httpClient.SendAsync(postingRequest);
+                result.ActionsTaken.Add(postingResp.IsSuccessStatusCode
+                    ? "Forced posting executed via Settlement API"
+                    : $"Forced posting returned {postingResp.StatusCode}");
+
+                var allSucceeded = discrepancyResp.IsSuccessStatusCode && postingResp.IsSuccessStatusCode;
+                result.Status = allSucceeded ? "COMPLETED" : "PARTIAL";
                 result.CompletedAt = DateTime.UtcNow;
-                result.IsReconciled = true;
+                result.IsReconciled = allSucceeded;
                 result.ReconciliationMethod = "FORCED_POSTING";
-                result.Success = true;
+                result.Success = allSucceeded;
 
                 await _auditTrail.LogAsync("forced_reconciliation_completed", new
                 {
@@ -695,6 +846,13 @@ namespace Common.Fabric.Services
             public decimal Balance { get; set; }
             public string Currency { get; set; } = string.Empty;
             public DateTime AsOfDate { get; set; }
+        }
+
+        private class SettlementVerifyResponse
+        {
+            public bool Reconciled { get; set; }
+            public string TransactionId { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
         }
     }
 }
