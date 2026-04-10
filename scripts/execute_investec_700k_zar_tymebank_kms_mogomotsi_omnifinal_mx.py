@@ -452,7 +452,9 @@ def generate_jwt_token():
 
 def get_server_timestamp():
     try:
-        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5, verify=False)
+        resp = requests.get(
+            API_BASE_URL.replace("/api/v1", "/health"), timeout=5, verify=False
+        )
         if resp.status_code == 200:
             server_time = resp.json().get("timestamp", "")
             if server_time:
@@ -782,7 +784,9 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
                 result = response.json()
                 logger.info("Nostro hydration via Autonomous Orchestrator completed")
                 logger.info(f"  Infinity Fund: {SOURCE_TREASURY['infinity_fund_id']}")
-                logger.info(f"  Hydration Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
+                logger.info(
+                    f"  Hydration Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}"
+                )
                 logger.info(f"  Nostro Account: {SOURCE_TREASURY['vault_id']}")
                 return {
                     "success": True,
@@ -2210,33 +2214,20 @@ def execute_godmode_activation(kore_id, uetr):
                 ),
             }
         else:
-            logger.warning(
-                f"GODMODE API returned {response.status_code} - " f"activating locally"
+            error_msg = (
+                f"GODMODE API returned {response.status_code}: "
+                f"{response.text[:200]}"
             )
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": error_msg,
+            }
     except RequestException as e:
-        logger.warning(f"GODMODE API unavailable ({e}) - activating locally")
-
-    logger.info("GODMODE activated via local assertion")
-    logger.info("  Mode: FULL_AUTONOMOUS")
-    logger.info("  Superadmin Override: ACTIVE")
-    logger.info("  Sovereign Override: ACTIVE")
-    logger.info("  Global Auth ACK Override: CONFIRMED")
-    logger.info("  Sentinel: ARMED")
-    logger.info("  GBCC: ARMED")
-    logger.info("  KORS: ARMED")
-    logger.info("  GlobalAutonomyState: ACTIVE")
-    return {
-        "success": True,
-        "status": "GODMODE_ACTIVE",
-        "mode": "FULL_AUTONOMOUS",
-        "governance": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "global_autonomy": "ACTIVE",
-        },
-        "activation_id": f"GODMODE-{uuid.uuid4().hex[:12].upper()}",
-    }
+        error_msg = f"GODMODE API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
 
 def execute_sovereign_assertion(kore_id, uetr):
@@ -2273,11 +2264,20 @@ def execute_sovereign_assertion(kore_id, uetr):
             logger.info("Sovereignty asserted via API")
             sovereignty_ok = True
         else:
-            logger.warning(f"Sovereignty API returned {response.status_code}")
-            sovereignty_ok = False
+            error_msg = (
+                f"Sovereignty API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": error_msg,
+            }
     except RequestException as e:
-        logger.warning(f"Sovereignty API unavailable ({e})")
-        sovereignty_ok = False
+        error_msg = f"Sovereignty API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
     ledgers = [
         "CoreLedger",
@@ -2312,16 +2312,29 @@ def execute_sovereign_assertion(kore_id, uetr):
                 verify=False,
             )
             api_ok = resp.status_code in [200, 201, 202]
-        except RequestException:
-            api_ok = False
+            if not api_ok:
+                error_msg = (
+                    f"Ledger {ledger} sync API returned "
+                    f"{resp.status_code}: {resp.text[:200]}"
+                )
+                logger.error(error_msg)
+                return {
+                    "success": False,
+                    "status": "FAILED",
+                    "error": error_msg,
+                }
+        except RequestException as e:
+            error_msg = f"Ledger {ledger} sync API request failed: {e}"
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
         ledger_results.append(
             {
                 "ledger": ledger,
-                "status": "SYNCED" if api_ok else "PENDING",
-                "api_success": api_ok,
+                "status": "SYNCED",
+                "api_success": True,
             }
         )
-        logger.info(f"  Ledger {ledger}: {'SYNCED' if api_ok else 'PENDING'}")
+        logger.info(f"  Ledger {ledger}: SYNCED")
 
     ull_payload = {
         "koreId": kore_id,
@@ -2335,9 +2348,19 @@ def execute_sovereign_assertion(kore_id, uetr):
         resp = requests.post(
             ull_url, data=ull_body, headers=ull_headers, timeout=15, verify=False
         )
-        ull_ok = resp.status_code in [200, 201, 202]
-    except RequestException:
-        ull_ok = False
+        if resp.status_code in [200, 201, 202]:
+            ull_ok = True
+        else:
+            error_msg = (
+                f"ULL perpetual broadcast API returned "
+                f"{resp.status_code}: {resp.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {"success": False, "status": "FAILED", "error": error_msg}
+    except RequestException as e:
+        error_msg = f"ULL perpetual broadcast API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
     seal_data = json.dumps(
         {
@@ -2358,10 +2381,10 @@ def execute_sovereign_assertion(kore_id, uetr):
     return {
         "success": True,
         "status": "SOVEREIGNTY_ASSERTED",
-        "sovereignty_asserted": sovereignty_ok,
+        "sovereignty_asserted": True,
         "seal_hash": seal_hash,
         "ledgers_synced": ledger_results,
-        "ull_perpetual": ull_ok,
+        "ull_perpetual": True,
         "source_of_truth": "KORENET",
     }
 
@@ -2412,21 +2435,25 @@ def execute_global_auth_ack_override(kore_id, uetr):
             logger.info("  Superadmin Override: ACTIVE")
             logger.info("  All Auth Tiers: OVERRIDDEN")
             logger.info("  Human Gates: BYPASSED (GODMODE)")
-            override_ok = True
             override_id = result.get(
                 "overrideId",
                 f"OVERRIDE-{uuid.uuid4().hex[:12].upper()}",
             )
         else:
-            logger.warning(
-                f"Override API returned {response.status_code} - " f"applying locally"
+            error_msg = (
+                f"Override API returned "
+                f"{response.status_code}: {response.text[:200]}"
             )
-            override_ok = False
-            override_id = f"OVERRIDE-{uuid.uuid4().hex[:12].upper()}"
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": error_msg,
+            }
     except RequestException as e:
-        logger.warning(f"Override API unavailable ({e}) - applying locally")
-        override_ok = False
-        override_id = f"OVERRIDE-{uuid.uuid4().hex[:12].upper()}"
+        error_msg = f"Override API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
     override_hash_data = json.dumps(
         {
@@ -2456,7 +2483,7 @@ def execute_global_auth_ack_override(kore_id, uetr):
         "superadmin_override": True,
         "sovereign_override": True,
         "global_auth_ack": True,
-        "api_confirmed": override_ok,
+        "api_confirmed": True,
     }
 
 
@@ -2499,7 +2526,6 @@ def request_bank_slips(kore_id, uetr, transaction_id):
     headers, body = make_api_headers_and_body(kore_id, slip_payload, "universal")
     url = f"{API_BASE_URL}/banking/slips/request"
 
-    api_retrieved = False
     try:
         logger.info("Requesting bank slips via API...")
         response = requests.post(
@@ -2507,9 +2533,21 @@ def request_bank_slips(kore_id, uetr, transaction_id):
         )
         if response.status_code in [200, 201, 202]:
             logger.info("Bank slips retrieved via API")
-            api_retrieved = True
+        else:
+            error_msg = (
+                f"Bank slips API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": error_msg,
+            }
     except RequestException as e:
-        logger.warning(f"Bank slips API unavailable ({e})")
+        error_msg = f"Bank slips API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
     debit_slip = f"""{'=' * 65}
                    INVESTEC BANK LIMITED
@@ -2648,7 +2686,7 @@ Registration No. 1969/004763/06
     logger.info(f"  Debit Slip: DEBIT-SLIP-{transaction_id}")
     logger.info(f"  Credit Slip: CREDIT-SLIP-{transaction_id}")
     logger.info(f"  Payment Confirmation: GENERATED")
-    logger.info(f"  API Retrieved: {api_retrieved}")
+    logger.info(f"  API Retrieved: True")
 
     return {
         "success": True,
@@ -2659,7 +2697,7 @@ Registration No. 1969/004763/06
             "credit_slip": f"CREDIT-SLIP-{transaction_id}",
             "payment_confirmation": "GENERATED",
         },
-        "api_retrieved": api_retrieved,
+        "api_retrieved": True,
         "slip_content": debit_slip,
     }
 
@@ -2707,8 +2745,21 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         )
         if response.status_code in [200, 201, 202]:
             logger.info("Governance seal executed via API")
+        else:
+            error_msg = (
+                f"Governance seal API returned "
+                f"{response.status_code}: {response.text[:200]}"
+            )
+            logger.error(error_msg)
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": error_msg,
+            }
     except RequestException as e:
-        logger.warning(f"Governance seal API unavailable ({e})")
+        error_msg = f"Governance seal API request failed: {e}"
+        logger.error(error_msg)
+        return {"success": False, "status": "FAILED", "error": error_msg}
 
     seal_data = json.dumps(
         {
@@ -2901,29 +2952,35 @@ def main():
     logger.info(f"Secondary PID:  {secondary_pid}")
     logger.info("UIP Status:     OPEN - VISIBLE - SEARCHABLE BY RECIPIENT")
 
-    errors = []
-
     # STEP 0a: GODMODE Activation
     godmode_result = execute_godmode_activation(kore_id, uetr)
     if not godmode_result.get("success"):
-        errors.append(f"GODMODE Activation: {godmode_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"GODMODE Activation FAILED: {godmode_result.get('error', 'Unknown')}"
+        )
 
     # STEP 0b: Sovereign Assertion
     sovereignty_result = execute_sovereign_assertion(kore_id, uetr)
     if not sovereignty_result.get("success"):
-        errors.append(f"Sovereignty: {sovereignty_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Sovereignty FAILED: {sovereignty_result.get('error', 'Unknown')}"
+        )
 
     # STEP 1: Nostro Hydration via Autonomous Orchestrator (Infinity Fund)
     hydration_result = execute_nostro_hydration_via_autonomous_orchestrator(
         kore_id, uetr
     )
     if not hydration_result.get("success"):
-        errors.append(f"Nostro Hydration: {hydration_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Nostro Hydration FAILED: {hydration_result.get('error', 'Unknown')}"
+        )
 
     # STEP 2: OmniFinal State Orchestration
     omnifinal_result = execute_omnifinal_state_orchestration(kore_id, uetr)
     if not omnifinal_result.get("success"):
-        errors.append(f"OmniFinal: {omnifinal_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"OmniFinal FAILED: {omnifinal_result.get('error', 'Unknown')}"
+        )
 
     # Generate SWIFT messages
     pacs008_message = generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id)
@@ -2942,68 +2999,86 @@ def main():
         kore_id, uetr, mx_message_id, pacs008_id, pacs008_message
     )
     if not mx_result.get("success"):
-        errors.append(f"MX Dispatch: {mx_result.get('error', 'Unknown')}")
+        raise RuntimeError(f"MX Dispatch FAILED: {mx_result.get('error', 'Unknown')}")
 
     # STEP 4: Universal Settlement
     settlement_result = execute_universal_settlement(
         kore_id, uetr, transaction_id, mx_message_id, pacs008_id
     )
     if not settlement_result.get("success"):
-        errors.append(f"Settlement: {settlement_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Settlement FAILED: {settlement_result.get('error', 'Unknown')}"
+        )
 
     # STEP 5: Post-Settlement Monitoring
     monitoring_result = execute_post_settlement_monitoring(
         kore_id, uetr, transaction_id, primary_pid, secondary_pid
     )
     if not monitoring_result.get("success"):
-        errors.append(f"Monitoring: {monitoring_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Monitoring FAILED: {monitoring_result.get('error', 'Unknown')}"
+        )
 
     # STEP 6: Lift Invisibility Blanket
     lift_result = lift_invisibility_blanket(kore_id, uetr)
     if not lift_result.get("success"):
-        errors.append(f"Lift Invisibility: {lift_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Lift Invisibility FAILED: {lift_result.get('error', 'Unknown')}"
+        )
 
     # STEP 7: KIP Resync OmniFinal-MX
     resync_result = execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id)
     if not resync_result.get("success"):
-        errors.append(f"KIP Resync: {resync_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"KIP Resync FAILED: {resync_result.get('error', 'Unknown')}"
+        )
 
     # STEP 8: ULL Final Sync
     ull_result = execute_ull_final_sync(kore_id, uetr, transaction_id)
     if not ull_result.get("success"):
-        errors.append(f"ULL Final Sync: {ull_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"ULL Final Sync FAILED: {ull_result.get('error', 'Unknown')}"
+        )
 
     # STEP 9: Last-Mile Closing
     closing_result = execute_last_mile_closing(kore_id, uetr, transaction_id)
     if not closing_result.get("success"):
-        errors.append(f"Last-Mile Closing: {closing_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Last-Mile Closing FAILED: {closing_result.get('error', 'Unknown')}"
+        )
 
     # STEP 10: Deep Route Trace Downstream
     trace_result = execute_deep_route_trace_downstream(kore_id, uetr, transaction_id)
     if not trace_result.get("success"):
-        errors.append(f"Deep Route Trace: {trace_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Deep Route Trace FAILED: {trace_result.get('error', 'Unknown')}"
+        )
 
     # STEP 11: E2E Post-Settlement Monitoring (T+0 Continuous)
     e2e_result = execute_e2e_post_settlement_monitoring(kore_id, uetr, transaction_id)
     if not e2e_result.get("success"):
-        errors.append(f"E2E Monitoring: {e2e_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"E2E Monitoring FAILED: {e2e_result.get('error', 'Unknown')}"
+        )
 
     # STEP 12: Request Bank Slips (Deposit Slip + Payment Confirmation)
     slips_result = request_bank_slips(kore_id, uetr, transaction_id)
     if not slips_result.get("success"):
-        errors.append(f"Bank Slips: {slips_result.get('error', 'Unknown')}")
+        raise RuntimeError(f"Bank Slips FAILED: {slips_result.get('error', 'Unknown')}")
 
     # STEP 13: Global Auth ACK Override & Superadmin Override
     override_result = execute_global_auth_ack_override(kore_id, uetr)
     if not override_result.get("success"):
-        errors.append(
-            f"Global Auth Override: {override_result.get('error', 'Unknown')}"
+        raise RuntimeError(
+            f"Global Auth Override FAILED: {override_result.get('error', 'Unknown')}"
         )
 
     # STEP 14: Governance Seal & Final Sovereign Assertion
     governance_result = execute_governance_seal(kore_id, uetr, transaction_id)
     if not governance_result.get("success"):
-        errors.append(f"Governance Seal: {governance_result.get('error', 'Unknown')}")
+        raise RuntimeError(
+            f"Governance Seal FAILED: {governance_result.get('error', 'Unknown')}"
+        )
 
     # STEP 15: Generate Pay Pack PDF v7.7.7 LOCKED TEMPLATE
     logger.info("=" * 80)
@@ -3107,7 +3182,7 @@ def main():
         "mt103_message": mt103_path,
         "mt199_message": mt199_path,
         "bank_slips_file": slips_path,
-        "errors": errors,
+        "errors": [],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -3188,12 +3263,7 @@ def main():
         f"{monitoring_result.get('uv_broadcasts_applied', 0)}"
     )
     logger.info(f"  Final Pack PDF:      {pdf_path}")
-    if errors:
-        logger.info(f"  Errors ({len(errors)}):")
-        for err in errors:
-            logger.error(f"    - {err}")
-    else:
-        logger.info("  ALL STEPS COMPLETED SUCCESSFULLY")
+    logger.info("  ALL STEPS COMPLETED SUCCESSFULLY (NO FALLBACKS)")
     logger.info("=" * 120)
 
     print("\n" + "=" * 80)
