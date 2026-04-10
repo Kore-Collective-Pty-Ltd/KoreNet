@@ -155,25 +155,30 @@ def main() -> None:
     print("PHASE 6: ALL REMAINING ORCHESTRATORS \u2014 EXECUTE")
     print(SECTION)
 
-    phase6_expected = {
-        "SOVEREIGN_PRODUCTION_LIVE",
-        "QUANTUM_SOVEREIGN_LIVE",
-        "FULL_SYNC_COMPLETE",
-        "ULL_FULLY_ORCHESTRATED",
-        "INVESTEC_FULLY_CONFIGURED",
-        "INFINITY_OMEGA_FULLY_ORCHESTRATED",
-        "GLOBAL_MESH_FULLY_ACTIVE",
-        "FULL_PATROL_COMPLETE",
-        "GBCC_FULLY_ARMED_GOLIVE",
-        "NOSTRO_FULLY_ORCHESTRATED",
-        "FULLY_REPAIRED_REMEDIATED_PRODUCTION",
+    phase6_expected: dict[str, str] = {
+        "ProductionActivationLauncher": "SOVEREIGN_PRODUCTION_LIVE",
+        "QuantumSovereignLauncher": "QUANTUM_SOVEREIGN_LIVE",
+        "GodModeAutonomousOrchestrator": "SOVEREIGN_PRODUCTION_LIVE",
+        "SyncRailsUETRUVOrchestrator": "FULL_SYNC_COMPLETE",
+        "ULLOrchestrator": "ULL_FULLY_ORCHESTRATED",
+        "InvestecNodeVaultSetupOrchestrator": "INVESTEC_FULLY_CONFIGURED",
+        "InfinityOmegaOrchestrator": "INFINITY_OMEGA_FULLY_ORCHESTRATED",
+        "MeshGlobalMeshOrchestrator": "GLOBAL_MESH_FULLY_ACTIVE",
+        "KORSWatchdogSentinel": "FULL_PATROL_COMPLETE",
+        "GBCCFullyArmedOrchestrator": "GBCC_FULLY_ARMED_GOLIVE",
+        "NostroOrchestrationOrchestrator": "NOSTRO_FULLY_ORCHESTRATED",
+        "GlobalLedgerRepairRemediateOrchestrator": "FULLY_REPAIRED_REMEDIATED_PRODUCTION",
     }
 
     def _check_p6(name: str, result: dict[str, object]) -> None:
         status = result.get("status", "UNKNOWN")
+        expected = phase6_expected.get(name)
         print(f"{name}: {status}")
-        if status not in phase6_expected:
-            print(f"FATAL: {name} FAILED \u2014 {status}")
+        if expected is None:
+            print(f"FATAL: {name} has no expected status mapping")
+            sys.exit(1)
+        if status != expected:
+            print(f"FATAL: {name} FAILED \u2014 got {status}, expected {expected}")
             sys.exit(1)
 
     from korenet_infrastructure.sovereign.production_activation_launcher import (
