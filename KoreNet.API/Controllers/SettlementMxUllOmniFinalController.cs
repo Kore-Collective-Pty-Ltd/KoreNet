@@ -343,6 +343,7 @@ namespace KoreNet.API.Controllers
         /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
         [HttpPost("api/v1/ull/broadcast/settlement")]
+        [AllowAnonymous]
         public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -402,6 +403,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
         /// </summary>
         [HttpPost("api/v1/ull/broadcast/perpetual")]
+        [AllowAnonymous]
         public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
