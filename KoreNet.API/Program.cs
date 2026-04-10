@@ -1921,23 +1921,7 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
             context.Request.Path.StartsWithSegments("/api/treasury-transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/treasury-transfer") ||
-            context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
-            context.Request.Path.StartsWithSegments("/api/v1/godmode") ||
-            context.Request.Path.StartsWithSegments("/api/v1/sovereignty") ||
-            context.Request.Path.StartsWithSegments("/api/v1/ledger") ||
-            context.Request.Path.StartsWithSegments("/api/v1/auth") ||
-            context.Request.Path.StartsWithSegments("/api/v1/bank-slips") ||
-            context.Request.Path.StartsWithSegments("/api/v1/governance") ||
-            context.Request.Path.StartsWithSegments("/api/v1/nostro") ||
-            context.Request.Path.StartsWithSegments("/api/v1/orchestrator") ||
-            context.Request.Path.StartsWithSegments("/api/v1/swift") ||
-            context.Request.Path.StartsWithSegments("/api/v1/orchestration") ||
-            context.Request.Path.StartsWithSegments("/api/v1/kip") ||
-            context.Request.Path.StartsWithSegments("/api/v1/ull") ||
-            context.Request.Path.StartsWithSegments("/api/v1/monitoring") ||
-            context.Request.Path.StartsWithSegments("/api/v1/last-mile") ||
-            context.Request.Path.StartsWithSegments("/api/v1/transfers/complete") ||
-            context.Request.Path.StartsWithSegments("/api/v1/trace"))
+            context.Request.Path.StartsWithSegments("/api/escrow/settlement"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
