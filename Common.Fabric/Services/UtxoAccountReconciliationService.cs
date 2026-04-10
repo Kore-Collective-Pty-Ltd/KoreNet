@@ -362,13 +362,20 @@ namespace Common.Fabric.Services
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                     return null;
 
-                _logger.LogWarning("GetUtxoState returned {StatusCode} for {TxId}:{OutputIndex}", response.StatusCode, txid, outputIndex);
-                return null;
+                // Non-404 errors must throw to prevent caller from treating transient failures as "not found"
+                // which could lead to double-credit of the same UTXO
+                var errorBody = await response.Content.ReadAsStringAsync();
+                throw new HttpRequestException(
+                    $"GetUtxoState returned {response.StatusCode} for {txid}:{outputIndex}. Body: {errorBody}");
+            }
+            catch (HttpRequestException)
+            {
+                throw; // Re-throw HTTP errors to caller — do not swallow
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get UTXO state for {TxId}:{OutputIndex}", txid, outputIndex);
-                return null;
+                throw new HttpRequestException(
+                    $"Failed to get UTXO state for {txid}:{outputIndex}", ex);
             }
         }
 
