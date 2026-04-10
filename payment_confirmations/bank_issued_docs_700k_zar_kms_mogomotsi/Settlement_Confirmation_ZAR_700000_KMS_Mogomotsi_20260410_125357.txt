@@ -1,0 +1,93 @@
+===============================================================================
+              SETTLEMENT CONFIRMATION
+              OFFICIAL BANK-ISSUED DOCUMENT
+===============================================================================
+
+Date:                    10 April 2026 12:53:58 UTC
+Settlement Reference:    KESF-20260410-255b5cd3e129
+KoreID:                  KORE-TXN-D3488C0C-76A1
+UETR:                    255b5cd3-e129-492e-b8a5-4119d7fe9a3b
+
+===============================================================================
+SETTLEMENT DETAILS
+===============================================================================
+
+  Amount Settled:        R700,000.00
+  Currency:              ZAR
+  Settlement Type:       T+0 RTC (BankservAfrica)
+  Value Date:            2026-04-10
+  Settlement Finality:   ACHIEVED
+
+DEBIT LEG
+  Account:               50023258486
+  Account Holder:        KORE COLLECTIVE PTY LTD
+  Bank:                  INVESTEC BANK LIMITED (IVESZAJJ)
+  Debit Status:          CONFIRMED
+
+CREDIT LEG
+  Account:               51025694830
+  Account Holder:        KMS Mogomotsi
+  Bank:                  TymeBank (TYMEZAJJ)
+  Credit Status:         CONFIRMED
+
+===============================================================================
+COMPLIANCE & GOVERNANCE
+===============================================================================
+
+  AML Screening:         CLEARED
+  Sanctions Check:       CLEARED (OFAC, EU, UN)
+  KYC Status:            VERIFIED (Both Parties)
+  FICA Compliance:       COMPLIANT
+  GODMODE:               ACTIVE
+  Sovereignty:           ASSERTED
+  Governance Seal:       SEALED (4 Signatories)
+  LICK Signatures:       84
+
+===============================================================================
+ESCROW RELEASE
+===============================================================================
+
+  Escrow ID:             ESC-20260410-D3488C0C76A1
+  Release ID:            REL-20260410-D3488C0C
+  Escrow Status:         RELEASED
+  Release Status:        CONFIRMED
+  Certificate Hash:      1796ba1fa243f45a18f358bfbfd6cd7c
+
+===============================================================================
+POST-SETTLEMENT MONITORING
+===============================================================================
+
+  GFO Operation ID:      GFO-20260410-009EB3EC
+  KIP Resync ID:         KIPRESYNC-20260410-32F31548
+  OmniFinal State:       ACHIEVED
+  MX Status:             RESYNCED
+  ULL Sync:              SYNCED
+  Last Mile Closing:     CLOSED
+  Monitoring Status:     ACTIVE (T+0)
+
+===============================================================================
+DIGITAL SIGNATURES & NOTARIZATION
+===============================================================================
+
+  Signatory 1:           Bryan Wayne Maiden - CEO
+  Signatory 2:           General Benjii Nakamoto - Governor
+  Signatory 3:           Kore Society Sovereign DAO
+  Signatory 4:           Notary Public
+  Verification Hash:     5ba37f0d7f3f46432cbbe0ebe91350bf5c76ae13ec5bc76e409068a6e41f7fe3
+  Blockchain Anchor:     1bbd784d478b7296a42944092f8d6342ebe74258ac14871c16d2d9a093611494
+
+===============================================================================
+BANK CERTIFICATION
+
+We, INVESTEC BANK LIMITED, hereby certify that the above settlement
+has been executed and finalized. R700,000.00 has been debited
+from account 50023258486 (KORE COLLECTIVE PTY LTD) and
+credited to account 51025694830 (KMS Mogomotsi)
+at TymeBank.
+
+Settlement finality has been achieved under T+0 RTC (BankservAfrica).
+This document is an official bank-issued settlement confirmation.
+
+Generated: 2026-04-10 12:53:58 UTC
+Kore Collective (Pty) Ltd - Registration: 2020/118214/07
+===============================================================================
