@@ -66,12 +66,14 @@ def main() -> None:
     hyd_result = hydration.run_full_hydration()
     print(json.dumps(hyd_result, indent=2))
 
-    if not hyd_result["fully_hydrated"]:
+    if not hyd_result.get("fully_hydrated", False):
         errors.append("HYDRATION FAILED")
-    print(
-        f">>> HYDRATION: COMPLETE \u2014 {hyd_result['nations_hydrated']} nations, "
-        f"USD {hyd_result['total_hydrated_usd']:,.2f}"
-    )
+        print(f">>> HYDRATION: FAILED \u2014 {hyd_result.get('status', 'UNKNOWN')}")
+    else:
+        print(
+            f">>> HYDRATION: COMPLETE \u2014 {hyd_result['nations_hydrated']} nations, "
+            f"USD {hyd_result['total_hydrated_usd']:,.2f}"
+        )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 3: LEDGER FINALITY
@@ -88,12 +90,16 @@ def main() -> None:
     lf_result = ledger.run_full_finality()
     print(json.dumps(lf_result, indent=2))
 
-    if not lf_result["finality_achieved"]:
+    if not lf_result.get("finality_achieved", False):
         errors.append("LEDGER FINALITY FAILED")
-    print(
-        f">>> LEDGER FINALITY: ACHIEVED \u2014 {lf_result['tiers_finalized']} tiers, "
-        f"{lf_result['total_checks']} checks passed"
-    )
+        print(
+            f">>> LEDGER FINALITY: FAILED \u2014 {lf_result.get('status', 'UNKNOWN')}"
+        )
+    else:
+        print(
+            f">>> LEDGER FINALITY: ACHIEVED \u2014 {lf_result['tiers_finalized']} tiers, "
+            f"{lf_result['total_checks']} checks passed"
+        )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 4: TOPOLOGY VALIDATION
@@ -110,12 +116,14 @@ def main() -> None:
     tv_result = topo.run_full_validation()
     print(json.dumps(tv_result, indent=2))
 
-    if not tv_result["all_passed"]:
+    if not tv_result.get("all_passed", False):
         errors.append("TOPOLOGY VALIDATION FAILED")
-    print(
-        f">>> TOPOLOGY: VALIDATED \u2014 {tv_result['regions_validated']} regions, "
-        f"{tv_result['total_banks']} banks, {tv_result['total_corridors']} corridors"
-    )
+        print(f">>> TOPOLOGY: FAILED \u2014 {tv_result.get('status', 'UNKNOWN')}")
+    else:
+        print(
+            f">>> TOPOLOGY: VALIDATED \u2014 {tv_result['regions_validated']} regions, "
+            f"{tv_result['total_banks']} banks, {tv_result['total_corridors']} corridors"
+        )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 5: COMPREHENSIVE REAL GENESIS
@@ -132,12 +140,14 @@ def main() -> None:
     gen_result = genesis.run_full_genesis()
     print(json.dumps(gen_result, indent=2))
 
-    if not gen_result["finality_achieved"]:
+    if not gen_result.get("finality_achieved", False):
         errors.append("GENESIS FINALITY FAILED")
-    print(
-        f">>> GENESIS: COMPLETE \u2014 {gen_result['total_phases']} phases, "
-        "finality achieved"
-    )
+        print(f">>> GENESIS: FAILED \u2014 {gen_result.get('status', 'UNKNOWN')}")
+    else:
+        print(
+            f">>> GENESIS: COMPLETE \u2014 {gen_result['total_phases']} phases, "
+            "finality achieved"
+        )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 6: ALL REMAINING ORCHESTRATORS
@@ -152,7 +162,33 @@ def main() -> None:
 
     pal = ProductionActivationLauncher()
     pal_result = pal.launch()
-    print(f"ProductionActivationLauncher: {pal_result['status']}")
+    phase6_expected = {
+        "SOVEREIGN_PRODUCTION_LIVE",
+        "QUANTUM_SOVEREIGN_LIVE",
+        "FULL_SYNC_COMPLETE",
+        "ULL_FULLY_ORCHESTRATED",
+        "INVESTEC_FULLY_CONFIGURED",
+        "INFINITY_OMEGA_FULLY_ORCHESTRATED",
+        "GLOBAL_MESH_FULLY_ACTIVE",
+        "FULL_PATROL_COMPLETE",
+        "GBCC_FULLY_ARMED_GOLIVE",
+        "NOSTRO_FULLY_ORCHESTRATED",
+        "FULLY_REPAIRED_REMEDIATED_PRODUCTION",
+    }
+
+    def _check_p6(name: str, result: dict[str, object]) -> None:
+        status = result.get("status", "UNKNOWN")
+        print(f"{name}: {status}")
+        if status not in phase6_expected and "FAILED" in str(status).upper():
+            errors.append(f"{name}: {status}")
+
+    from korenet_infrastructure.sovereign.production_activation_launcher import (
+        ProductionActivationLauncher,
+    )
+
+    pal = ProductionActivationLauncher()
+    pal_result = pal.launch()
+    _check_p6("ProductionActivationLauncher", pal_result)
 
     from korenet_infrastructure.sovereign.quantum_sovereign_launcher import (
         QuantumSovereignLauncher,
@@ -160,7 +196,7 @@ def main() -> None:
 
     qsl = QuantumSovereignLauncher()
     qsl_result = qsl.launch()
-    print(f"QuantumSovereignLauncher: {qsl_result['status']}")
+    _check_p6("QuantumSovereignLauncher", qsl_result)
 
     from korenet_infrastructure.sovereign.godmode_autonomous_orchestrator import (
         GodModeAutonomousOrchestrator,
@@ -169,7 +205,7 @@ def main() -> None:
     god = GodModeAutonomousOrchestrator()
     god.initialize()
     god_result = god.orchestrate_full_activation()
-    print(f"GodModeAutonomousOrchestrator: {god_result['status']}")
+    _check_p6("GodModeAutonomousOrchestrator", god_result)
 
     from korenet_infrastructure.sovereign.account_unity_view_orchestrator import (
         AccountUnityViewOrchestrator,
@@ -191,13 +227,13 @@ def main() -> None:
 
     sync = SyncRailsUETRUVOrchestrator()
     sync_result = sync.run_full_sync()
-    print(f"SyncRailsUETRUVOrchestrator: {sync_result['status']}")
+    _check_p6("SyncRailsUETRUVOrchestrator", sync_result)
 
     from korenet_infrastructure.sovereign.ull_orchestrator import ULLOrchestrator
 
     ull = ULLOrchestrator()
     ull_result = ull.run_full_orchestration()
-    print(f"ULLOrchestrator: {ull_result['status']}")
+    _check_p6("ULLOrchestrator", ull_result)
 
     from korenet_infrastructure.sovereign.corridor_toggle_rail_orchestrator import (
         CorridorToggleRailOrchestrator,
@@ -220,7 +256,7 @@ def main() -> None:
 
     inv = InvestecNodeVaultSetupOrchestrator()
     inv_result = inv.run_full_setup()
-    print(f"InvestecNodeVaultSetupOrchestrator: {inv_result['status']}")
+    _check_p6("InvestecNodeVaultSetupOrchestrator", inv_result)
 
     from korenet_infrastructure.sovereign.infinity_omega_orchestrator import (
         InfinityOmegaOrchestrator,
@@ -228,7 +264,7 @@ def main() -> None:
 
     inf = InfinityOmegaOrchestrator()
     inf_result = inf.run_full_orchestration()
-    print(f"InfinityOmegaOrchestrator: {inf_result['status']}")
+    _check_p6("InfinityOmegaOrchestrator", inf_result)
 
     from korenet_infrastructure.sovereign.mesh_global_mesh_orchestrator import (
         MeshGlobalMeshOrchestrator,
@@ -236,7 +272,7 @@ def main() -> None:
 
     mesh = MeshGlobalMeshOrchestrator()
     mesh_result = mesh.run_full_mesh_setup()
-    print(f"MeshGlobalMeshOrchestrator: {mesh_result['status']}")
+    _check_p6("MeshGlobalMeshOrchestrator", mesh_result)
 
     from korenet_infrastructure.sovereign.kors_watchdog_sentinel import (
         KORSWatchdogSentinel,
@@ -245,7 +281,7 @@ def main() -> None:
     kors = KORSWatchdogSentinel()
     kors.initialize()
     kors_result = kors.run_full_patrol()
-    print(f"KORSWatchdogSentinel: {kors_result['status']}")
+    _check_p6("KORSWatchdogSentinel", kors_result)
 
     from korenet_infrastructure.sovereign.gbcc_fully_armed_orchestrator import (
         GBCCFullyArmedOrchestrator,
@@ -253,7 +289,7 @@ def main() -> None:
 
     gbcc = GBCCFullyArmedOrchestrator()
     gbcc_result = gbcc.run_go_live()
-    print(f"GBCCFullyArmedOrchestrator: {gbcc_result['status']}")
+    _check_p6("GBCCFullyArmedOrchestrator", gbcc_result)
 
     from korenet_infrastructure.sovereign.nostro_orchestration_orchestrator import (
         NostroOrchestrationOrchestrator,
@@ -261,7 +297,7 @@ def main() -> None:
 
     nostro = NostroOrchestrationOrchestrator()
     nostro_result = nostro.run_full_orchestration()
-    print(f"NostroOrchestrationOrchestrator: {nostro_result['status']}")
+    _check_p6("NostroOrchestrationOrchestrator", nostro_result)
 
     from korenet_infrastructure.sovereign.global_ledger_repair_remediate_orchestrator import (
         GlobalLedgerRepairRemediateOrchestrator,
@@ -269,7 +305,7 @@ def main() -> None:
 
     glr = GlobalLedgerRepairRemediateOrchestrator()
     glr_result = glr.run_full_repair_remediate()
-    print(f"GlobalLedgerRepairRemediateOrchestrator: {glr_result['status']}")
+    _check_p6("GlobalLedgerRepairRemediateOrchestrator", glr_result)
 
     # ───────────────────────────────────────────────────────────
     # FINAL SUMMARY
@@ -279,26 +315,28 @@ def main() -> None:
     print(SEPARATOR)
     print(
         f"FailGateEnforcer:          "
-        f"{fg_result['modules_validated']} modules validated \u2014 PRODUCTION READY"
+        f"{fg_result.get('modules_validated', '?')} modules validated \u2014 PRODUCTION READY"
     )
     print(
         f"Hydration:                 "
-        f"{hyd_result['nations_hydrated']} nations \u2014 "
-        f"USD {hyd_result['total_hydrated_usd']:,.2f}"
+        f"{hyd_result.get('nations_hydrated', '?')} nations \u2014 "
+        f"{hyd_result.get('status', 'UNKNOWN')}"
     )
     print(
         f"Ledger Finality:           "
-        f"{lf_result['tiers_finalized']} tiers finalized \u2014 EPOCH CERT ISSUED"
+        f"{lf_result.get('tiers_finalized', '?')} tiers \u2014 "
+        f"{lf_result.get('status', 'UNKNOWN')}"
     )
     print(
         f"Topology Validation:       "
-        f"{tv_result['regions_validated']} regions, "
-        f"{tv_result['total_banks']} banks, "
-        f"{tv_result['total_corridors']} corridors"
+        f"{tv_result.get('regions_validated', '?')} regions, "
+        f"{tv_result.get('total_banks', '?')} banks, "
+        f"{tv_result.get('total_corridors', '?')} corridors"
     )
     print(
         f"Genesis:                   "
-        f"{gen_result['total_phases']} phases \u2014 FINALITY ACHIEVED"
+        f"{gen_result.get('total_phases', '?')} phases \u2014 "
+        f"{gen_result.get('status', 'UNKNOWN')}"
     )
     print("All Orchestrators:         14 additional orchestrators executed")
     print("NO STUBS | NO PLACEHOLDERS | NO SIMULATORS")
