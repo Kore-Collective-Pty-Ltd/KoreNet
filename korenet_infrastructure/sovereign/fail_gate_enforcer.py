@@ -15,6 +15,9 @@ all other modules before go-live.
 from __future__ import annotations
 
 import hashlib
+import importlib
+import inspect
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -154,13 +157,98 @@ class FailGateEnforcer:
         self.certificate: Optional[FailGateCertificate] = None
         self.all_passed = False
 
-    def validate_module(self, module_name: str) -> ModuleValidationResult:
-        """Validate a single module — check for banned patterns."""
-        result = ModuleValidationResult(
-            module_name=module_name,
-            passed=True,
-            production_grade=True,
+    # Derived from ALL_MODULES so the set never drifts.  ``fail_gate_enforcer``
+    # is added for direct-validation support but is intentionally NOT in
+    # ALL_MODULES so ``validate_all_modules`` never self-scans.
+    _SOVEREIGN_MODULES: frozenset[str] = frozenset(ALL_MODULES) | {"fail_gate_enforcer"}
+
+    @staticmethod
+    def _resolve_module_package(module_name: str) -> str:
+        """Resolve a short module name to its fully-qualified package path."""
+        if module_name in FailGateEnforcer._SOVEREIGN_MODULES:
+            return f"korenet_infrastructure.sovereign.{module_name}"
+        return f"korenet_infrastructure.services.{module_name}"
+
+    @staticmethod
+    def _build_pattern_regex() -> re.Pattern[str]:
+        """Build a compiled regex that matches banned patterns at word boundaries.
+
+        Word boundaries are applied conditionally: ``\b`` is only added on the
+        side of the pattern where the boundary character is a word character
+        (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
+        like ``"pass  #"`` remain matchable.
+        """
+        parts: List[str] = []
+        for pat in BANNED_PATTERNS:
+            escaped = re.escape(pat)
+            left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
+            right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
+            parts.append(f"{left}{escaped}{right}")
+        return re.compile("|".join(parts))
+
+    _BANNED_RE: re.Pattern[str] | None = None
+
+    @classmethod
+    def _get_banned_re(cls) -> re.Pattern[str]:
+        if cls._BANNED_RE is None:
+            cls._BANNED_RE = cls._build_pattern_regex()
+        return cls._BANNED_RE
+
+    def _scan_source(self, source: str) -> ModuleValidationResult:
+        """Scan source text for banned patterns and return a validation result."""
+        stubs = 0
+        placeholders = 0
+        simulators = 0
+        found_patterns: List[str] = []
+
+        stub_keywords = {"stub", "not implemented", "pass  #"}
+        placeholder_keywords = {"placeholder", "TODO", "FIXME", "HACK"}
+        simulator_keywords = {"simulator", "mock", "fake"}
+
+        banned_re = self._get_banned_re()
+
+        for line in source.splitlines():
+            for match in banned_re.finditer(line):
+                matched_text = match.group()
+                found_patterns.append(f"{matched_text} -> {line.strip()[:120]}")
+                if matched_text in stub_keywords:
+                    stubs += 1
+                elif matched_text in placeholder_keywords:
+                    placeholders += 1
+                elif matched_text in simulator_keywords:
+                    simulators += 1
+
+        passed = len(found_patterns) == 0
+        return ModuleValidationResult(
+            passed=passed,
+            stubs_found=stubs,
+            placeholders_found=placeholders,
+            simulators_found=simulators,
+            banned_patterns_found=found_patterns,
+            production_grade=passed,
         )
+
+    def validate_module(self, module_name: str) -> ModuleValidationResult:
+        """Validate a single module — scan its source for banned patterns.
+
+        Fail-closed: if a module cannot be imported, it is marked as failed.
+        """
+        fq_name = self._resolve_module_package(module_name)
+        try:
+            mod = importlib.import_module(fq_name)
+            source = inspect.getsource(mod)
+        except Exception as exc:
+            result = ModuleValidationResult(
+                module_name=module_name,
+                passed=False,
+                production_grade=False,
+                banned_patterns_found=[f"IMPORT_FAILED: {exc}"],
+            )
+            self.validation_results[module_name] = result
+            return result
+
+        result = self._scan_source(source)
+        result.module_name = module_name
         self.validation_results[module_name] = result
         return result
 
@@ -225,12 +313,19 @@ class FailGateEnforcer:
             "all_passed": self.all_passed,
             "production_ready": self.all_passed,
             "certificate": cert.to_dict(),
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "no_stubs": cert.total_stubs == 0,
+            "no_placeholders": cert.total_placeholders == 0,
+            "no_simulators": cert.total_simulators == 0,
         }
 
     def get_dashboard(self) -> Dict[str, Any]:
+        total_stubs = sum(r.stubs_found for r in self.validation_results.values())
+        total_placeholders = sum(
+            r.placeholders_found for r in self.validation_results.values()
+        )
+        total_simulators = sum(
+            r.simulators_found for r in self.validation_results.values()
+        )
         return {
             "service": "FailGateEnforcer",
             "version": self.version,
@@ -238,7 +333,7 @@ class FailGateEnforcer:
             "modules_validated": len(self.validation_results),
             "all_passed": self.all_passed,
             "certificate": self.certificate.to_dict() if self.certificate else None,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "no_stubs": total_stubs == 0,
+            "no_placeholders": total_placeholders == 0,
+            "no_simulators": total_simulators == 0,
         }
