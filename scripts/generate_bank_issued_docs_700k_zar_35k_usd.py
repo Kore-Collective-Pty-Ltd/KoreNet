@@ -27,7 +27,6 @@ from pathlib import Path
 # Add parent dir so we can import the locked template
 sys.path.insert(0, str(Path(__file__).parent))
 from pay_pack_v7_7_7_locked_template import (
-    FinalPackPDFGenerator,
     generate_final_pack_for_transaction,
 )
 
