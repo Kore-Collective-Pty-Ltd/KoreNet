@@ -57,7 +57,7 @@ ALL_MODULES = [
 # Single source of truth: each banned pattern mapped to its category.
 # Adding a pattern here automatically includes it in the regex and in
 # the per-category counters (stubs_found / placeholders_found / simulators_found).
-# Keys are stored in lowercase so that case-insensitive regex matches can be
+# Keys MUST be lowercase so that case-insensitive regex matches can be
 # looked up directly via ``matched_text.lower()``.
 BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
     "stub": "stubs",
@@ -71,7 +71,30 @@ BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
     "mock": "simulators",
     "fake": "simulators",
 }
+assert all(
+    k == k.lower() for k in BANNED_PATTERN_CATEGORIES
+), "BANNED_PATTERN_CATEGORIES keys must be lowercase for matched_text.lower() lookup"
 BANNED_PATTERNS: List[str] = list(BANNED_PATTERN_CATEGORIES)
+
+
+def _build_pattern_regex() -> re.Pattern[str]:
+    """Build a compiled regex that matches banned patterns at word boundaries.
+
+    Word boundaries are applied conditionally: ``\\b`` is only added on the
+    side of the pattern where the boundary character is a word character
+    (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
+    like ``"pass  #"`` remain matchable.
+
+    The regex is compiled with ``re.IGNORECASE`` so that variants like
+    ``todo``, ``Todo``, ``Stub``, and ``Mock`` are all detected.
+    """
+    parts: List[str] = []
+    for pat in BANNED_PATTERNS:
+        escaped = re.escape(pat)
+        left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
+        right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
+        parts.append(f"{left}{escaped}{right}")
+    return re.compile("|".join(parts), re.IGNORECASE)
 
 
 def _utcnow() -> str:
@@ -175,30 +198,10 @@ class FailGateEnforcer:
             return f"korenet_infrastructure.sovereign.{module_name}"
         return f"korenet_infrastructure.services.{module_name}"
 
-    @staticmethod
-    def _build_pattern_regex() -> re.Pattern[str]:
-        """Build a compiled regex that matches banned patterns at word boundaries.
-
-        Word boundaries are applied conditionally: ``\b`` is only added on the
-        side of the pattern where the boundary character is a word character
-        (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
-        like ``"pass  #"`` remain matchable.
-
-        The regex is compiled with ``re.IGNORECASE`` so that variants like
-        ``todo``, ``Todo``, ``Stub``, and ``Mock`` are all detected.
-        """
-        parts: List[str] = []
-        for pat in BANNED_PATTERNS:
-            escaped = re.escape(pat)
-            left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
-            right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
-            parts.append(f"{left}{escaped}{right}")
-        return re.compile("|".join(parts), re.IGNORECASE)
-
     # Eagerly compiled at class-body evaluation time so there is no lazy
     # initialisation race when multiple threads call ``_scan_source``
     # concurrently.  The result is an immutable ``re.Pattern``.
-    _BANNED_RE: re.Pattern[str] = _build_pattern_regex.__func__()  # type: ignore[attr-defined]
+    _BANNED_RE: re.Pattern[str] = _build_pattern_regex()
 
     def _scan_source(self, source: str) -> ModuleValidationResult:
         """Scan source text for banned patterns and return a validation result."""
