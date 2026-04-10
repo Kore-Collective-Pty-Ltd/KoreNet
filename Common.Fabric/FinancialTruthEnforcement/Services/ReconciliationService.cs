@@ -148,7 +148,9 @@ public class ReconciliationService : IReconciliationService
                         $"{FabricEndpoint}/reconciliation/breaks");
                     breaksRequest.Content = new StringContent(breaksPayload, Encoding.UTF8, "application/json");
                     AddLickHeaders(breaksRequest, breaksPayload);
-                    await _httpClient.SendAsync(breaksRequest, ct);
+                    using var breaksResp = await _httpClient.SendAsync(breaksRequest, ct);
+                    if (!breaksResp.IsSuccessStatusCode)
+                        _logger.LogWarning("[{ReconciliationId}] Break persistence returned {StatusCode}", reconciliationId, breaksResp.StatusCode);
                 }
                 catch (Exception bex)
                 {
@@ -156,11 +158,21 @@ public class ReconciliationService : IReconciliationService
                 }
             }
 
-            result.Status = result.UnmatchedItems == 0 && Math.Abs(result.Difference) <= rule.Tolerance
-                ? ReconciliationStatus.Matched
-                : result.MatchedItems > 0
-                    ? ReconciliationStatus.PartialMatch
-                    : ReconciliationStatus.Unmatched;
+            // Guard against vacuous match: if no data was retrieved (all APIs failed),
+            // do not report Matched — flag as Disputed to prevent false-positive reconciliation
+            if (result.TotalItems == 0 && result.ExpectedBalance == 0m && result.ActualBalance == 0m)
+            {
+                _logger.LogWarning("[{ReconciliationId}] No data retrieved from source/target — marking as Disputed (possible API outage)", reconciliationId);
+                result.Status = ReconciliationStatus.Disputed;
+            }
+            else
+            {
+                result.Status = result.UnmatchedItems == 0 && Math.Abs(result.Difference) <= rule.Tolerance
+                    ? ReconciliationStatus.Matched
+                    : result.MatchedItems > 0
+                        ? ReconciliationStatus.PartialMatch
+                        : ReconciliationStatus.Unmatched;
+            }
 
             result.Duration = DateTime.UtcNow - startTime;
 
