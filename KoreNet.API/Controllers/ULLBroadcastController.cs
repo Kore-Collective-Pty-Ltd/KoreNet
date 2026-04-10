@@ -38,8 +38,10 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("broadcast")]
-        [AllowAnonymous]
+        // NOTE: api/v1/ull/broadcast is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
+        // [HttpPost("broadcast")]
+        // [AllowAnonymous]
         [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> BroadcastToULL(
