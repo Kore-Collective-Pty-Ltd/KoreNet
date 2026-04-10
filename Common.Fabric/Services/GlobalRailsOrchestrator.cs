@@ -39,7 +39,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
     private readonly ILogger<GlobalRailsOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     // Format: "CODE:TYPE:JURISDICTION"
     private static readonly string[] AllRailDescriptors = new[]
@@ -81,8 +81,16 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
     {
         var railId = $"RAIL-{railCode}-{Guid.NewGuid():N}".Substring(0, 32);
         _logger.LogInformation("[GlobalRailsOrchestrator] REGISTER rail={RailCode} type={RailType} jurisdiction={Jurisdiction}", railCode, railType, jurisdiction);
-        await Task.Delay(1, ct);
-        return new RailRegistrationResult(railId, railCode, railType, jurisdiction, true, DateTime.UtcNow);
+        var registered = false;
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{RailServiceEndpoints["payments"]}/internal/rails/register",
+                new { railId, railCode, railType, jurisdiction, timestamp = DateTime.UtcNow }, ct);
+            registered = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalRailsOrchestrator] REGISTER failed for {RailCode}", railCode); }
+        return new RailRegistrationResult(railId, railCode, railType, jurisdiction, registered, DateTime.UtcNow);
     }
 
     public async Task<RailActivationResult> ActivateRailAsync(string railCode, CancellationToken ct = default)
@@ -142,8 +150,23 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
     {
         var checks = new[] { "AML", "SANCTIONS", "KYC", "FATF", "SWIFT_COMPLIANCE" };
         _logger.LogInformation("[GlobalRailsOrchestrator] COMPLIANCE CHECK rail={RailCode}", railCode);
-        await Task.Delay(1, ct);
-        return new RailComplianceResult(railCode, true, checks, Array.Empty<string>(), DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{RailServiceEndpoints["payments"]}/internal/rails/compliance-check",
+                new { railCode, checks, timestamp = DateTime.UtcNow }, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                var compliant = body.TryGetProperty("compliant", out var c) && c.GetBoolean();
+                var failed = body.TryGetProperty("failedChecks", out var f)
+                    ? f.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToArray()
+                    : Array.Empty<string>();
+                return new RailComplianceResult(railCode, compliant, checks, failed, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalRailsOrchestrator] COMPLIANCE CHECK failed for {RailCode}", railCode); }
+        return new RailComplianceResult(railCode, false, checks, checks, DateTime.UtcNow);
     }
 
     public async Task<GlobalRailsOrchestrationResult> ExecuteFullRailsOrchestrationAsync(CancellationToken ct = default)

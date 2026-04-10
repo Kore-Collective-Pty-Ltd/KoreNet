@@ -14,7 +14,7 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// Global Correspondent Account Orchestrator Interface
-/// Version 7.7.8 - Correspondent Banking Account Management
+/// Version 7.7.7 - Correspondent Banking Account Management
 /// Manages all correspondent banking account relationships and their underlying sub-accounts.
 /// Features:
 /// - Correspondent relationship lifecycle (establishment, maintenance, termination)
@@ -51,7 +51,7 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
     private readonly ILogger<GlobalCorrespondentAccountOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly Dictionary<string, string> CorrespondentServiceEndpoints = new()
     {
@@ -88,31 +88,69 @@ public class GlobalCorrespondentAccountOrchestrator : IGlobalCorrespondentAccoun
         var corrId = $"CORR-{bankSwiftCode}-{Guid.NewGuid():N}".Substring(0, 32);
         _logger.LogInformation("[GlobalCorrespondentAccountOrchestrator] ESTABLISH correspondent={CorrespondentId} bank={BankSwiftCode} jurisdiction={Jurisdiction}",
             corrId, bankSwiftCode, jurisdiction);
-        await Task.Delay(1, ct);
-        return new CorrespondentRelationshipResult(corrId, bankSwiftCode, bankName, jurisdiction, true, DateTime.UtcNow);
+        var established = false;
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorrespondentServiceEndpoints["accounts"]}/internal/correspondent/establish",
+                new { corrId, bankSwiftCode, bankName, jurisdiction, timestamp = DateTime.UtcNow }, ct);
+            established = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorrespondentAccountOrchestrator] ESTABLISH failed for {CorrId}", corrId); }
+        return new CorrespondentRelationshipResult(corrId, bankSwiftCode, bankName, jurisdiction, established, DateTime.UtcNow);
     }
 
     public async Task<VostroAccountResult> CreateVostroAccountAsync(string correspondentBankId, string currency, CancellationToken ct = default)
     {
         var vostroId = $"VOSTRO-{correspondentBankId}-{currency}";
         _logger.LogInformation("[GlobalCorrespondentAccountOrchestrator] CREATE VOSTRO vostro={VostroId}", vostroId);
-        await Task.Delay(1, ct);
-        return new VostroAccountResult(vostroId, correspondentBankId, currency, true, $"62{Guid.NewGuid():N}".Substring(0, 11), DateTime.UtcNow);
+        var created = false;
+        var accountNumber = $"62{Guid.NewGuid():N}".Substring(0, 11);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorrespondentServiceEndpoints["accounts"]}/internal/vostro/create",
+                new { vostroId, correspondentBankId, currency, accountNumber, timestamp = DateTime.UtcNow }, ct);
+            created = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorrespondentAccountOrchestrator] CREATE VOSTRO failed for {VostroId}", vostroId); }
+        return new VostroAccountResult(vostroId, correspondentBankId, currency, created, accountNumber, DateTime.UtcNow);
     }
 
     public async Task<CorrespondentCreditResult> SetCorrespondentCreditLineAsync(string correspondentId, decimal amount, string currency, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalCorrespondentAccountOrchestrator] CREDIT LINE correspondent={CorrespondentId} amount={Amount} currency={Currency}",
             correspondentId, amount, currency);
-        await Task.Delay(1, ct);
-        return new CorrespondentCreditResult(correspondentId, amount, currency, true, DateTime.UtcNow);
+        var set = false;
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorrespondentServiceEndpoints["treasury"]}/internal/correspondent/credit-line",
+                new { correspondentId, amount, currency, timestamp = DateTime.UtcNow }, ct);
+            set = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorrespondentAccountOrchestrator] CREDIT LINE failed for {CorrespondentId}", correspondentId); }
+        return new CorrespondentCreditResult(correspondentId, amount, currency, set, DateTime.UtcNow);
     }
 
     public async Task<CorrespondentReconciliationResult> ReconcileCorrespondentAccountsAsync(string correspondentId, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalCorrespondentAccountOrchestrator] RECONCILE correspondent={CorrespondentId}", correspondentId);
-        await Task.Delay(1, ct);
-        return new CorrespondentReconciliationResult(correspondentId, 0, 0, true, DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorrespondentServiceEndpoints["accounts-orchestrator"]}/internal/correspondent/reconcile",
+                new { correspondentId, timestamp = DateTime.UtcNow }, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(cancellationToken: ct);
+                var reconciled = body.TryGetProperty("accountsReconciled", out var r) ? r.GetInt32() : 0;
+                var discrepancies = body.TryGetProperty("discrepancies", out var d) ? d.GetInt32() : 0;
+                return new CorrespondentReconciliationResult(correspondentId, reconciled, discrepancies, discrepancies == 0, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorrespondentAccountOrchestrator] RECONCILE failed for {CorrespondentId}", correspondentId); }
+        return new CorrespondentReconciliationResult(correspondentId, 0, 0, false, DateTime.UtcNow);
     }
 
     public async Task<GlobalCorrespondentSyncResult> SyncAllCorrespondentAccountsAsync(CancellationToken ct = default)

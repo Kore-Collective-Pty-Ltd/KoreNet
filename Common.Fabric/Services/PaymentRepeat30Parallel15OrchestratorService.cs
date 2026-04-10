@@ -26,6 +26,7 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<PaymentRepeat30Parallel15OrchestratorService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const int REPEAT_COUNT = 30;
@@ -101,10 +102,12 @@ namespace Common.Fabric.Services
 
         public PaymentRepeat30Parallel15OrchestratorService(
             ILogger<PaymentRepeat30Parallel15OrchestratorService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<PaymentRepeat30Result> ExecuteRepeat30Parallel15Async(
@@ -337,43 +340,79 @@ namespace Common.Fabric.Services
         private async Task<bool> ProcessPaymentRailAsync(string rail, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing payment rail: {Rail}", koreId, rail);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-rail",
+                    new { rail, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessPaymentRail failed for {Rail}", koreId, rail); return false; }
         }
 
         private async Task<bool> ProcessPaymentProviderAsync(string provider, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing payment provider: {Provider}", koreId, provider);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-provider",
+                    new { provider, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessPaymentProvider failed for {Provider}", koreId, provider); return false; }
         }
 
         private async Task<bool> ProcessCurrencyAsync(string currency, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing currency: {Currency}", koreId, currency);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-currency",
+                    new { currency, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessCurrency failed for {Currency}", koreId, currency); return false; }
         }
 
         private async Task<bool> ProcessPaymentMethodAsync(string method, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing payment method: {Method}", koreId, method);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-method",
+                    new { method, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessPaymentMethod failed for {Method}", koreId, method); return false; }
         }
 
         private async Task<bool> ProcessComplianceCheckAsync(string check, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing compliance check: {Check}", koreId, check);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-compliance",
+                    new { check, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessComplianceCheck failed for {Check}", koreId, check); return false; }
         }
 
         private async Task<bool> ProcessSettlementMethodAsync(string settlement, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing settlement method: {Settlement}", koreId, settlement);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/payments/process-settlement",
+                    new { settlement, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessSettlementMethod failed for {Settlement}", koreId, settlement); return false; }
         }
 
         private string GenerateKoreId(string prefix)

@@ -8,7 +8,7 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// Master Orchestrator Interface
-/// Version 7.7.8 - Unified Master Coordination across all KoreNet sub-orchestrators
+/// Version 7.7.7 - Unified Master Coordination across all KoreNet sub-orchestrators
 /// The MasterOrchestrator is the apex service coordination layer, responsible for sequencing
 /// and coordinating all domain-specific orchestrators during global operations.
 /// Features:
@@ -40,7 +40,7 @@ public class MasterOrchestrator : IMasterOrchestrator
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MasterOrchestrator> _logger;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly string[] FourSignatories = ["Bryan Wayne Maiden", "Governor", "Kore Society", "General Benjii"];
 
@@ -116,11 +116,28 @@ public class MasterOrchestrator : IMasterOrchestrator
         return new MasterSequenceResult(sequenceId, phaseList.Count, completed, failedPhases, failedPhases == 0, DateTime.UtcNow);
     }
 
-    public Task<MasterStatusResult> GetMasterStatusAsync(CancellationToken ct = default)
+    public async Task<MasterStatusResult> GetMasterStatusAsync(CancellationToken ct = default)
     {
         var completedPhases = _phaseHistory.Count;
+        var client = _httpClientFactory.CreateClient("MasterOrchestrator");
+        int activeOrchestrators = 0;
+
+        try
+        {
+            var resp = await client.GetAsync("/internal/master/active-orchestrators", ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                int.TryParse(body, out activeOrchestrators);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "[MasterOrchestrator] Failed to query active orchestrators");
+        }
+
         var status = completedPhases > 0 ? "ACTIVE" : "IDLE";
-        return Task.FromResult(new MasterStatusResult(status, 0, completedPhases, DateTime.UtcNow.ToString("O"), DateTime.UtcNow));
+        return new MasterStatusResult(status, activeOrchestrators, completedPhases, DateTime.UtcNow.ToString("O"), DateTime.UtcNow);
     }
 
     public async Task<MasterOrchestrationResult> ExecuteFullMasterOrchestrationAsync(string actor, CancellationToken ct = default)

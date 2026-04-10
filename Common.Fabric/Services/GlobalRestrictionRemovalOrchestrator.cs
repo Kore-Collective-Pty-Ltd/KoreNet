@@ -114,7 +114,7 @@ namespace Common.Fabric.Services
         private readonly string _ecbEndpoint;
         private readonly string _fedEndpoint;
 
-        private const string VERSION = "7.7.8";
+        private const string VERSION = "7.7.7";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
 
         private static readonly ConcurrentDictionary<string, GlobalRestrictionRemovalResult> _operationResults = new();
