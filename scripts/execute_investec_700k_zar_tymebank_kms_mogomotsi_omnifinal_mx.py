@@ -482,8 +482,14 @@ def csharp_canonicalize(json_str):
 def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY
     timestamp = get_server_timestamp()
-    canonical = csharp_canonicalize(payload_json_str)
-    canonical_string = canonical + "\n" + timestamp + "\n" + variant
+    # Server-side LickHmac.ComputeHexHmac uses: canonical + "\n" + ts
+    # Server-side LickHmac.Canonicalize re-serializes JSON compactly (no escaping)
+    # Re-parse and re-serialize to match server canonical form
+    try:
+        canonical = json.dumps(json.loads(payload_json_str), separators=(",", ":"))
+    except Exception:
+        canonical = payload_json_str.strip()
+    canonical_string = canonical + "\n" + timestamp
     signature = hmac.new(
         key.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
