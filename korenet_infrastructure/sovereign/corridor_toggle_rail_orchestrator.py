@@ -288,7 +288,7 @@ class CorridorToggleRailOrchestrator:
             "orchestrator_id": self.orchestrator_id,
             "total_corridors": len(self.corridors),
             "active_corridors": active,
-            "standby_corridors": len(self.corridors) - active,
+            "non_active_corridors": len(self.corridors) - active,
             "toggle_events": len(self.toggle_events),
             "rail_switch_events": len(self.rail_switch_events),
             "no_stubs": True,
