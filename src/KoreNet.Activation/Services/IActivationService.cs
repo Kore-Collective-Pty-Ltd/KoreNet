@@ -4,7 +4,7 @@ namespace KoreNet.Activation.Services;
 
 /// <summary>
 /// Activation service interface for Phase 2 state machine operations
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// </summary>
 public interface IActivationService
 {

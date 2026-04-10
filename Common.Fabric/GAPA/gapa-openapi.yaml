@@ -8,8 +8,8 @@ info:
     enabling operators to view GAPA operation status, execute releases, and
     retrieve evidence packs.
     
-    Version: 77.7.7
-  version: 77.7.7
+    Version: 7.7.7
+  version: 7.7.7
   contact:
     name: KoreNet Treasury Operations
     email: treasury@korenet.cloud

@@ -5,12 +5,12 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-api
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   ASPNETCORE_ENVIRONMENT: "Production"
   ASPNETCORE_URLS: "http://+:8080"
   ASPNETCORE_HTTP_PORTS: "8080"
-  API_VERSION: "77.7.7"
+  API_VERSION: "7.7.7"
   BLOCKCHAIN_MODE: "PRODUCTION"
   LICK_INTEGRATION: "true"
   LICK_ALGORITHM: "HMAC-SHA256"
@@ -63,11 +63,11 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-services
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   services.json: |
     {
-      "version": "77.7.7",
+      "version": "7.7.7",
       "services": {
         "api": { "host": "api.korenet.cloud", "port": 443, "protocol": "https" },
         "command": { "host": "command.korenet.cloud", "port": 443, "protocol": "https" },

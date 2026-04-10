@@ -174,7 +174,7 @@ public class ReceptorPortConfig
 public class ReceptorStatusResponse
 {
     public string ServiceName { get; set; } = "international-receptors";
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public string Status { get; set; } = "healthy";
     public int ActiveInboundPorts { get; set; }
     public int ActiveOutboundPorts { get; set; }

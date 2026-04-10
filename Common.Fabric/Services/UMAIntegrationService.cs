@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// UMA (Universal Money Address) Integration Service
     /// Cross-module integration for UMA protocol across the entire KoreNet ecosystem
-    /// Version: 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - UMA address resolution and validation
@@ -206,7 +206,7 @@ namespace Common.Fabric.Services
     {
         public bool IsHealthy { get; set; }
         public string ModuleName { get; set; } = "UMA";
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public DateTime LastChecked { get; set; }
         public List<string> ActiveIntegrations { get; set; } = new();
         public Dictionary<string, bool> SubsystemHealth { get; set; } = new();
@@ -456,7 +456,7 @@ namespace Common.Fabric.Services
                         ["receiverUma"] = request.ReceiverUmaAddress,
                         ["amount"] = request.Amount,
                         ["currency"] = request.Currency,
-                        ["ecosystemVersion"] = "77.7.7"
+                        ["ecosystemVersion"] = "7.7.7"
                     }
                 };
 
@@ -672,7 +672,7 @@ namespace Common.Fabric.Services
             {
                 eventType = eventType.ToString(),
                 source = "UMA",
-                version = "77.7.7",
+                version = "7.7.7",
                 traceId,
                 timestamp = DateTime.UtcNow,
                 data = eventData,
@@ -704,7 +704,7 @@ namespace Common.Fabric.Services
             {
                 IsHealthy = true,
                 ModuleName = "UMA",
-                Version = "77.7.7",
+                Version = "7.7.7",
                 LastChecked = DateTime.UtcNow,
                 ActiveIntegrations = IntegratedModules,
                 SubsystemHealth = new Dictionary<string, bool>

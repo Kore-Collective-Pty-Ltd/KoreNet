@@ -12,7 +12,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Evidence Pack Service - Version 77.7.7
+    /// Evidence Pack Service - Version 7.7.7
     /// Generates regulator-grade evidence packs for audit and compliance.
     /// Part of the Omega Prompt Sentinel Live-Fire system.
     /// </summary>

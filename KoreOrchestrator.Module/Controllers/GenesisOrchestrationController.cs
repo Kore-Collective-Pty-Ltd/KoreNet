@@ -16,7 +16,7 @@ namespace KoreOrchestrator.Module.Controllers;
 /// This controller exposes endpoints for bringing all KoreNet components
 /// to their final production state, ready for genesis activation.
 /// 
-/// Version: 77.7.7 Genesis-Final
+/// Version: 7.7.7 Genesis-Final
 /// </summary>
 [ApiController]
 [Route("api/genesis")]
@@ -580,7 +580,7 @@ public class GenesisOrchestrationController : ControllerBase
         {
             status = "healthy",
             service = "GenesisOrchestration",
-            version = "77.7.7",
+            version = "7.7.7",
             tier = "Enhanced-Genesis-Final-Omega-Prime-Infinity+++",
             timestamp = DateTime.UtcNow,
             capabilities = new

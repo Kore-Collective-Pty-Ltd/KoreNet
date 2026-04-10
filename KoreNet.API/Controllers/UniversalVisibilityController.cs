@@ -657,7 +657,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                version = "77.7.7",
+                version = "7.7.7",
                 totalModes = 18,
                 modes = new[]
                 {
@@ -700,7 +700,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Universal Visibility",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 totalModes = 18,
                 crossIntegration = new { sentinel = true, lick = true, orchestrator = true, koreRouter = true, koreOracle = true },
                 monitoringEnabled = true,
@@ -1090,7 +1090,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "UniversalVisibility",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -1118,7 +1118,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "UniversalVisibility",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

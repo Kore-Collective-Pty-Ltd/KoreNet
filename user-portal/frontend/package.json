@@ -1,6 +1,6 @@
 {
   "name": "korenet-welcome-portal",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "description": "KoreNet Welcome Pack User Portal",
   "private": true,
   "scripts": {

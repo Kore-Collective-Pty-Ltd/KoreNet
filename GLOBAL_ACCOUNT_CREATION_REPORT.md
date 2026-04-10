@@ -96,7 +96,7 @@ The Global Accounts Orchestrator module was deployed earlier in this session wit
 
 **Deployment PRs:**
 - PR #2169: AccountsOrchestrator module
-- PR #2172: Production deployment (v77.7.7)
+- PR #2172: Production deployment (v7.7.7)
 - PR #2175: Bank connector authentication
 
 ---

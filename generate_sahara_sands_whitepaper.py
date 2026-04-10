@@ -221,7 +221,7 @@ def generate_sahara_sands_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Paragraph("https://sahara.korenet.cloud", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))

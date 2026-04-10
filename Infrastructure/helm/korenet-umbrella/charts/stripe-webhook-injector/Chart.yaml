@@ -2,8 +2,8 @@ apiVersion: v2
 name: stripe-webhook-injector
 description: KoreNet Stripe Webhook Auto-Injection Service with Blue/Green & Canary deployment
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - stripe
   - webhook

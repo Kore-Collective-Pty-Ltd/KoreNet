@@ -24,7 +24,7 @@ public class KoreNetTracing : IKoreNetTracing
     private readonly ActivitySource _activitySource;
     private static readonly AsyncLocal<string?> _currentKoreId = new();
 
-    public KoreNetTracing(string serviceName = "KoreNet", string serviceVersion = "77.7.7")
+    public KoreNetTracing(string serviceName = "KoreNet", string serviceVersion = "7.7.7")
     {
         _activitySource = new ActivitySource(serviceName, serviceVersion);
     }

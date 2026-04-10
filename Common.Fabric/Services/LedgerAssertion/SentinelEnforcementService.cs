@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// SENTINEL_ENFORCEMENT_ENGINE Service
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Modes:
     /// - PASSIVE: Monitor only

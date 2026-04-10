@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Genesis Celestial Portal Controller - Phase 3
-    /// Version 77.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// Provides API endpoints for portal integration CronJobs with parallel 20 concurrency
     /// </summary>
     [ApiController]
@@ -701,7 +701,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GenesisCelestialPortal", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GenesisCelestialPortal", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Metrics.
@@ -713,7 +713,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GenesisCelestialPortal", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "GenesisCelestialPortal", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -804,7 +804,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GenesisCelestialPortal",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

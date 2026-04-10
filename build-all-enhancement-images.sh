@@ -3,7 +3,7 @@
 set -e
 
 ACR="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 
 SERVICES=(
     "KoreOrchestrator.Module:koreorchestrator"

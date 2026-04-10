@@ -87,7 +87,7 @@ helm upgrade --install omegaomega-korenet-portal \
   Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal \
   --namespace korenet \
   --set image.repository=korenetsacr.azurecr.io/omegaomega-korenet-portal \
-  --set image.tag=77.7.7
+  --set image.tag=7.7.7
 ```
 
 ### CI/CD
@@ -101,7 +101,7 @@ The GitHub Actions workflow is at `.github/workflows/omegaomega-korenet-portal.y
 
 - **Ingress Host**: `omega-portal.korenet.cloud`
 - **TLS Secret**: `korenetcloud` (from Azure Key Vault korenet-kv)
-- **Container Image**: `korenetsacr.azurecr.io/omegaomega-korenet-portal:77.7.7`
+- **Container Image**: `korenetsacr.azurecr.io/omegaomega-korenet-portal:7.7.7`
 - **Health Endpoint**: `/health`
 - **Namespace**: `korenet`
 

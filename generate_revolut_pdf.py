@@ -200,7 +200,7 @@ elements.append(Spacer(1, 30))
 # Footer
 footer_style = ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER, textColor=colors.gray)
 elements.append(Paragraph("This document is electronically generated and verified by KoreNet Financial Infrastructure", footer_style))
-elements.append(Paragraph("Kore Society Sovereign DAO CoOperative | KoreNet v77.7.7", footer_style))
+elements.append(Paragraph("Kore Society Sovereign DAO CoOperative | KoreNet v7.7.7", footer_style))
 
 # Build PDF
 doc.build(elements)

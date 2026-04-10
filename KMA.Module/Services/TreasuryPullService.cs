@@ -17,7 +17,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Treasury Pull Service - Pull funds from treasuries
     /// Requires multi-signature authorization (minimum 2 signers)
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class TreasuryPullService : ITreasuryPullService
     {

@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// AUDIT & PROOF HARDENING SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Delivers:
     /// - Immutable audit trail

@@ -91,7 +91,7 @@ namespace KoreNet.Sovereign.Models
 
         public ConstitutionalStatus Status { get; set; } = ConstitutionalStatus.Draft;
 
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
 
         public int SequenceNumber { get; set; }
 
@@ -310,7 +310,7 @@ namespace KoreNet.Sovereign.Models
         [Required]
         public string ManifestId { get; set; } = string.Empty;
 
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
 
         public List<ConstitutionalArticle> Articles { get; set; } = new();
 

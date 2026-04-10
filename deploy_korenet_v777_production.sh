@@ -9,7 +9,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 NAMESPACE="korenet"
 RELEASE_NAME="korenet"
 CHART_PATH="Infrastructure/helm/korenet-umbrella"

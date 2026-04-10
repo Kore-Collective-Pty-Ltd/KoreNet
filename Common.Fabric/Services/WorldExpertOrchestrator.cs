@@ -12,7 +12,7 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// World Expert Orchestrator Interface
-/// Version 77.7.7 — Master Prompt Rev 77.7.7
+/// Version 7.7.7 — Master Prompt Rev 7.7.7
 ///
 /// The WorldExpertOrchestrator embodies the collective intelligence of the world's
 /// foremost financial, legal, technical, and sovereign domain experts, encoded into
@@ -68,8 +68,8 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "77.7.7";
-    private const string MASTER_PROMPT_REV = "77.7.7";
+    private const string VERSION = "7.7.7";
+    private const string MASTER_PROMPT_REV = "7.7.7";
 
     private static readonly string[] FourSignatories = ["Bryan Wayne Maiden", "Governor", "Kore Society", "General Benjii"];
 

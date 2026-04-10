@@ -1,5 +1,5 @@
 // SystemicRiskAdversarialService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 11: Systemic Risk & Adversarial Mode - Master Orchestration Service
 
 
@@ -25,7 +25,7 @@ public class SystemicRiskAdversarialService : ISystemicRiskAdversarialService
     private readonly IPanicDynamicsService _panicService;
     private readonly IAdversarialScenarioService _scenarioService;
     private readonly IControlledDegradationService _degradationService;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public SystemicRiskAdversarialService(
         ILogger<SystemicRiskAdversarialService> logger, IAuditTrail auditTrail,

@@ -12,7 +12,7 @@ namespace KoreNow.Module.Services;
 /// <summary>
 /// KoreNow Service Implementation
 /// Real-time payment processing and instant settlement service
-/// Version: 77.7.7 - Genesis Celestial Quantum State
+/// Version: 7.7.7 - Genesis Celestial Quantum State
 /// </summary>
 public class KoreNowService : IKoreNowService
 {
@@ -20,7 +20,7 @@ public class KoreNowService : IKoreNowService
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
 
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public KoreNowService(
         ILogger<KoreNowService> logger,
