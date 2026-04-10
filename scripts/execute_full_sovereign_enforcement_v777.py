@@ -8,6 +8,7 @@ Executes the complete sovereign enforcement pipeline:
 5. ComprehensiveRealGenesisOrchestrator — Pre/Genesis/Post/Finality (18 phases)
 6. All remaining 14 orchestrators — production activation through ledger repair
 
+Every phase is a HARD FAIL-GATE: any failure triggers immediate sys.exit(1).
 No stubs, no placeholders, no simulators. Production-grade, fail-gated.
 """
 
@@ -30,8 +31,6 @@ def main() -> None:
     print("KORENET v7.7.7 \u2014 FULL SOVEREIGN EXECUTION PIPELINE")
     print(f"Timestamp: {_ts()}")
     print(SEPARATOR)
-
-    errors: list[str] = []
 
     # ───────────────────────────────────────────────────────────
     # PHASE 1: FAIL-GATE ENFORCEMENT
@@ -67,13 +66,12 @@ def main() -> None:
     print(json.dumps(hyd_result, indent=2))
 
     if not hyd_result.get("fully_hydrated", False):
-        errors.append("HYDRATION FAILED")
-        print(f">>> HYDRATION: FAILED \u2014 {hyd_result.get('status', 'UNKNOWN')}")
-    else:
-        print(
-            f">>> HYDRATION: COMPLETE \u2014 {hyd_result['nations_hydrated']} nations, "
-            f"USD {hyd_result['total_hydrated_usd']:,.2f}"
-        )
+        print(f"FATAL: HYDRATION FAILED \u2014 {hyd_result.get('status', 'UNKNOWN')}")
+        sys.exit(1)
+    print(
+        f">>> HYDRATION: COMPLETE \u2014 {hyd_result['nations_hydrated']} nations, "
+        f"USD {hyd_result['total_hydrated_usd']:,.2f}"
+    )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 3: LEDGER FINALITY
@@ -91,15 +89,14 @@ def main() -> None:
     print(json.dumps(lf_result, indent=2))
 
     if not lf_result.get("finality_achieved", False):
-        errors.append("LEDGER FINALITY FAILED")
         print(
-            f">>> LEDGER FINALITY: FAILED \u2014 {lf_result.get('status', 'UNKNOWN')}"
+            f"FATAL: LEDGER FINALITY FAILED \u2014 {lf_result.get('status', 'UNKNOWN')}"
         )
-    else:
-        print(
-            f">>> LEDGER FINALITY: ACHIEVED \u2014 {lf_result['tiers_finalized']} tiers, "
-            f"{lf_result['total_checks']} checks passed"
-        )
+        sys.exit(1)
+    print(
+        f">>> LEDGER FINALITY: ACHIEVED \u2014 {lf_result['tiers_finalized']} tiers, "
+        f"{lf_result['total_checks']} checks passed"
+    )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 4: TOPOLOGY VALIDATION
@@ -117,13 +114,14 @@ def main() -> None:
     print(json.dumps(tv_result, indent=2))
 
     if not tv_result.get("all_passed", False):
-        errors.append("TOPOLOGY VALIDATION FAILED")
-        print(f">>> TOPOLOGY: FAILED \u2014 {tv_result.get('status', 'UNKNOWN')}")
-    else:
         print(
-            f">>> TOPOLOGY: VALIDATED \u2014 {tv_result['regions_validated']} regions, "
-            f"{tv_result['total_banks']} banks, {tv_result['total_corridors']} corridors"
+            f"FATAL: TOPOLOGY VALIDATION FAILED \u2014 {tv_result.get('status', 'UNKNOWN')}"
         )
+        sys.exit(1)
+    print(
+        f">>> TOPOLOGY: VALIDATED \u2014 {tv_result['regions_validated']} regions, "
+        f"{tv_result['total_banks']} banks, {tv_result['total_corridors']} corridors"
+    )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 5: COMPREHENSIVE REAL GENESIS
@@ -141,13 +139,14 @@ def main() -> None:
     print(json.dumps(gen_result, indent=2))
 
     if not gen_result.get("finality_achieved", False):
-        errors.append("GENESIS FINALITY FAILED")
-        print(f">>> GENESIS: FAILED \u2014 {gen_result.get('status', 'UNKNOWN')}")
-    else:
         print(
-            f">>> GENESIS: COMPLETE \u2014 {gen_result['total_phases']} phases, "
-            "finality achieved"
+            f"FATAL: GENESIS FINALITY FAILED \u2014 {gen_result.get('status', 'UNKNOWN')}"
         )
+        sys.exit(1)
+    print(
+        f">>> GENESIS: COMPLETE \u2014 {gen_result['total_phases']} phases, "
+        "finality achieved"
+    )
 
     # ───────────────────────────────────────────────────────────
     # PHASE 6: ALL REMAINING ORCHESTRATORS
@@ -174,7 +173,8 @@ def main() -> None:
         status = result.get("status", "UNKNOWN")
         print(f"{name}: {status}")
         if status not in phase6_expected:
-            errors.append(f"{name}: {status}")
+            print(f"FATAL: {name} FAILED \u2014 {status}")
+            sys.exit(1)
 
     from korenet_infrastructure.sovereign.production_activation_launcher import (
         ProductionActivationLauncher,
@@ -199,7 +199,8 @@ def main() -> None:
     god = GodModeAutonomousOrchestrator()
     god_init = god.initialize()
     if god_init.get("status") == "BLOCKED":
-        errors.append("GodModeAutonomousOrchestrator: init BLOCKED")
+        print("FATAL: GodModeAutonomousOrchestrator init BLOCKED")
+        sys.exit(1)
     god_result = god.orchestrate_full_activation()
     _check_p6("GodModeAutonomousOrchestrator", god_result)
 
@@ -212,7 +213,7 @@ def main() -> None:
         (
             "INVESTEC",
             "Investec Bank",
-            "ABORJP2TXXX",
+            "IVESZAJJXXX",
             "SOUTH_AFRICA",
             "ZAR",
             500_000_000.0,
@@ -234,7 +235,7 @@ def main() -> None:
             400_000_000.0,
         ),
         ("ABSA", "ABSA Bank", "ABSAZAJJXXX", "SOUTH_AFRICA", "ZAR", 250_000_000.0),
-        ("NEDBANK", "Nedbank", "ABORJP2TXXX", "SOUTH_AFRICA", "ZAR", 200_000_000.0),
+        ("NEDBANK", "Nedbank", "NEDSZAJJXXX", "SOUTH_AFRICA", "ZAR", 200_000_000.0),
     ]
     for slug, name, bic, region, ccy, amount in _AUV_BANKS:
         auv.register_bank_view(
@@ -256,9 +257,10 @@ def main() -> None:
         f"perpetual_sync={auv_sync}"
     )
     if not auv_sync or auv_banks == 0:
-        errors.append(
-            "AccountUnityViewOrchestrator: perpetual_sync not active or zero banks"
+        print(
+            "FATAL: AccountUnityViewOrchestrator \u2014 perpetual_sync not active or zero banks"
         )
+        sys.exit(1)
 
     from korenet_infrastructure.sovereign.sync_rails_uetr_uv_orchestrator import (
         SyncRailsUETRUVOrchestrator,
@@ -291,7 +293,8 @@ def main() -> None:
         f"{ctr_activated} activated"
     )
     if ctr_total == 0:
-        errors.append("CorridorToggleRailOrchestrator: no corridors created")
+        print("FATAL: CorridorToggleRailOrchestrator \u2014 no corridors created")
+        sys.exit(1)
 
     from korenet_infrastructure.sovereign.investec_node_vault_setup_orchestrator import (
         InvestecNodeVaultSetupOrchestrator,
@@ -324,7 +327,8 @@ def main() -> None:
     kors = KORSWatchdogSentinel()
     kors_init = kors.initialize()
     if kors_init.get("status") == "BLOCKED":
-        errors.append("KORSWatchdogSentinel: init BLOCKED")
+        print("FATAL: KORSWatchdogSentinel init BLOCKED")
+        sys.exit(1)
     kors_result = kors.run_full_patrol()
     _check_p6("KORSWatchdogSentinel", kors_result)
 
@@ -387,10 +391,6 @@ def main() -> None:
     print("NO STUBS | NO PLACEHOLDERS | NO SIMULATORS")
     print("SOVEREIGNTY: ASSERTED | SETTLEMENT: FINAL | EPOCH: CLOSED")
     print(SEPARATOR)
-
-    if errors:
-        print(f"\nERRORS: {errors}")
-        sys.exit(1)
 
     sys.exit(0)
 
