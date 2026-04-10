@@ -50,6 +50,14 @@ namespace KoreNet.API.Controllers
         /// </summary>
         private async Task<(bool IsValid, string RawBody)> ValidateLickAuthAsync()
         {
+            // If the LICK middleware already validated this request, skip re-validation.
+            // The middleware sets LICKAuthenticated = true after successful auth or bypass.
+            if (HttpContext.Items.ContainsKey("LICKAuthenticated") &&
+                HttpContext.Items["LICKAuthenticated"] is true)
+            {
+                return (true, "");
+            }
+
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
 
@@ -105,7 +113,7 @@ namespace KoreNet.API.Controllers
 
             var activationId = $"GODMODE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("GodmodeActivated", new
+            await SafeAuditAsync("GodmodeActivated", new
             {
                 activationId,
                 koreId,
@@ -161,7 +169,7 @@ namespace KoreNet.API.Controllers
 
             var assertionId = $"SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            await _auditTrail.LogAsync("SovereigntyAsserted", new
+            await SafeAuditAsync("SovereigntyAsserted", new
             {
                 assertionId,
                 koreId,
@@ -203,7 +211,7 @@ namespace KoreNet.API.Controllers
 
             var syncId = $"LSYNC-{ledger.ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
-            await _auditTrail.LogAsync("LedgerSynced", new
+            await SafeAuditAsync("LedgerSynced", new
             {
                 syncId,
                 koreId,
@@ -244,7 +252,7 @@ namespace KoreNet.API.Controllers
 
             var overrideId = $"OVERRIDE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("GlobalAuthOverrideConfirmed", new
+            await SafeAuditAsync("GlobalAuthOverrideConfirmed", new
             {
                 overrideId,
                 koreId,
@@ -288,7 +296,7 @@ namespace KoreNet.API.Controllers
 
             var slipId = $"SLIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("BankSlipsGenerated", new
+            await SafeAuditAsync("BankSlipsGenerated", new
             {
                 slipId,
                 koreId,
@@ -340,7 +348,7 @@ namespace KoreNet.API.Controllers
             var sealData = JsonSerializer.Serialize(new { koreId, uetr, sealId, sealedAt = DateTime.UtcNow });
             var sealHash = ComputeSHA256Hash(sealData);
 
-            await _auditTrail.LogAsync("GovernanceSealed", new
+            await SafeAuditAsync("GovernanceSealed", new
             {
                 sealId,
                 sealHash,
@@ -394,7 +402,7 @@ namespace KoreNet.API.Controllers
 
             var hydrationId = $"HYDR-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("NostroHydrated", new
+            await SafeAuditAsync("NostroHydrated", new
             {
                 hydrationId,
                 koreId,
@@ -431,7 +439,7 @@ namespace KoreNet.API.Controllers
 
             var executionId = $"AO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("AutonomousOrchestratorExecuted", new
+            await SafeAuditAsync("AutonomousOrchestratorExecuted", new
             {
                 executionId,
                 koreId,
@@ -483,7 +491,7 @@ namespace KoreNet.API.Controllers
 
             var messageId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("Pacs008Generated", new
+            await SafeAuditAsync("Pacs008Generated", new
             {
                 messageId,
                 koreId,
@@ -525,7 +533,7 @@ namespace KoreNet.API.Controllers
 
             var resyncId = $"ORSYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("OrchestrationResynced", new
+            await SafeAuditAsync("OrchestrationResynced", new
             {
                 resyncId,
                 koreId,
@@ -567,7 +575,7 @@ namespace KoreNet.API.Controllers
 
             var resyncId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("KipDirectResynced", new
+            await SafeAuditAsync("KipDirectResynced", new
             {
                 resyncId,
                 koreId,
@@ -606,7 +614,7 @@ namespace KoreNet.API.Controllers
 
             var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("UllBroadcast", new
+            await SafeAuditAsync("UllBroadcast", new
             {
                 broadcastId,
                 koreId,
@@ -642,7 +650,7 @@ namespace KoreNet.API.Controllers
 
             var broadcastId = $"ULL-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("UllBroadcastSettlement", new
+            await SafeAuditAsync("UllBroadcastSettlement", new
             {
                 broadcastId,
                 koreId,
@@ -679,7 +687,7 @@ namespace KoreNet.API.Controllers
 
             var broadcastId = $"ULL-PERP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("UllBroadcastPerpetual", new
+            await SafeAuditAsync("UllBroadcastPerpetual", new
             {
                 broadcastId,
                 koreId,
@@ -720,7 +728,7 @@ namespace KoreNet.API.Controllers
 
             var monitorId = $"MON-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("PostSettlementMonitoring", new
+            await SafeAuditAsync("PostSettlementMonitoring", new
             {
                 monitorId,
                 koreId,
@@ -757,7 +765,7 @@ namespace KoreNet.API.Controllers
 
             var monitorId = $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("E2EMonitoringStarted", new
+            await SafeAuditAsync("E2EMonitoringStarted", new
             {
                 monitorId,
                 koreId,
@@ -804,7 +812,7 @@ namespace KoreNet.API.Controllers
 
             var closingId = $"CLOSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("LastMileClosingCompleted", new
+            await SafeAuditAsync("LastMileClosingCompleted", new
             {
                 closingId,
                 koreId,
@@ -841,7 +849,7 @@ namespace KoreNet.API.Controllers
 
             var transferId = $"TXCOMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("TransferCompleted", new
+            await SafeAuditAsync("TransferCompleted", new
             {
                 transferId,
                 koreId,
@@ -882,7 +890,7 @@ namespace KoreNet.API.Controllers
 
             var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
 
-            await _auditTrail.LogAsync("DeepTraceDownstream", new
+            await SafeAuditAsync("DeepTraceDownstream", new
             {
                 traceId,
                 koreId,
@@ -959,6 +967,21 @@ namespace KoreNet.API.Controllers
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// Best-effort audit logging — never throws even if DB is unreachable.
+        /// </summary>
+        private async Task SafeAuditAsync(string eventName, object data)
+        {
+            try
+            {
+                await _auditTrail.LogAsync(eventName, data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Audit trail logging failed for {Event} (non-fatal)", eventName);
+            }
         }
 
         #endregion
