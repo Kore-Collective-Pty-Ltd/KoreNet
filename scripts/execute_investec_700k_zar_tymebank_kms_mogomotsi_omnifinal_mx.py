@@ -131,7 +131,7 @@ BENEFICIARY = {
     "address": "South Africa",
     "bank_name": "TymeBank",
     "bank_address": "Sandton, Johannesburg, South Africa",
-    "swift_bic": "ABORJP2T",
+    "swift_bic": "CBZAZAJJ",
     "branch_code": "67891",
     "domestic_wire_routing": "67891",
     "account_number": "51025694830",
