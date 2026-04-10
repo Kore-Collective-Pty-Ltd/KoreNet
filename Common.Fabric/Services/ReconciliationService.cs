@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -17,17 +19,20 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<ReconciliationService> _logger;
         private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
         private readonly List<ReconciliationJobConfig> _scheduledJobs;
         private readonly ConcurrentDictionary<string, ContinuousReconciliationLoopResult> _activeLoops = new();
 
         public ReconciliationService(
             IAuditTrail auditTrail,
             ILogger<ReconciliationService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IHttpClientFactory httpClientFactory)
         {
             _auditTrail = auditTrail;
             _logger = logger;
             _configuration = configuration;
+            _httpClient = httpClientFactory.CreateClient("FabricGateway");
             _scheduledJobs = new List<ReconciliationJobConfig>();
         }
 
@@ -266,6 +271,23 @@ namespace Common.Fabric.Services
             }
         }
 
+        private void AddLickHeaders(HttpRequestMessage request, string canonicalData)
+        {
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+
+            if (!string.IsNullOrEmpty(lickKey))
+            {
+                var canonical = canonicalData + "\n" + timestamp;
+                using var hmac = new HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
+                var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+
+                request.Headers.Add("x-lick-ts", timestamp);
+                request.Headers.Add("x-lick-sig", signature);
+            }
+        }
+
         private async Task<List<ProductionTransaction>> GetProductionTransactionsAsync(ReconciliationRequest request)
         {
             _logger.LogInformation("Querying production transactions from {FromDate} to {ToDate}", 
@@ -273,7 +295,6 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
@@ -287,23 +308,13 @@ namespace Common.Fabric.Services
                 };
 
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
-                var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = json + "\n" + timestamp;
-                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                }
 
-                var response = await httpClient.PostAsync($"{fabricEndpoint}/reconciliation/transactions", content);
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Post, $"{fabricEndpoint}/reconciliation/transactions");
+                requestMessage.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                AddLickHeaders(requestMessage, json);
+
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -325,12 +336,38 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ReconcileProductionTransactionAsync(ProductionTransaction transaction)
         {
-            // Production implementation: Verify transaction against settlement records
             _logger.LogDebug("Reconciling production transaction {TransactionId}", transaction.Id);
-            
-            // This would verify against actual settlement data in production
-            // For now, assume reconciled - actual implementation would check ledgers
-            return true;
+
+            try
+            {
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get,
+                    $"{settlementEndpoint}/verify?transactionId={Uri.EscapeDataString(transaction.Id)}&amount={transaction.Amount.ToString(CultureInfo.InvariantCulture)}&currency={Uri.EscapeDataString(transaction.Currency)}");
+                AddLickHeaders(requestMessage, transaction.Id);
+
+                using var response = await _httpClient.SendAsync(requestMessage);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var verifyResult = System.Text.Json.JsonSerializer.Deserialize<SettlementVerifyResponse>(content,
+                        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    return verifyResult?.Reconciled ?? false;
+                }
+
+                _logger.LogWarning("Settlement verification returned {StatusCode} for transaction {TransactionId}",
+                    response.StatusCode, transaction.Id);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to verify transaction {TransactionId} against settlement records", transaction.Id);
+                return false;
+            }
         }
 
         private async Task<List<ReconciliationDiscrepancy>> GetProductionUnreconciledItemsAsync(string category)
@@ -339,26 +376,15 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = category + "\n" + timestamp;
-                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                }
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get, $"{fabricEndpoint}/reconciliation/unreconciled?category={Uri.EscapeDataString(category)}");
+                AddLickHeaders(requestMessage, category);
 
-                var response = await httpClient.GetAsync($"{fabricEndpoint}/reconciliation/unreconciled?category={Uri.EscapeDataString(category)}");
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -384,26 +410,15 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
                 var fabricEndpoint = _configuration["FabricData:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/fabric";
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = vaultId + "\n" + timestamp;
-                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                }
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get, $"{fabricEndpoint}/ledger/book-balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                AddLickHeaders(requestMessage, vaultId);
 
-                var response = await httpClient.GetAsync($"{fabricEndpoint}/ledger/book-balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -429,26 +444,15 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
                 var vaultEndpoint = _configuration["KoreVault:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("KOREVAULT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/vault";
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = vaultId + "\n" + timestamp;
-                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                }
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get, $"{vaultEndpoint}/balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                AddLickHeaders(requestMessage, vaultId);
 
-                var response = await httpClient.GetAsync($"{vaultEndpoint}/balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
+                var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -475,26 +479,15 @@ namespace Common.Fabric.Services
             
             try
             {
-                using var httpClient = new System.Net.Http.HttpClient();
                 var settlementEndpoint = _configuration["KoreSettlement:Endpoint"] 
                     ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT") 
                     ?? "https://api.korenet.cloud/api/v1/settlement";
 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                
-                if (!string.IsNullOrEmpty(lickKey))
-                {
-                    var canonical = region + "\n" + timestamp;
-                    using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey));
-                    var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
-                    var signature = BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-                    
-                    httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp);
-                    httpClient.DefaultRequestHeaders.Add("x-lick-sig", signature);
-                }
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Get, $"{settlementEndpoint}/list?region={Uri.EscapeDataString(region)}&fromDate={fromDate:O}&toDate={toDate:O}");
+                AddLickHeaders(requestMessage, region);
 
-                var response = await httpClient.GetAsync($"{settlementEndpoint}/list?region={Uri.EscapeDataString(region)}&fromDate={fromDate:O}&toDate={toDate:O}");
+                var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -529,17 +522,42 @@ namespace Common.Fabric.Services
         {
             try
             {
+                _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
+                    paymentId, amount, currency);
+
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var payload = new
+                {
+                    paymentId,
+                    amount,
+                    currency,
+                    timestamp = DateTime.UtcNow
+                };
+
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+
+                using var requestMessage = new HttpRequestMessage(
+                    HttpMethod.Post, $"{settlementEndpoint}/reconcile");
+                requestMessage.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                AddLickHeaders(requestMessage, json);
+
+                var response = await _httpClient.SendAsync(requestMessage);
+
+                var reconciled = response.IsSuccessStatusCode;
+
                 await _auditTrail.LogAsync("reconcile_settlement", new
                 {
                     paymentId,
                     amount,
-                    currency
+                    currency,
+                    reconciled,
+                    statusCode = (int)response.StatusCode
                 });
 
-                _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
-                    paymentId, amount, currency);
-
-                return true;
+                return reconciled;
             }
             catch (Exception ex)
             {
@@ -579,16 +597,86 @@ namespace Common.Fabric.Services
                 _logger.LogInformation("Forced reconciliation started for KoreId {KoreId}, discrepancy {Discrepancy}",
                     request.KoreId, result.Discrepancy);
 
-                // Production implementation: Force reconciliation logic
-                result.ActionsTaken.Add("Ledger discrepancy identified");
-                result.ActionsTaken.Add("Forced posting initiated");
-                result.ActionsTaken.Add("Reconciliation completed");
-                
-                result.Status = "COMPLETED";
+                var fabricEndpoint = _configuration["FabricData:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/fabric";
+
+                // Step 1: Identify ledger discrepancy via Fabric API
+                var discrepancyPayload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    koreId = request.KoreId,
+                    vaultId = request.VaultId,
+                    internalAmount = request.InternalLedgerAmount,
+                    acknowledgedAmount = request.AcknowledgedAmount,
+                    discrepancy = result.Discrepancy,
+                    timestamp = DateTime.UtcNow
+                });
+
+                using var discrepancyRequest = new HttpRequestMessage(
+                    HttpMethod.Post, $"{fabricEndpoint}/reconciliation/identify-discrepancy");
+                discrepancyRequest.Content = new StringContent(
+                    discrepancyPayload, System.Text.Encoding.UTF8, "application/json");
+                AddLickHeaders(discrepancyRequest, discrepancyPayload);
+
+                var discrepancyResp = await _httpClient.SendAsync(discrepancyRequest, ct);
+                result.ActionsTaken.Add(discrepancyResp.IsSuccessStatusCode
+                    ? "Ledger discrepancy identified via Fabric API"
+                    : $"Ledger discrepancy identification returned {discrepancyResp.StatusCode}");
+
+                // Gate: Do NOT proceed with force-posting if discrepancy identification failed
+                if (!discrepancyResp.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Aborting forced reconciliation for KoreId {KoreId}: discrepancy identification failed with {StatusCode}",
+                        request.KoreId, discrepancyResp.StatusCode);
+
+                    result.Status = "FAILED";
+                    result.CompletedAt = DateTime.UtcNow;
+                    result.IsReconciled = false;
+                    result.ReconciliationMethod = "FORCED_POSTING";
+                    result.Success = false;
+                    result.ActionsTaken.Add("Force-posting aborted: discrepancy not confirmed");
+
+                    await _auditTrail.LogAsync("forced_reconciliation_aborted", new
+                    {
+                        result.ReconciliationId,
+                        reason = "Discrepancy identification failed",
+                        statusCode = (int)discrepancyResp.StatusCode
+                    });
+
+                    return result;
+                }
+
+                // Step 2: Force posting via settlement endpoint (only if Step 1 succeeded)
+                var settlementEndpoint = _configuration["KoreSettlement:Endpoint"]
+                    ?? Environment.GetEnvironmentVariable("KORESETTLEMENT_API_ENDPOINT")
+                    ?? "https://api.korenet.cloud/api/v1/settlement";
+
+                var postingPayload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    reconciliationId = result.ReconciliationId,
+                    koreId = request.KoreId,
+                    vaultId = request.VaultId,
+                    amount = request.AcknowledgedAmount,
+                    method = "FORCED_POSTING",
+                    timestamp = DateTime.UtcNow
+                });
+
+                using var postingRequest = new HttpRequestMessage(
+                    HttpMethod.Post, $"{settlementEndpoint}/force-posting");
+                postingRequest.Content = new StringContent(
+                    postingPayload, System.Text.Encoding.UTF8, "application/json");
+                AddLickHeaders(postingRequest, postingPayload);
+
+                var postingResp = await _httpClient.SendAsync(postingRequest, ct);
+                result.ActionsTaken.Add(postingResp.IsSuccessStatusCode
+                    ? "Forced posting executed via Settlement API"
+                    : $"Forced posting returned {postingResp.StatusCode}");
+
+                result.Status = postingResp.IsSuccessStatusCode ? "COMPLETED" : "PARTIAL";
                 result.CompletedAt = DateTime.UtcNow;
-                result.IsReconciled = true;
+                result.IsReconciled = postingResp.IsSuccessStatusCode;
                 result.ReconciliationMethod = "FORCED_POSTING";
-                result.Success = true;
+                result.Success = postingResp.IsSuccessStatusCode;
 
                 await _auditTrail.LogAsync("forced_reconciliation_completed", new
                 {
@@ -695,6 +783,13 @@ namespace Common.Fabric.Services
             public decimal Balance { get; set; }
             public string Currency { get; set; } = string.Empty;
             public DateTime AsOfDate { get; set; }
+        }
+
+        private class SettlementVerifyResponse
+        {
+            public bool Reconciled { get; set; }
+            public string TransactionId { get; set; } = string.Empty;
+            public string Status { get; set; } = string.Empty;
         }
     }
 }
