@@ -157,39 +157,15 @@ class FailGateEnforcer:
         self.certificate: Optional[FailGateCertificate] = None
         self.all_passed = False
 
+    # Derived from ALL_MODULES so the set never drifts.  ``fail_gate_enforcer``
+    # is added for direct-validation support but is intentionally NOT in
+    # ALL_MODULES so ``validate_all_modules`` never self-scans.
+    _SOVEREIGN_MODULES: frozenset[str] = frozenset(ALL_MODULES) | {"fail_gate_enforcer"}
+
     @staticmethod
     def _resolve_module_package(module_name: str) -> str:
         """Resolve a short module name to its fully-qualified package path."""
-        sovereign_modules = {
-            "production_activation_launcher",
-            "quantum_sovereign_launcher",
-            "godmode_autonomous_orchestrator",
-            "topology_validation_orchestrator",
-            "account_unity_view_orchestrator",
-            "sync_rails_uetr_uv_orchestrator",
-            "ull_orchestrator",
-            "corridor_toggle_rail_orchestrator",
-            "hydration_orchestrator",
-            "comprehensive_real_genesis_orchestrator",
-            "ledger_finality_orchestrator",
-            "investec_node_vault_setup_orchestrator",
-            "infinity_omega_orchestrator",
-            "mesh_global_mesh_orchestrator",
-            "kors_watchdog_sentinel",
-            "gbcc_fully_armed_orchestrator",
-            "nostro_orchestration_orchestrator",
-            "global_ledger_repair_remediate_orchestrator",
-            "fail_gate_enforcer",
-            "master_orchestrator_production",
-            "gbcc_autonomous",
-            "kors_autonomous",
-            "sentinel_autonomous",
-            "topology_orchestrator",
-            "ledger_sync",
-            "uetr_tracker",
-            "corridor_mesh_engine",
-        }
-        if module_name in sovereign_modules:
+        if module_name in FailGateEnforcer._SOVEREIGN_MODULES:
             return f"korenet_infrastructure.sovereign.{module_name}"
         return f"korenet_infrastructure.services.{module_name}"
 
