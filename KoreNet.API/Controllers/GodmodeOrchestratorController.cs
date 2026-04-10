@@ -16,10 +16,12 @@ namespace KoreNet.API.Controllers
     /// sovereignty assertion, global auth override, bank slips, governance seal,
     /// nostro hydration, settlement, monitoring, KIP resync, closing, and tracing.
     ///
-    /// Auto-approved for internal operations — uses [AllowAnonymous] to bypass
-    /// signature verification for internal KoreNet orchestration flows.
+    /// Requires JWT authentication. Only health/readiness endpoints use [AllowAnonymous].
+    /// All operations are stub implementations that log orchestration requests
+    /// but do not perform real settlement, nostro hydration, or SWIFT generation.
     /// </summary>
     [ApiController]
+    [Authorize]
     public class GodmodeOrchestratorController : ControllerBase
     {
         private readonly ILogger<GodmodeOrchestratorController> _logger;
@@ -40,7 +42,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/godmode/activate
         /// </summary>
         [HttpPost("api/v1/godmode/activate")]
-        [AllowAnonymous]
         public async Task<IActionResult> ActivateGodmode([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -95,7 +96,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/ledger/sync
         /// </summary>
         [HttpPost("api/v1/ledger/sync")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncLedger([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -134,7 +134,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/auth/global-override
         /// </summary>
         [HttpPost("api/v1/auth/global-override")]
-        [AllowAnonymous]
         public async Task<IActionResult> GlobalAuthOverride([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -174,7 +173,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/banking/slips/request
         /// </summary>
         [HttpPost("api/v1/banking/slips/request")]
-        [AllowAnonymous]
         public async Task<IActionResult> RequestBankSlips([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -219,7 +217,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/governance/seal
         /// </summary>
         [HttpPost("api/v1/governance/seal")]
-        [AllowAnonymous]
         public async Task<IActionResult> GovernanceSeal([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -275,7 +272,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/nostro/hydrate
         /// </summary>
         [HttpPost("api/v1/nostro/hydrate")]
-        [AllowAnonymous]
         public async Task<IActionResult> HydrateNostro([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
@@ -309,7 +305,6 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/autonomous-orchestrator/execute
         /// </summary>
         [HttpPost("api/v1/autonomous-orchestrator/execute")]
-        [AllowAnonymous]
         public async Task<IActionResult> AutonomousOrchestratorExecute([FromBody] Dictionary<string, object> request)
         {
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
