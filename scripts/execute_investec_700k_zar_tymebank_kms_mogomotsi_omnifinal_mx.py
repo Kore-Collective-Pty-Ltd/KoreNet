@@ -469,16 +469,6 @@ def get_server_timestamp():
     return str(int(datetime.now(timezone.utc).timestamp()))
 
 
-def csharp_canonicalize(json_str):
-    json_str = json_str.replace("+", "\\u002B")
-    json_str = json_str.replace("<", "\\u003C")
-    json_str = json_str.replace(">", "\\u003E")
-    json_str = json_str.replace("&", "\\u0026")
-    json_str = json_str.replace("'", "\\u0027")
-    json_str = json_str.replace("`", "\\u0060")
-    return json_str
-
-
 def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY
     timestamp = get_server_timestamp()
@@ -551,7 +541,7 @@ def generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id):
         "FIToFICstmrCdtTrf": {
             "GrpHdr": {
                 "MsgId": mx_message_id,
-                "CreDtTm": now.isoformat(),
+                "CreDtTm": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "NbOfTxs": "1",
                 "SttlmInf": {
                     "SttlmMtd": "INDA",
@@ -1117,7 +1107,7 @@ def execute_universal_settlement(
                     "status": result.get("status", "SETTLED"),
                     "settlement_time": result.get(
                         "settlementTime",
-                        datetime.now(timezone.utc).isoformat(),
+                        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     ),
                 }
             elif response.status_code == 400:
@@ -1416,10 +1406,8 @@ def execute_post_settlement_monitoring(
         uv_broadcasts[variant] = broadcast_hash
     logger.info(f"  Applied {len(uv_broadcasts)} UV broadcasts")
 
-    ull_data = (
-        f"{kore_id}|{uetr}|{PAYMENT_AMOUNT}"
-        f"|{PAYMENT_CURRENCY}|{datetime.now(timezone.utc).isoformat()}"
-    )
+    _ull_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ull_data = f"{kore_id}|{uetr}|{PAYMENT_AMOUNT}" f"|{PAYMENT_CURRENCY}|{_ull_ts}"
     ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
 
     node_desk_result = verify_node_desk_crossing(
@@ -2182,7 +2170,7 @@ def execute_godmode_activation(kore_id, uetr):
             "global_autonomy_state": "ACTIVE",
         },
         "signers": AUTHORIZED_SIGNERS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
     headers, body = make_api_headers_and_body(kore_id, godmode_payload, "sovereign")
@@ -2254,7 +2242,7 @@ def execute_sovereign_assertion(kore_id, uetr):
         },
         "signers": AUTHORIZED_SIGNERS,
         "sourceOfTruth": "KORENET",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
     headers, body = make_api_headers_and_body(kore_id, sovereignty_payload, "sovereign")
@@ -2373,7 +2361,7 @@ def execute_sovereign_assertion(kore_id, uetr):
             "uetr": uetr,
             "sovereignty_asserted": True,
             "ledgers": [lr["ledger"] for lr in ledger_results],
-            "sealed_at": datetime.now(timezone.utc).isoformat(),
+            "sealed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         sort_keys=True,
     )
@@ -2423,7 +2411,7 @@ def execute_global_auth_ack_override(kore_id, uetr):
             "kors": "ARMED",
             "globalAutonomy": "ACTIVE",
         },
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
     headers, body = make_api_headers_and_body(kore_id, override_payload, "sovereign")
@@ -2467,7 +2455,7 @@ def execute_global_auth_ack_override(kore_id, uetr):
             "override_id": override_id,
             "auth_tiers": AUTH_TIERS,
             "signers": AUTHORIZED_SIGNERS,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         sort_keys=True,
     )
@@ -2567,7 +2555,7 @@ Document ID: {slip_id}
 Transaction ID: {transaction_id}
 KoreID: {kore_id}
 UETR: {uetr}
-Retrieved At: {now.isoformat()}
+Retrieved At: {now.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 {'=' * 65}
                      DEBIT TRANSACTION SLIP
@@ -2676,7 +2664,7 @@ Superadmin Override: ACTIVE
 Global Auth ACK: CONFIRMED
 
 {'=' * 65}
-Document Generated: {now.isoformat()}
+Document Generated: {now.strftime("%Y-%m-%dT%H:%M:%SZ")}
 Document Source: INVESTEC BUSINESS BANK API
 Security: BANK-AUTHENTICATED | GODMODE
 
@@ -2737,7 +2725,7 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
             "GLOBAL_AUTH_ACK_OVERRIDE_CONFIRMED",
             "SUPERADMIN_OVERRIDE_ACTIVE",
         ],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
     headers, body = make_api_headers_and_body(kore_id, seal_payload, "sovereign")
@@ -2773,7 +2761,7 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
             "transaction_id": transaction_id,
             "signatories": AUTHORIZED_SIGNERS,
             "assertions": seal_payload["assertions"],
-            "sealed_at": datetime.now(timezone.utc).isoformat(),
+            "sealed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
         sort_keys=True,
     )
@@ -2785,7 +2773,7 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
                 "signer": signer,
                 "kore_id": kore_id,
                 "governance_hash": governance_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             },
             sort_keys=True,
         )
@@ -2877,7 +2865,7 @@ def build_tx_data(
             f"700000-ZAR-KMS-MOGOMOTSI-verification-{date_str}".encode()
         ).hexdigest(),
         "blockchain_anchor": hashlib.sha256(
-            f"700000-ZAR-KMS-MOGOMOTSI-blockchain-{date_str}-{now.isoformat()}".encode()
+            f"700000-ZAR-KMS-MOGOMOTSI-blockchain-{date_str}-{now.strftime('%Y-%m-%dT%H:%M:%SZ')}".encode()
         ).hexdigest(),
         "risk_classification": "domestic",
         "party_a_company": "KORE COLLECTIVE PTY LTD",
@@ -3188,7 +3176,7 @@ def main():
         "mt199_message": mt199_path,
         "bank_slips_file": slips_path,
         "errors": [],
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
     record_path = str(output_dir / f"{transaction_id}_record.json")
