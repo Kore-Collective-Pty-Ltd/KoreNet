@@ -28,9 +28,9 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/sovereignty/assert
         /// </summary>
         // NOTE: api/v1/sovereignty/assert is now handled by GodmodeOrchestratorController
-        // with LICK HMAC authentication. Route renamed to avoid AmbiguousMatchException.
-        [HttpPost("api/v1/internal/legacy-sovereignty-assert")]
-        [AllowAnonymous]
+        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
+        // [HttpPost("api/v1/sovereignty/assert")]
+        // [AllowAnonymous]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
