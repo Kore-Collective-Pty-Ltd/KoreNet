@@ -618,7 +618,7 @@ namespace Common.Fabric.Services
                     discrepancyPayload, System.Text.Encoding.UTF8, "application/json");
                 AddLickHeaders(discrepancyRequest, discrepancyPayload);
 
-                var discrepancyResp = await _httpClient.SendAsync(discrepancyRequest);
+                var discrepancyResp = await _httpClient.SendAsync(discrepancyRequest, ct);
                 result.ActionsTaken.Add(discrepancyResp.IsSuccessStatusCode
                     ? "Ledger discrepancy identified via Fabric API"
                     : $"Ledger discrepancy identification returned {discrepancyResp.StatusCode}");
@@ -644,7 +644,7 @@ namespace Common.Fabric.Services
                     postingPayload, System.Text.Encoding.UTF8, "application/json");
                 AddLickHeaders(postingRequest, postingPayload);
 
-                var postingResp = await _httpClient.SendAsync(postingRequest);
+                var postingResp = await _httpClient.SendAsync(postingRequest, ct);
                 result.ActionsTaken.Add(postingResp.IsSuccessStatusCode
                     ? "Forced posting executed via Settlement API"
                     : $"Forced posting returned {postingResp.StatusCode}");
