@@ -469,16 +469,6 @@ def get_server_timestamp():
     return str(int(datetime.now(timezone.utc).timestamp()))
 
 
-def csharp_canonicalize(json_str):
-    json_str = json_str.replace("+", "\\u002B")
-    json_str = json_str.replace("<", "\\u003C")
-    json_str = json_str.replace(">", "\\u003E")
-    json_str = json_str.replace("&", "\\u0026")
-    json_str = json_str.replace("'", "\\u0027")
-    json_str = json_str.replace("`", "\\u0060")
-    return json_str
-
-
 def generate_lick_signature(payload_json_str, variant="universal"):
     key = LICK_HMAC_KEY
     timestamp = get_server_timestamp()
