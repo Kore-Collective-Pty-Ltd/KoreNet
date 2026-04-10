@@ -166,7 +166,10 @@ def generate_all_lick_headers(payload: str, lick_key: str) -> Dict[str, str]:
     """Combine signatures from ALL LICK variants into a single header set."""
     primary = generate_lick_signature(payload, lick_key, "any")
     variant_sigs = {}
+    variant_sigs["any"] = primary["x-lick-sig"]
     for v in LICK_VARIANTS:
+        if v == "any":
+            continue
         sig = generate_lick_signature(payload, lick_key, v)
         variant_sigs[v] = sig["x-lick-sig"]
 
@@ -500,7 +503,7 @@ class InvestecCoreBankingPDF:
     def __init__(self, data: Dict[str, Any], output_dir: str = None):
         self.data = data
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = output_dir or "/home/ubuntu/repos/KoreNet"
+        self.output_dir = output_dir or os.path.dirname(os.path.abspath(__file__))
         self.styles = getSampleStyleSheet()
         self._setup_styles()
 
@@ -1195,7 +1198,8 @@ def main():
     # 6. Save JSON
     print("\n[6/7] Saving report data JSON...")
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    json_path = f"/home/ubuntu/repos/KoreNet/investec_core_banking_report_{ts}.json"
+    output_dir = os.path.dirname(os.path.abspath(__file__))
+    json_path = os.path.join(output_dir, f"investec_core_banking_report_{ts}.json")
     with open(json_path, "w") as f:
         json.dump(report_data, f, indent=2, default=str)
     print(f"  JSON saved: {json_path}")
