@@ -61,9 +61,17 @@ from reportlab.platypus import (
 
 KORE_COLLECTIVE_NAME = "Kore Collective (Pty) Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"
+_LICK_FALLBACK = "production-lick-key-placeholder"
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", "production-lick-key-placeholder")
+    "KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", _LICK_FALLBACK)
 )
+if not LICK_HMAC_KEY or LICK_HMAC_KEY == _LICK_FALLBACK:
+    print(
+        "[WARN] KORE_LICK_HMAC_KEY / LICK_SECRET not set - using fallback placeholder key. "
+        "Signatures will NOT be production-grade."
+    )
+    if not LICK_HMAC_KEY:
+        LICK_HMAC_KEY = _LICK_FALLBACK
 
 NOW = datetime.now(timezone.utc)
 TIMESTAMP_STR = NOW.strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -116,6 +124,8 @@ AUTHORIZED_SIGNERS = [
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
+_BLACKSCREEN_PNGS: list[str] = []  # tracks temp PNGs for cleanup after PDF build
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -129,11 +139,13 @@ def _lick_sign(payload: str) -> str:
     return hmac.new(LICK_HMAC_KEY.encode(), msg.encode(), hashlib.sha256).hexdigest()
 
 
-def _lick_universal(payload: str) -> str:
+def _lick_universal(payload: str) -> tuple[str, str]:
+    """Return (signature, nonce) so the nonce can be recorded for verification."""
     nonce = uuid.uuid4().hex
     ts = str(int(NOW.timestamp()))
     msg = f"{payload}|{ts}|{nonce}|BRYAN_W_MAIDEN"
-    return hmac.new(LICK_HMAC_KEY.encode(), msg.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(LICK_HMAC_KEY.encode(), msg.encode(), hashlib.sha256).hexdigest()
+    return sig, nonce
 
 
 def _lick_dual(payload: str) -> str:
@@ -151,11 +163,13 @@ def _lick_dual(payload: str) -> str:
     return f"{bwm[:64]}:{benjii[:64]}"
 
 
-def _lick_sovereign(payload: str) -> str:
+def _lick_sovereign(payload: str) -> tuple[str, str]:
+    """Return (signature, nonce) so the nonce can be recorded for verification."""
     nonce = uuid.uuid4().hex
     ts = str(int(NOW.timestamp()))
     msg = f"SOVEREIGN|{payload}|{ts}|{nonce}"
-    return hmac.new(LICK_HMAC_KEY.encode(), msg.encode(), hashlib.sha256).hexdigest()
+    sig = hmac.new(LICK_HMAC_KEY.encode(), msg.encode(), hashlib.sha256).hexdigest()
+    return sig, nonce
 
 
 def _lick_envelope(payload: str) -> str:
@@ -250,6 +264,7 @@ def _make_blackscreen_image(title: str, lines: list[tuple[str, tuple]]) -> str:
         f"blackscreen_{title.replace(' ', '_').lower()[:40]}_{DATESTAMP}.png",
     )
     img.save(fname)
+    _BLACKSCREEN_PNGS.append(fname)
     return fname
 
 
@@ -1370,9 +1385,9 @@ def sec_lick_all(S):
     """LICK authentication - all 6 forms plus variants & modifiers."""
     payload = f"ADCB_VAULT_PACK|{VAULT_ID_USD}|{VAULT_ID_AED}|{VAULT_ID_RESERVE}"
     classic = _lick_sign(payload)
-    universal = _lick_universal(payload)
+    universal, universal_nonce = _lick_universal(payload)
     dual = _lick_dual(payload)
-    sovereign = _lick_sovereign(payload)
+    sovereign, sovereign_nonce = _lick_sovereign(payload)
     envelope = _lick_envelope(payload)
     dissolution = _lick_dissolution(payload)
 
@@ -1394,12 +1409,14 @@ def sec_lick_all(S):
             "2. LICK UNIVERSAL (payload|timestamp|nonce|signerId)", S["SectionHead"]
         ),
         Paragraph(f"<font name='Courier' size='7'>{universal}</font>", S["Mono"]),
+        Paragraph(f"<b>Nonce:</b> {universal_nonce}", S["BodySmall"]),
         Spacer(1, 0.05 * inch),
         Paragraph("3. LICK DUAL-SIGN (BWM + BENJII, SHA-512)", S["SectionHead"]),
         Paragraph(f"<font name='Courier' size='6'>{dual}</font>", S["Mono"]),
         Spacer(1, 0.05 * inch),
         Paragraph("4. LICK SOVEREIGN (Triple-layer)", S["SectionHead"]),
         Paragraph(f"<font name='Courier' size='7'>{sovereign}</font>", S["Mono"]),
+        Paragraph(f"<b>Nonce:</b> {sovereign_nonce}", S["BodySmall"]),
         Spacer(1, 0.05 * inch),
         Paragraph("5. LICK ENVELOPE (Audit Wrapper Hash)", S["SectionHead"]),
         Paragraph(f"<font name='Courier' size='7'>{envelope}</font>", S["Mono"]),
@@ -1419,7 +1436,8 @@ def sec_lick_all(S):
                 ["Co-Signer", "GENERAL_BENJII"],
                 ["DAO Authority", "Kore Society Sovereign DAO Cooperative"],
                 ["Notary", "Digital Notarization Authority"],
-                ["Nonce", uuid.uuid4().hex],
+                ["Universal Nonce", universal_nonce],
+                ["Sovereign Nonce", sovereign_nonce],
                 ["Timestamp", str(int(NOW.timestamp()))],
                 ["Replay Protection", "Nonce + Timestamp window (300s)"],
                 ["Key Rotation", "90-day root / 24-hour transaction"],
@@ -2104,87 +2122,87 @@ def build_pdf():
     print("[INFO] Building ADCB Comprehensive Vault Pack PDF...")
 
     # 0. Cover
-    print("  [1/22] Cover page")
+    print("  [1/24] Cover page")
     story += sec_cover(S)
 
     # 0b. Table of contents
-    print("  [2/22] Table of contents")
+    print("  [2/24] Table of contents")
     story += sec_toc(S)
 
     # 1. Kore Cert USD
-    print("  [3/22] Kore Collective Vault Certificate (USD)")
+    print("  [3/24] Kore Collective Vault Certificate (USD)")
     story += sec_kore_cert_usd(S)
 
     # 2. Kore Cert AED
-    print("  [4/22] Kore Collective Vault Certificate (AED)")
+    print("  [4/24] Kore Collective Vault Certificate (AED)")
     story += sec_kore_cert_aed(S)
 
     # 3. Bank Cert USD
-    print("  [5/22] ADCB Bank-Issued Certificate (USD)")
+    print("  [5/24] ADCB Bank-Issued Certificate (USD)")
     story += sec_bank_cert(S, "USD", USD_AMOUNT, VAULT_ID_USD, ACCOUNT_USD)
 
     # 4. Bank Cert AED
-    print("  [6/22] ADCB Bank-Issued Certificate (AED)")
+    print("  [6/24] ADCB Bank-Issued Certificate (AED)")
     story += sec_bank_cert(S, "AED", AED_AMOUNT, VAULT_ID_AED, ACCOUNT_AED)
 
     # 5. Black Screen USD
-    print("  [7/22] Black Screen Proof of Funds (USD)")
+    print("  [7/24] Black Screen Proof of Funds (USD)")
     story += sec_blackscreen_pof(S, "USD", USD_AMOUNT, VAULT_ID_USD, ACCOUNT_USD)
 
     # 6. Black Screen AED
-    print("  [8/22] Black Screen Proof of Funds (AED)")
+    print("  [8/24] Black Screen Proof of Funds (AED)")
     story += sec_blackscreen_pof(S, "AED", AED_AMOUNT, VAULT_ID_AED, ACCOUNT_AED)
 
     # 7. Enhanced Black Screen
-    print("  [9/22] Enhanced Black Screen Dashboard")
+    print("  [9/24] Enhanced Black Screen Dashboard")
     story += sec_enhanced_blackscreen(S)
 
     # 8. Verifiable Ledger
-    print("  [10/22] Bank-Verifiable Ledger")
+    print("  [10/24] Bank-Verifiable Ledger")
     story += sec_verifiable_ledger(S)
 
     # 9. Vault Orchestration
-    print("  [11/22] Vault Orchestration Summary")
+    print("  [11/24] Vault Orchestration Summary")
     story += sec_vault_orchestration(S)
 
     # 10. Treasury Confirmation
-    print("  [12/22] Treasury Account Confirmation")
+    print("  [12/24] Treasury Account Confirmation")
     story += sec_treasury_confirmation(S)
 
     # 11. Credit Lines
-    print("  [13/22] Credit Lines & Operational Accounts")
+    print("  [13/24] Credit Lines & Operational Accounts")
     story += sec_credit_lines(S)
 
     # 12. Corresponding Accounts
-    print("  [14/22] Corresponding Accounts")
+    print("  [14/24] Corresponding Accounts")
     story += sec_corresponding_accounts(S)
 
     # 13. Nostro/Vostro
-    print("  [15/22] Nostro/Vostro Accounts & Balances")
+    print("  [15/24] Nostro/Vostro Accounts & Balances")
     story += sec_nostro_vostro(S)
 
     # 14. LICK All
-    print("  [16/22] LICK Authentication (All Variants)")
+    print("  [16/24] LICK Authentication (All Variants)")
     story += sec_lick_all(S)
 
     # 15. UV Matrix
-    print("  [17/22] UV State Matrix")
+    print("  [17/24] UV State Matrix")
     story += sec_uv_matrix(S)
 
     # 16. Quantum Handshake
-    print("  [18/22] Quantum Handshake Protocol")
+    print("  [18/24] Quantum Handshake Protocol")
     story += sec_quantum_handshake(S)
 
     # 17. Surety Bond
-    print("  [19/22] Surety Bond")
+    print("  [19/24] Surety Bond")
     story += sec_surety_bond(S)
 
     # 18. Vault Location & Initiation
-    print("  [20/22] Vault Location & Initiation Procedures")
+    print("  [20/24] Vault Location & Initiation Procedures")
     story += sec_vault_location(S)
 
     # 19. Handshake Ceremony
-    print("  [21/22] Handshake Ceremony Protocol")
+    print("  [21/24] Handshake Ceremony Protocol")
     story += sec_handshake_ceremony(S)
 
     # 20. Ops Handbook
@@ -2203,6 +2221,14 @@ def build_pdf():
         onFirstPage=_header_footer_kore,
         onLaterPages=_header_footer_kore,
     )
+
+    # Clean up temporary blackscreen PNGs
+    for png in _BLACKSCREEN_PNGS:
+        try:
+            os.remove(png)
+        except OSError:
+            pass
+    _BLACKSCREEN_PNGS.clear()
 
     file_size = os.path.getsize(output_path)
     print(f"\n{'='*80}")
