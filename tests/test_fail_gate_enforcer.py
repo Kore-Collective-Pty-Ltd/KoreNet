@@ -1,6 +1,7 @@
 """Tests for FailGateEnforcer -- regex scanning, category classification,
 module resolution, and fail-closed error handling."""
 
+import re
 from unittest.mock import MagicMock, patch
 
 from korenet_infrastructure.sovereign.fail_gate_enforcer import (
@@ -35,12 +36,14 @@ def test_all_categories_are_known():
 
 class TestBuildPatternRegex:
     def setup_method(self):
-        # Reset cached regex so each test gets a fresh compile
-        FailGateEnforcer._BANNED_RE = None
-        self.regex = FailGateEnforcer._build_pattern_regex()
+        self.regex = FailGateEnforcer._BANNED_RE
 
     def test_stub_matches_standalone(self):
         assert self.regex.search("this is a stub function")
+
+    def test_stub_capitalised_matches(self):
+        """Case-insensitive: 'Stub' should match."""
+        assert self.regex.search("this is a Stub function")
 
     def test_stub_does_not_match_inside_word(self):
         """'no_stubs' should NOT trigger 'stub' -- word boundary required."""
@@ -63,11 +66,24 @@ class TestBuildPatternRegex:
     def test_todo_matches(self):
         assert self.regex.search("# TODO: clean up later")
 
+    def test_todo_lowercase_matches(self):
+        """Case-insensitive: 'todo' should match just like 'TODO'."""
+        assert self.regex.search("# todo: clean up later")
+
+    def test_todo_mixed_case_matches(self):
+        assert self.regex.search("# Todo: clean up later")
+
     def test_fixme_matches(self):
         assert self.regex.search("# FIXME: broken edge case")
 
+    def test_fixme_lowercase_matches(self):
+        assert self.regex.search("# fixme: broken edge case")
+
     def test_mock_matches_standalone(self):
         assert self.regex.search("use mock data")
+
+    def test_mock_capitalised_matches(self):
+        assert self.regex.search("use Mock data")
 
     def test_mock_does_not_match_inside_word(self):
         assert self.regex.search("hammock") is None
@@ -84,6 +100,13 @@ class TestBuildPatternRegex:
     def test_hack_matches(self):
         assert self.regex.search("# HACK: workaround for now")
 
+    def test_hack_lowercase_matches(self):
+        assert self.regex.search("# hack: workaround for now")
+
+    def test_regex_is_eagerly_compiled(self):
+        """_BANNED_RE must be a compiled Pattern, not None (eager init)."""
+        assert isinstance(FailGateEnforcer._BANNED_RE, re.Pattern)
+
     def test_clean_line_no_match(self):
         assert self.regex.search("result = compute(x, y)") is None
 
@@ -95,7 +118,6 @@ class TestBuildPatternRegex:
 
 class TestScanSource:
     def setup_method(self):
-        FailGateEnforcer._BANNED_RE = None
         self.enforcer = FailGateEnforcer()
 
     def test_clean_source_passes(self):
@@ -115,6 +137,13 @@ class TestScanSource:
 
     def test_placeholder_counted_correctly(self):
         source = "# TODO: finish this\n# FIXME: broken\n"
+        result = self.enforcer._scan_source(source)
+        assert result.passed is False
+        assert result.placeholders_found == 2
+
+    def test_placeholder_lowercase_counted(self):
+        """Case-insensitive: 'todo' and 'fixme' should be counted as placeholders."""
+        source = "# todo: finish this\n# fixme: broken\n"
         result = self.enforcer._scan_source(source)
         assert result.passed is False
         assert result.placeholders_found == 2
@@ -150,7 +179,6 @@ class TestScanSource:
 
 class TestValidateModule:
     def setup_method(self):
-        FailGateEnforcer._BANNED_RE = None
         self.enforcer = FailGateEnforcer()
 
     def test_nonexistent_module_returns_import_failed(self):
