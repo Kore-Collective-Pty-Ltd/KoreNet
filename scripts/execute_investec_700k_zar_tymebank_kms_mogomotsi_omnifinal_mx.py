@@ -757,7 +757,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
             False,
         ),
         (
-            f"{api_base}/api/orchestration/resync",
+            f"{api_base}/api/v1/orchestration/resync",
             "sovereign",
             False,
         ),
@@ -868,7 +868,7 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     headers, body = make_api_headers_and_body(
         kore_id, omnifinal_payload, "omnifinal-state", skip_lick=False
     )
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/resync"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/orchestration/resync"
 
     try:
         logger.info("Sending OmniFinal State request to production API...")
@@ -949,7 +949,7 @@ def execute_mx_message_dispatch(
         kore_id, dispatch_payload, "mx-universal", skip_lick=False
     )
     headers["X-MX-Message-Id"] = mx_message_id
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/resync"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/orchestration/resync"
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
@@ -1080,7 +1080,7 @@ def execute_universal_settlement(
             False,
         ),
         (
-            f"{api_base}/api/orchestration/resync",
+            f"{api_base}/api/v1/orchestration/resync",
             "sovereign",
             False,
         ),
@@ -1742,7 +1742,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
         ),
         (f"{api_base}/api/v1/kip/resync", "sovereign", False),
         (
-            f"{api_base}/api/orchestration/resync",
+            f"{api_base}/api/v1/orchestration/resync",
             "omega-ultra",
             False,
         ),
@@ -1913,7 +1913,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
             "sovereign",
             False,
         ),
-        (f"{api_base}/api/orchestration/resync", "universal", False),
+        (f"{api_base}/api/v1/orchestration/resync", "universal", False),
     ]
 
     last_error = ""
