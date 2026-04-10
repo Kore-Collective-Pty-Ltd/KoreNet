@@ -59,8 +59,8 @@ resources:
     cpu: 2000m
     memory: 4Gi
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 100m
+    memory: 256Mi
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -200,6 +200,8 @@ env:
 secrets:
   enabled: true
   keyVaultName: koreconfigsa
+  managedIdentityClientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   secretProviderClass: koreone-card-issuance-secrets
   secrets:
   - secretName: JWT__SecretKey
