@@ -156,12 +156,6 @@ def main() -> None:
     print("PHASE 6: ALL REMAINING ORCHESTRATORS \u2014 EXECUTE")
     print(SECTION)
 
-    from korenet_infrastructure.sovereign.production_activation_launcher import (
-        ProductionActivationLauncher,
-    )
-
-    pal = ProductionActivationLauncher()
-    pal_result = pal.launch()
     phase6_expected = {
         "SOVEREIGN_PRODUCTION_LIVE",
         "QUANTUM_SOVEREIGN_LIVE",
@@ -179,7 +173,7 @@ def main() -> None:
     def _check_p6(name: str, result: dict[str, object]) -> None:
         status = result.get("status", "UNKNOWN")
         print(f"{name}: {status}")
-        if status not in phase6_expected and "FAILED" in str(status).upper():
+        if status not in phase6_expected:
             errors.append(f"{name}: {status}")
 
     from korenet_infrastructure.sovereign.production_activation_launcher import (
@@ -216,10 +210,13 @@ def main() -> None:
     auv.reconcile_nostros()
     auv.activate_perpetual_sync()
     auv_dash = auv.get_dashboard()
+    auv_sync = auv_dash.get("perpetual_sync_active", False)
     print(
-        f"AccountUnityViewOrchestrator: {auv_dash['total_banks']} banks, "
-        f"perpetual_sync={auv_dash['perpetual_sync_active']}"
+        f"AccountUnityViewOrchestrator: {auv_dash.get('total_banks', 0)} banks, "
+        f"perpetual_sync={auv_sync}"
     )
+    if not auv_sync:
+        errors.append("AccountUnityViewOrchestrator: perpetual_sync not active")
 
     from korenet_infrastructure.sovereign.sync_rails_uetr_uv_orchestrator import (
         SyncRailsUETRUVOrchestrator,
@@ -245,10 +242,14 @@ def main() -> None:
     ctr.create_corridor("INVESTEC", "STANDARD_BANK", region="SOUTH_AFRICA")
     ctr_act = ctr.activate_all_corridors()
     ctr_dash = ctr.get_dashboard()
+    ctr_activated = ctr_act.get("corridors_activated", 0)
+    ctr_total = ctr_dash.get("total_corridors", 0)
     print(
-        f"CorridorToggleRailOrchestrator: {ctr_dash['total_corridors']} corridors, "
-        f"{ctr_act['corridors_activated']} activated"
+        f"CorridorToggleRailOrchestrator: {ctr_total} corridors, "
+        f"{ctr_activated} activated"
     )
+    if ctr_total == 0:
+        errors.append("CorridorToggleRailOrchestrator: no corridors created")
 
     from korenet_infrastructure.sovereign.investec_node_vault_setup_orchestrator import (
         InvestecNodeVaultSetupOrchestrator,
