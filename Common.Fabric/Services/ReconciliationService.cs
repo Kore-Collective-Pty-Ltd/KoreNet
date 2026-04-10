@@ -314,7 +314,7 @@ namespace Common.Fabric.Services
                 requestMessage.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 AddLickHeaders(requestMessage, json);
 
-                var response = await _httpClient.SendAsync(requestMessage);
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -349,7 +349,7 @@ namespace Common.Fabric.Services
                     $"{settlementEndpoint}/verify?transactionId={Uri.EscapeDataString(transaction.Id)}&amount={transaction.Amount.ToString(CultureInfo.InvariantCulture)}&currency={Uri.EscapeDataString(transaction.Currency)}");
                 AddLickHeaders(requestMessage, transaction.Id);
 
-                var response = await _httpClient.SendAsync(requestMessage);
+                using var response = await _httpClient.SendAsync(requestMessage);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -384,7 +384,7 @@ namespace Common.Fabric.Services
                     HttpMethod.Get, $"{fabricEndpoint}/reconciliation/unreconciled?category={Uri.EscapeDataString(category)}");
                 AddLickHeaders(requestMessage, category);
 
-                var response = await _httpClient.SendAsync(requestMessage);
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -418,7 +418,7 @@ namespace Common.Fabric.Services
                     HttpMethod.Get, $"{fabricEndpoint}/ledger/book-balance?vaultId={Uri.EscapeDataString(vaultId)}&asOfDate={asOfDate:O}");
                 AddLickHeaders(requestMessage, vaultId);
 
-                var response = await _httpClient.SendAsync(requestMessage);
+                using var response = await _httpClient.SendAsync(requestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
