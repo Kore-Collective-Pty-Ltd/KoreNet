@@ -1,4 +1,4 @@
-# Import :77.7.7 as :7.7.7 for all repos that only have 77.7.7
+# Import :7.7.7 as :7.7.7 for all repos that only have 7.7.7
 $repos = @(
     "accounts-orchestrator",
     "apikoremesh",
@@ -64,7 +64,7 @@ $repos = @(
 
 $ok = 0; $fail = 0
 foreach ($repo in $repos) {
-    $src = "korenetsacr.azurecr.io/${repo}:77.7.7"
+    $src = "korenetsacr.azurecr.io/${repo}:7.7.7"
     $dst = "${repo}:7.7.7"
     Write-Host "Importing $src -> $dst ..."
     $result = az acr import --name korenetsacr --source $src --image $dst --force 2>&1

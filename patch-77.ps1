@@ -14,7 +14,7 @@ foreach ($deploy in $deployments.items) {
     for ($i = 0; $i -lt $containers.Count; $i++) {
         $img = $containers[$i].image
         if ($img -match ':(77\.7\.11|7\.7\.7)$') {
-            $newImg = $img -replace ':(77\.7\.11|7\.7\.7)$', ':77.7.7'
+            $newImg = $img -replace ':(77\.7\.11|7\.7\.7)$', ':7.7.7'
             $patch = "[{`"op`":`"replace`",`"path`":`"/spec/template/spec/containers/$i/image`",`"value`":`"$newImg`"}]"
             $result = kubectl patch deployment $name -n $Namespace --context akskoreneet-admin --type=json -p $patch 2>&1
             if ($LASTEXITCODE -eq 0) {
