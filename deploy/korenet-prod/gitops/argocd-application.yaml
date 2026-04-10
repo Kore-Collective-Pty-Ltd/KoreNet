@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: korenet
+spec:
+  destination:
+    namespace: korenet
+    server: https://kubernetes.default.svc
+  source:
+    repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+    targetRevision: feat/korenet-prod-umbrella-orchestrator
+    path: charts/korenet-umbrella
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
