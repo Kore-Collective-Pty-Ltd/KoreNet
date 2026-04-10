@@ -238,7 +238,9 @@ class ComprehensiveRealGenesisOrchestrator:
         return result
 
     def _all_passed(self) -> bool:
-        return all(r.status == "COMPLETED" for r in self.phase_results)
+        return bool(self.phase_results) and all(
+            r.status == "COMPLETED" for r in self.phase_results
+        )
 
     def run_pre_genesis(self) -> Dict[str, Any]:
         """Run all pre-genesis validation phases."""
