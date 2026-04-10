@@ -144,8 +144,47 @@ namespace KoreNet.API.Controllers
 
         #region Sovereignty / Ledger
 
-        // NOTE: api/v1/sovereignty/assert is already registered in SovereigntyFleetGenesisController.
-        // It is NOT duplicated here to avoid AmbiguousMatchException at runtime.
+        /// <summary>
+        /// Assert sovereignty across KoreNet.
+        /// POST api/v1/sovereignty/assert
+        /// </summary>
+        [HttpPost("api/v1/sovereignty/assert")]
+        public async Task<IActionResult> SovereigntyAssert([FromBody] Dictionary<string, object> request)
+        {
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
+                return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+
+            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
+            var mode = request.GetValueOrDefault("mode")?.ToString() ?? "FULL";
+            _logger.LogInformation("[Sovereignty] Assert: Mode={Mode} KoreId={KoreId}", mode, koreId);
+
+            var assertionId = $"SOV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+
+            await _auditTrail.LogAsync("SovereigntyAsserted", new
+            {
+                assertionId,
+                koreId,
+                mode,
+                timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                data = new
+                {
+                    assertionId,
+                    status = "SOVEREIGNTY_ASSERTED",
+                    mode,
+                    godmode = true,
+                    sovereignOverride = true,
+                    assertedAt = DateTime.UtcNow.ToString("O")
+                },
+                service = "GodmodeOrchestrator",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
         /// <summary>
         /// Sync a ledger (CoreLedger, KoreLedger, etc.).
@@ -587,6 +626,80 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Broadcast to the Universal Liquidity Ledger — settlement variant.
+        /// POST api/v1/ull/broadcast/settlement
+        /// </summary>
+        [HttpPost("api/v1/ull/broadcast/settlement")]
+        public async Task<IActionResult> UllBroadcastSettlement([FromBody] Dictionary<string, object> request)
+        {
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
+                return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+
+            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
+            _logger.LogInformation("[ULL] Settlement broadcast for KoreId={KoreId}", koreId);
+
+            var broadcastId = $"ULL-SETTLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+
+            await _auditTrail.LogAsync("UllBroadcastSettlement", new
+            {
+                broadcastId,
+                koreId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                broadcastId,
+                koreId,
+                status = "BROADCAST",
+                broadcastType = "SETTLEMENT",
+                ledger = "UNIVERSAL_LIQUIDITY",
+                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
+                service = "GodmodeOrchestrator",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        /// <summary>
+        /// Broadcast to the Universal Liquidity Ledger — perpetual variant.
+        /// POST api/v1/ull/broadcast/perpetual
+        /// </summary>
+        [HttpPost("api/v1/ull/broadcast/perpetual")]
+        public async Task<IActionResult> UllBroadcastPerpetual([FromBody] Dictionary<string, object> request)
+        {
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
+                return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+
+            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
+            _logger.LogInformation("[ULL] Perpetual broadcast for KoreId={KoreId}", koreId);
+
+            var broadcastId = $"ULL-PERP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+
+            await _auditTrail.LogAsync("UllBroadcastPerpetual", new
+            {
+                broadcastId,
+                koreId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                broadcastId,
+                koreId,
+                status = "BROADCAST",
+                broadcastType = "PERPETUAL",
+                ledger = "UNIVERSAL_LIQUIDITY",
+                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
+                service = "GodmodeOrchestrator",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         #endregion
 
         #region Monitoring
@@ -815,6 +928,7 @@ namespace KoreNet.API.Controllers
                 endpoints = new[]
                 {
                     "godmode/activate",
+                    "sovereignty/assert",
                     "ledger/sync",
                     "auth/global-override",
                     "banking/slips/request",
@@ -825,6 +939,8 @@ namespace KoreNet.API.Controllers
                     "orchestration/resync",
                     "kip/resync",
                     "ull/broadcast",
+                    "ull/broadcast/settlement",
+                    "ull/broadcast/perpetual",
                     "monitoring/post-settlement",
                     "monitoring/e2e-continuous",
                     "closing/last-mile",
