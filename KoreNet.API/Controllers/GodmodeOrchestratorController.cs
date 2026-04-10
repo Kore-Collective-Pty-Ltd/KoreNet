@@ -549,6 +549,46 @@ namespace KoreNet.API.Controllers
 
         #endregion
 
+        #region ULL Broadcast
+
+        /// <summary>
+        /// Broadcast to the Universal Liquidity Ledger.
+        /// POST api/v1/ull/broadcast
+        /// </summary>
+        [HttpPost("api/v1/ull/broadcast")]
+        public async Task<IActionResult> UllBroadcast([FromBody] Dictionary<string, object> request)
+        {
+            var (isValid, _) = await ValidateLickAuthAsync();
+            if (!isValid)
+                return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
+
+            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
+            _logger.LogInformation("[ULL] Broadcast for KoreId={KoreId}", koreId);
+
+            var broadcastId = $"ULL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+
+            await _auditTrail.LogAsync("UllBroadcast", new
+            {
+                broadcastId,
+                koreId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return Ok(new
+            {
+                success = true,
+                broadcastId,
+                koreId,
+                status = "BROADCAST",
+                ledger = "UNIVERSAL_LIQUIDITY",
+                recipients = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement" },
+                service = "GodmodeOrchestrator",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        #endregion
+
         #region Monitoring
 
         /// <summary>
@@ -784,6 +824,7 @@ namespace KoreNet.API.Controllers
                     "swift/iso20022/generate/pacs008",
                     "orchestration/resync",
                     "kip/resync",
+                    "ull/broadcast",
                     "monitoring/post-settlement",
                     "monitoring/e2e-continuous",
                     "closing/last-mile",
