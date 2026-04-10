@@ -343,9 +343,8 @@ namespace KoreNet.API.Controllers
         /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
         // NOTE: api/v1/ull/broadcast/settlement is now handled by GodmodeOrchestratorController
-        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
-        // [HttpPost("api/v1/ull/broadcast/settlement")]
-        // [AllowAnonymous]
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -405,9 +404,8 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
         /// </summary>
         // NOTE: api/v1/ull/broadcast/perpetual is now handled by GodmodeOrchestratorController
-        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
-        // [HttpPost("api/v1/ull/broadcast/perpetual")]
-        // [AllowAnonymous]
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
