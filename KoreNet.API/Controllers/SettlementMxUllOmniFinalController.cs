@@ -343,10 +343,9 @@ namespace KoreNet.API.Controllers
         /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
         // NOTE: api/v1/ull/broadcast/settlement is now handled by GodmodeOrchestratorController
-        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
-        // [HttpPost("api/v1/ull/broadcast/settlement")]
-        // [AllowAnonymous]
-        [NonAction]
+        // with LICK HMAC authentication. Route renamed to avoid AmbiguousMatchException.
+        [HttpPost("api/v1/internal/legacy-ull-broadcast-settlement")]
+        [AllowAnonymous]
         public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -406,10 +405,9 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
         /// </summary>
         // NOTE: api/v1/ull/broadcast/perpetual is now handled by GodmodeOrchestratorController
-        // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
-        // [HttpPost("api/v1/ull/broadcast/perpetual")]
-        // [AllowAnonymous]
-        [NonAction]
+        // with LICK HMAC authentication. Route renamed to avoid AmbiguousMatchException.
+        [HttpPost("api/v1/internal/legacy-ull-broadcast-perpetual")]
+        [AllowAnonymous]
         public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
