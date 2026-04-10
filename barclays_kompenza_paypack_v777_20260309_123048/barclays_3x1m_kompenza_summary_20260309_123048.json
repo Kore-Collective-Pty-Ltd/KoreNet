@@ -8,7 +8,7 @@
     "source_bank": "Barclays Bank PLC",
     "source_iban": "GB82BARC20000012345678",
     "source_swift": "BARCGB22",
-    "pay_pack_version": "v77.7.7",
+    "pay_pack_version": "v7.7.7",
     "pages_per_pdf": 31,
     "total_pages": 93,
     "ecosystem_standard": "LOCKED"
@@ -351,7 +351,7 @@
           },
           {
             "step": 4,
-            "description": "Pay Pack generation - v77.7.7 31-page PDF created",
+            "description": "Pay Pack generation - v7.7.7 31-page PDF created",
             "status": "COMPLETED",
             "timestamp": "2026-03-09T12:30:48.994952+00:00",
             "uetr": "35D81B6D-1D52-437F-9A42-A439D9194118"
@@ -636,7 +636,7 @@
           },
           {
             "point": 16,
-            "description": "Documentation generated - Pay Pack v77.7.7 31-page PDF",
+            "description": "Documentation generated - Pay Pack v7.7.7 31-page PDF",
             "status": "CONFIRMED",
             "timestamp": "2026-03-09T12:30:48.995195+00:00",
             "uetr": "35D81B6D-1D52-437F-9A42-A439D9194118"
@@ -1070,7 +1070,7 @@
           },
           {
             "step": 4,
-            "description": "Pay Pack generation - v77.7.7 31-page PDF created",
+            "description": "Pay Pack generation - v7.7.7 31-page PDF created",
             "status": "COMPLETED",
             "timestamp": "2026-03-09T12:30:49.194465+00:00",
             "uetr": "F3FD6C73-D2C6-4AC7-863E-2DD3113FB8CE"
@@ -1355,7 +1355,7 @@
           },
           {
             "point": 16,
-            "description": "Documentation generated - Pay Pack v77.7.7 31-page PDF",
+            "description": "Documentation generated - Pay Pack v7.7.7 31-page PDF",
             "status": "CONFIRMED",
             "timestamp": "2026-03-09T12:30:49.194598+00:00",
             "uetr": "F3FD6C73-D2C6-4AC7-863E-2DD3113FB8CE"
@@ -1789,7 +1789,7 @@
           },
           {
             "step": 4,
-            "description": "Pay Pack generation - v77.7.7 31-page PDF created",
+            "description": "Pay Pack generation - v7.7.7 31-page PDF created",
             "status": "COMPLETED",
             "timestamp": "2026-03-09T12:30:49.382506+00:00",
             "uetr": "C37B3775-2E19-4335-B232-A09023CCE446"
@@ -2074,7 +2074,7 @@
           },
           {
             "point": 16,
-            "description": "Documentation generated - Pay Pack v77.7.7 31-page PDF",
+            "description": "Documentation generated - Pay Pack v7.7.7 31-page PDF",
             "status": "CONFIRMED",
             "timestamp": "2026-03-09T12:30:49.382638+00:00",
             "uetr": "C37B3775-2E19-4335-B232-A09023CCE446"

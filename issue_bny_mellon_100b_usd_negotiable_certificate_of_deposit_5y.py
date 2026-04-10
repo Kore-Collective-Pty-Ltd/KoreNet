@@ -1193,7 +1193,7 @@ class BNYMellonNCDIssuanceOrchestrator:
         story.append(Spacer(1, 10))
         story.append(Paragraph(
             f"Kore Collective Pty Ltd | Registration: {HOLDER_CONFIG['registration_number']} | "
-            "Version: 77.7.7 | Omega Ultra Sovereign Edition",
+            "Version: 7.7.7 | Omega Ultra Sovereign Edition",
             ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER)
         ))
         
@@ -1242,7 +1242,7 @@ class BNYMellonNCDIssuanceOrchestrator:
             "internal_isin": self.internal_isin,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

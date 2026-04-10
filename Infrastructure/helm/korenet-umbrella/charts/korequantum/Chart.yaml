@@ -2,8 +2,8 @@ apiVersion: v2
 name: korequantum
 description: KoreQuantum - Valuation to Liquidity Engine for Military-Sovereign Omniversal Operations
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 category: financial
 maintainers:
   - name: KoreNet Team

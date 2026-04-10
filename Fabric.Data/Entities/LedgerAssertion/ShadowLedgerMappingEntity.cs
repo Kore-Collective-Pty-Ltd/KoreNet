@@ -9,7 +9,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
     /// Shadow Ledger Mapping Entity - Tracks internal bank ledger suppression or impairment.
     /// Detects suspense accounts, AML holding buffers, internal clearing ledgers, Nostro/Vostro mirrors.
     /// 
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("shadow_ledger_mapping", Schema = "treasury")]
     [Index(nameof(LedgerTruthEventId))]

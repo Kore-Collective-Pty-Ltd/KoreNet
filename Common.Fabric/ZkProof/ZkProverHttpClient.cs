@@ -43,7 +43,7 @@ namespace Common.Fabric.ZkProof
             {
                 _httpClient.DefaultRequestHeaders.Add("X-API-Key", _apiKey);
             }
-            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "zk-snark-proof/v77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("X-KoreNet-Client", "zk-snark-proof/v7.7.7");
             _httpClient.Timeout = TimeSpan.FromMinutes(5); // ZK proofs can take time
         }
 

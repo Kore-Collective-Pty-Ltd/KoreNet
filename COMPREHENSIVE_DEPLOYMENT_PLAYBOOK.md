@@ -1,7 +1,7 @@
-# KoreNet v77.7.7 Comprehensive Deployment Playbook
+# KoreNet v7.7.7 Comprehensive Deployment Playbook
 
 ## Overview
-This playbook builds, pushes, and deploys ALL containerizable workloads in KoreNet as version 77.7.7 with complete secret management and infrastructure configuration.
+This playbook builds, pushes, and deploys ALL containerizable workloads in KoreNet as version 7.7.7 with complete secret management and infrastructure configuration.
 
 ## Prerequisites
 - Azure Service Principal credentials
@@ -32,7 +32,7 @@ Find all containerizable workloads:
 ### 3. Parallel Building (15 concurrent)
 For each discovered workload:
 1. Create Dockerfile if missing
-2. Build as `korenetsacr.azurecr.io/{name}:77.7.7`
+2. Build as `korenetsacr.azurecr.io/{name}:7.7.7`
 3. Push to ACR
 4. Add to module list
 
@@ -62,7 +62,7 @@ az keyvault secret set --vault-name koreconfigsa --name base-modules-list --valu
 For each module:
 1. Create chart under `Infrastructure/helm/korenet-umbrella/charts/{name}`
 2. Configure with:
-   - Image: `korenetsacr.azurecr.io/{name}:77.7.7`
+   - Image: `korenetsacr.azurecr.io/{name}:7.7.7`
    - Ingress: `{name}.korenet.cloud`
    - TLS secret: `wildcardcloudcert` from korenet-kv
    - gRPC/HTTP2 enabled
@@ -84,7 +84,7 @@ az keyvault certificate show --vault-name korenet-kv --name wildcardcloudcert
 # Add to Chart.yaml dependencies
 dependencies:
   - name: {module-name}
-    version: 77.7.7
+    version: 7.7.7
     repository: "file://./charts/{module-name}"
     condition: {module-name}.enabled
 
@@ -209,7 +209,7 @@ cat module-list.txt | xargs -I {} -P 15 bash -c 'process_module "{}"'
 
 ## Success Criteria
 
-✅ All images built and pushed to korenetsacr.azurecr.io:77.7.7
+✅ All images built and pushed to korenetsacr.azurecr.io:7.7.7
 ✅ All secrets in koreconfigsa Key Vault
 ✅ All secrets in AKS korenet namespace
 ✅ Module list updated in Key Vault
@@ -249,7 +249,7 @@ kubectl delete namespace korenet
 
 ## Notes
 
-- All modules use version 77.7.7
+- All modules use version 7.7.7
 - All ingresses use wildcardcloudcert wildcard certificate
 - All services support gRPC, HTTP/2, SignalR
 - All deployments have auto-scaling enabled
@@ -279,5 +279,5 @@ For issues or questions, refer to KoreNet documentation or contact the infrastru
 
 ---
 **Last Updated:** 2025-10-13
-**Version:** 77.7.7
+**Version:** 7.7.7
 **Status:** Production Ready

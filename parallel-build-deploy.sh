@@ -7,7 +7,7 @@ echo "=== KoreNet Comprehensive Parallel Build & Deploy ==="
 echo "Building and deploying 15 modules concurrently..."
 
 ACR_LOGIN_SERVER="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 
 build_and_push() {
     local MODULE=$1

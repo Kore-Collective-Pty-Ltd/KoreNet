@@ -19,7 +19,7 @@ spec:
         fsGroup: 2000
       containers:
       - name: bridge
-        image: korenetsacr.azurecr.io/korenet/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korenet/korebridge:7.7.7
         ports:
         - containerPort: 5010
         securityContext:

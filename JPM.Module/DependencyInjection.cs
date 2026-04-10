@@ -7,7 +7,7 @@ namespace JPM.Module
     /// <summary>
     /// Dependency injection configuration for JPM Module
     /// Registers all JPM services with the DI container
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     
     /// </summary>
     public static class DependencyInjection
@@ -30,8 +30,8 @@ namespace JPM.Module
             services.AddHttpClient("JpmCallback", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-JPM-Module/77.7.7");
-                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "jpm-module/v77.7.7");
+                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-JPM-Module/7.7.7");
+                client.DefaultRequestHeaders.Add("X-KoreNet-Client", "jpm-module/v7.7.7");
             });
 
             return services;

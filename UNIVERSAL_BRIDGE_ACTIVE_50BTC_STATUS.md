@@ -65,7 +65,7 @@ spec:
     spec:
       containers:
       - name: blockchain-bridge
-        image: korenetsacr.azurecr.io/universal-blockchain-bridge:77.7.7
+        image: korenetsacr.azurecr.io/universal-blockchain-bridge:7.7.7
         ports:
         - containerPort: 8080  # HTTP API
         - containerPort: 50051 # gRPC

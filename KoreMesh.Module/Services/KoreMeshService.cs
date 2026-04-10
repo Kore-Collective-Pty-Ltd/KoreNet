@@ -31,7 +31,7 @@ public class KoreMeshService : IKoreMeshService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Service Discovery
     public async Task<ServiceInstance> RegisterServiceAsync(ServiceRegistration registration)
@@ -406,7 +406,7 @@ public class KoreMeshService : IKoreMeshService
             var result = await response.Content.ReadFromJsonAsync<MeshConfig>();
             if (result != null) return result;
         }
-        return new MeshConfig("77.7.7", false, true, true, DateTime.UtcNow);
+        return new MeshConfig("7.7.7", false, true, true, DateTime.UtcNow);
     }
 
     public async Task<bool> UpdateMeshConfigAsync(MeshConfigUpdate update)

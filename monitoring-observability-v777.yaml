@@ -1,4 +1,4 @@
-# KoreNet v77.7.7 Comprehensive Monitoring and Observability
+# KoreNet v7.7.7 Comprehensive Monitoring and Observability
 # Application Insights, Log Analytics, Grafana, and Prometheus integration
 # Implements distributed tracing and performance monitoring
 
@@ -9,7 +9,7 @@ metadata:
   labels:
     name: monitoring
     app: korenet-monitoring
-    version: v77.7.7
+    version: v7.7.7
 
 ---
 apiVersion: v1
@@ -20,7 +20,7 @@ metadata:
   labels:
     app: korenet
     component: monitoring
-    version: v77.7.7
+    version: v7.7.7
 data:
   # Application Insights Configuration
   APPLICATION_INSIGHTS_CONNECTION_STRING: "InstrumentationKey=your-instrumentation-key;IngestionEndpoint=https://australiaeast-1.in.applicationinsights.azure.com/;LiveEndpoint=https://australiaeast.livediagnostics.monitor.azure.com/"
@@ -75,13 +75,13 @@ spec:
       restartPolicy: OnFailure
       containers:
       - name: appinsights-setup
-        image: mcr.microsoft.com/azure-cli:77.7.7
+        image: mcr.microsoft.com/azure-cli:7.7.7
         command: ["/bin/bash"]
         args:
         - -c
         - |
           set -e
-          echo "Setting up Application Insights for KoreNet v77.7.7..."
+          echo "Setting up Application Insights for KoreNet v7.7.7..."
           
           # Login using managed identity
           az login --identity --username $AZURE_CLIENT_ID
@@ -95,7 +95,7 @@ spec:
             --resource-group korenet-production-rg \
             --application-type web \
             --kind web \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Application Insights already exists"
           
           # Create Log Analytics Workspace
@@ -106,7 +106,7 @@ spec:
             --location australiaeast \
             --sku PerGB2018 \
             --retention-time 90 \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Log Analytics Workspace already exists"
           
           # Link Application Insights to Log Analytics
@@ -186,7 +186,7 @@ data:
       evaluation_interval: 15s
       external_labels:
         cluster: 'korenet-production'
-        version: '77.7.7'
+        version: '7.7.7'
     
     rule_files:
       - "/etc/prometheus/rules/*.yml"
@@ -372,7 +372,7 @@ data:
     {
       "dashboard": {
         "id": null,
-        "title": "KoreNet v77.7.7 Overview",
+        "title": "KoreNet v7.7.7 Overview",
         "tags": ["korenet", "production", "overview"],
         "timezone": "browser",
         "panels": [
@@ -486,7 +486,7 @@ spec:
     metadata:
       labels:
         app: korenet-telemetry-collector
-        version: v77.7.7
+        version: v7.7.7
     spec:
       serviceAccountName: korenet-workload-identity
       containers:

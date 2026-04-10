@@ -11,7 +11,7 @@ NC='\033[0m'
 echo -e "${GREEN}🐳 Building KoreNet Docker Images for Azure - API First Deployment${NC}"
 echo "==============================================================="
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 NAMESPACE="korenet"
 

@@ -69,7 +69,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<ForceReleaseResult> GenerateNoticeAsync(ForceReleaseInput input, CancellationToken ct = default)
         {
             var operationId = $"FRNE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("FRNE_V77.7.7: Generating force release notice - EventId={EventId}, Bank={Bank}", input.EventId, input.BankName);
+            _logger.LogInformation("FRNE_V7.7.7: Generating force release notice - EventId={EventId}, Bank={Bank}", input.EventId, input.BankName);
 
             try
             {
@@ -96,7 +96,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     DemandedActions = GenerateDemandedActions(config),
                     EscalationPath = config.EscalationPath,
                     LegalBasis = "Settlement Authority assertion - ACK = Settlement finality",
-                    Authority = "KORENET_SETTLEMENT_AUTHORITY_V77.7.7"
+                    Authority = "KORENET_SETTLEMENT_AUTHORITY_V7.7.7"
                 };
 
                 var notice = new SettlementAuthorityForceReleaseNoticeEntity
@@ -118,7 +118,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     NoticeContentJson = JsonSerializer.Serialize(noticeContent),
                     GeneratedAt = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "FRNE_V77.7.7"
+                    CreatedBy = "FRNE_V7.7.7"
                 };
                 notice.NoticeHash = ComputeHash($"{notice.NoticeId}|{notice.EventId}|{notice.BankName}|{DateTime.UtcNow:O}");
 
@@ -130,7 +130,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "FRNE_V77.7.7: Failed to generate force release notice");
+                _logger.LogError(ex, "FRNE_V7.7.7: Failed to generate force release notice");
                 throw;
             }
         }

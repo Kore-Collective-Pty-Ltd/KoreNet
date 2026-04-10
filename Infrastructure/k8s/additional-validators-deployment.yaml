@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -99,7 +99,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -176,7 +176,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -253,7 +253,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -330,7 +330,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -407,7 +407,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -484,7 +484,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -561,7 +561,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -638,7 +638,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -715,7 +715,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -792,7 +792,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -869,7 +869,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -946,7 +946,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1023,7 +1023,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1100,7 +1100,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1177,7 +1177,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1254,7 +1254,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1331,7 +1331,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1408,7 +1408,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1485,7 +1485,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1562,7 +1562,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1639,7 +1639,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1716,7 +1716,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1793,7 +1793,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1870,7 +1870,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -1947,7 +1947,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2024,7 +2024,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2101,7 +2101,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2178,7 +2178,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2255,7 +2255,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2332,7 +2332,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2409,7 +2409,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2486,7 +2486,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2563,7 +2563,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2640,7 +2640,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2717,7 +2717,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2794,7 +2794,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2871,7 +2871,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -2948,7 +2948,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3025,7 +3025,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3102,7 +3102,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3179,7 +3179,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3256,7 +3256,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3333,7 +3333,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3410,7 +3410,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3487,7 +3487,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3564,7 +3564,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3641,7 +3641,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3718,7 +3718,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3795,7 +3795,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3872,7 +3872,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -3949,7 +3949,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4026,7 +4026,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4103,7 +4103,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4180,7 +4180,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4257,7 +4257,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4334,7 +4334,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4411,7 +4411,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4488,7 +4488,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4565,7 +4565,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4642,7 +4642,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4719,7 +4719,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4796,7 +4796,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4873,7 +4873,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -4950,7 +4950,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5027,7 +5027,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5104,7 +5104,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5181,7 +5181,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5258,7 +5258,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5335,7 +5335,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5412,7 +5412,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5489,7 +5489,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5566,7 +5566,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5643,7 +5643,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5720,7 +5720,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5797,7 +5797,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5874,7 +5874,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -5951,7 +5951,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6028,7 +6028,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6105,7 +6105,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6182,7 +6182,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6259,7 +6259,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6336,7 +6336,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6413,7 +6413,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6490,7 +6490,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6567,7 +6567,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6644,7 +6644,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6721,7 +6721,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6798,7 +6798,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6875,7 +6875,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -6952,7 +6952,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7029,7 +7029,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7106,7 +7106,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7183,7 +7183,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7260,7 +7260,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7337,7 +7337,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7414,7 +7414,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7491,7 +7491,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7568,7 +7568,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7645,7 +7645,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7722,7 +7722,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7799,7 +7799,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7876,7 +7876,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http
@@ -7953,7 +7953,7 @@ spec:
     spec:
       containers:
       - name: validator
-        image: korenetsacr.azurecr.io/validator:77.7.7
+        image: korenetsacr.azurecr.io/validator:7.7.7
         ports:
         - containerPort: 8080
           name: http

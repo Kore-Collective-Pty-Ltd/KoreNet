@@ -373,7 +373,7 @@ In case of execution failure:
 
 ```yaml
 OMEGA_ULTRA_MODE: READ_ONLY
-OMEGA_ULTRA_VERSION: 77.7.7
+OMEGA_ULTRA_VERSION: 7.7.7
 OMEGA_ULTRA_KRPT_RETENTION: P7Y
 OMEGA_ULTRA_SIGNATURE_THRESHOLD: 4
 OMEGA_ULTRA_HIGH_VALUE_EUR: 10000000
@@ -386,7 +386,7 @@ OMEGA_ULTRA_HIGH_VALUE_USD: 10000000
 omegaUltra:
   enabled: true
   mode: READ_ONLY
-  version: "77.7.7"
+  version: "7.7.7"
   krpt:
     retentionPeriod: P7Y
     signatureThreshold: 4
@@ -432,4 +432,4 @@ omegaUltra:
 
 *Kore Collective Pty Ltd*  
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*  
-*Version 77.7.7 - GLOBALLY ACTIVATED*
+*Version 7.7.7 - GLOBALLY ACTIVATED*

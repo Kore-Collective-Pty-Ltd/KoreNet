@@ -208,7 +208,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "FlashLoan",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 enabled = true,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -311,7 +311,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "FlashLoan",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -339,7 +339,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "FlashLoan",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

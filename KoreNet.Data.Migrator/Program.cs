@@ -21,7 +21,7 @@ public class Program
         });
 
         var logger = loggerFactory.CreateLogger<Program>();
-        logger.LogInformation("KoreNet Data Migrator v77.7.7 starting...");
+        logger.LogInformation("KoreNet Data Migrator v7.7.7 starting...");
 
         var pgCs = Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
