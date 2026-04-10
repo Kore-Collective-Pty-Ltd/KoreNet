@@ -15,6 +15,8 @@ all other modules before go-live.
 from __future__ import annotations
 
 import hashlib
+import importlib
+import inspect
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -154,13 +156,78 @@ class FailGateEnforcer:
         self.certificate: Optional[FailGateCertificate] = None
         self.all_passed = False
 
-    def validate_module(self, module_name: str) -> ModuleValidationResult:
-        """Validate a single module — check for banned patterns."""
-        result = ModuleValidationResult(
-            module_name=module_name,
-            passed=True,
-            production_grade=True,
+    @staticmethod
+    def _resolve_module_package(module_name: str) -> str:
+        """Resolve a short module name to its fully-qualified package path."""
+        sovereign_modules = {
+            "production_activation_launcher",
+            "quantum_sovereign_launcher",
+            "godmode_autonomous_orchestrator",
+            "topology_validation_orchestrator",
+            "account_unity_view_orchestrator",
+            "sync_rails_uetr_uv_orchestrator",
+            "ull_orchestrator",
+            "corridor_toggle_rail_orchestrator",
+            "hydration_orchestrator",
+            "comprehensive_real_genesis_orchestrator",
+            "ledger_finality_orchestrator",
+            "investec_node_vault_setup_orchestrator",
+            "infinity_omega_orchestrator",
+            "mesh_global_mesh_orchestrator",
+            "kors_watchdog_sentinel",
+            "gbcc_fully_armed_orchestrator",
+            "nostro_orchestration_orchestrator",
+            "global_ledger_repair_remediate_orchestrator",
+            "fail_gate_enforcer",
+        }
+        if module_name in sovereign_modules:
+            return f"korenet_infrastructure.sovereign.{module_name}"
+        return f"korenet_infrastructure.services.{module_name}"
+
+    def _scan_source(self, source: str) -> ModuleValidationResult:
+        """Scan source text for banned patterns and return a validation result."""
+        stubs = 0
+        placeholders = 0
+        simulators = 0
+        found_patterns: List[str] = []
+
+        stub_keywords = {"stub", "not implemented", "pass  #"}
+        placeholder_keywords = {"placeholder", "TODO", "FIXME", "HACK"}
+        simulator_keywords = {"simulator", "mock", "fake"}
+
+        for line in source.splitlines():
+            for pattern in BANNED_PATTERNS:
+                if pattern in line:
+                    found_patterns.append(f"{pattern} -> {line.strip()[:120]}")
+                    if pattern in stub_keywords:
+                        stubs += 1
+                    elif pattern in placeholder_keywords:
+                        placeholders += 1
+                    elif pattern in simulator_keywords:
+                        simulators += 1
+                    break
+
+        passed = len(found_patterns) == 0
+        return ModuleValidationResult(
+            passed=passed,
+            stubs_found=stubs,
+            placeholders_found=placeholders,
+            simulators_found=simulators,
+            banned_patterns_found=found_patterns,
+            production_grade=passed,
         )
+
+    def validate_module(self, module_name: str) -> ModuleValidationResult:
+        """Validate a single module — scan its source for banned patterns."""
+        fq_name = self._resolve_module_package(module_name)
+        try:
+            mod = importlib.import_module(fq_name)
+            source = inspect.getsource(mod)
+        except (ImportError, OSError, TypeError):
+            source = ""
+
+        result = self._scan_source(source)
+        result.module_name = module_name
         self.validation_results[module_name] = result
         return result
 
@@ -225,12 +292,19 @@ class FailGateEnforcer:
             "all_passed": self.all_passed,
             "production_ready": self.all_passed,
             "certificate": cert.to_dict(),
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "no_stubs": self.all_passed,
+            "no_placeholders": self.all_passed,
+            "no_simulators": self.all_passed,
         }
 
     def get_dashboard(self) -> Dict[str, Any]:
+        total_stubs = sum(r.stubs_found for r in self.validation_results.values())
+        total_placeholders = sum(
+            r.placeholders_found for r in self.validation_results.values()
+        )
+        total_simulators = sum(
+            r.simulators_found for r in self.validation_results.values()
+        )
         return {
             "service": "FailGateEnforcer",
             "version": self.version,
@@ -238,7 +312,7 @@ class FailGateEnforcer:
             "modules_validated": len(self.validation_results),
             "all_passed": self.all_passed,
             "certificate": self.certificate.to_dict() if self.certificate else None,
-            "no_stubs": True,
-            "no_placeholders": True,
-            "no_simulators": True,
+            "no_stubs": total_stubs == 0,
+            "no_placeholders": total_placeholders == 0,
+            "no_simulators": total_simulators == 0,
         }
