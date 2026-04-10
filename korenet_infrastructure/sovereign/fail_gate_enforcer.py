@@ -57,19 +57,44 @@ ALL_MODULES = [
 # Single source of truth: each banned pattern mapped to its category.
 # Adding a pattern here automatically includes it in the regex and in
 # the per-category counters (stubs_found / placeholders_found / simulators_found).
+# Keys MUST be lowercase so that case-insensitive regex matches can be
+# looked up directly via ``matched_text.lower()``.
 BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
     "stub": "stubs",
     "not implemented": "stubs",
     "pass  #": "stubs",
     "placeholder": "placeholders",
-    "TODO": "placeholders",
-    "FIXME": "placeholders",
-    "HACK": "placeholders",
+    "todo": "placeholders",
+    "fixme": "placeholders",
+    "hack": "placeholders",
     "simulator": "simulators",
     "mock": "simulators",
     "fake": "simulators",
 }
+assert all(
+    k == k.lower() for k in BANNED_PATTERN_CATEGORIES
+), "BANNED_PATTERN_CATEGORIES keys must be lowercase for matched_text.lower() lookup"
 BANNED_PATTERNS: List[str] = list(BANNED_PATTERN_CATEGORIES)
+
+
+def _build_pattern_regex() -> re.Pattern[str]:
+    """Build a compiled regex that matches banned patterns at word boundaries.
+
+    Word boundaries are applied conditionally: ``\\b`` is only added on the
+    side of the pattern where the boundary character is a word character
+    (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
+    like ``"pass  #"`` remain matchable.
+
+    The regex is compiled with ``re.IGNORECASE`` so that variants like
+    ``todo``, ``Todo``, ``Stub``, and ``Mock`` are all detected.
+    """
+    parts: List[str] = []
+    for pat in BANNED_PATTERNS:
+        escaped = re.escape(pat)
+        left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
+        right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
+        parts.append(f"{left}{escaped}{right}")
+    return re.compile("|".join(parts), re.IGNORECASE)
 
 
 def _utcnow() -> str:
@@ -173,30 +198,10 @@ class FailGateEnforcer:
             return f"korenet_infrastructure.sovereign.{module_name}"
         return f"korenet_infrastructure.services.{module_name}"
 
-    @staticmethod
-    def _build_pattern_regex() -> re.Pattern[str]:
-        """Build a compiled regex that matches banned patterns at word boundaries.
-
-        Word boundaries are applied conditionally: ``\b`` is only added on the
-        side of the pattern where the boundary character is a word character
-        (``[a-zA-Z0-9_]``).  This ensures patterns ending with non-word chars
-        like ``"pass  #"`` remain matchable.
-        """
-        parts: List[str] = []
-        for pat in BANNED_PATTERNS:
-            escaped = re.escape(pat)
-            left = r"\b" if pat[0].isalnum() or pat[0] == "_" else ""
-            right = r"\b" if pat[-1].isalnum() or pat[-1] == "_" else ""
-            parts.append(f"{left}{escaped}{right}")
-        return re.compile("|".join(parts))
-
-    _BANNED_RE: re.Pattern[str] | None = None
-
-    @classmethod
-    def _get_banned_re(cls) -> re.Pattern[str]:
-        if cls._BANNED_RE is None:
-            cls._BANNED_RE = cls._build_pattern_regex()
-        return cls._BANNED_RE
+    # Eagerly compiled at class-body evaluation time so there is no lazy
+    # initialisation race when multiple threads call ``_scan_source``
+    # concurrently.  The result is an immutable ``re.Pattern``.
+    _BANNED_RE: re.Pattern[str] = _build_pattern_regex()
 
     def _scan_source(self, source: str) -> ModuleValidationResult:
         """Scan source text for banned patterns and return a validation result."""
@@ -205,13 +210,13 @@ class FailGateEnforcer:
         simulators = 0
         found_patterns: List[str] = []
 
-        banned_re = self._get_banned_re()
+        banned_re = self._BANNED_RE
 
         for line in source.splitlines():
             for match in banned_re.finditer(line):
                 matched_text = match.group()
                 found_patterns.append(f"{matched_text} -> {line.strip()[:120]}")
-                category = BANNED_PATTERN_CATEGORIES.get(matched_text)
+                category = BANNED_PATTERN_CATEGORIES.get(matched_text.lower())
                 if category == "stubs":
                     stubs += 1
                 elif category == "placeholders":
