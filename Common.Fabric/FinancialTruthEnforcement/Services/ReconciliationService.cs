@@ -270,7 +270,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/reconciliation/breaks/open");
             AddLickHeaders(request, "open-breaks");
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -304,7 +304,7 @@ public class ReconciliationService : IReconciliationService
             request.Content = new StringContent(payload, Encoding.UTF8, "application/json");
             AddLickHeaders(request, payload);
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
 
             if (response.IsSuccessStatusCode)
             {
@@ -338,7 +338,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/reconciliation/truth-status");
             AddLickHeaders(request, "truth-status");
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -381,7 +381,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/ledger/balance?ledgerId={Uri.EscapeDataString(sourceId)}");
             AddLickHeaders(request, sourceId);
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -407,7 +407,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/ledger/balance?ledgerId={Uri.EscapeDataString(targetId)}");
             AddLickHeaders(request, targetId);
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -433,7 +433,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/ledger/items?ledgerId={Uri.EscapeDataString(sourceId)}");
             AddLickHeaders(request, sourceId);
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
@@ -459,7 +459,7 @@ public class ReconciliationService : IReconciliationService
                 $"{FabricEndpoint}/ledger/items?ledgerId={Uri.EscapeDataString(targetId)}");
             AddLickHeaders(request, targetId);
 
-            var response = await _httpClient.SendAsync(request, ct);
+            using var response = await _httpClient.SendAsync(request, ct);
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync(ct);
