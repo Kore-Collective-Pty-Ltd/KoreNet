@@ -5,13 +5,13 @@ metadata:
   namespace: default
   labels:
     app: sustainable-gold-tourism
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.yaml: |
     
     service:
       name: "Sustainable Gold & Gold Tourism Platform"
-      version: "77.7.7"
+      version: "7.7.7"
       description: "End-to-end gold experience journey from mine to market"
       
     ethical_mining:

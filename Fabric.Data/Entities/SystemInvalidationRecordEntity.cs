@@ -10,7 +10,7 @@ namespace Fabric.Data.Entities
     /// References the original SCC certificateId and finalConfirmationHash.
     /// 
     /// This entity is IMMUTABLE and APPEND-ONLY - no update/delete operations are permitted.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("system_invalidation_records")]
     public class SystemInvalidationRecordEntity

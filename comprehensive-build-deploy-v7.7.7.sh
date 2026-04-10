@@ -4,7 +4,7 @@ set -e
 echo "🚀 KoreNet Comprehensive v7.7.7 Deployment"
 echo "==========================================="
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 NAMESPACE="korenet"
 MAX_PARALLEL=15

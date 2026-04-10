@@ -37,4 +37,4 @@ Infrastructure/helm/korenet-umbrella/charts/korevalues
 Infrastructure/helm/korenet-umbrella/charts/paylockx-monitor
 Infrastructure/helm/korenet-umbrella/charts/smartcontract
 Infrastructure/helm/korenet-umbrella/charts/unify
->>>>>>> origin/release/77.7.7-20250921015126
+>>>>>>> origin/release/7.7.7-20250921015126

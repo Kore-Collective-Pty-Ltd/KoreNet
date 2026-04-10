@@ -1,5 +1,5 @@
 // SurvivableFinancialOSController.cs
-// Version 77.7.7 - Survivable Financial Operating System API
+// Version 7.7.7 - Survivable Financial Operating System API
 // KoreNet is the SINGLE SOURCE OF TRUTH for all financial data
 
 using System;
@@ -232,7 +232,7 @@ public class ControlledDegradationRequest
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "SurvivableFinancialOS", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "SurvivableFinancialOS", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
     /// <summary>
     /// Readiness.

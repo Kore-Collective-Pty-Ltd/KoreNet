@@ -13,7 +13,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// Posting Instruction Generator Interface
     /// Generates structured PostingInstruction objects from certificates.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IPostingInstructionGenerator
     {

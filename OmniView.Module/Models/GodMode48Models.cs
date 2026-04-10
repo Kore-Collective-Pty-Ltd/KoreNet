@@ -6,7 +6,7 @@ namespace OmniView.Module.Models
     /// <summary>
     /// OmniVision GodMode 48 Models - Omega Celestial Sovereign Quantum Edition
     /// Comprehensive 48-hour visibility with all UV and LICK variants.
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// </summary>
 
     #region Enums

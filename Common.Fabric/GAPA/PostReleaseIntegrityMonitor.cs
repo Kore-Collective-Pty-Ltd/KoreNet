@@ -15,7 +15,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// POST_RELEASE_INTEGRITY_MONITOR - Watchdog for monitoring released transactions.
     /// Detects anomalies and regressions after GAPA release operations.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IPostReleaseIntegrityMonitor
     {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Ledger Service - Version 77.7.7
+    /// Ledger Service - Version 7.7.7
     /// Handles ledger operations with immutability constraints.
     /// No rollback. Only append.
     /// </summary>

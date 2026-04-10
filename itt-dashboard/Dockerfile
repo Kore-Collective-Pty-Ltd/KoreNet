@@ -1,5 +1,5 @@
 FROM nginx:alpine
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 
 # Copy the dashboard HTML files
 COPY ../itt_dashboard.html /usr/share/nginx/html/index.html

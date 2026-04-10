@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK V77.7.7 - Jungjuruti Logistics PTY LTD
+PAY PACK V7.7.7 - Jungjuruti Logistics PTY LTD
 Sender Branded (Investec) - 4B ZAR T+0 SAMOS RTGS
 Comprehensive 22-page financial documentation
 """
@@ -64,7 +64,7 @@ TX_JUNGJURUTI = {
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("PAY PACK V77.7.7 - JUNGJURUTI LOGISTICS PTY LTD")
+    print("PAY PACK V7.7.7 - JUNGJURUTI LOGISTICS PTY LTD")
     print("Investec Sender Branding - Locked In")
     print("=" * 80)
 
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     new_path = output_dir / new_name
     os.rename(output_path, new_path)
 
-    print(f"\nPay Pack v77.7.7 Generated: {new_path}")
+    print(f"\nPay Pack v7.7.7 Generated: {new_path}")
     print(f"Pages: 22 (Locked-In Template)")
     print(f"Sender Branding: Investec Bank Limited (#003366)")
     print(f"Beneficiary: JUNGJURUTI LOGISTICS PTY LTD (ABSAZAJJ)")

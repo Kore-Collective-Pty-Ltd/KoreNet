@@ -7,7 +7,7 @@ namespace KoreNet.SAPaymentVisibility.Module.Telemetry;
 public sealed class SAVisibilityTelemetry
 {
     public static readonly string ServiceName = "sa-payment-visibility";
-    public static readonly string ServiceVersion = "77.7.7";
+    public static readonly string ServiceVersion = "7.7.7";
     public static readonly ActivitySource ActivitySource = new(ServiceName, ServiceVersion);
 
     private readonly Meter _meter;

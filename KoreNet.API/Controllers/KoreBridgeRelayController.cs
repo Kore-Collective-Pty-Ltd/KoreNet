@@ -169,7 +169,7 @@ public class KoreBridgeRelayController : ControllerBase
         {
             status = "healthy",
             module = "KoreBridge Relay",
-            version = "77.7.7",
+            version = "7.7.7",
             state = "omega-celestial-sovereign",
             lickVariants = AllLickVariants.Length,
             uvVariants = AllUvVariants.Length,
@@ -589,7 +589,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "KoreBridgeRelay", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "KoreBridgeRelay", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Readiness.
@@ -601,7 +601,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreBridgeRelay", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreBridgeRelay", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Metrics.
@@ -613,7 +613,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.

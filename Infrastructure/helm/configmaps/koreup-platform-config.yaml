@@ -5,10 +5,10 @@ metadata:
   namespace: korenet
   labels:
     app: koreup-platform
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.yaml: |
-    version: "77.7.7"
+    version: "7.7.7"
     program_name: "KoreUp - Social & Economic Empowerment Platform"
     description: "Integrated platform connecting UBI, medical, education, and community development"
     

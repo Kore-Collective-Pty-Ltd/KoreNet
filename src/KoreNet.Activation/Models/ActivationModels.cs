@@ -4,7 +4,7 @@ namespace KoreNet.Activation.Models;
 
 /// <summary>
 /// Phase 2: Activation State Machine
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// State transitions: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
 /// Posting only allowed in ACTIVE state

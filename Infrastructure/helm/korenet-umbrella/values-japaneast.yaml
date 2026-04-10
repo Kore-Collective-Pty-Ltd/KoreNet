@@ -1,7 +1,7 @@
 global:
   environment: "production"
   region: "japaneast"
-  imageTag: "77.7.7"
+  imageTag: "7.7.7"
 
 ingress:
   enabled: true

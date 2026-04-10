@@ -8,7 +8,7 @@ public class OmegaPortalOptions
     public const string SectionName = "OmegaPortal";
     
     public string Title { get; set; } = "Omega Omega Prime Infinity++ Portal";
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public bool EnableCinematicMode { get; set; } = true;
     public bool EnableRoleSelector { get; set; } = true;
     public string DefaultRole { get; set; } = "Admin";

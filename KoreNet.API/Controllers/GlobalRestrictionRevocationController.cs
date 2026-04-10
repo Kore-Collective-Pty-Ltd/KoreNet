@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
                         Actor = request.Actor,
                         ActorRole = request.ActorRole ?? "superadmin",
                         RevocationReason = request.RevocationReason,
-                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
+                        Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                         ForceRevocation = request.ForceRevocation,
                         BypassGbccValidation = request.BypassGbccValidation
                     },
@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
                         Actor = "AutoScheduler",
                         ActorRole = "superadmin",
                         RevocationReason = "Scheduled global revocation",
-                        Authorization = "MASTER_PROMPT_REV_77.7.7",
+                        Authorization = "MASTER_PROMPT_REV_7.7.7",
                         ForceRevocation = true,
                         BypassGbccValidation = true
                     },
@@ -161,7 +161,7 @@ namespace KoreNet.API.Controllers
                     Actor = request.Actor,
                     ActorRole = request.ActorRole ?? "superadmin",
                     RevocationReason = request.RevocationReason ?? $"Blanket revocation of {restrictionType}",
-                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_77.7.7",
+                    Authorization = request.Authorization ?? "MASTER_PROMPT_REV_7.7.7",
                     ForceRevocation = true,
                     BypassGbccValidation = true
                 };
@@ -216,7 +216,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocationOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow
             });
@@ -333,7 +333,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalRestrictionRevocation",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -361,7 +361,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRestrictionRevocation",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

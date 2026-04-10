@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Bulk update version from 77.7.7 to 77.7.7 across all relevant files"""
+"""Bulk update version from 7.7.7 to 7.7.7 across all relevant files"""
 import os
 import re
 from pathlib import Path
 
 ROOT = Path(r"C:\Code\KoreNet\KoreNet")
 EXCLUDE_DIRS = {'.git', '.venv', 'node_modules', 'bin', 'obj', '__pycache__', '.pytest_cache'}
-OLD_VERSION = "77.7.7"
-NEW_VERSION = "77.7.7"
+OLD_VERSION = "7.7.7"
+NEW_VERSION = "7.7.7"
 
 # File patterns to include
 PATTERNS = [

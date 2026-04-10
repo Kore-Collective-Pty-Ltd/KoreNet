@@ -5,11 +5,11 @@ metadata:
   namespace: korenet
   labels:
     app.kubernetes.io/component: infra-config
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   # Runtime environment
   ASPNETCORE_ENVIRONMENT: "Production"
-  PLATFORM_VERSION: "77.7.7"
+  PLATFORM_VERSION: "7.7.7"
 
   # Azure infrastructure
   ACR_REGISTRY: "korenetsacr.azurecr.io"

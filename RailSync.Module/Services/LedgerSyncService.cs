@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// LEDGER SYNC SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Synchronizes ledger entries across the three-way reconciliation truth:
     /// - Nostro (external bank account)

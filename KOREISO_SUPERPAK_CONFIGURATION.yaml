@@ -1,6 +1,6 @@
 
 global:
-  version: "77.7.7"
+  version: "7.7.7"
   registry: korenetsacr.azurecr.io
   namespace: default
     # Omega Ultra - GLOBALLY ACTIVATED
@@ -521,7 +521,7 @@ monitoring:
 environment:
   ASPNETCORE_ENVIRONMENT: Production
   ASPNETCORE_URLS: "http://+:8080"
-  VERSION: "77.7.7"
+  VERSION: "7.7.7"
   ENABLE_AUTO_PDF_GENERATION: "true"
   DEFAULT_BANK_TEMPLATE: "korecollective"
   INCLUDE_BLACKSCREEN: "true"
@@ -585,7 +585,7 @@ external_integrations:
     - Azure Blob Storage
 
 versioning:
-  container_version: "77.7.7"
+  container_version: "7.7.7"
   dotnet_framework: "9.0"
   no_latest_tags: true
   clean_image_names: true

@@ -21,7 +21,7 @@ variables:
   - name: ACR_NAME
     value: 'korenetsaacr'
   - name: IMAGE_TAG
-    value: '77.7.7'
+    value: '7.7.7'
 =======
 # Azure Pipelines YAML for KoreNet
 # Adjust pool, steps, and triggers as needed for your stack

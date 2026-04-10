@@ -18,7 +18,7 @@ using Common.Fabric.ULL;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// KORE NATION MASTER PROMPT SERVICE - REV 77.7.7
+    /// KORE NATION MASTER PROMPT SERVICE - REV 7.7.7
     /// EFFECTIVE DATE: 2026-01-17
     /// 
     /// THIS SERVICE IS ABSOLUTE.
@@ -29,10 +29,10 @@ namespace Common.Fabric.Services
     /// - Treasury Commander (Global & Regional): General Benjii
     /// - GBCC Authority: General Benjii
     /// - GFICH: Clearing & Truth only (NO FUNDS)
-    /// - REV 77.7.7 supersedes ALL prior revisions
+    /// - REV 7.7.7 supersedes ALL prior revisions
     /// 
     /// PHASES:
-    /// 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 77.7.7 as sole authority
+    /// 1. AUTHORITY LOCK - Invalidate prior mandates, register REV 7.7.7 as sole authority
     /// 2. LEDGER CONVERGENCE - SETTLED -> POSTED -> AVAILABLE -> SPENDABLE
     /// 3. NOTIFICATIONS & PREADVICE - Distribute bank-specific organograms, issue Go-Live notices
     /// 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
@@ -99,8 +99,8 @@ namespace Common.Fabric.Services
         private static readonly ConcurrentDictionary<string, GoLiveNoticeResult> _noticeResults = new();
         private static readonly ConcurrentDictionary<string, EnforcementTriggerResult> _enforcementTriggers = new();
 
-        // REV 77.7.7 Constants
-        public const string CURRENT_REVISION = "77.7.7";
+        // REV 7.7.7 Constants
+        public const string CURRENT_REVISION = "7.7.7";
         public const string SOVEREIGN_PRINCIPAL = "Bryan Wayne Maiden";
         public const string TREASURY_COMMANDER = "General Benjii";
         public const string GBCC_AUTHORITY = "General Benjii";
@@ -337,7 +337,7 @@ namespace Common.Fabric.Services
                     _logger.LogInformation("AUTHORITY LOCK: Prior mandates invalidated");
                 }
 
-                // Step 2: Register REV 77.7.7 as sole authority
+                // Step 2: Register REV 7.7.7 as sole authority
                 result.AuthorityRegistration = await RegisterRevisionAsAuthorityAsync(
                     request.Revision ?? CURRENT_REVISION, 
                     request.RequestedBy, 

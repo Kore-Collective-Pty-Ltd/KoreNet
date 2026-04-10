@@ -178,7 +178,7 @@ namespace KoreNet.API.Controllers
         {
             service = "PasaInfrastructure",
             status = "HEALTHY",
-            version = "77.7.7",
+            version = "7.7.7",
             endpoints = new[] { "nodedesk/submit", "acknowledgment/verify", "clearing/execute", "nodedesk/crossing/confirm" },
             timestamp = DateTime.UtcNow
         });
@@ -193,7 +193,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/pasa/readiness")]
         [AllowAnonymous]
-        public IActionResult PasaReadiness() => Ok(new { ready = true, service = "PasaInfrastructure", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult PasaReadiness() => Ok(new { ready = true, service = "PasaInfrastructure", version = "7.7.7", timestamp = DateTime.UtcNow });
     }
 
     public class PasaNodeDeskRequest

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-INVISIBILITY BLANKET LIFT + KIP RESYNC OMNIFINAL-MX + PAY PACK PDF v77.7.7
+INVISIBILITY BLANKET LIFT + KIP RESYNC OMNIFINAL-MX + PAY PACK PDF v7.7.7
 VOOC Educational Services / Citibank Singapore — USD 1,000,000,000.00
 
 This script performs:
 1. Lift Invisibility Blanket with ALL LICK + ALL UV + ALL VARIANTS
 2. KIP Resync OmniFinal-MX Post-Transfer Completion Workflow (T+0)
-3. Generate Pay Pack PDF v77.7.7
+3. Generate Pay Pack PDF v7.7.7
 
 Transaction: VOOC-20260208-D6A24A14
 KoreID: KORE-TXN-E69F52AE-26020812
@@ -416,7 +416,7 @@ def phase3_generate_pay_pack_v777(
     kip_resync: Dict[str, Any],
 ) -> str:
     print("\n" + "=" * 80)
-    print("PHASE 3: GENERATE PAY PACK PDF v77.7.7")
+    print("PHASE 3: GENERATE PAY PACK PDF v7.7.7")
     print("=" * 80)
 
     if not HAS_REPORTLAB:
@@ -508,7 +508,7 @@ def phase3_generate_pay_pack_v777(
     elements.append(Paragraph("TREASURY SERVICES | SWIFT: DEUTDEFFXXX", subtitle_style))
     elements.append(Paragraph(f"KORE COLLECTIVE (PTY) LTD | Reg: {KORE_COLLECTIVE_REG_NO}", subtitle_style))
     elements.append(Spacer(1, 6))
-    elements.append(Paragraph("PAY PACK PDF v77.7.7 — OMNIFINAL-MX POST-TRANSFER COMPLETION", title_style))
+    elements.append(Paragraph("PAY PACK PDF v7.7.7 — OMNIFINAL-MX POST-TRANSFER COMPLETION", title_style))
     elements.append(Paragraph(f"Transfer: {TRANSFER_ID} | KoreID: {KORE_ID}", subtitle_style))
     elements.append(Paragraph(f"UETR: {UETR}", subtitle_style))
     elements.append(Spacer(1, 10))
@@ -689,7 +689,7 @@ def phase3_generate_pay_pack_v777(
 
     elements.append(Paragraph("DIGITAL SIGNATURES & CERTIFICATION", heading_style))
     cert_text = (
-        f"This Pay Pack PDF v77.7.7 certifies that the USD {AMOUNT:,.2f} payment "
+        f"This Pay Pack PDF v7.7.7 certifies that the USD {AMOUNT:,.2f} payment "
         f"(Transfer: {TRANSFER_ID}, UETR: {UETR}) to {BENEFICIARY['account_holder']} "
         f"at {BENEFICIARY['bank_name']} (Account: {BENEFICIARY['account_number']}) "
         f"has completed the OmniFinal-MX post-transfer workflow with T+0 settlement. "
@@ -712,7 +712,7 @@ def phase3_generate_pay_pack_v777(
         f"ISSUED BY: KoreNet Settlement Engine | "
         f"Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE_REG_NO}) | "
         f"Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-        f"PAY PACK PDF v77.7.7 — OMNIFINAL-MX"
+        f"PAY PACK PDF v7.7.7 — OMNIFINAL-MX"
     )
     elements.append(Paragraph(stamp_text, ParagraphStyle(
         "Stamp", fontName="Helvetica-Bold", fontSize=7, leading=9,
@@ -727,7 +727,7 @@ def phase3_generate_pay_pack_v777(
 
 def execute_full_workflow():
     print("\n" + "=" * 80)
-    print("INVISIBILITY LIFT + KIP RESYNC OMNIFINAL-MX + PAY PACK v77.7.7")
+    print("INVISIBILITY LIFT + KIP RESYNC OMNIFINAL-MX + PAY PACK v7.7.7")
     print("=" * 80)
     print(f"Transfer: {TRANSFER_ID}")
     print(f"KoreID: {KORE_ID}")
@@ -781,7 +781,7 @@ def execute_full_workflow():
         json.dump(summary, f, indent=2)
 
     print("\n" + "=" * 80)
-    print("WORKFLOW COMPLETE — INVISIBILITY LIFT + KIP RESYNC + PAY PACK v77.7.7")
+    print("WORKFLOW COMPLETE — INVISIBILITY LIFT + KIP RESYNC + PAY PACK v7.7.7")
     print("=" * 80)
     print(f"  Invisibility Blankets Lifted: {invisibility_lift['totalLifted']}")
     print(f"  LICK Variants: {len(invisibility_lift['lickSignatures'])}")

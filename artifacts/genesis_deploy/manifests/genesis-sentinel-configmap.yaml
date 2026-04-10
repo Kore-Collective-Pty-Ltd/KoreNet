@@ -24,7 +24,7 @@ data:
     workflow:
       id: GENESIS-WORKFLOW-EXECUTE-001
       name: Genesis Execute Workflow
-      version: "77.7.7"
+      version: "7.7.7"
       runId: "GENESIS-EXECUTE-20251229-001"
       
       execution:

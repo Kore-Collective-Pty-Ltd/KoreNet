@@ -9,7 +9,7 @@ info:
     SIR is emitted when Post-Release Watchdog detects regression after SCC issuance.
     
     Both SCC and SIR are IMMUTABLE - no update/delete operations are permitted.
-  version: 77.7.7
+  version: 7.7.7
   contact:
     name: KoreNet Support
     email: support@korenet.cloud

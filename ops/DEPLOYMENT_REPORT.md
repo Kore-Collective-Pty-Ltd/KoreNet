@@ -169,8 +169,8 @@ The following services are managed by the AutoHeal system:
 
 | Service | Image | Ports | Health Check |
 |---------|-------|-------|--------------|
-| diag-api | `korenetsacr.azurecr.io/korenet/diag-api:77.7.7` | 8080, 8443 | `/health` on 8080 |
-| fabric-data | `korenetsacr.azurecr.io/korenet/fabric-data:77.7.7` | 5001, 50051 | `/health` on 5001 |
+| diag-api | `korenetsacr.azurecr.io/korenet/diag-api:7.7.7` | 8080, 8443 | `/health` on 8080 |
+| fabric-data | `korenetsacr.azurecr.io/korenet/fabric-data:7.7.7` | 5001, 50051 | `/health` on 5001 |
 | postgres | `postgres:15-alpine` | 5432 | `pg_isready` |
 | redis | `redis:7-alpine` | 6379 | `redis-cli ping` |
 

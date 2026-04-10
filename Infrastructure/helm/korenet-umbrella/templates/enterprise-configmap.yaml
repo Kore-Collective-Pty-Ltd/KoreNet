@@ -141,7 +141,7 @@ data:
   LIVENESS_PROBE_ENABLED: "true"
   
   KUBERNETES_NAMESPACE: {{ .Values.global.namespace | default "korenet" | quote }}
-  DEPLOYMENT_VERSION: "77.7.7"
+  DEPLOYMENT_VERSION: "7.7.7"
   
   ULL_ENABLED: "true"
   ULL_CONSENSUS: "enabled"
