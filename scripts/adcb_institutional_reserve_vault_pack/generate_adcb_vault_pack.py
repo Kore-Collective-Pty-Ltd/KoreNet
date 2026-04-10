@@ -30,7 +30,6 @@ Author: KoreNet Infrastructure Team
 Domain: abu.korenet.cloud
 """
 
-import glob
 import hashlib
 import hmac
 import json
@@ -66,11 +65,13 @@ _LICK_FALLBACK = "production-lick-key-placeholder"
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", _LICK_FALLBACK)
 )
-if LICK_HMAC_KEY == _LICK_FALLBACK:
+if not LICK_HMAC_KEY or LICK_HMAC_KEY == _LICK_FALLBACK:
     print(
         "[WARN] KORE_LICK_HMAC_KEY / LICK_SECRET not set - using fallback placeholder key. "
         "Signatures will NOT be production-grade."
     )
+    if not LICK_HMAC_KEY:
+        LICK_HMAC_KEY = _LICK_FALLBACK
 
 NOW = datetime.now(timezone.utc)
 TIMESTAMP_STR = NOW.strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -122,6 +123,8 @@ AUTHORIZED_SIGNERS = [
 ]
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+_BLACKSCREEN_PNGS: list[str] = []  # tracks temp PNGs for cleanup after PDF build
 
 
 # ---------------------------------------------------------------------------
@@ -261,6 +264,7 @@ def _make_blackscreen_image(title: str, lines: list[tuple[str, tuple]]) -> str:
         f"blackscreen_{title.replace(' ', '_').lower()[:40]}_{DATESTAMP}.png",
     )
     img.save(fname)
+    _BLACKSCREEN_PNGS.append(fname)
     return fname
 
 
@@ -2219,11 +2223,12 @@ def build_pdf():
     )
 
     # Clean up temporary blackscreen PNGs
-    for png in glob.glob(os.path.join(OUTPUT_DIR, f"blackscreen_*_{DATESTAMP}.png")):
+    for png in _BLACKSCREEN_PNGS:
         try:
             os.remove(png)
         except OSError:
             pass
+    _BLACKSCREEN_PNGS.clear()
 
     file_size = os.path.getsize(output_path)
     print(f"\n{'='*80}")
