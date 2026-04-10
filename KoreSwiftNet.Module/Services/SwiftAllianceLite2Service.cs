@@ -100,7 +100,7 @@ public class SwiftAllianceLite2Service : ISwiftAllianceLite2Service
             ConversionMetadata = new ConversionMetadata
             {
                 Pipeline = "SwiftAllianceLite2",
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ConvertedAt = DateTime.UtcNow,
                 SourceFormat = "SWIFT_FIN",
                 TargetFormat = "JSON",
@@ -413,7 +413,7 @@ public class ParsedSwiftFields
 public class ConversionMetadata
 {
     public string Pipeline { get; set; } = "SwiftAllianceLite2";
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public DateTime ConvertedAt { get; set; } = DateTime.UtcNow;
     public string? KoreId { get; set; }
     public string SourceFormat { get; set; } = "SWIFT_FIN";

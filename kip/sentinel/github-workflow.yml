@@ -252,7 +252,7 @@ jobs:
       run: |
         # Health check on green environment
         kubectl run health-check \
-          --image=curlimages/curl:77.7.7 \
+          --image=curlimages/curl:7.7.7 \
           --rm -i --restart=Never \
           -- curl -f http://korenet-api-green.kip-production.svc.cluster.local:8080/health
 

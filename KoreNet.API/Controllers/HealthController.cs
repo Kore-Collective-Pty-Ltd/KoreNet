@@ -164,7 +164,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "Health",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -186,7 +186,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "Health",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -214,7 +214,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "Health",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

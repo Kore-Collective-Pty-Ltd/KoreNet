@@ -1,5 +1,5 @@
 // IFinancialControlServices.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 6: Financial Control Plane Interfaces
 
 using System.Collections.Generic;

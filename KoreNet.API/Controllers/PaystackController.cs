@@ -10,7 +10,7 @@ using KoreNet.API.Services;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Paystack Integration Controller — Version 77.7.7
+/// Paystack Integration Controller — Version 7.7.7
 /// Full production Paystack integration: transaction init/verify, transfers,
 /// transfer recipient management, bank account resolution, balance, bank list.
 /// Route: /api/v1/payments/paystack
@@ -146,9 +146,9 @@ public class PaystackController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Paystack", version = "77.7.7", timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Paystack", version = "7.7.7", timestamp = DateTime.UtcNow });
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "Paystack", checks = new[] { "api", "bearer", "endpoint" }, timestamp = DateTime.UtcNow });
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Paystack", version = "77.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Paystack", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "Paystack", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Paystack", timestamp = DateTime.UtcNow });
     [HttpPost("gfo/execute")] public IActionResult GfoExecute([FromBody] object _) => Ok(new { executed = true, operations = 16, service = "Paystack", timestamp = DateTime.UtcNow });

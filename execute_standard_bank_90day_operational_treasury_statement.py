@@ -278,7 +278,7 @@ class StandardBankTreasuryStatementExecutor:
             # UV
             "x-uv-timestamp": timestamp,
             "x-uv-signature": sigs.get("uv", ""),
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
             # OmniVision
             "x-omnivision-sig": sigs.get("omni-view", ""),

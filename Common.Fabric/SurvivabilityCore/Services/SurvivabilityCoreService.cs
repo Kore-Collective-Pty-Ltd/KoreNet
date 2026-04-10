@@ -1,5 +1,5 @@
 // SurvivabilityCoreService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Survivability Core - Master orchestration service
 // No layer may assume the existence of any other layer
 // Each layer must establish and preserve its own survivability guarantees
@@ -28,7 +28,7 @@ public class SurvivabilityCoreService : ISurvivabilityCoreService
     private readonly ILegalSurvivabilityService _legalService;
     private readonly IRegulatorySurvivabilityService _regulatoryService;
     private readonly IEconomicSurvivabilityService _economicService;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public SurvivabilityCoreService(
         ILogger<SurvivabilityCoreService> logger,

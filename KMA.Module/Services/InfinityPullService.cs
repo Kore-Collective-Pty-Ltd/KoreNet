@@ -17,7 +17,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Infinity Pull Service - Pull funds from infinity accounts
     /// Supports T+0 real-time settlement with instant settlement flags
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class InfinityPullService : IInfinityPullService
     {

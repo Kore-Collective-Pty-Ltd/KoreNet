@@ -6,7 +6,7 @@ namespace Common.Fabric.Models
     /// <summary>
     /// Omega Ultra Sovereign Edition - Visibility and Reporting Models
     /// Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// </summary>
     
     public class OmegaUltraVisibilityRequest
@@ -29,7 +29,7 @@ namespace Common.Fabric.Models
         public string ReportId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
         public string Mode { get; set; } = "READ_ONLY";
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public string Tier { get; set; } = "Omega Ultra";
         public OmegaUltraReportSummary Summary { get; set; } = new();
         public List<OmegaUltraPosition> Positions { get; set; } = new();

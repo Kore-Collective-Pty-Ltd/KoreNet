@@ -40,7 +40,7 @@ namespace KoreNet.Territorial.Engines
             _logger = logger;
             _templates = new ConcurrentDictionary<string, TreatyTemplate>();
 
-            _logger.LogInformation("TreatyTemplateEngine initialized - Version 77.7.7");
+            _logger.LogInformation("TreatyTemplateEngine initialized - Version 7.7.7");
         }
 
         public Task<TreatyTemplate> GenerateTemplateAsync(

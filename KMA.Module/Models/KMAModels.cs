@@ -6,7 +6,7 @@ namespace KMA.Module.Models
     /// <summary>
     /// KMA (Kore Money Access) - Universal Money Address System for KoreNet
     /// Similar to UMA.me but integrated with KoreNet's infinity vaults, treasuries, and crypto conversion
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
 
     #region KMA Address Models
@@ -454,7 +454,7 @@ namespace KMA.Module.Models
     {
         public bool IsHealthy { get; set; }
         public string ModuleName { get; set; } = "KMA";
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public DateTime LastChecked { get; set; }
         public Dictionary<string, bool> SubsystemHealth { get; set; } = new();
         public KMAQuantumState QuantumState { get; set; } = new();

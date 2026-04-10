@@ -9,7 +9,7 @@ namespace KoreNet.Recognition.Models
     /// <summary>
     /// Epoch identifier for operational artefacts.
     /// References the genesis state of the recognition engine.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public class EpochIdentifier
     {

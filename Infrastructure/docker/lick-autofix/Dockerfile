@@ -2,7 +2,7 @@
 # Contains all tools needed for the LICK system auto-recovery script
 
 FROM ubuntu:22.04
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive

@@ -62,8 +62,8 @@
 - **Error**: `System.ArgumentException: Keyword not supported: 'host'`
 - **Solution**: Found PostgreSQL-compatible image in ACR
 - **Image Changed**: 
-  - FROM: `korenetsacr.azurecr.io/korenet-api:77.7.7`
-  - TO: `korenetsacr.azurecr.io/korenet/api:77.7.7-postgresql-fix`
+  - FROM: `korenetsacr.azurecr.io/korenet-api:7.7.7`
+  - TO: `korenetsacr.azurecr.io/korenet/api:7.7.7-postgresql-fix`
 
 #### Problem 2: Database Authentication (RESOLVED)
 - **Issue**: Password authentication failed for user "korenet"
@@ -80,8 +80,8 @@
 
 Fixed 10+ deployments using wrong image registry paths:
 - **Corrected Deployments**: compliance, flashmint, governance, isdo, korebridge, koredoctor, korehq, koreledger, korenow, koreoracle
-- **Image Path**: Changed from `korenetsacr.azurecr.io/api:77.7.7` to `korenetsacr.azurecr.io/korenet-api:77.7.7`
-- **Bitcoin Node**: Changed to `korenetsacr.azurecr.io/bitcoin-service:77.7.7`
+- **Image Path**: Changed from `korenetsacr.azurecr.io/api:7.7.7` to `korenetsacr.azurecr.io/korenet-api:7.7.7`
+- **Bitcoin Node**: Changed to `korenetsacr.azurecr.io/bitcoin-service:7.7.7`
 
 ## 📊 Current Statistics
 
@@ -125,7 +125,7 @@ Fixed 10+ deployments using wrong image registry paths:
 
 1. ✅ **Network Layer 100% Operational**: All Azure infrastructure (NSG, Load Balancer, Ingress) working perfectly
 2. ✅ **Critical Infrastructure Services**: PostgreSQL, Redis, RabbitMQ running
-3. ✅ **Found PostgreSQL-Compatible Image**: Discovered `korenet/api:77.7.7-postgresql-fix` in ACR
+3. ✅ **Found PostgreSQL-Compatible Image**: Discovered `korenet/api:7.7.7-postgresql-fix` in ACR
 4. ✅ **Database Credentials Fixed**: Corrected username and connection string format
 5. ✅ **Image Registry Paths**: Fixed 10+ deployments with wrong paths
 
@@ -144,9 +144,9 @@ Fixed 10+ deployments using wrong image registry paths:
 3. **Current**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;` ✅
 
 ### Available PostgreSQL-Compatible Images in ACR
-- `korenet/api:77.7.7`
-- `korenet/api:77.7.7-postgresql-fix` ← **Currently using**
-- `korenet/api:77.7.7-postgresql-fix-vault-endpoint`
+- `korenet/api:7.7.7`
+- `korenet/api:7.7.7-postgresql-fix` ← **Currently using**
+- `korenet/api:7.7.7-postgresql-fix-vault-endpoint`
 - `korenet/api:2.0.1`
 - `korenet/api:latest`
 

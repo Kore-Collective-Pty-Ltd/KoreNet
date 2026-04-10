@@ -585,7 +585,7 @@ public class FiatUMAService : IFiatUMAService
     {
         return Task.FromResult(new FiatHealthCheckResult(
             IsHealthy: true,
-            Version: "77.7.7",
+            Version: "7.7.7",
             Timestamp: DateTime.UtcNow,
             FiatProtocolVersion: FIAT_UMA_VERSION,
             OrchestratorConnected: true,

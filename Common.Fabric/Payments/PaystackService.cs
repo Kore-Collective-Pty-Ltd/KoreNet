@@ -53,7 +53,7 @@ namespace Common.Fabric.Payments
             _httpClient.BaseAddress = new Uri(_apiBaseUrl);
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _secretKey);
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Paystack-Integration/77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Paystack-Integration/7.7.7");
         }
 
         #region Payment Operations

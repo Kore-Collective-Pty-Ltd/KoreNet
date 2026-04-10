@@ -295,7 +295,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalReleaseOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow
             });
@@ -398,7 +398,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalRelease",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -426,7 +426,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalRelease",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

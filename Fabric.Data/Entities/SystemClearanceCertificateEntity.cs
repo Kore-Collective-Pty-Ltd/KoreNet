@@ -12,7 +12,7 @@ namespace Fabric.Data.Entities
     /// - constraints.utilisationCap=NONE, complianceHold=NONE, creditAuthority=SATISFIED
     /// 
     /// This entity is IMMUTABLE - no update/delete operations are permitted.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("system_clearance_certificates")]
     public class SystemClearanceCertificateEntity

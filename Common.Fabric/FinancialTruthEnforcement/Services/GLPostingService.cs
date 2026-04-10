@@ -1,5 +1,5 @@
 // GLPostingService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - General Ledger Posting
 // Invariant: No money exists unless it is survivable, settled, posted, reconciled, and legally owned
 
@@ -22,7 +22,7 @@ public class GLPostingService : IGLPostingService
 {
     private readonly ILogger<GLPostingService> _logger;
     private readonly IAuditTrail _auditTrail;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     private readonly Dictionary<string, GLPosting> _postings = new();
     private readonly Dictionary<string, decimal> _accountBalances = new();

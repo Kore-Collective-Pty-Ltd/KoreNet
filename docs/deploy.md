@@ -100,7 +100,7 @@ tls_secret_name     = "korenetcloud"
 namespace           = "korenet"
 environment         = "Production"
 blockchain_mode     = "PRODUCTION"
-image_tag           = "77.7.7"
+image_tag           = "7.7.7"
 ```
 
 ### Step 3: Plan Deployment
@@ -323,7 +323,7 @@ Note: This will NOT delete the existing AKS cluster or other pre-existing resour
 3. TLS 1.2+ is enforced for all external connections
 4. RBAC is configured with least-privilege access
 5. Network policies restrict pod-to-pod communication
-6. All container images use specific version tags (77.7.7), no "latest" tags
+6. All container images use specific version tags (7.7.7), no "latest" tags
 
 ## Monitoring
 

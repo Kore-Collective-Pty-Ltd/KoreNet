@@ -5,7 +5,7 @@ namespace IFICH.Module.Charter
 {
     /// <summary>
     /// IFICH CHARTER - CONSTITUTIONAL MANDATE
-    /// Version 77.7.7
+    /// Version 7.7.7
     /// 
     /// This document establishes IFICH (Financial & Information Clearing House) as the
     /// sovereign-grade clearing institution for the Kore Nation financial system.
@@ -17,7 +17,7 @@ namespace IFICH.Module.Charter
     /// </summary>
     public static class IFICHCharter
     {
-        public const string Version = "77.7.7";
+        public const string Version = "7.7.7";
         public const string EffectiveDate = "2026-01-24";
         public const string CharterAuthority = "Kore Nation Sovereign Authority";
         public const string RegistrationNumber = "2020/118214/07";

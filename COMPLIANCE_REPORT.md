@@ -1,5 +1,5 @@
 # KoreNet Infrastructure Compliance Report
-## Non-Military Grade / Non-v77.7.7 Analysis
+## Non-Military Grade / Non-v7.7.7 Analysis
 
 **Report Generated:** 2025-10-15 01:38:38 UTC
 **Cluster:** akskoreneet (korenetprod)
@@ -9,7 +9,7 @@
 ## EXECUTIVE SUMMARY
 
 **Total Pods Deployed:** 1184
-- **Compliant (v77.7.7):** 416 pods (35.1%)
+- **Compliant (v7.7.7):** 416 pods (35.1%)
 - **Non-Compliant (other versions):** 768 pods (64.9%)
 
 **Failing Pods:** 66 pods
@@ -20,9 +20,9 @@
 
 ## CRITICAL FINDINGS
 
-### 1. KORENET NON-v77.7.7 IMAGES
+### 1. KORENET NON-v7.7.7 IMAGES
 
-The following KoreNet images are NOT tagged as v77.7.7:
+The following KoreNet images are NOT tagged as v7.7.7:
 
 
 **1. korenetsacr.azurecr.io/bitnami/postgresql:15**
@@ -30,7 +30,7 @@ The following KoreNet images are NOT tagged as v77.7.7:
    - Namespaces: korenet
    - Status: Running (1)
 
-**2. korenetsacr.azurecr.io/korenet-integrated-ledger-transaction-processor:v77.7.7**
+**2. korenetsacr.azurecr.io/korenet-integrated-ledger-transaction-processor:v7.7.7**
    - Pod Count: 2
    - Namespaces: korenet
    - Status: Running (2)
@@ -40,7 +40,7 @@ The following KoreNet images are NOT tagged as v77.7.7:
    - Namespaces: korenet-prod
    - Status: Running (2)
 
-**4. korenetsacr.azurecr.io/korenet/ledger-watcher:v77.7.7**
+**4. korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7**
    - Pod Count: 7
    - Namespaces: korenet-ledger-watcher, korenet-production
    - Status: Running (7)
@@ -113,7 +113,7 @@ The following third-party images are in use:
    - Pod Count: 1
    - Namespaces: korenet
 
-**14. korenet.azurecr.io/payment-reconciliation:77.7.7**
+**14. korenet.azurecr.io/payment-reconciliation:7.7.7**
    - Pod Count: 1
    - Namespaces: korenet
 
@@ -315,19 +315,19 @@ The following pods are in Failed or Pending state:
 **docker.io/bitnami/redis:7.2.4-debian-12-r9** (2 pods)
   - default/swift-orchestrator-redis-master-0, default/swift-orchestrator-redis-replicas-0
 
-**korenet.azurecr.io/payment-reconciliation:77.7.7** (1 pods)
+**korenet.azurecr.io/payment-reconciliation:7.7.7** (1 pods)
   - korenet/korenet-payment-reconciliation-reconciliation-29341260-2bwwv
 
-**korenetsacr.azurecr.io/fabric-data:77.7.7** (1 pods)
+**korenetsacr.azurecr.io/fabric-data:7.7.7** (1 pods)
   - korenet-prod/fabric-data-5c4d89d7df-ltj4h
 
-**korenetsacr.azurecr.io/koreledger:77.7.7** (2 pods)
+**korenetsacr.azurecr.io/koreledger:7.7.7** (2 pods)
   - korenet-prod/koreledger-67cb4dd7df-8qtwl, korenet-prod/koreledger-6ff44f46d5-d9qlz
 
 **korenetsacr.azurecr.io/koreops:2.4.0** (1 pods)
   - koreops/koreops-validation-29339430-72747
 
-**korenetsacr.azurecr.io/swift-orchestrator:77.7.7** (4 pods)
+**korenetsacr.azurecr.io/swift-orchestrator:7.7.7** (4 pods)
   - default/swift-orchestrator-5d8ddf7c58-45wmv, default/swift-orchestrator-5d8ddf7c58-chxr5, default/swift-orchestrator-5d8ddf7c58-hqrsn, default/swift-orchestrator-68697cc7b4-mlct4
 
 **quay.io/prometheus/node-exporter:v1.9.1** (52 pods)
@@ -342,22 +342,22 @@ The following pods are in Failed or Pending state:
 ## RECOMMENDATIONS
 
 ### HIGH PRIORITY:
-1. **Upgrade all KoreNet images to v77.7.7** - Currently 6 images not compliant
+1. **Upgrade all KoreNet images to v7.7.7** - Currently 6 images not compliant
 2. **Resolve 65 Pending pods** - Likely resource constraints or scheduling issues
 3. **Fix 1 Failed pod** - Investigate crash/error logs
 
 ### MEDIUM PRIORITY:
 4. **Review third-party dependencies** - 59 third-party images in use
-5. **Standardize on military-grade v77.7.7 across all modules**
+5. **Standardize on military-grade v7.7.7 across all modules**
 
 ### MODULES.JSON COMPLIANCE:
-All modules in modules.json are correctly configured with current_version: "77.7.7"
+All modules in modules.json are correctly configured with current_version: "7.7.7"
 
 ---
 
 ## DETAILED BREAKDOWN
 
-### Non-77.7.7 KoreNet Images by Version:
+### Non-7.7.7 KoreNet Images by Version:
 
 
 **Version 15:** 1 images
@@ -372,9 +372,9 @@ All modules in modules.json are correctly configured with current_version: "77.7
 **Version 7.7.8:** 1 images
   - api:7.7.8
 
-**Version v77.7.7:** 2 images
-  - korenet-integrated-ledger-transaction-processor:v77.7.7
-  - ledger-watcher:v77.7.7
+**Version v7.7.7:** 2 images
+  - korenet-integrated-ledger-transaction-processor:v7.7.7
+  - ledger-watcher:v7.7.7
 
 ---
 

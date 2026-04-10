@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: korevault-worker
-        image: korenetsacr.azurecr.io/korevault:77.7.7-services:77.7.7
+        image: korenetsacr.azurecr.io/korevault:7.7.7-services:7.7.7
         env:
         - name: KV_DB_DSN
           value: "postgres://prod_user:prod_password@prod-db-host:5432/korevault?sslmode=require"

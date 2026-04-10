@@ -206,7 +206,7 @@ namespace KoreNet.API.Controllers
             var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                service = "KoreDoctor", status = "HEALTHY", version = "77.7.7",
+                service = "KoreDoctor", status = "HEALTHY", version = "7.7.7",
                 gatewayMode = gatewayState.Mode,
                 activeOverrides = gatewayState.Overrides.Count,
                 crossIntegration = new { sentinel = true, lick = true, uv = true, korePulse = true, koreGuard = true, watchdog = true },
@@ -230,7 +230,7 @@ namespace KoreNet.API.Controllers
             var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                ready = true, service = "KoreDoctor", version = "77.7.7",
+                ready = true, service = "KoreDoctor", version = "7.7.7",
                 gatewayMode = gatewayState.Mode,
                 defaultGateways = gatewayState.DefaultGateways.Count,
                 dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" },
@@ -253,7 +253,7 @@ namespace KoreNet.API.Controllers
             var gatewayState = _gatewayResolver.GetCurrentState();
             return Ok(new
             {
-                service = "KoreDoctor", version = "77.7.7", uptime = "operational",
+                service = "KoreDoctor", version = "7.7.7", uptime = "operational",
                 gatewayMode = gatewayState.Mode,
                 activeOverrides = gatewayState.Overrides.Count,
                 requestCount = 0, errorCount = 0, averageLatencyMs = 0,

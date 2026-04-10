@@ -35,7 +35,7 @@ public class ModuleStatusData
     public int RequestsProcessed { get; set; }
     public int ErrorCount { get; set; }
     public double AverageResponseTimeMs { get; set; }
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public Dictionary<string, object> Metrics { get; set; } = new();
 }
 
@@ -84,7 +84,7 @@ public class AlertDetail
 public class ModuleDashboardData
 {
     public string ModuleName { get; set; } = string.Empty;
-    public string ModuleVersion { get; set; } = "77.7.7";
+    public string ModuleVersion { get; set; } = "7.7.7";
     public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
     public ModuleHealthStatus Health { get; set; } = new();
     public List<ModuleOperation> RecentOperations { get; set; } = new();

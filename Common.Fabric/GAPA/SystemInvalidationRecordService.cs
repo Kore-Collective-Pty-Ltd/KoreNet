@@ -17,7 +17,7 @@ namespace Common.Fabric.GAPA
     /// System Invalidation Record (SIR) Service
     /// Emits immutable invalidation records when Post-Release Watchdog detects regression.
     /// Automatically triggered when holds are applied after SCC issuance.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface ISystemInvalidationRecordService
     {

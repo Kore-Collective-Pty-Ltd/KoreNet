@@ -15,7 +15,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// KMA (Kore Money Access) Service Implementation
     /// Universal Money Address System for KoreNet - Similar to UMA.me
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class KMAService : IKMAService
     {
@@ -29,7 +29,7 @@ namespace KMA.Module.Services
         private readonly ICryptoConversionService _cryptoConversion;
 
         private const string KMA_DOMAIN = "kma.korenet.cloud";
-        private const string KMA_VERSION = "77.7.7";
+        private const string KMA_VERSION = "7.7.7";
 
         // Supported currencies
         private static readonly List<string> SupportedFiatCurrencies = new()
