@@ -157,7 +157,25 @@ namespace Common.Fabric.Services
                         $"{KoreChainEndpoint}/reconciliation/pending");
                     pendingRequest.Content = new StringContent(pendingPayload, Encoding.UTF8, "application/json");
                     AddLickHeaders(pendingRequest, pendingPayload);
-                    await _httpClient.SendAsync(pendingRequest);
+                    using var pendingResp = await _httpClient.SendAsync(pendingRequest);
+
+                    if (!pendingResp.IsSuccessStatusCode)
+                    {
+                        _logger.LogError(
+                            "Failed to persist pending reconciliation {ReconciliationId} for UTXO {TxId}:{OutputIndex}. Status: {StatusCode}",
+                            reconciliationId, request.BitcoinTxId, request.OutputIndex, pendingResp.StatusCode);
+
+                        return new UtxoReconciliationResult
+                        {
+                            ReconciliationId = reconciliationId,
+                            Status = ReconciliationStatus.Failed,
+                            Success = false,
+                            Message = $"Failed to persist pending reconciliation record: {pendingResp.StatusCode}",
+                            UtxoState = utxoState,
+                            AccountState = await GetAccountStateAsync(request.TargetAccountId),
+                            ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
+                        };
+                    }
 
                     _logger.LogWarning(
                         "UTXO {TxId}:{OutputIndex} has insufficient confirmations ({Current}/{Required}). Creating pending reconciliation {ReconciliationId}",
