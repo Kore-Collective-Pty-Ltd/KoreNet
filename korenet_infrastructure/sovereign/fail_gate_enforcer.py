@@ -261,7 +261,7 @@ class FailGateEnforcer:
         try:
             mod = importlib.import_module(fq_name)
             source = inspect.getsource(mod)
-        except (ImportError, OSError, TypeError) as exc:
+        except Exception as exc:
             result = ModuleValidationResult(
                 module_name=module_name,
                 passed=False,
