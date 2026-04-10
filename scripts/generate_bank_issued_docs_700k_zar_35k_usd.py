@@ -68,7 +68,7 @@ TX_700K_ZAR = {
     # Release Codes
     "escrow_id": "ESC-20260410-D3488C0C76A1",
     "release_id": "REL-20260410-D3488C0C",
-    "certificate_hash": hashlib.sha256(
+    "certificate_hash": hashlib.md5(
         b"700000-kms-mogomotsi-investec-tymebank"
     ).hexdigest(),
     "settlement_tx_id": "KESF-20260410-255b5cd3e129",
@@ -126,7 +126,7 @@ TX_35K_USD = {
     # Release Codes
     "escrow_id": "ESC-20260410-37B6F5B5C17E",
     "release_id": "REL-20260410-37B6F5B5",
-    "certificate_hash": hashlib.sha256(
+    "certificate_hash": hashlib.md5(
         b"35000-leslie-vierheilig-investec-regions"
     ).hexdigest(),
     "settlement_tx_id": "KESF-20260410-92e3f3a6bef7",
