@@ -60,7 +60,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
     private readonly ILogger<GlobalToggleOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly ConcurrentDictionary<string, bool> _toggleState = new();
     private static readonly ConcurrentDictionary<string, List<ToggleActivationResult>> _auditLog = new();

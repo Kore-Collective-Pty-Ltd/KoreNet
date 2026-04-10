@@ -14,7 +14,7 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// Global Corridor Orchestrator Interface
-/// Version 7.7.8 - Cross-border Payment Corridor Management
+/// Version 7.7.7 - Cross-border Payment Corridor Management
 /// Orchestrates all payment corridors between currency zones, jurisdictions, and banking networks.
 /// Features:
 /// - 200+ active payment corridors (ZAR, USD, EUR, GBP, BTC, ETH and 100+ fiat/crypto pairs)
@@ -50,7 +50,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
     private readonly ILogger<GlobalCorridorOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly string[] CoreCorridorPairs = new[]
     {
@@ -81,29 +81,66 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
     {
         var corridorId = $"CORR-{fromCurrency}-{toCurrency}-{railType}";
         _logger.LogInformation("[GlobalCorridorOrchestrator] ACTIVATE corridor={CorridorId}", corridorId);
-        await Task.Delay(1, ct);
-        return new CorridorActivationResult(corridorId, fromCurrency, toCurrency, railType, true, DateTime.UtcNow);
+        var activated = false;
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorridorServiceEndpoints["payments"]}/internal/corridors/activate",
+                new { corridorId, fromCurrency, toCurrency, railType, timestamp = DateTime.UtcNow }, ct);
+            activated = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorridorOrchestrator] ACTIVATE failed for {CorridorId}", corridorId); }
+        return new CorridorActivationResult(corridorId, fromCurrency, toCurrency, railType, activated, DateTime.UtcNow);
     }
 
     public async Task<CorridorHealthResult> CheckCorridorHealthAsync(string corridorId, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalCorridorOrchestrator] HEALTH CHECK corridor={CorridorId}", corridorId);
-        await Task.Delay(1, ct);
-        return new CorridorHealthResult(corridorId, "HEALTHY", 1_000_000m, 12.5, DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.GetAsync(
+                $"{CorridorServiceEndpoints["payments"]}/internal/corridors/{corridorId}/health", ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(cancellationToken: ct);
+                var status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "UNKNOWN" : "UNKNOWN";
+                var liquidity = body.TryGetProperty("liquidity", out var l) ? l.GetDecimal() : 0m;
+                var latency = body.TryGetProperty("latencyMs", out var lat) ? lat.GetDouble() : 0.0;
+                return new CorridorHealthResult(corridorId, status, liquidity, latency, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorridorOrchestrator] HEALTH CHECK failed for {CorridorId}", corridorId); }
+        return new CorridorHealthResult(corridorId, "UNKNOWN", 0m, 0.0, DateTime.UtcNow);
     }
 
     public async Task<CorridorRouteResult> RoutePaymentThroughCorridorAsync(string paymentId, string corridorId, decimal amount, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalCorridorOrchestrator] ROUTE payment={PaymentId} corridor={CorridorId} amount={Amount}", paymentId, corridorId, amount);
-        await Task.Delay(1, ct);
-        return new CorridorRouteResult(paymentId, corridorId, amount, "ROUTED", "T+0", DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorridorServiceEndpoints["payments"]}/internal/corridors/route",
+                new { paymentId, corridorId, amount, timestamp = DateTime.UtcNow }, ct);
+            if (resp.IsSuccessStatusCode)
+                return new CorridorRouteResult(paymentId, corridorId, amount, "ROUTED", "T+0", DateTime.UtcNow);
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorridorOrchestrator] ROUTE failed for {PaymentId}", paymentId); }
+        return new CorridorRouteResult(paymentId, corridorId, amount, "FAILED", "T+0", DateTime.UtcNow);
     }
 
     public async Task<CorridorLiquidityResult> PrePositionCorridorLiquidityAsync(string corridorId, decimal amount, string currency, CancellationToken ct = default)
     {
         _logger.LogInformation("[GlobalCorridorOrchestrator] PRE-POSITION corridor={CorridorId} amount={Amount} currency={Currency}", corridorId, amount, currency);
-        await Task.Delay(1, ct);
-        return new CorridorLiquidityResult(corridorId, amount, currency, true, DateTime.UtcNow);
+        var success = false;
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{CorridorServiceEndpoints["treasury"]}/internal/corridors/pre-position",
+                new { corridorId, amount, currency, timestamp = DateTime.UtcNow }, ct);
+            success = resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[GlobalCorridorOrchestrator] PRE-POSITION failed for {CorridorId}", corridorId); }
+        return new CorridorLiquidityResult(corridorId, amount, currency, success, DateTime.UtcNow);
     }
 
     public async Task<GlobalCorridorSyncResult> SyncAllCorridorsAsync(CancellationToken ct = default)

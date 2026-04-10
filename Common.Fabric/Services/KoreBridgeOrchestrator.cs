@@ -39,7 +39,7 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
     private readonly ILogger<KoreBridgeOrchestrator> _logger;
     private readonly HttpClient _httpClient;
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "7.7.8";
+    private const string VERSION = "7.7.7";
 
     private static readonly (string Source, string Destination)[] BridgePairs =
     {
@@ -111,24 +111,65 @@ public class KoreBridgeOrchestrator : IKoreBridgeOrchestrator
     public async Task<BridgeLiquidityResult> GetBridgeLiquidityAsync(string bridgeId, CancellationToken ct = default)
     {
         _logger.LogInformation("[KoreBridgeOrchestrator] LIQUIDITY bridge={BridgeId}", bridgeId);
-        await Task.Delay(1, ct);
-        return new BridgeLiquidityResult(bridgeId, 10_000_000m, 8_000_000m, "USD", 20m, DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.GetAsync(
+                $"{BridgeServiceEndpoints["sovereignbridge"]}/api/bridge/{bridgeId}/liquidity", ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                var total = body.TryGetProperty("totalLiquidity", out var t) ? t.GetDecimal() : 0m;
+                var available = body.TryGetProperty("availableLiquidity", out var a) ? a.GetDecimal() : 0m;
+                var currency = body.TryGetProperty("currency", out var c) ? c.GetString() ?? "USD" : "USD";
+                var util = total > 0 ? (1m - available / total) * 100m : 0m;
+                return new BridgeLiquidityResult(bridgeId, total, available, currency, util, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[KoreBridgeOrchestrator] LIQUIDITY failed for {BridgeId}", bridgeId); }
+        return new BridgeLiquidityResult(bridgeId, 0m, 0m, "USD", 0m, DateTime.UtcNow);
     }
 
     public async Task<BridgeValidationResult> ValidateBridgeTransferAsync(string transferId, CancellationToken ct = default)
     {
         var steps = new[] { "SOURCE_VALIDATION", "DESTINATION_VALIDATION", "LIQUIDITY_CHECK", "COMPLIANCE_CHECK", "SIGNATURE_VERIFICATION" };
         _logger.LogInformation("[KoreBridgeOrchestrator] VALIDATE transfer={TransferId}", transferId);
-        await Task.Delay(1, ct);
-        return new BridgeValidationResult(transferId, true, steps, Array.Empty<string>(), DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{BridgeServiceEndpoints["sovereignbridge"]}/api/bridge/validate",
+                new { transferId, steps, timestamp = DateTime.UtcNow }, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                var valid = body.TryGetProperty("valid", out var v) && v.GetBoolean();
+                var failed = body.TryGetProperty("failedSteps", out var f)
+                    ? f.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToArray()
+                    : Array.Empty<string>();
+                return new BridgeValidationResult(transferId, valid, steps, failed, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[KoreBridgeOrchestrator] VALIDATE failed for {TransferId}", transferId); }
+        return new BridgeValidationResult(transferId, false, steps, steps, DateTime.UtcNow);
     }
 
     public async Task<BridgeSettlementResult> SettleBridgeTransferAsync(string transferId, CancellationToken ct = default)
     {
-        var txHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
         _logger.LogInformation("[KoreBridgeOrchestrator] SETTLE transfer={TransferId}", transferId);
-        await Task.Delay(1, ct);
-        return new BridgeSettlementResult(transferId, true, txHash, 0m, DateTime.UtcNow);
+        try
+        {
+            var resp = await _httpClient.PostAsJsonAsync(
+                $"{BridgeServiceEndpoints["sovereignbridge"]}/api/bridge/settle",
+                new { transferId, timestamp = DateTime.UtcNow }, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                var txHash = body.TryGetProperty("txHash", out var th) ? th.GetString() ?? string.Empty : string.Empty;
+                var amount = body.TryGetProperty("finalAmount", out var fa) ? fa.GetDecimal() : 0m;
+                return new BridgeSettlementResult(transferId, true, txHash, amount, DateTime.UtcNow);
+            }
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "[KoreBridgeOrchestrator] SETTLE failed for {TransferId}", transferId); }
+        return new BridgeSettlementResult(transferId, false, string.Empty, 0m, DateTime.UtcNow);
     }
 
     public async Task<GlobalBridgeOrchestrationResult> ExecuteFullBridgeOrchestrationAsync(CancellationToken ct = default)
