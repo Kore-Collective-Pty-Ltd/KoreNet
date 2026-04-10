@@ -197,7 +197,9 @@ def main() -> None:
     )
 
     god = GodModeAutonomousOrchestrator()
-    god.initialize()
+    god_init = god.initialize()
+    if god_init.get("status") == "BLOCKED":
+        errors.append("GodModeAutonomousOrchestrator: init BLOCKED")
     god_result = god.orchestrate_full_activation()
     _check_p6("GodModeAutonomousOrchestrator", god_result)
 
@@ -206,17 +208,57 @@ def main() -> None:
     )
 
     auv = AccountUnityViewOrchestrator()
+    _AUV_BANKS = [
+        (
+            "INVESTEC",
+            "Investec Bank",
+            "ABORJP2TXXX",
+            "SOUTH_AFRICA",
+            "ZAR",
+            500_000_000.0,
+        ),
+        (
+            "FNB",
+            "First National Bank",
+            "FIRNZAJJXXX",
+            "SOUTH_AFRICA",
+            "ZAR",
+            300_000_000.0,
+        ),
+        (
+            "STANDARD_BANK",
+            "Standard Bank",
+            "SBZAZAJJXXX",
+            "SOUTH_AFRICA",
+            "ZAR",
+            400_000_000.0,
+        ),
+        ("ABSA", "ABSA Bank", "ABSAZAJJXXX", "SOUTH_AFRICA", "ZAR", 250_000_000.0),
+        ("NEDBANK", "Nedbank", "ABORJP2TXXX", "SOUTH_AFRICA", "ZAR", 200_000_000.0),
+    ]
+    for slug, name, bic, region, ccy, amount in _AUV_BANKS:
+        auv.register_bank_view(
+            bank_slug=slug,
+            bank_name=name,
+            bic=bic,
+            region=region,
+            currency=ccy,
+            vault_amount=amount,
+        )
     auv.sync_all_accounts()
     auv.reconcile_nostros()
     auv.activate_perpetual_sync()
     auv_dash = auv.get_dashboard()
     auv_sync = auv_dash.get("perpetual_sync_active", False)
+    auv_banks = auv_dash.get("total_banks", 0)
     print(
-        f"AccountUnityViewOrchestrator: {auv_dash.get('total_banks', 0)} banks, "
+        f"AccountUnityViewOrchestrator: {auv_banks} banks, "
         f"perpetual_sync={auv_sync}"
     )
-    if not auv_sync:
-        errors.append("AccountUnityViewOrchestrator: perpetual_sync not active")
+    if not auv_sync or auv_banks == 0:
+        errors.append(
+            "AccountUnityViewOrchestrator: perpetual_sync not active or zero banks"
+        )
 
     from korenet_infrastructure.sovereign.sync_rails_uetr_uv_orchestrator import (
         SyncRailsUETRUVOrchestrator,
@@ -280,7 +322,9 @@ def main() -> None:
     )
 
     kors = KORSWatchdogSentinel()
-    kors.initialize()
+    kors_init = kors.initialize()
+    if kors_init.get("status") == "BLOCKED":
+        errors.append("KORSWatchdogSentinel: init BLOCKED")
     kors_result = kors.run_full_patrol()
     _check_p6("KORSWatchdogSentinel", kors_result)
 
