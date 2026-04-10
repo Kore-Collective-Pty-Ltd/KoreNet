@@ -233,10 +233,6 @@ class NostroOrchestrationOrchestrator:
                     region=region,
                     balance=1_000_000_000.0,
                 )
-                if bic == "ABORAKERJNB":
-                    account.redirected_from = "INVESTEC_DIRECT"
-                    account.their_bank = STANDARD_BANK_NAME
-                    account.their_bic = STANDARD_BANK_BIC
                 account.seal_hash = _seal(
                     f"{account.nostro_id}:{account.their_bic}:{account.last_reconciliation}"
                 )

@@ -155,7 +155,7 @@ class CorridorToggleRailOrchestrator:
     ) -> Corridor:
         """Create a new corridor."""
         if rails is None:
-            rails = RAIL_MAP.get(region, RAIL_MAP["GLOBAL"])
+            rails = list(RAIL_MAP.get(region, RAIL_MAP["GLOBAL"]))
         corridor = Corridor(
             from_entity=from_entity,
             to_entity=to_entity,
@@ -263,7 +263,7 @@ class CorridorToggleRailOrchestrator:
                     to_entity=bank_b,
                     corridor_type="CROSS_REGION",
                     region=f"{region_a}-{region_b}",
-                    rails=RAIL_MAP["GLOBAL"],
+                    rails=list(RAIL_MAP["GLOBAL"]),
                 )
                 corridors_created += 1
         return {
