@@ -265,7 +265,9 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
+        // NOTE: api/v1/readiness is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => Ok(new { ready = true, service = "CryptoWithdrawal", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
@@ -277,7 +279,9 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        // NOTE: api/v1/metrics is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
