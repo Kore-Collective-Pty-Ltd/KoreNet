@@ -50,6 +50,14 @@ namespace KoreNet.API.Controllers
         /// </summary>
         private async Task<(bool IsValid, string RawBody)> ValidateLickAuthAsync()
         {
+            // If the LICK middleware already validated this request, skip re-validation.
+            // The middleware sets LICKAuthenticated = true after successful auth or bypass.
+            if (HttpContext.Items.ContainsKey("LICKAuthenticated") &&
+                HttpContext.Items["LICKAuthenticated"] is true)
+            {
+                return (true, "");
+            }
+
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
 
