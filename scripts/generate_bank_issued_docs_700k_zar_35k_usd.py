@@ -20,7 +20,6 @@ Version: 7.7.7 LOCKED
 import hashlib
 import os
 import sys
-import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -698,18 +697,18 @@ def generate_all_docs_for_transaction(tx, output_dir):
     generated_files = []
 
     # 1. Comprehensive Final Pack PDF (23 pages) via locked template
-    print(f"\n  [1/7] Generating Final Pack PDF (23 pages)...")
+    print(f"\n  [1/8] Generating Final Pack PDF (23 pages)...")
     pdf_path = generate_final_pack_for_transaction(tx, output_dir)
     generated_files.append(("Final Pack PDF (23 pages)", pdf_path))
 
     # 2. SWIFT MT103 Customer Copy
-    print(f"  [2/7] Generating SWIFT MT103 Customer Copy...")
+    print(f"  [2/8] Generating SWIFT MT103 Customer Copy...")
     mt103_path = os.path.join(output_dir, f"SWIFT_MT103_{prefix}_{timestamp_str}.txt")
     generate_mt103_standalone(tx, mt103_path)
     generated_files.append(("SWIFT MT103 Customer Copy", mt103_path))
 
     # 3. MT910 Confirmation of Credit
-    print(f"  [3/7] Generating MT910 Confirmation of Credit...")
+    print(f"  [3/8] Generating MT910 Confirmation of Credit...")
     mt910_path = os.path.join(
         output_dir, f"MT910_Credit_Confirmation_{prefix}_{timestamp_str}.txt"
     )
@@ -717,7 +716,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     generated_files.append(("MT910 Confirmation of Credit", mt910_path))
 
     # 4. Payment Slip
-    print(f"  [4/7] Generating Payment Slip...")
+    print(f"  [4/8] Generating Payment Slip...")
     payment_slip_path = os.path.join(
         output_dir, f"Payment_Slip_{prefix}_{timestamp_str}.txt"
     )
@@ -725,7 +724,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     generated_files.append(("Payment Slip", payment_slip_path))
 
     # 5. Deposit Slip
-    print(f"  [5/7] Generating Deposit Slip...")
+    print(f"  [5/8] Generating Deposit Slip...")
     deposit_slip_path = os.path.join(
         output_dir, f"Deposit_Slip_{prefix}_{timestamp_str}.txt"
     )
@@ -733,7 +732,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     generated_files.append(("Deposit Slip", deposit_slip_path))
 
     # 6. Remittance Advice
-    print(f"  [6/7] Generating Remittance Advice...")
+    print(f"  [6/8] Generating Remittance Advice...")
     remittance_path = os.path.join(
         output_dir, f"Remittance_Advice_{prefix}_{timestamp_str}.txt"
     )
@@ -741,12 +740,13 @@ def generate_all_docs_for_transaction(tx, output_dir):
     generated_files.append(("Remittance Advice", remittance_path))
 
     # 7. PACS.008 ISO 20022
-    print(f"  [7/7] Generating PACS.008 ISO 20022 XML...")
+    print(f"  [7/8] Generating PACS.008 ISO 20022 XML...")
     pacs008_path = os.path.join(output_dir, f"PACS008_{prefix}_{timestamp_str}.xml")
     generate_pacs008_standalone(tx, pacs008_path)
     generated_files.append(("PACS.008 ISO 20022", pacs008_path))
 
     # 8. Settlement Confirmation
+    print(f"  [8/8] Generating Settlement Confirmation...")
     settlement_path = os.path.join(
         output_dir, f"Settlement_Confirmation_{prefix}_{timestamp_str}.txt"
     )
