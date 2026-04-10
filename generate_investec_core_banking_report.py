@@ -276,10 +276,9 @@ def investec_authenticate(
             INVESTEC_AUTH_URL,
             data={
                 "grant_type": "client_credentials",
-                "client_id": client_id,
-                "client_secret": client_secret,
                 "scope": "accounts",
             },
+            auth=(client_id, client_secret),
             headers={"x-api-key": api_key},
             timeout=30,
         )
