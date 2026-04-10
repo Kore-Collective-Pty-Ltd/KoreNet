@@ -10,6 +10,7 @@ from korenet_infrastructure.sovereign.fail_gate_enforcer import (
     BANNED_PATTERNS,
     FailGateEnforcer,
     ModuleValidationResult,
+    _build_pattern_regex,
 )
 
 # ---------------------------------------------------------------------------
@@ -27,6 +28,12 @@ def test_all_categories_are_known():
     valid = {"stubs", "placeholders", "simulators"}
     for pat, cat in BANNED_PATTERN_CATEGORIES.items():
         assert cat in valid, f"Pattern {pat!r} has unknown category {cat!r}"
+
+
+def test_category_keys_are_lowercase():
+    """Keys must be lowercase so matched_text.lower() lookups work."""
+    for key in BANNED_PATTERN_CATEGORIES:
+        assert key == key.lower(), f"Key {key!r} must be lowercase"
 
 
 # ---------------------------------------------------------------------------
