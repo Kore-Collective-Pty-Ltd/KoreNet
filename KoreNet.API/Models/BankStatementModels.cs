@@ -42,7 +42,7 @@ namespace KoreNet.API.Models
     {
         public string StatementId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
-        public string GeneratedBy { get; set; } = "KoreNet Open Banking Engine v77.7.7";
+        public string GeneratedBy { get; set; } = "KoreNet Open Banking Engine v7.7.7";
 
         public BankStatementAccountInfo Account { get; set; } = new();
         public BankStatementPeriod Period { get; set; } = new();
@@ -219,7 +219,7 @@ namespace KoreNet.API.Models
         public string EntityName { get; set; } = "Kore Collective (Pty) Ltd";
         public string RegistrationNumber { get; set; } = "2020/118214/07";
         public string Platform { get; set; } = "KoreNet Open Banking Platform";
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public string BankBranding { get; set; } = string.Empty;
         public string StatementTitle { get; set; } = "Comprehensive Bank Statement";
         public string ConfidentialityNotice { get; set; } = "CONFIDENTIAL - This bank statement is generated via KoreNet Open Banking with sovereign-grade LICK authentication. Unauthorized access or distribution is strictly prohibited.";

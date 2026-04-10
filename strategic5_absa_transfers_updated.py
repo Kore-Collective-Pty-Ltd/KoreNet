@@ -39,7 +39,7 @@ API_KEY = "kore_prod_7x7x7x7x7x7x7"
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
     "Content-Type": "application/json",
-    "X-KoreNet-Version": "77.7.7",
+    "X-KoreNet-Version": "7.7.7",
 }
 
 VAULT_CONFIG = {

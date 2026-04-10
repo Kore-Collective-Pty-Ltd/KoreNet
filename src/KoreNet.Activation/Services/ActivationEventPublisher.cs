@@ -13,7 +13,7 @@ namespace KoreNet.Activation.Services;
 /// Azure Service Bus is the sole event transport on KoreNet.
 /// No RabbitMQ (not deployed in-cluster). No Redis pub/sub for eventing (Azure-managed Redis is cache-only).
 /// 
-/// Version: 77.7.7 - Bank-Grade Event Publishing
+/// Version: 7.7.7 - Bank-Grade Event Publishing
 /// </summary>
 public class ActivationEventPublisher : IActivationEventPublisher, IDisposable
 {

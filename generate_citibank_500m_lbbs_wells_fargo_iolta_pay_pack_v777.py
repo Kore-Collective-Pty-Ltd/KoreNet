@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v77.7.7 - USD 500,000,000.00 Citibank Treasury to LBBS Wells Fargo IOLTA
+Pay Pack PDF v7.7.7 - USD 500,000,000.00 Citibank Treasury to LBBS Wells Fargo IOLTA
 =====================================================================================
 
-Generate comprehensive Pay Pack PDF v77.7.7 documentation for the USD 500M T+0
+Generate comprehensive Pay Pack PDF v7.7.7 documentation for the USD 500M T+0
 payment from Citibank N.A. Treasury to Lewis Brisbois Bisgaard & Smith LLP
 Houston TX IOLTA at Wells Fargo Bank.
 
-Uses the LOCKED-IN Pay Pack v77.7.7 template (23-page comprehensive format) with:
+Uses the LOCKED-IN Pay Pack v7.7.7 template (23-page comprehensive format) with:
 - Citibank sender branding locked in on every page
 - KoreNation Crest and Seal on every page
 - Kore Collective stamp with signature on every page
@@ -419,8 +419,8 @@ def save_execution_summary() -> str:
     summary = {
         "session_id": SESSION_ID,
         "timestamp": TIMESTAMP.isoformat(),
-        "document_type": "Pay Pack PDF v77.7.7",
-        "template": "LOCKED-IN v77.7.7 (23-page comprehensive)",
+        "document_type": "Pay Pack PDF v7.7.7",
+        "template": "LOCKED-IN v7.7.7 (23-page comprehensive)",
         "transfer_details": {
             "amount": str(AMOUNT),
             "currency": CURRENCY,
@@ -469,9 +469,9 @@ def save_execution_summary() -> str:
 
 
 def main():
-    """Main execution - Generate Pay Pack PDF v77.7.7"""
+    """Main execution - Generate Pay Pack PDF v7.7.7"""
     logger.info("=" * 80)
-    logger.info("PAY PACK PDF v77.7.7 - LOCKED TEMPLATE GENERATION")
+    logger.info("PAY PACK PDF v7.7.7 - LOCKED TEMPLATE GENERATION")
     logger.info("=" * 80)
     logger.info(f"Transaction: USD {AMOUNT:,.2f} Citibank Treasury -> LBBS Wells Fargo IOLTA")
     logger.info(f"Beneficiary: {BENEFICIARY['name']}")
@@ -499,11 +499,11 @@ def main():
     logger.info("-" * 60)
     summary_path = save_execution_summary()
 
-    # Step 3: Generate Pay Pack PDF v77.7.7 using locked template
+    # Step 3: Generate Pay Pack PDF v7.7.7 using locked template
     logger.info("")
-    logger.info("STEP 3: GENERATE PAY PACK PDF v77.7.7 (LOCKED TEMPLATE)")
+    logger.info("STEP 3: GENERATE PAY PACK PDF v7.7.7 (LOCKED TEMPLATE)")
     logger.info("-" * 60)
-    logger.info("  Template: LOCKED-IN v77.7.7 (23-page comprehensive)")
+    logger.info("  Template: LOCKED-IN v7.7.7 (23-page comprehensive)")
     logger.info("  Branding: CITIBANK, N.A. (LOCKED-IN on every page)")
     logger.info("  KoreNation Crest: ON EVERY PAGE")
     logger.info("  KoreNation Seal: ON EVERY PAGE")
@@ -512,12 +512,12 @@ def main():
 
     pdf_path = generate_final_pack_for_transaction(TX_DATA, str(OUTPUT_DIR))
 
-    logger.info(f"  Pay Pack PDF v77.7.7 generated: {pdf_path}")
+    logger.info(f"  Pay Pack PDF v7.7.7 generated: {pdf_path}")
 
     # Step 4: Print summary
     logger.info("")
     logger.info("=" * 80)
-    logger.info("PAY PACK PDF v77.7.7 GENERATION COMPLETE")
+    logger.info("PAY PACK PDF v7.7.7 GENERATION COMPLETE")
     logger.info("=" * 80)
     logger.info(f"  PDF: {pdf_path}")
     logger.info(f"  MT103: {swift_paths['mt103_path']}")
@@ -558,4 +558,4 @@ def main():
 
 if __name__ == "__main__":
     result = main()
-    print(f"\nPay Pack PDF v77.7.7: {result['pdf_path']}")
+    print(f"\nPay Pack PDF v7.7.7: {result['pdf_path']}")

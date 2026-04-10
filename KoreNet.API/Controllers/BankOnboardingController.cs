@@ -433,7 +433,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "BankOnboarding", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "BankOnboarding", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Readiness.
@@ -445,7 +445,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "BankOnboarding", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "BankOnboarding", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.

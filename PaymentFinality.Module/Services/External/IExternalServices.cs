@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// - Compliance checks
     /// - Message bus publishing
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     /// </summary>
 
     #region Nostro Balance Service

@@ -139,7 +139,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "GlobalMesh", status = "HEALTHY", version = "77.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, koreMesh = true, koreBridge = true, korePulse = true }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "GlobalMesh", status = "HEALTHY", version = "7.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, koreMesh = true, koreBridge = true, korePulse = true }, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Readiness.
@@ -151,7 +151,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalMesh", version = "77.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalMesh", version = "7.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Metrics.
@@ -163,7 +163,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GlobalMesh", version = "77.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, regionsOnline = 0, globalBroadcasts = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "GlobalMesh", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, regionsOnline = 0, globalBroadcasts = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.

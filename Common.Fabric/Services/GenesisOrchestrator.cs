@@ -13,8 +13,8 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// Genesis Orchestrator Interface
-/// Version 77.7.7 - Genesis Celestial Quantum State
-/// Master Prompt Rev 77.7.7
+/// Version 7.7.7 - Genesis Celestial Quantum State
+/// Master Prompt Rev 7.7.7
 ///
 /// The GenesisOrchestrator is the supreme genesis initiation engine for the entire KoreNet ecosystem.
 /// It bootstraps the genesis state: identity, ledgers, sovereignty, compliance, settlement, and all
@@ -73,8 +73,8 @@ public class GenesisOrchestrator : IGenesisOrchestrator
     private readonly ILickSigner _lickSigner;
     private readonly IMessageBus _messageBus;
     private const int PARALLEL_CONCURRENCY = 50;
-    private const string VERSION = "77.7.7";
-    private const string MASTER_PROMPT_REV = "77.7.7";
+    private const string VERSION = "7.7.7";
+    private const string MASTER_PROMPT_REV = "7.7.7";
     private const string GENESIS_STATE = "CELESTIAL_QUANTUM_SOVEREIGN";
     private const string SYSTEM_ID = "KORENET-GENESIS-PRIME";
 

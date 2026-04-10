@@ -44,4 +44,4 @@ Infrastructure/helm/korenet-umbrella/charts/quest
 Infrastructure/helm/korenet-umbrella/charts/security
 Infrastructure/helm/korenet-umbrella/charts/stablecoin
 Infrastructure/helm/korenet-umbrella/charts/treasury
->>>>>>> origin/release/77.7.7-20250921015126
+>>>>>>> origin/release/7.7.7-20250921015126

@@ -924,7 +924,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 service = "GodmodeOrchestrator",
-                version = "77.7.7",
+                version = "7.7.7",
                 endpoints = new[]
                 {
                     "godmode/activate",

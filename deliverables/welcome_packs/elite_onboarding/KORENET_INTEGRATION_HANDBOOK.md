@@ -2,7 +2,7 @@
 
 ## External Development & Rail Integration Guide
 
-**Version:** 77.7.7 | **For:** Elite (elite@korenet.vip) | **Subdomain:** elite.korenet.cloud
+**Version:** 7.7.7 | **For:** Elite (elite@korenet.vip) | **Subdomain:** elite.korenet.cloud
 
 ---
 
@@ -444,7 +444,7 @@ Expected response:
 ```json
 {
   "status": "healthy",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "edition": "Omega Ultra Sovereign"
 }
 ```
@@ -452,4 +452,4 @@ Expected response:
 ---
 
 **Kore Collective Pty Ltd** | Registration No: 2020/118214/07
-KoreNet Omega Ultra Sovereign Edition v77.7.7
+KoreNet Omega Ultra Sovereign Edition v7.7.7

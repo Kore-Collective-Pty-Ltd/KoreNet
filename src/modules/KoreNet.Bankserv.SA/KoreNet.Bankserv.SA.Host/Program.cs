@@ -47,10 +47,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "bankserv-sa", version = "77.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "bankserv-sa", version = "77.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "bankserv-sa", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "bankserv-sa", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "bankserv-sa", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "bankserv-sa", version = "7.7.7" }));
 
-Console.WriteLine("KoreNet v77.7.7 bankserv-sa service starting...");
+Console.WriteLine("KoreNet v7.7.7 bankserv-sa service starting...");
 
 app.Run();

@@ -4,7 +4,7 @@ replicaCount: 1
 
 image:
 
-  repository: korenetsacr.azurecr.io/korenet/v13-api:77.7.7
+  repository: korenetsacr.azurecr.io/korenet/v13-api:7.7.7
 
   pullPolicy: IfNotPresent
 

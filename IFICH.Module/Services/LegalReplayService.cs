@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Legal Replay Service - Version 77.7.7
+    /// IFICH Legal Replay Service - Version 7.7.7
     /// 
     /// LEGAL REPLAY ENGINE FOR COURT-ADMISSIBLE EVIDENCE.
     /// 

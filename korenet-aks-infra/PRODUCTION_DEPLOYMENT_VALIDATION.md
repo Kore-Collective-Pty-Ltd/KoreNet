@@ -28,7 +28,7 @@ Successfully deployed Fabric.Data configuration fixes to production cluster `aks
 | 00:40 UTC | Switched to production cluster context | ✅ Complete |
 | 00:42 UTC | Analyzed current Fabric.Data configuration | ✅ Complete |
 | 00:43 UTC | Built production image with fixed code | ✅ Complete |
-| 00:45 UTC | Pushed image to ACR (77.7.7) | ✅ Complete |
+| 00:45 UTC | Pushed image to ACR (7.7.7) | ✅ Complete |
 | 00:46 UTC | Rolled out new deployment | ✅ Complete |
 | 00:47 UTC | Updated ASPNETCORE_URLS to port 8081 | ✅ Complete |
 | 00:48 UTC | Verified pod readiness | ✅ Complete |
@@ -214,14 +214,14 @@ $ kubectl get svc fabric-data -o yaml | grep -E "port:|targetPort:"
 ```bash
 $ kubectl get deployment fabric-data -o wide
 NAME          READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS    IMAGES
-fabric-data   1/1     1            1           7d2h   fabric-data   korenetsacr.azurecr.io/korenet/fabric-data:77.7.7
+fabric-data   1/1     1            1           7d2h   fabric-data   korenetsacr.azurecr.io/korenet/fabric-data:7.7.7
 ```
 
 **Status:** ✅ HEALTHY
 - 1/1 pods ready
 - Up-to-date: 1 (latest image deployed)
 - Available: 1 (serving traffic)
-- Image: korenetsacr.azurecr.io/korenet/fabric-data:77.7.7
+- Image: korenetsacr.azurecr.io/korenet/fabric-data:7.7.7
 
 ---
 
@@ -270,7 +270,7 @@ $ kubectl get pods --all-namespaces | grep -E "fabric-data|korenet-api" | wc -l
 
 ## Container Image Details
 
-**Image:** `korenetsacr.azurecr.io/korenet/fabric-data:77.7.7`  
+**Image:** `korenetsacr.azurecr.io/korenet/fabric-data:7.7.7`  
 **Digest:** `sha256:43caeef81397f23a682ff7bc3d56911ed3c6761228c260e1a5cef9c76aaad136`  
 **Build Date:** 2025-10-22 00:43 UTC  
 **Base Image:** mcr.microsoft.com/dotnet/aspnet:9.0  
@@ -378,7 +378,7 @@ kubectl set env deployment/fabric-data ASPNETCORE_URLS=http://+:8081
 | Aspect | Staging | Production |
 |--------|---------|------------|
 | **Cluster** | akskoreneet-staging | akskoreneet |
-| **Image Tag** | 77.7.7-staging-v2 | 77.7.7 |
+| **Image Tag** | 7.7.7-staging-v2 | 7.7.7 |
 | **Image Digest** | sha256:43cae... | sha256:43cae... (same) |
 | **Port** | 8081 | 8081 |
 | **Protocol** | HTTP/1.1 + HTTP/2 | HTTP/1.1 + HTTP/2 |

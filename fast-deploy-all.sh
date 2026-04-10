@@ -5,7 +5,7 @@ echo "🚀 KoreNet Fast Deploy - All Workloads"
 echo "======================================"
 
 REGISTRY="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 NAMESPACE="korenet"
 
 CLIENT_ID=$(echo "$Azure_Service_Principal" | jq -r '.clientId')

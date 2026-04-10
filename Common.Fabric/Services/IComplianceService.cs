@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Compliance Service - Version 77.7.7
+    /// Compliance Service - Version 7.7.7
     /// Handles compliance checks and legal hold management.
     /// </summary>
     public interface IComplianceService

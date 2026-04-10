@@ -69,7 +69,7 @@ app.MapGet("/metrics", () => Results.Ok(new { metrics = "prometheus_format", tim
 
 app.MapGet("/bridge/status", () => Results.Ok(new { 
     bridgeType = Environment.GetEnvironmentVariable("BRIDGE_TYPE") ?? "universal-bridge",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     timestamp = DateTime.UtcNow,
     supportedChains = Environment.GetEnvironmentVariable("SUPPORTED_CHAINS")?.Split(',') ?? new string[0],

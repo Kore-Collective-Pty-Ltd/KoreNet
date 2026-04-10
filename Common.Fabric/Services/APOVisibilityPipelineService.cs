@@ -9,7 +9,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// APO Visibility Pipeline Service
     /// Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IAPOVisibilityPipelineService
     {

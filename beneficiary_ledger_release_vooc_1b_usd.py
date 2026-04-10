@@ -8,7 +8,7 @@ Funds posted VISIBLE / AVAILABLE / SPENDABLE in account 87990737895.
 
 All LICK + All UV + All Variants authenticated.
 KIP Resync OmniFinal-MX post-transfer completion.
-Pay Pack PDF v77.7.7 generated.
+Pay Pack PDF v7.7.7 generated.
 
 Transaction: VOOC-20260208-D6A24A14
 KoreID: KORE-TXN-E69F52AE-26020812
@@ -393,7 +393,7 @@ def phase2_kip_resync_omnifinal_mx_beneficiary() -> Dict[str, Any]:
 
 def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str:
     print("\n" + "=" * 80)
-    print("PHASE 3: GENERATE PAY PACK PDF v77.7.7 — BENEFICIARY LEDGER RELEASE")
+    print("PHASE 3: GENERATE PAY PACK PDF v7.7.7 — BENEFICIARY LEDGER RELEASE")
     print("=" * 80)
 
     if not HAS_REPORTLAB:
@@ -510,7 +510,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         "Title", parent=styles["Normal"], fontSize=12, fontName="Helvetica-Bold",
         textColor=colors.HexColor("#276749"), alignment=TA_CENTER, spaceBefore=4, spaceAfter=4,
     )
-    elements.append(Paragraph("PAY PACK v77.7.7 — BENEFICIARY LEDGER RELEASE", title_style))
+    elements.append(Paragraph("PAY PACK v7.7.7 — BENEFICIARY LEDGER RELEASE", title_style))
     elements.append(Paragraph("FUNDS POSTED TO BENEFICIARY ACCOUNT — VISIBLE / AVAILABLE / SPENDABLE", ParagraphStyle(
         "SubTitle", parent=styles["Normal"], fontSize=9, fontName="Helvetica-Bold",
         textColor=colors.HexColor("#276749"), alignment=TA_CENTER, spaceAfter=6,
@@ -832,7 +832,7 @@ def phase3_generate_pay_pack_v777(p1: Dict[str, Any], p2: Dict[str, Any]) -> str
         footer_style,
     ))
     elements.append(Paragraph(
-        f"Pay Pack v77.7.7 | Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+        f"Pay Pack v7.7.7 | Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
         f"Document Hash: {hashlib.sha256(f'{TRANSFER_ID}:{KORE_ID}:{UETR}:BENEFICIARY_RELEASE'.encode()).hexdigest()[:24]}",
         footer_style,
     ))

@@ -5,7 +5,7 @@ using IFICH.Module.Services;
 namespace IFICH.Module.Extensions
 {
     /// <summary>
-    /// IFICH Service Extensions - Version 77.7.7
+    /// IFICH Service Extensions - Version 7.7.7
     /// 
     /// Dependency injection extensions for registering IFICH services.
     /// </summary>

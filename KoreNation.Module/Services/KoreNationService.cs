@@ -23,7 +23,7 @@ public class KoreNationService : IKoreNationService
     // Health
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 195, 847));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 195, 847));
     }
 
     // Nation/Jurisdiction Management

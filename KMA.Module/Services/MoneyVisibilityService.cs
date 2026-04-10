@@ -16,7 +16,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Money Visibility Service - See money in its "natural state"
     /// Aggregates balances from all sources: vaults, infinity accounts, treasuries, exchanges, banks
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class MoneyVisibilityService : IMoneyVisibilityService
     {
