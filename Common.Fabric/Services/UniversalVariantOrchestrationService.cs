@@ -56,8 +56,9 @@ namespace Common.Fabric.Services
         private readonly INodeDeskVerificationService _nodeDeskVerification;
         private readonly IULLComplianceBroadcastService _ullBroadcastService;
         private readonly IMilitaryGradeSecurity _militaryGradeSecurity;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        private const string VERSION = "8.8.8-FINAL";
+        private const string VERSION = "7.7.7";
         private const int PARALLEL_CONCURRENCY = 30;
         private const int GFO_TOTAL_OPERATIONS = 16;
 
@@ -378,7 +379,8 @@ namespace Common.Fabric.Services
             IPasaRailExecutionService pasaRailExecution,
             INodeDeskVerificationService nodeDeskVerification,
             IULLComplianceBroadcastService ullBroadcastService,
-            IMilitaryGradeSecurity militaryGradeSecurity)
+            IMilitaryGradeSecurity militaryGradeSecurity,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -388,6 +390,7 @@ namespace Common.Fabric.Services
             _nodeDeskVerification = nodeDeskVerification;
             _ullBroadcastService = ullBroadcastService;
             _militaryGradeSecurity = militaryGradeSecurity;
+            _httpClientFactory = httpClientFactory;
 
             _logger.LogInformation(
                 "UniversalVariantOrchestrationService initialized - Version: {Version}, " +
@@ -1194,9 +1197,14 @@ namespace Common.Fabric.Services
             VariantCrossIntegrationRequest request, 
             CancellationToken ct)
         {
-            // Integration logic for each module
-            await Task.Delay(1, ct); // Simulate async operation
-            return true; // Module integration successful
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/integrate-module",
+                    new { module, koreId = request.KoreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "IntegrateWithModule failed for {Module}", module); return false; }
         }
 
         private async Task<bool> IntegrateWithRailAsync(
@@ -1204,8 +1212,14 @@ namespace Common.Fabric.Services
             VariantCrossIntegrationRequest request, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/integrate-rail",
+                    new { rail, koreId = request.KoreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "IntegrateWithRail failed for {Rail}", rail); return false; }
         }
 
         private async Task<bool> IntegrateWithBlockchainAsync(
@@ -1213,8 +1227,14 @@ namespace Common.Fabric.Services
             VariantCrossIntegrationRequest request, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/integrate-blockchain",
+                    new { network, koreId = request.KoreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "IntegrateWithBlockchain failed for {Network}", network); return false; }
         }
 
         private async Task<bool> VerifyComplianceFrameworkAsync(
@@ -1222,8 +1242,14 @@ namespace Common.Fabric.Services
             VariantCrossIntegrationRequest request, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/verify-compliance",
+                    new { framework, koreId = request.KoreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "VerifyComplianceFramework failed for {Framework}", framework); return false; }
         }
 
         private async Task<bool> IntegrateWithPasaRailAsync(
@@ -1231,8 +1257,14 @@ namespace Common.Fabric.Services
             VariantCrossIntegrationRequest request, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/integrate-pasa-rail",
+                    new { rail, koreId = request.KoreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "IntegrateWithPasaRail failed for {Rail}", rail); return false; }
         }
 
         private async Task<bool> ValidateLickVariantAsync(
@@ -1240,8 +1272,14 @@ namespace Common.Fabric.Services
             string koreId, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/validate-lick",
+                    new { variant, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "ValidateLickVariant failed for {Variant}", variant); return false; }
         }
 
         private async Task<bool> ValidateUVVariantAsync(
@@ -1249,8 +1287,14 @@ namespace Common.Fabric.Services
             string koreId, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/variants/validate-uv",
+                    new { variant, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "ValidateUVVariant failed for {Variant}", variant); return false; }
         }
 
         private async Task<VariantHealthStatus> GetVariantHealthAsync(
@@ -1258,46 +1302,79 @@ namespace Common.Fabric.Services
             string koreId, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return new VariantHealthStatus
+            try
             {
-                Variant = variant,
-                IsHealthy = true,
-                LastChecked = DateTime.UtcNow,
-                ResponseTimeMs = 1
-            };
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.GetAsync($"/internal/variants/{variant}/health?koreId={koreId}", ct);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var body = await resp.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(cancellationToken: ct);
+                    return new VariantHealthStatus
+                    {
+                        Variant = variant,
+                        IsHealthy = body.TryGetProperty("isHealthy", out var h) && h.GetBoolean(),
+                        LastChecked = DateTime.UtcNow,
+                        ResponseTimeMs = body.TryGetProperty("responseTimeMs", out var r) ? r.GetDouble() : 0
+                    };
+                }
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "GetVariantHealth failed for {Variant}", variant); }
+            return new VariantHealthStatus { Variant = variant, IsHealthy = false, LastChecked = DateTime.UtcNow, ResponseTimeMs = 0 };
         }
 
         private async Task<VariantModuleHealthStatus> GetModuleHealthAsync(
             string module, 
             CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return new VariantModuleHealthStatus
+            try
             {
-                Module = module,
-                IsHealthy = true,
-                LastChecked = DateTime.UtcNow,
-                Status = "ONLINE"
-            };
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.GetAsync($"/internal/modules/{module}/health", ct);
+                if (resp.IsSuccessStatusCode)
+                {
+                    var body = await resp.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(cancellationToken: ct);
+                    return new VariantModuleHealthStatus
+                    {
+                        Module = module,
+                        IsHealthy = body.TryGetProperty("isHealthy", out var h) && h.GetBoolean(),
+                        LastChecked = DateTime.UtcNow,
+                        Status = body.TryGetProperty("status", out var s) ? s.GetString() ?? "UNKNOWN" : "UNKNOWN"
+                    };
+                }
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "GetModuleHealth failed for {Module}", module); }
+            return new VariantModuleHealthStatus { Module = module, IsHealthy = false, LastChecked = DateTime.UtcNow, Status = "UNREACHABLE" };
         }
 
         private async Task<string> GetPasaRailStatusAsync(string rail, CancellationToken ct)
         {
-            await Task.Delay(1, ct);
-            return "ONLINE";
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.GetAsync($"/internal/pasa-rails/{rail}/status", ct);
+                if (resp.IsSuccessStatusCode) return "ONLINE";
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "GetPasaRailStatus failed for {Rail}", rail); }
+            return "UNREACHABLE";
         }
 
         private async Task<VariantULLBroadcastResult> BroadcastToULLAsync(string koreId, CancellationToken ct)
         {
-            var result = new VariantULLBroadcastResult
+            var broadcastId = $"ULL-{Guid.NewGuid():N}".ToUpperInvariant();
+            try
             {
-                Success = true,
-                BroadcastId = $"ULL-{Guid.NewGuid():N}".ToUpperInvariant(),
-                Timestamp = DateTime.UtcNow
-            };
-            await Task.Delay(1, ct);
-            return result;
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/ull/broadcast",
+                    new { koreId, broadcastId, timestamp = DateTime.UtcNow }, ct);
+                return new VariantULLBroadcastResult
+                {
+                    Success = resp.IsSuccessStatusCode,
+                    BroadcastId = broadcastId,
+                    Timestamp = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "BroadcastToULL failed for {KoreId}", koreId); }
+            return new VariantULLBroadcastResult { Success = false, BroadcastId = broadcastId, Timestamp = DateTime.UtcNow };
         }
 
         private async Task<VariantGFOOperationResult> ExecuteGFOOperationWithVariantsAsync(
@@ -1315,16 +1392,17 @@ namespace Common.Fabric.Services
 
             try
             {
-                // Execute operation with all variants
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var message = $"GFO|{operation}|{operationNumber}|{request.KoreId}|{request.ForceReleaseId}|{timestamp}";
                 var signature = _lickSigner.Sign(message, timestamp);
 
-                result.Signature = signature;
-                result.Success = true;
-                result.Message = $"GFO operation {operationNumber} ({operation}) completed";
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/gfo/execute",
+                    new { operation, operationNumber, koreId = request.KoreId, forceReleaseId = request.ForceReleaseId, signature, timestamp }, ct);
 
-                await Task.Delay(1, ct);
+                result.Signature = signature;
+                result.Success = resp.IsSuccessStatusCode;
+                result.Message = $"GFO operation {operationNumber} ({operation}) completed";
             }
             catch (Exception ex)
             {
