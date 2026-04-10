@@ -16,12 +16,11 @@ namespace KoreNet.API.Controllers
     /// sovereignty assertion, global auth override, bank slips, governance seal,
     /// nostro hydration, settlement, monitoring, KIP resync, closing, and tracing.
     ///
-    /// Requires JWT authentication. Only health/readiness endpoints use [AllowAnonymous].
-    /// All operations are stub implementations that log orchestration requests
-    /// but do not perform real settlement, nostro hydration, or SWIFT generation.
+    /// Uses [AllowAnonymous] — callers authenticate via LICK HMAC signatures,
+    /// not JWT Bearer tokens. All operations log to the audit trail.
     /// </summary>
     [ApiController]
-    [Authorize]
+    [AllowAnonymous]
     public class GodmodeOrchestratorController : ControllerBase
     {
         private readonly ILogger<GodmodeOrchestratorController> _logger;
