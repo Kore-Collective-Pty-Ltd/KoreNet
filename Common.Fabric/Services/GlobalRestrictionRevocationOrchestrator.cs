@@ -161,7 +161,7 @@ namespace Common.Fabric.Services
         private readonly string _fedEndpoint;
         private readonly string _gbccEndpoint;
 
-        private const string VERSION = "7.7.8";
+        private const string VERSION = "7.7.7";
         private const string MASTER_PROMPT_REV = "7.7.7";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 20;
 

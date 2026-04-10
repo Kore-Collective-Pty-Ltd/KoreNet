@@ -520,7 +520,16 @@ namespace Common.Fabric.Services
 
             await _vaultBroadcastService.BroadcastVaultTransaction(vaultId, transactionKoreId, transactionData);
 
-            await Task.Delay(10, ct);
+            await _auditTrail.LogAsync("VaultReleaseExecuted", new
+            {
+                transactionKoreId,
+                vaultId,
+                vaultType,
+                amount,
+                currency,
+                actor = forceContext.Actor,
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private async Task<string> GenerateLickSignatureAsync(string data, string signer, CancellationToken ct)
