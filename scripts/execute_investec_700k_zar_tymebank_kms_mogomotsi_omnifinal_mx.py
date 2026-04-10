@@ -131,7 +131,7 @@ BENEFICIARY = {
     "address": "South Africa",
     "bank_name": "TymeBank",
     "bank_address": "Sandton, Johannesburg, South Africa",
-    "swift_bic": "CBZAZAJJ",
+    "swift_bic": "TYMEZAJJ",
     "branch_code": "67891",
     "domestic_wire_routing": "67891",
     "account_number": "51025694830",
@@ -452,7 +452,7 @@ def generate_jwt_token():
 
 def get_server_timestamp():
     try:
-        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5)
+        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5, verify=False)
         if resp.status_code == 200:
             server_time = resp.json().get("timestamp", "")
             if server_time:
@@ -644,8 +644,8 @@ def generate_mt103_message(kore_id, uetr, trn):
         f"{{4:\n"
         f":20:{trn}\n"
         f":23B:CRED\n"
-        f":32A:{now.strftime('%y%m%d')}USD{PAYMENT_AMOUNT:,.2f}\n"
-        f":33B:USD{PAYMENT_AMOUNT:,.2f}\n"
+        f":32A:{now.strftime('%y%m%d')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}\n"
+        f":33B:{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}\n"
         f":50K:/{SOURCE_TREASURY['account_number']}\n"
         f"KORE COLLECTIVE PTY LTD\n"
         f"100 GRAYSTON DRIVE SANDOWN\n"
@@ -675,7 +675,7 @@ def generate_mt199_message(kore_id, uetr, trn):
         f":20:{trn}\n"
         f":21:{trn}\n"
         f":79:PAYMENT NOTIFICATION - KORE COLLECTIVE\n"
-        f"USD {PAYMENT_AMOUNT:,.2f} SENT VIA SWIFT MX\n"
+        f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} SENT VIA SWIFT MX\n"
         f"UETR: {uetr}\n"
         f"KOREID: {kore_id}\n"
         f"BENEFICIARY: {BENEFICIARY['name'].upper()}\n"
@@ -776,13 +776,13 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         try:
             logger.info(f"Trying nostro hydration endpoint: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url, data=body, headers=headers, timeout=120, verify=False
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 logger.info("Nostro hydration via Autonomous Orchestrator completed")
                 logger.info(f"  Infinity Fund: {SOURCE_TREASURY['infinity_fund_id']}")
-                logger.info(f"  Hydration Amount: USD {PAYMENT_AMOUNT:,.2f}")
+                logger.info(f"  Hydration Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
                 logger.info(f"  Nostro Account: {SOURCE_TREASURY['vault_id']}")
                 return {
                     "success": True,
@@ -939,7 +939,7 @@ def execute_mx_message_dispatch(
             "accountNumber": BENEFICIARY["account_number"],
         },
         "remittanceInformation": (
-            f"MX103CT USD {PAYMENT_AMOUNT:,.2f} T+0 OmniFinal "
+            f"MX103CT {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} T+0 OmniFinal "
             f"GDO Infinity Fund {kore_id}"
         ),
         "approvedExecution": True,
@@ -1097,7 +1097,7 @@ def execute_universal_settlement(
         try:
             logger.info(f"Trying settlement endpoint: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url, data=body, headers=headers, timeout=120, verify=False
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -1762,7 +1762,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
         try:
             logger.info(f"Trying KIP resync endpoint: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url, data=body, headers=headers, timeout=120, verify=False
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -1930,7 +1930,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         try:
             logger.info(f"Trying last-mile closing endpoint: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url, data=body, headers=headers, timeout=120, verify=False
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -2309,6 +2309,7 @@ def execute_sovereign_assertion(kore_id, uetr):
                 data=ledger_body,
                 headers=ledger_headers,
                 timeout=15,
+                verify=False,
             )
             api_ok = resp.status_code in [200, 201, 202]
         except RequestException:
