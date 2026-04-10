@@ -228,11 +228,22 @@ public class ReconciliationService : IReconciliationService
             }
 
             result.Difference = result.ExpectedBalance - result.ActualBalance;
-            result.Status = result.UnmatchedItems == 0
-                ? ReconciliationStatus.Matched
-                : result.MatchedItems > result.UnmatchedItems
-                    ? ReconciliationStatus.PartialMatch
-                    : ReconciliationStatus.Unmatched;
+
+            // If any sub-reconciliation returned Disputed (e.g., API outage / no data),
+            // the aggregate must also be Disputed to prevent false-positive Matched
+            if (subResults.Any(r => r.Status == ReconciliationStatus.Disputed))
+            {
+                _logger.LogWarning("[{ReconciliationId}] One or more sub-reconciliations returned Disputed — marking full reconciliation as Disputed", reconciliationId);
+                result.Status = ReconciliationStatus.Disputed;
+            }
+            else
+            {
+                result.Status = result.UnmatchedItems == 0
+                    ? ReconciliationStatus.Matched
+                    : result.MatchedItems > result.UnmatchedItems
+                        ? ReconciliationStatus.PartialMatch
+                        : ReconciliationStatus.Unmatched;
+            }
 
             result.Duration = DateTime.UtcNow - startTime;
 
