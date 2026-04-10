@@ -20,7 +20,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "monitoring",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "alert_admin": os.getenv("ALERT_ADMIN", "true"),
         "dashboard": os.getenv("DASHBOARD", "true"),
     }
@@ -28,7 +28,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "Monitoring Dashboard Service", "version": "77.7.7"}
+    return {"message": "Monitoring Dashboard Service", "version": "7.7.7"}
 
 
 if __name__ == "__main__":

@@ -203,10 +203,10 @@ az acr login --name korenetsacr
 
 # Build image
 docker build -f KoreNet.API/Dockerfile.AcquisitionBond \
-  -t korenetsacr.azurecr.io/acquisition-bond:77.7.7 .
+  -t korenetsacr.azurecr.io/acquisition-bond:7.7.7 .
 
 # Push image
-docker push korenetsacr.azurecr.io/acquisition-bond:77.7.7
+docker push korenetsacr.azurecr.io/acquisition-bond:7.7.7
 ```
 
 3. **Deploy with Helm**
@@ -218,7 +218,7 @@ az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
 helm upgrade --install acquisition-bond \
   ./Infrastructure/helm/korenet-umbrella/charts/acquisition-bond \
   --namespace default \
-  --set image.tag=77.7.7 \
+  --set image.tag=7.7.7 \
   --wait --timeout 10m
 ```
 

@@ -11,7 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { Title = "Dead Man Switch API", Version = "v77.7.7" 
+    c.SwaggerDoc("v1", new() { Title = "Dead Man Switch API", Version = "v7.7.7" 
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -81,7 +81,7 @@ app.MapGet("/health", () => Results.Ok(new
     status = "healthy",
     timestamp = DateTime.UtcNow,
     service = "Dead-Man-Switch",
-    version = "77.7.7"
+    version = "7.7.7"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "Dead-Man-Switch" }));
 app.MapGet("/health/live",  () => Results.Ok(new { status = "live",  service = "Dead-Man-Switch" }));
@@ -92,7 +92,7 @@ Console.WriteLine("DEAD MAN SWITCH API");
 Console.WriteLine("======================================================================");
 Console.WriteLine($"Started : {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
 Console.WriteLine($"Port    : {listenPort}");
-Console.WriteLine($"Version : 77.7.7");
+Console.WriteLine($"Version : 7.7.7");
 Console.WriteLine("======================================================================");
 
 app.Run();

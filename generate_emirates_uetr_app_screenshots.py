@@ -257,7 +257,7 @@ class UETRTrackerAppScreenshotGenerator:
             [0, self.height - 50, self.width, self.height],
             fill=self.colors["header_bg"],
         )
-        footer_text = f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreNet Settlement System v77.7.7 | Powered by SWIFT gpi"
+        footer_text = f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')} | KoreNet Settlement System v7.7.7 | Powered by SWIFT gpi"
         draw.text(
             (30, self.height - 32),
             footer_text,

@@ -15,7 +15,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of GL Balance Service.
     /// Integrates with Treasury module gRPC service for actual GL balance queries.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// </summary>
     public class GLBalanceService : IGLBalanceService, IDisposable

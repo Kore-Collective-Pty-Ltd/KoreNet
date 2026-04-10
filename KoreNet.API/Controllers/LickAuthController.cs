@@ -895,7 +895,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                version = "77.7.7",
+                version = "7.7.7",
                 totalVariants = 34,
                 variants = new[]
                 {
@@ -951,7 +951,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "LICK Authentication",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 algorithm = "HMAC-SHA256",
                 totalVariants = 34,
                 crossIntegrationStatus= "ACTIVE",
@@ -1256,7 +1256,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "LickAuth",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -1284,7 +1284,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "LickAuth",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -14,8 +14,8 @@ namespace OmniView.Module
             services.AddHttpClient("OmniView", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("User-Agent", "OmniView/77.7.7");
-                client.DefaultRequestHeaders.Add("X-OmniView-Version", "77.7.7");
+                client.DefaultRequestHeaders.Add("User-Agent", "OmniView/7.7.7");
+                client.DefaultRequestHeaders.Add("X-OmniView-Version", "7.7.7");
             });
 
             services.AddMemoryCache();

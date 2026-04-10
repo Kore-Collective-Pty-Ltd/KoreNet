@@ -124,7 +124,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/health")]
         [AllowAnonymous]
-        public IActionResult PayShapHealth() => Ok(new { service = "PayShapSubmission", status = "HEALTHY", version = "77.7.7", rail = "PayShap", maxAmount = 3000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapHealth() => Ok(new { service = "PayShapSubmission", status = "HEALTHY", version = "7.7.7", rail = "PayShap", maxAmount = 3000m, currency = "ZAR", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Rtc Health.
@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/health")]
         [AllowAnonymous]
-        public IActionResult RtcHealth() => Ok(new { service = "RTCSubmission", status = "HEALTHY", version = "77.7.7", rail = "RTC", maxAmount = 5000000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult RtcHealth() => Ok(new { service = "RTCSubmission", status = "HEALTHY", version = "7.7.7", rail = "RTC", maxAmount = 5000000m, currency = "ZAR", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Pay Shap Readiness.
@@ -148,7 +148,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/readiness")]
         [AllowAnonymous]
-        public IActionResult PayShapReadiness() => Ok(new { ready = true, service = "PayShapSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapReadiness() => Ok(new { ready = true, service = "PayShapSubmission", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Rtc Readiness.
@@ -160,7 +160,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/readiness")]
         [AllowAnonymous]
-        public IActionResult RtcReadiness() => Ok(new { ready = true, service = "RTCSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult RtcReadiness() => Ok(new { ready = true, service = "RTCSubmission", version = "7.7.7", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>

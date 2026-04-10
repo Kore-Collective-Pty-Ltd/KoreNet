@@ -18,7 +18,7 @@ public abstract class CoreBankingConnectorBase : ICoreBankingConnector
 
     public abstract string ConnectorId { get; }
     public abstract string SystemName { get; }
-    public virtual string Version => "77.7.7";
+    public virtual string Version => "7.7.7";
 
     protected CoreBankingConnectorBase(
         ILogger logger,

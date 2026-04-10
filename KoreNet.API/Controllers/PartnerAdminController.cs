@@ -1152,7 +1152,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "PartnerAdmin", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "PartnerAdmin", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -1243,7 +1243,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "PartnerAdmin",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -1264,7 +1264,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "PartnerAdmin",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

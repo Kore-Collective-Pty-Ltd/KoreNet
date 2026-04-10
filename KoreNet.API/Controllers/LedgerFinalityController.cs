@@ -62,7 +62,7 @@ public class LedgerFinalityController : ControllerBase
         {
             service = "Sentinel.LedgerFinality",
             status = "operational",
-            version = "77.7.7",
+            version = "7.7.7",
             timestamp = DateTime.UtcNow,
             capabilities = new[]
             {
@@ -1022,7 +1022,7 @@ public class ExecuteAutoActionApiRequest
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerFinality", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerFinality", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
     /// <summary>
     /// Readiness.

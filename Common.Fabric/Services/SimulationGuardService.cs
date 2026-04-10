@@ -12,7 +12,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// Simulation Guard Service - PRODUCTION ENFORCEMENT AT STARTUP
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// 
     /// This service validates at application startup that NO simulation, mock, stub,
     /// dry-run, or fake configurations are enabled. If any are detected, the application

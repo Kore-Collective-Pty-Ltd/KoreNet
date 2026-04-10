@@ -44,7 +44,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "Extensions",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "PRODUCTION",
     extensions = new[] { "Custom Validators", "Data Transform", "Protocol Adapters", "Plugin System" }
 });
@@ -54,25 +54,25 @@ app.MapGet("/", () => new
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "Extensions", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "Extensions", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "Extensions", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "Extensions", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -111,7 +111,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "Extensions",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -120,7 +120,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "Extensions",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -130,7 +130,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "Extensions",
-    version = "77.7.7",
+    version = "7.7.7",
     universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
@@ -139,7 +139,7 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "Extensions",
-    version = "77.7.7",
+    version = "7.7.7",
     stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
@@ -199,7 +199,7 @@ app.MapGet("/health/lick", async (HttpContext context) => {
         authMessage,
         traceId,
         module = "Extensions",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

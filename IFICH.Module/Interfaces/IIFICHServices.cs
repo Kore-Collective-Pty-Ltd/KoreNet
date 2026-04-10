@@ -8,7 +8,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Interfaces
 {
     /// <summary>
-    /// IFICH Service Interfaces - Version 77.7.7
+    /// IFICH Service Interfaces - Version 7.7.7
     /// Core service interfaces for the Financial & Information Clearing House
     /// </summary>
 

@@ -6,7 +6,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-approvals
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:
@@ -89,7 +89,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-bankserv-sa
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:
@@ -172,7 +172,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-cases
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:
@@ -255,7 +255,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-channel-sa
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:
@@ -338,7 +338,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-payments-sa
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:
@@ -421,7 +421,7 @@ metadata:
   namespace: korenet
   labels:
     app: korenet-visibility-engine-sa
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   provider: azure
   parameters:

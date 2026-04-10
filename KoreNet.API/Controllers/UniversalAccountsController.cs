@@ -1293,7 +1293,7 @@ namespace KoreNet.API.Controllers
             status = "healthy",
             service = "UniversalAccounts",
             timestamp = DateTime.UtcNow,
-            version = "77.7.7",
+            version = "7.7.7",
             endpoints = new
             {
                 openBanking = true,

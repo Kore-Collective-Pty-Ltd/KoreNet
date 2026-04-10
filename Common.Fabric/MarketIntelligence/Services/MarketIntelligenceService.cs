@@ -1,5 +1,5 @@
 // MarketIntelligenceService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 7: Market Intelligence & Foresight - Master Orchestration Service
 
 
@@ -24,7 +24,7 @@ public class MarketIntelligenceService : IMarketIntelligenceService
     private readonly IPredictiveStressService _stressService;
     private readonly ICapitalCliffService _cliffService;
     private readonly IEarlyWarningService _warningService;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public MarketIntelligenceService(
         ILogger<MarketIntelligenceService> logger, IAuditTrail auditTrail,

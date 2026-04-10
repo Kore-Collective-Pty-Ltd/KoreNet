@@ -266,7 +266,7 @@ class EmiratesSettlementInfoGenerator:
             f"""
         <i>Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         Workflow ID: {self.settlement_data['workflow_id']}<br/>
-        KoreNet Comprehensive Settlement System v77.7.7</i>
+        KoreNet Comprehensive Settlement System v7.7.7</i>
         """,
             body_style,
         )

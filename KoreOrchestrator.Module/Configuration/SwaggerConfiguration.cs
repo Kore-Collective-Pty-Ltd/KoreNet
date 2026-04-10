@@ -14,7 +14,7 @@ public static class SwaggerConfiguration
             options.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "KoreNet Orchestrator API",
-                Version = "v77.7.7",
+                Version = "v7.7.7",
                 Description = @"
 # KoreNet Comprehensive Orchestration API
 
@@ -81,21 +81,21 @@ Full compliance with OpenBanking UK standards for Account Information Service Pr
             options.SwaggerDoc("swift", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "SWIFT Integration API",
-                Version = "v77.7.7",
+                Version = "v7.7.7",
                 Description = "SWIFT messaging, MT103/MT199, UETR tracking, and GPI integration"
             });
 
             options.SwaggerDoc("dashboards", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "Dashboards & Monitoring API",
-                Version = "v77.7.7",
+                Version = "v7.7.7",
                 Description = "Real-time dashboards, system health, performance metrics, and alerts"
             });
 
             options.SwaggerDoc("reporting", new Microsoft.OpenApi.OpenApiInfo
             {
                 Title = "Reporting & Analytics API",
-                Version = "v77.7.7",
+                Version = "v7.7.7",
                 Description = "Comprehensive reporting, analytics, PDF/CSV export, and data visualization"
             });
 

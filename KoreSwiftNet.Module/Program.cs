@@ -17,7 +17,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { 
         Title = "KoreSwiftNet Gateway API", 
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "SwiftNet Gateway for ISO20022 payment processing with comprehensive KoreNet integration"
     });
 
@@ -70,7 +70,7 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("KoreSwiftNet.Module")
             .SetResourceBuilder(ResourceBuilder.CreateDefault()
-                .AddService("KoreSwiftNet.Module", serviceVersion: "77.7.7"))
+                .AddService("KoreSwiftNet.Module", serviceVersion: "7.7.7"))
             .AddAspNetCoreInstrumentation()
             .AddOtlpExporter();
     });
@@ -109,7 +109,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreSwiftNet Gateway API v77.7.7");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreSwiftNet Gateway API v7.7.7");
     });
 }
 
@@ -125,7 +125,7 @@ app.MapControllers();
 app.MapGet("/", () => new
 {
     service = "KoreSwiftNet.Module",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     capabilities = new[]
     {
@@ -150,25 +150,25 @@ app.MapGet("/", () => new
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "KoreSwiftNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "KoreSwiftNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "KoreSwiftNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "KoreSwiftNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -187,7 +187,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "KoreSwiftNet",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -196,7 +196,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "KoreSwiftNet",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -237,7 +237,7 @@ app.MapGet("/health/lick", (HttpContext context, ILickSigner? lickSigner) => {
         authMessage,
         traceId,
         module = "KoreSwiftNet",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

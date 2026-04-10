@@ -2,8 +2,8 @@ apiVersion: v2
 name: kore-orch
 description: KoreOrch - Triple-Flow Orchestration Controller for KoreQuantum, KoreGlobal, and KoreAudit
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 category: orchestration
 maintainers:
   - name: KoreNet Team

@@ -778,7 +778,7 @@ class StdBankTreasury3kPayShapExecutor:
             logger.warning("ReportLab not available — skipping PDF generation")
             return ""
 
-        logger.info("Generating Pay Pack PDF v77.7.7 (Standard Bank PayShap)…")
+        logger.info("Generating Pay Pack PDF v7.7.7 (Standard Bank PayShap)…")
         BANK_COLOR  = colors.HexColor(SOURCE_TREASURY["bank_color"])
         value_date  = self.timestamp.strftime("%Y-%m-%d")
 
@@ -809,7 +809,7 @@ class StdBankTreasury3kPayShapExecutor:
             canvas.drawCentredString(A4[0] / 2, 0.12 * inch,
                                      "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO")
             canvas.setFont("Helvetica", 5)
-            canvas.drawRightString(A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v77.7.7")
+            canvas.drawRightString(A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v7.7.7")
             canvas.restoreState()
 
         styles = getSampleStyleSheet()
@@ -846,7 +846,7 @@ class StdBankTreasury3kPayShapExecutor:
         story = []
 
         # PAGE 1 — Transaction Summary
-        story.append(Paragraph("PAY PACK V77.7.7 — PAYSHAP INSTANT PAYMENT", styles["SectionTitle"]))
+        story.append(Paragraph("PAY PACK V7.7.7 — PAYSHAP INSTANT PAYMENT", styles["SectionTitle"]))
         story.append(Paragraph("STANDARD BANK TREASURY OPERATIONAL → 0607430003@FNB", styles["SubHeader"]))
         story.append(Spacer(1, 0.1*inch))
         summary_data = [

@@ -1,6 +1,6 @@
 # Global GAPA Suite - Operational Runbook
 
-## Version: 77.7.7
+## Version: 7.7.7
 
 ## Table of Contents
 
@@ -494,6 +494,6 @@ INTEGRITY=$(curl -s "$KORENET_API_URL/api/ops/gapa/{id}/integrity" \
 
 ---
 
-**Document Version**: 77.7.7
+**Document Version**: 7.7.7
 **Last Updated**: 2025-12-19
 **Author**: KoreNet Treasury Operations Division
