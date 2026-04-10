@@ -251,7 +251,9 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
+        // NOTE: api/v1/health is handled by V1CompatibilityController.
+        // Route renamed to avoid AmbiguousMatchException.
+        [HttpGet("crypto-withdrawal/health")]
         [AllowAnonymous]
         public IActionResult Health() => Ok(new { service = "CryptoWithdrawal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
