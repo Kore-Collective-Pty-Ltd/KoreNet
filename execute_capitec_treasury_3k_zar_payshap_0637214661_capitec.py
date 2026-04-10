@@ -5,7 +5,7 @@ to PayShap Proxy: 0637214661@Capitec
 
 Payment Details:
 - Rail: PayShap (RTC Instant Payment - BankservAfrica)
-- Amount: R3,000.00 ZAR (PASA/SARB regulatory ceiling)
+- Amount: R3,000.00 ZAR
 - Source: Capitec Business Treasury Operational — Kore Collective (Infinity Funds)
 - Source Vault: VAULT-CAPITEC-COMMERCIAL-TREASURY-1764772322
 - Beneficiary: 0637214661@Capitec (PayShap mobile proxy)
@@ -34,6 +34,7 @@ from decimal import Decimal
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List
+from urllib.parse import quote
 
 import requests
 import urllib3
@@ -564,9 +565,10 @@ class CapitecInfinityPayShap3kExecutor:
         url = f"{API_BASE_URL}{endpoint}"
         hdrs = self._build_api_headers(body, idem)
         logger.info(f"    -> {method} {url}")
-        resp = requests.request(
-            method, url, json=body, headers=hdrs, timeout=60, verify=False
-        )
+        kwargs = {"headers": hdrs, "timeout": 60, "verify": False}
+        if method.upper() != "GET":
+            kwargs["json"] = body
+        resp = requests.request(method, url, **kwargs)
         logger.info(f"      <- {resp.status_code}")
         try:
             data = resp.json()
@@ -1644,7 +1646,7 @@ UETR:{uetr}
 
         # Step 8: Payment status check
         logger.info(f"Checking payment status for KoreID: {kore_id}…")
-        status_resp = self.api_call("GET", f"/api/v1/payments/{kore_id}/status", {})
+        status_resp = self.api_call("GET", f"/api/v1/payments/{quote(kore_id, safe='')}/status", {})
         logger.info(f"  Status check -> {status_resp['http_status']}")
 
         release_codes = self.generate_release_codes(kore_id, uetr)
