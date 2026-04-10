@@ -492,7 +492,14 @@ builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityServic
 builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
 
 // Genesis anchor repository — queried for SEALED epoch state
-builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository, KoreNet.Genesis.InMemoryGenesisAnchorRepository>();
+builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
+{
+    var genesisDbCs = builder.Configuration.GetConnectionString("GenesisDb")
+        ?? Environment.GetEnvironmentVariable("GENESIS_DB_CONNECTION_STRING")
+        ?? throw new InvalidOperationException(
+            "[PRODUCTION ENFORCEMENT] GenesisDb connection string is required. No InMemory fallback allowed.");
+    return new KoreNet.Genesis.PostgresGenesisAnchorRepository(genesisDbCs);
+});
 
 // IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
 // GoLiveControlValidator FAILS CLOSED if this is not registered

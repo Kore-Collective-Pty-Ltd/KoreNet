@@ -15,20 +15,21 @@ Priority: CRITICAL | ROI Score: 10/10 | Effort: 60-80 hours
 """
 
 import asyncio
-import websockets
 import json
-import time
 import logging
-import threading
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Set, Callable
-from dataclasses import dataclass, asdict
-from enum import Enum
-import uuid
-import redis
-import aioredis
-from concurrent.futures import ThreadPoolExecutor
 import ssl
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Set
+
+import aioredis
+import redis
+import websockets
 
 
 class MessageType(Enum):
@@ -576,19 +577,22 @@ class KoreNetRealTimeHub:
                 "SSL/TLS not configured for non-localhost deployment. Set KORENET_SSL_CERT_PATH and KORENET_SSL_KEY_PATH."
             )
 
-        # self.server = await websockets.serve(
-        # self.register_client,
-        # self.host,
-        # self.port,
-        ping_interval = (20,)
-        ping_timeout = (10,)
-        max_size = (1024 * 1024,)  # 1MB max message size
-        compression = (None,)
-        ssl = ssl_context
+        self.server = await websockets.serve(
+            self.register_client,
+            self.host,
+            self.port,
+            ping_interval=20,
+            ping_timeout=10,
+            max_size=1024 * 1024,  # 1MB max message size
+            compression=None,
+            ssl=ssl_context,
+        )
 
-    # )
-    proto = "wss" if ssl_context else "ws"
-    self.logger.info(f"✅ Real-Time Hub started on {proto}://{self.host}:{self.port}")
+        proto = "wss" if ssl_context else "ws"
+        self.logger.info(f"Real-Time Hub started on {proto}://{self.host}:{self.port}")
+
+        # PRODUCTION: Start heartbeat emitter for liveness monitoring
+        asyncio.create_task(self.production_heartbeat_emitter())
 
     async def message_processor(self):
         """Process queued messages"""
