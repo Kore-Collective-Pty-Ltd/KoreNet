@@ -64,10 +64,11 @@ TX_700K_ZAR = {
     "beneficiary_branch": "67891",
     "beneficiary_address": "Sandton, Johannesburg, South Africa",
     "beneficiary_country": "South Africa",
+    "beneficiary_country_code": "ZA",
     # Release Codes
     "escrow_id": "ESC-20260410-D3488C0C76A1",
     "release_id": "REL-20260410-D3488C0C",
-    "certificate_hash": hashlib.md5(
+    "certificate_hash": hashlib.sha256(
         b"700000-kms-mogomotsi-investec-tymebank"
     ).hexdigest(),
     "settlement_tx_id": "KESF-20260410-255b5cd3e129",
@@ -121,10 +122,11 @@ TX_35K_USD = {
     "beneficiary_branch": "062005690",
     "beneficiary_address": "1900 Fifth Avenue North, Birmingham, AL 35203",
     "beneficiary_country": "United States",
+    "beneficiary_country_code": "US",
     # Release Codes
     "escrow_id": "ESC-20260410-37B6F5B5C17E",
     "release_id": "REL-20260410-37B6F5B5",
-    "certificate_hash": hashlib.md5(
+    "certificate_hash": hashlib.sha256(
         b"35000-leslie-vierheilig-investec-regions"
     ).hexdigest(),
     "settlement_tx_id": "KESF-20260410-92e3f3a6bef7",
@@ -145,9 +147,9 @@ TX_35K_USD = {
 }
 
 
-def generate_mt103_standalone(tx, output_path):
+def generate_mt103_standalone(tx, output_path, timestamp=None):
     """Generate standalone SWIFT MT103 Customer Copy text file"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
     is_domestic = tx["currency"] == "ZAR"
 
     sender_bic = tx["originator_swift"]
@@ -206,9 +208,9 @@ This document is an official bank-issued customer copy for record-keeping.
     return output_path
 
 
-def generate_mt910_standalone(tx, output_path):
+def generate_mt910_standalone(tx, output_path, timestamp=None):
     """Generate standalone MT910 Confirmation of Credit"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
 
     mt910 = f"""===============================================================================
                     SWIFT MT910 - CONFIRMATION OF CREDIT
@@ -256,9 +258,9 @@ held by {tx['beneficiary_name']}.
     return output_path
 
 
-def generate_payment_slip(tx, output_path):
+def generate_payment_slip(tx, output_path, timestamp=None):
     """Generate bank-issued Payment Slip"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
     ref_no = f"PS-{timestamp.strftime('%Y%m%d')}-{tx['kore_id'][-4:]}"
 
     slip = f"""===============================================================================
@@ -327,9 +329,9 @@ Registration: 2020/118214/07
     return output_path
 
 
-def generate_deposit_slip(tx, output_path):
+def generate_deposit_slip(tx, output_path, timestamp=None):
     """Generate bank-issued Deposit Slip (receiver side)"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
     ref_no = f"DS-{timestamp.strftime('%Y%m%d')}-{tx['kore_id'][-4:]}"
 
     slip = f"""===============================================================================
@@ -393,9 +395,9 @@ Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
     return output_path
 
 
-def generate_remittance_advice(tx, output_path):
+def generate_remittance_advice(tx, output_path, timestamp=None):
     """Generate bank-issued Remittance Advice"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
     ref_no = f"RA-{timestamp.strftime('%Y%m%d')}-{tx['kore_id'][-4:]}"
 
     advice = f"""===============================================================================
@@ -470,9 +472,9 @@ Authorized: Kore Collective (Pty) Ltd - Reg: 2020/118214/07
     return output_path
 
 
-def generate_settlement_confirmation(tx, output_path):
+def generate_settlement_confirmation(tx, output_path, timestamp=None):
     """Generate bank-issued Settlement Confirmation"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
 
     conf = f"""===============================================================================
               SETTLEMENT CONFIRMATION
@@ -573,9 +575,9 @@ Kore Collective (Pty) Ltd - Registration: 2020/118214/07
     return output_path
 
 
-def generate_pacs008_standalone(tx, output_path):
+def generate_pacs008_standalone(tx, output_path, timestamp=None):
     """Generate standalone PACS.008 ISO 20022 XML message"""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = timestamp or datetime.now(timezone.utc)
     is_domestic = tx["currency"] == "ZAR"
 
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -662,7 +664,7 @@ def generate_pacs008_standalone(tx, output_path):
       <Cdtr>
         <Nm>{tx['beneficiary_name']}</Nm>
         <PstlAdr>
-          <Ctry>{'ZA' if is_domestic else 'US'}</Ctry>
+          <Ctry>{tx.get('beneficiary_country_code', 'ZA' if is_domestic else 'US')}</Ctry>
           <AdrLine>{tx.get('beneficiary_address', '')}</AdrLine>
         </PstlAdr>
       </Cdtr>
@@ -691,7 +693,8 @@ def generate_all_docs_for_transaction(tx, output_dir):
 
     safe_name = tx["beneficiary_name"].replace(" ", "_").replace(",", "")[:20]
     prefix = f"{tx['currency']}_{tx['amount']:.0f}_{safe_name}"
-    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc)
+    timestamp_str = timestamp.strftime("%Y%m%d_%H%M%S")
 
     generated_files = []
 
@@ -703,7 +706,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     # 2. SWIFT MT103 Customer Copy
     print(f"  [2/8] Generating SWIFT MT103 Customer Copy...")
     mt103_path = os.path.join(output_dir, f"SWIFT_MT103_{prefix}_{timestamp_str}.txt")
-    generate_mt103_standalone(tx, mt103_path)
+    generate_mt103_standalone(tx, mt103_path, timestamp)
     generated_files.append(("SWIFT MT103 Customer Copy", mt103_path))
 
     # 3. MT910 Confirmation of Credit
@@ -711,7 +714,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     mt910_path = os.path.join(
         output_dir, f"MT910_Credit_Confirmation_{prefix}_{timestamp_str}.txt"
     )
-    generate_mt910_standalone(tx, mt910_path)
+    generate_mt910_standalone(tx, mt910_path, timestamp)
     generated_files.append(("MT910 Confirmation of Credit", mt910_path))
 
     # 4. Payment Slip
@@ -719,7 +722,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     payment_slip_path = os.path.join(
         output_dir, f"Payment_Slip_{prefix}_{timestamp_str}.txt"
     )
-    generate_payment_slip(tx, payment_slip_path)
+    generate_payment_slip(tx, payment_slip_path, timestamp)
     generated_files.append(("Payment Slip", payment_slip_path))
 
     # 5. Deposit Slip
@@ -727,7 +730,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     deposit_slip_path = os.path.join(
         output_dir, f"Deposit_Slip_{prefix}_{timestamp_str}.txt"
     )
-    generate_deposit_slip(tx, deposit_slip_path)
+    generate_deposit_slip(tx, deposit_slip_path, timestamp)
     generated_files.append(("Deposit Slip", deposit_slip_path))
 
     # 6. Remittance Advice
@@ -735,13 +738,13 @@ def generate_all_docs_for_transaction(tx, output_dir):
     remittance_path = os.path.join(
         output_dir, f"Remittance_Advice_{prefix}_{timestamp_str}.txt"
     )
-    generate_remittance_advice(tx, remittance_path)
+    generate_remittance_advice(tx, remittance_path, timestamp)
     generated_files.append(("Remittance Advice", remittance_path))
 
     # 7. PACS.008 ISO 20022
     print(f"  [7/8] Generating PACS.008 ISO 20022 XML...")
     pacs008_path = os.path.join(output_dir, f"PACS008_{prefix}_{timestamp_str}.xml")
-    generate_pacs008_standalone(tx, pacs008_path)
+    generate_pacs008_standalone(tx, pacs008_path, timestamp)
     generated_files.append(("PACS.008 ISO 20022", pacs008_path))
 
     # 8. Settlement Confirmation
@@ -749,7 +752,7 @@ def generate_all_docs_for_transaction(tx, output_dir):
     settlement_path = os.path.join(
         output_dir, f"Settlement_Confirmation_{prefix}_{timestamp_str}.txt"
     )
-    generate_settlement_confirmation(tx, settlement_path)
+    generate_settlement_confirmation(tx, settlement_path, timestamp)
     generated_files.append(("Settlement Confirmation", settlement_path))
 
     return generated_files
