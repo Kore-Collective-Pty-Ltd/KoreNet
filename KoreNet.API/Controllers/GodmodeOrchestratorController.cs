@@ -85,47 +85,10 @@ namespace KoreNet.API.Controllers
 
         #endregion
 
-        #region Sovereignty Assertion
+        #region Sovereignty / Ledger
 
-        /// <summary>
-        /// Assert KoreNet sovereignty.
-        /// POST api/v1/sovereignty/assert
-        /// </summary>
-        [HttpPost("api/v1/sovereignty/assert")]
-        [AllowAnonymous]
-        public async Task<IActionResult> AssertSovereignty([FromBody] Dictionary<string, object> request)
-        {
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Sovereignty] Asserting for KoreId={KoreId}", koreId);
-
-            var assertionId = $"SOV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await _auditTrail.LogAsync("SovereigntyAsserted", new
-            {
-                assertionId,
-                koreId,
-                authority = "KORENET_SOVEREIGN",
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                assertionId,
-                koreId,
-                status = "SOVEREIGNTY_ASSERTED",
-                authority = "KORENET_SOVEREIGN",
-                sourceOfTruth = "KORENET",
-                overrides = new
-                {
-                    superadmin = true,
-                    sovereign = true,
-                    godmode = true
-                },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        // NOTE: api/v1/sovereignty/assert is already registered in SovereigntyFleetGenesisController.
+        // It is NOT duplicated here to avoid AmbiguousMatchException at runtime.
 
         /// <summary>
         /// Sync a ledger (CoreLedger, KoreLedger, etc.).
@@ -497,39 +460,8 @@ namespace KoreNet.API.Controllers
 
         #region KIP Resync
 
-        /// <summary>
-        /// KIP resync via workflows path.
-        /// POST api/v1/workflows/kip-resync
-        /// </summary>
-        [HttpPost("api/v1/workflows/kip-resync")]
-        [AllowAnonymous]
-        public async Task<IActionResult> WorkflowsKipResync([FromBody] Dictionary<string, object> request)
-        {
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[KIP] Workflow resync for KoreId={KoreId}", koreId);
-
-            var resyncId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await _auditTrail.LogAsync("KipResynced", new
-            {
-                resyncId,
-                koreId,
-                mode = "OMNIFINAL_MX",
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                resyncId,
-                koreId,
-                status = "RESYNCED",
-                mode = "OMNIFINAL_MX",
-                phasesCompleted = new[] { "DETECT", "REBUILD_MISSING", "RECONCILE", "REPORT" },
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        // NOTE: api/v1/workflows/kip-resync is already registered in PaymentOpsController.
+        // It is NOT duplicated here to avoid AmbiguousMatchException at runtime.
 
         /// <summary>
         /// KIP resync via direct path.
@@ -776,7 +708,6 @@ namespace KoreNet.API.Controllers
                 endpoints = new[]
                 {
                     "godmode/activate",
-                    "sovereignty/assert",
                     "ledger/sync",
                     "auth/global-override",
                     "banking/slips/request",
@@ -786,7 +717,6 @@ namespace KoreNet.API.Controllers
                     "swift/iso20022/generate/pacs008",
                     "escrow/settlement/initiate",
                     "orchestration/resync",
-                    "workflows/kip-resync",
                     "kip/resync",
                     "monitoring/post-settlement",
                     "monitoring/e2e-continuous",
