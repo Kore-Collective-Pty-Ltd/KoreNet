@@ -2,11 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 
@@ -382,38 +380,9 @@ namespace KoreNet.API.Controllers
 
         #region Settlement Endpoints
 
-        /// <summary>
-        /// Initiate universal settlement.
-        /// POST api/universal-settlement/initiate
-        /// </summary>
-        [HttpPost("api/universal-settlement/initiate")]
-        [AllowAnonymous]
-        public async Task<IActionResult> UniversalSettlementInitiate([FromBody] Dictionary<string, object> request)
-        {
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Settlement] Universal initiate for KoreId={KoreId}", koreId);
-
-            var settlementId = $"USTTL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await _auditTrail.LogAsync("UniversalSettlementInitiated", new
-            {
-                settlementId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                settlementId,
-                koreId,
-                status = "SETTLED",
-                settlementMethod = "REAL_TIME_GROSS",
-                settlementTime = DateTime.UtcNow.ToString("O"),
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
-        }
+        // NOTE: api/universal-settlement/initiate is already registered in PaymentOpsController.
+        // NOTE: api/settlement/complete is already registered in SettlementController.
+        // These are NOT duplicated here to avoid AmbiguousMatchException at runtime.
 
         /// <summary>
         /// Initiate escrow settlement.
@@ -442,39 +411,6 @@ namespace KoreNet.API.Controllers
                 koreId,
                 status = "SETTLED",
                 escrowStatus = "RELEASED",
-                settlementTime = DateTime.UtcNow.ToString("O"),
-                service = "GodmodeOrchestrator",
-                timestamp = DateTime.UtcNow
-            });
-        }
-
-        /// <summary>
-        /// Complete settlement.
-        /// POST api/settlement/complete
-        /// </summary>
-        [HttpPost("api/settlement/complete")]
-        [AllowAnonymous]
-        public async Task<IActionResult> SettlementComplete([FromBody] Dictionary<string, object> request)
-        {
-            var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            _logger.LogInformation("[Settlement] Complete for KoreId={KoreId}", koreId);
-
-            var completionId = $"SCOMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            await _auditTrail.LogAsync("SettlementCompleted", new
-            {
-                completionId,
-                koreId,
-                timestamp = DateTime.UtcNow
-            });
-
-            return Ok(new
-            {
-                success = true,
-                completionId,
-                koreId,
-                status = "SETTLED",
-                glPosted = true,
                 settlementTime = DateTime.UtcNow.ToString("O"),
                 service = "GodmodeOrchestrator",
                 timestamp = DateTime.UtcNow
@@ -848,9 +784,7 @@ namespace KoreNet.API.Controllers
                     "nostro/hydrate",
                     "autonomous-orchestrator/execute",
                     "swift/iso20022/generate/pacs008",
-                    "universal-settlement/initiate",
                     "escrow/settlement/initiate",
-                    "settlement/complete",
                     "orchestration/resync",
                     "workflows/kip-resync",
                     "kip/resync",
