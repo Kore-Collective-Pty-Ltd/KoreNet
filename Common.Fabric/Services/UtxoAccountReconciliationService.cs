@@ -110,8 +110,17 @@ namespace Common.Fabric.Services
                     var registerResp = await _httpClient.SendAsync(registerRequest);
                     if (!registerResp.IsSuccessStatusCode)
                     {
-                        _logger.LogWarning("Failed to register UTXO {TxId}:{OutputIndex}, status {StatusCode}",
+                        _logger.LogError("Failed to register UTXO {TxId}:{OutputIndex}, status {StatusCode}. Aborting reconciliation.",
                             request.BitcoinTxId, request.OutputIndex, registerResp.StatusCode);
+
+                        return new UtxoReconciliationResult
+                        {
+                            ReconciliationId = reconciliationId,
+                            Status = ReconciliationStatus.Failed,
+                            Success = false,
+                            Message = $"Failed to register UTXO {request.BitcoinTxId}:{request.OutputIndex} in KoreChain (HTTP {(int)registerResp.StatusCode})",
+                            ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
+                        };
                     }
 
                     utxoState = new UtxoState
@@ -221,7 +230,41 @@ namespace Common.Fabric.Services
                     };
                 }
 
-                await MarkUtxoAsSpentAsync(request.BitcoinTxId, request.OutputIndex, reconciliationId);
+                var markSpentSuccess = await MarkUtxoAsSpentAsync(request.BitcoinTxId, request.OutputIndex, reconciliationId);
+                if (!markSpentSuccess)
+                {
+                    _logger.LogError(
+                        "CRITICAL: Account {AccountId} credited but UTXO {TxId}:{OutputIndex} not marked as spent. Attempting compensating debit.",
+                        request.TargetAccountId, request.BitcoinTxId, request.OutputIndex);
+
+                    var debitSuccess = await DebitAccountAsync(
+                        request.TargetAccountId,
+                        request.Amount,
+                        $"COMPENSATING_REVERSAL: UTXO {request.BitcoinTxId}:{request.OutputIndex} mark-spent failed");
+
+                    await _auditTrail.LogAsync("UtxoReconciliationCompensatingReversal", new
+                    {
+                        reconciliationId,
+                        bitcoinTxId = request.BitcoinTxId,
+                        outputIndex = request.OutputIndex,
+                        targetAccount = request.TargetAccountId,
+                        amount = request.Amount,
+                        debitSuccess
+                    });
+
+                    return new UtxoReconciliationResult
+                    {
+                        ReconciliationId = reconciliationId,
+                        Status = ReconciliationStatus.Failed,
+                        Success = false,
+                        Message = debitSuccess
+                            ? "UTXO mark-spent failed; compensating debit applied"
+                            : "CRITICAL: UTXO mark-spent failed AND compensating debit failed — manual intervention required",
+                        UtxoState = utxoState,
+                        AccountState = await GetAccountStateAsync(request.TargetAccountId),
+                        ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
+                    };
+                }
 
                 accountState = await GetAccountStateAsync(request.TargetAccountId);
 
