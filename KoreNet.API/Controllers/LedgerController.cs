@@ -241,7 +241,9 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("sync")]
+        // NOTE: api/v1/ledger/sync is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Route renamed to avoid AmbiguousMatchException.
+        [HttpPost("legacy-sync")]
         public async Task<IActionResult> SyncLedger([FromBody] LedgerSyncRequest request)
         {
             var systemResults = new List<object>();
