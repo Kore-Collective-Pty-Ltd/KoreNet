@@ -28,6 +28,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/sovereignty/assert
         /// </summary>
         [HttpPost("api/v1/sovereignty/assert")]
+        [AllowAnonymous]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
