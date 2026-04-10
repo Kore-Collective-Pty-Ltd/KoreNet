@@ -1259,7 +1259,7 @@ namespace Common.Fabric
             services.AddHostedService<GAPA.GapaSlaMonitoringService>();
 
             // ======================================================
-            // Global Domain Orchestrators — v7.7.8 MasterPrompt 7.7.7
+            // Global Domain Orchestrators — v7.7.7 MasterPrompt 7.7.7
             // ======================================================
 
             // Feature-flag toggle management across all 272 services

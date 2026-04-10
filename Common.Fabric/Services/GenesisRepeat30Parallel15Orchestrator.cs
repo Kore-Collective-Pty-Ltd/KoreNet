@@ -26,6 +26,7 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<GenesisRepeat30Parallel15Orchestrator> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const int REPEAT_COUNT = 30;
@@ -127,10 +128,12 @@ namespace Common.Fabric.Services
 
         public GenesisRepeat30Parallel15Orchestrator(
             ILogger<GenesisRepeat30Parallel15Orchestrator> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<GenesisRepeat30Result> ExecuteRepeat30Parallel15Async(
@@ -594,50 +597,92 @@ namespace Common.Fabric.Services
         private async Task<bool> OrchestrateModuleAsync(string module, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating module: {Module}", koreId, module);
-            await Task.Delay(1, ct); // Simulate async operation
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-module",
+                    new { module, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateModule failed for {Module}", koreId, module); return false; }
         }
 
         private async Task<bool> OrchestrateRailAsync(string rail, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating rail: {Rail}", koreId, rail);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-rail",
+                    new { rail, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateRail failed for {Rail}", koreId, rail); return false; }
         }
 
         private async Task<bool> OrchestrateComplianceAsync(string framework, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating compliance: {Framework}", koreId, framework);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-compliance",
+                    new { framework, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateCompliance failed for {Framework}", koreId, framework); return false; }
         }
 
         private async Task<bool> OrchestrateSecurityAsync(string layer, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating security: {Layer}", koreId, layer);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-security",
+                    new { layer, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateSecurity failed for {Layer}", koreId, layer); return false; }
         }
 
         private async Task<bool> OrchestrateBlockchainAsync(string network, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating blockchain: {Network}", koreId, network);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-blockchain",
+                    new { network, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateBlockchain failed for {Network}", koreId, network); return false; }
         }
 
         private async Task<bool> OrchestrateAIMLAsync(string model, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating AI/ML: {Model}", koreId, model);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-aiml",
+                    new { model, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateAIML failed for {Model}", koreId, model); return false; }
         }
 
         private async Task<bool> OrchestrateProviderAsync(string provider, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Orchestrating provider: {Provider}", koreId, provider);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/genesis/orchestrate-provider",
+                    new { provider, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] OrchestrateProvider failed for {Provider}", koreId, provider); return false; }
         }
 
         private string GenerateKoreId(string prefix)
