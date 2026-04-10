@@ -1315,7 +1315,7 @@ namespace Common.Fabric.Services
                         Variant = variant,
                         IsHealthy = body.TryGetProperty("isHealthy", out var h) && h.GetBoolean(),
                         LastChecked = DateTime.UtcNow,
-                        ResponseTimeMs = body.TryGetProperty("responseTimeMs", out var r) ? r.GetDouble() : 0
+                        ResponseTimeMs = body.TryGetProperty("responseTimeMs", out var r) ? (long)r.GetDouble() : 0
                     };
                 }
             }
