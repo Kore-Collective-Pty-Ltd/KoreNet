@@ -575,7 +575,7 @@ public class UnifiedMobileOrchestrationService : IUnifiedMobileOrchestrationServ
         var health = new MobileHealthResponse
         {
             Status = "HEALTHY",
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow,
             Integrations = new Dictionary<string, string>()
         };

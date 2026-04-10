@@ -21,7 +21,7 @@ public partial class SettingsViewModel : ObservableObject
     private string _userRole = string.Empty;
 
     [ObservableProperty]
-    private string _appVersion = "77.7.7";
+    private string _appVersion = "7.7.7";
 
     [ObservableProperty]
     private string _buildVariant = "Release";

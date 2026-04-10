@@ -215,7 +215,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
-        public IActionResult Health() => Ok(new { service = "Rails", status = "HEALTHY", version = "77.7.7", supportedRails = new[] { "PASA_EFT", "PayShap", "SAMOS_RTGS", "SWIFT", "ACH", "FEDWIRE", "CHIPS", "SEPA", "BACS", "CHAPS", "FPS", "UAEFTS" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "Rails", status = "HEALTHY", version = "7.7.7", supportedRails = new[] { "PASA_EFT", "PayShap", "SAMOS_RTGS", "SWIFT", "ACH", "FEDWIRE", "CHIPS", "SEPA", "BACS", "CHAPS", "FPS", "UAEFTS" }, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Readiness.
@@ -226,7 +226,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Rails", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "Rails", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Metrics.
@@ -237,7 +237,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
-        public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "Rails", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.

@@ -340,7 +340,7 @@ graph TD";
             {
                 service = "ComplianceDigest",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
                 timestamp = DateTime.UtcNow.ToString("O")
             });
@@ -385,7 +385,7 @@ graph TD";
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

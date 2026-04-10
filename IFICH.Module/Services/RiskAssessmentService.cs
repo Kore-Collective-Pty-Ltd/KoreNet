@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Risk Assessment Service - Version 77.7.7
+    /// IFICH Risk Assessment Service - Version 7.7.7
     /// 
     /// SYSTEMIC RISK ASSESSMENT AND MONITORING.
     /// 

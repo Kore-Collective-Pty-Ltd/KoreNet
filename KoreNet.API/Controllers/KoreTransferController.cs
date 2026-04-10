@@ -20,7 +20,7 @@ namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// KORE Coin Transfer Controller - Production Grade
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// Implements real blockchain transfers using Kore Orchestrator, Escrow Smart Contracts, and Kore Router.
     /// NO SIMULATION - All transfers are executed on KoreChain.
     /// </summary>
@@ -368,7 +368,7 @@ namespace KoreNet.API.Controllers
             {
                 status = "healthy",
                 module = "KoreTransfer",
-                version = "77.7.7",
+                version = "7.7.7",
                 features = new
                 {
                     koreTransfer = true,
@@ -495,7 +495,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "KoreTransfer",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -523,7 +523,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "KoreTransfer",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

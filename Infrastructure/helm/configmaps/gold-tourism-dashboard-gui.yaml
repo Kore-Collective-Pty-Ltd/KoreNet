@@ -6,12 +6,12 @@ metadata:
   labels:
     app: gold-tourism-dashboard
     component: frontend
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.json: |
     {
       "appName": "Gold Tourism & Experience Platform",
-      "version": "77.7.7",
+      "version": "7.7.7",
       "apiBaseUrl": "https://sustainable-gold.korenet.cloud/api/v1",
       "websocketUrl": "wss://sustainable-gold.korenet.cloud/ws",
       

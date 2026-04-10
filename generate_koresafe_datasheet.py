@@ -204,7 +204,7 @@ def generate_koresafe_datasheet():
     story.append(Paragraph("=" * 50, styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph("KoreSafe Data Sheet", styles['KoreSubtitle']))
-    story.append(Paragraph("Quantum-Protected Security Module | Version 77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("Quantum-Protected Security Module | Version 7.7.7", styles['KoreFooter']))
     story.append(Spacer(1, 0.3*inch))
 
     # ==================== PRODUCT OVERVIEW ====================
@@ -229,13 +229,13 @@ def generate_koresafe_datasheet():
 
     gen_spec_data = [
         ["Product Name", "KoreSafe"],
-        ["Version", "77.7.7"],
+        ["Version", "7.7.7"],
         ["Category", "Quantum-Protected Security Module"],
         ["Vendor", "Kore Collective (Pty) Ltd (Reg: 2020/118214/07)"],
         ["Production Endpoint", "https://koresafe.korenet.cloud"],
         ["API Ports", "8080 (HTTP REST), 50051 (gRPC)"],
         ["Deployment", "Kubernetes (3 replicas, HA)"],
-        ["Container Image", "korenetsacr.azurecr.io/koresafe:77.7.7"],
+        ["Container Image", "korenetsacr.azurecr.io/koresafe:7.7.7"],
         ["Operating Mode", "PRODUCTION"],
     ]
 
@@ -442,7 +442,7 @@ def generate_koresafe_datasheet():
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
     story.append(Paragraph("Registration: 2020/118214/07", styles['KoreFooter']))
     story.append(Paragraph("https://koresafe.korenet.cloud", styles['KoreFooter']))
-    story.append(Paragraph(f"Data Sheet Version 77.7.7 | {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreFooter']))
+    story.append(Paragraph(f"Data Sheet Version 7.7.7 | {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreFooter']))
     story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED USE ONLY", styles['KoreFooter']))
 
     doc.build(story)

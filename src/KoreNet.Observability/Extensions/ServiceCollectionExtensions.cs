@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddKoreNetObservability(this IServiceCollection services, IConfiguration configuration)
     {
         var serviceName = configuration["Observability:ServiceName"] ?? "KoreNet";
-        var serviceVersion = configuration["Observability:ServiceVersion"] ?? "77.7.7";
+        var serviceVersion = configuration["Observability:ServiceVersion"] ?? "7.7.7";
         var appInsightsConnectionString = configuration["ApplicationInsights:ConnectionString"]
             ?? configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]
             ?? Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING");
@@ -50,7 +50,7 @@ public static class ServiceCollectionExtensions
             .Enrich.WithThreadId()
             .Enrich.WithProcessId()
             .Enrich.WithProperty("ServiceName", serviceName)
-            .Enrich.WithProperty("Version", "77.7.7")
+            .Enrich.WithProperty("Version", "7.7.7")
             .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] [{ServiceName}] {Message:lj}{NewLine}{Exception}")
             .WriteTo.File(logPath,
                 rollingInterval: RollingInterval.Day,
@@ -97,14 +97,14 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddKoreNetMetrics(this IServiceCollection services, string serviceName = "KoreNet", string serviceVersion = "77.7.7")
+    public static IServiceCollection AddKoreNetMetrics(this IServiceCollection services, string serviceName = "KoreNet", string serviceVersion = "7.7.7")
     {
         services.AddSingleton<IKoreNetMetrics>(new KoreNetMetrics(serviceName, serviceVersion));
 
         return services;
     }
 
-    public static IServiceCollection AddKoreNetTracing(this IServiceCollection services, IConfiguration configuration, string serviceName = "KoreNet", string serviceVersion = "77.7.7", string? appInsightsConnectionString = null)
+    public static IServiceCollection AddKoreNetTracing(this IServiceCollection services, IConfiguration configuration, string serviceName = "KoreNet", string serviceVersion = "7.7.7", string? appInsightsConnectionString = null)
     {
         services.AddSingleton<IKoreNetTracing>(new KoreNetTracing(serviceName, serviceVersion));
 

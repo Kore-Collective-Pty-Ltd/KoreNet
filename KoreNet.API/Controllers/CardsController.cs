@@ -420,7 +420,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "77.7.7" });
+        public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
         /// <summary>
         /// Readiness.

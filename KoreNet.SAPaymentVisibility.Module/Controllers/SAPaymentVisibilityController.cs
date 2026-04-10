@@ -498,7 +498,7 @@ public class SAPaymentVisibilityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "77.7.7" });
+    public ActionResult Health() => Ok(new { status = "healthy", service = "sa-payment-visibility", version = "7.7.7" });
 }
 
 public sealed class TransitionRequest

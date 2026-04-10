@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// REGULATOR DOSSIER GENERATOR SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Generates PDF + JSON packs for:
     /// - SARB/FSCA (South Africa)

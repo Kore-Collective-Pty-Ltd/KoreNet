@@ -5,7 +5,7 @@ namespace KoreNet.Recognition
 {
     /// <summary>
     /// Dependency injection extensions for KoreNet.Recognition module.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public static class DependencyInjection
     {

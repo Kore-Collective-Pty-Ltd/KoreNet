@@ -1,5 +1,5 @@
 # KoreISO SuperPak Deployment Guide
-**Version 77.7.7 - Production Release**
+**Version 7.7.7 - Production Release**
 
 ## Overview
 
@@ -55,7 +55,7 @@ cd /home/ubuntu/repos/KoreNet
 ```
 
 The deployment script will:
-1. Build all container images (version 77.7.7) in parallel
+1. Build all container images (version 7.7.7) in parallel
 2. Deploy core infrastructure (fabric, API, PostgreSQL, KoreID, Pulse, Values)
 3. Deploy Layer 1 (Ledger) services in parallel
 4. Deploy Layer 2 (Transaction) services in parallel
@@ -216,9 +216,9 @@ az acr repository show-tags \
   --repository korenet/api
 
 # Rebuild and push image
-docker build -t korenetsacr.azurecr.io/api:77.7.7 \
+docker build -t korenetsacr.azurecr.io/api:7.7.7 \
   -f KoreNet.API/Dockerfile .
-docker push korenetsacr.azurecr.io/api:77.7.7
+docker push korenetsacr.azurecr.io/api:7.7.7
 ```
 
 ### CrashLoopBackOff Errors
@@ -336,7 +336,7 @@ For issues or questions:
 
 ## Version Information
 
-- **Container Version**: 77.7.7
+- **Container Version**: 7.7.7
 - **.NET Framework**: 9.0
 - **Kubernetes**: AKS (akskoreneet)
 - **Registry**: korenetsacr.azurecr.io

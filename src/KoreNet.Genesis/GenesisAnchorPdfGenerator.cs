@@ -8,7 +8,7 @@ namespace KoreNet.Genesis;
 /// <summary>
 /// PDF Generator for Genesis Anchor Certificates.
 /// Generates formal verification documents with plain English verification steps.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public static class GenesisAnchorPdfGenerator
 {
@@ -77,7 +77,7 @@ public static class GenesisAnchorPdfGenerator
 
                 row.ConstantItem(120).AlignRight().Column(col =>
                 {
-                    col.Item().Text("Version 77.7.7").FontSize(9).FontColor(Colors.Grey.Darken1);
+                    col.Item().Text("Version 7.7.7").FontSize(9).FontColor(Colors.Grey.Darken1);
                     col.Item().Text($"Epoch: {anchor.EpochId}").FontSize(8).FontColor(Colors.Grey.Medium);
                 });
             });
@@ -403,7 +403,7 @@ public static class GenesisAnchorPdfGenerator
             {
                 text.Span("KoreNet Genesis Anchoring System").FontSize(8).FontColor(Colors.Grey.Medium);
                 text.Span(" | ").FontSize(8).FontColor(Colors.Grey.Lighten1);
-                text.Span("Version 77.7.7").FontSize(8).FontColor(Colors.Grey.Medium);
+                text.Span("Version 7.7.7").FontSize(8).FontColor(Colors.Grey.Medium);
                 text.Span(" | ").FontSize(8).FontColor(Colors.Grey.Lighten1);
                 text.Span("Kore Collective Pty Ltd").FontSize(8).FontColor(Colors.Grey.Medium);
             });

@@ -13,7 +13,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// AUTOMATED LEGAL NOTICE ISSUANCE SERVICE (Section 6)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Trigger Conditions:
     /// - Settlement_Status = PROVEN

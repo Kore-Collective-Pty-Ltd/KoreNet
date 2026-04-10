@@ -5,13 +5,13 @@ metadata:
   namespace: default
   labels:
     app: iot-rfid-tracking
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.yaml: |
     
     service:
       name: "IoT/RFID Commodity Tracking System"
-      version: "77.7.7"
+      version: "7.7.7"
       description: "Real-time tracking and authentication for commodities and metals"
       
     rfid_infrastructure:

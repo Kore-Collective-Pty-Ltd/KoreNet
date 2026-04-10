@@ -63,7 +63,7 @@ namespace LICKSovereign.Module.Controllers
         [AllowAnonymous]
         public IActionResult GetHeartbeat()
         {
-            return Ok(new { status = "OK", module = "LICKSovereign", version = "77.7.7", timestamp = DateTime.UtcNow });
+            return Ok(new { status = "OK", module = "LICKSovereign", version = "7.7.7", timestamp = DateTime.UtcNow });
         }
     }
 }

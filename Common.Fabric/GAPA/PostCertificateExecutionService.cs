@@ -17,7 +17,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// Post-Certificate Execution Service Interface
     /// Orchestrates local bank posting actions after Global Final Release Certificate issuance.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IPostCertificateExecutionService
     {

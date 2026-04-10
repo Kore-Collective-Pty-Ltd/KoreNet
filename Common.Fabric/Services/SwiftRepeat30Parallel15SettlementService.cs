@@ -13,7 +13,7 @@ namespace Common.Fabric.Services
     /// SWIFT Repeat 30x Parallel 15 Settlement Service
     /// Implements comprehensive genesis celestial quantum state enhancements
     /// with 30 repeat cycles and parallel 15 concurrency for SWIFT universal settlement
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public interface ISwiftRepeat30Parallel15SettlementService
     {
@@ -26,10 +26,11 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<SwiftRepeat30Parallel15SettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const int REPEAT_COUNT = 30;
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -101,10 +102,12 @@ namespace Common.Fabric.Services
 
         public SwiftRepeat30Parallel15SettlementService(
             ILogger<SwiftRepeat30Parallel15SettlementService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<SwiftRepeat30Result> ExecuteRepeat30Parallel15Async(
@@ -337,43 +340,79 @@ namespace Common.Fabric.Services
         private async Task<bool> ProcessMessageTypeAsync(string messageType, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing SWIFT message type: {MessageType}", koreId, messageType);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/swift/process-message",
+                    new { messageType, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessMessageType failed for {MessageType}", koreId, messageType); return false; }
         }
 
         private async Task<bool> ProcessSettlementRailAsync(string rail, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing settlement rail: {Rail}", koreId, rail);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/settlement/process-rail",
+                    new { rail, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessSettlementRail failed for {Rail}", koreId, rail); return false; }
         }
 
         private async Task<bool> ProcessCurrencyAsync(string currency, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing currency: {Currency}", koreId, currency);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/currency/process",
+                    new { currency, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessCurrency failed for {Currency}", koreId, currency); return false; }
         }
 
         private async Task<bool> ValidateComplianceAsync(string framework, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating compliance: {Framework}", koreId, framework);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/compliance/validate",
+                    new { framework, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateCompliance failed for {Framework}", koreId, framework); return false; }
         }
 
         private async Task<bool> ProcessCorridorAsync(string corridor, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Processing corridor: {Corridor}", koreId, corridor);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/corridors/process",
+                    new { corridor, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ProcessCorridor failed for {Corridor}", koreId, corridor); return false; }
         }
 
         private async Task<bool> ExecutePhaseAsync(string phase, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Executing phase: {Phase}", koreId, phase);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/settlement/execute-phase",
+                    new { phase, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ExecutePhase failed for {Phase}", koreId, phase); return false; }
         }
 
         private string GenerateKoreId(string prefix)

@@ -102,7 +102,7 @@ def generate_korenet_architectural_blueprint():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Architectural Blueprint Document", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -137,7 +137,7 @@ def generate_korenet_architectural_blueprint():
         "This Architectural Blueprint provides the definitive technical reference for the "
         "KoreNet global financial infrastructure platform. It documents the system design, "
         "deployment architecture, infrastructure configuration, and key architectural decisions "
-        "that shape the KoreNet v77.7.7 platform.",
+        "that shape the KoreNet v7.7.7 platform.",
         styles['KoreBody']))
     story.append(Paragraph(
         "KoreNet is organized as a cloud-native, microservice-based platform deployed on Azure "
@@ -156,7 +156,7 @@ def generate_korenet_architectural_blueprint():
         ["Deployment Model", "Multi-region active-passive with automatic failover"],
         ["Monitoring", "Prometheus + Grafana + KorePulse (custom)"],
         ["CI/CD", "GitHub Actions + ArgoCD (GitOps)"],
-        ["Version", "77.7.7"],
+        ["Version", "7.7.7"],
     ]
     overview_table = Table(wrap_cells(overview_data, styles), colWidths=[2.2*inch, 3.8*inch])
     overview_table.setStyle(create_table_style())

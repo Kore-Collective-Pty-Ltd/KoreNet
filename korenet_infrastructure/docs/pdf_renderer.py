@@ -11,7 +11,7 @@ Uses fpdf2 (already in project dependencies) to generate:
 6. South Africa Launch Binder
 7. Compliance Architecture Paper
 8. Operations Command Manual
-9. PayPack Specification 77.7.7
+9. PayPack Specification 7.7.7
 """
 
 import logging
@@ -42,7 +42,7 @@ class KoreNetPDF(FPDF):
         self.set_font("Helvetica", "B", 8)
         self.set_text_color(59, 130, 246)
         self.set_xy(10, 3)
-        self.cell(0, 6, "KORENET v77.7.7", align="L")
+        self.cell(0, 6, "KORENET v7.7.7", align="L")
         self.set_text_color(156, 163, 175)
         self.set_font("Helvetica", "", 7)
         self.set_xy(160, 3)
@@ -77,7 +77,7 @@ class KoreNetPDF(FPDF):
         # Version
         self.set_font("Helvetica", "B", 12)
         self.set_text_color(139, 92, 246)
-        self.cell(0, 8, "Version 77.7.7", align="C")
+        self.cell(0, 8, "Version 7.7.7", align="C")
         self.ln(15)
         # Date
         self.set_font("Helvetica", "", 10)
@@ -243,7 +243,7 @@ class PDFDocumentRenderer:
             ("Transaction Repair", "Historical transaction repair via replay"),
             ("Compliance Engine", "AML/PEP/Sanctions (FAIL CLOSED)"),
             ("Monitoring Fabric", "Real-time monitoring and alerting"),
-            ("PayPack Generator", "PayPack v77.7.7 document generation"),
+            ("PayPack Generator", "PayPack v7.7.7 document generation"),
         ]
         for name, desc in modules:
             pdf.add_bullet(f"{name} - {desc}")
@@ -488,7 +488,7 @@ class PDFDocumentRenderer:
                 ["Payment Interceptor", "Central pipeline", "Deployed"],
                 ["Ledger Fabric", "5-layer ledger", "Deployed"],
                 ["Compliance Pipeline", "AML/PEP/Sanctions", "Deployed"],
-                ["PayPack Generator", "v77.7.7 documents", "Deployed"],
+                ["PayPack Generator", "v7.7.7 documents", "Deployed"],
                 ["Monitoring Fabric", "Real-time monitoring", "Deployed"],
                 ["Visibility Dashboard", "Kore Now dashboard", "Deployed"],
             ],
@@ -540,7 +540,7 @@ class PDFDocumentRenderer:
             "R10.00 ZAR from Standard Bank Treasury (SBZAZAJJ) to "
             "Capiteus Pty Ltd at Capitec Bank (CABLZAJJ), account 1051305969. "
             "All 7 success criteria met: bank payment, confirmation slip, "
-            "Kore ID, UETR, PayPack 77.7.7, ledger records, visibility broadcast."
+            "Kore ID, UETR, PayPack 7.7.7, ledger records, visibility broadcast."
         )
 
         return self._save(pdf, "south_africa_launch_binder.pdf")
@@ -585,7 +585,7 @@ class PDFDocumentRenderer:
         pdf.add_bullet("SHA-256 certificate hash")
         pdf.add_bullet("Links to Kore ID and UETR")
         pdf.add_bullet("Timestamped compliance record")
-        pdf.add_bullet("Included in PayPack v77.7.7")
+        pdf.add_bullet("Included in PayPack v7.7.7")
 
         return self._save(pdf, "compliance_architecture_paper.pdf")
 
@@ -646,7 +646,7 @@ class PDFDocumentRenderer:
 
     def _render_paypack_spec(self) -> Dict[str, str]:
         pdf = KoreNetPDF()
-        pdf.add_title_page("PayPack Specification", "Version 77.7.7")
+        pdf.add_title_page("PayPack Specification", "Version 7.7.7")
         pdf.add_page()
 
         pdf.add_section("Overview")
@@ -661,7 +661,7 @@ class PDFDocumentRenderer:
             ["Field", "Type", "Description"],
             [
                 ["paypack_id", "KID-PPK-UUID", "Unique PayPack identifier"],
-                ["version", "string", "77.7.7"],
+                ["version", "string", "7.7.7"],
                 ["kore_id", "KID-TXN-UUID", "Transaction Kore ID"],
                 ["uetr", "UUID v4", "Universal End-to-End Reference"],
                 ["amount", "decimal", "Payment amount"],

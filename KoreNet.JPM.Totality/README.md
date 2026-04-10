@@ -1,6 +1,6 @@
 # JPM TOTALITY CODEX
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN PRODUCTION  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)
 
@@ -112,7 +112,7 @@ done
 ```bash
 # Build and push all images
 REGISTRY="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 
 for service in kore-jpm-gateway-v2 kore-jpm-ledger-oracle kore-jpm-visibility-godmode \
                kore-jpm-liquidity-turbine kore-jpm-simulator-multiverse \
@@ -134,7 +134,7 @@ for service in kore-jpm-gateway-v2 kore-jpm-ledger-oracle kore-jpm-visibility-go
     helm upgrade --install $service helm/$service/ \
         --namespace $NAMESPACE \
         --set image.repository=korenetsacr.azurecr.io/korenet/$service \
-        --set image.tag=77.7.7
+        --set image.tag=7.7.7
 done
 ```
 
@@ -252,7 +252,7 @@ All rights reserved. This software is proprietary and confidential.
 | Field | Value |
 |-------|-------|
 | Document ID | JPM-TOT-README-001 |
-| Version | 77.7.7 |
+| Version | 7.7.7 |
 | Classification | SOVEREIGN PRODUCTION |
 | Author | Kore Collective |
 | Approved By | Sovereign Authority |

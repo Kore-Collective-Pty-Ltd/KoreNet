@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-KoreNet Omega Ultra Universal Payment Gateway v77.7.7 - Comprehensive Integration Test Suite
+KoreNet Omega Ultra Universal Payment Gateway v7.7.7 - Comprehensive Integration Test Suite
 ==============================================================================================================
-Tests the complete v77.7.7 system with hybrid ESC/legacy processing mode,
+Tests the complete v7.7.7 system with hybrid ESC/legacy processing mode,
 ensuring all components are version-aligned and functionality is validated.
 Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator - GLOBALLY ACTIVATED
 """
@@ -22,9 +22,9 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 # Test configuration
 TEST_CONFIG = {
-    "korenet_version": "77.7.7",
-    "module_tag": "77.7.7",
-    "chart_version": "77.7.7",
+    "korenet_version": "7.7.7",
+    "module_tag": "7.7.7",
+    "chart_version": "7.7.7",
     "test_timeout": 300,  # 5 minutes
     "batch_size": 10,
 }
@@ -32,18 +32,18 @@ TEST_CONFIG = {
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
-    format="[%(asctime)s] [KoreNet v77.7.7 Test] %(levelname)s: %(message)s",
+    format="[%(asctime)s] [KoreNet v7.7.7 Test] %(levelname)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
 
 def test_version_alignment():
-    """Test that all system components are aligned to v77.7.7"""
+    """Test that all system components are aligned to v7.7.7"""
     logger.info("=== Testing Version Alignment ===")
 
     version_tests = [
-        ("KoreNet Version", TEST_CONFIG["korenet_version"], "77.7.7"),
-        ("Module Tag", TEST_CONFIG["module_tag"], "77.7.7"),
-        ("Chart Version", TEST_CONFIG["chart_version"], "77.7.7"),
+        ("KoreNet Version", TEST_CONFIG["korenet_version"], "7.7.7"),
+        ("Module Tag", TEST_CONFIG["module_tag"], "7.7.7"),
+        ("Chart Version", TEST_CONFIG["chart_version"], "7.7.7"),
     ]
 
     passed = 0
@@ -158,7 +158,7 @@ def test_6_layer_architecture():
         "amount": 7777.00,  # Version-aligned amount
         "currency": "ZAR",
         "created_date": datetime.now(),
-        "version": "77.7.7",
+        "version": "7.7.7",
     }
 
     passed = 0
@@ -206,7 +206,7 @@ def test_escrow_smart_contracts():
         "transaction_id": f"TXN_ESC_TEST_{int(time.time())}",
         "amount": 5000.00,
         "currency": "ZAR",
-        "version": "77.7.7",
+        "version": "7.7.7",
     }
 
     passed = 0
@@ -231,7 +231,7 @@ def test_escrow_smart_contracts():
                 "state": "ACTIVE",
                 "amount": test_transaction["amount"],
                 "layer": i,
-                "version": "77.7.7",
+                "version": "7.7.7",
             }
 
             logger.info(f"    - Contract ID: {contract_id}")
@@ -394,18 +394,18 @@ def test_performance_throughput():
     return success
 
 def generate_comprehensive_test_report():
-    """Generate comprehensive test report for v77.7.7"""
+    """Generate comprehensive test report for v7.7.7"""
     report = {
         "test_summary": {
-            "korenet_version": "77.7.7",
-            "module_tag": "77.7.7",
-            "chart_version": "77.7.7",
+            "korenet_version": "7.7.7",
+            "module_tag": "7.7.7",
+            "chart_version": "7.7.7",
             "test_timestamp": datetime.now().isoformat(),
-            "test_suite": "KoreNet v77.7.7 Integration Test Suite",
+            "test_suite": "KoreNet v7.7.7 Integration Test Suite",
         },
         "system_features": {
             "hybrid_processing": "ESC for new transactions, legacy for existing",
-            "version_alignment": "All components standardized to v77.7.7",
+            "version_alignment": "All components standardized to v7.7.7",
             "payment_layers": 6,
             "escrow_contracts": 6,
             "backward_compatibility": "Existing transactions complete without ESC",
@@ -446,7 +446,7 @@ def generate_comprehensive_test_report():
 
 def main():
     """Main integration test execution"""
-    logger.info("🚀 KoreNet Universal Payment Gateway v77.7.7 - Integration Test Suite")
+    logger.info("🚀 KoreNet Universal Payment Gateway v7.7.7 - Integration Test Suite")
     logger.info("=" * 100)
     logger.info(
         "Testing hybrid ESC/legacy processing mode with complete version alignment"
@@ -501,7 +501,7 @@ def main():
 
     if passed_tests == total_tests:
         logger.info("")
-        logger.info("🎉 ALL TESTS PASSED! KoreNet v77.7.7 is ready for deployment!")
+        logger.info("🎉 ALL TESTS PASSED! KoreNet v7.7.7 is ready for deployment!")
         logger.info(
             "✨ Hybrid processing mode validated - existing transactions will complete"
         )

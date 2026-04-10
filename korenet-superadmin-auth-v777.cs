@@ -1,4 +1,4 @@
-﻿# KoreNet v777.7.7 SuperAdmin Authentication & Authorization System
+﻿# KoreNet v7.7.7 SuperAdmin Authentication & Authorization System
 # Multi-layered authentication for bryan@korenet.cloud
 # OAuth2, JWT, Certificate, API Key, and Biometric authentication
 

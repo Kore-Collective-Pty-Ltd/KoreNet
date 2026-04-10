@@ -8,7 +8,7 @@ metadata:
 spec:
   containers:
   - name: toolbox
-    image: nicolaka/netshoot:77.7.7
+    image: nicolaka/netshoot:7.7.7
     command: ["sleep", "infinity"]
     env:
     - name: KORE_LICK_HMAC_KEY

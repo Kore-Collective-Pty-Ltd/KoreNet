@@ -1,5 +1,5 @@
 // CapitalLiquidityModels.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 4: Capital & Liquidity Governance
 // LCR/NSFR enforcement, Intraday liquidity limits, Capital rationing, Kill-switches for unsafe actions
 // System must automatically block any action that threatens survivability
@@ -73,7 +73,7 @@ public class LCREnforcementState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal CurrentLCR { get; set; }
     public decimal MinimumLCR { get; set; } = 100m;
@@ -118,7 +118,7 @@ public class NSFREnforcementState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal CurrentNSFR { get; set; }
     public decimal MinimumNSFR { get; set; } = 100m;
@@ -151,7 +151,7 @@ public class IntradayLiquidityState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal OpeningBalance { get; set; }
     public decimal CurrentBalance { get; set; }
@@ -198,7 +198,7 @@ public class CapitalRationingState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalCapital { get; set; }
     public decimal AllocatedCapital { get; set; }
@@ -248,7 +248,7 @@ public class KillSwitchState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public bool AnyKillSwitchActive { get; set; }
     public List<KillSwitch> ActiveKillSwitches { get; set; } = new();
@@ -294,7 +294,7 @@ public class LimitFramework
 {
     public string FrameworkId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public List<Limit> Limits { get; set; } = new();
     public Dictionary<LimitType, LimitStatus> LimitStatusSummary { get; set; } = new();
@@ -346,7 +346,7 @@ public class GovernanceRequest
 {
     public string RequestId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public string ActionType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -379,7 +379,7 @@ public class CapitalLiquidityGovernanceState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public LCREnforcementState LCRState { get; set; } = new();
     public NSFREnforcementState NSFRState { get; set; } = new();

@@ -42,6 +42,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 // Health check endpoint
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "JPM.Module", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "JPM.Module", version = "7.7.7" }));
 
 app.Run();

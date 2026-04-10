@@ -10,7 +10,7 @@ namespace KoreNet.Governance.Telemetry;
 public static class GovernanceTelemetry
 {
     public static readonly string ServiceName = "KoreNet.Governance";
-    public static readonly string ServiceVersion = "77.7.7";
+    public static readonly string ServiceVersion = "7.7.7";
 
     /// <summary>ActivitySource for distributed tracing.</summary>
     public static readonly ActivitySource ActivitySource = new(ServiceName, ServiceVersion);

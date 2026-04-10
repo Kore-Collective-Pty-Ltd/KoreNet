@@ -42,7 +42,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
     /// Production-ready orchestration for T+0 treasury transfers.
     /// Supports: INTRABANK, DOMESTIC, SWIFT MT103
     /// Enforces: Account confirmation, limits, dual-control, LICK signing, OmniVision visibility, UV sync, ledger merge.
-    /// Version 77.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+    /// Version 7.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
     /// </summary>
     public class TreasuryTransferOrchestrator : ITreasuryTransferOrchestrator
     {
