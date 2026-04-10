@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
+import jwt as pyjwt
 import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
@@ -46,7 +47,7 @@ from reportlab.platypus import (
 # Configuration
 # ---------------------------------------------------------------------------
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 INVESTEC_API_BASE = "https://openapi.investec.com"
 INVESTEC_AUTH_URL = f"{INVESTEC_API_BASE}/identity/v2/oauth2/token"
 AZURE_KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
@@ -103,14 +104,23 @@ def get_azure_credentials() -> Dict[str, str]:
     return json.loads(raw)
 
 
+_cached_kv_client: Optional[SecretClient] = None
+
+
 def _kv_client() -> SecretClient:
+    global _cached_kv_client
+    if _cached_kv_client is not None:
+        return _cached_kv_client
     creds = get_azure_credentials()
     credential = ClientSecretCredential(
         tenant_id=creds["tenantId"],
         client_id=creds["clientId"],
         client_secret=creds["clientSecret"],
     )
-    return SecretClient(vault_url=AZURE_KEY_VAULT_URL, credential=credential)
+    _cached_kv_client = SecretClient(
+        vault_url=AZURE_KEY_VAULT_URL, credential=credential
+    )
+    return _cached_kv_client
 
 
 def get_secret(name: str) -> str:
@@ -224,8 +234,6 @@ def build_full_auth_headers(
 
 def generate_jwt_token(jwt_secret: str) -> str:
     """Generate superadmin JWT for Investec Open Banking operations."""
-    import jwt as pyjwt
-
     payload = {
         "sub": "superadmin",
         "name": "Investec Core Banking Report System",
@@ -339,7 +347,7 @@ def fetch_via_korenet(
     jwt_token: str, lick_key: str, endpoint: str, method: str = "GET", body: dict = None
 ) -> Dict[str, Any]:
     """Fetch data via KoreNet API with full LICK/UV/mTLS/Quantum auth."""
-    url = f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')}/api/{endpoint}"
+    url = f"{KORENET_API_BASE}/api/{endpoint}"
     payload_str = json.dumps(body or {}, separators=(",", ":"))
     headers = build_full_auth_headers(jwt_token, lick_key, payload_str)
 
@@ -383,17 +391,17 @@ def assemble_report_data(
         aid = acc.get("accountId", "")
         bal = balances.get(aid, {})
         product = acc.get("productName", "")
-        account_type = (
-            "Credit Card"
-            if "card" in product.lower() or "credit" in product.lower()
-            else (
-                "Credit Line"
-                if "credit" in product.lower()
-                or "facility" in product.lower()
-                or "overdraft" in product.lower()
-                else "Current/Savings"
-            )
-        )
+        product_lower = product.lower()
+        if "card" in product_lower:
+            account_type = "Credit Card"
+        elif (
+            "credit" in product_lower
+            or "facility" in product_lower
+            or "overdraft" in product_lower
+        ):
+            account_type = "Credit Line"
+        else:
+            account_type = "Current/Savings"
 
         account_details.append(
             {
@@ -496,7 +504,6 @@ class InvestecCoreBankingPDF:
         self.output_dir = output_dir or "/home/ubuntu/repos/KoreNet"
         self.styles = getSampleStyleSheet()
         self._setup_styles()
-        self.page_count = 0
 
     def _setup_styles(self):
         self.styles.add(
@@ -616,11 +623,8 @@ class InvestecCoreBankingPDF:
             "This is a KoreNet system export — NOT an official Investec document.",
         )
 
-        self.page_count += 1
         canvas_obj.setFont("Helvetica-Bold", 8)
-        canvas_obj.drawRightString(
-            width - 0.5 * inch, 0.35 * inch, f"Page {self.page_count}"
-        )
+        canvas_obj.drawRightString(width - 0.5 * inch, 0.35 * inch, f"Page {doc.page}")
 
         sig_line = "Digital Signatures: " + " | ".join(DIGITAL_SIGNATORIES)
         canvas_obj.setFont("Helvetica", 6)
