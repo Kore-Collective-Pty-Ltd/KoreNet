@@ -327,9 +327,13 @@ public class ReconciliationService : IReconciliationService
                     status.OpenBreakAmount = openBreaks.Sum(b => b.Amount);
                     return status;
                 }
-            }
 
-            _logger.LogWarning("GetReconciliationTruthStatus returned {StatusCode}", response.StatusCode);
+                _logger.LogWarning("GetReconciliationTruthStatus returned 200 but deserialized to null");
+            }
+            else
+            {
+                _logger.LogWarning("GetReconciliationTruthStatus returned {StatusCode}", response.StatusCode);
+            }
         }
         catch (Exception ex)
         {
