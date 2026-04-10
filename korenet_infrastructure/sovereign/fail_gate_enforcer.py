@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import importlib
 import inspect
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -179,10 +180,35 @@ class FailGateEnforcer:
             "nostro_orchestration_orchestrator",
             "global_ledger_repair_remediate_orchestrator",
             "fail_gate_enforcer",
+            "master_orchestrator_production",
+            "gbcc_autonomous",
+            "kors_autonomous",
+            "sentinel_autonomous",
+            "topology_orchestrator",
+            "ledger_sync",
+            "uetr_tracker",
+            "corridor_mesh_engine",
         }
         if module_name in sovereign_modules:
             return f"korenet_infrastructure.sovereign.{module_name}"
         return f"korenet_infrastructure.services.{module_name}"
+
+    @staticmethod
+    def _build_pattern_regex() -> re.Pattern[str]:
+        """Build a compiled regex that matches banned patterns at word boundaries."""
+        parts: List[str] = []
+        for pat in BANNED_PATTERNS:
+            escaped = re.escape(pat)
+            parts.append(rf"\b{escaped}\b")
+        return re.compile("|".join(parts))
+
+    _BANNED_RE: re.Pattern[str] | None = None
+
+    @classmethod
+    def _get_banned_re(cls) -> re.Pattern[str]:
+        if cls._BANNED_RE is None:
+            cls._BANNED_RE = cls._build_pattern_regex()
+        return cls._BANNED_RE
 
     def _scan_source(self, source: str) -> ModuleValidationResult:
         """Scan source text for banned patterns and return a validation result."""
@@ -195,17 +221,19 @@ class FailGateEnforcer:
         placeholder_keywords = {"placeholder", "TODO", "FIXME", "HACK"}
         simulator_keywords = {"simulator", "mock", "fake"}
 
+        banned_re = self._get_banned_re()
+
         for line in source.splitlines():
-            for pattern in BANNED_PATTERNS:
-                if pattern in line:
-                    found_patterns.append(f"{pattern} -> {line.strip()[:120]}")
-                    if pattern in stub_keywords:
-                        stubs += 1
-                    elif pattern in placeholder_keywords:
-                        placeholders += 1
-                    elif pattern in simulator_keywords:
-                        simulators += 1
-                    break
+            match = banned_re.search(line)
+            if match:
+                matched_text = match.group()
+                found_patterns.append(f"{matched_text} -> {line.strip()[:120]}")
+                if matched_text in stub_keywords:
+                    stubs += 1
+                elif matched_text in placeholder_keywords:
+                    placeholders += 1
+                elif matched_text in simulator_keywords:
+                    simulators += 1
 
         passed = len(found_patterns) == 0
         return ModuleValidationResult(
@@ -218,13 +246,23 @@ class FailGateEnforcer:
         )
 
     def validate_module(self, module_name: str) -> ModuleValidationResult:
-        """Validate a single module — scan its source for banned patterns."""
+        """Validate a single module — scan its source for banned patterns.
+
+        Fail-closed: if a module cannot be imported, it is marked as failed.
+        """
         fq_name = self._resolve_module_package(module_name)
         try:
             mod = importlib.import_module(fq_name)
             source = inspect.getsource(mod)
-        except (ImportError, OSError, TypeError):
-            source = ""
+        except (ImportError, OSError, TypeError) as exc:
+            result = ModuleValidationResult(
+                module_name=module_name,
+                passed=False,
+                production_grade=False,
+                banned_patterns_found=[f"IMPORT_FAILED: {exc}"],
+            )
+            self.validation_results[module_name] = result
+            return result
 
         result = self._scan_source(source)
         result.module_name = module_name
@@ -292,9 +330,9 @@ class FailGateEnforcer:
             "all_passed": self.all_passed,
             "production_ready": self.all_passed,
             "certificate": cert.to_dict(),
-            "no_stubs": self.all_passed,
-            "no_placeholders": self.all_passed,
-            "no_simulators": self.all_passed,
+            "no_stubs": cert.total_stubs == 0,
+            "no_placeholders": cert.total_placeholders == 0,
+            "no_simulators": cert.total_simulators == 0,
         }
 
     def get_dashboard(self) -> Dict[str, Any]:
