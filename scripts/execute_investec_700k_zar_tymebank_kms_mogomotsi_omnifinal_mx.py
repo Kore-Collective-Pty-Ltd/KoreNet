@@ -741,7 +741,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, hydration_payload, "infinity-sovereign", skip_lick=True
+        kore_id, hydration_payload, "infinity-sovereign", skip_lick=False
     )
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
@@ -749,7 +749,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         (
             f"{api_base}/api/v1/nostro/hydrate",
             "infinity-sovereign",
-            True,
+            False,
         ),
         (
             f"{api_base}/api/v1/autonomous-orchestrator/execute",
@@ -757,7 +757,7 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
             False,
         ),
         (
-            f"{api_base}/api/orchestration/execute",
+            f"{api_base}/api/orchestration/resync",
             "sovereign",
             False,
         ),
@@ -866,9 +866,9 @@ def execute_omnifinal_state_orchestration(kore_id, uetr):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, omnifinal_payload, "omnifinal-state", skip_lick=True
+        kore_id, omnifinal_payload, "omnifinal-state", skip_lick=False
     )
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/execute"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/resync"
 
     try:
         logger.info("Sending OmniFinal State request to production API...")
@@ -946,10 +946,10 @@ def execute_mx_message_dispatch(
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, dispatch_payload, "mx-universal", skip_lick=True
+        kore_id, dispatch_payload, "mx-universal", skip_lick=False
     )
     headers["X-MX-Message-Id"] = mx_message_id
-    url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
+    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/orchestration/resync"
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
@@ -1075,16 +1075,15 @@ def execute_universal_settlement(
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     settlement_endpoints = [
         (
-            f"{api_base}/api/universal-settlement/initiate",
+            f"{api_base}/api/v1/transfers/complete",
             "universal-settlement",
-            True,
-        ),
-        (
-            f"{api_base}/api/escrow/settlement/initiate",
-            "universal",
             False,
         ),
-        (f"{api_base}/api/settlement/complete", "sovereign", False),
+        (
+            f"{api_base}/api/orchestration/resync",
+            "sovereign",
+            False,
+        ),
     ]
 
     last_error = ""
@@ -1158,7 +1157,7 @@ def verify_node_desk_crossing(
     headers, body = make_api_headers_and_body(
         kore_id, verify_payload, "node-desk-verification"
     )
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
+    url = f"{API_BASE_URL}/transfers/complete"
 
     try:
         response = requests.post(
@@ -1210,7 +1209,7 @@ def confirm_settlement_completion(kore_id, uetr, primary_pid):
     headers, body = make_api_headers_and_body(
         kore_id, payload, "settlement-force-complete"
     )
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/settlement/complete"
+    url = f"{API_BASE_URL}/transfers/complete"
 
     try:
         response = requests.post(
@@ -1526,11 +1525,10 @@ def execute_post_settlement_monitoring(
         "gbccMonitoring": GBCC_CONFIG,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, monitoring_payload)
-    url = (
-        f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}"
-        f"/api/omega-ultra/visibility/sweep/final"
+    headers, body = make_api_headers_and_body(
+        kore_id, monitoring_payload, "post-settlement", skip_lick=False
     )
+    url = f"{API_BASE_URL}/monitoring/post-settlement"
 
     try:
         logger.info("Sending post-settlement monitoring request...")
@@ -1629,8 +1627,10 @@ def lift_invisibility_blanket(kore_id, uetr):
         },
     }
 
-    headers, body = make_api_headers_and_body(kore_id, lift_payload, "omniversal")
-    url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}" f"/api/omega-ultra/visibility/sweep"
+    headers, body = make_api_headers_and_body(
+        kore_id, lift_payload, "omniversal", skip_lick=False
+    )
+    url = f"{API_BASE_URL}/monitoring/post-settlement"
 
     try:
         logger.info(
@@ -1824,7 +1824,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, ull_payload, "ull-final-sync", skip_lick=True
+        kore_id, ull_payload, "ull-final-sync", skip_lick=False
     )
     url = f"{API_BASE_URL}/ull/broadcast"
 
@@ -1913,7 +1913,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
             "sovereign",
             False,
         ),
-        (f"{api_base}/api/settlement/complete", "universal", False),
+        (f"{api_base}/api/orchestration/resync", "universal", False),
     ]
 
     last_error = ""
@@ -2083,7 +2083,7 @@ def execute_e2e_post_settlement_monitoring(kore_id, uetr, transaction_id):
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, e2e_payload, "e2e-monitoring", skip_lick=True
+        kore_id, e2e_payload, "e2e-monitoring", skip_lick=False
     )
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}" f"/api/v1/monitoring/e2e-continuous"
 
