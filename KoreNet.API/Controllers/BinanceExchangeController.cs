@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 
 /// <summary>
 /// Binance Exchange Integration Controller
-/// Version: 77.7.7 - Production Grade
+/// Version: 7.7.7 - Production Grade
 ///
 /// Full Binance exchange integration: spot orders, crypto withdrawals, balances,
 /// price feeds, LICK authentication, UV visibility, GFO, cross-integration sync,
@@ -143,7 +143,7 @@ public class BinanceExchangeController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "BinanceExchange", version = "77.7.7", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "BinanceExchange", version = "7.7.7", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -167,7 +167,7 @@ public class BinanceExchangeController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "BinanceExchange", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => Ok(new { service = "BinanceExchange", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Lick Authenticate.

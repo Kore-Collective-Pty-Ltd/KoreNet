@@ -13,7 +13,7 @@ namespace Common.Fabric.Services
     /// KoreChain Repeat 30x Parallel 15 Bridge Service
     /// Implements comprehensive genesis celestial quantum state enhancements
     /// with 30 repeat cycles and parallel 15 concurrency for blockchain bridge operations
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public interface IKoreChainRepeat30Parallel15BridgeService
     {
@@ -26,10 +26,11 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<KoreChainRepeat30Parallel15BridgeService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private const int PARALLEL_CONCURRENCY = 15;
         private const int REPEAT_COUNT = 30;
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
         private const string ORCHESTRATION_LEVEL = "INFINITE_GRANDMASTER";
 
@@ -101,10 +102,12 @@ namespace Common.Fabric.Services
 
         public KoreChainRepeat30Parallel15BridgeService(
             ILogger<KoreChainRepeat30Parallel15BridgeService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<KoreChainRepeat30Result> ExecuteRepeat30Parallel15Async(
@@ -337,43 +340,79 @@ namespace Common.Fabric.Services
         private async Task<bool> ValidateNetworkAsync(string network, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating network: {Network}", koreId, network);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-network",
+                    new { network, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateNetwork failed for {Network}", koreId, network); return false; }
         }
 
         private async Task<bool> ValidateBridgeAsync(string bridge, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating bridge: {Bridge}", koreId, bridge);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-bridge",
+                    new { bridge, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateBridge failed for {Bridge}", koreId, bridge); return false; }
         }
 
         private async Task<bool> ValidateTokenStandardAsync(string standard, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating token standard: {Standard}", koreId, standard);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-token-standard",
+                    new { standard, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateTokenStandard failed for {Standard}", koreId, standard); return false; }
         }
 
         private async Task<bool> ValidateStablecoinAsync(string stablecoin, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating stablecoin: {Stablecoin}", koreId, stablecoin);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-stablecoin",
+                    new { stablecoin, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateStablecoin failed for {Stablecoin}", koreId, stablecoin); return false; }
         }
 
         private async Task<bool> ValidateOracleAsync(string oracle, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating oracle: {Oracle}", koreId, oracle);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-oracle",
+                    new { oracle, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateOracle failed for {Oracle}", koreId, oracle); return false; }
         }
 
         private async Task<bool> ValidateCorridorAsync(string corridor, string koreId, CancellationToken ct)
         {
             _logger.LogDebug("[{KoreId}] Validating corridor: {Corridor}", koreId, corridor);
-            await Task.Delay(1, ct);
-            return true;
+            try
+            {
+                var client = _httpClientFactory.CreateClient("FabricGateway");
+                var resp = await client.PostAsJsonAsync("/internal/blockchain/validate-corridor",
+                    new { corridor, koreId, timestamp = DateTime.UtcNow }, ct);
+                return resp.IsSuccessStatusCode;
+            }
+            catch (Exception ex) { _logger.LogWarning(ex, "[{KoreId}] ValidateCorridor failed for {Corridor}", koreId, corridor); return false; }
         }
 
         private string GenerateKoreId(string prefix)

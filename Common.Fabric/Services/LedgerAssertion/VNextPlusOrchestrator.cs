@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// KORENET vNEXT+++ ORCHESTRATOR
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Sovereign Execution Mode - Full execution authority as:
     /// - Lead Financial Systems Engineer

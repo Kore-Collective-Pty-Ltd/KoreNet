@@ -172,7 +172,7 @@ public class TierPolicyService : ITierPolicyService
 
 public class TierPolicyConfiguration
 {
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public DateTime LastUpdated { get; set; }
     public Dictionary<string, TierPolicy> Tiers { get; set; } = new();
 }

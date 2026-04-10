@@ -514,7 +514,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/sovereignty/health")]
         [AllowAnonymous]
-        public IActionResult SovereigntyHealth() => Ok(new { service = "Sovereignty", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult SovereigntyHealth() => Ok(new { service = "Sovereignty", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Fleet Health.
@@ -526,7 +526,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/fleet/health")]
         [AllowAnonymous]
-        public IActionResult FleetHealth() => Ok(new { service = "Fleet", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult FleetHealth() => Ok(new { service = "Fleet", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Genesis Health.
@@ -538,7 +538,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/genesis/health")]
         [AllowAnonymous]
-        public IActionResult GenesisHealth() => Ok(new { service = "Genesis", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult GenesisHealth() => Ok(new { service = "Genesis", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Mesh Health.
@@ -550,7 +550,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mesh/health")]
         [AllowAnonymous]
-        public IActionResult MeshHealth() => Ok(new { service = "Mesh", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult MeshHealth() => Ok(new { service = "Mesh", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Life Health.
@@ -562,7 +562,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/life/health")]
         [AllowAnonymous]
-        public IActionResult LifeHealth() => Ok(new { service = "LIFE", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult LifeHealth() => Ok(new { service = "LIFE", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Kors Health.
@@ -574,7 +574,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/kors/health")]
         [AllowAnonymous]
-        public IActionResult KorsHealth() => Ok(new { service = "KORS", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult KorsHealth() => Ok(new { service = "KORS", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow });
 
         #endregion
     }

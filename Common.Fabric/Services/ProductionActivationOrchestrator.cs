@@ -8,7 +8,7 @@ namespace Common.Fabric.Services;
 
 /// <summary>
 /// ProductionActivationOrchestrator
-/// Version 77.7.7 — Master Prompt Rev 77.7.7
+/// Version 7.7.7 — Master Prompt Rev 7.7.7
 ///
 /// Supreme production activation engine — executes the full conversion from
 /// simulation/mock/test modes to live production, then recalls all outstanding
@@ -114,8 +114,8 @@ public record BankApiResendResult(
 public class ProductionActivationOrchestrator : IProductionActivationOrchestrator
 {
     private const int PARALLEL_CONCURRENCY = 20;
-    private const string VERSION = "77.7.7";
-    private const string MASTER_PROMPT_REV = "77.7.7";
+    private const string VERSION = "7.7.7";
+    private const string MASTER_PROMPT_REV = "7.7.7";
     private const string SYSTEM_ID = "KORENET-PRODUCTION-ACTIVATION";
 
     // Production treasury — primary sender for all re-dispatched payments

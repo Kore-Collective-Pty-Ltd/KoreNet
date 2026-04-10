@@ -494,7 +494,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerSyncOrchestrator", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => Ok(new { status = "healthy", service = "LedgerSyncOrchestrator", timestamp = DateTime.UtcNow, version = "7.7.7" });
 
     /// <summary>
     /// Readiness.

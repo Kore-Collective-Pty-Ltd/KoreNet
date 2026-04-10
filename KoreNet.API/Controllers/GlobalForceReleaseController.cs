@@ -15,7 +15,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Force Release Controller - Version 77.7.7
+    /// Global Force Release Controller - Version 7.7.7
     /// Provides endpoints for global force release operations with override auth/ack.
     /// Supports all vault types: Standard, PayLockX, Institutional, Sovereign, Reserve,
     /// Perpetual, Callable, Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
@@ -314,7 +314,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalForceReleaseService",
-                version = "77.7.7",
+                version = "7.7.7",
                 status = "healthy",
                 timestamp = DateTime.UtcNow,
                 capabilities = new[]
@@ -466,7 +466,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "GlobalForceRelease",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -494,7 +494,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "GlobalForceRelease",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

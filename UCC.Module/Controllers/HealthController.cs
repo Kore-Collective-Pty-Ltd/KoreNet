@@ -25,7 +25,7 @@ public class HealthController : ControllerBase
         {
             status = "healthy",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             state = "omega-celestial-sovereign"
         });
     }
@@ -45,7 +45,7 @@ public class HealthController : ControllerBase
         {
             status = "ready",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             quantumState = "entangled"
         });
     }
@@ -65,7 +65,7 @@ public class HealthController : ControllerBase
         {
             status = "live",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             grandmasterMode = true
         });
     }
@@ -85,7 +85,7 @@ public class HealthController : ControllerBase
         {
             status = "omniversal",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             aiMlEnabled = true,
             monitoringEnabled = true,
             orchestrationEnabled = true,
@@ -118,7 +118,7 @@ public class HealthController : ControllerBase
         {
             status = "quantum-ready",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             entanglementState = "coherent",
             quantumSignatureVerification = true,
             postQuantumCryptography = true,
@@ -141,7 +141,7 @@ public class HealthController : ControllerBase
         {
             status = "grandmaster-active",
             module = "UCC",
-            version = "77.7.7",
+            version = "7.7.7",
             aiOrchestration = true,
             totalityControl = true,
             omniversalIntegration = true,
@@ -204,7 +204,7 @@ public class HealthController : ControllerBase
             authMessage,
             traceId,
             module = "UCC",
-            version = "77.7.7-omega-celestial-sovereign",
+            version = "7.7.7-omega-celestial-sovereign",
             lickVariant,
             lickVariants = new
             {

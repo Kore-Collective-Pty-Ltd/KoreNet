@@ -1,7 +1,7 @@
 {
   "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
   "description": "Sample STANDARD profile treasury transfer request",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "request": {
     "issuingBankName": "Standard Bank",
     "issuingBankCountry": "ZA",

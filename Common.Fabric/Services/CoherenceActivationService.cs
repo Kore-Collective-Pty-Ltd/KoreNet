@@ -11,7 +11,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Coherence Activation Service - Version 77.7.7
+    /// Coherence Activation Service - Version 7.7.7
     /// Implements Phase 3: Self-audit, self-correct, self-prove.
     /// 
     /// Objectives:

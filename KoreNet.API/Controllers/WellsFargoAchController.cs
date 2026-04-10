@@ -411,7 +411,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "WellsFargoAch",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -438,7 +438,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "WellsFargoAch",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -791,7 +791,7 @@ namespace KoreNet.API.Controllers
         {
             service = "ACH Transactions",
             status = "HEALTHY",
-            version = "77.7.7",
+            version = "7.7.7",
             paymentRails = new[] { "ACH", "WIRE", "FEDWIRE", "SWIFT" },
             endpoints = new[]
             {

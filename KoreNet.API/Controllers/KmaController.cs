@@ -203,7 +203,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "KMA",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 crossIntegration = new
                 {
                     sentinel = true, lick = true, uv = true, orchestrator = true,
@@ -231,7 +231,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "KMA",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -258,7 +258,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "KMA",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

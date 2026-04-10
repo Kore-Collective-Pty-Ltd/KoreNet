@@ -19,7 +19,7 @@ using Common.Fabric.ULL;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Global Restriction Removal Orchestrator - Version 77.7.7
+    /// Global Restriction Removal Orchestrator - Version 7.7.7
     /// 
     /// Comprehensive orchestration service for removing ALL types of restrictions, blocks, and blanket holds
     /// across the entire KoreNet ecosystem. This service provides a unified, blanket approach to releasing
@@ -114,7 +114,7 @@ namespace Common.Fabric.Services
         private readonly string _ecbEndpoint;
         private readonly string _fedEndpoint;
 
-        private const string VERSION = "7.7.8";
+        private const string VERSION = "7.7.7";
         private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
 
         private static readonly ConcurrentDictionary<string, GlobalRestrictionRemovalResult> _operationResults = new();

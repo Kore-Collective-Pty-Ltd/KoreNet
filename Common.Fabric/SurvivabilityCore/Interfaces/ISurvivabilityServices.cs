@@ -1,5 +1,5 @@
 // ISurvivabilityServices.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Survivability Core - Service Interfaces
 // No layer may assume the existence of any other layer
 // Each layer must establish and preserve its own survivability guarantees

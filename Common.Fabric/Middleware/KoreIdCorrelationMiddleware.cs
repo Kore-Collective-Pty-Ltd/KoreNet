@@ -11,7 +11,7 @@ namespace Common.Fabric.Middleware
 {
     /// <summary>
     /// KoreID Correlation Middleware - Propagates KoreID across HTTP requests
-    /// Version: 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Features:
     /// - Extracts KoreID from incoming request headers (X-KoreID, X-Correlation-ID)

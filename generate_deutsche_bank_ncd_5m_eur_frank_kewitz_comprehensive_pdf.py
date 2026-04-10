@@ -128,7 +128,7 @@ def add_header(elements, styles, title, subtitle=None):
     header_data = [
         ['KORE COLLECTIVE PTY LTD', ''],
         ['Universal Payment Gateway & Settlement System', ''],
-        ['KoreNet Omega Ultra Prime v77.7.7', f'Generated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}']
+        ['KoreNet Omega Ultra Prime v7.7.7', f'Generated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}']
     ]
     
     header_table = Table(header_data, colWidths=[4*inch, 3*inch])

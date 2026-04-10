@@ -7,7 +7,7 @@
 set -e
 
 # Configuration
-VERSION="77.7.7"
+VERSION="7.7.7"
 BUNDLE_NAME="JPM_Module_Bundle_v${VERSION}"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 OUTPUT_DIR="/tmp/jpm_bundle_${TIMESTAMP}"

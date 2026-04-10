@@ -555,7 +555,7 @@ public class ApexSovereignController : ControllerBase
         {
             ready = true,
             service = "ApexSovereign",
-            version = "77.7.7",
+            version = "7.7.7",
             dependencies = new
             {
                 database = "CONNECTED",
@@ -582,7 +582,7 @@ public class ApexSovereignController : ControllerBase
         return Ok(new
         {
             service = "ApexSovereign",
-            version = "77.7.7",
+            version = "7.7.7",
             uptime = "operational",
             requestCount = 0,
             errorCount = 0,

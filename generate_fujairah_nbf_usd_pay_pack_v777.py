@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK V77.7.7 - National Bank of Fujairah USD Transfer
+PAY PACK V7.7.7 - National Bank of Fujairah USD Transfer
 Comprehensive 22-page financial documentation with NBF sender branding
 """
 import hashlib
@@ -64,7 +64,7 @@ TX_FUJAIRAH_USD = {
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("PAY PACK V77.7.7 - NATIONAL BANK OF FUJAIRAH USD")
+    print("PAY PACK V7.7.7 - NATIONAL BANK OF FUJAIRAH USD")
     print("Investec Sender Branding - Locked In")
     print("=" * 80)
 
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     new_path = output_dir / new_name
     os.rename(output_path, new_path)
 
-    print(f"\nPay Pack v77.7.7 Generated: {new_path}")
+    print(f"\nPay Pack v7.7.7 Generated: {new_path}")
     print(f"Pages: 22 (Locked-In Template)")
     print(f"Sender Branding: Investec Bank Limited (#003366)")
     print(f"Beneficiary: National Bank of Fujairah (NBFUAEAF)")
