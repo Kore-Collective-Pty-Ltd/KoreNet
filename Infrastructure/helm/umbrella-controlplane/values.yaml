@@ -129,7 +129,7 @@ pdb:
 
 workloadIdentity:
   enabled: true
-  clientId: ""
+  clientId: "f22db37f-6fbf-42c6-a1e5-82b4b2dcaa05"
   tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   useVMManagedIdentity: "true"
   userAssignedIdentityID: "f2fbc458-776a-4367-957b-96ee20601ddb"
