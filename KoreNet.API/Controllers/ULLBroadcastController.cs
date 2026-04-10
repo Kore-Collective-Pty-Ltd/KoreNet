@@ -42,6 +42,8 @@ namespace KoreNet.API.Controllers
         // with LICK HMAC authentication. Route renamed to avoid AmbiguousMatchException.
         [HttpPost("legacy-broadcast")]
         [AllowAnonymous]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(400)]
         public async Task<IActionResult> BroadcastToULL(
             [FromBody] Dictionary<string, object> request,
             CancellationToken ct = default)
