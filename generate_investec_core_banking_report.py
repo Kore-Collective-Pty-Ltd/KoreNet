@@ -138,24 +138,32 @@ def get_secret(name: str) -> str:
 def generate_lick_signature(
     payload: str, lick_key: str, variant: str = "any"
 ) -> Dict[str, str]:
-    """Generate LICK HMAC-SHA256 signature for a given variant."""
-    timestamp = str(int(time.time()))
+    """Generate LICK HMAC-SHA256 signature for a given variant.
+
+    Uses the canonical hex format expected by the KoreNet API middleware:
+      message = canonicalize(payload) + '\n' + timestamp_ms
+      signature = hex(HMAC-SHA256(key_utf8, message))
+    """
+    timestamp_ms = str(int(time.time()))
     nonce = os.urandom(16).hex()
     signer_id = "bryan-maiden"
 
-    sig_input = f"{payload}|{timestamp}|{nonce}|{signer_id}|{variant}"
-
+    # Canonicalize payload (compact JSON re-serialization)
     try:
-        key_bytes = base64.b64decode(lick_key)
+        canonical = json.dumps(json.loads(payload), separators=(",", ":"), sort_keys=False)
     except Exception:
-        key_bytes = lick_key.encode("utf-8")
+        canonical = payload.strip()
 
-    signature = hmac.new(key_bytes, sig_input.encode("utf-8"), hashlib.sha256).digest()
-    sig_b64 = base64.b64encode(signature).decode("utf-8")
+    # Key is used as raw UTF-8 bytes (not base64-decoded)
+    key_bytes = lick_key.encode("utf-8")
+
+    # Primary signature: canonical hex format (canonical + \n + timestamp)
+    sig_input = f"{canonical}\n{timestamp_ms}"
+    signature = hmac.new(key_bytes, sig_input.encode("utf-8"), hashlib.sha256).hexdigest()
 
     return {
-        "x-lick-sig": sig_b64,
-        "x-lick-ts": timestamp,
+        "x-lick-sig": signature,
+        "x-lick-ts": timestamp_ms,
         "x-lick-nonce": nonce,
         "x-lick-signer": signer_id,
         "x-lick-variant": variant,
@@ -346,8 +354,12 @@ def fetch_via_korenet(
     jwt_token: str, lick_key: str, endpoint: str, method: str = "GET", body: dict = None
 ) -> Dict[str, Any]:
     """Fetch data via KoreNet API with full LICK/UV/mTLS/Quantum auth."""
+    # Use the UniversalAccounts endpoint (open-banking with hyphen) which has working DI
+    endpoint = endpoint.replace("openbanking", "open-banking")
     url = f"{KORENET_API_BASE}/api/{endpoint}"
-    payload_str = json.dumps(body or {}, separators=(",", ":"))
+    # For GET requests the server reads an empty body, so sign over ""
+    # For POST requests sign over the compact JSON body
+    payload_str = json.dumps(body, separators=(",", ":")) if body and method != "GET" else ""
     headers = build_full_auth_headers(jwt_token, lick_key, payload_str)
 
     try:
@@ -411,8 +423,13 @@ def assemble_report_data(
                 "productName": product,
                 "accountType": account_type,
                 "currency": bal.get("currency", acc.get("currency", "ZAR")),
-                "currentBalance": bal.get("currentBalance", 0),
-                "availableBalance": bal.get("availableBalance", 0),
+                "currentBalance": bal.get(
+                    "currentBalance", acc.get("balance", acc.get("currentBalance", 0))
+                ),
+                "availableBalance": bal.get(
+                    "availableBalance",
+                    acc.get("balance", acc.get("availableBalance", 0)),
+                ),
                 "status": "ACTIVE",
             }
         )
@@ -1183,8 +1200,41 @@ def main():
         elif isinstance(korenet_resp.get("Accounts"), list):
             accounts = korenet_resp["Accounts"]
 
-    # If still no accounts from API, report it
+    # Also fetch from broader open-banking and nostro endpoints
     if not accounts:
+        print("  Fetching from open-banking/accounts...")
+        ob_resp = fetch_via_korenet(
+            jwt_token, lick_key, "open-banking/accounts", "GET"
+        )
+        if "accounts" in ob_resp and ob_resp["accounts"]:
+            accounts.extend(ob_resp["accounts"])
+
+    nostro_resp = fetch_via_korenet(
+        jwt_token, lick_key, "open-banking/nostro/accounts", "GET"
+    )
+    if "accounts" in nostro_resp and nostro_resp["accounts"]:
+        nostro_accts = nostro_resp["accounts"]
+        print(f"  Nostro/Vostro accounts: {len(nostro_accts)}")
+        for na in nostro_accts:
+            accounts.append(
+                {
+                    "accountId": na.get("account", ""),
+                    "accountNumber": na.get("account", ""),
+                    "accountName": f"{na.get('bank', '')} ({na.get('type', 'NOSTRO')})",
+                    "referenceName": na.get("bank", ""),
+                    "productName": na.get("type", "NOSTRO"),
+                    "currency": na.get("currency", ""),
+                    "currentBalance": 0,
+                    "availableBalance": 0,
+                    "swift": na.get("swift", ""),
+                    "relationship_manager": na.get("relationship_manager", ""),
+                    "bank_officer": na.get("bank_officer", ""),
+                }
+            )
+
+    if accounts:
+        print(f"  Total accounts retrieved: {len(accounts)}")
+    else:
         print("  No live accounts retrieved from Investec API or KoreNet connector.")
         print("  The PDF report will be generated noting the API connection status.")
 
