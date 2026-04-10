@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Retag ACR images: copy 77.7.7 → 77.7.11 (and 77.7.7 → 77.7.8 for 3 repos)
+    Retag ACR images: copy 7.7.7 → 77.7.11 (and 7.7.7 → 77.7.8 for 3 repos)
     Registry: korenetsacr.azurecr.io
     Subscription: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
 #>
@@ -46,7 +46,7 @@ function Retag-Image {
     }
 }
 
-# ── 77.7.7 → 77.7.11 (61 repos) ─────────────────────────────────────────────
+# ── 7.7.7 → 77.7.11 (61 repos) ─────────────────────────────────────────────
 $repos_77_7_11 = @(
     "api",
     "apikoremesh",
@@ -112,15 +112,15 @@ $repos_77_7_11 = @(
 )
 
 Write-Host ""
-Write-Host "=== Phase 1: Retag 77.7.7 → 77.7.11 ($($repos_77_7_11.Count) repos) ===" -ForegroundColor Cyan
+Write-Host "=== Phase 1: Retag 7.7.7 → 77.7.11 ($($repos_77_7_11.Count) repos) ===" -ForegroundColor Cyan
 
 foreach ($repo in $repos_77_7_11) {
-    $result = Retag-Image -Repo $repo -SourceTag "77.7.7" -TargetTag "77.7.11"
-    $log += [PSCustomObject]@{ Repo=$repo; Source="77.7.7"; Target="77.7.11"; Result=$result }
+    $result = Retag-Image -Repo $repo -SourceTag "7.7.7" -TargetTag "77.7.11"
+    $log += [PSCustomObject]@{ Repo=$repo; Source="7.7.7"; Target="77.7.11"; Result=$result }
     if ($result -eq "OK" -or $result -eq "WHATIF") { $success++ } else { $failed++ }
 }
 
-# ── 77.7.7 → 77.7.8 (3 repos) ───────────────────────────────────────────────
+# ── 7.7.7 → 77.7.8 (3 repos) ───────────────────────────────────────────────
 $repos_77_7_8 = @(
     "ledger-monitor",
     "lick-autofix",
@@ -128,11 +128,11 @@ $repos_77_7_8 = @(
 )
 
 Write-Host ""
-Write-Host "=== Phase 2: Retag 77.7.7 → 77.7.8 ($($repos_77_7_8.Count) repos) ===" -ForegroundColor Cyan
+Write-Host "=== Phase 2: Retag 7.7.7 → 77.7.8 ($($repos_77_7_8.Count) repos) ===" -ForegroundColor Cyan
 
 foreach ($repo in $repos_77_7_8) {
-    $result = Retag-Image -Repo $repo -SourceTag "77.7.7" -TargetTag "77.7.8"
-    $log += [PSCustomObject]@{ Repo=$repo; Source="77.7.7"; Target="77.7.8"; Result=$result }
+    $result = Retag-Image -Repo $repo -SourceTag "7.7.7" -TargetTag "77.7.8"
+    $log += [PSCustomObject]@{ Repo=$repo; Source="7.7.7"; Target="77.7.8"; Result=$result }
     if ($result -eq "OK" -or $result -eq "WHATIF") { $success++ } else { $failed++ }
 }
 
