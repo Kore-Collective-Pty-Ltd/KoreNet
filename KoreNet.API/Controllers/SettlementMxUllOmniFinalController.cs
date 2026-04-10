@@ -346,6 +346,7 @@ namespace KoreNet.API.Controllers
         // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
         // [HttpPost("api/v1/ull/broadcast/settlement")]
         // [AllowAnonymous]
+        [NonAction]
         public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -408,6 +409,7 @@ namespace KoreNet.API.Controllers
         // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
         // [HttpPost("api/v1/ull/broadcast/perpetual")]
         // [AllowAnonymous]
+        [NonAction]
         public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))

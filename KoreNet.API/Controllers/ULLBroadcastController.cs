@@ -42,8 +42,7 @@ namespace KoreNet.API.Controllers
         // with LICK HMAC authentication. Removed here to avoid AmbiguousMatchException.
         // [HttpPost("broadcast")]
         // [AllowAnonymous]
-        [ProducesResponseType(200)]
-        [ProducesResponseType(400)]
+        [NonAction]
         public async Task<IActionResult> BroadcastToULL(
             [FromBody] Dictionary<string, object> request,
             CancellationToken ct = default)
