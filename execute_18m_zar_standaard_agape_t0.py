@@ -90,7 +90,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OPENBANKING_URL = os.getenv(
     "KORENET_OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking"
 )
@@ -320,7 +320,7 @@ class StandardBankAgape18MZART0Transfer:
             try:
                 import base64
 
-                self.hmac_key_bytes = base64.b64decode(lick_secret)
+                self.hmac_key_bytes = base64.b64decode(lick_secret, validate=True)
             except Exception:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
             return jwt_secret, lick_secret
@@ -340,9 +340,9 @@ class StandardBankAgape18MZART0Transfer:
                 import base64
 
                 if lick_secret.startswith("base64:"):
-                    self.hmac_key_bytes = base64.b64decode(lick_secret[7:])
+                    self.hmac_key_bytes = base64.b64decode(lick_secret[7:], validate=True)
                 else:
-                    self.hmac_key_bytes = base64.b64decode(lick_secret)
+                    self.hmac_key_bytes = base64.b64decode(lick_secret, validate=True)
             except Exception:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
 
@@ -426,16 +426,18 @@ class StandardBankAgape18MZART0Transfer:
             raise RuntimeError(f"JWT generation failed: {e}") from e
 
     def generate_lick_signature(
-        self, body: str, timestamp: str, variant: str = "omega-celestial-sovereign"
+        self, body: str, timestamp: str
     ) -> str:
-        """Generate LICK HMAC-SHA256 signature matching the repo convention.
+        """Generate LICK HMAC-SHA256 signature matching the server middleware.
 
-        The canonical message is: ``body + "\\n" + timestamp + "\\n" + variant``.
+        The canonical message is: ``sorted_json + "\\n" + timestamp``.
+        The body MUST already be serialised with ``sort_keys=True``.
+        The timestamp MUST be in **seconds** (not milliseconds).
         Returns lowercase hex.
 
         Raises on failure — no fallbacks.
         """
-        message = f"{body}\n{timestamp}\n{variant}"
+        message = f"{body}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes,
             message.encode("utf-8"),
@@ -448,8 +450,9 @@ class StandardBankAgape18MZART0Transfer:
     ) -> Dict[str, str]:
         """Get request headers with JWT and optional LICK authentication.
 
-        Uses millisecond-precision timestamps and includes the LICK variant
-        header to match the repo convention (see SCB Botswana script).
+        Uses second-precision timestamps, ``sort_keys=True`` JSON
+        canonicalization, and excludes variant from the HMAC canonical
+        message — matching the server middleware exactly.
         """
         variant = "omega-celestial-sovereign"
         headers = {
@@ -466,10 +469,10 @@ class StandardBankAgape18MZART0Transfer:
         }
 
         if use_lick and payload:
-            body_json = json.dumps(payload, separators=(",", ":"))
-            lick_timestamp = str(int(time.time() * 1000))
+            body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+            lick_timestamp = str(int(time.time()))
             lick_signature = self.generate_lick_signature(
-                body_json, lick_timestamp, variant
+                body_json, lick_timestamp
             )
             headers["x-lick-ts"] = lick_timestamp
             headers["x-lick-sig"] = lick_signature
@@ -508,9 +511,9 @@ class StandardBankAgape18MZART0Transfer:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
 
         variant = "omega-celestial-sovereign"
-        timestamp = str(int(time.time() * 1000))
-        body_str = json.dumps(payload, separators=(",", ":"))
-        lick_signature = self.generate_lick_signature(body_str, timestamp, variant)
+        timestamp = str(int(time.time()))
+        body_str = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        lick_signature = self.generate_lick_signature(body_str, timestamp)
 
         headers["x-lick-ts"] = timestamp
         headers["x-lick-sig"] = lick_signature
@@ -701,17 +704,13 @@ class StandardBankAgape18MZART0Transfer:
             "vault_id": self.source["vault_id"],
         }
 
-        body_json = json.dumps(request_body, separators=(",", ":"))
-        timestamp = str(int(time.time() * 1000))
+        body_json = json.dumps(request_body, separators=(",", ":"), sort_keys=True)
+        timestamp = str(int(time.time()))
 
-        universal_sig = self.generate_lick_signature(body_json, timestamp)
-        sovereign_sig = self.generate_lick_signature(body_json, timestamp, variant="sovereign")
+        lick_sig = self.generate_lick_signature(body_json, timestamp)
 
         logger.info(
-            f"  Generated Universal LICK signature: {universal_sig[:32] if universal_sig else 'N/A'}..."
-        )
-        logger.info(
-            f"  Generated Sovereign LICK signature: {sovereign_sig[:32] if sovereign_sig else 'N/A'}..."
+            f"  Generated LICK signature: {lick_sig[:32] if lick_sig else 'N/A'}..."
         )
 
         endpoints = [
@@ -1240,7 +1239,7 @@ class StandardBankAgape18MZART0Transfer:
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/create",
+                    f"{API_BASE_URL}/escrow/create-contract",
                     json=escrow_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1366,7 +1365,7 @@ class StandardBankAgape18MZART0Transfer:
                 transfer_id = self.transaction_id
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/transfers/execute",
+                    f"{API_BASE_URL}/payment/compose-instruction",
                     json=transfer_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1460,7 +1459,7 @@ class StandardBankAgape18MZART0Transfer:
                 blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/release",
+                    f"{API_BASE_URL}/escrow/multisig-release",
                     json=release_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1663,7 +1662,7 @@ class StandardBankAgape18MZART0Transfer:
                 successful_recipients = ull_payload["recipients"]
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
+                    f"{API_BASE_URL}/monitoring/track-settlement",
                     json=ull_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1757,7 +1756,7 @@ class StandardBankAgape18MZART0Transfer:
                 pacs008_ref = self.trn
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/settlement/execute-t0",
+                    f"{API_BASE_URL}/kip/resync",
                     json=settlement_payload,
                     headers=headers,
                     timeout=TIMEOUT,
