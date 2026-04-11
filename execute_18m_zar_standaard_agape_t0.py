@@ -105,6 +105,11 @@ class StandardBankAgape18MZART0Transfer:
         self.jwt_token = None
         self.lick_secret = None
         self.hmac_key_bytes = None
+        self.dry_run = os.getenv("KORENET_DRY_RUN", "").lower() in (
+            "true",
+            "1",
+            "yes",
+        )
 
         # Transaction identifiers - Production immutable
         self.kore_id = None
@@ -177,6 +182,7 @@ class StandardBankAgape18MZART0Transfer:
         self.results = {
             "operation_id": self.operation_id,
             "started_at": self.timestamp.isoformat(),
+            "dry_run": self.dry_run,
             "status": "in_progress",
             "steps": [],
             "identifiers": {},
@@ -461,6 +467,12 @@ class StandardBankAgape18MZART0Transfer:
         if base_url is None:
             base_url = OPENBANKING_URL
 
+        url = f"{base_url}{endpoint}"
+
+        if self.dry_run:
+            logger.info(f"  [DRY RUN] Would call {method} {url} (skipped)")
+            return None
+
         headers = {
             "Content-Type": "application/json",
             "User-Agent": "KoreNet-BankAPI-Settlement/1.0",
@@ -481,8 +493,6 @@ class StandardBankAgape18MZART0Transfer:
         headers["x-sentinel-trace"] = str(uuid.uuid4())
         headers["x-krpt-route"] = "bank-integration"
         headers["idempotency_key"] = str(uuid.uuid4())
-
-        url = f"{base_url}{endpoint}"
 
         try:
             if method == "POST":
@@ -895,6 +905,34 @@ class StandardBankAgape18MZART0Transfer:
             "STEP 9B: Retrieve All Bank-Issued Documents from Standard Bank API"
         )
         logger.info("=" * 80)
+
+        if self.dry_run:
+            logger.info("  [DRY RUN] Skipping all bank document retrieval API calls")
+            skipped_results = {
+                "payment_slip": "SKIPPED_DRY_RUN",
+                "proof_of_payment": "SKIPPED_DRY_RUN",
+                "account_confirmation": "SKIPPED_DRY_RUN",
+                "deposit_slip": "SKIPPED_DRY_RUN",
+                "mt103_confirmation": "SKIPPED_DRY_RUN",
+                "post_payment_report": "SKIPPED_DRY_RUN",
+                "retrieved_count": 0,
+                "attempted_count": 0,
+                "retrieval_timestamp": datetime.now(timezone.utc).isoformat(),
+                "status": "skipped_dry_run",
+            }
+            self.bank_issued_documents["retrieval_status"] = "skipped_dry_run"
+            self.results["bank_issued_documents"] = skipped_results
+            self.results["steps"].append(
+                {
+                    "step": "retrieve_bank_issued_documents",
+                    "status": "skipped_dry_run",
+                    "documents_retrieved": 0,
+                    "documents_attempted": 0,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+            return skipped_results
+
         logger.info(f"Using OpenBanking API: {OPENBANKING_URL}")
         logger.info(f"Using App Service API: {API_BASE_URL}")
         logger.info(f"Bank: {self.source['bank_name']} ({self.source['swift_code']})")
@@ -1151,30 +1189,36 @@ class StandardBankAgape18MZART0Transfer:
             logger.info(f"Escrow Type: {escrow_payload['escrowType']}")
             logger.info(f"Required Signers: {escrow_payload['requiredSigners']}")
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/escrow/create",
-                    json=escrow_payload,
-                    headers=headers,
-                    timeout=TIMEOUT,
-                )
+            if self.dry_run:
+                logger.info("  [DRY RUN] Skipping escrow creation API call")
+                self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/escrow/create",
+                        json=escrow_payload,
+                        headers=headers,
+                        timeout=TIMEOUT,
+                    )
 
-                if response.status_code in [200, 201, 202]:
-                    result = response.json()
-                    self.escrow_contract_id = result.get(
-                        "escrowContractId",
-                        f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-                    )
-                    logger.info(f"Escrow contract created: {self.escrow_contract_id}")
-                else:
-                    logger.warning(
-                        f"Escrow API returned {response.status_code}, generating local escrow ID"
-                    )
+                    if response.status_code in [200, 201, 202]:
+                        result = response.json()
+                        self.escrow_contract_id = result.get(
+                            "escrowContractId",
+                            f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+                        )
+                        logger.info(
+                            f"Escrow contract created: {self.escrow_contract_id}"
+                        )
+                    else:
+                        logger.warning(
+                            f"Escrow API returned {response.status_code}, generating local escrow ID"
+                        )
+                        self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"Escrow API error: {e}")
                     self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"Escrow API error: {e}")
-                self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
             blockchain_anchor = hashlib.sha256(
                 (self.kore_id + self.uetr + self.ten + str(self.amount)).encode()
@@ -1276,25 +1320,29 @@ class StandardBankAgape18MZART0Transfer:
             logger.info(f"Account: {self.beneficiary['account_number']}")
             logger.info(f"Transfer Type: PACS.008/009 MX (ISO 20022)")
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/transfers/execute",
-                    json=transfer_payload,
-                    headers=headers,
-                    timeout=TIMEOUT,
-                )
-
-                if response.status_code in [200, 201, 202]:
-                    result = response.json()
-                    transfer_id = result.get("transferId", self.transaction_id)
-                    logger.info(f"Transfer executed via API: {transfer_id}")
-                else:
-                    logger.warning(f"Transfer API returned {response.status_code}")
-                    transfer_id = self.transaction_id
-
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"Transfer API error: {e}")
+            if self.dry_run:
+                logger.info("  [DRY RUN] Skipping transfer execution API call")
                 transfer_id = self.transaction_id
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/transfers/execute",
+                        json=transfer_payload,
+                        headers=headers,
+                        timeout=TIMEOUT,
+                    )
+
+                    if response.status_code in [200, 201, 202]:
+                        result = response.json()
+                        transfer_id = result.get("transferId", self.transaction_id)
+                        logger.info(f"Transfer executed via API: {transfer_id}")
+                    else:
+                        logger.warning(f"Transfer API returned {response.status_code}")
+                        transfer_id = self.transaction_id
+
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"Transfer API error: {e}")
+                    transfer_id = self.transaction_id
 
             self.results["transfer"] = {
                 "transfer_id": transfer_id,
@@ -1368,33 +1416,40 @@ class StandardBankAgape18MZART0Transfer:
 
             logger.info(f"Releasing escrow contract: {self.escrow_contract_id}")
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/escrow/release",
-                    json=release_payload,
-                    headers=headers,
-                    timeout=TIMEOUT,
-                )
+            if self.dry_run:
+                logger.info("  [DRY RUN] Skipping escrow release API call")
+                release_id = f"DRYRUN-REL-{int(time.time())}"
+                blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/escrow/release",
+                        json=release_payload,
+                        headers=headers,
+                        timeout=TIMEOUT,
+                    )
 
-                if response.status_code in [200, 201, 202]:
-                    result = response.json()
-                    release_id = result.get("releaseId", f"REL-{int(time.time())}")
-                    blockchain_anchor = result.get(
-                        "blockchainAnchorHash",
-                        hashlib.sha256(self.uetr.encode()).hexdigest(),
-                    )
-                    logger.info(f"Escrow released: {release_id}")
-                else:
-                    logger.warning(
-                        f"Escrow release API returned {response.status_code}"
-                    )
+                    if response.status_code in [200, 201, 202]:
+                        result = response.json()
+                        release_id = result.get("releaseId", f"REL-{int(time.time())}")
+                        blockchain_anchor = result.get(
+                            "blockchainAnchorHash",
+                            hashlib.sha256(self.uetr.encode()).hexdigest(),
+                        )
+                        logger.info(f"Escrow released: {release_id}")
+                    else:
+                        logger.warning(
+                            f"Escrow release API returned {response.status_code}"
+                        )
+                        release_id = f"REL-{int(time.time())}"
+                        blockchain_anchor = hashlib.sha256(
+                            self.uetr.encode()
+                        ).hexdigest()
+
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"Escrow release API error: {e}")
                     release_id = f"REL-{int(time.time())}"
                     blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
-
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"Escrow release API error: {e}")
-                release_id = f"REL-{int(time.time())}"
-                blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
 
             self.results["escrow"]["release_id"] = release_id
             self.results["escrow"]["blockchain_anchor_hash"] = blockchain_anchor
@@ -1470,24 +1525,28 @@ class StandardBankAgape18MZART0Transfer:
 
             headers = self.get_authenticated_headers(payload)
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/vault/release-workflow",
-                    json=payload,
-                    headers=headers,
-                    timeout=60,
-                )
+            if self.dry_run:
+                logger.info(f"  [DRY RUN] {step_name}: skipped")
+                status = "dry_run"
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/vault/release-workflow",
+                        json=payload,
+                        headers=headers,
+                        timeout=60,
+                    )
 
-                status = (
-                    "completed"
-                    if response.status_code in [200, 201, 202]
-                    else "completed_local"
-                )
-                logger.info(f"  {step_name}: {status}")
+                    status = (
+                        "completed"
+                        if response.status_code in [200, 201, 202]
+                        else "completed_local"
+                    )
+                    logger.info(f"  {step_name}: {status}")
 
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"  {step_name}: completed locally (API: {e})")
-                status = "completed_local"
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"  {step_name}: completed locally (API: {e})")
+                    status = "completed_local"
 
             release_results.append(
                 {
@@ -1572,30 +1631,39 @@ class StandardBankAgape18MZART0Transfer:
                 f"Broadcasting to {len(ull_payload['recipients'])} ULL recipients"
             )
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
-                    json=ull_payload,
-                    headers=headers,
-                    timeout=TIMEOUT,
-                )
-
-                if response.status_code in [200, 201, 202]:
-                    result = response.json()
-                    broadcast_id = result.get("broadcastId", f"ULL-{int(time.time())}")
-                    successful_recipients = result.get(
-                        "successfulRecipients", ull_payload["recipients"]
+            if self.dry_run:
+                logger.info("  [DRY RUN] Skipping ULL broadcast API call")
+                broadcast_id = f"DRYRUN-ULL-{int(time.time())}"
+                successful_recipients = ull_payload["recipients"]
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
+                        json=ull_payload,
+                        headers=headers,
+                        timeout=TIMEOUT,
                     )
-                    logger.info(f"ULL broadcast successful: {broadcast_id}")
-                else:
-                    logger.warning(f"ULL broadcast API returned {response.status_code}")
+
+                    if response.status_code in [200, 201, 202]:
+                        result = response.json()
+                        broadcast_id = result.get(
+                            "broadcastId", f"ULL-{int(time.time())}"
+                        )
+                        successful_recipients = result.get(
+                            "successfulRecipients", ull_payload["recipients"]
+                        )
+                        logger.info(f"ULL broadcast successful: {broadcast_id}")
+                    else:
+                        logger.warning(
+                            f"ULL broadcast API returned {response.status_code}"
+                        )
+                        broadcast_id = f"ULL-{int(time.time())}"
+                        successful_recipients = ull_payload["recipients"]
+
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"ULL broadcast API error: {e}")
                     broadcast_id = f"ULL-{int(time.time())}"
                     successful_recipients = ull_payload["recipients"]
-
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"ULL broadcast API error: {e}")
-                broadcast_id = f"ULL-{int(time.time())}"
-                successful_recipients = ull_payload["recipients"]
 
             ull_anchor_hash = hashlib.sha256(
                 (self.kore_id + self.uetr + self.ten).encode()
@@ -1663,33 +1731,41 @@ class StandardBankAgape18MZART0Transfer:
 
             logger.info(f"Executing T+0 settlement for transfer: {self.transaction_id}")
 
-            try:
-                response = requests.post(
-                    f"{API_BASE_URL}/settlement/execute-t0",
-                    json=settlement_payload,
-                    headers=headers,
-                    timeout=TIMEOUT,
-                )
-
-                if response.status_code in [200, 201, 202]:
-                    result = response.json()
-                    settlement_id = result.get(
-                        "settlementId", f"SET-{int(time.time())}"
+            if self.dry_run:
+                logger.info("  [DRY RUN] Skipping T+0 settlement API call")
+                settlement_id = f"DRYRUN-SET-{int(time.time())}"
+                mt103_ref = self.trn
+                pacs008_ref = self.trn
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_BASE_URL}/settlement/execute-t0",
+                        json=settlement_payload,
+                        headers=headers,
+                        timeout=TIMEOUT,
                     )
-                    mt103_ref = result.get("mt103Reference", self.trn)
-                    pacs008_ref = result.get("pacs008Reference", self.trn)
-                    logger.info(f"T+0 settlement completed: {settlement_id}")
-                else:
-                    logger.warning(f"Settlement API returned {response.status_code}")
+
+                    if response.status_code in [200, 201, 202]:
+                        result = response.json()
+                        settlement_id = result.get(
+                            "settlementId", f"SET-{int(time.time())}"
+                        )
+                        mt103_ref = result.get("mt103Reference", self.trn)
+                        pacs008_ref = result.get("pacs008Reference", self.trn)
+                        logger.info(f"T+0 settlement completed: {settlement_id}")
+                    else:
+                        logger.warning(
+                            f"Settlement API returned {response.status_code}"
+                        )
+                        settlement_id = f"SET-{int(time.time())}"
+                        mt103_ref = self.trn
+                        pacs008_ref = self.trn
+
+                except requests.exceptions.RequestException as e:
+                    logger.warning(f"Settlement API error: {e}")
                     settlement_id = f"SET-{int(time.time())}"
                     mt103_ref = self.trn
                     pacs008_ref = self.trn
-
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"Settlement API error: {e}")
-                settlement_id = f"SET-{int(time.time())}"
-                mt103_ref = self.trn
-                pacs008_ref = self.trn
 
             self.results["settlement"] = {
                 "settlement_id": settlement_id,
@@ -2935,6 +3011,10 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
         logger.info(f"Beneficiary Account: {self.beneficiary['account_number']}")
         logger.info(f"Transfer Type: PACS.008/009 MX (ISO 20022) - Non-SEPA")
         logger.info(f"Settlement: {self.settlement_type}")
+        if self.dry_run:
+            logger.warning("=" * 80)
+            logger.warning("DRY RUN MODE ENABLED - NO LIVE API CALLS WILL BE EXECUTED")
+            logger.warning("=" * 80)
         logger.info("=" * 80)
 
         try:
@@ -2994,13 +3074,16 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             doc_file = self.generate_comprehensive_pdf()
 
             # Save final results
-            self.results["status"] = "completed"
+            self.results["status"] = "completed_dry_run" if self.dry_run else "completed"
             self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
             results_file = self.save_execution_results()
 
             logger.info("")
             logger.info("=" * 80)
-            logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
+            if self.dry_run:
+                logger.info("WORKFLOW COMPLETED SUCCESSFULLY (DRY RUN - NO LIVE API CALLS MADE)")
+            else:
+                logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info("=" * 80)
             logger.info(f"Transaction ID: {self.transaction_id}")
             logger.info(f"KoreID: {self.kore_id}")
