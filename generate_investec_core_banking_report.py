@@ -510,8 +510,7 @@ def load_registered_investec_accounts() -> List[Dict[str, Any]]:
                 corp_keywords = [
                     "pty",
                     "ltd",
-                    "trust",
-                    "account",
+                    "trust account",
                     "strategic",
                     "connect",
                     "ambient",
@@ -530,15 +529,15 @@ def load_registered_investec_accounts() -> List[Dict[str, Any]]:
                     "accountType": acct_type,
                     "koreId": result.get("koreId", ""),
                     "currency": limit_cfg.get("currency", "ZAR"),
-                    "currentBalance": credit_line.get("amount", 0),
-                    "availableBalance": credit_line.get("amount", 0),
+                    "currentBalance": 0,
+                    "availableBalance": 0,
                     "status": result.get("status", "ACTIVE"),
                     "institution": "investec-registered",
                     "level": level,
                 }
 
                 # Attach credit line details
-                if credit_line:
+                if credit_line and credit_line.get("creditLineId"):
                     acct["creditLine"] = {
                         "creditLineId": credit_line.get("creditLineId", ""),
                         "amount": credit_line.get("amount", 0),
@@ -560,7 +559,7 @@ def load_registered_investec_accounts() -> List[Dict[str, Any]]:
                     }
 
                 # Attach limit configuration
-                if limit_cfg:
+                if limit_cfg and limit_cfg.get("level"):
                     acct["limits"] = limit_cfg
 
                 accounts.append(acct)
@@ -737,14 +736,14 @@ def assemble_report_data(
             "totalAvailableBalance": sum(
                 a["availableBalance"] for a in account_details
             ),
-            "creditCards": len([a for a in account_details if a.get("card")]),
-            "creditLines": len([a for a in account_details if a.get("creditLine")]),
+            "creditCards": len(
+                [a for a in account_details if a["accountType"] == "Credit Card"]
+            ),
+            "creditLines": len(
+                [a for a in account_details if a["accountType"] == "Credit Line"]
+            ),
             "currentSavings": len(
-                [
-                    a
-                    for a in account_details
-                    if a["accountType"] == "Current/Savings" and not a.get("creditLine")
-                ]
+                [a for a in account_details if a["accountType"] == "Current/Savings"]
             ),
         },
         "depositingInstructions": {
