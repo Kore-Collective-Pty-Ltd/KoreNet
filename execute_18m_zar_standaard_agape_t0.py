@@ -376,16 +376,16 @@ class StandardBankAgape18MZART0Transfer:
             raise RuntimeError(f"JWT generation failed: {e}") from e
 
     def generate_lick_signature(
-        self, body: str, timestamp: str, variant: str = "omega-celestial-sovereign"
+        self, body: str, timestamp: str
     ) -> str:
-        """Generate LICK HMAC-SHA256 signature matching the repo convention.
+        """Generate LICK HMAC-SHA256 signature matching the server middleware.
 
-        Uses millisecond-precision timestamp string and includes the LICK
-        variant in the canonical message.  Returns lowercase hex.
+        The canonical message is: ``canonical_json + "\\n" + timestamp``.
+        Returns lowercase hex.
 
         Raises on failure — no fallbacks.
         """
-        message = f"{body}\n{timestamp}\n{variant}"
+        message = f"{body}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes,
             message.encode("utf-8"),
