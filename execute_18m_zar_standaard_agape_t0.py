@@ -99,6 +99,56 @@ GRPC_ENDPOINT = "api.korenet.cloud:443"
 SENTINEL_ENDPOINT = "sentinel.korenet.cloud:443"
 TIMEOUT = 120
 
+LICK_VARIANTS = [
+    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
+    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
+    "military-grade", "omniversal", "audit", "global", "omega-celestial",
+    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
+    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
+    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
+    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
+    "transcendental-global-military", "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
+    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military", "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
+    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
+]
+
+UV_VARIANTS = [
+    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
+    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
+    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
+    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
+    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
+    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
+    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
+    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-omniversal-final-state",
+]
+
 
 class StandardBankAgape18MZART0Transfer:
     """
@@ -376,16 +426,16 @@ class StandardBankAgape18MZART0Transfer:
             raise RuntimeError(f"JWT generation failed: {e}") from e
 
     def generate_lick_signature(
-        self, body: str, timestamp: str
+        self, body: str, timestamp: str, variant: str = "omega-celestial-sovereign"
     ) -> str:
-        """Generate LICK HMAC-SHA256 signature matching the server middleware.
+        """Generate LICK HMAC-SHA256 signature matching the repo convention.
 
-        The canonical message is: ``canonical_json + "\\n" + timestamp``.
+        The canonical message is: ``body + "\\n" + timestamp + "\\n" + variant``.
         Returns lowercase hex.
 
         Raises on failure — no fallbacks.
         """
-        message = f"{body}\n{timestamp}"
+        message = f"{body}\n{timestamp}\n{variant}"
         signature = hmac.new(
             self.hmac_key_bytes,
             message.encode("utf-8"),
@@ -419,11 +469,13 @@ class StandardBankAgape18MZART0Transfer:
             body_json = json.dumps(payload, separators=(",", ":"))
             lick_timestamp = str(int(time.time() * 1000))
             lick_signature = self.generate_lick_signature(
-                body_json, lick_timestamp
+                body_json, lick_timestamp, variant
             )
             headers["x-lick-ts"] = lick_timestamp
             headers["x-lick-sig"] = lick_signature
             headers["x-lick-variant"] = variant
+            headers["x-lick-variants-enabled"] = ",".join(LICK_VARIANTS)
+            headers["x-uv-variants-enabled"] = ",".join(UV_VARIANTS)
 
         return headers
 
@@ -458,11 +510,13 @@ class StandardBankAgape18MZART0Transfer:
         variant = "omega-celestial-sovereign"
         timestamp = str(int(time.time() * 1000))
         body_str = json.dumps(payload, separators=(",", ":"))
-        lick_signature = self.generate_lick_signature(body_str, timestamp)
+        lick_signature = self.generate_lick_signature(body_str, timestamp, variant)
 
         headers["x-lick-ts"] = timestamp
         headers["x-lick-sig"] = lick_signature
         headers["x-lick-variant"] = variant
+        headers["x-lick-variants-enabled"] = ",".join(LICK_VARIANTS)
+        headers["x-uv-variants-enabled"] = ",".join(UV_VARIANTS)
         headers["x-sentinel-trace"] = str(uuid.uuid4())
         headers["x-krpt-route"] = "bank-integration"
         headers["idempotency_key"] = str(uuid.uuid4())
