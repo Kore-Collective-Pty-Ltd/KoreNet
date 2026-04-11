@@ -1308,7 +1308,7 @@ def main():
     for ep, label in category_endpoints:
         print(f"  Fetching from {ep}...")
         inst_resp = fetch_via_korenet(jwt_token, lick_key, ep, "GET")
-        accts = inst_resp.get("accounts", [])
+        accts = inst_resp.get("accounts") or inst_resp.get("Accounts") or []
         if accts:
             new_count = 0
             for ia in accts:
