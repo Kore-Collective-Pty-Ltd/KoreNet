@@ -144,34 +144,31 @@ def generate_lick_signature(
 ) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 signature for a given variant.
 
-    Uses the canonical hex format expected by the KoreNet API middleware:
-      message = canonicalize(payload) + '\n' + timestamp_ms
+    Uses the format expected by the KoreNet LickSigner middleware:
+      message = body + '\n' + timestamp_seconds
       signature = hex(HMAC-SHA256(key_utf8, message))
+
+    The server-side LickSigner.Sign computes:
+      var msg = $"{body}\n{ts}";
+      var sig = hmac.ComputeHash(Encoding.UTF8.GetBytes(msg));
+      return Convert.ToHexString(sig).ToLowerInvariant();
     """
-    timestamp_ms = str(int(time.time()))
+    timestamp_secs = str(int(time.time()))
     nonce = os.urandom(16).hex()
     signer_id = "bryan-maiden"
 
-    # Canonicalize payload (compact JSON re-serialization)
-    try:
-        canonical = json.dumps(
-            json.loads(payload), separators=(",", ":"), sort_keys=False
-        )
-    except Exception:
-        canonical = payload.strip()
-
-    # Key is used as raw UTF-8 bytes (not base64-decoded)
+    # Key is used as raw UTF-8 bytes (matches server-side Encoding.UTF8.GetBytes)
     key_bytes = lick_key.encode("utf-8")
 
-    # Primary signature: canonical hex format (canonical + \n + timestamp)
-    sig_input = f"{canonical}\n{timestamp_ms}"
+    # Signature: body + \n + timestamp_seconds (matches LickSigner.cs)
+    sig_input = f"{payload}\n{timestamp_secs}"
     signature = hmac.new(
         key_bytes, sig_input.encode("utf-8"), hashlib.sha256
     ).hexdigest()
 
     return {
         "x-lick-sig": signature,
-        "x-lick-ts": timestamp_ms,
+        "x-lick-ts": timestamp_secs,
         "x-lick-nonce": nonce,
         "x-lick-signer": signer_id,
         "x-lick-variant": variant,
@@ -1271,41 +1268,57 @@ def main():
         accounts = fetch_accounts(access_token)
         balances = fetch_all_balances(access_token, accounts)
 
-    # Fallback: fetch via KoreNet API
+    # Fallback: fetch via KoreNet API — query all available endpoints
+    # with corrected LICK signature format (body + \n + ts_seconds)
     if not accounts:
-        print("  Fetching via KoreNet API connector (fallback)...")
-        korenet_resp = fetch_via_korenet(
-            jwt_token, lick_key, "investec/openbanking/accounts", "GET"
-        )
-        if "accounts" in korenet_resp:
-            accounts = korenet_resp["accounts"]
-        elif isinstance(korenet_resp.get("Accounts"), list):
-            accounts = korenet_resp["Accounts"]
-
-    # Also fetch from broader open-banking and nostro endpoints
-    if not accounts:
-        print("  Fetching from open-banking/accounts...")
+        print("  Fetching via KoreNet open-banking/accounts...")
         ob_resp = fetch_via_korenet(jwt_token, lick_key, "open-banking/accounts", "GET")
         if "accounts" in ob_resp and ob_resp["accounts"]:
             accounts.extend(ob_resp["accounts"])
 
-    # Fetch from all institution-specific endpoints
     seen_ids = {a.get("accountId") or a.get("accountNumber") for a in accounts}
-    for institution in ["treasury", "corporate", "individual"]:
-        print(f"  Fetching from open-banking/{institution}/accounts...")
-        inst_resp = fetch_via_korenet(
-            jwt_token, lick_key, f"open-banking/{institution}/accounts", "GET"
-        )
-        if "accounts" in inst_resp and inst_resp["accounts"]:
-            for ia in inst_resp["accounts"]:
-                aid = ia.get("accountId") or ia.get("accountNumber", "")
+
+    # Query all institution-specific and category endpoints
+    category_endpoints = [
+        ("open-banking/treasury/accounts", "treasury"),
+        ("open-banking/corporate/accounts", "corporate"),
+        ("open-banking/individual/accounts", "individual"),
+        ("open-banking/premier/accounts", "premier"),
+        ("universal-settlement/accounts", "settlement"),
+        ("settlement/accounts", "settlement"),
+        ("treasury/accounts", "treasury"),
+        ("investec/accounts", "investec"),
+        ("investec/open-banking/accounts", "investec"),
+        ("banking/accounts", "banking"),
+        ("banking/premier/accounts", "premier"),
+        ("open-banking/za/accounts", "za"),
+        ("transfer/accounts", "transfer"),
+        ("omnivision/accounts", "omnivision"),
+        ("quantum/accounts", "quantum"),
+        ("cross-integration/accounts", "cross-integration"),
+        ("v1/accounts", "v1"),
+    ]
+    for ep, label in category_endpoints:
+        print(f"  Fetching from {ep}...")
+        inst_resp = fetch_via_korenet(jwt_token, lick_key, ep, "GET")
+        accts = inst_resp.get("accounts", [])
+        if accts:
+            new_count = 0
+            for ia in accts:
+                aid = (
+                    ia.get("accountId")
+                    or ia.get("accountNumber")
+                    or ia.get("AccountId")
+                    or ia.get("AccountNumber")
+                    or ""
+                )
                 if aid and aid not in seen_ids:
-                    ia.setdefault("institution", institution)
+                    ia.setdefault("institution", label)
                     accounts.append(ia)
                     seen_ids.add(aid)
-            print(
-                f"    {institution.title()} accounts: " f"{len(inst_resp['accounts'])}"
-            )
+                    new_count += 1
+            if new_count:
+                print(f"    {label.title()}: +{new_count} new accounts")
 
     # Try direct Investec API with mTLS cert + LICK/quantum handshake
     print("  Fetching from Investec API directly (mTLS + LICK)...")

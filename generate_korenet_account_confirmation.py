@@ -29,7 +29,6 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -208,9 +207,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
 
     # Title
     story.append(Spacer(1, 0.2 * inch))
-    story.append(
-        Paragraph("ACCOUNT &amp; BALANCE CONFIRMATION", styles["DocTitle"])
-    )
+    story.append(Paragraph("ACCOUNT &amp; BALANCE CONFIRMATION", styles["DocTitle"]))
     story.append(
         Paragraph(
             "KoreNet Core Banking System \u2014 Verified Account Data",
@@ -253,9 +250,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
     story.append(Spacer(1, 0.25 * inch))
 
     # 3. Consolidated Account Table
-    story.append(
-        Paragraph("3. ACCOUNT NUMBERS &amp; BALANCES", styles["SectionHead"])
-    )
+    story.append(Paragraph("3. ACCOUNT NUMBERS &amp; BALANCES", styles["SectionHead"]))
     story.append(
         Paragraph(
             "The following accounts are confirmed as active and verified through the "
@@ -283,9 +278,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
             [
                 str(idx),
                 acc["accountNumber"],
-                (
-                    acc.get("accountName") or acc.get("referenceName") or "\u2014"
-                )[:30],
+                (acc.get("accountName") or acc.get("referenceName") or "\u2014")[:30],
                 acc.get("productName") or acc.get("accountType", ""),
                 acc["currency"],
                 bal_str,
@@ -347,9 +340,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
         if total > 0:
             total_rows.append([ccy, f"{total:,.2f}"])
     if len(total_rows) > 1:
-        story.append(
-            Paragraph("Balance Totals by Currency", styles["SubHead"])
-        )
+        story.append(Paragraph("Balance Totals by Currency", styles["SubHead"]))
         story.append(
             make_table(
                 total_rows,
@@ -360,16 +351,12 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
     story.append(PageBreak())
 
     # 4. Individual Account Confirmation
-    story.append(
-        Paragraph("4. INDIVIDUAL ACCOUNT CONFIRMATION", styles["SectionHead"])
-    )
+    story.append(Paragraph("4. INDIVIDUAL ACCOUNT CONFIRMATION", styles["SectionHead"]))
     for idx, acc in enumerate(data["accounts"], 1):
         bal = acc.get("currentBalance", 0)
         avail = acc.get("availableBalance", 0)
         name = (
-            acc.get("accountName")
-            or acc.get("referenceName")
-            or data["entity"]["name"]
+            acc.get("accountName") or acc.get("referenceName") or data["entity"]["name"]
         )
 
         story.append(Paragraph(f"Account {idx}: {name}", styles["SubHead"]))
@@ -393,9 +380,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
         if acc.get("swift"):
             detail_rows.append(["Correspondent SWIFT", acc["swift"]])
         if acc.get("relationship_manager"):
-            detail_rows.append(
-                ["Relationship Manager", acc["relationship_manager"]]
-            )
+            detail_rows.append(["Relationship Manager", acc["relationship_manager"]])
         if acc.get("bank_officer"):
             detail_rows.append(["Bank Officer", acc["bank_officer"]])
 
@@ -405,14 +390,10 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
     story.append(PageBreak())
 
     # 5. Depositing Instructions
-    story.append(
-        Paragraph("5. DEPOSITING INSTRUCTIONS", styles["SectionHead"])
-    )
+    story.append(Paragraph("5. DEPOSITING INSTRUCTIONS", styles["SectionHead"]))
     dep = data["depositingInstructions"]
 
-    story.append(
-        Paragraph("Domestic EFT Deposits (ZAR)", styles["SubHead"])
-    )
+    story.append(Paragraph("Domestic EFT Deposits (ZAR)", styles["SubHead"]))
     dom_rows = [
         ["Field", "Detail"],
         ["Bank Name", dep["bankName"]],
@@ -433,9 +414,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
     story.append(Spacer(1, 0.15 * inch))
 
     story.append(
-        Paragraph(
-            "International Wire Transfers (USD/EUR/GBP)", styles["SubHead"]
-        )
+        Paragraph("International Wire Transfers (USD/EUR/GBP)", styles["SubHead"])
     )
     intl_rows = [
         ["Field", "Detail"],
@@ -458,11 +437,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
     story.append(Spacer(1, 0.25 * inch))
 
     # 6. Verification and Disclaimer
-    story.append(
-        Paragraph(
-            "6. VERIFICATION &amp; DISCLAIMER", styles["SectionHead"]
-        )
-    )
+    story.append(Paragraph("6. VERIFICATION &amp; DISCLAIMER", styles["SectionHead"]))
     story.append(
         Paragraph(
             "<b>This document confirms</b> that the above account details and "
@@ -507,9 +482,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
 def main():
     report_dir = "/home/ubuntu/repos/KoreNet"
     json_files = sorted(
-        glob.glob(
-            os.path.join(report_dir, "investec_core_banking_report_*.json")
-        )
+        glob.glob(os.path.join(report_dir, "investec_core_banking_report_*.json"))
     )
     if not json_files:
         print(
