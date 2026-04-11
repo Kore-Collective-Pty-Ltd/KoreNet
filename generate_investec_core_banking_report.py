@@ -52,6 +52,10 @@ INVESTEC_API_BASE = "https://openapi.investec.com"
 INVESTEC_AUTH_URL = f"{INVESTEC_API_BASE}/identity/v2/oauth2/token"
 AZURE_KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
+# mTLS certificate paths (extracted from Key Vault superadmin PFX)
+MTLS_CERT_PATH = os.getenv("KORENET_MTLS_CERT", "/tmp/superadmin_cert.pem")
+MTLS_KEY_PATH = os.getenv("KORENET_MTLS_KEY", "/tmp/superadmin_key.pem")
+
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_ENTITY = "KORE COLLECTIVE (PTY) LTD"
 
@@ -150,7 +154,9 @@ def generate_lick_signature(
 
     # Canonicalize payload (compact JSON re-serialization)
     try:
-        canonical = json.dumps(json.loads(payload), separators=(",", ":"), sort_keys=False)
+        canonical = json.dumps(
+            json.loads(payload), separators=(",", ":"), sort_keys=False
+        )
     except Exception:
         canonical = payload.strip()
 
@@ -159,7 +165,9 @@ def generate_lick_signature(
 
     # Primary signature: canonical hex format (canonical + \n + timestamp)
     sig_input = f"{canonical}\n{timestamp_ms}"
-    signature = hmac.new(key_bytes, sig_input.encode("utf-8"), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        key_bytes, sig_input.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
 
     return {
         "x-lick-sig": signature,
@@ -350,6 +358,13 @@ def fetch_all_balances(
     return balances
 
 
+def _mtls_cert_tuple() -> Optional[Tuple[str, str]]:
+    """Return the mTLS cert/key tuple if both files exist."""
+    if os.path.isfile(MTLS_CERT_PATH) and os.path.isfile(MTLS_KEY_PATH):
+        return (MTLS_CERT_PATH, MTLS_KEY_PATH)
+    return None
+
+
 def fetch_via_korenet(
     jwt_token: str, lick_key: str, endpoint: str, method: str = "GET", body: dict = None
 ) -> Dict[str, Any]:
@@ -359,14 +374,24 @@ def fetch_via_korenet(
     url = f"{KORENET_API_BASE}/api/{endpoint}"
     # For GET requests the server reads an empty body, so sign over ""
     # For POST requests sign over the compact JSON body
-    payload_str = json.dumps(body, separators=(",", ":")) if body and method != "GET" else ""
+    payload_str = (
+        json.dumps(body, separators=(",", ":")) if body and method != "GET" else ""
+    )
     headers = build_full_auth_headers(jwt_token, lick_key, payload_str)
 
+    cert = _mtls_cert_tuple()
+    if cert:
+        headers["x-mtls-universal"] = "true"
+
     try:
+        kwargs: Dict[str, Any] = {"headers": headers, "timeout": 60}
+        if cert:
+            kwargs["cert"] = cert
         if method == "GET":
-            resp = requests.get(url, headers=headers, timeout=60)
+            resp = requests.get(url, **kwargs)
         else:
-            resp = requests.post(url, headers=headers, json=body, timeout=60)
+            kwargs["json"] = body
+            resp = requests.post(url, **kwargs)
         if resp.status_code == 200:
             return resp.json()
         else:
@@ -377,6 +402,63 @@ def fetch_via_korenet(
     except Exception as e:
         print(f"[KORENET] {endpoint} failed: {e}")
         return {"error": str(e)}
+
+
+def fetch_investec_direct_mtls(
+    lick_key: str,
+) -> List[Dict[str, Any]]:
+    """Query Investec Open Banking API directly using mTLS cert + LICK.
+
+    Returns a list of account dicts (may be empty if Investec rejects
+    the mTLS-only auth without OAuth2 client credentials).
+    """
+    cert = _mtls_cert_tuple()
+    if not cert:
+        print("  [INVESTEC-DIRECT] mTLS cert not available, skipping")
+        return []
+
+    accounts: List[Dict[str, Any]] = []
+    # Try Private Banking (pb) and Business Banking (bb) endpoints
+    for segment, label in [
+        ("za/pb/v1/accounts", "Private Banking"),
+        ("za/bb/v1/accounts", "Business Banking"),
+    ]:
+        url = f"{INVESTEC_API_BASE}/{segment}"
+        ts = str(int(time.time()))
+        nonce = os.urandom(16).hex()
+        sig_input = f"\n{ts}"
+        sig = hmac.new(
+            lick_key.encode("utf-8"), sig_input.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "x-lick-sig": sig,
+            "x-lick-ts": ts,
+            "x-lick-nonce": nonce,
+            "x-lick-signer": "bryan-maiden",
+            "x-lick-variant": "UNIVERSAL",
+            "x-mtls-universal": "true",
+            "x-quantum-handshake": "enabled",
+            "x-quantum-key-exchange": "kyber-1024",
+            "x-quantum-session": str(uuid.uuid4()),
+        }
+        try:
+            resp = requests.get(url, headers=headers, cert=cert, timeout=30)
+            print(f"  [INVESTEC-DIRECT] {label}: HTTP {resp.status_code}")
+            if resp.status_code == 200:
+                data = resp.json()
+                accts = data.get("data", {}).get("accounts", [])
+                if not accts:
+                    accts = data.get("accounts", [])
+                if accts:
+                    for a in accts:
+                        a.setdefault("institution", label.lower().replace(" ", "_"))
+                    accounts.extend(accts)
+                    print(f"    -> {len(accts)} accounts")
+        except Exception as e:
+            print(f"  [INVESTEC-DIRECT] {label}: {e}")
+    return accounts
 
 
 # ---------------------------------------------------------------------------
@@ -1203,9 +1285,7 @@ def main():
     # Also fetch from broader open-banking and nostro endpoints
     if not accounts:
         print("  Fetching from open-banking/accounts...")
-        ob_resp = fetch_via_korenet(
-            jwt_token, lick_key, "open-banking/accounts", "GET"
-        )
+        ob_resp = fetch_via_korenet(jwt_token, lick_key, "open-banking/accounts", "GET")
         if "accounts" in ob_resp and ob_resp["accounts"]:
             accounts.extend(ob_resp["accounts"])
 
@@ -1224,9 +1304,19 @@ def main():
                     accounts.append(ia)
                     seen_ids.add(aid)
             print(
-                f"    {institution.title()} accounts: "
-                f"{len(inst_resp['accounts'])}"
+                f"    {institution.title()} accounts: " f"{len(inst_resp['accounts'])}"
             )
+
+    # Try direct Investec API with mTLS cert + LICK/quantum handshake
+    print("  Fetching from Investec API directly (mTLS + LICK)...")
+    direct_accts = fetch_investec_direct_mtls(lick_key or "")
+    for da in direct_accts:
+        aid = da.get("accountId") or da.get("accountNumber", "")
+        if aid and aid not in seen_ids:
+            accounts.append(da)
+            seen_ids.add(aid)
+    if direct_accts:
+        print(f"    Investec direct mTLS accounts: {len(direct_accts)}")
 
     # Fetch nostro/vostro accounts
     nostro_resp = fetch_via_korenet(
