@@ -1209,6 +1209,26 @@ def main():
         if "accounts" in ob_resp and ob_resp["accounts"]:
             accounts.extend(ob_resp["accounts"])
 
+    # Fetch from all institution-specific endpoints
+    seen_ids = {a.get("accountId") or a.get("accountNumber") for a in accounts}
+    for institution in ["treasury", "corporate", "individual"]:
+        print(f"  Fetching from open-banking/{institution}/accounts...")
+        inst_resp = fetch_via_korenet(
+            jwt_token, lick_key, f"open-banking/{institution}/accounts", "GET"
+        )
+        if "accounts" in inst_resp and inst_resp["accounts"]:
+            for ia in inst_resp["accounts"]:
+                aid = ia.get("accountId") or ia.get("accountNumber", "")
+                if aid and aid not in seen_ids:
+                    ia.setdefault("institution", institution)
+                    accounts.append(ia)
+                    seen_ids.add(aid)
+            print(
+                f"    {institution.title()} accounts: "
+                f"{len(inst_resp['accounts'])}"
+            )
+
+    # Fetch nostro/vostro accounts
     nostro_resp = fetch_via_korenet(
         jwt_token, lick_key, "open-banking/nostro/accounts", "GET"
     )
@@ -1216,21 +1236,25 @@ def main():
         nostro_accts = nostro_resp["accounts"]
         print(f"  Nostro/Vostro accounts: {len(nostro_accts)}")
         for na in nostro_accts:
-            accounts.append(
-                {
-                    "accountId": na.get("account", ""),
-                    "accountNumber": na.get("account", ""),
-                    "accountName": f"{na.get('bank', '')} ({na.get('type', 'NOSTRO')})",
-                    "referenceName": na.get("bank", ""),
-                    "productName": na.get("type", "NOSTRO"),
-                    "currency": na.get("currency", ""),
-                    "currentBalance": 0,
-                    "availableBalance": 0,
-                    "swift": na.get("swift", ""),
-                    "relationship_manager": na.get("relationship_manager", ""),
-                    "bank_officer": na.get("bank_officer", ""),
-                }
-            )
+            aid = na.get("account", "")
+            if aid and aid not in seen_ids:
+                accounts.append(
+                    {
+                        "accountId": aid,
+                        "accountNumber": aid,
+                        "accountName": f"{na.get('bank', '')} ({na.get('type', 'NOSTRO')})",
+                        "referenceName": na.get("bank", ""),
+                        "productName": na.get("type", "NOSTRO"),
+                        "currency": na.get("currency", ""),
+                        "currentBalance": 0,
+                        "availableBalance": 0,
+                        "swift": na.get("swift", ""),
+                        "relationship_manager": na.get("relationship_manager", ""),
+                        "bank_officer": na.get("bank_officer", ""),
+                        "institution": "nostro",
+                    }
+                )
+                seen_ids.add(aid)
 
     if accounts:
         print(f"  Total accounts retrieved: {len(accounts)}")
