@@ -375,69 +375,33 @@ class StandardBankAgape18MZART0Transfer:
         except Exception as e:
             raise RuntimeError(f"JWT generation failed: {e}") from e
 
-    def generate_lick_signature(self, body: str, timestamp: int) -> str:
-        """Generate Universal LICK HMAC-SHA256 signature.
-
-        Raises on failure — no fallbacks.
-        """
-        canonical_string = body + "\n" + str(timestamp)
-        signature = hmac.new(
-            self.hmac_key_bytes,
-            canonical_string.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-        return signature
-
-    def generate_sovereign_lick_signature(
-        self, body: str, timestamp: int
+    def generate_lick_signature(
+        self, body: str, timestamp: str, variant: str = "omega-celestial-sovereign"
     ) -> str:
-        """Generate Sovereign LICK HMAC-SHA512 signature for bank API operations.
+        """Generate LICK HMAC-SHA256 signature matching the repo convention.
+
+        Uses millisecond-precision timestamp string and includes the LICK
+        variant in the canonical message.  Returns lowercase hex.
 
         Raises on failure — no fallbacks.
         """
-        message = body + str(timestamp)
+        message = f"{body}\n{timestamp}\n{variant}"
         signature = hmac.new(
             self.hmac_key_bytes,
             message.encode("utf-8"),
-            hashlib.sha512,
-        ).hexdigest()
-        return signature.upper()
-
-    def generate_all_lick_signatures(
-        self, body_json: str, timestamp: int
-    ) -> Dict[str, str]:
-        """Generate all LICK signature variants for bank API authentication"""
-        universal_msg = body_json + "\n" + str(timestamp)
-        universal_sig = hmac.new(
-            self.hmac_key_bytes,
-            universal_msg.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-
-        sovereign_msg = body_json + str(timestamp)
-        sovereign_sig = hmac.new(
-            self.hmac_key_bytes,
-            sovereign_msg.encode("utf-8"),
-            hashlib.sha512,
-        ).hexdigest()
-
-        standard_msg = str(timestamp) + ":" + body_json
-        standard_sig = hmac.new(
-            self.hmac_key_bytes,
-            standard_msg.encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
-
-        return {
-            "universal_lick": universal_sig.upper(),
-            "sovereign_lick": sovereign_sig.upper(),
-            "standard_lick": standard_sig.upper(),
-        }
+        return signature.lower()
 
     def get_authenticated_headers(
         self, payload: Dict = None, use_lick: bool = True
     ) -> Dict[str, str]:
-        """Get request headers with JWT and optional LICK authentication"""
+        """Get request headers with JWT and optional LICK authentication.
+
+        Uses millisecond-precision timestamps and includes the LICK variant
+        header to match the repo convention (see SCB Botswana script).
+        """
+        variant = "omega-celestial-sovereign"
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -453,10 +417,13 @@ class StandardBankAgape18MZART0Transfer:
 
         if use_lick and payload:
             body_json = json.dumps(payload, separators=(",", ":"))
-            lick_timestamp = int(time.time())
-            lick_signature = self.generate_lick_signature(body_json, lick_timestamp)
-            headers["x-lick-ts"] = str(lick_timestamp)
+            lick_timestamp = str(int(time.time() * 1000))
+            lick_signature = self.generate_lick_signature(
+                body_json, lick_timestamp, variant
+            )
+            headers["x-lick-ts"] = lick_timestamp
             headers["x-lick-sig"] = lick_signature
+            headers["x-lick-variant"] = variant
 
         return headers
 
@@ -488,15 +455,14 @@ class StandardBankAgape18MZART0Transfer:
         if self.jwt_token:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
 
-        timestamp = str(int(time.time()))
+        variant = "omega-celestial-sovereign"
+        timestamp = str(int(time.time() * 1000))
         body_str = json.dumps(payload, separators=(",", ":"))
-        lick_sigs = self.generate_all_lick_signatures(body_str, int(timestamp))
+        lick_signature = self.generate_lick_signature(body_str, timestamp, variant)
 
         headers["x-lick-ts"] = timestamp
-        headers["x-lick-sig"] = lick_sigs["universal_lick"]
-        headers["x-lick-sig-sovereign"] = lick_sigs["sovereign_lick"]
-        headers["x-lick-standard"] = lick_sigs["standard_lick"]
-        headers["x-lick-level"] = "SOVEREIGN"
+        headers["x-lick-sig"] = lick_signature
+        headers["x-lick-variant"] = variant
         headers["x-sentinel-trace"] = str(uuid.uuid4())
         headers["x-krpt-route"] = "bank-integration"
         headers["idempotency_key"] = str(uuid.uuid4())
