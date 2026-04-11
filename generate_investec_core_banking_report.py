@@ -1273,10 +1273,17 @@ def main():
     if not accounts:
         print("  Fetching via KoreNet open-banking/accounts...")
         ob_resp = fetch_via_korenet(jwt_token, lick_key, "open-banking/accounts", "GET")
-        if "accounts" in ob_resp and ob_resp["accounts"]:
-            accounts.extend(ob_resp["accounts"])
+        ob_accts = ob_resp.get("accounts") or ob_resp.get("Accounts") or []
+        if ob_accts:
+            accounts.extend(ob_accts)
 
-    seen_ids = {a.get("accountId") or a.get("accountNumber") for a in accounts}
+    seen_ids = {
+        a.get("accountId")
+        or a.get("accountNumber")
+        or a.get("AccountId")
+        or a.get("AccountNumber")
+        for a in accounts
+    }
 
     # Query all institution-specific and category endpoints
     category_endpoints = [
