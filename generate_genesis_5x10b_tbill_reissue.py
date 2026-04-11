@@ -35,11 +35,9 @@ Parameters per tranche:
 - Immutable: Each ISIN is permanently assigned and immutable
 """
 
-import base64
 import hashlib
 import hmac
 import json
-import os
 import sys
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -50,8 +48,8 @@ import pytz
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm, inch
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import inch
 from reportlab.platypus import (
     HRFlowable,
     Image,
@@ -217,6 +215,34 @@ ALL_LICK_VARIANTS = [
     "streamHandler",
     "omniversalLock",
 ]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CUSIP GENERATION (valid mod-10 check digit)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+def _cusip_check_digit(cusip8: str) -> int:
+    """Compute mod-10 double-add-double check digit for an 8-char CUSIP base."""
+    total = 0
+    for i, c in enumerate(cusip8.upper()):
+        if c.isdigit():
+            val = int(c)
+        elif c.isalpha():
+            val = ord(c) - ord("A") + 10
+        else:
+            val = 36
+        if i % 2 == 1:
+            val *= 2
+        total += val // 10 + val % 10
+    return (10 - (total % 10)) % 10
+
+
+def generate_numeric_cusip() -> str:
+    """Generate a valid 9-digit numeric CUSIP with correct mod-10 check digit."""
+    cusip8 = str(uuid.uuid4().int)[:8]
+    check = _cusip_check_digit(cusip8)
+    return cusip8 + str(check)
+
 
 LICK_SECRET = hashlib.sha256(
     f"KORE_LICK_MASTER_{ISSUER['kore_id']}".encode()
