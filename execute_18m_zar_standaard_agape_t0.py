@@ -419,7 +419,7 @@ class StandardBankAgape18MZART0Transfer:
             body_json = json.dumps(payload, separators=(",", ":"))
             lick_timestamp = str(int(time.time() * 1000))
             lick_signature = self.generate_lick_signature(
-                body_json, lick_timestamp, variant
+                body_json, lick_timestamp
             )
             headers["x-lick-ts"] = lick_timestamp
             headers["x-lick-sig"] = lick_signature
@@ -458,7 +458,7 @@ class StandardBankAgape18MZART0Transfer:
         variant = "omega-celestial-sovereign"
         timestamp = str(int(time.time() * 1000))
         body_str = json.dumps(payload, separators=(",", ":"))
-        lick_signature = self.generate_lick_signature(body_str, timestamp, variant)
+        lick_signature = self.generate_lick_signature(body_str, timestamp)
 
         headers["x-lick-ts"] = timestamp
         headers["x-lick-sig"] = lick_signature
