@@ -273,7 +273,7 @@ def generate_confirmation_pdf(data: Dict[str, Any], output_dir: str = None) -> s
         bal = acc.get("currentBalance", 0)
         if bal == 0 and acc.get("availableBalance", 0) > 0:
             bal = acc["availableBalance"]
-        bal_str = f"{bal:,.2f}" if bal else "\u2014"
+        bal_str = f"{bal:,.2f}" if bal is not None else "\u2014"
         acct_rows.append(
             [
                 str(idx),
