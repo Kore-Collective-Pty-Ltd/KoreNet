@@ -49,7 +49,10 @@ except ImportError:
     print("pip install azure-identity azure-keyvault-secrets pyjwt grpcio requests")
 
 # Suppress InsecureRequestWarning for Kore Collective Root CA (private CA)
-warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)
+try:
+    warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)
+except NameError:
+    pass  # urllib3 not available
 
 try:
     from reportlab.lib import colors
@@ -452,9 +455,8 @@ class StandardBankAgape18MZART0Transfer:
             body_json = json.dumps(payload, separators=(",", ":"))
             lick_timestamp = int(time.time())
             lick_signature = self.generate_lick_signature(body_json, lick_timestamp)
-            if lick_signature:
-                headers["x-lick-ts"] = str(lick_timestamp)
-                headers["x-lick-sig"] = lick_signature
+            headers["x-lick-ts"] = str(lick_timestamp)
+            headers["x-lick-sig"] = lick_signature
 
         return headers
 
