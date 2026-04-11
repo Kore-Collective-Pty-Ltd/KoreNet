@@ -320,7 +320,7 @@ class StandardBankAgape18MZART0Transfer:
             try:
                 import base64
 
-                self.hmac_key_bytes = base64.b64decode(lick_secret)
+                self.hmac_key_bytes = base64.b64decode(lick_secret, validate=True)
             except Exception:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
             return jwt_secret, lick_secret
@@ -340,9 +340,9 @@ class StandardBankAgape18MZART0Transfer:
                 import base64
 
                 if lick_secret.startswith("base64:"):
-                    self.hmac_key_bytes = base64.b64decode(lick_secret[7:])
+                    self.hmac_key_bytes = base64.b64decode(lick_secret[7:], validate=True)
                 else:
-                    self.hmac_key_bytes = base64.b64decode(lick_secret)
+                    self.hmac_key_bytes = base64.b64decode(lick_secret, validate=True)
             except Exception:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
 
@@ -707,14 +707,10 @@ class StandardBankAgape18MZART0Transfer:
         body_json = json.dumps(request_body, separators=(",", ":"), sort_keys=True)
         timestamp = str(int(time.time()))
 
-        universal_sig = self.generate_lick_signature(body_json, timestamp)
-        sovereign_sig = self.generate_lick_signature(body_json, timestamp)
+        lick_sig = self.generate_lick_signature(body_json, timestamp)
 
         logger.info(
-            f"  Generated Universal LICK signature: {universal_sig[:32] if universal_sig else 'N/A'}..."
-        )
-        logger.info(
-            f"  Generated Sovereign LICK signature: {sovereign_sig[:32] if sovereign_sig else 'N/A'}..."
+            f"  Generated LICK signature: {lick_sig[:32] if lick_sig else 'N/A'}..."
         )
 
         endpoints = [
