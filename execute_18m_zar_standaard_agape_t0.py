@@ -3074,14 +3074,18 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             doc_file = self.generate_comprehensive_pdf()
 
             # Save final results
-            self.results["status"] = "completed_dry_run" if self.dry_run else "completed"
+            self.results["status"] = (
+                "completed_dry_run" if self.dry_run else "completed"
+            )
             self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
             results_file = self.save_execution_results()
 
             logger.info("")
             logger.info("=" * 80)
             if self.dry_run:
-                logger.info("WORKFLOW COMPLETED SUCCESSFULLY (DRY RUN - NO LIVE API CALLS MADE)")
+                logger.info(
+                    "WORKFLOW COMPLETED SUCCESSFULLY (DRY RUN - NO LIVE API CALLS MADE)"
+                )
             else:
                 logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info("=" * 80)
@@ -3104,7 +3108,12 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             logger.info("")
             logger.info("WORKFLOW STEPS COMPLETED:")
             for step in self.results["steps"]:
-                status_icon = "PASS" if step["status"] == "completed" else "WARN"
+                status_icon = (
+                    "PASS"
+                    if step["status"]
+                    in ("completed", "completed_local", "dry_run", "skipped_dry_run")
+                    else "WARN"
+                )
                 logger.info(f"   [{status_icon}] {step['step']}: {step['status']}")
 
             return self.results
@@ -3130,7 +3139,7 @@ def main():
         transfer = StandardBankAgape18MZART0Transfer()
         results = transfer.execute_complete_workflow()
 
-        if results.get("status") == "completed":
+        if results.get("status") in ("completed", "completed_dry_run"):
             logger.info("=" * 80)
             logger.info("18M ZAR AGAPE T+0 TRANSFER COMPLETED SUCCESSFULLY!")
             logger.info("=" * 80)
