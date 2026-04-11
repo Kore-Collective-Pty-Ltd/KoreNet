@@ -702,10 +702,10 @@ class StandardBankAgape18MZART0Transfer:
         }
 
         body_json = json.dumps(request_body, separators=(",", ":"))
-        timestamp = int(time.time())
+        timestamp = str(int(time.time() * 1000))
 
         universal_sig = self.generate_lick_signature(body_json, timestamp)
-        sovereign_sig = self.generate_sovereign_lick_signature(body_json, timestamp)
+        sovereign_sig = self.generate_lick_signature(body_json, timestamp, variant="sovereign")
 
         logger.info(
             f"  Generated Universal LICK signature: {universal_sig[:32] if universal_sig else 'N/A'}..."
