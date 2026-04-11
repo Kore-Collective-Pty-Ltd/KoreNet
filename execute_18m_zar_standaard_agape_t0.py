@@ -90,7 +90,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OPENBANKING_URL = os.getenv(
     "KORENET_OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking"
 )
@@ -1243,7 +1243,7 @@ class StandardBankAgape18MZART0Transfer:
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/create",
+                    f"{API_BASE_URL}/escrow/create-contract",
                     json=escrow_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1369,7 +1369,7 @@ class StandardBankAgape18MZART0Transfer:
                 transfer_id = self.transaction_id
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/transfers/execute",
+                    f"{API_BASE_URL}/payment/compose-instruction",
                     json=transfer_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1463,7 +1463,7 @@ class StandardBankAgape18MZART0Transfer:
                 blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/release",
+                    f"{API_BASE_URL}/escrow/multisig-release",
                     json=release_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1666,7 +1666,7 @@ class StandardBankAgape18MZART0Transfer:
                 successful_recipients = ull_payload["recipients"]
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
+                    f"{API_BASE_URL}/monitoring/track-settlement",
                     json=ull_payload,
                     headers=headers,
                     timeout=TIMEOUT,
@@ -1760,7 +1760,7 @@ class StandardBankAgape18MZART0Transfer:
                 pacs008_ref = self.trn
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/settlement/execute-t0",
+                    f"{API_BASE_URL}/kip/resync",
                     json=settlement_payload,
                     headers=headers,
                     timeout=TIMEOUT,
