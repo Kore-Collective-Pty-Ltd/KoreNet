@@ -90,7 +90,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # API Configuration
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 OPENBANKING_URL = os.getenv(
     "KORENET_OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking"
 )
@@ -525,11 +525,11 @@ class StandardBankAgape18MZART0Transfer:
         headers["idempotency_key"] = str(uuid.uuid4())
 
         if method == "POST":
-            response = requests.post(url, json=payload, headers=headers, timeout=60, verify=False)
+            response = requests.post(url, data=body_str, headers=headers, timeout=60, verify=False)
         elif method == "GET":
             response = requests.get(url, headers=headers, timeout=60, verify=False)
         else:
-            response = requests.put(url, json=payload, headers=headers, timeout=60, verify=False)
+            response = requests.put(url, data=body_str, headers=headers, timeout=60, verify=False)
 
         if response.status_code in [200, 201]:
             return response.json()
@@ -1227,6 +1227,7 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(escrow_payload)
+            body_bytes = json.dumps(escrow_payload, separators=(",", ":"), sort_keys=True)
 
             logger.info(
                 f"Creating escrow contract for {self.currency} {self.amount:,.2f}"
@@ -1239,8 +1240,8 @@ class StandardBankAgape18MZART0Transfer:
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/create-contract",
-                    json=escrow_payload,
+                    f"{API_BASE_URL}/ual/escrow/create",
+                    data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
                     verify=False,
@@ -1349,6 +1350,7 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(transfer_payload)
+            body_bytes = json.dumps(transfer_payload, separators=(",", ":"), sort_keys=True)
 
             logger.info(f"Executing transfer: {self.currency} {self.amount:,.2f}")
             logger.info(
@@ -1365,8 +1367,8 @@ class StandardBankAgape18MZART0Transfer:
                 transfer_id = self.transaction_id
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/payment/compose-instruction",
-                    json=transfer_payload,
+                    f"{API_BASE_URL}/ual/payments/process",
+                    data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
                     verify=False,
@@ -1450,6 +1452,7 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(release_payload)
+            body_bytes = json.dumps(release_payload, separators=(",", ":"), sort_keys=True)
 
             logger.info(f"Releasing escrow contract: {self.escrow_contract_id}")
 
@@ -1459,8 +1462,8 @@ class StandardBankAgape18MZART0Transfer:
                 blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/escrow/multisig-release",
-                    json=release_payload,
+                    f"{API_BASE_URL}/ual/escrow/release",
+                    data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
                     verify=False,
@@ -1552,14 +1555,15 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(payload)
+            body_bytes = json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
             if self.dry_run:
                 logger.info(f"  [DRY RUN] {step_name}: skipped")
                 status = "dry_run"
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/vault/release-workflow",
-                    json=payload,
+                    f"{API_BASE_URL}/ual/orchestration/workflow",
+                    data=body_bytes,
                     headers=headers,
                     timeout=60,
                     verify=False,
@@ -1651,6 +1655,7 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(ull_payload)
+            body_bytes = json.dumps(ull_payload, separators=(",", ":"), sort_keys=True)
 
             logger.info(
                 f"Broadcasting to {len(ull_payload['recipients'])} ULL recipients"
@@ -1662,8 +1667,8 @@ class StandardBankAgape18MZART0Transfer:
                 successful_recipients = ull_payload["recipients"]
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/monitoring/track-settlement",
-                    json=ull_payload,
+                    f"{API_BASE_URL}/v1/ull/broadcast/settlement",
+                    data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
                     verify=False,
@@ -1746,6 +1751,7 @@ class StandardBankAgape18MZART0Transfer:
             }
 
             headers = self.get_authenticated_headers(settlement_payload)
+            body_bytes = json.dumps(settlement_payload, separators=(",", ":"), sort_keys=True)
 
             logger.info(f"Executing T+0 settlement for transfer: {self.transaction_id}")
 
@@ -1756,8 +1762,8 @@ class StandardBankAgape18MZART0Transfer:
                 pacs008_ref = self.trn
             else:
                 response = requests.post(
-                    f"{API_BASE_URL}/kip/resync",
-                    json=settlement_payload,
+                    f"{API_BASE_URL}/v1/settlement/execute",
+                    data=body_bytes,
                     headers=headers,
                     timeout=TIMEOUT,
                     verify=False,
