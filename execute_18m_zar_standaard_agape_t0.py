@@ -179,6 +179,7 @@ class StandardBankAgape18MZART0Transfer:
         self.results = {
             "operation_id": self.operation_id,
             "started_at": self.timestamp.isoformat(),
+            "dry_run": self.dry_run,
             "status": "in_progress",
             "steps": [],
             "identifiers": {},
@@ -463,6 +464,12 @@ class StandardBankAgape18MZART0Transfer:
         if base_url is None:
             base_url = OPENBANKING_URL
 
+        url = f"{base_url}{endpoint}"
+
+        if self.dry_run:
+            logger.info(f"  [DRY RUN] Would call {method} {url} (skipped)")
+            return None
+
         headers = {
             "Content-Type": "application/json",
             "User-Agent": "KoreNet-BankAPI-Settlement/1.0",
@@ -483,12 +490,6 @@ class StandardBankAgape18MZART0Transfer:
         headers["x-sentinel-trace"] = str(uuid.uuid4())
         headers["x-krpt-route"] = "bank-integration"
         headers["idempotency_key"] = str(uuid.uuid4())
-
-        url = f"{base_url}{endpoint}"
-
-        if self.dry_run:
-            logger.info(f"  [DRY RUN] Would call {method} {url} (skipped)")
-            return None
 
         try:
             if method == "POST":
@@ -901,6 +902,34 @@ class StandardBankAgape18MZART0Transfer:
             "STEP 9B: Retrieve All Bank-Issued Documents from Standard Bank API"
         )
         logger.info("=" * 80)
+
+        if self.dry_run:
+            logger.info("  [DRY RUN] Skipping all bank document retrieval API calls")
+            skipped_results = {
+                "payment_slip": "SKIPPED_DRY_RUN",
+                "proof_of_payment": "SKIPPED_DRY_RUN",
+                "account_confirmation": "SKIPPED_DRY_RUN",
+                "deposit_slip": "SKIPPED_DRY_RUN",
+                "mt103_confirmation": "SKIPPED_DRY_RUN",
+                "post_payment_report": "SKIPPED_DRY_RUN",
+                "retrieved_count": 0,
+                "attempted_count": 0,
+                "retrieval_timestamp": datetime.now(timezone.utc).isoformat(),
+                "status": "skipped_dry_run",
+            }
+            self.bank_issued_documents["retrieval_status"] = "skipped_dry_run"
+            self.results["bank_issued_documents"] = skipped_results
+            self.results["steps"].append(
+                {
+                    "step": "retrieve_bank_issued_documents",
+                    "status": "skipped_dry_run",
+                    "documents_retrieved": 0,
+                    "documents_attempted": 0,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+            return skipped_results
+
         logger.info(f"Using OpenBanking API: {OPENBANKING_URL}")
         logger.info(f"Using App Service API: {API_BASE_URL}")
         logger.info(f"Bank: {self.source['bank_name']} ({self.source['swift_code']})")
@@ -3042,13 +3071,16 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             doc_file = self.generate_comprehensive_pdf()
 
             # Save final results
-            self.results["status"] = "completed"
+            self.results["status"] = "completed_dry_run" if self.dry_run else "completed"
             self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
             results_file = self.save_execution_results()
 
             logger.info("")
             logger.info("=" * 80)
-            logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
+            if self.dry_run:
+                logger.info("WORKFLOW COMPLETED SUCCESSFULLY (DRY RUN - NO LIVE API CALLS MADE)")
+            else:
+                logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info("=" * 80)
             logger.info(f"Transaction ID: {self.transaction_id}")
             logger.info(f"KoreID: {self.kore_id}")
