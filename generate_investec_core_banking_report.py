@@ -676,7 +676,7 @@ def assemble_report_data(
             detail["limits"] = acc["limits"]
 
         # Preserve level info
-        if acc.get("level"):
+        if acc.get("level") is not None:
             detail["level"] = acc["level"]
 
         # Preserve SWIFT / correspondent info
@@ -746,10 +746,6 @@ def assemble_report_data(
                     if a["accountType"] == "Current/Savings" and not a.get("creditLine")
                 ]
             ),
-            "accountsWithCreditLine": len(
-                [a for a in account_details if a.get("creditLine")]
-            ),
-            "accountsWithCard": len([a for a in account_details if a.get("card")]),
         },
         "depositingInstructions": {
             "bankName": "Investec Bank Limited",
@@ -1127,27 +1123,33 @@ class InvestecCoreBankingPDF:
             Paragraph("7. CREDIT LINES &amp; FACILITIES", self.styles["SectionHeader"])
         )
         credit_accs = [
-            a for a in self.data["accounts"] if a["accountType"] == "Credit Line"
+            a
+            for a in self.data["accounts"]
+            if a["accountType"] == "Credit Line" or a.get("creditLine")
         ]
         if credit_accs:
             cl_header = [
                 "Account Number",
                 "Name",
                 "Currency",
-                "Current Bal",
-                "Available Bal",
+                "Credit Line",
+                "Rate",
                 "Status",
             ]
             cl_rows = [cl_header]
             for a in credit_accs:
+                cl = a.get("creditLine", {})
+                cl_amount = cl.get("amount", a.get("currentBalance", 0))
+                cl_rate = cl.get("interestRate", "N/A")
+                cl_status = cl.get("status", a.get("status", "ACTIVE"))
                 cl_rows.append(
                     [
                         a["accountNumber"],
                         a["accountName"] or a["referenceName"],
-                        a["currency"],
-                        f"{a['currentBalance']:,.2f}",
-                        f"{a['availableBalance']:,.2f}",
-                        a["status"],
+                        cl.get("currency", a.get("currency", "ZAR")),
+                        f"{cl_amount:,.2f}",
+                        f"{cl_rate}%" if cl_rate != "N/A" else "N/A",
+                        cl_status,
                     ]
                 )
             story.append(
@@ -1158,7 +1160,7 @@ class InvestecCoreBankingPDF:
                         1.5 * inch,
                         0.6 * inch,
                         1.2 * inch,
-                        1.2 * inch,
+                        0.6 * inch,
                         0.8 * inch,
                     ],
                 )
@@ -1177,27 +1179,30 @@ class InvestecCoreBankingPDF:
         # ── 8. Credit Cards ──
         story.append(Paragraph("8. CREDIT CARDS", self.styles["SectionHeader"]))
         card_accs = [
-            a for a in self.data["accounts"] if a["accountType"] == "Credit Card"
+            a
+            for a in self.data["accounts"]
+            if a["accountType"] == "Credit Card" or a.get("card")
         ]
         if card_accs:
             cc_header = [
                 "Account Number",
                 "Name",
-                "Currency",
-                "Current Bal",
-                "Available Bal",
-                "Status",
+                "Card Network",
+                "Card Last 4",
+                "Card Status",
+                "Tracking",
             ]
             cc_rows = [cc_header]
             for a in card_accs:
+                card = a.get("card", {})
                 cc_rows.append(
                     [
                         a["accountNumber"],
                         a["accountName"] or a["referenceName"],
-                        a["currency"],
-                        f"{a['currentBalance']:,.2f}",
-                        f"{a['availableBalance']:,.2f}",
-                        a["status"],
+                        card.get("cardNetwork", "N/A"),
+                        card.get("cardLast4", "N/A"),
+                        card.get("status", a.get("status", "N/A")),
+                        card.get("trackingNumber", "N/A"),
                     ]
                 )
             story.append(
@@ -1206,10 +1211,10 @@ class InvestecCoreBankingPDF:
                     col_widths=[
                         1.1 * inch,
                         1.5 * inch,
-                        0.6 * inch,
-                        1.2 * inch,
-                        1.2 * inch,
                         0.8 * inch,
+                        0.7 * inch,
+                        0.8 * inch,
+                        1.2 * inch,
                     ],
                 )
             )
