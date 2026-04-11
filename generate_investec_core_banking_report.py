@@ -462,6 +462,152 @@ def fetch_investec_direct_mtls(
 
 
 # ---------------------------------------------------------------------------
+# Load registered Investec accounts from repo data files
+# ---------------------------------------------------------------------------
+
+
+def load_registered_investec_accounts() -> List[Dict[str, Any]]:
+    """Load Investec accounts from the repo's registration data files.
+
+    These are the real Investec accounts (personal, corporate, treasury)
+    that were registered via the KoreNet Investec connector.  The data
+    lives in ``all_38_investec_accounts_combined.json`` and
+    ``all_investec_accounts_consolidated.json`` in the repo root.
+    """
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    accounts: List[Dict[str, Any]] = []
+    seen_numbers: set = set()
+
+    # Primary source: combined registration results (has credit lines, cards)
+    combined_path = os.path.join(script_dir, "all_38_investec_accounts_combined.json")
+    if os.path.isfile(combined_path):
+        try:
+            with open(combined_path) as fh:
+                data = json.load(fh)
+            items = data if isinstance(data, list) else data.get("accounts", [])
+            for item in items:
+                result = item.get("result", {})
+                if not isinstance(result, dict):
+                    continue
+                acct_num = result.get("accountNumber", "")
+                if not acct_num or acct_num in seen_numbers:
+                    continue
+                seen_numbers.add(acct_num)
+
+                entity_name = item.get("entity", "")
+                credit_line = result.get("creditLine", {})
+                card = result.get("card", {})
+                limit_cfg = result.get("limitConfiguration", {})
+
+                # Determine account type from entity/limit info
+                level = limit_cfg.get("level", 0)
+                acct_type = "Current/Savings"
+                product_name = (
+                    "Premier Private Banking" if level >= 28 else "Private Banking"
+                )
+
+                # Check if this is a corporate entity
+                corp_keywords = [
+                    "pty",
+                    "ltd",
+                    "trust account",
+                    "strategic",
+                    "connect",
+                    "ambient",
+                    "nomfc",
+                ]
+                entity_lower = entity_name.lower()
+                if any(kw in entity_lower for kw in corp_keywords):
+                    product_name = "Corporate / Business Account"
+
+                acct = {
+                    "accountId": result.get("accountId", acct_num),
+                    "accountNumber": acct_num,
+                    "accountName": entity_name,
+                    "referenceName": entity_name,
+                    "productName": product_name,
+                    "accountType": acct_type,
+                    "koreId": result.get("koreId", ""),
+                    "currency": limit_cfg.get("currency", "ZAR"),
+                    "currentBalance": 0,
+                    "availableBalance": 0,
+                    "status": result.get("status", "ACTIVE"),
+                    "institution": "investec-registered",
+                    "level": level,
+                }
+
+                # Attach credit line details
+                if credit_line and credit_line.get("creditLineId"):
+                    acct["creditLine"] = {
+                        "creditLineId": credit_line.get("creditLineId", ""),
+                        "amount": credit_line.get("amount", 0),
+                        "currency": credit_line.get("currency", "ZAR"),
+                        "interestRate": credit_line.get("interestRate", 0),
+                        "status": credit_line.get("status", ""),
+                        "approvedAt": credit_line.get("approvedAt", ""),
+                        "expiresAt": credit_line.get("expiresAt", ""),
+                    }
+
+                # Attach card details
+                if card and card.get("success"):
+                    acct["card"] = {
+                        "cardId": card.get("cardId", ""),
+                        "cardLast4": card.get("cardLast4", ""),
+                        "cardNetwork": card.get("cardNetwork", ""),
+                        "status": card.get("status", ""),
+                        "trackingNumber": card.get("trackingNumber", ""),
+                    }
+
+                # Attach limit configuration
+                if limit_cfg and limit_cfg.get("level"):
+                    acct["limits"] = limit_cfg
+
+                accounts.append(acct)
+            print(f"  Registered Investec accounts (combined): {len(accounts)}")
+        except Exception as e:
+            print(f"  Error loading combined accounts: {e}")
+
+    # Secondary source: consolidated list (may have accounts not in combined)
+    consolidated_path = os.path.join(
+        script_dir, "all_investec_accounts_consolidated.json"
+    )
+    if os.path.isfile(consolidated_path):
+        try:
+            with open(consolidated_path) as fh:
+                data = json.load(fh)
+            items = data if isinstance(data, list) else data.get("accounts", [])
+            new_count = 0
+            for item in items:
+                acct_num = item.get("accountNumber", "")
+                if not acct_num or acct_num in seen_numbers:
+                    continue
+                seen_numbers.add(acct_num)
+                accounts.append(
+                    {
+                        "accountId": acct_num,
+                        "accountNumber": acct_num,
+                        "accountName": item.get("name", ""),
+                        "referenceName": item.get("name", ""),
+                        "productName": "Private Banking",
+                        "accountType": "Current/Savings",
+                        "koreId": item.get("koreid", ""),
+                        "currency": "ZAR",
+                        "currentBalance": 0,
+                        "availableBalance": 0,
+                        "status": "ACTIVE",
+                        "institution": "investec-consolidated",
+                    }
+                )
+                new_count += 1
+            if new_count:
+                print(f"  Additional consolidated accounts: {new_count}")
+        except Exception as e:
+            print(f"  Error loading consolidated accounts: {e}")
+
+    return accounts
+
+
+# ---------------------------------------------------------------------------
 # Data assembly — combine Investec direct + KoreNet connector data
 # ---------------------------------------------------------------------------
 
@@ -494,27 +640,53 @@ def assemble_report_data(
         ):
             account_type = "Credit Line"
         else:
-            account_type = "Current/Savings"
+            account_type = acc.get("accountType", "Current/Savings")
 
-        account_details.append(
-            {
-                "accountId": aid,
-                "accountNumber": acc.get("accountNumber", ""),
-                "accountName": acc.get("accountName", ""),
-                "referenceName": acc.get("referenceName", ""),
-                "productName": product,
-                "accountType": account_type,
-                "currency": bal.get("currency", acc.get("currency", "ZAR")),
-                "currentBalance": bal.get(
-                    "currentBalance", acc.get("balance", acc.get("currentBalance", 0))
-                ),
-                "availableBalance": bal.get(
-                    "availableBalance",
-                    acc.get("balance", acc.get("availableBalance", 0)),
-                ),
-                "status": "ACTIVE",
-            }
-        )
+        detail = {
+            "accountId": aid,
+            "accountNumber": acc.get("accountNumber", ""),
+            "accountName": acc.get("accountName", ""),
+            "referenceName": acc.get("referenceName", ""),
+            "productName": product,
+            "accountType": account_type,
+            "koreId": acc.get("koreId", ""),
+            "currency": bal.get("currency", acc.get("currency", "ZAR")),
+            "currentBalance": bal.get(
+                "currentBalance", acc.get("balance", acc.get("currentBalance", 0))
+            ),
+            "availableBalance": bal.get(
+                "availableBalance",
+                acc.get("balance", acc.get("availableBalance", 0)),
+            ),
+            "status": acc.get("status", "ACTIVE"),
+            "institution": acc.get("institution", ""),
+        }
+
+        # Preserve credit line details from registered accounts
+        if acc.get("creditLine"):
+            detail["creditLine"] = acc["creditLine"]
+
+        # Preserve card details from registered accounts
+        if acc.get("card"):
+            detail["card"] = acc["card"]
+
+        # Preserve limit configuration
+        if acc.get("limits"):
+            detail["limits"] = acc["limits"]
+
+        # Preserve level info
+        if acc.get("level") is not None:
+            detail["level"] = acc["level"]
+
+        # Preserve SWIFT / correspondent info
+        if acc.get("swift"):
+            detail["swift"] = acc["swift"]
+        if acc.get("relationship_manager"):
+            detail["relationship_manager"] = acc["relationship_manager"]
+        if acc.get("bank_officer"):
+            detail["bank_officer"] = acc["bank_officer"]
+
+        account_details.append(detail)
 
     # Fetch credit line info via KoreNet
     credit_lines_resp = fetch_via_korenet(
@@ -950,27 +1122,33 @@ class InvestecCoreBankingPDF:
             Paragraph("7. CREDIT LINES &amp; FACILITIES", self.styles["SectionHeader"])
         )
         credit_accs = [
-            a for a in self.data["accounts"] if a["accountType"] == "Credit Line"
+            a
+            for a in self.data["accounts"]
+            if a["accountType"] == "Credit Line" or a.get("creditLine")
         ]
         if credit_accs:
             cl_header = [
                 "Account Number",
                 "Name",
                 "Currency",
-                "Current Bal",
-                "Available Bal",
+                "Credit Line",
+                "Rate",
                 "Status",
             ]
             cl_rows = [cl_header]
             for a in credit_accs:
+                cl = a.get("creditLine", {})
+                cl_amount = cl.get("amount", a.get("currentBalance", 0))
+                cl_rate = cl.get("interestRate", "N/A")
+                cl_status = cl.get("status", a.get("status", "ACTIVE"))
                 cl_rows.append(
                     [
                         a["accountNumber"],
                         a["accountName"] or a["referenceName"],
-                        a["currency"],
-                        f"{a['currentBalance']:,.2f}",
-                        f"{a['availableBalance']:,.2f}",
-                        a["status"],
+                        cl.get("currency", a.get("currency", "ZAR")),
+                        f"{cl_amount:,.2f}",
+                        f"{cl_rate}%" if cl_rate != "N/A" else "N/A",
+                        cl_status,
                     ]
                 )
             story.append(
@@ -981,7 +1159,7 @@ class InvestecCoreBankingPDF:
                         1.5 * inch,
                         0.6 * inch,
                         1.2 * inch,
-                        1.2 * inch,
+                        0.6 * inch,
                         0.8 * inch,
                     ],
                 )
@@ -1000,27 +1178,30 @@ class InvestecCoreBankingPDF:
         # ── 8. Credit Cards ──
         story.append(Paragraph("8. CREDIT CARDS", self.styles["SectionHeader"]))
         card_accs = [
-            a for a in self.data["accounts"] if a["accountType"] == "Credit Card"
+            a
+            for a in self.data["accounts"]
+            if a["accountType"] == "Credit Card" or a.get("card")
         ]
         if card_accs:
             cc_header = [
                 "Account Number",
                 "Name",
-                "Currency",
-                "Current Bal",
-                "Available Bal",
-                "Status",
+                "Card Network",
+                "Card Last 4",
+                "Card Status",
+                "Tracking",
             ]
             cc_rows = [cc_header]
             for a in card_accs:
+                card = a.get("card", {})
                 cc_rows.append(
                     [
                         a["accountNumber"],
                         a["accountName"] or a["referenceName"],
-                        a["currency"],
-                        f"{a['currentBalance']:,.2f}",
-                        f"{a['availableBalance']:,.2f}",
-                        a["status"],
+                        card.get("cardNetwork", "N/A"),
+                        card.get("cardLast4", "N/A"),
+                        card.get("status", a.get("status", "N/A")),
+                        card.get("trackingNumber", "N/A"),
                     ]
                 )
             story.append(
@@ -1029,10 +1210,10 @@ class InvestecCoreBankingPDF:
                     col_widths=[
                         1.1 * inch,
                         1.5 * inch,
-                        0.6 * inch,
-                        1.2 * inch,
-                        1.2 * inch,
                         0.8 * inch,
+                        0.7 * inch,
+                        0.8 * inch,
+                        1.2 * inch,
                     ],
                 )
             )
@@ -1368,6 +1549,16 @@ def main():
                     }
                 )
                 seen_ids.add(aid)
+
+    # Load registered Investec accounts from repo data files
+    # (personal, corporate, treasury accounts with credit lines and cards)
+    print("  Loading registered Investec accounts from repo data...")
+    registered_accts = load_registered_investec_accounts()
+    for ra in registered_accts:
+        aid = ra.get("accountNumber", "")
+        if aid and aid not in seen_ids:
+            accounts.append(ra)
+            seen_ids.add(aid)
 
     if accounts:
         print(f"  Total accounts retrieved: {len(accounts)}")
