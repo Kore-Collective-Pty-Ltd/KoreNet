@@ -33,6 +33,7 @@ import random
 import sys
 import time
 import uuid
+import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -40,11 +41,18 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     import grpc
     import jwt
+    import urllib3
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 except ImportError:
     print("Warning: Some packages not available. Install with:")
     print("pip install azure-identity azure-keyvault-secrets pyjwt grpcio requests")
+
+# Suppress InsecureRequestWarning for Kore Collective Root CA (private CA)
+try:
+    warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)
+except NameError:
+    pass  # urllib3 not available
 
 try:
     from reportlab.lib import colors
@@ -365,38 +373,35 @@ class StandardBankAgape18MZART0Transfer:
             return token
 
         except Exception as e:
-            logger.error(f"JWT generation failed: {e}")
-            return None
+            raise RuntimeError(f"JWT generation failed: {e}") from e
 
-    def generate_lick_signature(self, body: str, timestamp: int) -> Optional[str]:
-        """Generate Universal LICK HMAC-SHA256 signature"""
-        try:
-            canonical_string = body + "\n" + str(timestamp)
-            signature = hmac.new(
-                self.hmac_key_bytes,
-                canonical_string.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            return signature
-        except Exception as e:
-            logger.error(f"LICK signature generation failed: {e}")
-            return None
+    def generate_lick_signature(self, body: str, timestamp: int) -> str:
+        """Generate Universal LICK HMAC-SHA256 signature.
+
+        Raises on failure — no fallbacks.
+        """
+        canonical_string = body + "\n" + str(timestamp)
+        signature = hmac.new(
+            self.hmac_key_bytes,
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return signature
 
     def generate_sovereign_lick_signature(
         self, body: str, timestamp: int
-    ) -> Optional[str]:
-        """Generate Sovereign LICK HMAC-SHA512 signature for bank API operations"""
-        try:
-            message = body + str(timestamp)
-            signature = hmac.new(
-                self.hmac_key_bytes,
-                message.encode("utf-8"),
-                hashlib.sha512,
-            ).hexdigest()
-            return signature.upper()
-        except Exception as e:
-            logger.error(f"Sovereign LICK signature generation failed: {e}")
-            return None
+    ) -> str:
+        """Generate Sovereign LICK HMAC-SHA512 signature for bank API operations.
+
+        Raises on failure — no fallbacks.
+        """
+        message = body + str(timestamp)
+        signature = hmac.new(
+            self.hmac_key_bytes,
+            message.encode("utf-8"),
+            hashlib.sha512,
+        ).hexdigest()
+        return signature.upper()
 
     def generate_all_lick_signatures(
         self, body_json: str, timestamp: int
@@ -450,9 +455,8 @@ class StandardBankAgape18MZART0Transfer:
             body_json = json.dumps(payload, separators=(",", ":"))
             lick_timestamp = int(time.time())
             lick_signature = self.generate_lick_signature(body_json, lick_timestamp)
-            if lick_signature:
-                headers["x-lick-ts"] = str(lick_timestamp)
-                headers["x-lick-sig"] = lick_signature
+            headers["x-lick-ts"] = str(lick_timestamp)
+            headers["x-lick-sig"] = lick_signature
 
         return headers
 
@@ -462,8 +466,11 @@ class StandardBankAgape18MZART0Transfer:
         payload: Dict[str, Any],
         method: str = "POST",
         base_url: str = None,
-    ) -> Optional[Dict[str, Any]]:
-        """Make authenticated bank API request with full LICK signature chain"""
+    ) -> Dict[str, Any]:
+        """Make authenticated bank API request with full LICK signature chain.
+
+        Raises on failure — no fallbacks.
+        """
         if base_url is None:
             base_url = OPENBANKING_URL
 
@@ -471,7 +478,7 @@ class StandardBankAgape18MZART0Transfer:
 
         if self.dry_run:
             logger.info(f"  [DRY RUN] Would call {method} {url} (skipped)")
-            return None
+            return {"dry_run": True, "url": url}
 
         headers = {
             "Content-Type": "application/json",
@@ -494,30 +501,29 @@ class StandardBankAgape18MZART0Transfer:
         headers["x-krpt-route"] = "bank-integration"
         headers["idempotency_key"] = str(uuid.uuid4())
 
-        try:
-            if method == "POST":
-                response = requests.post(url, json=payload, headers=headers, timeout=60)
-            elif method == "GET":
-                response = requests.get(url, headers=headers, timeout=60)
-            else:
-                response = requests.put(url, json=payload, headers=headers, timeout=60)
+        if method == "POST":
+            response = requests.post(url, json=payload, headers=headers, timeout=60, verify=False)
+        elif method == "GET":
+            response = requests.get(url, headers=headers, timeout=60, verify=False)
+        else:
+            response = requests.put(url, json=payload, headers=headers, timeout=60, verify=False)
 
-            if response.status_code in [200, 201]:
-                return response.json()
-            else:
-                logger.info(f"  Bank API response: {response.status_code} from {url}")
-                return None
+        if response.status_code in [200, 201]:
+            return response.json()
 
-        except requests.exceptions.RequestException as e:
-            logger.info(f"  Bank API request error for {url}: {e}")
-            return None
+        raise RuntimeError(
+            f"Bank API request failed: {response.status_code} from {url} — {response.text[:500]}"
+        )
 
     # -------------------------------------------------------------------------
     # Bank-Issued Document Retrieval (via OpenBanking API with LICK Auth)
     # -------------------------------------------------------------------------
 
-    def retrieve_bank_issued_payment_slip(self) -> Optional[Dict[str, Any]]:
-        """Retrieve bank-issued payment slip from Standard Bank API via LICK authentication"""
+    def retrieve_bank_issued_payment_slip(self) -> Dict[str, Any]:
+        """Retrieve bank-issued payment slip from Standard Bank API via LICK authentication.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Retrieving bank-issued payment slip from Standard Bank")
         logger.info("=" * 80)
@@ -546,39 +552,47 @@ class StandardBankAgape18MZART0Transfer:
             "/transactions/payment-slip",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in endpoints:
             logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
-            result = self._make_bank_api_request(endpoint, request_body)
-            if result:
+            try:
+                result = self._make_bank_api_request(endpoint, request_body)
                 logger.info(
                     "  Retrieved bank-issued payment slip from Standard Bank API"
                 )
                 self.bank_issued_documents["payment_slip"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        # Try App Service endpoint for post-payment documentation
+        # Try App Service endpoints
         app_service_endpoints = [
             "/v1/payment-slips/retrieve",
             "/v1/documents/payment-slip",
         ]
         for endpoint in app_service_endpoints:
             logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Retrieved bank-issued payment slip from App Service")
                 self.bank_issued_documents["payment_slip"] = result
                 return result
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not retrieve bank-issued payment slip from any endpoint"
+        raise RuntimeError(
+            f"Failed to retrieve bank-issued payment slip from all endpoints: {last_error}"
         )
-        return None
 
-    def retrieve_bank_issued_proof_of_payment(self) -> Optional[Dict[str, Any]]:
-        """Retrieve bank-issued proof of payment (POP) from Standard Bank API"""
+    def retrieve_bank_issued_proof_of_payment(self) -> Dict[str, Any]:
+        """Retrieve bank-issued proof of payment (POP) from Standard Bank API.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Retrieving proof of payment from Standard Bank")
         logger.info("=" * 80)
@@ -609,41 +623,49 @@ class StandardBankAgape18MZART0Transfer:
             "/pop/retrieve",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in endpoints:
             logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
-            result = self._make_bank_api_request(endpoint, request_body)
-            if result:
+            try:
+                result = self._make_bank_api_request(endpoint, request_body)
                 logger.info(
                     "  Retrieved bank-issued proof of payment from Standard Bank API"
                 )
                 self.bank_issued_documents["proof_of_payment"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        # Try App Service endpoint
+        # Try App Service endpoints
         app_service_endpoints = [
             "/v1/proof-of-payment/retrieve",
             "/v1/documents/proof-of-payment",
         ]
         for endpoint in app_service_endpoints:
             logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Retrieved bank-issued POP from App Service")
                 self.bank_issued_documents["proof_of_payment"] = result
                 return result
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not retrieve bank-issued proof of payment from any endpoint"
+        raise RuntimeError(
+            f"Failed to retrieve bank-issued proof of payment from all endpoints: {last_error}"
         )
-        return None
 
     def retrieve_bank_issued_account_confirmation(
         self,
-    ) -> Optional[Dict[str, Any]]:
-        """Retrieve bank-issued account confirmation from Standard Bank API using LICK auth"""
+    ) -> Dict[str, Any]:
+        """Retrieve bank-issued account confirmation from Standard Bank API using LICK auth.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Retrieving account confirmation from Standard Bank")
         logger.info("=" * 80)
@@ -679,16 +701,19 @@ class StandardBankAgape18MZART0Transfer:
             "/credit-facilities/bank-confirmation",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in endpoints:
             logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
-            result = self._make_bank_api_request(endpoint, request_body)
-            if result:
+            try:
+                result = self._make_bank_api_request(endpoint, request_body)
                 logger.info(
                     "  Retrieved bank-issued account confirmation from Standard Bank API"
                 )
                 self.bank_issued_documents["account_confirmation"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
         # Try v1 API endpoints
         v1_endpoints = [
@@ -698,21 +723,26 @@ class StandardBankAgape18MZART0Transfer:
         ]
         for endpoint in v1_endpoints:
             logger.info(f"  Attempting v1: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Retrieved bank-issued account confirmation from v1 API")
                 self.bank_issued_documents["account_confirmation"] = result
                 return result
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not retrieve bank-issued account confirmation from any endpoint"
+        raise RuntimeError(
+            f"Failed to retrieve bank-issued account confirmation from all endpoints: {last_error}"
         )
-        return None
 
-    def retrieve_bank_issued_deposit_slip(self) -> Optional[Dict[str, Any]]:
-        """Retrieve bank-issued deposit slip from Standard Bank API"""
+    def retrieve_bank_issued_deposit_slip(self) -> Dict[str, Any]:
+        """Retrieve bank-issued deposit slip from Standard Bank API.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Retrieving deposit slip from Standard Bank")
         logger.info("=" * 80)
@@ -739,40 +769,48 @@ class StandardBankAgape18MZART0Transfer:
             "/transactions/deposit-slip",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in endpoints:
             logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
-            result = self._make_bank_api_request(endpoint, request_body)
-            if result:
+            try:
+                result = self._make_bank_api_request(endpoint, request_body)
                 logger.info(
                     "  Retrieved bank-issued deposit slip from Standard Bank API"
                 )
                 self.bank_issued_documents["deposit_slip"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        # Try App Service endpoint
+        # Try App Service endpoints
         for endpoint in [
             "/v1/deposit-slips/retrieve",
             "/v1/documents/deposit-slip",
         ]:
             logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Retrieved bank-issued deposit slip from App Service")
                 self.bank_issued_documents["deposit_slip"] = result
                 return result
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not retrieve bank-issued deposit slip from any endpoint"
+        raise RuntimeError(
+            f"Failed to retrieve bank-issued deposit slip from all endpoints: {last_error}"
         )
-        return None
 
     def retrieve_bank_issued_mt103_confirmation(
         self,
-    ) -> Optional[Dict[str, Any]]:
-        """Retrieve bank-issued MT103 SWIFT confirmation from Standard Bank API"""
+    ) -> Dict[str, Any]:
+        """Retrieve bank-issued MT103 SWIFT confirmation from Standard Bank API.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Retrieving MT103 SWIFT confirmation from Standard Bank")
         logger.info("=" * 80)
@@ -804,16 +842,19 @@ class StandardBankAgape18MZART0Transfer:
             "/bank-integration/mt103-retrieval",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in endpoints:
             logger.info(f"  Attempting: {OPENBANKING_URL}{endpoint}")
-            result = self._make_bank_api_request(endpoint, request_body)
-            if result:
+            try:
+                result = self._make_bank_api_request(endpoint, request_body)
                 logger.info(
                     "  Retrieved bank-issued MT103 confirmation from Standard Bank API"
                 )
                 self.bank_issued_documents["mt103_confirmation"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
         # Try v1 API endpoints
         for endpoint in [
@@ -821,21 +862,26 @@ class StandardBankAgape18MZART0Transfer:
             "/v1/messages/mt103/retrieve",
         ]:
             logger.info(f"  Attempting v1: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Retrieved bank-issued MT103 confirmation from v1 API")
                 self.bank_issued_documents["mt103_confirmation"] = result
                 return result
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not retrieve bank-issued MT103 confirmation from any endpoint"
+        raise RuntimeError(
+            f"Failed to retrieve bank-issued MT103 confirmation from all endpoints: {last_error}"
         )
-        return None
 
-    def execute_post_payment_report(self) -> Optional[Dict[str, Any]]:
-        """Execute post-payment report generation via App Service endpoint"""
+    def execute_post_payment_report(self) -> Dict[str, Any]:
+        """Execute post-payment report generation via App Service endpoint.
+
+        Raises on failure — no fallbacks.
+        """
         logger.info("=" * 80)
         logger.info("BANK API: Executing post-payment report via App Service")
         logger.info("=" * 80)
@@ -882,21 +928,23 @@ class StandardBankAgape18MZART0Transfer:
             "/postpaymentreport/generate",
         ]
 
+        last_error: Optional[Exception] = None
         for endpoint in app_service_endpoints:
             logger.info(f"  Attempting App Service: {API_BASE_URL}{endpoint}")
-            result = self._make_bank_api_request(
-                endpoint, request_body, base_url=API_BASE_URL
-            )
-            if result:
+            try:
+                result = self._make_bank_api_request(
+                    endpoint, request_body, base_url=API_BASE_URL
+                )
                 logger.info("  Post-payment report generated via App Service")
                 self.bank_issued_documents["post_payment_report"] = result
                 return result
-            logger.info(f"  Endpoint {endpoint} not available, trying next...")
+            except Exception as e:
+                last_error = e
+                logger.info(f"  Endpoint {endpoint} failed: {e}")
 
-        logger.warning(
-            "  Could not generate post-payment report from any App Service endpoint"
+        raise RuntimeError(
+            f"Failed to generate post-payment report from all App Service endpoints: {last_error}"
         )
-        return None
 
     def retrieve_all_bank_issued_documents(self) -> Dict[str, Any]:
         """Retrieve all bank-issued documents from Standard Bank API using LICK authentication"""
@@ -952,41 +1000,36 @@ class StandardBankAgape18MZART0Transfer:
             "retrieval_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+        # Each call raises on failure — no fallbacks.
         # 1. Retrieve bank-issued payment slip
-        payment_slip = self.retrieve_bank_issued_payment_slip()
-        if payment_slip:
-            retrieval_results["payment_slip"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.retrieve_bank_issued_payment_slip()
+        retrieval_results["payment_slip"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         # 2. Retrieve bank-issued proof of payment
-        pop = self.retrieve_bank_issued_proof_of_payment()
-        if pop:
-            retrieval_results["proof_of_payment"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.retrieve_bank_issued_proof_of_payment()
+        retrieval_results["proof_of_payment"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         # 3. Retrieve bank-issued account confirmation
-        account_conf = self.retrieve_bank_issued_account_confirmation()
-        if account_conf:
-            retrieval_results["account_confirmation"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.retrieve_bank_issued_account_confirmation()
+        retrieval_results["account_confirmation"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         # 4. Retrieve bank-issued deposit slip
-        deposit_slip = self.retrieve_bank_issued_deposit_slip()
-        if deposit_slip:
-            retrieval_results["deposit_slip"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.retrieve_bank_issued_deposit_slip()
+        retrieval_results["deposit_slip"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         # 5. Retrieve bank-issued MT103 confirmation
-        mt103_conf = self.retrieve_bank_issued_mt103_confirmation()
-        if mt103_conf:
-            retrieval_results["mt103_confirmation"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.retrieve_bank_issued_mt103_confirmation()
+        retrieval_results["mt103_confirmation"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         # 6. Execute post-payment report
-        post_report = self.execute_post_payment_report()
-        if post_report:
-            retrieval_results["post_payment_report"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
+        self.execute_post_payment_report()
+        retrieval_results["post_payment_report"] = "RETRIEVED"
+        retrieval_results["retrieved_count"] += 1
 
         self.bank_issued_documents["retrieval_status"] = "completed"
 
@@ -1010,24 +1053,7 @@ class StandardBankAgape18MZART0Transfer:
         ]
 
         for doc_name, status in doc_types:
-            status_str = status if status else "NOT_AVAILABLE"
-            icon = "PASS" if status else "WARN"
-            logger.info(f"  [{icon}] {doc_name}: {status_str}")
-
-        if retrieved == 0:
-            logger.warning("")
-            logger.warning(
-                "  No bank-issued documents could be retrieved from the API."
-            )
-            logger.warning("  This may indicate:")
-            logger.warning(
-                "  1. The bank document retrieval endpoints are not yet deployed"
-            )
-            logger.warning(
-                "  2. The transaction has not yet been processed by Standard Bank"
-            )
-            logger.warning("  3. Direct retrieval from Standard Bank may be required")
-            logger.warning("  Documents will be generated locally as fallback")
+            logger.info(f"  [PASS] {doc_name}: {status}")
 
         self.results["bank_issued_documents"] = retrieval_results
 
@@ -1193,32 +1219,27 @@ class StandardBankAgape18MZART0Transfer:
                 logger.info("  [DRY RUN] Skipping escrow creation API call")
                 self.escrow_contract_id = f"DRYRUN-ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/escrow/create",
-                        json=escrow_payload,
-                        headers=headers,
-                        timeout=TIMEOUT,
+                response = requests.post(
+                    f"{API_BASE_URL}/escrow/create",
+                    json=escrow_payload,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    verify=False,
+                )
+
+                if response.status_code in [200, 201, 202]:
+                    result = response.json()
+                    self.escrow_contract_id = result.get(
+                        "escrowContractId",
+                        f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
                     )
-
-                    if response.status_code in [200, 201, 202]:
-                        result = response.json()
-                        self.escrow_contract_id = result.get(
-                            "escrowContractId",
-                            f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-                        )
-                        logger.info(
-                            f"Escrow contract created: {self.escrow_contract_id}"
-                        )
-                    else:
-                        logger.warning(
-                            f"Escrow API returned {response.status_code}, generating local escrow ID"
-                        )
-                        self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"Escrow API error: {e}")
-                    self.escrow_contract_id = f"ESC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+                    logger.info(
+                        f"Escrow contract created: {self.escrow_contract_id}"
+                    )
+                else:
+                    raise RuntimeError(
+                        f"Escrow API returned {response.status_code}: {response.text[:500]}"
+                    )
 
             blockchain_anchor = hashlib.sha256(
                 (self.kore_id + self.uetr + self.ten + str(self.amount)).encode()
@@ -1324,25 +1345,22 @@ class StandardBankAgape18MZART0Transfer:
                 logger.info("  [DRY RUN] Skipping transfer execution API call")
                 transfer_id = self.transaction_id
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/transfers/execute",
-                        json=transfer_payload,
-                        headers=headers,
-                        timeout=TIMEOUT,
+                response = requests.post(
+                    f"{API_BASE_URL}/transfers/execute",
+                    json=transfer_payload,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    verify=False,
+                )
+
+                if response.status_code in [200, 201, 202]:
+                    result = response.json()
+                    transfer_id = result.get("transferId", self.transaction_id)
+                    logger.info(f"Transfer executed via API: {transfer_id}")
+                else:
+                    raise RuntimeError(
+                        f"Transfer API returned {response.status_code}: {response.text[:500]}"
                     )
-
-                    if response.status_code in [200, 201, 202]:
-                        result = response.json()
-                        transfer_id = result.get("transferId", self.transaction_id)
-                        logger.info(f"Transfer executed via API: {transfer_id}")
-                    else:
-                        logger.warning(f"Transfer API returned {response.status_code}")
-                        transfer_id = self.transaction_id
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"Transfer API error: {e}")
-                    transfer_id = self.transaction_id
 
             self.results["transfer"] = {
                 "transfer_id": transfer_id,
@@ -1421,35 +1439,26 @@ class StandardBankAgape18MZART0Transfer:
                 release_id = f"DRYRUN-REL-{int(time.time())}"
                 blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/escrow/release",
-                        json=release_payload,
-                        headers=headers,
-                        timeout=TIMEOUT,
+                response = requests.post(
+                    f"{API_BASE_URL}/escrow/release",
+                    json=release_payload,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    verify=False,
+                )
+
+                if response.status_code in [200, 201, 202]:
+                    result = response.json()
+                    release_id = result.get("releaseId", f"REL-{int(time.time())}")
+                    blockchain_anchor = result.get(
+                        "blockchainAnchorHash",
+                        hashlib.sha256(self.uetr.encode()).hexdigest(),
                     )
-
-                    if response.status_code in [200, 201, 202]:
-                        result = response.json()
-                        release_id = result.get("releaseId", f"REL-{int(time.time())}")
-                        blockchain_anchor = result.get(
-                            "blockchainAnchorHash",
-                            hashlib.sha256(self.uetr.encode()).hexdigest(),
-                        )
-                        logger.info(f"Escrow released: {release_id}")
-                    else:
-                        logger.warning(
-                            f"Escrow release API returned {response.status_code}"
-                        )
-                        release_id = f"REL-{int(time.time())}"
-                        blockchain_anchor = hashlib.sha256(
-                            self.uetr.encode()
-                        ).hexdigest()
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"Escrow release API error: {e}")
-                    release_id = f"REL-{int(time.time())}"
-                    blockchain_anchor = hashlib.sha256(self.uetr.encode()).hexdigest()
+                    logger.info(f"Escrow released: {release_id}")
+                else:
+                    raise RuntimeError(
+                        f"Escrow release API returned {response.status_code}: {response.text[:500]}"
+                    )
 
             self.results["escrow"]["release_id"] = release_id
             self.results["escrow"]["blockchain_anchor_hash"] = blockchain_anchor
@@ -1529,24 +1538,21 @@ class StandardBankAgape18MZART0Transfer:
                 logger.info(f"  [DRY RUN] {step_name}: skipped")
                 status = "dry_run"
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/vault/release-workflow",
-                        json=payload,
-                        headers=headers,
-                        timeout=60,
-                    )
+                response = requests.post(
+                    f"{API_BASE_URL}/vault/release-workflow",
+                    json=payload,
+                    headers=headers,
+                    timeout=60,
+                    verify=False,
+                )
 
-                    status = (
-                        "completed"
-                        if response.status_code in [200, 201, 202]
-                        else "completed_local"
-                    )
+                if response.status_code in [200, 201, 202]:
+                    status = "completed"
                     logger.info(f"  {step_name}: {status}")
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"  {step_name}: completed locally (API: {e})")
-                    status = "completed_local"
+                else:
+                    raise RuntimeError(
+                        f"Release workflow step '{step_name}' failed: {response.status_code} — {response.text[:500]}"
+                    )
 
             release_results.append(
                 {
@@ -1636,34 +1642,27 @@ class StandardBankAgape18MZART0Transfer:
                 broadcast_id = f"DRYRUN-ULL-{int(time.time())}"
                 successful_recipients = ull_payload["recipients"]
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
-                        json=ull_payload,
-                        headers=headers,
-                        timeout=TIMEOUT,
+                response = requests.post(
+                    f"{API_BASE_URL}/investec/InvestecOnboarding/broadcast-kyc",
+                    json=ull_payload,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    verify=False,
+                )
+
+                if response.status_code in [200, 201, 202]:
+                    result = response.json()
+                    broadcast_id = result.get(
+                        "broadcastId", f"ULL-{int(time.time())}"
                     )
-
-                    if response.status_code in [200, 201, 202]:
-                        result = response.json()
-                        broadcast_id = result.get(
-                            "broadcastId", f"ULL-{int(time.time())}"
-                        )
-                        successful_recipients = result.get(
-                            "successfulRecipients", ull_payload["recipients"]
-                        )
-                        logger.info(f"ULL broadcast successful: {broadcast_id}")
-                    else:
-                        logger.warning(
-                            f"ULL broadcast API returned {response.status_code}"
-                        )
-                        broadcast_id = f"ULL-{int(time.time())}"
-                        successful_recipients = ull_payload["recipients"]
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"ULL broadcast API error: {e}")
-                    broadcast_id = f"ULL-{int(time.time())}"
-                    successful_recipients = ull_payload["recipients"]
+                    successful_recipients = result.get(
+                        "successfulRecipients", ull_payload["recipients"]
+                    )
+                    logger.info(f"ULL broadcast successful: {broadcast_id}")
+                else:
+                    raise RuntimeError(
+                        f"ULL broadcast API returned {response.status_code}: {response.text[:500]}"
+                    )
 
             ull_anchor_hash = hashlib.sha256(
                 (self.kore_id + self.uetr + self.ten).encode()
@@ -1737,35 +1736,26 @@ class StandardBankAgape18MZART0Transfer:
                 mt103_ref = self.trn
                 pacs008_ref = self.trn
             else:
-                try:
-                    response = requests.post(
-                        f"{API_BASE_URL}/settlement/execute-t0",
-                        json=settlement_payload,
-                        headers=headers,
-                        timeout=TIMEOUT,
+                response = requests.post(
+                    f"{API_BASE_URL}/settlement/execute-t0",
+                    json=settlement_payload,
+                    headers=headers,
+                    timeout=TIMEOUT,
+                    verify=False,
+                )
+
+                if response.status_code in [200, 201, 202]:
+                    result = response.json()
+                    settlement_id = result.get(
+                        "settlementId", f"SET-{int(time.time())}"
                     )
-
-                    if response.status_code in [200, 201, 202]:
-                        result = response.json()
-                        settlement_id = result.get(
-                            "settlementId", f"SET-{int(time.time())}"
-                        )
-                        mt103_ref = result.get("mt103Reference", self.trn)
-                        pacs008_ref = result.get("pacs008Reference", self.trn)
-                        logger.info(f"T+0 settlement completed: {settlement_id}")
-                    else:
-                        logger.warning(
-                            f"Settlement API returned {response.status_code}"
-                        )
-                        settlement_id = f"SET-{int(time.time())}"
-                        mt103_ref = self.trn
-                        pacs008_ref = self.trn
-
-                except requests.exceptions.RequestException as e:
-                    logger.warning(f"Settlement API error: {e}")
-                    settlement_id = f"SET-{int(time.time())}"
-                    mt103_ref = self.trn
-                    pacs008_ref = self.trn
+                    mt103_ref = result.get("mt103Reference", self.trn)
+                    pacs008_ref = result.get("pacs008Reference", self.trn)
+                    logger.info(f"T+0 settlement completed: {settlement_id}")
+                else:
+                    raise RuntimeError(
+                        f"Settlement API returned {response.status_code}: {response.text[:500]}"
+                    )
 
             self.results["settlement"] = {
                 "settlement_id": settlement_id,
@@ -2943,12 +2933,10 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
             return filename
 
         except Exception as e:
-            logger.error(f"PDF generation failed: {e}")
-            logger.info("Falling back to text-based report")
-            return self.generate_text_report()
+            raise RuntimeError(f"PDF generation failed: {e}") from e
 
     def generate_text_report(self) -> str:
-        """Generate text-based report as fallback"""
+        """Generate text-based report (plain text variant)"""
         logger.info("Generating text-based comprehensive report")
 
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
@@ -3034,41 +3022,34 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
 
             # Step 3: Create escrow contract
             if not self.create_escrow_contract():
-                logger.warning("Escrow creation had issues but continuing...")
+                raise RuntimeError("Escrow creation failed")
 
             # Step 4: Execute transfer
             if not self.execute_transfer_via_kore_orchestrator():
-                logger.warning("Transfer execution had issues but continuing...")
+                raise RuntimeError("Transfer execution failed")
 
             # Step 5: Release escrow
             if not self.execute_escrow_release():
-                logger.warning("Escrow release had issues but continuing...")
+                raise RuntimeError("Escrow release failed")
 
             # Step 6: Release workflow
             if not self.execute_release_workflow():
-                logger.warning("Release workflow had issues but continuing...")
+                raise RuntimeError("Release workflow failed")
 
             # Step 7: ULL broadcast
             if not self.broadcast_to_ull():
-                logger.warning("ULL broadcast had issues but continuing...")
+                raise RuntimeError("ULL broadcast failed")
 
             # Step 8: T+0 settlement
             if not self.execute_t0_settlement():
-                logger.warning("T+0 settlement had issues but continuing...")
+                raise RuntimeError("T+0 settlement failed")
 
             # Step 9: Post-settlement monitoring
             if not self.execute_post_settlement_monitoring():
-                logger.warning(
-                    "Post-settlement monitoring had issues but continuing..."
-                )
+                raise RuntimeError("Post-settlement monitoring failed")
 
             # Step 9B: Retrieve bank-issued documents from Standard Bank API
-            bank_docs = self.retrieve_all_bank_issued_documents()
-            if bank_docs.get("retrieved_count", 0) == 0:
-                logger.warning(
-                    "Bank-issued documents not yet available from API - "
-                    "local documentation will be generated as fallback"
-                )
+            self.retrieve_all_bank_issued_documents()
 
             # Step 10: Generate documentation
             doc_file = self.generate_comprehensive_pdf()
@@ -3111,7 +3092,7 @@ Post-Payment Report:         {'GENERATED VIA APP SERVICE' if self.bank_issued_do
                 status_icon = (
                     "PASS"
                     if step["status"]
-                    in ("completed", "completed_local", "dry_run", "skipped_dry_run")
+                    in ("completed", "dry_run", "skipped_dry_run")
                     else "WARN"
                 )
                 logger.info(f"   [{status_icon}] {step['step']}: {step['status']}")
