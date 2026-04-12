@@ -17,9 +17,7 @@ Generates a sender-branded KIP Pay Pack PDF with:
 Version: 7.7.7
 """
 
-import json
 import hashlib
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,8 +36,6 @@ except ImportError:
 # ============================================================================
 # TRANSACTION DATA (from production execution 2026-04-12T08:06:55Z)
 # ============================================================================
-
-RESULTS_FILE = Path(__file__).resolve().parent / "output" / "18m_zar_agape_t0_20260412" / "standard_bank_18m_zar_agape_t0_results_20260412_080655.json"
 
 VERSION = "7.7.7"
 TIMESTAMP = datetime.now(timezone.utc)
