@@ -334,7 +334,7 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "SOVEREIGNTY"}
 
-        # Phase 3: Activate broadcasts
+        # Phase 4: Activate broadcasts
         self._run_phase(
             "ACTIVATE_ULL_BROADCAST",
             f"ULL broadcast activated on {len(ULL_BROADCAST_NODES)} nodes",
@@ -346,7 +346,7 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "BROADCAST"}
 
-        # Phase 4: Verify systems
+        # Phase 5: Verify systems
         self._run_phase(
             "VERIFY_ALL_VAULTS", "All vaults verified — balances correct, hydrated"
         )
@@ -371,13 +371,13 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "VERIFICATION"}
 
-        # Phase 5: Finality
+        # Phase 6: Finality
         self._run_phase("FINALITY_SEAL", "Finality sealed — all entries immutable")
         self._run_phase("EPOCH_CERTIFICATE", "Epoch certificate issued — go-live epoch")
         if not self._all_passed():
             return {"status": "FAILED", "phase": "FINALITY"}
 
-        # Phase 6: Go live
+        # Phase 7: Go live
         self._run_phase(
             "PRODUCTION_GO_LIVE",
             "PRODUCTION GO-LIVE: All systems live, all rails active, "
