@@ -4,6 +4,7 @@
     "instrument_type": "TREASURY_BILL",
     "isin": "ZAKN3TBILL64",
     "cusip": "KN3TBILL6",
+    "cins": "SKN3TBIL5",
     "total_bills": 1,
     "denomination": 5000000000,
     "total_value": 5000000000,
