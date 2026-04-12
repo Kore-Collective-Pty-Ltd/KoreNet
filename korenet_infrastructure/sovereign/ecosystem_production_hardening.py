@@ -760,6 +760,7 @@ class EcosystemProductionHardening:
             "TOPOLOGY_DRIFT",
             "LEDGER_INCONSISTENCY",
             "RTGS_TIMEOUT",
+            "NOSTRO_MISMATCH",
         ):
             teams_channel = "infrastructure-errors"
         elif category in ("SETTLEMENT_FAILURE", "ESCROW_RELEASE_FAILED"):
