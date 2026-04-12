@@ -66,12 +66,10 @@ namespace Fabric.Data.Data.Models
         [Column("AuditTrail")]
         public string AuditTrail { get; set; }
 
-        // MerchantName and MerchantCategory exist in the snake_case table
-        // but not in the PascalCase CardTransactions table
-        [NotMapped]
+        [Column("MerchantName")]
         public string MerchantName { get; set; }
 
-        [NotMapped]
+        [Column("MerchantCategory")]
         public string MerchantCategory { get; set; }
     }
 }
