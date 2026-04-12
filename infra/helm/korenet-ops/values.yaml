@@ -36,7 +36,7 @@ api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - ops.korenet.cloud
   resources:
