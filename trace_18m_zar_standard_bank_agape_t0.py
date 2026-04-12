@@ -15,10 +15,7 @@ import hashlib
 import uuid
 import os
 import logging
-import urllib3
 from datetime import datetime, timezone
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 try:
     import requests
@@ -121,7 +118,7 @@ def make_api_call(endpoint, payload, label):
             data=body_json,
             headers=headers,
             timeout=TIMEOUT,
-            verify=False,
+            verify=True,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()
@@ -360,9 +357,10 @@ def trace_uv_visibility():
     }
 
 
-def trace_escrow_service_health():
-    """Trace 9: Verify escrow subsystem health via PostPaymentReport health (read-only GET)."""
-    logger.info("TRACE 9: Escrow & PostPaymentReport Service Health")
+def trace_escrow_verify():
+    """Trace 9: Verify escrow contract exists on chain (read-only GET)."""
+    logger.info("TRACE 9: Escrow Contract Verification")
+    escrow_id = TXN["escrow_id"]
     token = get_jwt_token()
     headers = {
         "Authorization": f"Bearer {token}",
@@ -370,29 +368,29 @@ def trace_escrow_service_health():
     }
     try:
         resp = requests.get(
-            f"{API_BASE_URL}/postpaymentreport/health",
+            f"{API_BASE_URL}/global-payment-escrow/verify/{escrow_id}",
             headers=headers,
             timeout=TIMEOUT,
-            verify=False,
+            verify=True,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()
-            logger.info(f"  [OK] Escrow/PPR Service Health: HTTP {resp.status_code}")
+            logger.info(f"  [OK] Escrow Contract Verify: HTTP {resp.status_code}")
             ok = True
         else:
             logger.warning(
-                f"  [WARN] Escrow/PPR Service Health: HTTP {resp.status_code} — {resp.text[:200]}"
+                f"  [WARN] Escrow Contract Verify: HTTP {resp.status_code} — {resp.text[:200]}"
             )
             data = {"error": resp.status_code, "detail": resp.text[:500]}
             ok = False
     except Exception as exc:
-        logger.error(f"  [ERR] Escrow/PPR Service Health: {exc}")
+        logger.error(f"  [ERR] Escrow Contract Verify: {exc}")
         data = {"error": str(exc)}
         ok = False
     return {
-        "trace": "escrow_service_health",
+        "trace": "escrow_contract_verification",
         "success": ok,
-        "endpoint": "/postpaymentreport/health",
+        "endpoint": f"/global-payment-escrow/verify/{escrow_id}",
         "data": data,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -762,7 +760,7 @@ def main():
         trace_ledger_sync,
         trace_lick_authentication,
         trace_uv_visibility,
-        trace_escrow_service_health,
+        trace_escrow_verify,
     ]
 
     for step_fn in trace_steps:
