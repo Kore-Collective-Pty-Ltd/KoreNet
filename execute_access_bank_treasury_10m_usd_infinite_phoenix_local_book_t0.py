@@ -630,7 +630,6 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "access-bank-treasury-infinite-phoenix-100m-t0",
             "audit_tags": "org=KORE,env=prod,team=treasury,operation=access-bank-infinite-phoenix-100m,local_book=true",
@@ -667,7 +666,10 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 f"{method} {url} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
             )
 
-        result = resp.json() if resp.text else {}
+        try:
+            result = resp.json() if resp.text else {}
+        except ValueError:
+            result = {}
         return {
             "status_code": resp.status_code,
             "data": result,
