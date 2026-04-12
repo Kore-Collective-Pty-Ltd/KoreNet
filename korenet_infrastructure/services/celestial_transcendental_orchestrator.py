@@ -153,13 +153,14 @@ def _generate_jwt_token() -> str:
 
 
 def _lick_sig(payload_str: str, lick: str) -> str:
-    return hmac.new(
-        f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256
+    sig = hmac.new(
+        LICK_HMAC_KEY.encode(), payload_str.encode(), hashlib.sha256
     ).hexdigest()
+    return f"LICK-{lick.upper()}-{sig[:32]}"
 
 
 def _headers(lick: str, payload: Dict) -> Dict[str, str]:
-    ps = json.dumps(payload, sort_keys=True)
+    ps = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return {
         "Authorization": f"Bearer {_generate_jwt_token()}",
         "X-LICK-Variant": lick,
