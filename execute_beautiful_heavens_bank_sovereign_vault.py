@@ -807,6 +807,10 @@ class BeautifulHeavensBankOrchestrator:
         
         if result and result.get("success"):
             broadcast_id = result.get("broadcastId", "")
+            # Server returns empty GUID "00000000-..." as default;
+            # replace with a real UUID so downstream references are meaningful.
+            if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
+                broadcast_id = f"ULL-{str(uuid.uuid4()).upper()}"
             recipients = result.get("recipients", [])
             
             print(f"✓ Broadcast ID: {broadcast_id}")
