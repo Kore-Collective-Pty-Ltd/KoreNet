@@ -213,7 +213,7 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (cached.HasValue)
                 {
-                    var submission = JsonSerializer.Deserialize<JsonElement>(cached!);
+                    var submission = JsonSerializer.Deserialize<JsonElement>((string)cached!);
                     return new RegulatorQueryResult
                     {
                         Success = true,

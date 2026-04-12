@@ -398,7 +398,7 @@ namespace KoreNet.JPM.Gateway.Services
                 
                 if (cachedStatus.HasValue)
                 {
-                    return JsonSerializer.Deserialize<JPMPaymentStatus>(cachedStatus!) ?? new JPMPaymentStatus();
+                    return JsonSerializer.Deserialize<JPMPaymentStatus>((string)cachedStatus!) ?? new JPMPaymentStatus();
                 }
 
                 var client = _httpClientFactory.CreateClient("JPMChase");
@@ -407,7 +407,7 @@ namespace KoreNet.JPM.Gateway.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var status = JsonSerializer.Deserialize<JPMPaymentStatus>(responseContent) ?? new JPMPaymentStatus();
+                    var status = JsonSerializer.Deserialize<JPMPaymentStatus>((string)responseContent) ?? new JPMPaymentStatus();
                     
                     await db.StringSetAsync(
                         $"jpm:payment:status:{paymentId}",
@@ -594,7 +594,7 @@ namespace KoreNet.JPM.Gateway.Services
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         }
         
         private string GenerateUETR()
@@ -603,7 +603,7 @@ namespace KoreNet.JPM.Gateway.Services
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
         }
         
         private string GenerateACHTraceNumber()
@@ -612,7 +612,17 @@ namespace KoreNet.JPM.Gateway.Services
             // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+        }
+
+        private string GenerateIMAD()
+        {
+            return $"IMAD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+        }
+
+        private string GenerateEndToEndId()
+        {
+            return $"E2E-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         }
 
         private string GenerateMT103Message(JPMSwiftPaymentRequest request, string uetr)
