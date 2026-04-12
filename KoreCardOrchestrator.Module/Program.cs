@@ -49,6 +49,7 @@ else
 }
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();
+builder.Services.AddScoped<IPairedCardProductionOrchestrator, PairedCardProductionOrchestrator>();
 
 builder.Services.AddControllers();
 
