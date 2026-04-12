@@ -405,6 +405,10 @@ def korenet_post(endpoint: str, payload: dict, operation: str) -> dict:
             f"{operation} failed: HTTP {resp.status_code} — {resp.text[:300]}"
         )
     result = resp.json()
+    if "status" not in result:
+        raise RuntimeError(
+            f"{operation}: response missing 'status' key — got {list(result.keys())[:10]}"
+        )
     logger.info(f"  {operation}: HTTP {resp.status_code} — {result['status']}")
     return result
 
@@ -1939,6 +1943,12 @@ def transmit_to_korenet_api(
     )
 
     result = korenet_post("transfer/swift/execute", payload, "SWIFT_TRANSFER_EXECUTE")
+
+    for key in ("swiftReference", "acknowledgment"):
+        if key not in result:
+            raise RuntimeError(
+                f"SWIFT_TRANSFER_EXECUTE: response missing '{key}' — got {list(result.keys())[:10]}"
+            )
 
     transmission_result = {
         "status": result["status"],
