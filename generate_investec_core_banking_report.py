@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt as pyjwt
 import requests
+from azure.core.exceptions import ClientAuthenticationError
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 from reportlab.lib import colors
@@ -131,16 +132,17 @@ def get_secret(name: str, retries: int = 3, backoff: float = 2.0) -> str:
     """Retrieve a single secret from Azure Key Vault with retry.
 
     Azure AD credential propagation can cause the first call to fail
-    with AADSTS7000215 even when the secret is valid.  Retrying after
-    a short back-off resolves this transient condition.
+    with AADSTS7000215 even when the secret is valid.  Only
+    ``ClientAuthenticationError`` is retried; other errors (e.g.
+    ``SecretNotFound``) are raised immediately.
     """
     client = _kv_client()
     last_err: Optional[Exception] = None
-    for attempt in range(retries):
+    for attempt in range(max(retries, 1)):
         try:
             secret = client.get_secret(name)
             return secret.value
-        except Exception as exc:
+        except ClientAuthenticationError as exc:
             last_err = exc
             if attempt < retries - 1:
                 wait = backoff * (attempt + 1)
