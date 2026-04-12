@@ -27,8 +27,8 @@ COUPON:       7.5% per annum (Fixed)
 | IDENTIFIER     | VALUE                                            |
 +----------------+--------------------------------------------------+
 | ISIN           | ZAKN4TBILL71                                     |
-| CUSIP          | KN4TBILL7
-| CINS           | SKN4TBIL3                                        |                                        |
+| CUSIP          | KN4TBILL7                                        |
+| CINS           | SKN4TBIL3                                        |
 | USI            | KORECOLLNCD20260325KN4TBIL                       |
 | ETR            | kore-tbill-20260325-5busd-bmo-kn4tbill           |
 | CoreLedger     | CLBK20260325KN4TBIL                              |
