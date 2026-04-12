@@ -579,7 +579,7 @@ namespace KoreCardOrchestrator.Module.Services
                 // Create pairing record with vault as primary funding source
                 var pairing = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = request.VaultId,
                     PairingType = "PRIMARY_FUNDING",
