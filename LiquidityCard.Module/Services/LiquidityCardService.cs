@@ -168,7 +168,19 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new BalanceInfo(cardId, 0, 0, 0, 0, "ZAR", DateTime.UtcNow);
-        return new BalanceInfo(cardId, (decimal)card.AvailableBalance, (decimal)card.PendingBalance, 0, (decimal)card.Balance, card.Currency, DateTime.UtcNow);
+        // Balance is now tracked via transactions, not on the card record
+        var totalLoads = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND" || t.TransactionType == "REWARDS_REDEMPTION") && t.TransactionStatus == "APPROVED")
+            .SumAsync(t => t.Amount);
+        var totalDebits = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+            .SumAsync(t => t.Amount);
+        var pending = await _dbContext.CardTransactions
+            .Where(t => t.CardId == cardId && t.TransactionStatus == "APPROVED" && t.SettlementStatus == "PENDING")
+            .SumAsync(t => t.Amount);
+        var balance = totalLoads - totalDebits;
+        var available = balance - pending;
+        return new BalanceInfo(cardId, (decimal)available, (decimal)pending, 0, (decimal)balance, card.Currency, DateTime.UtcNow);
     }
 
     public async Task<FundingResult> FundCardAsync(FundCardRequest request)
@@ -177,9 +189,7 @@ public class LiquidityCardService : ILiquidityCardService
         if (card == null) return new FundingResult(false, null, 0, "FAILED", null, "Card not found");
         var fundingId = _koreIdService.GenerateSpecialKoreId("FND", "FUND");
         var transaction = new CardTransaction { Id = fundingId, CardId = request.CardId, VaultId = request.SourceId, TransactionType = "FUNDING", Amount = (double)request.Amount, Currency = card.Currency, Reference = request.Reference, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "FUND", sourceType = request.SourceType, timestamp = DateTime.UtcNow }) };
-        card.Balance += (double)request.Amount;
-        card.AvailableBalance += (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new FundingResult(true, fundingId, request.Amount, "COMPLETED", DateTime.UtcNow, null);
@@ -201,12 +211,12 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == request.CardId);
         if (card == null) return new WithdrawResult(false, null, 0, "FAILED", "Card not found");
-        if (card.AvailableBalance < (double)request.Amount) return new WithdrawResult(false, null, 0, "FAILED", "Insufficient balance");
+        // Compute available balance from transactions
+        var balanceInfo = await GetBalanceAsync(request.CardId);
+        if (balanceInfo.AvailableBalance < request.Amount) return new WithdrawResult(false, null, 0, "FAILED", "Insufficient balance");
         var withdrawalId = _koreIdService.GenerateSpecialKoreId("WTH", "WDRW");
         var transaction = new CardTransaction { Id = withdrawalId, CardId = request.CardId, VaultId = request.DestinationId, TransactionType = "WITHDRAWAL", Amount = (double)request.Amount, Currency = card.Currency, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "WITHDRAW", destinationType = request.DestinationType, timestamp = DateTime.UtcNow }) };
-        card.Balance -= (double)request.Amount;
-        card.AvailableBalance -= (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new WithdrawResult(true, withdrawalId, request.Amount, "COMPLETED", null);
@@ -263,9 +273,9 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
         card.DailyLimit = (double)limits.DailyLimit;
-        card.WeeklyLimit = (double)limits.WeeklyLimit;
+        // WeeklyLimit is no longer a DB column; only DailyLimit and MonthlyLimit are mapped
         card.MonthlyLimit = (double)limits.MonthlyLimit;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -274,7 +284,9 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new SpendingLimits(0, 0, 0, 0, 0);
-        return new SpendingLimits((decimal)card.DailyLimit, (decimal)card.WeeklyLimit, (decimal)card.MonthlyLimit, (decimal)card.DailyLimit, (decimal)card.DailyLimit);
+        var daily = (decimal)(card.DailyLimit ?? 0);
+        var monthly = (decimal)(card.MonthlyLimit ?? 0);
+        return new SpendingLimits(daily, 0, monthly, daily, daily);
     }
 
     public async Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
@@ -300,12 +312,12 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == request.CardId);
         if (card == null) return new TransactionResult(false, null, "FAILED", null, "CARD_NOT_FOUND", "Card not found");
-        if (card.AvailableBalance < (double)request.Amount) return new TransactionResult(false, null, "DECLINED", null, "INSUFFICIENT_FUNDS", "Insufficient balance");
+        // Compute available balance from transactions
+        var balanceInfo = await GetBalanceAsync(request.CardId);
+        if (balanceInfo.AvailableBalance < request.Amount) return new TransactionResult(false, null, "DECLINED", null, "INSUFFICIENT_FUNDS", "Insufficient balance");
         var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         var transaction = new CardTransaction { Id = transactionId, CardId = request.CardId, TransactionType = "PURCHASE", Amount = (double)request.Amount, Currency = request.Currency, MerchantName = request.MerchantName, MerchantCategory = request.MCC, SettlementType = "T1", SettlementStatus = "PENDING", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "PURCHASE", merchantId = request.MerchantId, timestamp = DateTime.UtcNow }) };
-        card.AvailableBalance -= (double)request.Amount;
-        card.PendingBalance += (double)request.Amount;
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
         return new TransactionResult(true, transactionId, "APPROVED", request.Amount, null, null);
@@ -336,7 +348,7 @@ public class LiquidityCardService : ILiquidityCardService
         var refundAmount = amount ?? (decimal)transaction.Amount;
         var refundTx = new CardTransaction { Id = refundId, CardId = transaction.CardId, VaultId = transaction.VaultId, TransactionType = "REFUND", Amount = (double)refundAmount, Currency = transaction.Currency, Reference = transactionId, TransactionStatus = "REFUNDED", SettlementStatus = "PENDING", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REFUND", originalTx = transactionId }) };
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == transaction.CardId);
-        if (card != null) { card.Balance += (double)refundAmount; card.AvailableBalance += (double)refundAmount; card.LastModified = DateTime.UtcNow; }
+        if (card != null) { card.UpdatedAt = DateTime.UtcNow; }
         _dbContext.CardTransactions.Add(refundTx);
         await _dbContext.SaveChangesAsync();
         return new RefundResult(true, refundId, refundAmount, null);
@@ -367,9 +379,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card != null)
         {
-            card.Balance += (double)cashValue;
-            card.AvailableBalance += (double)cashValue;
-            card.LastModified = DateTime.UtcNow;
+            card.UpdatedAt = DateTime.UtcNow;
         }
         var redeemTx = new CardTransaction { Id = redemptionId, CardId = cardId, TransactionType = "REWARDS_REDEMPTION", Amount = request.Points, Currency = card?.Currency ?? "ZAR", TransactionStatus = "APPROVED", SettlementStatus = "SETTLED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REDEEM_REWARDS", points = request.Points, cashValue }) };
         _dbContext.CardTransactions.Add(redeemTx);
