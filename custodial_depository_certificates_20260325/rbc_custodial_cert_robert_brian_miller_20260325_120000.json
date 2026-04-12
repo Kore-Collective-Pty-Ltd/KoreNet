@@ -1,0 +1,95 @@
+{
+  "document_type": "CUSTODIAL_DEPOSITORY_CERTIFICATE",
+  "document_id": "CUST-CERT-BE8FA3643E7B",
+  "custodian": {
+    "bank_name": "Royal Bank of Canada",
+    "swift_code": "ROYCCAT2XXX",
+    "lei": "ES7IP3U3RHIGC71XBU11",
+    "address": "200 Bay Street, Royal Bank Plaza, Toronto, Ontario M5J 2J5, Canada",
+    "jurisdiction": "Canada",
+    "regulator": "OSFI"
+  },
+  "account_holder": {
+    "name": "Robert Brian Miller",
+    "type": "INDIVIDUAL",
+    "jurisdiction": "United States of America",
+    "kore_id": "03252601/6CD89914-A29F-EA8A-4319"
+  },
+  "custody_account": "RBC-CUST-MILLER-66FB21F3",
+  "instruments_held": [
+    {
+      "instrument_type": "NCD",
+      "description": "RBC 25B USD NCD - 5 Year Term",
+      "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
+      "isin": "CA78008RAA64",
+      "cusip": "78008RAA6",
+      "cins": "C78008RA6",
+      "principal": 25000000000.0,
+      "currency": "USD",
+      "status": "IN_CUSTODY"
+    }
+  ],
+  "total_value_held": 25000000000.0,
+  "currency": "USD",
+  "custody_status": "ACTIVE",
+  "certificate_date": "2026-03-25",
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary_Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign_Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary_Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal_Notarization"
+    }
+  ],
+  "blockchain_anchor": "41da9e8a47b54bc483dab643ec8cecdb36f4b8525122104f61301fcf6afdfd97",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-25T12:00:00+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-25T12:00:00+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-25T12:00:00+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-25T12:00:00+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-25T12:00:00+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-25T12:00:00+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-25T12:00:00+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}
