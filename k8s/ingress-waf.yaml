@@ -27,7 +27,7 @@ spec:
   tls:
   - hosts:
     - api.korenet.local
-    secretName: wildcardcloudcert
+    secretName: korenet-api-tls
   rules:
   - host: api.korenet.local
     http:
