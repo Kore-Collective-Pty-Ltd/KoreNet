@@ -493,6 +493,9 @@ class EcosystemProductionHardening:
             "korenet-compliance-errors",
             "korenet-payment-errors",
         ]
+        self.eventbus_routes["UETR_DUPLICATE"] = [
+            "korenet-payment-errors",
+        ]
         self.eventbus_routes["CORRIDOR_UNAVAILABLE"] = [
             "korenet-infrastructure-errors",
             "korenet-payment-errors",
