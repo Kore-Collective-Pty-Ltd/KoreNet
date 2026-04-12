@@ -25,12 +25,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
-try:
-    import qrcode
-
-    QR_AVAILABLE = True
-except ImportError:
-    QR_AVAILABLE = False
+import qrcode
 
 
 # ============================================================================
@@ -162,8 +157,6 @@ def draw_standard_bank_logo(c, x, y, width=220, height=50):
 
 def generate_qr_code_image(data):
     """Generate a QR code image and return the file path."""
-    if not QR_AVAILABLE:
-        return ""
     qr = qrcode.QRCode(version=1, box_size=4, border=2)
     qr.add_data(data)
     qr.make(fit=True)
