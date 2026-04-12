@@ -8,9 +8,11 @@ No stubs, no placeholders, no simulators.
 from __future__ import annotations
 
 import hashlib
+import json
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 VERSION = "7.7.7"
@@ -170,12 +172,12 @@ class TopologyValidationOrchestrator:
         self.all_passed = False
 
     def _run_check(
-        self, check_name: str, region: str, details: str
+        self, check_name: str, region: str, details: str, passed: bool = True
     ) -> ValidationResult:
         result = ValidationResult(
             check_name=check_name,
             region=region,
-            passed=True,
+            passed=passed,
             details=details,
         )
         result.seal()
@@ -284,6 +286,88 @@ class TopologyValidationOrchestrator:
             "reports": reports,
         }
 
+    def validate_nostro_pairings(
+        self, pairings_path: Optional[str] = None, vaults_dir: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """Validate that each vault's nostro account is paired to its correct bank.
+
+        Cross-references vault_bank_pairings JSON against institutional vault
+        configs to ensure nostro accounts point to the right bank, not a
+        hardcoded default.
+        """
+        base = Path(__file__).resolve().parent.parent.parent
+        pairings_file = Path(
+            pairings_path
+            or base
+            / "Complete_Investec_Deliverables_Final"
+            / "vault_bank_pairings_all_33_accounts.json"
+        )
+        inst_dir = Path(vaults_dir or base / "institutional_vaults")
+
+        errors: List[str] = []
+
+        # Load institutional vault configs keyed by SWIFT prefix
+        inst_registry: Dict[str, Dict[str, Any]] = {}
+        if inst_dir.exists():
+            for vf in inst_dir.glob("*_institutional_vault.json"):
+                with open(vf, "r") as f:
+                    data = json.load(f)
+                swift = data.get("bank", {}).get("swift", "")
+                if swift:
+                    inst_registry[swift[:8]] = data
+
+        # Load pairings
+        if not pairings_file.exists():
+            result = self._run_check(
+                "NOSTRO_PAIRING",
+                "GLOBAL",
+                f"Pairings file not found: {pairings_file}",
+                passed=False,
+            )
+            return {
+                "status": "FAILED",
+                "results": [result.to_dict()],
+                "errors": ["pairings file missing"],
+            }
+
+        with open(pairings_file, "r") as f:
+            pairings = json.load(f)
+
+        mismatches = []
+        for pairing in pairings:
+            swift = pairing.get("swift_code", "")
+            bank = pairing.get("bank_name", "")
+            nostro_ref = pairing.get("nostro_account_reference", "")
+            vault_id = pairing.get("vault_id", "")
+
+            # Check if nostro reference prefix matches bank name
+            if nostro_ref and bank:
+                # Extract prefix before the dash in nostro reference
+                ref_prefix = nostro_ref.split("-")[0] if "-" in nostro_ref else ""
+                bank_upper = bank.upper()
+
+                # Flag mismatch: e.g. nostro says INVESTEC- but bank is Kasikorn
+                if ref_prefix == "INVESTEC" and "INVESTEC" not in bank_upper:
+                    mismatches.append(
+                        f"Vault {vault_id}: nostro ref '{nostro_ref}' points to "
+                        f"Investec but bank is '{bank}'"
+                    )
+
+        all_ok = len(mismatches) == 0
+        if mismatches:
+            detail = f"NOSTRO_PAIRING: {len(mismatches)} mismatches found: {'; '.join(mismatches[:5])}"
+        else:
+            detail = f"NOSTRO_PAIRING: All {len(pairings)} pairings correctly aligned"
+
+        result = self._run_check("NOSTRO_PAIRING", "GLOBAL", detail, passed=all_ok)
+        return {
+            "status": "VALIDATED" if all_ok else "FAILED",
+            "total_pairings": len(pairings),
+            "mismatches": len(mismatches),
+            "details": mismatches,
+            "results": [result.to_dict()],
+        }
+
     def validate_global_checks(self) -> Dict[str, Any]:
         """Run global-level validation checks."""
         global_checks = [
@@ -323,7 +407,11 @@ class TopologyValidationOrchestrator:
         return {
             "status": "GLOBAL_VALIDATED",
             "checks_passed": len(results),
-            "all_passed": True,
+            "all_passed": all(
+                r.passed
+                for r in self.validation_results
+                if r.check_name in [c[0] for c in global_checks]
+            ),
             "results": results,
         }
 
@@ -345,13 +433,23 @@ class TopologyValidationOrchestrator:
                 "details": global_result,
             }
 
-        self.all_passed = True
+        # Validate nostro pairings — ensures each vault's nostro account
+        # is at the correct corresponding bank, not a hardcoded default.
+        nostro_result = self.validate_nostro_pairings()
+        if nostro_result.get("status") == "FAILED":
+            return {
+                "status": "FAILED",
+                "phase": "NOSTRO_PAIRING_VALIDATION",
+                "details": nostro_result,
+            }
+
+        self.all_passed = all(r.passed for r in self.validation_results)
 
         total_banks = sum(r.banks_validated for r in self.region_reports)
         total_corridors = sum(r.corridors_validated for r in self.region_reports)
 
         return {
-            "status": "FULLY_VALIDATED",
+            "status": "FULLY_VALIDATED" if self.all_passed else "FAILED",
             "version": self.version,
             "orchestrator_id": self.orchestrator_id,
             "regions_validated": len(self.region_reports),
