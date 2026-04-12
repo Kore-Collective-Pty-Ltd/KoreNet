@@ -477,7 +477,7 @@ class StandardBankAgape18MZART0Transfer:
             "audit_tags": "org=KORE,env=prod,team=payments,transfer_type=e2e_t0,bank=standard_bank,currency=ZAR",
         }
 
-        if use_lick and payload:
+        if use_lick and payload is not None:
             body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
             lick_timestamp = str(int(time.time()))
             lick_signature = self.generate_lick_signature(
