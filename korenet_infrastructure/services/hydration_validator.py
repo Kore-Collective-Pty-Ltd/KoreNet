@@ -362,11 +362,9 @@ class HydrationValidator:
                     )
                     return HydrationStatus.PARTIAL
 
-        # Check for data field being null or empty dict
+        # Check for data field being null or empty dict/list
         data_field = body.get("data")
-        if data_field is not None and (
-            data_field == {} or data_field == [] or data_field is None
-        ):
+        if data_field is not None and (data_field == {} or data_field == []):
             self.report.errors.append(
                 f"{system}: reports FULLY_HYDRATED but data field is empty"
             )
