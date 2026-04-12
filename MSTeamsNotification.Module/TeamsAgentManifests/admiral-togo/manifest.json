@@ -141,7 +141,7 @@
         },
         {
           "name": "ChatMessage.Read.Chat",
-          "type": "Application"
+          "type": "Delegated"
         }
       ]
     }
