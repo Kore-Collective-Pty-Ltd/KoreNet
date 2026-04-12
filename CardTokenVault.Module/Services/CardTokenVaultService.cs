@@ -197,8 +197,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         if (card == null) return false;
 
         card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "SUSPEND", reason, timestamp = DateTime.UtcNow });
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
