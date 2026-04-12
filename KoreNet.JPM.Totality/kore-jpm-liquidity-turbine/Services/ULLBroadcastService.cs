@@ -45,7 +45,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastLiquidityEventAsync(LiquidityEvent liquidityEvent, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var broadcastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Broadcasting liquidity event {BroadcastId}: {EventType} for {AccountId}",
                 broadcastId, liquidityEvent.EventType, liquidityEvent.AccountId);
 
@@ -112,7 +112,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLBroadcastResult> BroadcastToAllNodesAsync(ULLMessage message, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var broadcastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Broadcasting message {BroadcastId} to all ULL nodes", broadcastId);
 
             try
@@ -156,7 +156,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLSyncResult> SyncWithULLAsync(string nodeId, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var syncId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Syncing node {NodeId} with ULL, sync ID {SyncId}", nodeId, syncId);
 
             try
@@ -166,7 +166,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 var lastSyncKey = $"ull:node:{nodeId}:lastSync";
                 var lastSyncJson = await db.StringGetAsync(lastSyncKey);
                 var lastSync = lastSyncJson.HasValue 
-                    ? JsonSerializer.Deserialize<DateTime>(lastSyncJson!) 
+                    ? JsonSerializer.Deserialize<DateTime>((string)lastSyncJson!) 
                     : DateTime.MinValue;
 
                 var pendingMessages = await db.ListRangeAsync($"ull:node:{nodeId}:messages");
@@ -258,7 +258,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<ULLNodeResult> RegisterNodeAsync(ULLNodeRegistration registration, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var nodeId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Registering ULL node {NodeId}", nodeId);
 
             try
@@ -319,7 +319,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                     var nodeJson = await db.StringGetAsync($"ull:node:{nodeId}");
                     if (nodeJson.HasValue)
                     {
-                        var node = JsonSerializer.Deserialize<ULLNode>(nodeJson!);
+                        var node = JsonSerializer.Deserialize<ULLNode>((string)nodeJson!);
                         if (node != null && node.Status == NodeStatus.Active)
                         {
                             nodes.Add(node);
