@@ -56,7 +56,7 @@ namespace KoreCard.Module.Services
 
                 if (request.UpdatedSince.HasValue)
                 {
-                    query = query.Where(c => c.LastModified >= request.UpdatedSince.Value);
+                    query = query.Where(c => c.UpdatedAt >= request.UpdatedSince.Value);
                 }
 
                 var cardsToProcess = await query
@@ -113,18 +113,16 @@ namespace KoreCard.Module.Services
                         {
                             detail.ActionsPerformed.Add($"MULTIPLE_PAIRINGS_DETECTED:{existingPairings.Count}");
 
-                            var activePairings = existingPairings.Where(p => p.PairingStatus == "ACTIVE").ToList();
+                            var activePairings = existingPairings.Where(p => p.Status == "ACTIVE").ToList();
                             if (activePairings.Count > 1)
                             {
                                 if (!request.DryRun)
                                 {
-                                    var primaryPairing = activePairings.OrderByDescending(p => p.PairedAt).First();
+                                    var primaryPairing = activePairings.OrderByDescending(p => p.CreatedAt).First();
                                     foreach (var duplicatePairing in activePairings.Where(p => p.Id != primaryPairing.Id))
                                     {
-                                        duplicatePairing.PairingStatus = "DISSOLVED";
-                                        duplicatePairing.DissolvedAt = DateTime.UtcNow;
-                                        duplicatePairing.DissolutionReason = "Duplicate pairing removed during global resync";
-                                        duplicatePairing.AuditTrail += $"\nDissolved during global resync at {DateTime.UtcNow}";
+                                        duplicatePairing.Status = "DISSOLVED";
+                                        duplicatePairing.UpdatedAt = DateTime.UtcNow;
                                         detail.ActionsPerformed.Add($"DISSOLVED_DUPLICATE:{duplicatePairing.Id}");
                                     }
                                     result.PairingsNormalized++;
@@ -138,14 +136,14 @@ namespace KoreCard.Module.Services
                         else
                         {
                             var pairing = existingPairings.First();
-                            if (pairing.PairingStatus != "ACTIVE")
+                            if (pairing.Status != "ACTIVE")
                             {
-                                detail.ActionsPerformed.Add($"INACTIVE_PAIRING:{pairing.PairingStatus}");
+                                detail.ActionsPerformed.Add($"INACTIVE_PAIRING:{pairing.Status}");
 
-                                if (!request.DryRun && card.IsActive)
+                                if (!request.DryRun && card.Status == "ACTIVE")
                                 {
-                                    pairing.PairingStatus = "ACTIVE";
-                                    pairing.AuditTrail += $"\nReactivated during global resync at {DateTime.UtcNow}";
+                                    pairing.Status = "ACTIVE";
+                                    pairing.UpdatedAt = DateTime.UtcNow;
                                     detail.ActionsPerformed.Add("REACTIVATED_PAIRING");
                                     result.PairingsReactivated++;
                                 }
