@@ -223,9 +223,6 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
             # Base64-encoded PFX — decode and extract key with openssl
             pfx_tmp = cert_dir / "_tmp.pfx"
             pfx_tmp.write_bytes(base64.b64decode(secret_value))
-            pfx_password = os.getenv("TLS_PFX_PASSWORD", "")
-            if not pfx_password:
-                pfx_password = _fetch_secret(_build_kv_client(), "PFX-PASSWORD")
             try:
                 extract = subprocess.run(
                     [
@@ -244,7 +241,10 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
                     text=True,
                 )
                 if extract.returncode != 0:
-                    # Retry with configured password
+                    # Empty password failed — fetch real password then retry
+                    pfx_password = os.getenv("TLS_PFX_PASSWORD", "")
+                    if not pfx_password:
+                        pfx_password = _fetch_secret(_build_kv_client(), "PFX-PASSWORD")
                     subprocess.run(
                         [
                             "openssl",
