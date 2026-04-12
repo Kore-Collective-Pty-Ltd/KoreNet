@@ -1,7 +1,7 @@
 global:
   namespace: "korenet"
-  tlsSecretName: "korenetcloud"
-  tlsVipSecretName: "korenetvip"
+  tlsSecretName: "wildcardcloudcert"
+  tlsVipSecretName: "wildcardvipcert"
 
 ingress-nginx:
   enabled: true
