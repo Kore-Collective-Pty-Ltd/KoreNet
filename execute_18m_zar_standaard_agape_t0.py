@@ -1029,98 +1029,124 @@ class StandardBankAgape18MZART0Transfer:
         }
 
         # --- 1. Post-payment report (V1 compatibility, query params) ----------
-        logger.info("  Retrieving post-payment report via V1 escrow endpoint...")
-        ppr_payload = {}  # body not used; uetr/pid go in query string
-        ppr_headers = self.get_authenticated_headers(ppr_payload)
-        ppr_body = json.dumps(ppr_payload, separators=(",", ":"), sort_keys=True)
-        ppr_response = requests.post(
-            f"{API_BASE_URL}/v1/escrow/postpaymentreport",
-            data=ppr_body,
-            headers=ppr_headers,
-            params={"uetr": self.uetr, "pid": self.kore_id},
-            timeout=TIMEOUT,
-            verify=False,
-        )
-        if ppr_response.status_code in [200, 201, 202]:
-            ppr_result = ppr_response.json()
-            retrieval_results["post_payment_report"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
-            self.bank_issued_documents["post_payment_report"] = ppr_result
-            logger.info(
-                f"  Post-payment report retrieved: {ppr_result.get('reportPath', 'N/A')}"
+        try:
+            logger.info("  Retrieving post-payment report via V1 escrow endpoint...")
+            ppr_payload = {}  # body not used; uetr/pid go in query string
+            ppr_headers = self.get_authenticated_headers(ppr_payload)
+            ppr_body = json.dumps(ppr_payload, separators=(",", ":"), sort_keys=True)
+            ppr_response = requests.post(
+                f"{API_BASE_URL}/v1/escrow/postpaymentreport",
+                data=ppr_body,
+                headers=ppr_headers,
+                params={"uetr": self.uetr, "pid": self.kore_id},
+                timeout=TIMEOUT,
+                verify=False,
             )
-            logger.info(
-                f"  Components: {len(ppr_result.get('components', []))} document types"
-            )
-        else:
-            raise RuntimeError(
-                f"Post-payment report API returned {ppr_response.status_code}: {ppr_response.text[:500]}"
-            )
+            if ppr_response.status_code in [200, 201, 202]:
+                ppr_result = ppr_response.json()
+                retrieval_results["post_payment_report"] = "RETRIEVED"
+                retrieval_results["retrieved_count"] += 1
+                self.bank_issued_documents["post_payment_report"] = ppr_result
+                logger.info(
+                    f"  Post-payment report retrieved: {ppr_result.get('reportPath', 'N/A')}"
+                )
+                logger.info(
+                    f"  Components: {len(ppr_result.get('components', []))} document types"
+                )
+            else:
+                retrieval_results["post_payment_report"] = (
+                    f"FAILED: HTTP {ppr_response.status_code}"
+                )
+                logger.warning(
+                    f"  Post-payment report API returned {ppr_response.status_code}: "
+                    f"{ppr_response.text[:500]}"
+                )
+        except Exception as exc:
+            retrieval_results["post_payment_report"] = f"UNAVAILABLE: {exc}"
+            logger.warning(f"  Post-payment report unavailable: {exc}")
 
         # --- 2. LICK attestation (PostPaymentReport controller) ---------------
-        logger.info("  Retrieving LICK attestation...")
-        lick_payload = {
-            "uetr": self.uetr,
-            "koreId": self.kore_id,
-            "transactionId": self.transaction_id,
-        }
-        lick_headers = self.get_authenticated_headers(lick_payload)
-        lick_body = json.dumps(lick_payload, separators=(",", ":"), sort_keys=True)
-        lick_response = requests.post(
-            f"{API_BASE_URL}/postpaymentreport/lick/authenticate",
-            data=lick_body,
-            headers=lick_headers,
-            timeout=TIMEOUT,
-            verify=False,
-        )
-        if lick_response.status_code in [200, 201, 202]:
-            lick_result = lick_response.json()
-            retrieval_results["lick_attestation"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
-            self.bank_issued_documents["lick_attestation"] = lick_result
-            logger.info(
-                f"  LICK attestation: authenticated={lick_result.get('authenticated')}, "
-                f"variants={lick_result.get('variants')}"
+        try:
+            logger.info("  Retrieving LICK attestation...")
+            lick_payload = {
+                "uetr": self.uetr,
+                "koreId": self.kore_id,
+                "transactionId": self.transaction_id,
+            }
+            lick_headers = self.get_authenticated_headers(lick_payload)
+            lick_body = json.dumps(lick_payload, separators=(",", ":"), sort_keys=True)
+            lick_response = requests.post(
+                f"{API_BASE_URL}/postpaymentreport/lick/authenticate",
+                data=lick_body,
+                headers=lick_headers,
+                timeout=TIMEOUT,
+                verify=False,
             )
-        else:
-            raise RuntimeError(
-                f"LICK attestation API returned {lick_response.status_code}: {lick_response.text[:500]}"
-            )
+            if lick_response.status_code in [200, 201, 202]:
+                lick_result = lick_response.json()
+                retrieval_results["lick_attestation"] = "RETRIEVED"
+                retrieval_results["retrieved_count"] += 1
+                self.bank_issued_documents["lick_attestation"] = lick_result
+                logger.info(
+                    f"  LICK attestation: authenticated={lick_result.get('authenticated')}, "
+                    f"variants={lick_result.get('variants')}"
+                )
+            else:
+                retrieval_results["lick_attestation"] = (
+                    f"FAILED: HTTP {lick_response.status_code}"
+                )
+                logger.warning(
+                    f"  LICK attestation API returned {lick_response.status_code}: "
+                    f"{lick_response.text[:500]}"
+                )
+        except Exception as exc:
+            retrieval_results["lick_attestation"] = f"UNAVAILABLE: {exc}"
+            logger.warning(f"  LICK attestation unavailable: {exc}")
 
         # --- 3. UV visibility attestation (PostPaymentReport controller) ------
-        logger.info("  Retrieving UV visibility attestation...")
-        uv_payload = {
-            "uetr": self.uetr,
-            "koreId": self.kore_id,
-            "transactionId": self.transaction_id,
-        }
-        uv_headers = self.get_authenticated_headers(uv_payload)
-        uv_body = json.dumps(uv_payload, separators=(",", ":"), sort_keys=True)
-        uv_response = requests.post(
-            f"{API_BASE_URL}/postpaymentreport/uv/visibility",
-            data=uv_body,
-            headers=uv_headers,
-            timeout=TIMEOUT,
-            verify=False,
-        )
-        if uv_response.status_code in [200, 201, 202]:
-            uv_result = uv_response.json()
-            retrieval_results["uv_visibility"] = "RETRIEVED"
-            retrieval_results["retrieved_count"] += 1
-            self.bank_issued_documents["uv_visibility"] = uv_result
-            logger.info(
-                f"  UV visibility: visible={uv_result.get('visible')}, "
-                f"apoState={uv_result.get('apoState')}, "
-                f"pipeline={uv_result.get('pipeline')}"
+        try:
+            logger.info("  Retrieving UV visibility attestation...")
+            uv_payload = {
+                "uetr": self.uetr,
+                "koreId": self.kore_id,
+                "transactionId": self.transaction_id,
+            }
+            uv_headers = self.get_authenticated_headers(uv_payload)
+            uv_body = json.dumps(uv_payload, separators=(",", ":"), sort_keys=True)
+            uv_response = requests.post(
+                f"{API_BASE_URL}/postpaymentreport/uv/visibility",
+                data=uv_body,
+                headers=uv_headers,
+                timeout=TIMEOUT,
+                verify=False,
             )
-        else:
-            raise RuntimeError(
-                f"UV visibility API returned {uv_response.status_code}: {uv_response.text[:500]}"
-            )
+            if uv_response.status_code in [200, 201, 202]:
+                uv_result = uv_response.json()
+                retrieval_results["uv_visibility"] = "RETRIEVED"
+                retrieval_results["retrieved_count"] += 1
+                self.bank_issued_documents["uv_visibility"] = uv_result
+                logger.info(
+                    f"  UV visibility: visible={uv_result.get('visible')}, "
+                    f"apoState={uv_result.get('apoState')}, "
+                    f"pipeline={uv_result.get('pipeline')}"
+                )
+            else:
+                retrieval_results["uv_visibility"] = (
+                    f"FAILED: HTTP {uv_response.status_code}"
+                )
+                logger.warning(
+                    f"  UV visibility API returned {uv_response.status_code}: "
+                    f"{uv_response.text[:500]}"
+                )
+        except Exception as exc:
+            retrieval_results["uv_visibility"] = f"UNAVAILABLE: {exc}"
+            logger.warning(f"  UV visibility unavailable: {exc}")
 
         retrieved = retrieval_results["retrieved_count"]
         attempted = retrieval_results["attempted_count"]
-        self.bank_issued_documents["retrieval_status"] = "completed"
+        self.bank_issued_documents["retrieval_status"] = (
+            "completed" if retrieved == attempted else "partial"
+        )
 
         # Log summary
         logger.info("")
@@ -1137,15 +1163,16 @@ class StandardBankAgape18MZART0Transfer:
         ]
 
         for doc_name, status in doc_types:
-            tag = "[PASS]" if status == "RETRIEVED" else "[FAIL]"
+            tag = "[PASS]" if status == "RETRIEVED" else "[WARN]"
             logger.info(f"  {tag} {doc_name}: {status}")
 
         self.results["bank_issued_documents"] = retrieval_results
 
+        step_status = "completed" if retrieved == attempted else "partial"
         self.results["steps"].append(
             {
                 "step": "retrieve_bank_issued_documents",
-                "status": "completed",
+                "status": step_status,
                 "documents_retrieved": retrieved,
                 "documents_attempted": attempted,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1864,6 +1891,11 @@ class StandardBankAgape18MZART0Transfer:
                         "KoreLedger", "MasterVault", "KoreSettlement",
                         "KoreRouter", "KorePulse", "KoreGuard", "ULL",
                     ],
+                    "uetr": self.uetr,
+                    "ten": self.ten,
+                    "koreId": self.kore_id,
+                    "transactionId": self.transaction_id,
+                    "transferId": self.transaction_id,
                 }
                 ledger_body = json.dumps(ledger_payload, separators=(",", ":"), sort_keys=True)
                 ledger_headers = self.get_authenticated_headers(ledger_payload)
