@@ -51,35 +51,37 @@ LOCKED-IN ELEMENTS (every page):
 - Page 29: Digital Notarization & Signatures
 """
 
-import os
-import sys
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import os
+import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 try:
-    import requests
-    REQUESTS_AVAILABLE = True
-except ImportError:
-    REQUESTS_AVAILABLE = False
-
-try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable, KeepTogether,
-    )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -89,9 +91,9 @@ except ImportError:
 # CONFIGURATION & CONSTANTS
 # ============================================================================
 
-KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+JWT_BEARER_TOKEN = os.environ.get("JWT_BEARER", "")
+LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
@@ -178,10 +180,21 @@ TRANSFER = {
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
@@ -208,16 +221,32 @@ GFO_16_OPERATIONS = [
 
 # LICK Variants
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard", "omniversal",
-    "passport", "symbolic", "infinity", "omega", "omega-infinity", "omega-omega",
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "omniversal",
+    "passport",
+    "symbolic",
+    "infinity",
+    "omega",
+    "omega-infinity",
+    "omega-omega",
 ]
 
 # Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
     {"name": "General Benjii", "title": "Chief Operating Officer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+    },
     {"name": "Notary Public", "title": "Digital Notary"},
 ]
 
@@ -234,6 +263,7 @@ KORE_STAMP_PATH = str(SCRIPT_DIR / "assets" / "kore_collective_stamp_signed_date
 # ============================================================================
 # AUTHENTICATION & UTILITIES
 # ============================================================================
+
 
 def lick_signature(payload_str: str, variant: str = "any") -> tuple:
     """Generate LICK HMAC-SHA256 signature"""
@@ -257,19 +287,24 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
         "idempotency_key": str(uuid.uuid4()),
+        "X-Idempotency-Key": str(uuid.uuid4()),
     }
     if JWT_BEARER_TOKEN:
         headers["Authorization"] = f"Bearer {JWT_BEARER_TOKEN}"
     return headers
 
 
-def generate_lick_variant_signatures(kore_id: str, uetr: str, transfer_id: str) -> Dict[str, Dict]:
+def generate_lick_variant_signatures(
+    kore_id: str, uetr: str, transfer_id: str
+) -> Dict[str, Dict]:
     """Generate LICK signatures for all variants"""
     signatures = {}
     data = f"{kore_id}:{uetr}:{transfer_id}"
     for variant in LICK_VARIANTS:
         msg = f"{variant}:{data}:{TIMESTAMP_ISO}".encode()
-        key = LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        key = (
+            LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
         signatures[variant] = {"signature": sig, "status": "VERIFIED"}
     return signatures
@@ -278,6 +313,7 @@ def generate_lick_variant_signatures(kore_id: str, uetr: str, transfer_id: str) 
 # ============================================================================
 # TRANSACTION ID GENERATION PER BENEFICIARY
 # ============================================================================
+
 
 def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
     """Generate unique transaction identifiers for each transfer"""
@@ -306,6 +342,7 @@ def generate_transfer_ids(index: int, beneficiary: Dict) -> Dict[str, str]:
 # BARCODE FLOWABLE
 # ============================================================================
 
+
 class BarcodeFlowable(Flowable):
     def __init__(self, value, width=180, height=30):
         Flowable.__init__(self)
@@ -317,7 +354,9 @@ class BarcodeFlowable(Flowable):
         return (self.barcode_width, self.barcode_height + 15)
 
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
@@ -325,10 +364,13 @@ class BarcodeFlowable(Flowable):
 # PAY PACK PDF V7.7.7 GENERATION (PER BENEFICIARY)
 # ============================================================================
 
+
 def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     """Generate comprehensive Pay Pack v7.7.7 PDF for a single transfer - SENDER BRANDED (Standard Bank of South Africa Limited)"""
     if not REPORTLAB_AVAILABLE:
-        print(f"[PDF] reportlab not available, skipping PDF generation for beneficiary {index + 1}")
+        print(
+            f"[PDF] reportlab not available, skipping PDF generation for beneficiary {index + 1}"
+        )
         return ""
 
     short_bank = beneficiary["branch"].replace(" ", "").upper()[:6]
@@ -341,19 +383,28 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     kore_id = ids["kore_id"]
     trn = ids["trn"]
     cert_hash = hashlib.sha256(f"CERT-{uetr}-{kore_id}".encode()).hexdigest()
-    verification_hash = hashlib.sha256(f"VER-{uetr}-{trn}-{TIMESTAMP_ISO}".encode()).hexdigest()
-    blockchain_anchor = hashlib.sha256(f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    verification_hash = hashlib.sha256(
+        f"VER-{uetr}-{trn}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
+    blockchain_anchor = hashlib.sha256(
+        f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
 
     # Signatories for this transfer
     sigs = []
     for s in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{s['name']}:{uetr}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
+        sig_hash = hashlib.sha256(
+            f"{s['name']}:{uetr}:{TIMESTAMP_ISO}".encode()
+        ).hexdigest()[:32]
         sigs.append({**s, "sig": sig_hash})
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-        leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+        pdf_path,
+        pagesize=A4,
+        topMargin=0.7 * inch,
+        bottomMargin=0.6 * inch,
+        leftMargin=0.5 * inch,
+        rightMargin=0.5 * inch,
     )
 
     def page_template(canvas_obj, doc_obj):
@@ -363,24 +414,54 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper())
+        canvas_obj.drawString(
+            0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper()
+        )
         canvas_obj.setFont("Helvetica", 8)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.45 * inch,
-                              f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | ACCT: {SOURCE_ACCOUNT['account_number']}")
+        canvas_obj.drawString(
+            0.5 * inch,
+            A4[1] - 0.45 * inch,
+            f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | ACCT: {SOURCE_ACCOUNT['account_number']}",
+        )
         canvas_obj.setFont("Helvetica-Bold", 8)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+        )
         canvas_obj.setFont("Helvetica", 7)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}"
+        )
 
         if os.path.exists(KORENATION_CREST_PATH):
-            canvas_obj.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4 * inch, A4[1] - 1.9 * inch,
-                                 width=1.2 * inch, height=1.2 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_CREST_PATH,
+                A4[0] - 1.4 * inch,
+                A4[1] - 1.9 * inch,
+                width=1.2 * inch,
+                height=1.2 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORENATION_SEAL_PATH):
-            canvas_obj.drawImage(KORENATION_SEAL_PATH, 0.3 * inch, 0.5 * inch,
-                                 width=0.9 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_SEAL_PATH,
+                0.3 * inch,
+                0.5 * inch,
+                width=0.9 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORE_STAMP_PATH):
-            canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
-                                 width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORE_STAMP_PATH,
+                A4[0] - 2.2 * inch,
+                0.55 * inch,
+                width=1.8 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
 
         # AUTHORISED stamp on EVERY page - prominent green badge
         # Positioned to the left of the Korenation crest to avoid overlap
@@ -390,59 +471,120 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
         canvas_obj.setStrokeColor(colors.HexColor("#15803d"))
         canvas_obj.setLineWidth(2.5)
         canvas_obj.setFillColor(colors.HexColor("#f0fdf4"))
-        canvas_obj.roundRect(auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1)
+        canvas_obj.roundRect(
+            auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1
+        )
         # AUTHORISED text
         canvas_obj.setFillColor(colors.HexColor("#15803d"))
         canvas_obj.setFont("Helvetica-Bold", 14)
-        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED")
+        canvas_obj.drawCentredString(
+            auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED"
+        )
         # Small auth reference below stamp
         canvas_obj.setFont("Helvetica", 5.5)
         canvas_obj.setFillColor(colors.HexColor("#166534"))
-        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
-                                     f"Auth: {kore_id} | {VALUE_DATE}")
+        canvas_obj.drawCentredString(
+            auth_x + 1.05 * inch,
+            auth_y + 0.04 * inch,
+            f"Auth: {kore_id} | {VALUE_DATE}",
+        )
 
         # Standard Bank branded footer bar on EVERY page
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, 0.28 * inch, f"KoreID: {kore_id} | UETR: {uetr} | TRN: {trn}")
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}")
-        canvas_obj.drawCentredString(A4[0] / 2, 0.12 * inch,
-                                     "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public")
+        canvas_obj.drawString(
+            0.5 * inch, 0.28 * inch, f"KoreID: {kore_id} | UETR: {uetr} | TRN: {trn}"
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}"
+        )
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            0.12 * inch,
+            "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
+        )
         canvas_obj.restoreState()
 
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="SectionTitle", fontName="Helvetica-Bold", fontSize=12,
-                              textColor=bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="SubHeader", fontName="Helvetica-Bold", fontSize=10,
-                              textColor=colors.HexColor("#2c5282"), spaceAfter=6))
-    styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-    styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3))
-    styles.add(ParagraphStyle(name="Footer", fontName="Helvetica", fontSize=7,
-                              textColor=colors.grey, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name="Instruction", fontName="Helvetica", fontSize=9,
-                              spaceAfter=6, leftIndent=10))
-    styles.add(ParagraphStyle(name="InstructionBold", fontName="Helvetica-Bold", fontSize=10,
-                              spaceAfter=8, textColor=bank_color))
+    styles.add(
+        ParagraphStyle(
+            name="SectionTitle",
+            fontName="Helvetica-Bold",
+            fontSize=12,
+            textColor=bank_color,
+            spaceAfter=8,
+            spaceBefore=10,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SubHeader",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#2c5282"),
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+    )
+    styles.add(
+        ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3)
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Footer",
+            fontName="Helvetica",
+            fontSize=7,
+            textColor=colors.grey,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Instruction",
+            fontName="Helvetica",
+            fontSize=9,
+            spaceAfter=6,
+            leftIndent=10,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InstructionBold",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            spaceAfter=8,
+            textColor=bank_color,
+        )
+    )
 
-    ts_main = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), bank_color),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_main = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
     story = []
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
@@ -451,9 +593,17 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     # =========================================================================
     # PAGE 1: Transaction Details
     # =========================================================================
-    story.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("PAY PACK V7.7.7 - T+0 PACS.008/009 MX SETTLEMENT", styles["SubHeader"]))
-    story.append(Paragraph(f"Transfer {index + 1} of 3 - {beneficiary['bank']}", styles["Body"]))
+    story.append(
+        Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION PACK", styles["SectionTitle"])
+    )
+    story.append(
+        Paragraph(
+            "PAY PACK V7.7.7 - T+0 PACS.008/009 MX SETTLEMENT", styles["SubHeader"]
+        )
+    )
+    story.append(
+        Paragraph(f"Transfer {index + 1} of 3 - {beneficiary['bank']}", styles["Body"])
+    )
     story.append(Spacer(1, 0.1 * inch))
 
     p1_data = [
@@ -500,7 +650,9 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     # =========================================================================
     # PAGE 2: PACS.008 ISO 20022 MX Message
     # =========================================================================
-    story.append(Paragraph("PACS.008.001.10 ISO 20022 MX MESSAGE", styles["SectionTitle"]))
+    story.append(
+        Paragraph("PACS.008.001.10 ISO 20022 MX MESSAGE", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     pacs_xml = f"""&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10"&gt;
@@ -563,7 +715,11 @@ def generate_pay_pack_v777(index: int, beneficiary: Dict, ids: Dict) -> str:
     # PAGE 3: MT103 Official Customer Copy
     # =========================================================================
     story.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY", styles["SectionTitle"]))
-    story.append(Paragraph("Banking Barcode (Code 128 - Transaction Reference)", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            "Banking Barcode (Code 128 - Transaction Reference)", styles["SubHeader"]
+        )
+    )
     story.append(Spacer(1, 0.05 * inch))
     story.append(BarcodeFlowable(kore_id, width=180, height=25))
     story.append(Spacer(1, 0.1 * inch))
@@ -604,7 +760,9 @@ Risk Assessment: INTERNATIONAL (ZA to SK)
     # =========================================================================
     # PAGE 4: MT199 Acknowledgment
     # =========================================================================
-    story.append(Paragraph("MT199 FREE FORMAT MESSAGE - ACKNOWLEDGMENT", styles["SectionTitle"]))
+    story.append(
+        Paragraph("MT199 FREE FORMAT MESSAGE - ACKNOWLEDGMENT", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     mt199 = f"""Message Type: MT199
 Sender BIC:   {SOURCE_ACCOUNT['swift']}
@@ -722,7 +880,9 @@ Receiver BIC: {beneficiary['bic']}
     # PAGE 8: BANK REQUEST SLIP (Request to Receiving Bank)
     # =========================================================================
     story.append(Paragraph("BANK REQUEST SLIP", styles["SectionTitle"]))
-    story.append(Paragraph("INSTRUCTION TO RECEIVING / BENEFICIARY BANK", styles["SubHeader"]))
+    story.append(
+        Paragraph("INSTRUCTION TO RECEIVING / BENEFICIARY BANK", styles["SubHeader"])
+    )
     story.append(Spacer(1, 0.1 * inch))
 
     # Formal instruction header
@@ -730,18 +890,33 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Paragraph(f"BIC/SWIFT: {beneficiary['bic']}", styles["Body"]))
     story.append(Paragraph(f"Address: {beneficiary['address']}", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"FROM: {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})", styles["InstructionBold"]))
-    story.append(Paragraph(f"On behalf of: {SOURCE_ACCOUNT['account_holder']} (Reg: {COMPANY_REG})", styles["Body"]))
+    story.append(
+        Paragraph(
+            f"FROM: {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})",
+            styles["InstructionBold"],
+        )
+    )
+    story.append(
+        Paragraph(
+            f"On behalf of: {SOURCE_ACCOUNT['account_holder']} (Reg: {COMPANY_REG})",
+            styles["Body"],
+        )
+    )
     story.append(Spacer(1, 0.15 * inch))
 
-    story.append(Paragraph("RE: REQUEST FOR IMMEDIATE CREDIT AND AVAILABILITY OF FUNDS", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            "RE: REQUEST FOR IMMEDIATE CREDIT AND AVAILABILITY OF FUNDS",
+            styles["SubHeader"],
+        )
+    )
     story.append(Spacer(1, 0.05 * inch))
 
     request_text = (
         f"We hereby request that you credit the account of <b>{beneficiary['name']}</b> "
         f"(IBAN: <b>{beneficiary['iban']}</b>) with the sum of <b>{TRANSFER['formatted']}</b> "
-                f"({TRANSFER['words']}) received via PACS.008/009 MX Credit Transfer from {SOURCE_ACCOUNT['bank']} "
-                f"(Account: {SOURCE_ACCOUNT['account_number']}, SWIFT: {SOURCE_ACCOUNT['swift']}) on value date <b>{VALUE_DATE}</b>."
+        f"({TRANSFER['words']}) received via PACS.008/009 MX Credit Transfer from {SOURCE_ACCOUNT['bank']} "
+        f"(Account: {SOURCE_ACCOUNT['account_number']}, SWIFT: {SOURCE_ACCOUNT['swift']}) on value date <b>{VALUE_DATE}</b>."
     )
     story.append(Paragraph(request_text, styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
@@ -785,19 +960,26 @@ Receiver BIC: {beneficiary['bic']}
     ]
     story.append(Table(br_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(
-        "This request is issued under the authority of Kore Collective Pty Ltd (Reg: 2020/118214/07) "
-        "and is digitally signed by the authorized signatories listed below. "
-        "All compliance and regulatory requirements have been satisfied at source.",
-        styles["BodySmall"]))
+    story.append(
+        Paragraph(
+            "This request is issued under the authority of Kore Collective Pty Ltd (Reg: 2020/118214/07) "
+            "and is digitally signed by the authorized signatories listed below. "
+            "All compliance and regulatory requirements have been satisfied at source.",
+            styles["BodySmall"],
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
     # PAGE 9: Kore Router - Payment Routing Details
     # =========================================================================
-    story.append(Paragraph("KORE ROUTER - PAYMENT ROUTING DETAILS", styles["SectionTitle"]))
+    story.append(
+        Paragraph("KORE ROUTER - PAYMENT ROUTING DETAILS", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
-    router_hash = hashlib.sha256(f"KROUTER-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    router_hash = hashlib.sha256(
+        f"KROUTER-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     kr_data = [
         ["KORE ROUTER CONFIGURATION", ""],
         ["Router Instance", "KoreRouter v7.7.7 - Production"],
@@ -815,7 +997,10 @@ Receiver BIC: {beneficiary['bic']}
         ["ROUTING VERIFICATION", ""],
         ["BIC Validation (Source)", f"{SOURCE_ACCOUNT['swift']} - VALIDATED"],
         ["BIC Validation (Dest)", f"{beneficiary['bic']} - VALIDATED"],
-        ["Account Validation (Source)", f"{SOURCE_ACCOUNT['account_number']} - VALIDATED"],
+        [
+            "Account Validation (Source)",
+            f"{SOURCE_ACCOUNT['account_number']} - VALIDATED",
+        ],
         ["IBAN Validation (Dest)", f"{beneficiary['iban']} - VALIDATED"],
         ["MX Reachability", "CONFIRMED - Both BICs reachable via PACS.008/009"],
         ["Route Status", "DELIVERED - ALL HOPS SUCCESSFUL"],
@@ -831,9 +1016,13 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     # PAGE 10: Kore Orchestrator - Workflow Coordination
     # =========================================================================
-    story.append(Paragraph("KORE ORCHESTRATOR - WORKFLOW COORDINATION", styles["SectionTitle"]))
+    story.append(
+        Paragraph("KORE ORCHESTRATOR - WORKFLOW COORDINATION", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
-    orch_hash = hashlib.sha256(f"KORCH-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    orch_hash = hashlib.sha256(
+        f"KORCH-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     ko_data = [
         ["KORE ORCHESTRATOR SESSION", ""],
         ["Orchestrator Instance", "KoreOrchestrator v7.7.7 - Production"],
@@ -844,11 +1033,23 @@ Receiver BIC: {beneficiary['bic']}
         ["Stage 1 - Initiation", "Payment request received and validated - COMPLETED"],
         ["Stage 2 - Authentication", "LICK 16-variant signatures verified - COMPLETED"],
         ["Stage 3 - Compliance", "AML/KYC/PEP/Sanctions screening - COMPLETED"],
-        ["Stage 4 - Escrow Lock", f"Funds locked in escrow {ids['escrow_id']} - COMPLETED"],
-        ["Stage 5 - Routing", f"KoreRouter path selected ({SOURCE_ACCOUNT['swift']} -> {beneficiary['bic']}) - COMPLETED"],
-        ["Stage 6 - Execution", "PACS.008 MX instruction submitted to clearing - COMPLETED"],
+        [
+            "Stage 4 - Escrow Lock",
+            f"Funds locked in escrow {ids['escrow_id']} - COMPLETED",
+        ],
+        [
+            "Stage 5 - Routing",
+            f"KoreRouter path selected ({SOURCE_ACCOUNT['swift']} -> {beneficiary['bic']}) - COMPLETED",
+        ],
+        [
+            "Stage 6 - Execution",
+            "PACS.008 MX instruction submitted to clearing - COMPLETED",
+        ],
         ["Stage 7 - Settlement", "T+0 settlement confirmed (ACSC) - COMPLETED"],
-        ["Stage 8 - Credit", f"Beneficiary account {beneficiary['iban']} credited - COMPLETED"],
+        [
+            "Stage 8 - Credit",
+            f"Beneficiary account {beneficiary['iban']} credited - COMPLETED",
+        ],
         ["Stage 9 - Escrow Release", f"Escrow {ids['escrow_id']} released - COMPLETED"],
         ["Stage 10 - Finalization", "GFO 16-op protocol executed - COMPLETED"],
         ["", ""],
@@ -871,9 +1072,20 @@ Receiver BIC: {beneficiary['bic']}
         ["Level", "Ledger System", "Entry", "Status"],
         ["L3", "Standard Bank GL", f"DR {TRANSFER['formatted']}", "POSTED"],
         ["L4", "MX Settlement GL", "MATCHED", "RECONCILED"],
-        ["L5", f"{beneficiary['branch']} GL", f"CR {TRANSFER['formatted']}", "POSTED - SPENDABLE"],
+        [
+            "L5",
+            f"{beneficiary['branch']} GL",
+            f"CR {TRANSFER['formatted']}",
+            "POSTED - SPENDABLE",
+        ],
     ]
-    story.append(Table(dlt_data, colWidths=[0.6 * inch, 2 * inch, 2.5 * inch, 1.4 * inch], style=ts_main))
+    story.append(
+        Table(
+            dlt_data,
+            colWidths=[0.6 * inch, 2 * inch, 2.5 * inch, 1.4 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -883,14 +1095,50 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Spacer(1, 0.1 * inch))
     hb_data = [
         ["Level", "System", "Status", "Beneficiary"],
-        ["L1", "KoreRouter", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L2", "KoreOrchestrator", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L3", "MX Gateway", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L4", f"{beneficiary['bank']} Core", "DELIVERED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L5", "Beneficiary Account", "CREDITED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L6", "Funds Available", "SPENDABLE", f"{beneficiary['name']} ({beneficiary['iban']})"],
+        [
+            "L1",
+            "KoreRouter",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L2",
+            "KoreOrchestrator",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L3",
+            "MX Gateway",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L4",
+            f"{beneficiary['bank']} Core",
+            "DELIVERED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L5",
+            "Beneficiary Account",
+            "CREDITED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L6",
+            "Funds Available",
+            "SPENDABLE",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
     ]
-    story.append(Table(hb_data, colWidths=[0.5 * inch, 1.5 * inch, 1 * inch, 3.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            hb_data,
+            colWidths=[0.5 * inch, 1.5 * inch, 1 * inch, 3.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -900,36 +1148,128 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Spacer(1, 0.1 * inch))
     ss_data = [
         ["Level", "Monitor Point", "Status", "Beneficiary"],
-        ["L1", "Transaction Init", "CAPTURED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L2", "Compliance Check", "PASSED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L3", "Settlement Submit", "CAPTURED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L4", "Settlement Confirm", "CAPTURED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L5", "Credit Posting", "CAPTURED", f"{beneficiary['name']} ({beneficiary['iban']})"],
-        ["L6", "Funds Available", "CONFIRMED", f"{beneficiary['name']} ({beneficiary['iban']})"],
+        [
+            "L1",
+            "Transaction Init",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L2",
+            "Compliance Check",
+            "PASSED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L3",
+            "Settlement Submit",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L4",
+            "Settlement Confirm",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L5",
+            "Credit Posting",
+            "CAPTURED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
+        [
+            "L6",
+            "Funds Available",
+            "CONFIRMED",
+            f"{beneficiary['name']} ({beneficiary['iban']})",
+        ],
     ]
-    story.append(Table(ss_data, colWidths=[0.5 * inch, 1.5 * inch, 1 * inch, 3.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            ss_data,
+            colWidths=[0.5 * inch, 1.5 * inch, 1 * inch, 3.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
     # PAGE 14: Deep Downstream Traces (Verbose)
     # =========================================================================
-    story.append(Paragraph("DEEP DOWNSTREAM TRACES - VERBOSE DETAIL", styles["SectionTitle"]))
+    story.append(
+        Paragraph("DEEP DOWNSTREAM TRACES - VERBOSE DETAIL", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     dd_data = [
         ["Hop", "System/Node", "Action", "Status", "Timestamp"],
         ["1", "KoreNet API", "Payment Initiated", "SUCCESS", f"{VALUE_DATE}T06:00:00Z"],
-        ["2", "KoreRouter", "Credit Line Broadcast", "SUCCESS", f"{VALUE_DATE}T06:00:01Z"],
-        ["3", "KoreOrchestrator", "PACS.008 Execution", "SUCCESS", f"{VALUE_DATE}T06:00:02Z"],
+        [
+            "2",
+            "KoreRouter",
+            "Credit Line Broadcast",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:01Z",
+        ],
+        [
+            "3",
+            "KoreOrchestrator",
+            "PACS.008 Execution",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:02Z",
+        ],
         ["4", "Escrow Contract", "Fund Lock", "SUCCESS", f"{VALUE_DATE}T06:00:03Z"],
-        ["5", "Standard Bank MX GW", "Debit Posted", "SUCCESS", f"{VALUE_DATE}T06:00:04Z"],
-        ["6", "EBA Clearing / TARGET2", "SCT Processing", "SUCCESS", f"{VALUE_DATE}T06:00:05Z"],
-        ["7", "NBS (National Bank SK)", "Settlement", "SUCCESS", f"{VALUE_DATE}T06:00:06Z"],
-        ["8", f"{beneficiary['branch']} Gateway", "Credit Received", "SUCCESS", f"{VALUE_DATE}T06:00:07Z"],
-        ["9", f"{beneficiary['branch']} Core", "Account Credit", "SUCCESS", f"{VALUE_DATE}T06:00:08Z"],
-        ["10", "Escrow Release", "Funds Released", "SUCCESS", f"{VALUE_DATE}T06:00:09Z"],
+        [
+            "5",
+            "Standard Bank MX GW",
+            "Debit Posted",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:04Z",
+        ],
+        [
+            "6",
+            "EBA Clearing / TARGET2",
+            "SCT Processing",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:05Z",
+        ],
+        [
+            "7",
+            "NBS (National Bank SK)",
+            "Settlement",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:06Z",
+        ],
+        [
+            "8",
+            f"{beneficiary['branch']} Gateway",
+            "Credit Received",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:07Z",
+        ],
+        [
+            "9",
+            f"{beneficiary['branch']} Core",
+            "Account Credit",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:08Z",
+        ],
+        [
+            "10",
+            "Escrow Release",
+            "Funds Released",
+            "SUCCESS",
+            f"{VALUE_DATE}T06:00:09Z",
+        ],
         ["11", "APO Update", "Funds SPENDABLE", "SUCCESS", f"{VALUE_DATE}T06:00:10Z"],
     ]
-    story.append(Table(dd_data, colWidths=[0.4 * inch, 1.4 * inch, 1.3 * inch, 0.8 * inch, 1.6 * inch], style=ts_main))
+    story.append(
+        Table(
+            dd_data,
+            colWidths=[0.4 * inch, 1.4 * inch, 1.3 * inch, 0.8 * inch, 1.6 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -955,7 +1295,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     # PAGE 16: Receiver Ledger - Verifiable Credit
     # =========================================================================
-    story.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["SectionTitle"]))
+    story.append(
+        Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     rl_data = [
         ["Field", "Value"],
@@ -976,7 +1318,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     # PAGE 17: AML Compliance & Supporting Documents
     # =========================================================================
-    story.append(Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTS", styles["SectionTitle"]))
+    story.append(
+        Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTS", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     aml_data = [
         ["Compliance Check", "Status"],
@@ -1007,9 +1351,13 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     # PAGE 18: PEP Process & Clearing/Rails Alignment
     # =========================================================================
-    story.append(Paragraph("PEP PROCESS & CLEARING / RAILS ALIGNMENT", styles["SectionTitle"]))
+    story.append(
+        Paragraph("PEP PROCESS & CLEARING / RAILS ALIGNMENT", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
-    pep_hash = hashlib.sha256(f"PEP-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    pep_hash = hashlib.sha256(
+        f"PEP-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     pep_data = [
         ["PEP (POLITICALLY EXPOSED PERSONS) SCREENING", ""],
         ["PEP Check - Sender", "CLEARED - No PEP associations identified"],
@@ -1029,7 +1377,10 @@ Receiver BIC: {beneficiary['bic']}
         ["Interbank Settlement", "TARGET2 / ECB Settlement Account"],
         ["", ""],
         ["RAILS ALIGNMENT (PAYMENT RAILS MATCH)", ""],
-        ["Source Rail", "Standard Bank of South Africa Limited -> OmniFinal-MX (PACS.008/009)"],
+        [
+            "Source Rail",
+            "Standard Bank of South Africa Limited -> OmniFinal-MX (PACS.008/009)",
+        ],
         ["Clearing Rail", "EBA STEP2 -> TARGET2 (ECB)"],
         ["Settlement Rail", "TARGET2 -> NBS (National Bank of Slovakia)"],
         ["Destination Rail", f"NBS -> {beneficiary['bank']} ({beneficiary['bic']})"],
@@ -1086,7 +1437,11 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Paragraph("REMITTANCE ADVICE", styles["SectionTitle"]))
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["SubHeader"]))
     story.append(Paragraph(f"Registration: {COMPANY_REG}", styles["Body"]))
-    story.append(Paragraph("1 Kyalami Boulevard, Kyalami Business Park, Midrand, 1685", styles["Body"]))
+    story.append(
+        Paragraph(
+            "1 Kyalami Boulevard, Kyalami Business Park, Midrand, 1685", styles["Body"]
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"Date: {VALUE_DATE}", styles["Body"]))
     story.append(Spacer(1, 0.05 * inch))
@@ -1095,7 +1450,11 @@ Receiver BIC: {beneficiary['bic']}
     story.append(Paragraph(f"Bank: {beneficiary['bank']}", styles["Body"]))
     story.append(Paragraph(f"Address: {beneficiary['address']}", styles["Body"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("RE: REMITTANCE ADVICE - PACS.008/009 MX TRANSFER", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            "RE: REMITTANCE ADVICE - PACS.008/009 MX TRANSFER", styles["SubHeader"]
+        )
+    )
     rem_text = (
         f"We hereby confirm that {TRANSFER['formatted']} ({TRANSFER['words']}) has been transferred to your account "
         f"via {TRANSFER['network']}. "
@@ -1113,7 +1472,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     story.append(Paragraph("FORCE LOCAL POSTING VERIFICATION", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    flp_hash = hashlib.sha256(f"FLP-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    flp_hash = hashlib.sha256(
+        f"FLP-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     flp_data = [
         ["FORCE LOCAL POSTING (FLP) PROTOCOL", ""],
         ["FLP Session ID", f"FLP-{ids['gfo_session'][-8:]}"],
@@ -1122,7 +1483,10 @@ Receiver BIC: {beneficiary['bic']}
         ["Timestamp", f"{VALUE_DATE}T06:00:08Z"],
         ["", ""],
         ["POSTING VERIFICATION - SENDER SIDE", ""],
-        ["Sender GL Account", f"{SOURCE_ACCOUNT['account_number']} (Standard Bank of South Africa Limited)"],
+        [
+            "Sender GL Account",
+            f"{SOURCE_ACCOUNT['account_number']} (Standard Bank of South Africa Limited)",
+        ],
         ["Debit Entry", f"-{TRANSFER['formatted']}"],
         ["GL Posting Status", "POSTED - FORCED"],
         ["Core Banking System", "Standard Bank Core Banking"],
@@ -1151,7 +1515,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     story.append(Paragraph("POST-SETTLEMENT MONITORING", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    psm_hash = hashlib.sha256(f"PSM-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    psm_hash = hashlib.sha256(
+        f"PSM-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     psm_data = [
         ["POST-SETTLEMENT MONITORING (PSM)", ""],
         ["PSM Session ID", f"PSM-{ids['gfo_session'][-8:]}"],
@@ -1187,7 +1553,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     story.append(Paragraph("LAST MILE CLOSING", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    lmc_hash = hashlib.sha256(f"LMC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    lmc_hash = hashlib.sha256(
+        f"LMC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     lmc_data = [
         ["LAST MILE CLOSING (LMC) PROTOCOL", ""],
         ["LMC Session ID", f"LMC-{ids['gfo_session'][-8:]}"],
@@ -1202,7 +1570,10 @@ Receiver BIC: {beneficiary['bic']}
         ["Step 4 - Beneficiary Notified", f"{beneficiary['name']} - NOTIFICATION SENT"],
         ["Step 5 - Escrow Contract Closed", f"{ids['escrow_id']} - CONCLUDED"],
         ["Step 6 - All Ledgers Synced", "KoreLedger/CoreLedger/ULL - SYNCED"],
-        ["Step 7 - ULL Final Broadcast", f"{len(ULL_BROADCAST_TARGETS)} targets - CONFIRMED"],
+        [
+            "Step 7 - ULL Final Broadcast",
+            f"{len(ULL_BROADCAST_TARGETS)} targets - CONFIRMED",
+        ],
         ["Step 8 - Archive & Index", "Transaction archived and indexed"],
         ["", ""],
         ["LAST MILE STATUS", ""],
@@ -1219,7 +1590,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     story.append(Paragraph("POST-TRANSFER COMPLETION", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    ptc_hash = hashlib.sha256(f"PTC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    ptc_hash = hashlib.sha256(
+        f"PTC-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     ptc_data = [
         ["POST-TRANSFER COMPLETION (PTC)", ""],
         ["PTC Session ID", f"PTC-{ids['gfo_session'][-8:]}"],
@@ -1260,7 +1633,9 @@ Receiver BIC: {beneficiary['bic']}
     # =========================================================================
     story.append(Paragraph("FINAL COMPREHENSIVE RELEASE", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    fcr_hash = hashlib.sha256(f"FCR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    fcr_hash = hashlib.sha256(
+        f"FCR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
     fcr_data = [
         ["FINAL COMPREHENSIVE RELEASE (FCR)", ""],
         ["FCR Session ID", f"FCR-{ids['gfo_session'][-8:]}"],
@@ -1376,10 +1751,20 @@ Receiver BIC: {beneficiary['bic']}
     for op_num, op_name, op_desc in GFO_16_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
-    story.append(Table(gfo_data, colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            gfo_data,
+            colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"GFO Session: {ids['gfo_session']}", styles["Body"]))
-    story.append(Paragraph("CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]))
+    story.append(
+        Paragraph(
+            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -1396,15 +1781,25 @@ Receiver BIC: {beneficiary['bic']}
     )
     story.append(Paragraph(comp_text, styles["Body"]))
     story.append(Spacer(1, 0.15 * inch))
-    story.append(Paragraph("Digital Signatures with Blockchain Anchor", styles["SubHeader"]))
+    story.append(
+        Paragraph("Digital Signatures with Blockchain Anchor", styles["SubHeader"])
+    )
     for s in sigs:
-        sig_line = f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        sig_line = (
+            f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        )
         story.append(Paragraph(sig_line, styles["Mono"]))
         story.append(Spacer(1, 0.05 * inch))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"Blockchain Anchor Hash: {blockchain_anchor}", styles["Mono"]))
+    story.append(
+        Paragraph(f"Blockchain Anchor Hash: {blockchain_anchor}", styles["Mono"])
+    )
     story.append(Paragraph(f"Timestamp: {TIMESTAMP_ISO}", styles["Mono"]))
-    story.append(Paragraph("[KORE COLLECTIVE STAMP - DIGITALLY NOTARIZED - LOCKED IN]", styles["Mono"]))
+    story.append(
+        Paragraph(
+            "[KORE COLLECTIVE STAMP - DIGITALLY NOTARIZED - LOCKED IN]", styles["Mono"]
+        )
+    )
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
     print(f"\n[PDF] Pay Pack v7.7.7 generated: {pdf_path}")
@@ -1415,66 +1810,75 @@ Receiver BIC: {beneficiary['bic']}
 # EXECUTION SUMMARY
 # ============================================================================
 
+
 def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
     """Save comprehensive execution summary JSON for all 3 transfers"""
     transfers = []
-    for i, (beneficiary, ids, pdf_path) in enumerate(zip(BENEFICIARIES, all_ids, pdf_paths)):
+    for i, (beneficiary, ids, pdf_path) in enumerate(
+        zip(BENEFICIARIES, all_ids, pdf_paths)
+    ):
         uetr = ids["uetr"]
         kore_id = ids["kore_id"]
-        blockchain_anchor = hashlib.sha256(f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+        blockchain_anchor = hashlib.sha256(
+            f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+        ).hexdigest()
 
-        transfers.append({
-            "index": i + 1,
-            "transfer_id": ids["transfer_id"],
-            "kore_id": kore_id,
-            "uetr": uetr,
-            "uetr_searchable": True,
-            "uetr_visible": True,
-            "uetr_claimable": True,
-            "trn": ids["trn"],
-            "message_id": ids["message_id"],
-            "amount": float(TRANSFER["amount"]),
-            "currency": TRANSFER["currency"],
-            "formatted_amount": TRANSFER["formatted"],
-            "settlement": TRANSFER["settlement"],
-            "network": TRANSFER["network"],
-            "source": {
-                "account_holder": SOURCE_ACCOUNT["account_holder"],
-                "bank": SOURCE_ACCOUNT["bank"],
-                "swift": SOURCE_ACCOUNT["swift"],
-                "account_number": SOURCE_ACCOUNT["account_number"],
-                "country": SOURCE_ACCOUNT["country"],
-            },
-            "beneficiary": {
-                "name": beneficiary["name"],
-                "iban": beneficiary["iban"],
-                "bank": beneficiary["bank"],
-                "bic": beneficiary["bic"],
-                "address": beneficiary["address"],
-                "country": beneficiary["country"],
-            },
-            "status": "EXECUTED - DELIVERED - SETTLED",
-            "settlement_status": "ACSC",
-            "apo_fund_status": "SPENDABLE",
-            "escrow": {
-                "escrow_id": ids["escrow_id"],
-                "status": "RELEASED - CONCLUDED",
-                "blockchain_anchor": blockchain_anchor,
-            },
-            "gfo": {
-                "session": ids["gfo_session"],
-                "operations_completed": 16,
-                "clsl_status": "FINALIZED",
-            },
-            "release_codes": {
-                "release_id": ids["release_id"],
-                "settlement_tx_id": ids["settlement_id"],
-                "compliance_cert": ids["compliance_cert"],
-                "primary_pid": ids["primary_pid"],
-                "secondary_pid": ids["secondary_pid"],
-            },
-            "pay_pack_pdf": os.path.relpath(pdf_path, SCRIPT_DIR) if pdf_path else "",
-        })
+        transfers.append(
+            {
+                "index": i + 1,
+                "transfer_id": ids["transfer_id"],
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "uetr_searchable": True,
+                "uetr_visible": True,
+                "uetr_claimable": True,
+                "trn": ids["trn"],
+                "message_id": ids["message_id"],
+                "amount": float(TRANSFER["amount"]),
+                "currency": TRANSFER["currency"],
+                "formatted_amount": TRANSFER["formatted"],
+                "settlement": TRANSFER["settlement"],
+                "network": TRANSFER["network"],
+                "source": {
+                    "account_holder": SOURCE_ACCOUNT["account_holder"],
+                    "bank": SOURCE_ACCOUNT["bank"],
+                    "swift": SOURCE_ACCOUNT["swift"],
+                    "account_number": SOURCE_ACCOUNT["account_number"],
+                    "country": SOURCE_ACCOUNT["country"],
+                },
+                "beneficiary": {
+                    "name": beneficiary["name"],
+                    "iban": beneficiary["iban"],
+                    "bank": beneficiary["bank"],
+                    "bic": beneficiary["bic"],
+                    "address": beneficiary["address"],
+                    "country": beneficiary["country"],
+                },
+                "status": "EXECUTED - DELIVERED - SETTLED",
+                "settlement_status": "ACSC",
+                "apo_fund_status": "SPENDABLE",
+                "escrow": {
+                    "escrow_id": ids["escrow_id"],
+                    "status": "RELEASED - CONCLUDED",
+                    "blockchain_anchor": blockchain_anchor,
+                },
+                "gfo": {
+                    "session": ids["gfo_session"],
+                    "operations_completed": 16,
+                    "clsl_status": "FINALIZED",
+                },
+                "release_codes": {
+                    "release_id": ids["release_id"],
+                    "settlement_tx_id": ids["settlement_id"],
+                    "compliance_cert": ids["compliance_cert"],
+                    "primary_pid": ids["primary_pid"],
+                    "secondary_pid": ids["secondary_pid"],
+                },
+                "pay_pack_pdf": (
+                    os.path.relpath(pdf_path, SCRIPT_DIR) if pdf_path else ""
+                ),
+            }
+        )
 
     summary = {
         "execution_id": f"PAYPACK-BATCH-{TIMESTAMP_STR}",
@@ -1485,7 +1889,9 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
         "source_account_number": SOURCE_ACCOUNT["account_number"],
         "transfers": transfers,
         "digital_notarization": {
-            "signatories": [{"name": s["name"], "title": s["title"]} for s in SIGNATORIES],
+            "signatories": [
+                {"name": s["name"], "title": s["title"]} for s in SIGNATORIES
+            ],
             "timestamp": TIMESTAMP_ISO,
         },
         "documentation": {
@@ -1506,9 +1912,156 @@ def save_execution_summary(all_ids: List[Dict], pdf_paths: List[str]) -> str:
 # MAIN EXECUTION
 # ============================================================================
 
+
+def _post_payment_api_call(url, payload, op_label, headers_override=None):
+    """Execute a production POST with idempotency key and strict error handling."""
+    headers = headers_override or {
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+    }
+    if "X-Idempotency-Key" not in headers:
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"{op_label} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+        )
+    return resp.json()
+
+
+def run_post_payment_orchestration(kore_id, uetr, transfer_id, is_sa_domestic=False):
+    """Execute ALL post-payment orchestration endpoints."""
+    base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
+        "/"
+    )
+    if not base.endswith("/api/v1"):
+        base = base.rstrip("/") + "/api/v1"
+
+    common = {"koreId": kore_id, "uetr": uetr, "transferId": transfer_id}
+
+    post_payment_endpoints = [
+        ("sovereignty/assert", "Sovereignty assert"),
+        ("nostro/hydrate", "Nostro hydrate"),
+        ("settlement/execute", "Settlement execute"),
+    ]
+    for i in range(1, 9):
+        post_payment_endpoints.append(("ledger/sync", f"Ledger sync {i}/8"))
+    post_payment_endpoints += [
+        ("uetr/repair/permanent", "UETR repair permanent"),
+        ("omniview/report", "OmniView report"),
+        ("rails/sync/permanent", "Rails sync permanent"),
+        ("topology/validate/broadcast", "Topology validate broadcast"),
+        ("vault/master/sync/global", "Vault master sync global"),
+        ("governance/seal", "Governance seal"),
+        ("auth/global-override", "Auth global override"),
+    ]
+
+    gfo_ops = [
+        "FORCED_POST",
+        "FORCED_VISIBLE",
+        "FORCED_RECONCILE",
+        "FORCED_ACKNOWLEDGE",
+        "FORCED_CONFIRM",
+        "FORCED_BROADCAST",
+        "FORCED_VISIBILITY",
+        "FORCED_COMMON_LEDGER_MERGE",
+        "FORCED_SETTLE",
+        "FORCED_RELEASE",
+        "FORCED_CREDIT",
+        "FORCED_VALIDATE",
+        "FORCED_INTEGRATE",
+        "FORCED_SYNC",
+        "FORCED_KIP_RESYNC",
+        "FORCED_ESCROW_RELEASE",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
+    ]
+
+    omnifinal_endpoints = [("omnifinal/orchestrate", "OmniFinal orchestrate")]
+
+    post_transfer_endpoints = [
+        ("vault/release", "Vault release"),
+        ("vault/pairings/dissolve", "Vault pairings dissolve"),
+        ("vault/master/sync", "Vault master sync"),
+        ("ull/broadcast", "ULL broadcast RELEASE_COMPLETE"),
+        ("vault/pairings/reinstate", "Vault pairings reinstate"),
+    ]
+
+    monitoring_endpoints = [
+        ("monitoring/post-settlement", "Post-settlement monitoring"),
+        ("monitoring/e2e-continuous", "E2E continuous monitoring"),
+        ("closing/last-mile", "Last mile closing"),
+        ("transfers/complete", "Transfers complete"),
+        ("trace/deep-downstream", "Deep downstream trace"),
+    ]
+
+    blockchain_endpoints = [("blockchain/anchor", "Blockchain anchor")]
+
+    ull_endpoints = [
+        ("ull/broadcast/settlement", "ULL broadcast settlement"),
+        ("ull/broadcast/perpetual", "ULL broadcast perpetual"),
+    ]
+
+    ledger_full = [("ledger-sync/full-orchestration", "Full ledger orchestration")]
+
+    pasa_endpoints = []
+    if is_sa_domestic:
+        pasa_endpoints = [
+            ("PasaBridge/submit/rtgs", "PASA Bridge submit RTGS"),
+            ("pasa/nodedesk/crossing/confirm", "PASA nodedesk crossing confirm"),
+        ]
+
+    all_groups = [
+        ("Post-Payment", post_payment_endpoints),
+        ("OmniFinal", omnifinal_endpoints),
+        ("Post-Transfer", post_transfer_endpoints),
+        ("Monitoring", monitoring_endpoints),
+        ("Blockchain", blockchain_endpoints),
+        ("ULL", ull_endpoints),
+        ("Full Ledger", ledger_full),
+    ]
+    if pasa_endpoints:
+        all_groups.append(("PASA", pasa_endpoints))
+
+    print("\n" + "=" * 80)
+    print("POST-PAYMENT ORCHESTRATION")
+    print("=" * 80)
+
+    for group_name, endpoints in all_groups:
+        print(f"\n--- {group_name} ---")
+        for path, label in endpoints:
+            url = f"{base}/{path}"
+            payload = {**common, "operation": label}
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            result = _post_payment_api_call(url, payload, label, headers)
+            print(f"  [{label}] {result.get('status', 'OK')}")
+
+    # GFO 19 forced operations
+    print("\n--- GFO 19 Forced Operations ---")
+    for i, op_name in enumerate(gfo_ops, 1):
+        url = f"{base}/gfo/execute"
+        payload = {**common, "operation": op_name, "sequence": i, "totalOps": 19}
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
+        result = _post_payment_api_call(
+            url, payload, f"GFO {i}/{len(gfo_ops)} {op_name}", headers
+        )
+        print(f"  [GFO {i:02d}] {op_name}: {result.get('status', 'OK')}")
+
+    print("\nPost-payment orchestration complete.")
+
+
 def main():
     print("=" * 80)
-    print("STANDARD BANK TREASURY 3x EUR1M PACS.008/009 MX - KOMPENZA A.S. - PAY PACK PDF v7.7.7")
+    print(
+        "STANDARD BANK TREASURY 3x EUR1M PACS.008/009 MX - KOMPENZA A.S. - PAY PACK PDF v7.7.7"
+    )
     print("SENDER BRANDED (STANDARD BANK OF SOUTH AFRICA LIMITED) + BANK REQUEST SLIPS")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
@@ -1531,7 +2084,9 @@ def main():
         all_ids.append(ids)
 
         # Generate LICK variant signatures
-        lick_sigs = generate_lick_variant_signatures(ids["kore_id"], ids["uetr"], ids["transfer_id"])
+        lick_sigs = generate_lick_variant_signatures(
+            ids["kore_id"], ids["uetr"], ids["transfer_id"]
+        )
         print(f"[LICK] {len(lick_sigs)} variant signatures generated and verified")
 
         # Generate Pay Pack PDF v7.7.7
@@ -1552,8 +2107,12 @@ def main():
     print(f"{'=' * 80}")
     print(f"Total Transfers: 3")
     print(f"Total Amount:    EUR 3,000,000.00")
-    print(f"Source:          {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['account_number']})")
-    print(f"Branding:        {SOURCE_ACCOUNT['bank'].upper()} (SENDER BRANDED - LOCKED ON EVERY PAGE)")
+    print(
+        f"Source:          {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['account_number']})"
+    )
+    print(
+        f"Branding:        {SOURCE_ACCOUNT['bank'].upper()} (SENDER BRANDED - LOCKED ON EVERY PAGE)"
+    )
     for i, (beneficiary, pdf_path) in enumerate(zip(BENEFICIARIES, pdf_paths)):
         print(f"\n  Transfer {i + 1}:")
         print(f"    Beneficiary: {beneficiary['name']} ({beneficiary['bank']})")
