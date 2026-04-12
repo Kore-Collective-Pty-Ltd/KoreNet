@@ -168,3 +168,4 @@ kore_ecosystem_corporate_ncds_*/
 Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
 
 stubs.txt
+*.tgz
