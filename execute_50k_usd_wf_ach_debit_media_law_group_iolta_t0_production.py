@@ -906,8 +906,7 @@ class ULLBroadcastService:
             ull_rid = data.get("ullRid", ull_rid)
             if "statuses" in data:
                 broadcast_status = {
-                    target: data["statuses"][target]
-                    for target in ULL_BROADCAST_TARGETS
+                    target: data["statuses"][target] for target in ULL_BROADCAST_TARGETS
                 }
             elif "status" in data:
                 # Server confirmed broadcast — derive per-target status from
@@ -1060,15 +1059,13 @@ class GoLiveOrchestratorService:
                     f"HTTP {response.status_code} — {response.text[:300]}"
                 )
 
-        # Retrieve branded receiver reply from API
-        branded_reply_url = (
-            f"{self.base_url}/documents/receiver-reply-branded/{transaction_id}"
-        )
+        # Retrieve receiver reply from API
+        branded_reply_url = f"{self.base_url}/documents/receiver-reply/{transaction_id}"
         branded_resp = session.get(
             branded_reply_url, headers=headers, timeout=self.timeout
         )
         if branded_resp.status_code in [200, 201]:
-            documents["receiver_reply_branded"] = {
+            documents["receiver_reply"] = {
                 "status": "RETRIEVED",
                 "content_type": branded_resp.headers.get(
                     "Content-Type", "application/json"
@@ -1080,10 +1077,10 @@ class GoLiveOrchestratorService:
                 ),
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
             }
-            logger.info("  Retrieved receiver_reply_branded: SUCCESS")
+            logger.info("  Retrieved receiver_reply: SUCCESS")
         else:
             raise RuntimeError(
-                f"Branded receiver reply retrieval failed: "
+                f"Receiver reply retrieval failed: "
                 f"HTTP {branded_resp.status_code} — {branded_resp.text[:300]}"
             )
 
@@ -2056,9 +2053,7 @@ def main():
         f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ "
         f"{SOURCE_ACCOUNT['bank_name']}"
     )
-    print(
-        f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})"
-    )
+    print(f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})")
     print(f"Account:         {RECIPIENT['account_number']}")
     print(f"Reference:       {REFERENCE}")
     print(f"Status:          {result.status}")
