@@ -38,7 +38,7 @@ class ApiClient:
             return h
         b = json.dumps(body or {}, separators=(",", ":"))
         ts = str(int(time.time()))
-        sig = hmac.new(self.lick_key, (b + ts).encode(), hashlib.sha256).hexdigest()
+        sig = hmac.new(self.lick_key, (b + "\n" + ts).encode(), hashlib.sha256).hexdigest()
         h["content-type"] = "application/json"
         h["x-lick-ts"] = ts
         h["x-lick-sig"] = sig
