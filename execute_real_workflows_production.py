@@ -541,8 +541,17 @@ def main():
             for payment in PAYMENTS
         }
         for future in as_completed(futures):
-            result = future.result()
-            all_results.append(result)
+            payment = futures[future]
+            try:
+                result = future.result()
+                all_results.append(result)
+            except Exception as e:
+                print(f"Error executing {payment['name']}: {e}")
+                all_results.append({
+                    "payment": payment["name"],
+                    "error": str(e),
+                    "overall_status": "FAILED",
+                })
 
     execution_time = time.time() - start_time
 
