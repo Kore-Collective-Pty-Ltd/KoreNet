@@ -467,14 +467,14 @@ namespace KoreCardOrchestrator.Module.Services
 
                 if (existingCard != null)
                 {
-                        var existingPairings = await _dbContext.CardVaultPairings
-                            .Where(p => p.CardId == existingCard.Id && p.Status == "ACTIVE")
-                            .ToListAsync(cancellationToken);
+                    var existingPairings = await _dbContext.CardVaultPairings
+                        .Where(p => p.CardId == existingCard.Id && p.Status == "ACTIVE")
+                        .ToListAsync(cancellationToken);
 
-                        foreach (var pairing in existingPairings)
-                        {
-                            pairing.Status = "DISSOLVED";
-                            pairing.UpdatedAt = DateTime.UtcNow;
+                    foreach (var pairing in existingPairings)
+                    {
+                        pairing.Status = "DISSOLVED";
+                        pairing.UpdatedAt = DateTime.UtcNow;
                     }
 
                     // Supersede any active funding configs
@@ -540,7 +540,6 @@ namespace KoreCardOrchestrator.Module.Services
                     throw new KeyNotFoundException($"Target vault {request.VaultId} not found");
 
                 var cardId = _koreIdService.GenerateCardKoreId();
-                var pairingId = _koreIdService.GeneratePairingKoreId();
 
                 // Check for existing card record (from release step)
                 var existingCard = await _dbContext.CardRecords
@@ -579,9 +578,10 @@ namespace KoreCardOrchestrator.Module.Services
                 }
 
                 // Create pairing record with vault as primary funding source
+                var pairingGuid = Guid.NewGuid();
                 var pairing = new CardVaultPairing
                 {
-                    Id = Guid.NewGuid(),
+                    Id = pairingGuid,
                     CardId = cardId,
                     VaultId = request.VaultId,
                     PairingType = "PRIMARY_FUNDING",
@@ -593,16 +593,16 @@ namespace KoreCardOrchestrator.Module.Services
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 result.CardId = cardId;
-                result.PairingId = pairingId;
+                result.PairingId = pairingGuid.ToString();
 
                 step.Success = true;
-                step.Details = $"Card {cardId} paired with vault {request.VaultId}. Pairing: {pairingId}";
+                step.Details = $"Card {cardId} paired with vault {request.VaultId}. Pairing: {pairingGuid}";
 
                 await _auditTrail.LogAsync("CardPairingOperations", new
                 {
                     orchestrationId = result.OrchestrationId,
                     cardId,
-                    pairingId,
+                    pairingId = pairingGuid,
                     vaultId = request.VaultId,
                     isPrimaryFunding = true,
                     timestamp = DateTime.UtcNow
