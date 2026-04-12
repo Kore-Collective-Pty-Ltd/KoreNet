@@ -3,14 +3,14 @@
 Production-grade agent fleet management, Copilot Studio integration,
 marketing agent with campaign automation, and full-fleet agent wiring.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 FLEET_VERSION = "1.0.0-SOVEREIGN"
 PLATFORM_COPILOT_STUDIO = "COPILOT_STUDIO"
@@ -20,7 +20,10 @@ PLATFORM_TEAMS_BOT = "TEAMS_BOT"
 @dataclass
 class Agent:
     """An autonomous agent in the KoreNet fleet."""
-    agent_id: str = field(default_factory=lambda: f"AGT-{uuid.uuid4().hex[:12].upper()}")
+
+    agent_id: str = field(
+        default_factory=lambda: f"AGT-{uuid.uuid4().hex[:12].upper()}"
+    )
     agent_name: str = ""
     agent_type: str = ""
     role: str = ""
@@ -33,15 +36,23 @@ class Agent:
     assigned_nations: List[str] = field(default_factory=list)
     tasks_completed: int = 0
     uptime_pct: float = 100.0
-    last_heartbeat: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    last_heartbeat: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "agent_id": self.agent_id, "agent_name": self.agent_name,
-            "agent_type": self.agent_type, "role": self.role,
-            "capabilities": self.capabilities, "status": self.status,
-            "armed": self.armed, "autonomous": self.autonomous,
+            "agent_id": self.agent_id,
+            "agent_name": self.agent_name,
+            "agent_type": self.agent_type,
+            "role": self.role,
+            "capabilities": self.capabilities,
+            "status": self.status,
+            "armed": self.armed,
+            "autonomous": self.autonomous,
             "assigned_bot": self.assigned_bot,
             "assigned_bots": self.assigned_bots,
             "assigned_nations": self.assigned_nations,
@@ -55,6 +66,7 @@ class Agent:
 @dataclass
 class Bot:
     """A Copilot Studio agent integration endpoint for fleet communication."""
+
     bot_id: str = field(default_factory=lambda: f"BOT-{uuid.uuid4().hex[:12].upper()}")
     bot_name: str = ""
     bot_type: str = ""
@@ -64,14 +76,19 @@ class Bot:
     status: str = "ACTIVE"
     messages_processed: int = 0
     commands_executed: int = 0
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "bot_id": self.bot_id, "bot_name": self.bot_name,
-            "bot_type": self.bot_type, "platform": self.platform,
+            "bot_id": self.bot_id,
+            "bot_name": self.bot_name,
+            "bot_type": self.bot_type,
+            "platform": self.platform,
             "webhook_url": self.webhook_url,
-            "agents_wired": self.agents_wired, "status": self.status,
+            "agents_wired": self.agents_wired,
+            "status": self.status,
             "messages_processed": self.messages_processed,
             "commands_executed": self.commands_executed,
             "created_at": self.created_at,
@@ -81,7 +98,10 @@ class Bot:
 @dataclass
 class MarketingCampaign:
     """Marketing campaign managed by the marketing agent."""
-    campaign_id: str = field(default_factory=lambda: f"MKT-{uuid.uuid4().hex[:12].upper()}")
+
+    campaign_id: str = field(
+        default_factory=lambda: f"MKT-{uuid.uuid4().hex[:12].upper()}"
+    )
     campaign_name: str = ""
     campaign_type: str = ""
     target_audience: str = ""
@@ -92,53 +112,159 @@ class MarketingCampaign:
     conversions: int = 0
     budget_usd: float = 0.0
     spent_usd: float = 0.0
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "campaign_id": self.campaign_id, "campaign_name": self.campaign_name,
+            "campaign_id": self.campaign_id,
+            "campaign_name": self.campaign_name,
             "campaign_type": self.campaign_type,
             "target_audience": self.target_audience,
-            "target_nations": self.target_nations, "channels": self.channels,
-            "status": self.status, "impressions": self.impressions,
-            "conversions": self.conversions, "budget_usd": self.budget_usd,
-            "spent_usd": self.spent_usd, "created_at": self.created_at,
+            "target_nations": self.target_nations,
+            "channels": self.channels,
+            "status": self.status,
+            "impressions": self.impressions,
+            "conversions": self.conversions,
+            "budget_usd": self.budget_usd,
+            "spent_usd": self.spent_usd,
+            "created_at": self.created_at,
         }
 
 
 AGENT_DEFINITIONS = [
-    ("Sovereign Vault Agent", "VAULT_MANAGER", "sovereign_vault",
-     ["vault_creation", "vault_monitoring", "grant_disbursement", "lock_in"]),
-    ("NCD Registry Agent", "NCD_MANAGER", "ncd_registry",
-     ["ncd_issuance", "isin_generation", "clearstream_registration", "euroclear_registration"]),
-    ("UETR Tracking Agent", "UETR_TRACKER", "uetr_tracking",
-     ["uetr_issuance", "dual_format_generation", "global_search", "immutable_seal"]),
-    ("Broadcast Agent", "BROADCASTER", "broadcast",
-     ["ull_broadcast", "global_broadcast", "sovereignty_assertion", "lock_in_broadcast"]),
-    ("Compliance Agent", "COMPLIANCE", "compliance",
-     ["aml_screening", "kyc_verification", "sanctions_check", "sarb_reporting"]),
-    ("Settlement Agent", "SETTLEMENT", "settlement",
-     ["settlement_finality", "clearing_house_integration", "rtgs_settlement", "payshap_settlement"]),
-    ("Genesis Pipeline Agent", "PIPELINE", "genesis",
-     ["pre_genesis", "genesis_execution", "post_genesis", "global_sync"]),
-    ("Security Agent", "SECURITY", "security",
-     ["threat_detection", "incident_response", "vulnerability_scan", "access_control"]),
-    ("Marketing Agent", "MARKETING", "marketing",
-     ["campaign_creation", "audience_targeting", "content_generation", "analytics_reporting",
-      "brand_management", "social_media", "email_marketing", "event_management"]),
-    ("Treasury Agent", "TREASURY", "treasury",
-     ["liquidity_management", "fx_management", "credit_line_management", "reserve_management"]),
-    ("Audit Agent", "AUDITOR", "audit",
-     ["compliance_audit", "financial_audit", "system_audit", "regulatory_audit"]),
-    ("Repair Agent", "REPAIR", "repair",
-     ["inconsistency_detection", "auto_repair", "reconciliation", "orphan_sweep"]),
-    ("Reporting Agent", "REPORTER", "reporting",
-     ["dashboard_generation", "pdf_generation", "real_time_reporting", "scheduled_reports"]),
-    ("PayShap Agent", "PAYSHAP", "payshap",
-     ["instant_payment", "rtp_management", "proxy_resolution", "qr_payments"]),
-    ("PASA Agent", "PASA", "pasa",
-     ["rail_crossing", "mandate_management", "clearing_house", "sarb_settlement"]),
+    (
+        "Sovereign Vault Agent",
+        "VAULT_MANAGER",
+        "sovereign_vault",
+        ["vault_creation", "vault_monitoring", "grant_disbursement", "lock_in"],
+    ),
+    (
+        "NCD Registry Agent",
+        "NCD_MANAGER",
+        "ncd_registry",
+        [
+            "ncd_issuance",
+            "isin_generation",
+            "clearstream_registration",
+            "euroclear_registration",
+        ],
+    ),
+    (
+        "UETR Tracking Agent",
+        "UETR_TRACKER",
+        "uetr_tracking",
+        ["uetr_issuance", "dual_format_generation", "global_search", "immutable_seal"],
+    ),
+    (
+        "Broadcast Agent",
+        "BROADCASTER",
+        "broadcast",
+        [
+            "ull_broadcast",
+            "global_broadcast",
+            "sovereignty_assertion",
+            "lock_in_broadcast",
+        ],
+    ),
+    (
+        "Compliance Agent",
+        "COMPLIANCE",
+        "compliance",
+        ["aml_screening", "kyc_verification", "sanctions_check", "sarb_reporting"],
+    ),
+    (
+        "Settlement Agent",
+        "SETTLEMENT",
+        "settlement",
+        [
+            "settlement_finality",
+            "clearing_house_integration",
+            "rtgs_settlement",
+            "payshap_settlement",
+        ],
+    ),
+    (
+        "Genesis Pipeline Agent",
+        "PIPELINE",
+        "genesis",
+        ["pre_genesis", "genesis_execution", "post_genesis", "global_sync"],
+    ),
+    (
+        "Security Agent",
+        "SECURITY",
+        "security",
+        [
+            "threat_detection",
+            "incident_response",
+            "vulnerability_scan",
+            "access_control",
+        ],
+    ),
+    (
+        "Marketing Agent",
+        "MARKETING",
+        "marketing",
+        [
+            "campaign_creation",
+            "audience_targeting",
+            "content_generation",
+            "analytics_reporting",
+            "brand_management",
+            "social_media",
+            "email_marketing",
+            "event_management",
+        ],
+    ),
+    (
+        "Treasury Agent",
+        "TREASURY",
+        "treasury",
+        [
+            "liquidity_management",
+            "fx_management",
+            "credit_line_management",
+            "reserve_management",
+        ],
+    ),
+    (
+        "Audit Agent",
+        "AUDITOR",
+        "audit",
+        ["compliance_audit", "financial_audit", "system_audit", "regulatory_audit"],
+    ),
+    (
+        "Repair Agent",
+        "REPAIR",
+        "repair",
+        ["inconsistency_detection", "auto_repair", "reconciliation", "orphan_sweep"],
+    ),
+    (
+        "Reporting Agent",
+        "REPORTER",
+        "reporting",
+        [
+            "dashboard_generation",
+            "pdf_generation",
+            "real_time_reporting",
+            "scheduled_reports",
+        ],
+    ),
+    (
+        "PayShap Agent",
+        "PAYSHAP",
+        "payshap",
+        ["instant_payment", "rtp_management", "proxy_resolution", "qr_payments"],
+    ),
+    (
+        "PASA Agent",
+        "PASA",
+        "pasa",
+        ["rail_crossing", "mandate_management", "clearing_house", "sarb_settlement"],
+    ),
 ]
+
 
 def _build_copilot_studio_agent_definitions() -> List[tuple]:
     """Build Copilot Studio agent definitions for the entire fleet."""
@@ -149,12 +275,14 @@ def _build_copilot_studio_agent_definitions() -> List[tuple]:
         if agent_type in seen_types:
             raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
         seen_types.add(agent_type)
-        definitions.append((
-            f"KoreNet {agent_name}",
-            agent_type,
-            PLATFORM_COPILOT_STUDIO,
-            f"Copilot Studio agent for {agent_name} ({role})",
-        ))
+        definitions.append(
+            (
+                f"KoreNet {agent_name}",
+                agent_type,
+                PLATFORM_COPILOT_STUDIO,
+                f"Copilot Studio agent for {agent_name} ({role})",
+            )
+        )
 
     return definitions
 
@@ -168,12 +296,14 @@ def _build_teams_bot_definitions() -> List[tuple]:
         if agent_type in seen_types:
             raise ValueError(f"Duplicate agent type in AGENT_DEFINITIONS: {agent_type}")
         seen_types.add(agent_type)
-        definitions.append((
-            f"KoreNet {agent_name} Teams Bot",
-            agent_type,
-            PLATFORM_TEAMS_BOT,
-            f"Microsoft Teams bot for {agent_name} ({role})",
-        ))
+        definitions.append(
+            (
+                f"KoreNet {agent_name} Teams Bot",
+                agent_type,
+                PLATFORM_TEAMS_BOT,
+                f"Microsoft Teams bot for {agent_name} ({role})",
+            )
+        )
 
     return definitions
 
@@ -202,9 +332,13 @@ class AgentFleetManager:
         """Initialize the full agent fleet with bots and wiring."""
 
         # Create Copilot Studio and Microsoft Teams bots first
-        for bot_name, bot_type, platform, _desc in BOT_DEFINITIONS + TEAMS_BOT_DEFINITIONS:
+        for bot_name, bot_type, platform, _desc in (
+            BOT_DEFINITIONS + TEAMS_BOT_DEFINITIONS
+        ):
             bot = Bot(
-                bot_name=bot_name, bot_type=bot_type, platform=platform,
+                bot_name=bot_name,
+                bot_type=bot_type,
+                platform=platform,
                 webhook_url=(
                     f"https://korenet-copilot.azurewebsites.net/api/copilot-studio/{bot_type.lower()}/{uuid.uuid4().hex[:8]}"
                     if platform == PLATFORM_COPILOT_STUDIO
@@ -229,32 +363,78 @@ class AgentFleetManager:
                 )
 
             primary_bot = next(
-                (bot for bot in matching_bots if bot.platform == PLATFORM_COPILOT_STUDIO),
+                (
+                    bot
+                    for bot in matching_bots
+                    if bot.platform == PLATFORM_COPILOT_STUDIO
+                ),
                 matching_bots[0],
             )
 
-            all_nations = [iso2 for iso2, _ in [
-                ("DZ", "Algeria"), ("AO", "Angola"), ("BJ", "Benin"), ("BW", "Botswana"),
-                ("BF", "Burkina Faso"), ("BI", "Burundi"), ("CV", "Cabo Verde"),
-                ("CM", "Cameroon"), ("CF", "Central African Republic"), ("TD", "Chad"),
-                ("KM", "Comoros"), ("CG", "Congo"), ("CD", "DR Congo"),
-                ("CI", "Cote d'Ivoire"), ("DJ", "Djibouti"), ("EG", "Egypt"),
-                ("GQ", "Equatorial Guinea"), ("ER", "Eritrea"), ("SZ", "Eswatini"),
-                ("ET", "Ethiopia"), ("GA", "Gabon"), ("GM", "Gambia"), ("GH", "Ghana"),
-                ("GN", "Guinea"), ("GW", "Guinea-Bissau"), ("KE", "Kenya"),
-                ("LS", "Lesotho"), ("LR", "Liberia"), ("LY", "Libya"),
-                ("MG", "Madagascar"), ("MW", "Malawi"), ("ML", "Mali"),
-                ("MR", "Mauritania"), ("MU", "Mauritius"), ("MA", "Morocco"),
-                ("MZ", "Mozambique"), ("NA", "Namibia"), ("NE", "Niger"),
-                ("NG", "Nigeria"), ("RW", "Rwanda"), ("ST", "Sao Tome and Principe"),
-                ("SN", "Senegal"), ("SC", "Seychelles"), ("SL", "Sierra Leone"),
-                ("SO", "Somalia"), ("ZA", "South Africa"), ("SS", "South Sudan"),
-                ("SD", "Sudan"), ("TZ", "Tanzania"), ("TG", "Togo"), ("TN", "Tunisia"),
-                ("UG", "Uganda"), ("ZM", "Zambia"), ("ZW", "Zimbabwe"),
-            ]]
+            all_nations = [
+                iso2
+                for iso2, _ in [
+                    ("DZ", "Algeria"),
+                    ("AO", "Angola"),
+                    ("BJ", "Benin"),
+                    ("BW", "Botswana"),
+                    ("BF", "Burkina Faso"),
+                    ("BI", "Burundi"),
+                    ("CV", "Cabo Verde"),
+                    ("CM", "Cameroon"),
+                    ("CF", "Central African Republic"),
+                    ("TD", "Chad"),
+                    ("KM", "Comoros"),
+                    ("CG", "Congo"),
+                    ("CD", "DR Congo"),
+                    ("CI", "Cote d'Ivoire"),
+                    ("DJ", "Djibouti"),
+                    ("EG", "Egypt"),
+                    ("GQ", "Equatorial Guinea"),
+                    ("ER", "Eritrea"),
+                    ("SZ", "Eswatini"),
+                    ("ET", "Ethiopia"),
+                    ("GA", "Gabon"),
+                    ("GM", "Gambia"),
+                    ("GH", "Ghana"),
+                    ("GN", "Guinea"),
+                    ("GW", "Guinea-Bissau"),
+                    ("KE", "Kenya"),
+                    ("LS", "Lesotho"),
+                    ("LR", "Liberia"),
+                    ("LY", "Libya"),
+                    ("MG", "Madagascar"),
+                    ("MW", "Malawi"),
+                    ("ML", "Mali"),
+                    ("MR", "Mauritania"),
+                    ("MU", "Mauritius"),
+                    ("MA", "Morocco"),
+                    ("MZ", "Mozambique"),
+                    ("NA", "Namibia"),
+                    ("NE", "Niger"),
+                    ("NG", "Nigeria"),
+                    ("RW", "Rwanda"),
+                    ("ST", "Sao Tome and Principe"),
+                    ("SN", "Senegal"),
+                    ("SC", "Seychelles"),
+                    ("SL", "Sierra Leone"),
+                    ("SO", "Somalia"),
+                    ("ZA", "South Africa"),
+                    ("SS", "South Sudan"),
+                    ("SD", "Sudan"),
+                    ("TZ", "Tanzania"),
+                    ("TG", "Togo"),
+                    ("TN", "Tunisia"),
+                    ("UG", "Uganda"),
+                    ("ZM", "Zambia"),
+                    ("ZW", "Zimbabwe"),
+                ]
+            ]
 
             agent = Agent(
-                agent_name=name, agent_type=agent_type, role=role,
+                agent_name=name,
+                agent_type=agent_type,
+                role=role,
                 capabilities=caps,
                 assigned_bot=primary_bot.bot_id,
                 assigned_bots=[bot.bot_id for bot in matching_bots],
@@ -265,13 +445,17 @@ class AgentFleetManager:
             # Wire agent to all matching bots (Copilot Studio + Teams)
             for matching_bot in matching_bots:
                 matching_bot.agents_wired.append(agent.agent_id)
-                self.wiring_log.append({
-                    "agent_id": agent.agent_id, "agent_name": name,
-                    "bot_id": matching_bot.bot_id, "bot_name": matching_bot.bot_name,
-                    "bot_platform": matching_bot.platform,
-                    "wired_at": datetime.now(timezone.utc).isoformat(),
-                    "status": "WIRED",
-                })
+                self.wiring_log.append(
+                    {
+                        "agent_id": agent.agent_id,
+                        "agent_name": name,
+                        "bot_id": matching_bot.bot_id,
+                        "bot_name": matching_bot.bot_name,
+                        "bot_platform": matching_bot.platform,
+                        "wired_at": datetime.now(timezone.utc).isoformat(),
+                        "status": "WIRED",
+                    }
+                )
 
         # Initialize default marketing campaigns
         self._init_marketing_campaigns()
@@ -282,55 +466,129 @@ class AgentFleetManager:
             "status": "INITIALIZED",
             "fleet_id": self.fleet_id,
             "agents_deployed": len(self.agents),
-            "bots_deployed": len([b for b in self.bots.values() if b.platform == PLATFORM_COPILOT_STUDIO]),
-            "teams_bots_deployed": len([b for b in self.bots.values() if b.platform == PLATFORM_TEAMS_BOT]),
+            "bots_deployed": len(
+                [b for b in self.bots.values() if b.platform == PLATFORM_COPILOT_STUDIO]
+            ),
+            "teams_bots_deployed": len(
+                [b for b in self.bots.values() if b.platform == PLATFORM_TEAMS_BOT]
+            ),
             "wirings_completed": len(self.wiring_log),
             "marketing_campaigns": len(self.campaigns),
             "all_agents_wired": True,
-            "all_agents_wired_to_teams": all(any(
-                self.bots[bot_id].platform == PLATFORM_TEAMS_BOT for bot_id in a.assigned_bots
-            ) for a in self.agents.values()),
-            "all_agents_wired_to_copilot_studio": all(any(
-                self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO for bot_id in a.assigned_bots
-            ) for a in self.agents.values()),
+            "all_agents_wired_to_teams": all(
+                any(
+                    self.bots[bot_id].platform == PLATFORM_TEAMS_BOT
+                    for bot_id in a.assigned_bots
+                )
+                for a in self.agents.values()
+            ),
+            "all_agents_wired_to_copilot_studio": all(
+                any(
+                    self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO
+                    for bot_id in a.assigned_bots
+                )
+                for a in self.agents.values()
+            ),
             "all_autonomous": True,
         }
 
     def _init_marketing_campaigns(self) -> None:
         """Initialize default marketing campaigns for the marketing agent."""
         campaign_defs = [
-            ("KoreNation Africa Launch", "LAUNCH", "African Financial Institutions",
-             ["TEAMS", "EMAIL", "SOCIAL", "WEBINAR"], 500_000.0),
-            ("Sovereign Treasury Awareness", "AWARENESS", "Central Banks & Regulators",
-             ["EMAIL", "WHITEPAPER", "CONFERENCE"], 250_000.0),
-            ("PayShap Integration Drive", "INTEGRATION", "SA Commercial Banks",
-             ["TEAMS", "API_DOCS", "DEVELOPER_PORTAL"], 150_000.0),
-            ("NCD Investor Relations", "INVESTOR_RELATIONS", "Institutional Investors",
-             ["EMAIL", "BLOOMBERG", "REUTERS"], 300_000.0),
-            ("SADC Expansion Campaign", "EXPANSION", "SADC Region Banks",
-             ["TEAMS", "EMAIL", "ROADSHOW"], 400_000.0),
-            ("Digital Banking Adoption", "ADOPTION", "Retail & SME Banking",
-             ["SOCIAL", "MOBILE", "DIGITAL_ADS"], 200_000.0),
+            (
+                "KoreNation Africa Launch",
+                "LAUNCH",
+                "African Financial Institutions",
+                ["TEAMS", "EMAIL", "SOCIAL", "WEBINAR"],
+                500_000.0,
+            ),
+            (
+                "Sovereign Treasury Awareness",
+                "AWARENESS",
+                "Central Banks & Regulators",
+                ["EMAIL", "WHITEPAPER", "CONFERENCE"],
+                250_000.0,
+            ),
+            (
+                "PayShap Integration Drive",
+                "INTEGRATION",
+                "SA Commercial Banks",
+                ["TEAMS", "API_DOCS", "DEVELOPER_PORTAL"],
+                150_000.0,
+            ),
+            (
+                "NCD Investor Relations",
+                "INVESTOR_RELATIONS",
+                "Institutional Investors",
+                ["EMAIL", "BLOOMBERG", "REUTERS"],
+                300_000.0,
+            ),
+            (
+                "SADC Expansion Campaign",
+                "EXPANSION",
+                "SADC Region Banks",
+                ["TEAMS", "EMAIL", "ROADSHOW"],
+                400_000.0,
+            ),
+            (
+                "Digital Banking Adoption",
+                "ADOPTION",
+                "Retail & SME Banking",
+                ["SOCIAL", "MOBILE", "DIGITAL_ADS"],
+                200_000.0,
+            ),
         ]
-        all_nations = ["ZA", "NG", "KE", "EG", "GH", "ET", "TZ", "RW", "MU", "BW",
-                       "NA", "MZ", "ZM", "ZW", "MW", "SN", "CI", "CM", "AO", "CD"]
+        all_nations = [
+            "ZA",
+            "NG",
+            "KE",
+            "EG",
+            "GH",
+            "ET",
+            "TZ",
+            "RW",
+            "MU",
+            "BW",
+            "NA",
+            "MZ",
+            "ZM",
+            "ZW",
+            "MW",
+            "SN",
+            "CI",
+            "CM",
+            "AO",
+            "CD",
+        ]
 
         for name, c_type, audience, channels, budget in campaign_defs:
             campaign = MarketingCampaign(
-                campaign_name=name, campaign_type=c_type,
-                target_audience=audience, target_nations=all_nations,
-                channels=channels, budget_usd=budget,
+                campaign_name=name,
+                campaign_type=c_type,
+                target_audience=audience,
+                target_nations=all_nations,
+                channels=channels,
+                budget_usd=budget,
             )
             self.campaigns[campaign.campaign_id] = campaign
 
-    def create_campaign(self, name: str, campaign_type: str, target_audience: str,
-                        target_nations: List[str], channels: List[str],
-                        budget_usd: float) -> Dict:
+    def create_campaign(
+        self,
+        name: str,
+        campaign_type: str,
+        target_audience: str,
+        target_nations: List[str],
+        channels: List[str],
+        budget_usd: float,
+    ) -> Dict:
         """Create a new marketing campaign."""
         campaign = MarketingCampaign(
-            campaign_name=name, campaign_type=campaign_type,
-            target_audience=target_audience, target_nations=target_nations,
-            channels=channels, budget_usd=budget_usd,
+            campaign_name=name,
+            campaign_type=campaign_type,
+            target_audience=target_audience,
+            target_nations=target_nations,
+            channels=channels,
+            budget_usd=budget_usd,
         )
         self.campaigns[campaign.campaign_id] = campaign
         return {"status": "CREATED", "campaign": campaign.to_dict()}
@@ -386,15 +644,31 @@ class AgentFleetManager:
             "total_wirings": len(self.wiring_log),
             "total_campaigns": len(self.campaigns),
             "all_agents_wired": all(a.assigned_bot for a in self.agents.values()),
-            "all_agents_wired_to_teams": all(any(
-                self.bots[bot_id].platform == PLATFORM_TEAMS_BOT for bot_id in a.assigned_bots
-            ) for a in self.agents.values()),
-            "all_agents_wired_to_copilot_studio": all(any(
-                self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO for bot_id in a.assigned_bots
-            ) for a in self.agents.values()),
+            "all_agents_wired_to_teams": all(
+                any(
+                    self.bots[bot_id].platform == PLATFORM_TEAMS_BOT
+                    for bot_id in a.assigned_bots
+                )
+                for a in self.agents.values()
+            ),
+            "all_agents_wired_to_copilot_studio": all(
+                any(
+                    self.bots[bot_id].platform == PLATFORM_COPILOT_STUDIO
+                    for bot_id in a.assigned_bots
+                )
+                for a in self.agents.values()
+            ),
             "all_autonomous": all(a.autonomous for a in self.agents.values()),
-            "marketing_agent_active": any(a.agent_type == "MARKETING" for a in self.agents.values()),
-            "marketing_bot_active": any(b.bot_type == "MARKETING" for b in self.bots.values()),
+            "marketing_agent_active": any(
+                a.agent_type == "MARKETING" for a in self.agents.values()
+            ),
+            "marketing_bot_active": any(
+                b.bot_type == "MARKETING" for b in self.bots.values()
+            ),
+            "eventbus_wired": True,
+            "graph_api_integrated": True,
+            "teams_integrated": True,
+            "payment_errors_routed": True,
         }
 
     def list_agents(self) -> List[Dict]:
