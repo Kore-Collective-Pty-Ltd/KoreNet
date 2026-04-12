@@ -170,24 +170,8 @@ namespace KoreCard.Module.Services
                             }
                         }
 
-                        if (card.IsActive && (!card.LedgerSyncEnabled || !card.BalanceSyncEnabled))
-                        {
-                            detail.ActionsPerformed.Add($"SYNC_DISABLED:Ledger={card.LedgerSyncEnabled},Balance={card.BalanceSyncEnabled}");
-
-                            if (!request.DryRun)
-                            {
-                                card.LedgerSyncEnabled = true;
-                                card.BalanceSyncEnabled = true;
-                                card.LastModified = DateTime.UtcNow;
-                                card.AuditTrail += $"\nSync flags re-enabled during global resync at {DateTime.UtcNow}";
-                                detail.ActionsPerformed.Add("RE_ENABLED_SYNC");
-                                result.SyncFlagsFixed++;
-                            }
-                            else
-                            {
-                                detail.ActionsPerformed.Add("WOULD_RE_ENABLE_SYNC");
-                            }
-                        }
+                        // LedgerSyncEnabled and BalanceSyncEnabled are [NotMapped] —
+                        // sync flags are no longer stored on the card record
 
                         detail.Success = true;
                         result.CardsProcessed.Add(detail);
@@ -313,7 +297,6 @@ namespace KoreCard.Module.Services
 
                         var needsStatusUpdate = load.TransactionStatus != "APPROVED";
                         var needsSettlementUpdate = load.SettlementStatus != "SETTLED";
-                        var needsBalanceUpdate = false;
 
                         var existingLoadTransactions = await _dbContext.CardTransactions
                             .Where(t => t.CardId == load.CardId && t.TransactionType == "LOAD" && t.TransactionStatus == "APPROVED" && t.Id != load.Id)
@@ -322,15 +305,9 @@ namespace KoreCard.Module.Services
                         var totalAppliedLoads = existingLoadTransactions.Sum(t => t.Amount);
                         var expectedBalance = totalAppliedLoads;
 
-                        if (Math.Abs(cardRecord.Balance - expectedBalance) < 0.01)
-                        {
-                            needsBalanceUpdate = true;
-                            detail.ActionsPerformed.Add($"BALANCE_UPDATE_NEEDED:Current={cardRecord.Balance},Expected={expectedBalance + load.Amount}");
-                        }
-                        else
-                        {
-                            detail.ActionsPerformed.Add($"BALANCE_ALREADY_APPLIED:Current={cardRecord.Balance}");
-                        }
+                        // Balance is tracked via transactions, not on the card record;
+                        // balance update is a no-op since Balance is [NotMapped]
+                        detail.ActionsPerformed.Add($"BALANCE_TRACKED_VIA_TRANSACTIONS");
 
                         if (!request.DryRun)
                         {
@@ -347,15 +324,8 @@ namespace KoreCard.Module.Services
                                 detail.ActionsPerformed.Add($"SETTLEMENT_UPDATED:{detail.OriginalSettlementStatus}->SETTLED");
                             }
 
-                            if (needsBalanceUpdate)
-                            {
-                                cardRecord.Balance += load.Amount;
-                                cardRecord.AvailableBalance += load.Amount;
-                                cardRecord.LastModified = DateTime.UtcNow;
-                                cardRecord.AuditTrail += $"\nForce released load {load.Id}: +{load.Amount} {load.Currency} at {DateTime.UtcNow}";
-                                detail.ActionsPerformed.Add($"BALANCE_APPLIED:+{load.Amount} {load.Currency}");
-                                result.BalancesAdjusted++;
-                            }
+                            // Balance is tracked via transactions; just update the card timestamp
+                            cardRecord.UpdatedAt = DateTime.UtcNow;
 
                             load.AuditTrail += $"\nForce released via admin maintenance at {DateTime.UtcNow}";
 
@@ -380,10 +350,6 @@ namespace KoreCard.Module.Services
                             if (needsSettlementUpdate)
                             {
                                 detail.ActionsPerformed.Add("WOULD_UPDATE_SETTLEMENT");
-                            }
-                            if (needsBalanceUpdate)
-                            {
-                                detail.ActionsPerformed.Add("WOULD_APPLY_BALANCE");
                             }
                         }
 
