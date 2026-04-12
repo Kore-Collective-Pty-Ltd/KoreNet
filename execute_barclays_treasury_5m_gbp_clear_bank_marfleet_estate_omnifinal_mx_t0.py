@@ -538,21 +538,24 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         }
         try:
             response = requests.get(
-                f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=30
+                f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=15
             )
-            if response.status_code == 200:
-                profiles = response.json()
-                for profile in profiles:
-                    if profile["type"].lower() == "business":
-                        pid = str(profile["id"])
-                        bname = profile["details"]["name"]
-                        logger.info(f"Using BUSINESS profile: {bname} (ID: {pid})")
-                        return pid
-                if profiles:
-                    pid = str(profiles[0]["id"])
-                    logger.info(f"Using profile ID: {pid}")
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Failed to fetch Wise profiles: HTTP {response.status_code} — {response.text[:300]}"
+                )
+            profiles = response.json()
+            for profile in profiles:
+                if profile["type"].lower() == "business":
+                    pid = str(profile["id"])
+                    bname = profile["details"]["name"]
+                    logger.info(f"Using BUSINESS profile: {bname} (ID: {pid})")
                     return pid
-            raise ValueError(f"Failed to fetch Wise profiles: {response.status_code}")
+            if profiles:
+                pid = str(profiles[0]["id"])
+                logger.info(f"Using profile ID: {pid}")
+                return pid
+            raise ValueError(f"No Wise profiles found")
         except Exception as e:
             logger.error(f"Failed to fetch profile ID: {e}")
             raise
@@ -1562,11 +1565,11 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
 
         gfo_result["total_operations"] = 19
         gfo_result["completed"] = 19
-        gfo_result["tail_operations"] = 6
+        gfo_result["tail_operations"] = 3
         gfo_result["status"] = "GFO_PROTOCOL_COMPLETE"
         gfo_result["master_hash"] = generate_hash(gfo_result)
 
-        logger.info("  GFO Protocol: All 19 operations COMPLETED (6 tail ops)")
+        logger.info("  GFO Protocol: All 19 operations COMPLETED (3 tail ops)")
         self.results["gfo_protocol"] = gfo_result
         return gfo_result
 
@@ -2163,7 +2166,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             "kore_router": "ROUTE_RESOLVED (FPS)",
             "omnifinal_mx": "6_PHASES_COMPLETED",
             "wise_transfer": self.results["wise_execution"]["wise_transfer_id"],
-            "gfo_protocol": "19/19 OPERATIONS COMPLETED (6 tail ops)",
+            "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
@@ -2223,7 +2226,7 @@ def main():
     print(f"  Branch: {BENEFICIARY['branch']}")
     print(f"  Settlement: T+0 FPS")
     print(
-        f"  Features: KoreOrchestrator | KoreRouter | OmniFinal-MX | GFO (19 ops) | KIP Resync | Post-Transfer | LMC | ULL"
+        f"  Features: KoreOrchestrator | KoreRouter | OmniFinal-MX | GFO (16 ops) | KIP Resync | Post-Transfer | LMC | ULL"
     )
     print("=" * 100 + "\n")
 

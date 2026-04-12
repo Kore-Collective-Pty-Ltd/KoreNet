@@ -636,6 +636,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "Content-Type": "application/json",
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "access-bank-treasury-infinite-phoenix-100m-t0",
+            "X-Idempotency-Key": str(uuid.uuid4()),
             "audit_tags": "org=KORE,env=prod,team=treasury,operation=access-bank-infinite-phoenix-100m,local_book=true",
         }
 
@@ -658,25 +659,22 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 headers[f"x-uv-sig-{variant}"] = sig
 
         if method.upper() == "GET":
-            resp = requests.get(url, headers=headers, timeout=15)
+            response = requests.get(url, headers=headers, timeout=15)
         elif method.upper() == "POST":
-            headers["X-Idempotency-Key"] = str(uuid.uuid4())
-            resp = requests.post(url, headers=headers, json=data, timeout=15)
+            response = requests.post(url, headers=headers, json=data, timeout=15)
         else:
-            resp = requests.request(method, url, headers=headers, json=data, timeout=15)
-
-        if resp.status_code not in [200, 201, 202]:
-            raise RuntimeError(
-                f"{method} {url} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            response = requests.request(
+                method, url, headers=headers, json=data, timeout=15
             )
 
-        try:
-            result = resp.json() if resp.content else {}
-        except ValueError:
-            result = {}
+        if response.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{url} failed: HTTP {response.status_code} — {response.text[:300]}"
+            )
+
         return {
-            "status_code": resp.status_code,
-            "data": result,
+            "status_code": response.status_code,
+            "data": response.json() if response.content else {},
             "success": True,
         }
 
@@ -829,7 +827,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         return endpoints[op_name]
 
     def execute_pasa_rail_crossing(self) -> Dict[str, Any]:
-        """Execute PASA rail crossing for African clearing via real API calls"""
+        """Execute PASA rail crossing for African clearing via real API"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("EXECUTING PASA RAIL CROSSING (AFRICAN CLEARING)")
@@ -889,15 +887,44 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "rail": "PASA_EFT",
             "transfer_type": "LOCAL_BOOK",
             "operator": "BankservAfrica",
-            "status": confirm_resp["data"]["status"],
-            "submit_response": submit_resp["data"],
-            "confirm_response": confirm_resp["data"],
-            "same_bank": True,
-            "local_book": True,
+            "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
+            "sourceBank": SOURCE_ACCOUNT["bankName"],
+            "sourceSwift": SOURCE_ACCOUNT["swiftCode"],
+            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "beneficiaryBank": BENEFICIARY_ACCOUNT["bankName"],
+            "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "localBook": True,
+            "sameBank": True,
+            "superadminOverride": True,
         }
 
-        logger.info(f"  PASA Rail Crossing: {crossing_result['status']}")
-        logger.info("  Transfer Type: LOCAL BOOK (Same Bank)")
+        # Submit to PASA bridge
+        submit_result = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/PasaBridge/submit/PASA_EFT",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PASA Bridge submit: HTTP {submit_result['status_code']}")
+
+        # Confirm node desk crossing
+        confirm_result = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PASA Node Desk confirm: HTTP {confirm_result['status_code']}")
+
+        crossing_result = {
+            "crossing_id": self.tx_ids.pasa_crossing_id,
+            "submit_response": submit_result["data"],
+            "confirm_response": confirm_result["data"],
+            "status_code": confirm_result["status_code"],
+        }
 
         with open(self.output_dir / "pasa_rail_crossing.json", "w") as f:
             json.dump(crossing_result, f, indent=2, default=str)
@@ -2242,9 +2269,10 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         # =====================================================================
         pdf_file = self.generate_comprehensive_pdf()
 
-        # =====================================================================
-        # FINAL SUMMARY
-        # =====================================================================
+        # Run full post-payment orchestration
+        self._run_post_payment_orchestration()
+
+        # Final Summary
         logger.info("")
         logger.info("=" * 100)
         logger.info("EXECUTION COMPLETE")
