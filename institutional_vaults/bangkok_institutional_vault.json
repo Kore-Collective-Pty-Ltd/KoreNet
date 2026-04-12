@@ -2,11 +2,22 @@
   "bank": {
     "name": "BANGKOK BANK PUBLIC COMPANY LIMITED",
     "address": "333 SILOM ROAD, BANGRUK, BANGKOK, THAILAND 10500",
-    "swift": "BKKBTHBK"
+    "swift": "BKKBTHBK",
+    "country": "TH",
+    "jurisdiction": "THAILAND"
   },
   "account": {
     "name": "SAWANG PATTANA INTER GROUP CO., LTD.",
     "number_eur": "1019302031"
+  },
+  "nostro_account": {
+    "bank_name": "BANGKOK BANK PUBLIC COMPANY LIMITED",
+    "swift_code": "BKKBTHBK",
+    "account_number": "1019302031",
+    "currency": "EUR",
+    "jurisdiction": "THAILAND",
+    "nostro_reference": "BKKBANK-1019302031",
+    "is_active": true
   },
   "vault": {
     "type": "institutional",
