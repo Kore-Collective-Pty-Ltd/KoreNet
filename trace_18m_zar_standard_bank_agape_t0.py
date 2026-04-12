@@ -90,9 +90,10 @@ def get_jwt_token():
 
 
 def get_lick_headers(payload_dict):
-    hmac_key = os.environ.get(
-        "KORE_LICK_HMAC_KEY", "KoreVault-HMAC-Key-2024-Production"
-    ).encode()
+    hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    if not hmac_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable not set")
+    hmac_key = hmac_key.encode()
     body_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     ts = str(int(time.time()))
     sig = hmac.new(
