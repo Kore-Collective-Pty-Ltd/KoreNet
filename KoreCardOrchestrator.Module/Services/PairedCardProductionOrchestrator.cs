@@ -193,8 +193,9 @@ namespace KoreCardOrchestrator.Module.Services
                 throw new KeyNotFoundException(
                     $"No active pairing found for card {request.CardId} and vault {request.VaultId}");
 
+            var pairingIdStr = pairing.Id.ToString();
             var existingConfig = await _dbContext.FundingSourceConfigs
-                .FirstOrDefaultAsync(f => f.PairingId == pairing.Id && f.Status == "ACTIVE",
+                .FirstOrDefaultAsync(f => f.PairingId == pairingIdStr && f.Status == "ACTIVE",
                     cancellationToken);
 
             if (existingConfig != null)
@@ -207,7 +208,7 @@ namespace KoreCardOrchestrator.Module.Services
             var config = new FundingSourceConfig
             {
                 Id = configId,
-                PairingId = pairing.Id,
+                PairingId = pairing.Id.ToString(),
                 VaultId = request.VaultId,
                 CardId = request.CardId,
                 IsPrimary = true,
@@ -247,7 +248,7 @@ namespace KoreCardOrchestrator.Module.Services
             {
                 Success = true,
                 ConfigId = configId,
-                PairingId = pairing.Id,
+                PairingId = pairing.Id.ToString(),
                 VaultId = request.VaultId,
                 CardId = request.CardId,
                 NoLimitTopUp = request.NoLimitTopUp,
@@ -271,8 +272,9 @@ namespace KoreCardOrchestrator.Module.Services
             FundingSourceConfig? fundingConfig = null;
             if (pairing != null)
             {
+                var statusPairingIdStr = pairing.Id.ToString();
                 fundingConfig = await _dbContext.FundingSourceConfigs
-                    .FirstOrDefaultAsync(f => f.PairingId == pairing.Id && f.Status == "ACTIVE",
+                    .FirstOrDefaultAsync(f => f.PairingId == statusPairingIdStr && f.Status == "ACTIVE",
                         cancellationToken);
             }
 
@@ -294,7 +296,7 @@ namespace KoreCardOrchestrator.Module.Services
                 Currency = card.Currency ?? "ZAR",
                 VaultId = card.VaultId,
                 IsPrimaryFunding = pairing != null,
-                PairingId = pairing?.Id,
+                PairingId = pairing?.Id.ToString(),
                 PairingStatus = pairing?.Status,
                 FundingConfigId = fundingConfig?.Id,
                 FundingMode = fundingConfig?.FundingMode,
