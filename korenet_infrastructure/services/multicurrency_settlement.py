@@ -444,6 +444,7 @@ class MultiCurrencySettlementEngine:
             corridor_type=corridor_type,
             is_cma=is_cma,
             quote=quote,
+            settled_at=api_result["settled_at"],
             status=api_result["status"],
         )
         self._settlements.append(result)

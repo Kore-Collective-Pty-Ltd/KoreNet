@@ -249,21 +249,32 @@ class PaymentSchedulingEngine:
         )
 
         # Production execution — real payment submission
-        payload = {
-            "schedule_id": schedule_id,
-            "amount_zar": schedule.amount_zar,
-            "sender_name": schedule.sender_name,
-            "sender_bic": schedule.sender_bic,
-            "beneficiary_name": schedule.beneficiary_name,
-            "beneficiary_account": schedule.beneficiary_account,
-            "beneficiary_bic": schedule.beneficiary_bic,
-            "reference": schedule.reference,
-        }
-        result = self._post("execute", payload)
+        try:
+            payload = {
+                "schedule_id": schedule_id,
+                "amount_zar": schedule.amount_zar,
+                "sender_name": schedule.sender_name,
+                "sender_bic": schedule.sender_bic,
+                "beneficiary_name": schedule.beneficiary_name,
+                "beneficiary_account": schedule.beneficiary_account,
+                "beneficiary_bic": schedule.beneficiary_bic,
+                "reference": schedule.reference,
+            }
+            result = self._post("execute", payload)
 
-        execution.executed_at = now.isoformat()
-        execution.status = ExecutionStatus.SUCCEEDED
-        execution.kore_id = result["kore_id"]
+            execution.executed_at = now.isoformat()
+            execution.status = ExecutionStatus.SUCCEEDED
+            execution.kore_id = result["kore_id"]
+        except Exception as exc:
+            execution.executed_at = now.isoformat()
+            execution.status = ExecutionStatus.FAILED
+            execution.error_message = str(exc)
+            schedule.state = ScheduleState.FAILED
+            schedule.executions.append(execution)
+            logger.error(
+                "Schedule execution failed %s: %s", schedule_id, exc
+            )
+            return execution
 
         schedule.executions.append(execution)
 

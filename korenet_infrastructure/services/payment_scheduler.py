@@ -200,37 +200,44 @@ class PaymentScheduler:
 
         schedule.status = ScheduleStatus.EXECUTING
 
-        payload = {
-            "schedule_id": schedule.schedule_id,
-            "amount": schedule.amount,
-            "currency": schedule.currency,
-            "sender_name": schedule.sender_name,
-            "sender_bic": schedule.sender_bic,
-            "sender_account": schedule.sender_account,
-            "beneficiary_name": schedule.beneficiary_name,
-            "beneficiary_account": schedule.beneficiary_account,
-            "receiver_bic": schedule.receiver_bic,
-            "payment_type": schedule.payment_type,
-            "reference": schedule.reference,
-        }
-        result = self._post("execute", payload)
+        try:
+            payload = {
+                "schedule_id": schedule.schedule_id,
+                "amount": schedule.amount,
+                "currency": schedule.currency,
+                "sender_name": schedule.sender_name,
+                "sender_bic": schedule.sender_bic,
+                "sender_account": schedule.sender_account,
+                "beneficiary_name": schedule.beneficiary_name,
+                "beneficiary_account": schedule.beneficiary_account,
+                "receiver_bic": schedule.receiver_bic,
+                "payment_type": schedule.payment_type,
+                "reference": schedule.reference,
+            }
+            result = self._post("execute", payload)
 
-        schedule.kore_id = result["kore_id"]
-        schedule.uetr = result["uetr"]
-        schedule.execution_count += 1
-        schedule.last_executed = datetime.now(timezone.utc).isoformat()
+            schedule.kore_id = result["kore_id"]
+            schedule.uetr = result["uetr"]
+            schedule.execution_count += 1
+            schedule.last_executed = datetime.now(timezone.utc).isoformat()
 
-        if result["status"] == "SETTLED":
-            if schedule.execution_count >= schedule.max_executions:
-                schedule.status = ScheduleStatus.COMPLETED
+            if result["status"] == "SETTLED":
+                if schedule.execution_count >= schedule.max_executions:
+                    schedule.status = ScheduleStatus.COMPLETED
+                else:
+                    schedule.status = ScheduleStatus.PENDING
+                    schedule.next_execution = self._compute_next_execution(schedule)
             else:
-                schedule.status = ScheduleStatus.PENDING
-                schedule.next_execution = self._compute_next_execution(schedule)
-        else:
-            schedule.status = ScheduleStatus.FAILED
-            schedule.error = f"Payment not settled: {result['status']}"
+                schedule.status = ScheduleStatus.FAILED
+                schedule.error = f"Payment not settled: {result['status']}"
 
-        logger.info("Schedule executed: %s -> %s", schedule_id, schedule.status.value)
+            logger.info(
+                "Schedule executed: %s -> %s", schedule_id, schedule.status.value
+            )
+        except Exception as exc:
+            schedule.status = ScheduleStatus.FAILED
+            schedule.error = str(exc)
+            logger.error("Schedule execution failed: %s -> %s", schedule_id, exc)
         return schedule
 
     def _compute_next_execution(self, schedule: ScheduledPayment) -> str:
