@@ -550,8 +550,8 @@
       "uvMode": "universal-visibility,omnivision,novision,celestial-sovereign-quantum-uv,prime-infinity-uv",
       "quantumHandshake": false,
       "omnivision": false,
-      "availableVariants": 34,
-      "availableUvModes": 18
+      "availableVariants": 17,
+      "availableUvModes": 5
     },
     "timestamp": "2026-04-11T18:07:00.0361659Z",
     "totalAccounts": 0,
