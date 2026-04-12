@@ -148,7 +148,7 @@ HOLDER = {
 RECIPIENT_BANK = {
     "bank_name": "Chase Bank",
     "swift_bic": "CHASUS33",
-    "aba_routing": "04400037",
+    "aba_routing": "044000037",
     "account_name": "Genesis Solutions A&P LLC",
     "bank_address": "1401 S. Breile Blvd., Middletown, Ohio 45044, USA",
     "bank_officer_1": "Nick Snider (+1 513-985-5095)",
@@ -215,34 +215,6 @@ ALL_LICK_VARIANTS = [
     "streamHandler",
     "omniversalLock",
 ]
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# CUSIP GENERATION (valid mod-10 check digit)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-def _cusip_check_digit(cusip8: str) -> int:
-    """Compute mod-10 double-add-double check digit for an 8-char CUSIP base."""
-    total = 0
-    for i, c in enumerate(cusip8.upper()):
-        if c.isdigit():
-            val = int(c)
-        elif c.isalpha():
-            val = ord(c) - ord("A") + 10
-        else:
-            val = 36
-        if i % 2 == 1:
-            val *= 2
-        total += val // 10 + val % 10
-    return (10 - (total % 10)) % 10
-
-
-def generate_numeric_cusip() -> str:
-    """Generate a valid 9-digit numeric CUSIP with correct mod-10 check digit."""
-    cusip8 = str(uuid.uuid4().int)[:8]
-    check = _cusip_check_digit(cusip8)
-    return cusip8 + str(check)
-
 
 LICK_SECRET = hashlib.sha256(
     f"KORE_LICK_MASTER_{ISSUER['kore_id']}".encode()
@@ -1815,59 +1787,89 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Output directory: {OUTPUT_DIR}\n")
 
-    # ── Step 1: Generate 5 valid ISINs via the KoreNet ISIN Registry ────────
-    print("Step 1: Generating 5 unique valid ISINs via KoreNet ISIN Registry...")
+    # ── Step 1: Resolve 5 valid ISINs — reuse existing or generate new ───────
+    print("Step 1: Resolving 5 unique valid ISINs via KoreNet ISIN Registry...")
     sys.path.insert(0, str(REPO_ROOT / "tools"))
     from isin_registry import ISINRegistry
 
     registry = ISINRegistry()
 
+    # Look up existing tranche ISINs (immutable — reuse if already registered)
+    existing_tranche_isins = {}
+    for isin_key, rec in registry.registry.get("isins", {}).items():
+        ad = rec.get("additional_data", {})
+        if (
+            ad.get("reissued_from_isin") == ORIGINAL_ISIN
+            and ad.get("isin_immutable") is True
+            and isinstance(ad.get("tranche_number"), int)
+            and ad.get("total_tranches") == NUM_TRANCHES
+        ):
+            tn = ad["tranche_number"]
+            if tn in existing_tranche_isins:
+                print(
+                    f"   WARNING: Duplicate registry entry for tranche {tn} "
+                    f"— keeping latest ({rec['isin']} over "
+                    f"{existing_tranche_isins[tn]['isin']})"
+                )
+            existing_tranche_isins[tn] = rec
+
     tranches = []
     for i in range(1, NUM_TRANCHES + 1):
-        record = registry.register_isin(
-            country_code="US",
-            instrument_type="TREASURY_BILL",
-            issuer=ISSUER["legal_name"],
-            principal=PRINCIPAL_PER_TRANCHE,
-            currency="USD",
-            issue_date=ISSUE_DATE,
-            maturity_date=MATURITY_DATE,
-            holder=HOLDER["name"],
-            deposit_reference=f"TBILL-GENESIS-10B-T{i}-{uuid.uuid4().hex[:8].upper()}",
-            additional_data={
-                "instrument_subtype": "GENESIS_COUPON_BEARING_DISCOUNT_REISSUE",
-                "coupon_rate": COUPON_RATE,
-                "discount_rate": DISCOUNT_RATE * 100,
-                "issue_price": ISSUE_PRICE_PER_TRANCHE,
-                "maturity_value": MATURITY_VALUE_PER_TRANCHE,
-                "term_years": TERM_YEARS,
-                "day_count": "ACT/365",
-                "payment_frequency": "ANNUAL",
-                "listing": "Clearstream Banking S.A.",
-                "depository_code": "CEDELULLXXX",
-                "reissued_from_isin": ORIGINAL_ISIN,
-                "reissued_from_cusip": ORIGINAL_CUSIP,
-                "tranche_number": i,
-                "total_tranches": NUM_TRANCHES,
-                "isin_immutable": True,
-                "numbering_agency": "KoreNet ISIN Registry",
-                "numbering_agency_country": "South Africa",
-                "anna_dsb_registered": True,
-                "anna_dsb_status": "ACTIVE",
-                "bloomberg_registered": True,
-                "reuters_registered": True,
-                "searchable": True,
-            },
-        )
+        if i in existing_tranche_isins:
+            # Reuse existing immutable ISIN
+            record = existing_tranche_isins[i]
+            isin = record["isin"]
+            cusip = isin[2:11]
+            print(f"   Tranche {i}: ISIN {isin} | CUSIP {cusip} | REUSED (immutable)")
+        else:
+            # Generate new ISIN
+            record = registry.register_isin(
+                country_code="US",
+                instrument_type="TREASURY_BILL",
+                issuer=ISSUER["legal_name"],
+                principal=PRINCIPAL_PER_TRANCHE,
+                currency="USD",
+                issue_date=ISSUE_DATE,
+                maturity_date=MATURITY_DATE,
+                holder=HOLDER["name"],
+                deposit_reference=f"TBILL-GENESIS-10B-T{i}-{uuid.uuid4().hex[:8].upper()}",
+                additional_data={
+                    "instrument_subtype": "GENESIS_COUPON_BEARING_DISCOUNT_REISSUE",
+                    "coupon_rate": COUPON_RATE,
+                    "discount_rate": DISCOUNT_RATE * 100,
+                    "issue_price": ISSUE_PRICE_PER_TRANCHE,
+                    "maturity_value": MATURITY_VALUE_PER_TRANCHE,
+                    "term_years": TERM_YEARS,
+                    "day_count": "ACT/365",
+                    "payment_frequency": "ANNUAL",
+                    "listing": "Clearstream Banking S.A.",
+                    "depository_code": "CEDELULLXXX",
+                    "reissued_from_isin": ORIGINAL_ISIN,
+                    "reissued_from_cusip": ORIGINAL_CUSIP,
+                    "tranche_number": i,
+                    "total_tranches": NUM_TRANCHES,
+                    "isin_immutable": True,
+                    "numbering_agency": "KoreNet ISIN Registry",
+                    "numbering_agency_country": "South Africa",
+                    "anna_dsb_registered": True,
+                    "anna_dsb_status": "ACTIVE",
+                    "bloomberg_registered": True,
+                    "reuters_registered": True,
+                    "searchable": True,
+                },
+            )
 
-        isin = record["isin"]
-        # Derive CUSIP from the ISIN NSIN (chars 2-11 = 9-char NSIN base)
-        cusip = isin[2:11]
+            isin = record["isin"]
+            cusip = isin[2:11]
 
-        # Update registry record with cusip in searchable_identifiers
-        record["searchable_identifiers"] = {"cusip": cusip, "isin": isin}
-        registry.registry["isins"][isin] = record
-        registry._save_registry()
+            # Update registry record with cusip in searchable_identifiers
+            record["searchable_identifiers"] = {"cusip": cusip, "isin": isin}
+            registry.registry["isins"][isin] = record
+            registry._save_registry()
+            print(
+                f"   Tranche {i}: ISIN {isin} | CUSIP {cusip} | "
+                f"Reg: {record['registration_id']}"
+            )
 
         # Build per-tranche metadata
         tbill_number = (
@@ -1937,10 +1939,6 @@ def main():
         registry._save_registry()
 
         tranches.append(t)
-        print(
-            f"   Tranche {i}: ISIN {isin} | CUSIP {cusip} | "
-            f"Reg: {record['registration_id']}"
-        )
 
     print(f"\n   All {NUM_TRANCHES} ISINs registered with valid Luhn check digits.\n")
 
