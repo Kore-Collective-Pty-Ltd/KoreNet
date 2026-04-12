@@ -2,11 +2,22 @@
   "bank": {
     "name": "KASIKORNBANK PUBLIC COMPANY LIMITED",
     "address": "1 SOI RAT BURANA 27/1, RAT BURANA ROAD, RAT BURANA DISTRICT, BANGKOK, THAILAND 10140",
-    "swift": "KASITHBKXXX"
+    "swift": "KASITHBKXXX",
+    "country": "TH",
+    "jurisdiction": "THAILAND"
   },
   "account": {
     "name": "SAWANG PATTANA INTER GROUP CO., LTD.",
     "number_eur": "7459210886"
+  },
+  "nostro_account": {
+    "bank_name": "KASIKORNBANK PUBLIC COMPANY LIMITED",
+    "swift_code": "KASITHBKXXX",
+    "account_number": "7459210886",
+    "currency": "EUR",
+    "jurisdiction": "THAILAND",
+    "nostro_reference": "KASIKORN-7459210886",
+    "is_active": true
   },
   "vault": {
     "type": "institutional",
