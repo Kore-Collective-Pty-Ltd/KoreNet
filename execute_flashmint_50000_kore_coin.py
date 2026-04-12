@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute 1000 USDC transfer to Ethereum address 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
-Using Ethereum Validator Service
+Execute FlashMint of 50,000 KORE coins on Ethereum mainnet
+Recipient: 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
 
 NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
@@ -31,7 +31,9 @@ RECIPIENT_ADDRESS = "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5"
 MINT_AMOUNT = 50000.0
 CURRENCY = "KORE"
 NETWORK = "ethereum"
-KORE_CONTRACT_ADDRESS = "0xKoreTokenContractAddress"
+KORE_CONTRACT_ADDRESS = os.getenv(
+    "KORE_CONTRACT_ADDRESS", "0xKoreTokenContractAddress"
+)
 
 
 def generate_lick_signature(body: str, timestamp: int) -> str:
