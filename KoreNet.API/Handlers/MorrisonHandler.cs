@@ -182,9 +182,22 @@ namespace KoreNet.API.Handlers
                 var pairing = await _dbContext.CardVaultPairings
                     .FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
 
-                // AuditTrail is [NotMapped] — provider/expiryDate metadata is no longer available from DB
                 var provider = "TymeBank";
                 var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
+
+                // Try to extract provider/expiryDate from AuditTrail JSON if available
+                if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
+                {
+                    try
+                    {
+                        var audit = JsonSerializer.Deserialize<JsonElement>(cardRecord.AuditTrail);
+                        if (audit.TryGetProperty("provider", out var prov))
+                            provider = prov.GetString() ?? provider;
+                        if (audit.TryGetProperty("expiryDate", out var exp))
+                            expiryDate = exp.GetString() ?? expiryDate;
+                    }
+                    catch { /* skip malformed audit trail */ }
+                }
 
                 return new MorrisonCardDetails
                 {
