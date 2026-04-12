@@ -7,8 +7,6 @@ namespace Fabric.Data.Data.Models
     [Table("CardRecords")]
     public class CardRecord
     {
-        // ── Columns that exist in production DB ──
-
         [Key]
         [Column("Id")]
         public string Id { get; set; }
@@ -38,6 +36,9 @@ namespace Fabric.Data.Data.Models
         [Column("CardholderPhone")]
         public string CardholderPhone { get; set; }
 
+        [Column("HolderKoreId")]
+        public string HolderKoreId { get; set; }
+
         [Column("Status")]
         public string Status { get; set; } = "ACTIVE";
 
@@ -47,20 +48,68 @@ namespace Fabric.Data.Data.Models
         [Column("IsVirtual")]
         public bool IsVirtual { get; set; }
 
+        [Column("IsPrimaryFunding")]
+        public bool IsPrimaryFunding { get; set; }
+
+        [Column("Balance")]
+        public double Balance { get; set; }
+
+        [Column("AvailableBalance")]
+        public double AvailableBalance { get; set; }
+
+        [Column("PendingBalance")]
+        public double PendingBalance { get; set; }
+
         [Column("ExpiryMonth")]
         public int? ExpiryMonth { get; set; }
 
         [Column("ExpiryYear")]
         public int? ExpiryYear { get; set; }
 
+        [Column("AutoTopupEnabled")]
+        public bool AutoTopupEnabled { get; set; }
+
+        [Column("AutoTopupThreshold")]
+        public double AutoTopupThreshold { get; set; }
+
+        [Column("AutoTopupAmount")]
+        public double AutoTopupAmount { get; set; }
+
         [Column("DailyLimit")]
         public double? DailyLimit { get; set; }
+
+        [Column("WeeklyLimit")]
+        public double? WeeklyLimit { get; set; }
 
         [Column("MonthlyLimit")]
         public double? MonthlyLimit { get; set; }
 
+        [Column("PerTransactionLimit")]
+        public double? PerTransactionLimit { get; set; }
+
+        [Column("AtmDailyLimit")]
+        public double? AtmDailyLimit { get; set; }
+
         [Column("ThreeDSecureEnabled")]
         public bool ThreeDSecureEnabled { get; set; } = true;
+
+        [Column("ContactlessEnabled")]
+        public bool ContactlessEnabled { get; set; } = true;
+
+        [Column("OnlineTransactionsEnabled")]
+        public bool OnlineTransactionsEnabled { get; set; } = true;
+
+        [Column("InternationalTransactionsEnabled")]
+        public bool InternationalTransactionsEnabled { get; set; } = true;
+
+        [Column("AtmWithdrawalsEnabled")]
+        public bool AtmWithdrawalsEnabled { get; set; } = true;
+
+        [Column("LedgerSyncEnabled")]
+        public bool LedgerSyncEnabled { get; set; } = true;
+
+        [Column("BalanceSyncEnabled")]
+        public bool BalanceSyncEnabled { get; set; } = true;
 
         [Column("ThreeDSecureEnrollmentId")]
         public string ThreeDSecureEnrollmentId { get; set; }
@@ -80,7 +129,19 @@ namespace Fabric.Data.Data.Models
         [Column("UpdatedAt")]
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        // ── Convenience aliases (not mapped to DB columns) ──
+        [Column("AuditTrail")]
+        public string AuditTrail { get; set; }
+
+        [Column("MerchantRestrictions")]
+        public string MerchantRestrictions { get; set; }
+
+        [Column("NotificationPreferences")]
+        public string NotificationPreferences { get; set; }
+
+        [Column("LastTransactionDate")]
+        public DateTime? LastTransactionDate { get; set; }
+
+        // ── Convenience aliases ──
 
         [NotMapped]
         public string CardLast4
@@ -97,21 +158,6 @@ namespace Fabric.Data.Data.Models
         }
 
         [NotMapped]
-        public string HolderKoreId { get; set; }
-
-        [NotMapped]
-        public bool IsPrimaryFunding { get; set; }
-
-        [NotMapped]
-        public double Balance { get; set; }
-
-        [NotMapped]
-        public double AvailableBalance { get; set; }
-
-        [NotMapped]
-        public double PendingBalance { get; set; }
-
-        [NotMapped]
         public bool IsActive
         {
             get => Status == "ACTIVE";
@@ -126,58 +172,10 @@ namespace Fabric.Data.Data.Models
         }
 
         [NotMapped]
-        public bool AutoTopupEnabled { get; set; }
-
-        [NotMapped]
-        public double AutoTopupThreshold { get; set; }
-
-        [NotMapped]
-        public double AutoTopupAmount { get; set; }
-
-        [NotMapped]
-        public double? WeeklyLimit { get; set; }
-
-        [NotMapped]
-        public double? PerTransactionLimit { get; set; }
-
-        [NotMapped]
-        public double? AtmDailyLimit { get; set; }
-
-        [NotMapped]
-        public bool ContactlessEnabled { get; set; } = true;
-
-        [NotMapped]
-        public bool OnlineTransactionsEnabled { get; set; } = true;
-
-        [NotMapped]
-        public bool InternationalTransactionsEnabled { get; set; } = true;
-
-        [NotMapped]
-        public bool AtmWithdrawalsEnabled { get; set; } = true;
-
-        [NotMapped]
-        public bool LedgerSyncEnabled { get; set; } = true;
-
-        [NotMapped]
-        public bool BalanceSyncEnabled { get; set; } = true;
-
-        [NotMapped]
         public DateTime LastModified
         {
             get => UpdatedAt;
             set => UpdatedAt = value;
         }
-
-        [NotMapped]
-        public string AuditTrail { get; set; }
-
-        [NotMapped]
-        public string MerchantRestrictions { get; set; }
-
-        [NotMapped]
-        public string NotificationPreferences { get; set; }
-
-        [NotMapped]
-        public DateTime? LastTransactionDate { get; set; }
     }
 }
