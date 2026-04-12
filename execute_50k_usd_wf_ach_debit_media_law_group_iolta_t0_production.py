@@ -50,7 +50,7 @@ from azure.keyvault.secrets import SecretClient
 # Authentication chain (tried in order):
 #   1. Service principal via env vars AZURE_CLIENT_ID / AZURE_CLIENT_SECRET / AZURE_TENANT_ID
 #   2. Azure CLI session (az login)
-#   3. Fallback: interactive az login with AZURE_USER / AZURE_PASSWORD env vars
+#   3. User/password login via AZURE_USER / AZURE_PASSWORD env vars
 # ---------------------------------------------------------------------------
 
 AZURE_USER = os.getenv("AZURE_USER", "bryan@korenet.cloud")
@@ -158,8 +158,8 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
     key_path = cert_dir / "client.key"
     ca_bundle_path = cert_dir / "ca_bundle.pem"
 
-    # If certs already present, reuse them
-    if cert_path.is_file() and key_path.is_file():
+    # If certs already present, reuse them (all three components required)
+    if cert_path.is_file() and key_path.is_file() and ca_bundle_path.is_file():
         print(f"mTLS certificates already present at {cert_dir}")
         return str(cert_path), str(key_path), str(ca_bundle_path)
 
@@ -223,7 +223,6 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
             # Base64-encoded PFX — decode and extract key with openssl
             pfx_tmp = cert_dir / "_tmp.pfx"
             pfx_tmp.write_bytes(base64.b64decode(secret_value))
-            pfx_password = os.getenv("TLS_PFX_PASSWORD", "B0zzwell")
             try:
                 extract = subprocess.run(
                     [
@@ -242,7 +241,10 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
                     text=True,
                 )
                 if extract.returncode != 0:
-                    # Retry with configured password
+                    # Empty password failed — fetch real password then retry
+                    pfx_password = os.getenv("TLS_PFX_PASSWORD", "")
+                    if not pfx_password:
+                        pfx_password = _fetch_secret(_build_kv_client(), "PFX-PASSWORD")
                     subprocess.run(
                         [
                             "openssl",
@@ -270,7 +272,7 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
             f"current principal has secrets/get permission."
         )
 
-    # CA bundle — download if available, otherwise skip (requests will use system CAs)
+    # CA bundle — download from vault; fail if not available
     ca_result = subprocess.run(
         [
             "az",
@@ -293,7 +295,10 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
         ca_bundle_path.write_text(ca_result.stdout.strip())
         print(f"  CA bundle saved to {ca_bundle_path}")
     else:
-        print(f"  CA bundle not found in vault — will use system default CA store.")
+        raise RuntimeError(
+            f"CA bundle secret 'ca-bundle' not found in vault '{KEYVAULT_CERT_NAME}'. "
+            f"All mTLS components (cert, key, CA bundle) are required for production."
+        )
 
     return str(cert_path), str(key_path), str(ca_bundle_path)
 
@@ -864,14 +869,64 @@ class ESCAnchorService:
 
 
 class ULLBroadcastService:
-    def broadcast_payment(self, anchor: ESCAnchor, transaction_id: str) -> ULLBroadcast:
+    def __init__(self, base_url: str):
+        self.base_url = base_url
+        self.timeout = 10
+
+    def broadcast_payment(
+        self,
+        anchor: ESCAnchor,
+        transaction_id: str,
+        headers: Dict[str, str],
+    ) -> ULLBroadcast:
         timestamp = datetime.now(timezone.utc).isoformat()
         ull_rid = (
             f"ULL-RID-ACH-50K-WF-MLG-{transaction_id[:8]}-" f"{uuid.uuid4().hex[:8]}"
         )
-        broadcast_status = {
-            target: "BROADCAST_SUCCESS" for target in ULL_BROADCAST_TARGETS
+        payload = {
+            "ullRid": ull_rid,
+            "transactionId": transaction_id,
+            "escAddr": anchor.esc_addr,
+            "settlementHash": anchor.settlement_hash,
+            "korechainAnchorHash": anchor.korechain_anchor_hash,
+            "postingHash": anchor.posting_hash,
+            "broadcastTargets": ULL_BROADCAST_TARGETS,
+            "anchorTimestamp": anchor.anchor_timestamp,
+            "blockNumber": anchor.block_number,
         }
+        response = requests.post(
+            f"{self.base_url}/ull/broadcast",
+            json=payload,
+            headers=headers,
+            timeout=self.timeout,
+        )
+        if response.status_code in [200, 201, 202]:
+            data = response.json()
+            # Prefer server-assigned RID if present; fall back to client-generated
+            ull_rid = data.get("ullRid", ull_rid)
+            if "statuses" in data:
+                broadcast_status = {
+                    target: data["statuses"][target]
+                    for target in ULL_BROADCAST_TARGETS
+                }
+            elif "status" in data:
+                # Server confirmed broadcast — derive per-target status from
+                # top-level status field (e.g. GodmodeOrchestrator returns
+                # {"status": "BROADCAST", "recipients": [...]}).
+                server_status = data["status"]
+                broadcast_status = {
+                    target: server_status for target in ULL_BROADCAST_TARGETS
+                }
+            else:
+                raise RuntimeError(
+                    f"ULL broadcast response missing 'statuses' and 'status' "
+                    f"fields: {json.dumps(data)[:300]}"
+                )
+        else:
+            raise RuntimeError(
+                f"ULL broadcast failed: HTTP {response.status_code} — "
+                f"{response.text[:300]}"
+            )
         return ULLBroadcast(
             ull_rid=ull_rid,
             broadcast_targets=ULL_BROADCAST_TARGETS,
@@ -908,8 +963,12 @@ class GoLiveOrchestratorService:
                 f"{self.mtls_key}. Cannot proceed without mTLS."
             )
         session.cert = (self.mtls_cert, self.mtls_key)
-        if os.path.isfile(self.ca_bundle):
-            session.verify = self.ca_bundle
+        if not os.path.isfile(self.ca_bundle):
+            raise RuntimeError(
+                f"CA bundle not found at {self.ca_bundle}. "
+                f"Cannot proceed without CA bundle for mTLS."
+            )
+        session.verify = self.ca_bundle
         logger.info("mTLS session configured with universal certificate")
         return session
 
@@ -927,10 +986,10 @@ class GoLiveOrchestratorService:
             result = response.json()
             return {
                 "status": "ORCHESTRATED",
-                "autonomy_state": result.get("globalAutonomyState", "ACTIVE"),
-                "sentinel_state": result.get("sentinelState", "ACTIVE"),
-                "gbcc_state": result.get("gbccState", "ACTIVE"),
-                "kors_state": result.get("korsState", "ACTIVE"),
+                "autonomy_state": result["globalAutonomyState"],
+                "sentinel_state": result["sentinelState"],
+                "gbcc_state": result["gbccState"],
+                "kors_state": result["korsState"],
                 "response": result,
             }
         raise RuntimeError(
@@ -996,24 +1055,37 @@ class GoLiveOrchestratorService:
                 }
                 logger.info(f"  Retrieved {doc_type}: SUCCESS")
             else:
-                documents[doc_type] = {
-                    "status": "PENDING",
-                    "http_status": response.status_code,
-                    "requested_at": datetime.now(timezone.utc).isoformat(),
-                }
-                logger.info(
-                    f"  Retrieved {doc_type}: PENDING " f"(HTTP {response.status_code})"
+                raise RuntimeError(
+                    f"Document retrieval failed for '{doc_type}': "
+                    f"HTTP {response.status_code} — {response.text[:300]}"
                 )
 
-        documents["receiver_reply_branded"] = {
-            "branding": "SENDER_BRANDED",
-            "sender_name": SOURCE_ACCOUNT["account_holder"],
-            "sender_bank": SOURCE_ACCOUNT["bank_name"],
-            "receiver_bank": RECIPIENT["bank_name"],
-            "beneficiary": RECIPIENT["name"],
-            "status": "CONFIGURED",
-            "configured_at": datetime.now(timezone.utc).isoformat(),
-        }
+        # Retrieve branded receiver reply from API
+        branded_reply_url = (
+            f"{self.base_url}/documents/receiver-reply-branded/{transaction_id}"
+        )
+        branded_resp = session.get(
+            branded_reply_url, headers=headers, timeout=self.timeout
+        )
+        if branded_resp.status_code in [200, 201]:
+            documents["receiver_reply_branded"] = {
+                "status": "RETRIEVED",
+                "content_type": branded_resp.headers.get(
+                    "Content-Type", "application/json"
+                ),
+                "data": (
+                    branded_resp.json()
+                    if "json" in branded_resp.headers.get("Content-Type", "")
+                    else branded_resp.text[:500]
+                ),
+                "retrieved_at": datetime.now(timezone.utc).isoformat(),
+            }
+            logger.info("  Retrieved receiver_reply_branded: SUCCESS")
+        else:
+            raise RuntimeError(
+                f"Branded receiver reply retrieval failed: "
+                f"HTTP {branded_resp.status_code} — {branded_resp.text[:300]}"
+            )
 
         return documents
 
@@ -1510,8 +1582,6 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info(f"Orchestrator:  GoLive")
     logger.info("=" * 100)
 
-    errors: List[str] = []
-
     # --- Generate identifiers ---
     kore_id = generate_kore_id()
     uetr = generate_uetr()
@@ -1532,7 +1602,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     omniview_service = OmniviewService(OMNIVIEW_BASE_URL)
     quantum_service = QuantumHandshakeService(QUANTUM_BASE_URL)
     esc_service = ESCAnchorService()
-    ull_service = ULLBroadcastService()
+    ull_service = ULLBroadcastService(API_BASE_URL)
     golive_service = GoLiveOrchestratorService(
         GOLIVE_BASE_URL, MTLS_CERT_PATH, MTLS_KEY_PATH, MTLS_CA_BUNDLE_PATH
     )
@@ -1648,9 +1718,31 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     quantum_lick_sig = quantum_service.sign_with_quantum_key(
         quantum_result.key_id, lick_all_forms.envelope.signature
     )
-    logger.info(
-        f"  Quantum LICK Sig: " f"{quantum_lick_sig.get('signature', '')[:32]}..."
-    )
+    logger.info(f"  Quantum LICK Sig: {quantum_lick_sig['signature'][:32]}...")
+
+    # --- Build authenticated headers (used by all subsequent API calls) ---
+    token = generate_jwt_token()
+    lick_sig, lick_ts = generate_lick_signature(transfer_payload)
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Sentinel-Trace": str(uuid.uuid4()),
+        "X-Krpt-Route": "ach-debit-50k-wf-media-law-group-iolta",
+        "X-KoreID": kore_id,
+        "X-UETR": uetr,
+        "X-ACH-Trace": ach_trace_number,
+        "X-FED-Reference": fed_reference,
+        "x-lick-ts": lick_ts,
+        "x-lick-sig": lick_sig,
+        "x-lick-variant": "omega-celestial-sovereign-quantum",
+        "x-uv-enforcement": "ENABLED",
+        "x-omniview-tier": "omniversal",
+        "x-quantum-channel": quantum_result.channel_id,
+        "x-quantum-key": quantum_result.key_id,
+        "x-quantum-handshake": quantum_result.handshake_id,
+    }
+    logger.info("  Authenticated headers constructed for all API calls")
 
     # --- Step 4: UV Enforcement ---
     logger.info("\n--- STEP 4: UV (Universal Visibility) Enforcement ---")
@@ -1672,7 +1764,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "rail": PAYMENT_RAIL,
         }
     )
-    logger.info(f"  OmniView Reg:  {omniview_reg.get('status', 'pending')}")
+    logger.info(f"  OmniView Reg:  {omniview_reg['status']}")
 
     # --- Step 6: ESC Settlement Chain Anchor ---
     logger.info("\n--- STEP 6: ESC Settlement Chain Anchor ---")
@@ -1701,7 +1793,8 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 7: ULL Broadcast ---
     logger.info("\n--- STEP 7: ULL Broadcast ---")
-    ull_broadcast = ull_service.broadcast_payment(esc_anchor, transaction_id)
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    ull_broadcast = ull_service.broadcast_payment(esc_anchor, transaction_id, headers)
     logger.info(f"  ULL RID: {ull_broadcast.ull_rid}")
     for target, status in ull_broadcast.broadcast_status.items():
         logger.info(f"    {target}: {status}")
@@ -1715,48 +1808,25 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 9: GoLive Orchestrator Execution ---
     logger.info("\n--- STEP 9: GoLive Orchestrator Execution ---")
-    token = generate_jwt_token()
-    lick_sig, lick_ts = generate_lick_signature(transfer_payload)
-
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-        "X-Idempotency-Key": str(uuid.uuid4()),
-        "X-Sentinel-Trace": str(uuid.uuid4()),
-        "X-Krpt-Route": "ach-debit-50k-wf-media-law-group-iolta",
-        "X-KoreID": kore_id,
-        "X-UETR": uetr,
-        "X-ACH-Trace": ach_trace_number,
-        "X-FED-Reference": fed_reference,
-        "x-lick-ts": lick_ts,
-        "x-lick-sig": lick_sig,
-        "x-lick-variant": "omega-celestial-sovereign-quantum",
-        "x-uv-enforcement": "ENABLED",
-        "x-omniview-tier": "omniversal",
-        "x-quantum-channel": quantum_result.channel_id,
-        "x-quantum-key": quantum_result.key_id,
-        "x-quantum-handshake": quantum_result.handshake_id,
-    }
-
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
     golive_result = golive_service.orchestrate_payment(transfer_payload, headers)
-    logger.info(f"  GoLive Status:     {golive_result.get('status', 'N/A')}")
-    logger.info(f"  Autonomy State:    {golive_result.get('autonomy_state', 'N/A')}")
-    logger.info(f"  Sentinel State:    {golive_result.get('sentinel_state', 'N/A')}")
-    logger.info(f"  GBCC State:        {golive_result.get('gbcc_state', 'N/A')}")
-    logger.info(f"  KORS State:        {golive_result.get('kors_state', 'N/A')}")
+    logger.info(f"  GoLive Status:     {golive_result['status']}")
+    logger.info(f"  Autonomy State:    {golive_result['autonomy_state']}")
+    logger.info(f"  Sentinel State:    {golive_result['sentinel_state']}")
+    logger.info(f"  GBCC State:        {golive_result['gbcc_state']}")
+    logger.info(f"  KORS State:        {golive_result['kors_state']}")
 
     # --- Step 10: Execute ACH Debit via Production API ---
     logger.info("\n--- STEP 10: Execute ACH Debit via Production API ---")
     url = f"{API_BASE_URL}/transfer/ach-debit"
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
     response = requests.post(url, json=transfer_payload, headers=headers, timeout=10)
     if response.status_code in [200, 201, 202]:
         result = response.json()
         logger.info(f"  ACH Debit initiated successfully via API")
-        api_status = result.get("status", "PROCESSING")
-        settlement_time = result.get(
-            "settlementTime", datetime.now(timezone.utc).isoformat()
-        )
-        monitoring_id = result.get("monitoringId", f"MON-{transaction_id}")
+        api_status = result["status"]
+        settlement_time = result["settlementTime"]
+        monitoring_id = result["monitoringId"]
     else:
         raise RuntimeError(
             f"ACH Debit API failed: HTTP {response.status_code} — "
@@ -1765,6 +1835,8 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 11: Retrieve Bank-Issued POP & Documents ---
     logger.info("\n--- STEP 11: Retrieve Bank-Issued POP & Documents ---")
+    # Remove stale idempotency key from previous POST — not needed for GETs
+    headers.pop("X-Idempotency-Key", None)
     bank_pop_documents = golive_service.retrieve_bank_pop_documents(
         transaction_id, kore_id, headers
     )
@@ -1875,7 +1947,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "ach_debit_config": transfer_payload.get("achDebitConfig", {}),
         "compliance_checks": transfer_payload.get("complianceChecks", {}),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "errors": errors,
+        "errors": [],
     }
 
     record_path = f"{out_dir}/ach_debit_50k_media_law_iolta_transaction_record.json"
@@ -1908,21 +1980,17 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info(f"Reference:       {REFERENCE}")
     logger.info(f"ESC Address:     {esc_anchor.esc_addr}")
     logger.info(f"ULL RID:         {ull_broadcast.ull_rid}")
-    logger.info(f"GoLive State:    {golive_result.get('autonomy_state', 'N/A')}")
-    logger.info(f"Sentinel:        {golive_result.get('sentinel_state', 'N/A')}")
-    logger.info(f"GBCC:            {golive_result.get('gbcc_state', 'N/A')}")
-    logger.info(f"KORS:            {golive_result.get('kors_state', 'N/A')}")
+    logger.info(f"GoLive State:    {golive_result['autonomy_state']}")
+    logger.info(f"Sentinel:        {golive_result['sentinel_state']}")
+    logger.info(f"GBCC:            {golive_result['gbcc_state']}")
+    logger.info(f"KORS:            {golive_result['kors_state']}")
     logger.info(f"Output Dir:      {out_dir}")
     logger.info(f"TXT Docs:        {len(txt_files)} files generated")
     logger.info(f"KIP Pack:        {kip_pack_path}")
-    if errors:
-        logger.warning(f"Errors encountered: {len(errors)}")
-        for err in errors:
-            logger.warning(f"  - {err}")
     logger.info("=" * 100)
 
     return ACHDebitPaymentResult(
-        success=len(errors) == 0 or api_status in ["PROCESSING", "COMPLETED"],
+        success=True,
         transaction_id=transaction_id,
         kore_id=kore_id,
         uetr=uetr,
@@ -1946,7 +2014,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         golive_orchestration=golive_result,
         bank_pop_documents=bank_pop_documents,
         kip_pack_path=kip_pack_path,
-        errors=errors,
+        errors=[],
     )
 
 
@@ -1969,36 +2037,32 @@ def main():
     logger.info("NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY")
     logger.info("=" * 100)
 
-    result = execute_ach_debit_payment()
-
-    if result.success:
-        logger.info("\n" + "=" * 100)
-        logger.info("PAYMENT EXECUTION SUCCESSFUL")
-        logger.info("=" * 100)
-        print(f"\nTransaction ID:  {result.transaction_id}")
-        print(f"KoreID:          {result.kore_id}")
-        print(f"UETR:            {result.uetr}")
-        print(f"ACH Trace:       {result.ach_trace_number}")
-        print(f"FED Reference:   {result.fed_reference}")
-        print(f"Amount:          ${result.amount:,.2f} {result.currency}")
-        print(
-            f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ "
-            f"{SOURCE_ACCOUNT['bank_name']}"
-        )
-        print(
-            f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})"
-        )
-        print(f"Account:         {RECIPIENT['account_number']}")
-        print(f"Reference:       {REFERENCE}")
-        print(f"Status:          {result.status}")
-        return 0
-    else:
-        logger.error("\n" + "=" * 100)
-        logger.error("PAYMENT EXECUTION FAILED")
-        logger.error("=" * 100)
-        for err in result.errors:
-            logger.error(f"  - {err}")
+    try:
+        result = execute_ach_debit_payment()
+    except Exception:
+        logger.exception("PAYMENT EXECUTION FAILED")
         return 1
+
+    logger.info("\n" + "=" * 100)
+    logger.info("PAYMENT EXECUTION SUCCESSFUL")
+    logger.info("=" * 100)
+    print(f"\nTransaction ID:  {result.transaction_id}")
+    print(f"KoreID:          {result.kore_id}")
+    print(f"UETR:            {result.uetr}")
+    print(f"ACH Trace:       {result.ach_trace_number}")
+    print(f"FED Reference:   {result.fed_reference}")
+    print(f"Amount:          ${result.amount:,.2f} {result.currency}")
+    print(
+        f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ "
+        f"{SOURCE_ACCOUNT['bank_name']}"
+    )
+    print(
+        f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})"
+    )
+    print(f"Account:         {RECIPIENT['account_number']}")
+    print(f"Reference:       {REFERENCE}")
+    print(f"Status:          {result.status}")
+    return 0
 
 
 if __name__ == "__main__":
