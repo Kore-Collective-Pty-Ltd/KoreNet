@@ -55,6 +55,7 @@ namespace Fabric.Data.Data
         public DbSet<CardRecord> CardRecords { get; set; }
         public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
         public DbSet<CardTransaction> CardTransactions { get; set; }
+        public DbSet<FundingSourceConfig> FundingSourceConfigs { get; set; }
 
         public DbSet<CISRecord> CISRecords { get; set; }
         public DbSet<CISOfficerRecord> CISOfficers { get; set; }
