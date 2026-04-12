@@ -434,11 +434,21 @@ class TeamsGraphIntegration:
         """
         channel_map = {
             "SETTLEMENT_FAILURE": "Settlement Errors",
+            "ESCROW_RELEASE_FAILED": "Settlement Errors",
             "SANCTIONS_BLOCK": "Compliance Errors",
             "AML_FLAG": "Compliance Errors",
             "VAULT_LOCK_VIOLATION": "Vault Errors",
+            "NCD_MATURITY_ERROR": "Vault Errors",
+            "CREDIT_LINE_EXCEEDED": "Vault Errors",
+            "TREASURY_SEAL_BROKEN": "Vault Errors",
+            "INSUFFICIENT_FUNDS": "Vault Errors",
             "RAIL_TIMEOUT": "Infrastructure Errors",
             "TOPOLOGY_DRIFT": "Infrastructure Errors",
+            "CORRIDOR_UNAVAILABLE": "Infrastructure Errors",
+            "HYDRATION_INCOMPLETE": "Infrastructure Errors",
+            "LEDGER_INCONSISTENCY": "Infrastructure Errors",
+            "RTGS_TIMEOUT": "Infrastructure Errors",
+            "NOSTRO_MISMATCH": "Infrastructure Errors",
         }
         target_channel = channel_map.get(error_category, "Payment Errors")
 
