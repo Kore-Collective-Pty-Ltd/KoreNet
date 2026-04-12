@@ -1,7 +1,6 @@
 using System;
 using System.Net.Mime;
 using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -37,7 +36,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("verify/{escrowId}")]
         [Produces(MediaTypeNames.Application.Json)]
         [AllowAnonymous]
-        public Task<ActionResult<EscrowVerificationResult>> VerifyPaymentEscrow(string escrowId, CancellationToken ct)
+        public ActionResult<EscrowVerificationResult> VerifyPaymentEscrow(string escrowId, CancellationToken ct)
         {
             try
             {
@@ -54,13 +53,12 @@ namespace KoreNet.API.Controllers
                     VerifiedAt = DateTime.UtcNow
                 };
 
-                return Task.FromResult<ActionResult<EscrowVerificationResult>>(Ok(result));
+                return Ok(result);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GLOBAL_PAYMENT_ESCROW: Failed to verify escrow {EscrowId}", escrowId);
-                return Task.FromResult<ActionResult<EscrowVerificationResult>>(
-                    StatusCode(500, new EscrowVerificationResult { Success = false, PaymentId = escrowId }));
+                return StatusCode(500, new { error = ex.Message, escrowId });
             }
         }
 
