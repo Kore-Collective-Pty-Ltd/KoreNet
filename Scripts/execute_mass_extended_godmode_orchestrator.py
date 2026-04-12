@@ -22,32 +22,42 @@ SIGNATORIES: bw-maiden, governor, kore-society-sovereign-dao-cooperative, genera
 ============================================================
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict
 
-import requests
 import jwt
+import requests
 
 # Resolve repo root so we can import korenet_infrastructure
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 sys.path.insert(0, REPO_ROOT)
 
+from korenet_infrastructure.services.global_ledger_merge_sync_orchestrator import (
+    GlobalLedgerOrchestrator,
+)
 from korenet_infrastructure.services.hydration_validator import HydrationValidator
+from korenet_infrastructure.services.korenation_sovereignty_orchestrator import (
+    KoreNationSovereigntyOrchestrator,
+)
 from korenet_infrastructure.services.mass_orchestrator import MASSOrchestrator
-from korenet_infrastructure.services.vault_global_orchestrator import VaultGlobalOrchestrator
-from korenet_infrastructure.services.topology_global_orchestrator import TopologyGlobalOrchestrator
-from korenet_infrastructure.services.global_ledger_merge_sync_orchestrator import GlobalLedgerOrchestrator
-from korenet_infrastructure.services.unified_account_global_orchestrator import UnifiedAccountGlobalOrchestrator
-from korenet_infrastructure.services.korenation_sovereignty_orchestrator import KoreNationSovereigntyOrchestrator
+from korenet_infrastructure.services.topology_global_orchestrator import (
+    TopologyGlobalOrchestrator,
+)
+from korenet_infrastructure.services.unified_account_global_orchestrator import (
+    UnifiedAccountGlobalOrchestrator,
+)
+from korenet_infrastructure.services.vault_global_orchestrator import (
+    VaultGlobalOrchestrator,
+)
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
@@ -55,11 +65,33 @@ JWT_SECRET = os.environ.get("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-sec
 LOG_FILE = os.environ.get("MASS_EXT_LOG", "/tmp/mass_extended_godmode_orchestrator.log")
 
 AUTH_TIERS = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 logging.basicConfig(
@@ -97,31 +129,61 @@ def _generate_jwt_token(sub: str = "korenet-mass-extended") -> str:
         "auth_tiers": AUTH_TIERS,
         "fleet_agent": "MASS",
         "permissions": [
-            "ledger:sync", "ledger:merge", "fleet:deploy", "fleet:coordinate",
-            "mesh:activate", "mesh:seal", "life:launch", "global:resync",
-            "vault:create", "vault:write", "vault:hydrate", "vault:global",
-            "sovereign:override", "omniversal:orchestrate", "omnifinal:execute",
-            "lick:all", "uv:all", "topology:bind", "topology:sync",
-            "korenation:launch", "acb:activate", "afra:activate", "uak:activate",
-            "korenow:launch", "omega:activate", "omega777:seal", "infinity:activate",
+            "ledger:sync",
+            "ledger:merge",
+            "fleet:deploy",
+            "fleet:coordinate",
+            "mesh:activate",
+            "mesh:seal",
+            "life:launch",
+            "global:resync",
+            "vault:create",
+            "vault:write",
+            "vault:hydrate",
+            "vault:global",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "lick:all",
+            "uv:all",
+            "topology:bind",
+            "topology:sync",
+            "korenation:launch",
+            "acb:activate",
+            "afra:activate",
+            "uak:activate",
+            "korenow:launch",
+            "omega:activate",
+            "omega777:seal",
+            "infinity:activate",
             "mass:coordinate",
         ],
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def _lick_sig(payload_str: str, lick: str) -> str:
-    key = f"{LICK_HMAC_KEY}-{lick}"
-    return hmac.new(key.encode(), payload_str.encode(), hashlib.sha256).hexdigest()
+def _lick_headers(payload: Dict, variant: str) -> Dict[str, str]:
+    """Generate LICK HMAC-SHA256 headers matching auth_middleware validation."""
+    ts = str(int(time.time()))
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    message = f"{canonical}\n{ts}"
+    sig = hmac.new(
+        LICK_HMAC_KEY.encode(), message.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {
+        "x-lick-ts": ts,
+        "x-lick-sig": sig,
+        "x-lick-variant": variant,
+        "x-lick-nonce": uuid.uuid4().hex[:16],
+    }
 
 
-def _api_call(endpoint: str, payload: Dict, lick: str, sub: str = "korenet-mass-extended") -> Dict:
+def _api_call(
+    endpoint: str, payload: Dict, lick: str, sub: str = "korenet-mass-extended"
+) -> Dict:
     url = f"{API_BASE_URL}/{endpoint}"
-    ps = json.dumps(payload, sort_keys=True)
     headers = {
         "Authorization": f"Bearer {_generate_jwt_token(sub)}",
-        "X-LICK-Variant": lick,
-        "X-LICK-Signature": _lick_sig(ps, lick),
         "X-Sovereign-Override": "true",
         "X-SuperAdmin-Override": "true",
         "X-Godmode": "true",
@@ -129,9 +191,14 @@ def _api_call(endpoint: str, payload: Dict, lick: str, sub: str = "korenet-mass-
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "Content-Type": "application/json",
     }
+    headers.update(_lick_headers(payload, lick))
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=30)
-        return {"status": resp.status_code, "data": resp.json() if resp.content else {}, "success": resp.ok}
+        return {
+            "status": resp.status_code,
+            "data": resp.json() if resp.content else {},
+            "success": resp.ok,
+        }
     except Exception as exc:
         logger.error("API [%s]: %s", endpoint, exc)
         return {"status": 0, "data": {}, "success": False, "error": str(exc)}
@@ -168,12 +235,17 @@ def _phase_15_korenow() -> None:
     logger.info("PHASE 15: KoreNow Live Launch")
     logger.info("=" * 60)
     payload = {
-        "system": "korenow", "action": "golive", "godmode": True,
-        "sovereignOverride": True, "globalAutonomyState": "ACTIVE",
+        "system": "korenow",
+        "action": "golive",
+        "godmode": True,
+        "sovereignOverride": True,
+        "globalAutonomyState": "ACTIVE",
         "execution_id": f"KNW-{uuid.uuid4().hex[:12]}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    resp = _api_call("orchestrator/korenow/global", payload, "lick-korenow", "korenet-korenow")
+    resp = _api_call(
+        "orchestrator/korenow/global", payload, "lick-korenow", "korenet-korenow"
+    )
     _record("15-korenow", {"status": "SUCCESS" if resp.get("success") else "FAILED"})
 
 
@@ -182,12 +254,18 @@ def _phase_16_omega777() -> None:
     logger.info("PHASE 16: Omega777 Global Sealed")
     logger.info("=" * 60)
     payload = {
-        "system": "omega777", "action": "global_seal", "godmode": True,
-        "seal_state": "SEALED", "sovereignOverride": True, "globalAutonomyState": "ACTIVE",
+        "system": "omega777",
+        "action": "global_seal",
+        "godmode": True,
+        "seal_state": "SEALED",
+        "sovereignOverride": True,
+        "globalAutonomyState": "ACTIVE",
         "execution_id": f"OM7-{uuid.uuid4().hex[:12]}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    resp = _api_call("orchestrator/omega777/global", payload, "lick-omega-777", "korenet-omega777")
+    resp = _api_call(
+        "orchestrator/omega777/global", payload, "lick-omega-777", "korenet-omega777"
+    )
     _record("16-omega777", {"status": "SUCCESS" if resp.get("success") else "FAILED"})
 
 
@@ -196,13 +274,20 @@ def _phase_17_omega_global() -> None:
     logger.info("PHASE 17: Omega Global Commit")
     logger.info("=" * 60)
     payload = {
-        "system": "omega", "action": "global_commit", "godmode": True,
-        "sovereignOverride": True, "globalAutonomyState": "ACTIVE",
+        "system": "omega",
+        "action": "global_commit",
+        "godmode": True,
+        "sovereignOverride": True,
+        "globalAutonomyState": "ACTIVE",
         "execution_id": f"OGA-{uuid.uuid4().hex[:12]}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    resp = _api_call("orchestrator/omega/global", payload, "lick-omega", "korenet-omega")
-    _record("17-omega-global", {"status": "SUCCESS" if resp.get("success") else "FAILED"})
+    resp = _api_call(
+        "orchestrator/omega/global", payload, "lick-omega", "korenet-omega"
+    )
+    _record(
+        "17-omega-global", {"status": "SUCCESS" if resp.get("success") else "FAILED"}
+    )
 
 
 def _phase_18_infinity() -> None:
@@ -210,12 +295,18 @@ def _phase_18_infinity() -> None:
     logger.info("PHASE 18: Infinity Global Engine")
     logger.info("=" * 60)
     payload = {
-        "system": "infinity", "action": "global_engine_activate", "godmode": True,
-        "infinity": True, "sovereignOverride": True, "globalAutonomyState": "ACTIVE",
+        "system": "infinity",
+        "action": "global_engine_activate",
+        "godmode": True,
+        "infinity": True,
+        "sovereignOverride": True,
+        "globalAutonomyState": "ACTIVE",
         "execution_id": f"INF-{uuid.uuid4().hex[:12]}",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    resp = _api_call("orchestrator/infinity/global", payload, "lick-infinity", "korenet-infinity")
+    resp = _api_call(
+        "orchestrator/infinity/global", payload, "lick-infinity", "korenet-infinity"
+    )
     _record("18-infinity", {"status": "SUCCESS" if resp.get("success") else "FAILED"})
 
 
@@ -227,9 +318,13 @@ def _phase_19_vault_global() -> None:
         validator = HydrationValidator()
         hydrated = validator.is_fully_hydrated()
         if not hydrated:
-            logger.warning("Phase 19: NOT fully hydrated — forcing vault hydration before orchestration")
+            logger.warning(
+                "Phase 19: NOT fully hydrated — forcing vault hydration before orchestration"
+            )
         else:
-            logger.info("Phase 19: Fully hydrated — proceeding with vault orchestration")
+            logger.info(
+                "Phase 19: Fully hydrated — proceeding with vault orchestration"
+            )
         orch = VaultGlobalOrchestrator()
         result = orch.orchestrate()
         _record("19-vault-global", result)
@@ -294,7 +389,9 @@ def main() -> None:
     start = datetime.now(timezone.utc)
     logger.info("=" * 60)
     logger.info("MASS EXTENDED GODMODE ORCHESTRATOR — STARTING")
-    logger.info("Phases 14-23 | GODMODE: ACTIVE | SOVEREIGN: ACTIVE | SUPERADMIN: ACTIVE")
+    logger.info(
+        "Phases 14-23 | GODMODE: ACTIVE | SOVEREIGN: ACTIVE | SUPERADMIN: ACTIVE"
+    )
     logger.info("Start: %s", start.isoformat())
     logger.info("=" * 60)
 
@@ -310,7 +407,11 @@ def main() -> None:
     _phase_23_mass_fleet_seal()
 
     end = datetime.now(timezone.utc)
-    failed = [k for k, v in _results.items() if v.get("status") not in ("SUCCESS", "COMPLETED", "PARTIAL")]
+    failed = [
+        k
+        for k, v in _results.items()
+        if v.get("status") not in ("SUCCESS", "COMPLETED", "PARTIAL")
+    ]
     summary = {
         "orchestrator": "mass_extended_godmode",
         "phases_run": list(_results.keys()),
