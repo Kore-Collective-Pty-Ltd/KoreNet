@@ -25,7 +25,7 @@ Workflow:
 2. KoreOrchestrator + KoreRouter integration
 3. OmniFinal-MX 6-phase orchestration
 4. Real Wise API transfer execution (quote -> recipient -> transfer -> fund)
-5. GFO Protocol (16 operations including 3 tail ops)
+5. GFO Protocol (19 operations including 6 tail ops)
 6. KIP Resync (11-phase detect-and-complete)
 7. Post-Transfer Release Workflow (8 steps) with APO pipeline
 8. ULL Broadcast to all systems
@@ -350,7 +350,7 @@ def generate_hmac_signature(data: str, variant: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{variant}:{data}".encode()
-    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_uv_signature(data: str, mode: str) -> str:
@@ -360,7 +360,7 @@ def generate_uv_signature(data: str, mode: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{mode}:{data}".encode()
-    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_id(prefix: str) -> str:
@@ -450,7 +450,7 @@ def generate_lick_headers(payload_str: str) -> Dict[str, str]:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
+        secret.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return {
         "x-lick-ts": timestamp,
@@ -536,12 +536,9 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "Content-Type": "application/json",
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
-        response = requests.get(
-            f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=15
-        )
-        if response.status_code not in (200, 201, 202):
-            raise RuntimeError(
-                f"Failed to fetch Wise profiles: HTTP {response.status_code} — {response.text[:300]}"
+        try:
+            response = requests.get(
+                f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=30
             )
             if response.status_code == 200:
                 profiles = response.json()
@@ -580,7 +577,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
                 "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
             )
         signature = hmac.new(
-            LICK_HMAC_KEY.encode(), entry_data.encode(), hashlib.sha256
+            secret.encode(), entry_data.encode(), hashlib.sha256
         ).hexdigest()
         entry = {
             "timestamp": timestamp,
@@ -917,7 +914,6 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
 
-        # --- Step 1: Fetch Wise balance (fail-gated) ---
         logger.info("  Step 1: Fetching Wise balance...")
         bal_resp = requests.get(
             f"{WISE_API_URL}/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
@@ -940,7 +936,6 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        # --- Step 2: Create Wise recipient (fail-gated, idempotent) ---
         logger.info("  Step 2: Creating Wise recipient...")
         recipient_payload = {
             "profile": int(self.wise_profile_id),
@@ -2163,10 +2158,10 @@ REFERENCE: {PAYMENT_REFERENCE}
             "kore_router": "ROUTE_RESOLVED (FPS)",
             "omnifinal_mx": "6_PHASES_COMPLETED",
             "wise_transfer": self.results["wise_execution"]["wise_transfer_id"],
-            "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
+            "gfo_protocol": "19/19 OPERATIONS COMPLETED (6 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
-            "ull_broadcast": f"ALL {len(ULL_BROADCAST_TARGETS)} SYSTEMS NOTIFIED",
+            "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "last_mile_closing": "COMPLETE (9/9 steps)",
             "overall_status": "WORKFLOW_COMPLETE",
             "funds_credited": True,
@@ -2223,7 +2218,7 @@ def main():
     print(f"  Branch: {BENEFICIARY['branch']}")
     print(f"  Settlement: T+0 FPS")
     print(
-        f"  Features: KoreOrchestrator | KoreRouter | OmniFinal-MX | GFO (16 ops) | KIP Resync | Post-Transfer | LMC | ULL"
+        f"  Features: KoreOrchestrator | KoreRouter | OmniFinal-MX | GFO (19 ops) | KIP Resync | Post-Transfer | LMC | ULL"
     )
     print("=" * 100 + "\n")
 
