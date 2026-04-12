@@ -26,7 +26,7 @@ WORKDIR "/src/KoreNet.StripeWebhook"
 RUN dotnet build "KoreNet.StripeWebhook.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreNet.StripeWebhook.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "KoreNet.StripeWebhook.csproj" -c Release -o /app/publish /p:UseAppHost=false /p:ErrorOnDuplicatePublishOutputFiles=false
 
 FROM base AS final
 WORKDIR /app
