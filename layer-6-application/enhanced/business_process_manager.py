@@ -24,30 +24,33 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
 import json
+import logging
+import os
 import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Callable, Union, Tuple
-from dataclasses import dataclass, field
-from enum import Enum
 import uuid
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
+import aioredis
 
 # Business process dependencies
 import asyncpg
-import aioredis
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import sessionmaker
-from prometheus_client import Counter, Histogram, Gauge, Summary
-
-# Rule engine dependencies
-import pyhive
-from py_linq import Enumerable
 
 # Process modeling dependencies
 import camunda_client
+
+# Rule engine dependencies
+import pyhive
+import requests
 from bpmn_parser import BPMNParser
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from py_linq import Enumerable
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -252,7 +255,10 @@ class BusinessProcessManager:
         try:
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+                self.config.get(
+                    "redis_url",
+                    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+                )
             )
 
             # Load business rules
@@ -291,7 +297,7 @@ class BusinessProcessManager:
             logger.info(f"Loaded {len(self.business_rules)} business rules")
 
         except Exception as e:
-            logger.error(f"Failed to load business rules: {str(e)}")
+            raise RuntimeError(f"Failed to load business rules: {str(e)}")
 
     async def _load_settlement_rules(self):
         """Load settlement business rules."""
@@ -505,7 +511,7 @@ class BusinessProcessManager:
             logger.info(f"Loaded {len(self.process_definitions)} process definitions")
 
         except Exception as e:
-            logger.error(f"Failed to load process definitions: {str(e)}")
+            raise RuntimeError(f"Failed to load process definitions: {str(e)}")
 
     async def _load_settlement_processes(self):
         """Load settlement process definitions."""
@@ -1272,7 +1278,7 @@ class BusinessProcessManager:
             await self._send_escalation_notification(instance)
 
         except Exception as e:
-            logger.error(f"Failed to handle SLA breach: {str(e)}")
+            raise RuntimeError(f"Failed to handle SLA breach: {str(e)}")
 
     async def _check_escalation_rules(self, instance: ProcessInstance):
         """Check and apply escalation rules."""
@@ -1312,7 +1318,7 @@ class BusinessProcessManager:
                         )
 
         except Exception as e:
-            logger.error(f"Failed to check escalation rules: {str(e)}")
+            raise RuntimeError(f"Failed to check escalation rules: {str(e)}")
 
     def _evaluate_escalation_condition(
         self, condition: str, instance: ProcessInstance, elapsed_minutes: float
@@ -1327,8 +1333,7 @@ class BusinessProcessManager:
             return eval(condition)
 
         except Exception as e:
-            logger.error(f"Escalation condition evaluation failed: {str(e)}")
-            return False
+            raise RuntimeError(f"Escalation condition evaluation failed: {str(e)}")
 
     async def _send_escalation_notification(self, instance: ProcessInstance):
         """Send escalation notification."""
@@ -1349,13 +1354,28 @@ class BusinessProcessManager:
                 "sla_deadline": instance.sla_deadline.isoformat(),
             }
 
-            # In production, send to notification service
+            API_BASE_URL = os.getenv(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            url = f"{API_BASE_URL}/notifications/escalation"
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            resp = requests.post(
+                url, json=notification_data, headers=headers, timeout=15
+            )
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"Escalation notification failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+
             logger.info(
-                f"Escalation notification: {json.dumps(notification_data, indent=2)}"
+                f"Escalation notification sent: {json.dumps(notification_data, indent=2)}"
             )
 
         except Exception as e:
-            logger.error(f"Failed to send escalation notification: {str(e)}")
+            raise RuntimeError(f"Failed to send escalation notification: {str(e)}")
 
     async def get_process_status(self, instance_id: str) -> Optional[ProcessInstance]:
         """Get process instance status."""
@@ -1377,8 +1397,7 @@ class BusinessProcessManager:
             return False
 
         except Exception as e:
-            logger.error(f"Failed to cancel process {instance_id}: {str(e)}")
-            return False
+            raise RuntimeError(f"Failed to cancel process {instance_id}: {str(e)}")
 
     async def get_process_metrics(self) -> Dict[str, Any]:
         """Get comprehensive process metrics."""
@@ -1426,8 +1445,7 @@ class BusinessProcessManager:
             return metrics
 
         except Exception as e:
-            logger.error(f"Failed to get process metrics: {str(e)}")
-            return {"error": str(e)}
+            raise RuntimeError(f"Failed to get process metrics: {str(e)}")
 
 
 class BusinessRuleEngine:
@@ -1447,7 +1465,9 @@ class BusinessRuleEngine:
                 inactive_count += 1
         logging.info(
             "BusinessRuleEngine initialized: %d active rules, %d inactive rules, %d total",
-            active_count, inactive_count, len(self.business_rules)
+            active_count,
+            inactive_count,
+            len(self.business_rules),
         )
 
     async def execute_rule(
