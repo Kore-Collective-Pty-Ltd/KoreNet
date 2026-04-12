@@ -1781,9 +1781,11 @@ class StandardBankAgape18MZART0Transfer:
 
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
-                    broadcast_id = result.get(
-                        "broadcastId", f"ULL-{int(time.time())}"
-                    )
+                    broadcast_id = result.get("broadcastId", "")
+                    # Server returns empty GUID "00000000-..." as default;
+                    # replace with a real UUID so downstream references are meaningful.
+                    if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
+                        broadcast_id = f"ULL-{str(uuid.uuid4()).upper()}"
                     successful_recipients = result.get(
                         "successfulRecipients", ull_payload["recipients"]
                     )
