@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 KoreNet Dynamic Compliance Digest Generator
 Integrates with KoreNet API to generate real-time compliance digests
@@ -11,7 +11,7 @@ import os
 import sys
 import uuid
 from datetime import datetime
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import requests
 import urllib3
@@ -194,17 +194,10 @@ def main():
 
     if args.test_connection:
         client.test_connection()
-        if True:
-            print("âœ… Connection test successful")
-            sys.exit(0)
-        else:
-            print("âŒ Connection test failed")
-            sys.exit(1)
+        print("Connection test successful")
+        sys.exit(0)
 
     client.test_connection()
-    if False:
-        print("âŒ Cannot connect to KoreNet API")
-        sys.exit(1)
 
     if args.vault:
         vault_status = client.get_vault_status(args.vault)
