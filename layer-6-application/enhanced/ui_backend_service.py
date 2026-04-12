@@ -24,57 +24,60 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Union
-from dataclasses import dataclass, field
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
+import os
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, Union
 
-# Web framework dependencies
-from fastapi import (
-    FastAPI,
-    WebSocket,
-    WebSocketDisconnect,
-    Depends,
-    HTTPException,
-    UploadFile,
-    File,
-)
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import StreamingResponse
-import uvicorn
+import aioredis
+import asyncpg
 
 # GraphQL dependencies
 import graphene
-from graphql import GraphQLSchema
-from starlette.graphql import GraphQLApp
 
 # Authentication and security
 import jwt
-from passlib.context import CryptContext
+import numpy as np
+
+# Additional dependencies
+import pandas as pd
 import redis
-import aioredis
+import requests
+import uvicorn
+import websockets
+
+# Web framework dependencies
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    HTTPException,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from graphql import GraphQLSchema
+from passlib.context import CryptContext
+
+# Monitoring and metrics
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
+from prometheus_fastapi_instrumentator import Instrumentator
+from pydantic import BaseModel, Field
 
 # Database dependencies
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
-import asyncpg
-
-# Monitoring and metrics
-from prometheus_client import Counter, Histogram, Gauge, generate_latest
-from prometheus_fastapi_instrumentator import Instrumentator
-
-# Additional dependencies
-import pandas as pd
-import numpy as np
-from pydantic import BaseModel, Field
-import websockets
+from starlette.graphql import GraphQLApp
 from typing_extensions import Annotated
 
 # Configure enterprise logging
@@ -230,16 +233,19 @@ class Query(graphene.ObjectType):
     def resolve_settlements(self, info, limit):
         # PRODUCTION: Mock data is not allowed in production
         import os
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-        
+
+        is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
+
         if is_production:
             raise RuntimeError(
                 "Mock settlement data is not allowed in production. "
                 "Configure real database connection for settlement queries. "
                 "Set ENVIRONMENT=development to enable cached data for testing."
             )
-        
+
         # Development/test data - NOT FOR PRODUCTION USE
         return [
             SettlementType(
@@ -255,6 +261,20 @@ class Query(graphene.ObjectType):
         ]
 
     def resolve_settlement(self, info, settlement_id):
+        # PRODUCTION: Mock data is not allowed in production
+        is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
+
+        if is_production:
+            raise RuntimeError(
+                "Mock settlement data is not allowed in production. "
+                "Configure real database connection for settlement queries. "
+                "Set ENVIRONMENT=development to enable cached data for testing."
+            )
+
+        # Development/test data - NOT FOR PRODUCTION USE
         return SettlementType(
             settlement_id=settlement_id,
             amount=50000.0,
@@ -381,7 +401,10 @@ class UIBackendService:
         try:
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+                self.config.get(
+                    "redis_url",
+                    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+                )
             )
 
             # Load user sessions from Redis
@@ -412,7 +435,7 @@ class UIBackendService:
                 logger.info(f"Loaded {len(self.active_sessions)} active sessions")
 
         except Exception as e:
-            logger.error(f"Failed to load active sessions: {str(e)}")
+            raise RuntimeError(f"Failed to load active sessions: {str(e)}")
 
     # Authentication endpoints
     async def login(self, request: LoginRequest) -> LoginResponse:
@@ -653,15 +676,18 @@ class UIBackendService:
 
             # PRODUCTION: Mock data is not allowed in production
             import os
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+
+            is_production = (
+                os.getenv("ENVIRONMENT", "").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            )
+
             if is_production:
                 raise HTTPException(
                     status_code=503,
-                    detail="Mock settlement data is not allowed in production. Configure real database connection."
+                    detail="Mock settlement data is not allowed in production. Configure real database connection.",
                 )
-            
+
             # Development/test data - NOT FOR PRODUCTION USE
             settlements = []
             for i in range(limit):
@@ -716,15 +742,18 @@ class UIBackendService:
             if not settlement_data:
                 # PRODUCTION: Mock data is not allowed in production
                 import os
-                is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                               os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-                
+
+                is_production = (
+                    os.getenv("ENVIRONMENT", "").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                )
+
                 if is_production:
                     raise HTTPException(
                         status_code=404,
-                        detail=f"Settlement {settlement_id} not found. Mock data is disabled in production."
+                        detail=f"Settlement {settlement_id} not found. Mock data is disabled in production.",
                     )
-                
+
                 # Development/test data - NOT FOR PRODUCTION USE
                 settlement_data = {
                     "settlement_id": settlement_id,
@@ -820,15 +849,18 @@ class UIBackendService:
 
             # PRODUCTION: Mock dashboard data is not allowed in production
             import os
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+
+            is_production = (
+                os.getenv("ENVIRONMENT", "").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            )
+
             if is_production:
                 raise HTTPException(
                     status_code=503,
-                    detail="Mock dashboard data is not allowed in production. Configure real data aggregation service."
+                    detail="Mock dashboard data is not allowed in production. Configure real data aggregation service.",
                 )
-            
+
             # Development/test dashboard data - NOT FOR PRODUCTION USE
             dashboard_data = DashboardData(
                 total_settlements_today=1247,
@@ -1174,7 +1206,7 @@ class UIBackendService:
                 )
 
         except Exception as e:
-            logger.error(f"WebSocket message handling error: {str(e)}")
+            raise RuntimeError(f"WebSocket message handling error: {str(e)}")
 
     # Utility methods
     async def _validate_credentials(
@@ -1300,7 +1332,9 @@ class UIBackendService:
                 try:
                     await connection.websocket.send_json(message)
                 except Exception as e:
-                    logger.error(f"Failed to send WebSocket message: {str(e)}")
+                    logger.error(
+                        f"Failed to send WebSocket message to {connection.connection_id}: {str(e)}"
+                    )
 
     async def _close_user_websockets(self, user_id: str):
         """Close all WebSocket connections for a user."""
@@ -1314,7 +1348,7 @@ class UIBackendService:
             try:
                 await connection.websocket.close()
             except Exception as e:
-                logger.error(f"Failed to close WebSocket connection: {str(e)}")
+                raise RuntimeError(f"Failed to close WebSocket connection: {str(e)}")
 
     async def _session_cleanup_task(self):
         """Background task to clean up expired sessions."""
@@ -1430,7 +1464,7 @@ async def main():
         service.run(host="0.0.0.0", port=8000)
 
     except Exception as e:
-        logger.error(f"Failed to start UI Backend Service: {str(e)}")
+        raise RuntimeError(f"Failed to start UI Backend Service: {str(e)}")
 
 
 if __name__ == "__main__":
