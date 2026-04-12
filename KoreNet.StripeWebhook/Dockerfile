@@ -3,6 +3,10 @@ LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -11,6 +15,7 @@ COPY ["KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj", "KoreNet.StripeWebho
 COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 
 # Restore dependencies
 RUN dotnet restore "KoreNet.StripeWebhook/KoreNet.StripeWebhook.csproj"
