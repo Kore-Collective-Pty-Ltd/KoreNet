@@ -310,8 +310,6 @@ class GlobalBlanketLiftWithMonitoring:
                 "requires_retry": True,
             }
 
-            raise RuntimeError(f"Operation failed: {e}") from e
-
     def generate_kip_documentation(self, payment_ref: str) -> Dict[str, Any]:
         """Generate KIP report pack for payment"""
         timestamp = str(int(time.time() * 1000))
@@ -371,8 +369,6 @@ class GlobalBlanketLiftWithMonitoring:
                 "requires_retry": True,
             }
 
-            raise RuntimeError(f"Operation failed: {e}") from e
-
     def process_payment_script(self, script_path: str) -> Dict[str, Any]:
         """Process individual payment script"""
         try:
@@ -421,8 +417,6 @@ class GlobalBlanketLiftWithMonitoring:
                 "status": "error",
                 "error": str(e),
             }
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def execute_global_blanket_lift(self):
         """Execute global blanket lift on all payments with monitoring"""
