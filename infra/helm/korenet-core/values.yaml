@@ -6,7 +6,7 @@ global:
     - name: korenetsacr-secret
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
-    tenantId: ""
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   certificates:
     tlsSecretName: "wildcardcloudcert"
     issuerRef: "akv-issuer"
