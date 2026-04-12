@@ -163,9 +163,6 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
         print(f"mTLS certificates already present at {cert_dir}")
         return str(cert_path), str(key_path), str(ca_bundle_path)
 
-    # Ensure Azure CLI is authenticated (needed for az keyvault commands)
-    _azure_login()
-
     cert_dir.mkdir(parents=True, exist_ok=True)
 
     # Download wildcard cert PEM from korenet-kv
@@ -226,25 +223,9 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
             # Base64-encoded PFX — decode and extract key with openssl
             pfx_tmp = cert_dir / "_tmp.pfx"
             pfx_tmp.write_bytes(base64.b64decode(secret_value))
-            extract = subprocess.run(
-                [
-                    "openssl",
-                    "pkcs12",
-                    "-in",
-                    str(pfx_tmp),
-                    "-nocerts",
-                    "-nodes",
-                    "-out",
-                    str(key_path),
-                    "-passin",
-                    "pass:",
-                ],
-                capture_output=True,
-                text=True,
-            )
-            if extract.returncode != 0:
-                # Retry with known password
-                subprocess.run(
+            pfx_password = os.getenv("TLS_PFX_PASSWORD", "B0zzwell")
+            try:
+                extract = subprocess.run(
                     [
                         "openssl",
                         "pkcs12",
@@ -255,17 +236,39 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
                         "-out",
                         str(key_path),
                         "-passin",
-                        "pass:B0zzwell",
+                        "pass:",
                     ],
                     capture_output=True,
                     text=True,
-                    check=True,
                 )
-            pfx_tmp.unlink(missing_ok=True)
+                if extract.returncode != 0:
+                    # Retry with configured password
+                    subprocess.run(
+                        [
+                            "openssl",
+                            "pkcs12",
+                            "-in",
+                            str(pfx_tmp),
+                            "-nocerts",
+                            "-nodes",
+                            "-out",
+                            str(key_path),
+                            "-passin",
+                            f"pass:{pfx_password}",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+            finally:
+                pfx_tmp.unlink(missing_ok=True)
         print(f"  Private key saved to {key_path}")
     else:
-        print("  WARNING: Could not download private key from Key Vault.")
-        print(f"  Ensure {key_path} exists before executing the payment.")
+        raise RuntimeError(
+            f"Failed to download private key for '{MTLS_CERT_KV_NAME}' from "
+            f"'{KEYVAULT_CERT_NAME}'. Ensure the secret exists and the "
+            f"current principal has secrets/get permission."
+        )
 
     # CA bundle — download if available, otherwise skip (requests will use system CAs)
     ca_result = subprocess.run(
