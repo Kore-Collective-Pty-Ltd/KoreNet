@@ -25,7 +25,7 @@ Workflow:
 2. KoreOrchestrator + KoreRouter integration
 3. OmniFinal-MX 6-phase orchestration
 4. Real Wise API transfer execution (quote -> recipient -> transfer -> fund)
-5. GFO Protocol (16 operations including 3 tail ops)
+5. GFO Protocol (19 operations including 6 tail ops)
 6. KIP Resync (11-phase detect-and-complete)
 7. Post-Transfer Release Workflow (8 steps) with APO pipeline
 8. ULL Broadcast to all systems
@@ -339,7 +339,7 @@ def _post_step(
             f"{operation} failed: HTTP {resp.status_code} — {resp.text[:300]}"
         )
     result = resp.json()
-    logger.info(f"  {operation}: {result['status']}")
+    logger.info(f"  {operation}: {result.get('status', resp.status_code)}")
     return result
 
 
@@ -350,7 +350,7 @@ def generate_hmac_signature(data: str, variant: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{variant}:{data}".encode()
-    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_uv_signature(data: str, mode: str) -> str:
@@ -360,7 +360,7 @@ def generate_uv_signature(data: str, mode: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{mode}:{data}".encode()
-    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_id(prefix: str) -> str:
@@ -450,7 +450,7 @@ def generate_lick_headers(payload_str: str) -> Dict[str, str]:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
+        secret.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return {
         "x-lick-ts": timestamp,
@@ -580,7 +580,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
                 "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
             )
         signature = hmac.new(
-            LICK_HMAC_KEY.encode(), entry_data.encode(), hashlib.sha256
+            secret.encode(), entry_data.encode(), hashlib.sha256
         ).hexdigest()
         entry = {
             "timestamp": timestamp,
@@ -917,7 +917,6 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
 
-        # --- Step 1: Fetch Wise balance (fail-gated) ---
         logger.info("  Step 1: Fetching Wise balance...")
         bal_resp = requests.get(
             f"{WISE_API_URL}/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
@@ -940,7 +939,6 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        # --- Step 2: Create Wise recipient (fail-gated, idempotent) ---
         logger.info("  Step 2: Creating Wise recipient...")
         recipient_payload = {
             "profile": int(self.wise_profile_id),
@@ -1169,7 +1167,12 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         logger.info("POST-PAYMENT ORCHESTRATION (fail-gated, real API calls)")
         logger.info("=" * 80)
 
-        headers = generate_lick_headers(self.kore_id)
+        lick_headers = generate_lick_headers(self.kore_id)
+        headers = {
+            "Authorization": f"Bearer {generate_jwt_token()}",
+            "Content-Type": "application/json",
+            **lick_headers,
+        }
         orch_payload = {
             "transactionId": self.workflow_id,
             "koreId": self.kore_id,
@@ -1522,7 +1525,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             lick_sig = generate_hmac_signature(
                 f"{self.kore_id}:{op_name}:{i}", "LICK_GFO"
             )
-            is_tail = i >= 17
+            is_tail = i >= 14
 
             url = f"{API_BASE_URL}/{endpoint}"
             payload = {
@@ -2166,7 +2169,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
-            "ull_broadcast": f"ALL {len(ULL_BROADCAST_TARGETS)} SYSTEMS NOTIFIED",
+            "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "last_mile_closing": "COMPLETE (9/9 steps)",
             "overall_status": "WORKFLOW_COMPLETE",
             "funds_credited": True,

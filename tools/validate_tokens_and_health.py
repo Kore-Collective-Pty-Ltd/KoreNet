@@ -3,6 +3,7 @@ import os
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 
 TLS_IGNORE = os.getenv("TLS_IGNORE", "0") == "1"
