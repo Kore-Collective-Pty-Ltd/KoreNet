@@ -230,12 +230,13 @@
   ],
   "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf",
   "custodial_depository": {
-    "custodian": "Caisse Financial Group",
-    "custodian_swift": "CAISFGXX",
-    "custodian_address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
+    "custodian": "Caisse Assiniboine Credit Union",
+    "custodian_swift": "CASNCA22XXX",
+    "custodian_address": "200 Main Street, Winnipeg, Manitoba R3C 1A8, Canada",
     "custodian_jurisdiction": "Canada",
-    "custodian_regulator": "Office of the Superintendent of Financial Institutions (OSFI), Canada",
+    "custodian_regulator": "Credit Union Deposit Guarantee Corporation of Manitoba (CUDGC)",
     "custodian_type": "CREDIT_UNION",
+    "custodian_membership": "Canadian Credit Union Association (CCUA)",
     "custody_status": "ACTIVE",
     "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
   }
