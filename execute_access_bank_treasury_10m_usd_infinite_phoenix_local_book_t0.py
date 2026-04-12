@@ -2298,25 +2298,27 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         }
 
         # Post-Payment endpoints
-        post_payment_endpoints = [
-            "sovereignty/assert",
-            "nostro/hydrate",
-            "settlement/execute",
+        post_payment_ops = [
+            ("sovereignty/assert", tx_ref),
+            ("nostro/hydrate", tx_ref),
+            ("settlement/execute", tx_ref),
         ]
         for i in range(1, 9):
-            post_payment_endpoints.append("ledger/sync")
-        post_payment_endpoints += [
-            "uetr/repair/permanent",
-            "omniview/report",
-            "rails/sync/permanent",
-            "topology/validate/broadcast",
-            "vault/master/sync/global",
-            "governance/seal",
-            "auth/global-override",
+            post_payment_ops.append(
+                ("ledger/sync", {**tx_ref, "syncRound": i, "mode": "full"})
+            )
+        post_payment_ops += [
+            ("uetr/repair/permanent", tx_ref),
+            ("omniview/report", tx_ref),
+            ("rails/sync/permanent", tx_ref),
+            ("topology/validate/broadcast", tx_ref),
+            ("vault/master/sync/global", tx_ref),
+            ("governance/seal", tx_ref),
+            ("auth/global-override", tx_ref),
         ]
-        for ep in post_payment_endpoints:
+        for ep, payload in post_payment_ops:
             logger.info(f"  -> Post-Payment {ep}")
-            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", tx_ref)
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", payload)
 
         # GFO 19 operations (3 additional beyond the 16 already executed)
         extra_gfo = [
