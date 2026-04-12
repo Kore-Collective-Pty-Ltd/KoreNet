@@ -339,7 +339,7 @@ def _post_step(
             f"{operation} failed: HTTP {resp.status_code} — {resp.text[:300]}"
         )
     result = resp.json()
-    logger.info(f"  {operation}: {result['status']}")
+    logger.info(f"  {operation}: {result.get('status', resp.status_code)}")
     return result
 
 
@@ -1164,7 +1164,12 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         logger.info("POST-PAYMENT ORCHESTRATION (fail-gated, real API calls)")
         logger.info("=" * 80)
 
-        headers = generate_lick_headers(self.kore_id)
+        lick_headers = generate_lick_headers(self.kore_id)
+        headers = {
+            "Authorization": f"Bearer {generate_jwt_token()}",
+            "Content-Type": "application/json",
+            **lick_headers,
+        }
         orch_payload = {
             "transactionId": self.workflow_id,
             "koreId": self.kore_id,
@@ -1517,7 +1522,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             lick_sig = generate_hmac_signature(
                 f"{self.kore_id}:{op_name}:{i}", "LICK_GFO"
             )
-            is_tail = i >= 17
+            is_tail = i >= 14
 
             url = f"{API_BASE_URL}/{endpoint}"
             payload = {
@@ -1557,11 +1562,11 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
 
         gfo_result["total_operations"] = 19
         gfo_result["completed"] = 19
-        gfo_result["tail_operations"] = 3
+        gfo_result["tail_operations"] = 6
         gfo_result["status"] = "GFO_PROTOCOL_COMPLETE"
         gfo_result["master_hash"] = generate_hash(gfo_result)
 
-        logger.info("  GFO Protocol: All 19 operations COMPLETED (3 tail ops)")
+        logger.info("  GFO Protocol: All 19 operations COMPLETED (6 tail ops)")
         self.results["gfo_protocol"] = gfo_result
         return gfo_result
 
