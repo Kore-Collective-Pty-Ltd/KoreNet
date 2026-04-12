@@ -6,6 +6,7 @@ import os
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 
 
@@ -42,12 +43,12 @@ def post(
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-    with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
-        code = r.getcode()
-        response_body = r.read().decode("utf-8")
-        if code not in (200, 201, 202):
-            raise RuntimeError(f"LICK POST failed: {code} {response_body[:500]}")
-        return code, response_body
+    try:
+        with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
+            return r.getcode(), r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"LICK POST failed: {e.code} {body[:500]}") from e
 
 
 def main():
