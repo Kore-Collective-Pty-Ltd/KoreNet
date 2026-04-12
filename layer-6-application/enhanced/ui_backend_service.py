@@ -1332,7 +1332,9 @@ class UIBackendService:
                 try:
                     await connection.websocket.send_json(message)
                 except Exception as e:
-                    raise RuntimeError(f"Failed to send WebSocket message: {str(e)}")
+                    logger.error(
+                        f"Failed to send WebSocket message to {connection.connection_id}: {str(e)}"
+                    )
 
     async def _close_user_websockets(self, user_id: str):
         """Close all WebSocket connections for a user."""
@@ -1380,7 +1382,8 @@ class UIBackendService:
                 await asyncio.sleep(300)  # Check every 5 minutes
 
             except Exception as e:
-                raise RuntimeError(f"Session cleanup error: {str(e)}")
+                logger.error(f"Session cleanup error: {str(e)}")
+                await asyncio.sleep(300)
 
     async def _websocket_heartbeat_task(self):
         """Background task to send heartbeat to WebSocket connections."""
@@ -1407,7 +1410,8 @@ class UIBackendService:
                 await asyncio.sleep(30)  # Heartbeat every 30 seconds
 
             except Exception as e:
-                raise RuntimeError(f"WebSocket heartbeat error: {str(e)}")
+                logger.error(f"WebSocket heartbeat error: {str(e)}")
+                await asyncio.sleep(30)
 
     # Health and monitoring endpoints
     async def health_check(self):
