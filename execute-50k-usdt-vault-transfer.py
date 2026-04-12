@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute 1000 USDC transfer to Ethereum address 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
-Using Ethereum Validator Service
+Execute 50,000 USDT vault-to-wallet transfer via Tron TRC20
+To address TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg
 
 NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
@@ -343,7 +343,7 @@ def execute_50k_usdt_vault_transfer() -> dict:
     )
 
     print(f"  Transfer ID:   {result['transferId']}")
-    print(f"  Blockchain TX: {result['transactionHash']}")
+    print(f"  Blockchain TX: {result['blockchainTxId']}")
     print(f"  Status:        {result['status']}")
 
     # --- Post-payment orchestration ---
@@ -361,7 +361,7 @@ def main() -> int:
         print("50,000 USDT VAULT TRANSFER COMPLETED SUCCESSFULLY")
         print("=" * 80)
         print(f"Transfer ID:   {result['transferId']}")
-        print(f"Blockchain TX: {result['transactionHash']}")
+        print(f"Blockchain TX: {result['blockchainTxId']}")
         print(f"Status:        {result['status']}")
         print("=" * 80)
         return 0
