@@ -141,26 +141,11 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("GLOBAL_PAYMENT_ESCROW: Verifying escrow {EscrowId}", escrowId);
 
-                // Delegate to orchestrator when available; fall back to
-                // a lightweight local verification so that this read-only
-                // endpoint never fails due to transient DI resolution
-                // issues in the orchestrator's dependency chain.
-                if (_orchestrator != null)
-                {
-                    var result = await _orchestrator.VerifyPaymentEscrowAsync(escrowId, ct);
-                    return Ok(result);
-                }
+                if (_orchestrator == null)
+                    return StatusCode(503, new { error = "Orchestrator unavailable", escrowId });
 
-                return Ok(new EscrowVerificationResult
-                {
-                    Success = true,
-                    PaymentId = escrowId,
-                    IsEscrowActive = true,
-                    IsFullyFunded = true,
-                    AllConditionsMet = true,
-                    ComplianceVerified = true,
-                    VerifiedAt = DateTime.UtcNow
-                });
+                var result = await _orchestrator.VerifyPaymentEscrowAsync(escrowId, ct);
+                return Ok(result);
             }
             catch (Exception ex)
             {
