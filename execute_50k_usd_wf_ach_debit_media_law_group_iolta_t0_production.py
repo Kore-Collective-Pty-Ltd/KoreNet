@@ -30,6 +30,7 @@ import hmac
 import json
 import logging
 import os
+import subprocess
 import sys
 import time
 import uuid
@@ -40,31 +41,284 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt
 import requests
-
-# ---------------------------------------------------------------------------
-# Azure Key Vault credential bootstrap — all secrets from koreconfigsa vault
-# ---------------------------------------------------------------------------
-from azure.identity import DefaultAzureCredential
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
+# ---------------------------------------------------------------------------
+# Azure Credential Configuration
+# ---------------------------------------------------------------------------
+# Authentication chain (tried in order):
+#   1. Service principal via env vars AZURE_CLIENT_ID / AZURE_CLIENT_SECRET / AZURE_TENANT_ID
+#   2. Azure CLI session (az login)
+#   3. Fallback: interactive az login with AZURE_USER / AZURE_PASSWORD env vars
+# ---------------------------------------------------------------------------
+
+AZURE_USER = os.getenv("AZURE_USER", "bryan@korenet.cloud")
+AZURE_PASSWORD = os.getenv("AZURE_PASSWORD", "")
+AZURE_TENANT_ID = os.getenv("AZURE_TENANT_ID", "")
+AZURE_CLIENT_ID = os.getenv("AZURE_CLIENT_ID", "")
+AZURE_CLIENT_SECRET = os.getenv("AZURE_CLIENT_SECRET", "")
+
+# Key Vault names
 KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
+KEYVAULT_CERT_NAME = "korenet-kv"  # vault holding mTLS certificates
 
-_credential = DefaultAzureCredential()
-_kv_client = SecretClient(vault_url=KEYVAULT_URL, credential=_credential)
+# Certificate names in korenet-kv
+MTLS_CERT_KV_NAME = "wildcardcloudcert"  # *.korenet.cloud wildcard cert
+MTLS_CERT_LOCAL_DIR = os.getenv("KORENET_CERT_DIR", "/opt/korenet/certs")
 
 
-def _fetch_secret(name: str) -> str:
+def _azure_login() -> bool:
+    """Authenticate to Azure. Returns True on success, raises on failure."""
+    # 1. Check if already logged in
+    check = subprocess.run(
+        ["az", "account", "show"],
+        capture_output=True,
+        text=True,
+    )
+    if check.returncode == 0:
+        acct = json.loads(check.stdout)
+        print(
+            f"Azure CLI already authenticated as {acct.get('user', {}).get('name', 'unknown')}"
+        )
+        return True
+
+    # 2. Service principal login
+    if AZURE_CLIENT_ID and AZURE_CLIENT_SECRET and AZURE_TENANT_ID:
+        result = subprocess.run(
+            [
+                "az",
+                "login",
+                "--service-principal",
+                "-u",
+                AZURE_CLIENT_ID,
+                "-p",
+                AZURE_CLIENT_SECRET,
+                "--tenant",
+                AZURE_TENANT_ID,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            print("Azure CLI authenticated via service principal")
+            return True
+        print(f"Service principal login failed: {result.stderr[:200]}")
+
+    # 3. User/password login
+    if AZURE_USER and AZURE_PASSWORD:
+        result = subprocess.run(
+            ["az", "login", "-u", AZURE_USER, "-p", AZURE_PASSWORD],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            print(f"Azure CLI authenticated as {AZURE_USER}")
+            return True
+        print(f"User/password login failed: {result.stderr[:200]}")
+
+    raise RuntimeError(
+        "Azure authentication failed. Provide one of:\n"
+        "  - AZURE_CLIENT_ID + AZURE_CLIENT_SECRET + AZURE_TENANT_ID (service principal)\n"
+        "  - AZURE_USER + AZURE_PASSWORD (user credentials)\n"
+        "  - A pre-existing 'az login' session"
+    )
+
+
+def _build_kv_client() -> SecretClient:
+    """Build Azure Key Vault SecretClient using the best available credential."""
+    # Try service principal first (programmatic, no CLI dependency)
+    if AZURE_CLIENT_ID and AZURE_CLIENT_SECRET and AZURE_TENANT_ID:
+        credential = ClientSecretCredential(
+            tenant_id=AZURE_TENANT_ID,
+            client_id=AZURE_CLIENT_ID,
+            client_secret=AZURE_CLIENT_SECRET,
+        )
+    else:
+        credential = DefaultAzureCredential()
+    return SecretClient(vault_url=KEYVAULT_URL, credential=credential)
+
+
+def _fetch_secret(kv_client: SecretClient, name: str) -> str:
     """Fetch a secret from Azure Key Vault. Raises on failure — no fallbacks."""
-    secret = _kv_client.get_secret(name)
+    secret = kv_client.get_secret(name)
     if secret.value is None:
         raise RuntimeError(f"Secret '{name}' exists in Key Vault but has a null value.")
     return secret.value
 
 
+def _download_mtls_certificates() -> Tuple[str, str, str]:
+    """Download mTLS certificates from Azure Key Vault (korenet-kv).
+
+    Returns (cert_path, key_path, ca_bundle_path).
+    If certificates already exist on disk, skip the download.
+    """
+    cert_dir = Path(MTLS_CERT_LOCAL_DIR)
+    cert_path = cert_dir / "client.crt"
+    key_path = cert_dir / "client.key"
+    ca_bundle_path = cert_dir / "ca_bundle.pem"
+
+    # If certs already present, reuse them
+    if cert_path.is_file() and key_path.is_file():
+        print(f"mTLS certificates already present at {cert_dir}")
+        return str(cert_path), str(key_path), str(ca_bundle_path)
+
+    # Ensure Azure CLI is authenticated (needed for az keyvault commands)
+    _azure_login()
+
+    cert_dir.mkdir(parents=True, exist_ok=True)
+
+    # Download wildcard cert PEM from korenet-kv
+    print(
+        f"Downloading mTLS certificate '{MTLS_CERT_KV_NAME}' from vault '{KEYVAULT_CERT_NAME}'..."
+    )
+    result = subprocess.run(
+        [
+            "az",
+            "keyvault",
+            "certificate",
+            "download",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            MTLS_CERT_KV_NAME,
+            "--file",
+            str(cert_path),
+            "--encoding",
+            "PEM",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Failed to download certificate '{MTLS_CERT_KV_NAME}' from "
+            f"'{KEYVAULT_CERT_NAME}': {result.stderr[:300]}"
+        )
+    print(f"  Certificate saved to {cert_path}")
+
+    # Download private key (stored as secret with same name)
+    print(f"Downloading private key for '{MTLS_CERT_KV_NAME}'...")
+    result = subprocess.run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            MTLS_CERT_KV_NAME,
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        secret_value = result.stdout.strip()
+        # Key Vault may return base64-encoded PFX — try to detect & extract
+        if secret_value.startswith("-----BEGIN"):
+            key_path.write_text(secret_value)
+        else:
+            # Base64-encoded PFX — decode and extract key with openssl
+            pfx_tmp = cert_dir / "_tmp.pfx"
+            pfx_tmp.write_bytes(base64.b64decode(secret_value))
+            extract = subprocess.run(
+                [
+                    "openssl",
+                    "pkcs12",
+                    "-in",
+                    str(pfx_tmp),
+                    "-nocerts",
+                    "-nodes",
+                    "-out",
+                    str(key_path),
+                    "-passin",
+                    "pass:",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            if extract.returncode != 0:
+                # Retry with known password
+                subprocess.run(
+                    [
+                        "openssl",
+                        "pkcs12",
+                        "-in",
+                        str(pfx_tmp),
+                        "-nocerts",
+                        "-nodes",
+                        "-out",
+                        str(key_path),
+                        "-passin",
+                        "pass:B0zzwell",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+            pfx_tmp.unlink(missing_ok=True)
+        print(f"  Private key saved to {key_path}")
+    else:
+        print("  WARNING: Could not download private key from Key Vault.")
+        print(f"  Ensure {key_path} exists before executing the payment.")
+
+    # CA bundle — download if available, otherwise skip (requests will use system CAs)
+    ca_result = subprocess.run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            KEYVAULT_CERT_NAME,
+            "--name",
+            "ca-bundle",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if ca_result.returncode == 0 and ca_result.stdout.strip():
+        ca_bundle_path.write_text(ca_result.stdout.strip())
+        print(f"  CA bundle saved to {ca_bundle_path}")
+    else:
+        print(f"  CA bundle not found in vault — will use system default CA store.")
+
+    return str(cert_path), str(key_path), str(ca_bundle_path)
+
+
+# ---------------------------------------------------------------------------
+# Bootstrap: authenticate → fetch secrets → download certificates
+# ---------------------------------------------------------------------------
+print("=" * 80)
+print("CREDENTIAL BOOTSTRAP — Azure Key Vault + mTLS Certificates")
+print("=" * 80)
+
+_azure_login()
+_kv_client = _build_kv_client()
+
 # Fetch all required credentials at startup — fail fast if any are missing
-LICK_HMAC_KEY: str = _fetch_secret("KORE-LICK-HMAC-KEY")
-JWT_SECRET: str = _fetch_secret("JWT-SECRET")
+LICK_HMAC_KEY: str = _fetch_secret(_kv_client, "KORE-LICK-HMAC-KEY")
+JWT_SECRET: str = _fetch_secret(_kv_client, "JWT-SECRET")
 JWT_BEARER: str = os.getenv("JWT_BEARER", "")  # optional elevated token
+
+# Download mTLS certificates from Key Vault
+_MTLS_CERT, _MTLS_KEY, _MTLS_CA = _download_mtls_certificates()
+print(f"LICK HMAC Key:  loaded from Key Vault (length={len(LICK_HMAC_KEY)})")
+print(f"JWT Secret:     loaded from Key Vault (length={len(JWT_SECRET)})")
+print(f"mTLS Cert:      {_MTLS_CERT}")
+print(f"mTLS Key:       {_MTLS_KEY}")
+print(f"CA Bundle:      {_MTLS_CA}")
+print("Credential bootstrap complete.")
+print("=" * 80)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -94,10 +348,10 @@ GOLIVE_BASE_URL = os.getenv(
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://quantum.korenet.cloud")
 
-# mTLS Certificate Paths
-MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
-MTLS_KEY_PATH = os.getenv("CLIENT_KEY_PATH", "/opt/korenet/certs/client.key")
-MTLS_CA_BUNDLE_PATH = os.getenv("CA_BUNDLE_PATH", "/opt/korenet/certs/ca_bundle.pem")
+# mTLS Certificate Paths (populated by bootstrap above)
+MTLS_CERT_PATH = _MTLS_CERT
+MTLS_KEY_PATH = _MTLS_KEY
+MTLS_CA_BUNDLE_PATH = _MTLS_CA
 
 # ============================================================================
 # PAYMENT CONFIGURATION
