@@ -298,7 +298,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,

@@ -10,8 +10,8 @@ namespace Fabric.Data.Data.Models
         // ── Columns that exist in production DB ──
 
         [Key]
-        [Column("Id")]
-        public string Id { get; set; }
+        [Column("Id", TypeName = "uuid")]
+        public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
         [Column("CardId")]
