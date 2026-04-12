@@ -42,6 +42,12 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
 JWT_SECRET = os.getenv("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
 
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
+
 AUTH_TIERS: List[str] = [
     "celestial",
     "transcendental",
