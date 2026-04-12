@@ -26,7 +26,7 @@ BASE_URL = os.getenv("KORENET_BASE_URL", "https://api.korenet.cloud")
 # ---------------------------------------------------------------------------
 def _post(url, payload, headers, op):
     """Execute a POST with idempotency, timeout, and strict failure handling."""
-    headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    headers = {**headers, "X-Idempotency-Key": str(uuid.uuid4())}
     resp = requests.post(url, json=payload, headers=headers, timeout=15)
     if resp.status_code not in [200, 201, 202]:
         raise RuntimeError(
