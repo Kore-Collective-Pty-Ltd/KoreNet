@@ -536,26 +536,26 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "Content-Type": "application/json",
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
-        response = requests.get(
-            f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=15
-        )
-        if response.status_code not in (200, 201, 202):
-            raise RuntimeError(
-                f"Failed to fetch Wise profiles: HTTP {response.status_code} — {response.text[:300]}"
+        try:
+            response = requests.get(
+                f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=15
             )
-            if response.status_code == 200:
-                profiles = response.json()
-                for profile in profiles:
-                    if profile["type"].lower() == "business":
-                        pid = str(profile["id"])
-                        bname = profile["details"]["name"]
-                        logger.info(f"Using BUSINESS profile: {bname} (ID: {pid})")
-                        return pid
-                if profiles:
-                    pid = str(profiles[0]["id"])
-                    logger.info(f"Using profile ID: {pid}")
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Failed to fetch Wise profiles: HTTP {response.status_code} — {response.text[:300]}"
+                )
+            profiles = response.json()
+            for profile in profiles:
+                if profile["type"].lower() == "business":
+                    pid = str(profile["id"])
+                    bname = profile["details"]["name"]
+                    logger.info(f"Using BUSINESS profile: {bname} (ID: {pid})")
                     return pid
-            raise ValueError(f"Failed to fetch Wise profiles: {response.status_code}")
+            if profiles:
+                pid = str(profiles[0]["id"])
+                logger.info(f"Using profile ID: {pid}")
+                return pid
+            raise ValueError(f"No Wise profiles found")
         except Exception as e:
             logger.error(f"Failed to fetch profile ID: {e}")
             raise
