@@ -502,8 +502,10 @@ def generate_kip_pay_pack_pdf(output_dir):
 
     draw_page_footer(c, margin, width, height)
 
-    c.save()
-    cleanup_temp_files()
+    try:
+        c.save()
+    finally:
+        cleanup_temp_files()
     return filename
 
 
