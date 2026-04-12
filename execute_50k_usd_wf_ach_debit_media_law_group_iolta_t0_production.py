@@ -351,10 +351,10 @@ GOLIVE_BASE_URL = os.getenv(
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://quantum.korenet.cloud")
 
-# mTLS Certificate Paths (populated by bootstrap above)
-MTLS_CERT_PATH = _MTLS_CERT
-MTLS_KEY_PATH = _MTLS_KEY
-MTLS_CA_BUNDLE_PATH = _MTLS_CA
+# mTLS Certificate Paths — env var overrides take precedence over bootstrap
+MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", _MTLS_CERT)
+MTLS_KEY_PATH = os.getenv("CLIENT_KEY_PATH", _MTLS_KEY)
+MTLS_CA_BUNDLE_PATH = os.getenv("CA_BUNDLE_PATH", _MTLS_CA)
 
 # ============================================================================
 # PAYMENT CONFIGURATION
