@@ -47,8 +47,8 @@ public class LiquidityCardService : ILiquidityCardService
         try
         {
             var canConnect = await _dbContext.Database.CanConnectAsync();
-            var activeCards = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
-            var linkedPools = await _dbContext.CardVaultPairings.CountAsync(p => p.PairingStatus == "ACTIVE");
+            var activeCards = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
+            var linkedPools = await _dbContext.CardVaultPairings.CountAsync(p => p.Status == "ACTIVE");
             return new HealthCheckResult(canConnect, "7.7.7", DateTime.UtcNow, activeCards, linkedPools);
         }
         catch
@@ -235,8 +235,8 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
-        if (pairing != null) { pairing.PairingStatus = "DISSOLVED"; pairing.DissolvedAt = DateTime.UtcNow; }
+        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
+        if (pairing != null) { pairing.Status = "DISSOLVED"; pairing.UpdatedAt = DateTime.UtcNow; }
         card.VaultId = null;
         card.LastModified = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
@@ -246,7 +246,7 @@ public class LiquidityCardService : ILiquidityCardService
     public async Task<PoolInfo> GetLinkedPoolAsync(string cardId)
     {
         _logger.LogInformation("PRODUCTION: Getting linked pool for card {CardId}", cardId);
-        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+        var pairing = await _dbContext.CardVaultPairings.FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
         if (pairing == null) return new PoolInfo("NONE", "No Linked Pool", "ZAR", 0, 0, 0m, "INACTIVE");
         await _auditTrail.LogAsync("PoolInfoQuery", new { cardId, poolId = pairing.VaultId });
         return new PoolInfo(pairing.VaultId ?? "POOL-DEFAULT", "KoreLiquidity Pool", "ZAR", 100000000, 50000000, 5.5m, "ACTIVE");
