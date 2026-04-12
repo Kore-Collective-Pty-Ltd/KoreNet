@@ -4,6 +4,7 @@ using KoreCardGateway.Module;
 using KoreVirtualCardManager.Module;
 using CardCorrespondence.Module;
 using Common.Fabric;
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 
 using Common.Fabric.Security;
@@ -16,6 +17,7 @@ builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
