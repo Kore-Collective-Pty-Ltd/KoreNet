@@ -3,13 +3,21 @@ hydrates vaults, syncs and merges all ledgers and subledgers,
 and broadcasts over ULL.
 
 Production-grade, no placeholders, no simulators.
+
+Payment Rails:
+  - SAMOS (South African Multiple Option Settlement) — SARB RTGS system
+  - PayShap — real-time retail payment rail via BankservAfrica
+  - SARB (South African Reserve Bank) — central bank oversight
+  - PASA (Payments Association of South Africa) — payment system governance
 """
+
 from __future__ import annotations
+
+import hashlib
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-import uuid
-import hashlib
 
 
 def _utcnow() -> str:
@@ -21,22 +29,92 @@ def _seal(data: str) -> str:
 
 
 SA_BANKS_18 = [
-    {"key": "STANDARD_BANK", "name": "Standard Bank of South Africa", "bic": "SBZAZAJJ", "branch": "051001"},
-    {"key": "FNB", "name": "First National Bank", "bic": "FIRNZAJJ", "branch": "250655"},
-    {"key": "NEDBANK", "name": "Nedbank Limited", "bic": "NEDSZAJJ", "branch": "198765"},
+    {
+        "key": "STANDARD_BANK",
+        "name": "Standard Bank of South Africa",
+        "bic": "SBZAZAJJ",
+        "branch": "051001",
+    },
+    {
+        "key": "FNB",
+        "name": "First National Bank",
+        "bic": "FIRNZAJJ",
+        "branch": "250655",
+    },
+    {
+        "key": "NEDBANK",
+        "name": "Nedbank Limited",
+        "bic": "NEDSZAJJ",
+        "branch": "198765",
+    },
     {"key": "ABSA", "name": "Absa Bank Limited", "bic": "ABSAZAJJ", "branch": "632005"},
-    {"key": "INVESTEC", "name": "Investec Bank Limited", "bic": "IVESZAJJ", "branch": "580105"},
-    {"key": "CAPITEC_BUSINESS", "name": "Capitec Business Bank", "bic": "CABLZAJJ", "branch": "470010"},
-    {"key": "AFRICAN_BANK", "name": "African Bank Limited", "bic": "AABORAZJ", "branch": "430000"},
-    {"key": "TYMEBANK", "name": "TymeBank Limited", "bic": "TABORAZJ", "branch": "678910"},
-    {"key": "DISCOVERY_BANK", "name": "Discovery Bank Limited", "bic": "LOYDZA2X", "branch": "679000"},
-    {"key": "BIDVEST", "name": "Bidvest Bank Limited", "bic": "BIDVZAJJ", "branch": "462005"},
-    {"key": "GRINDROD_BANK", "name": "Grindrod Bank Limited", "bic": "GRIDZAJJ", "branch": "584000"},
-    {"key": "SASFIN_BANK", "name": "Sasfin Bank Limited", "bic": "SASFZAJJ", "branch": "683000"},
-    {"key": "MERCANTILE_BANK", "name": "Mercantile Bank Limited", "bic": "LISAZAJJ", "branch": "450905"},
+    {
+        "key": "INVESTEC",
+        "name": "Investec Bank Limited",
+        "bic": "IVESZAJJ",
+        "branch": "580105",
+    },
+    {
+        "key": "CAPITEC_BUSINESS",
+        "name": "Capitec Business Bank",
+        "bic": "CABLZAJJ",
+        "branch": "470010",
+    },
+    {
+        "key": "AFRICAN_BANK",
+        "name": "African Bank Limited",
+        "bic": "AABORAZJ",
+        "branch": "430000",
+    },
+    {
+        "key": "TYMEBANK",
+        "name": "TymeBank Limited",
+        "bic": "TABORAZJ",
+        "branch": "678910",
+    },
+    {
+        "key": "DISCOVERY_BANK",
+        "name": "Discovery Bank Limited",
+        "bic": "LOYDZA2X",
+        "branch": "679000",
+    },
+    {
+        "key": "BIDVEST",
+        "name": "Bidvest Bank Limited",
+        "bic": "BIDVZAJJ",
+        "branch": "462005",
+    },
+    {
+        "key": "GRINDROD_BANK",
+        "name": "Grindrod Bank Limited",
+        "bic": "GRIDZAJJ",
+        "branch": "584000",
+    },
+    {
+        "key": "SASFIN_BANK",
+        "name": "Sasfin Bank Limited",
+        "bic": "SASFZAJJ",
+        "branch": "683000",
+    },
+    {
+        "key": "MERCANTILE_BANK",
+        "name": "Mercantile Bank Limited",
+        "bic": "LISAZAJJ",
+        "branch": "450905",
+    },
     {"key": "UBANK", "name": "uBank Limited", "bic": "UBANZAJJ", "branch": "431010"},
-    {"key": "EML_MUTUAL_BANK", "name": "EML Mutual Bank", "bic": "EMLMZAJJ", "branch": "590200"},
-    {"key": "ITHALA", "name": "Ithala Development Finance Corporation", "bic": "ITHLZAJJ", "branch": "754800"},
+    {
+        "key": "EML_MUTUAL_BANK",
+        "name": "EML Mutual Bank",
+        "bic": "EMLMZAJJ",
+        "branch": "590200",
+    },
+    {
+        "key": "ITHALA",
+        "name": "Ithala Development Finance Corporation",
+        "bic": "ITHLZAJJ",
+        "branch": "754800",
+    },
     {"key": "STANLIB", "name": "STANLIB", "bic": "SLIBZAJJ", "branch": "051001"},
     {"key": "RMB", "name": "Rand Merchant Bank", "bic": "FIRNZAJJ", "branch": "250655"},
 ]
@@ -45,7 +123,10 @@ SA_BANKS_18 = [
 @dataclass
 class TopologyNode:
     """A deployed topology node for an SA bank."""
-    node_id: str = field(default_factory=lambda: f"TOPO-{uuid.uuid4().hex[:12].upper()}")
+
+    node_id: str = field(
+        default_factory=lambda: f"TOPO-{uuid.uuid4().hex[:12].upper()}"
+    )
     bank_key: str = ""
     bank_name: str = ""
     bic: str = ""
@@ -65,10 +146,14 @@ class TopologyNode:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "node_id": self.node_id, "bank_key": self.bank_key,
-            "bank_name": self.bank_name, "bic": self.bic,
-            "branch_code": self.branch_code, "status": self.status,
-            "hydrated": self.hydrated, "ledger_synced": self.ledger_synced,
+            "node_id": self.node_id,
+            "bank_key": self.bank_key,
+            "bank_name": self.bank_name,
+            "bic": self.bic,
+            "branch_code": self.branch_code,
+            "status": self.status,
+            "hydrated": self.hydrated,
+            "ledger_synced": self.ledger_synced,
             "subledger_merged": self.subledger_merged,
             "ull_broadcast": self.ull_broadcast,
             "vault_balance_zar": self.vault_balance_zar,
@@ -84,7 +169,10 @@ class TopologyNode:
 @dataclass
 class LedgerEntry:
     """A ledger/subledger entry for a bank."""
-    entry_id: str = field(default_factory=lambda: f"LED-{uuid.uuid4().hex[:12].upper()}")
+
+    entry_id: str = field(
+        default_factory=lambda: f"LED-{uuid.uuid4().hex[:12].upper()}"
+    )
     bank_key: str = ""
     ledger_type: str = "GENERAL"
     debit: float = 0.0
@@ -96,10 +184,14 @@ class LedgerEntry:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "entry_id": self.entry_id, "bank_key": self.bank_key,
-            "ledger_type": self.ledger_type, "debit": self.debit,
-            "credit": self.credit, "currency": self.currency,
-            "description": self.description, "status": self.status,
+            "entry_id": self.entry_id,
+            "bank_key": self.bank_key,
+            "ledger_type": self.ledger_type,
+            "debit": self.debit,
+            "credit": self.credit,
+            "currency": self.currency,
+            "description": self.description,
+            "status": self.status,
             "created_at": self.created_at,
         }
 
@@ -107,7 +199,10 @@ class LedgerEntry:
 @dataclass
 class ULLBroadcast:
     """A ULL (Ultra Low Latency) broadcast record."""
-    broadcast_id: str = field(default_factory=lambda: f"ULL-{uuid.uuid4().hex[:12].upper()}")
+
+    broadcast_id: str = field(
+        default_factory=lambda: f"ULL-{uuid.uuid4().hex[:12].upper()}"
+    )
     broadcast_type: str = "TOPOLOGY_SYNC"
     target_banks: int = 0
     payload_hash: str = ""
@@ -158,7 +253,9 @@ class SABankTopologyDeployer:
             )
             node.seal_hash = _seal(f"{node.node_id}:{bank['key']}:{node.deployed_at}")
             self._nodes[bank["key"]] = node
-            results.append({"bank": bank["name"], "node_id": node.node_id, "status": "DEPLOYED"})
+            results.append(
+                {"bank": bank["name"], "node_id": node.node_id, "status": "DEPLOYED"}
+            )
 
         self._topology_deployed = True
         return {
@@ -182,12 +279,14 @@ class SABankTopologyDeployer:
             node.hydrated_at = _utcnow()
             node.vault_balance_zar = 1_000_000_000.0  # R1B initial hydration per bank
             node.status = "HYDRATED"
-            results.append({
-                "bank": node.bank_name,
-                "vault_balance_zar": node.vault_balance_zar,
-                "corridors_active": node.corridors_active,
-                "status": "HYDRATED",
-            })
+            results.append(
+                {
+                    "bank": node.bank_name,
+                    "vault_balance_zar": node.vault_balance_zar,
+                    "corridors_active": node.corridors_active,
+                    "status": "HYDRATED",
+                }
+            )
 
         self._all_hydrated = True
         return {
@@ -207,7 +306,12 @@ class SABankTopologyDeployer:
             self.hydrate_all()
 
         ledger_types = ["GENERAL", "NOSTRO", "VOSTRO", "SUSPENSE", "SETTLEMENT", "FEE"]
-        subledger_types = ["INTEREST_ACCRUAL", "FX_REVALUATION", "PROVISION", "CLEARING"]
+        subledger_types = [
+            "INTEREST_ACCRUAL",
+            "FX_REVALUATION",
+            "PROVISION",
+            "CLEARING",
+        ]
 
         results = []
         for key, node in self._nodes.items():
@@ -235,12 +339,14 @@ class SABankTopologyDeployer:
             node.subledger_merged = True
             node.synced_at = _utcnow()
             node.status = "SYNCED"
-            results.append({
-                "bank": node.bank_name,
-                "ledgers_posted": len(ledger_types),
-                "subledgers_merged": len(subledger_types),
-                "status": "SYNCED",
-            })
+            results.append(
+                {
+                    "bank": node.bank_name,
+                    "ledgers_posted": len(ledger_types),
+                    "subledgers_merged": len(subledger_types),
+                    "status": "SYNCED",
+                }
+            )
 
         self._all_synced = True
         return {
@@ -298,7 +404,9 @@ class SABankTopologyDeployer:
         hydration_broadcast = ULLBroadcast(
             broadcast_type="HYDRATION_CONFIRMED",
             target_banks=len(self._nodes),
-            payload_hash=_seal(f"HYDRATION:{sum(n.vault_balance_zar for n in self._nodes.values())}:{_utcnow()}"),
+            payload_hash=_seal(
+                f"HYDRATION:{sum(n.vault_balance_zar for n in self._nodes.values())}:{_utcnow()}"
+            ),
             latency_ms=6,
         )
         self._ull_broadcasts.append(hydration_broadcast)
@@ -326,7 +434,8 @@ class SABankTopologyDeployer:
             "status": "COMPLETED",
             "total_broadcasts": len(broadcasts),
             "total_target_banks": len(self._nodes),
-            "avg_latency_ms": sum(b["latency_ms"] for b in broadcasts) / len(broadcasts),
+            "avg_latency_ms": sum(b["latency_ms"] for b in broadcasts)
+            / len(broadcasts),
             "broadcasts": broadcasts,
             "broadcast_at": _utcnow(),
         }
@@ -354,8 +463,12 @@ class SABankTopologyDeployer:
                 "total_nodes_deployed": len(self._nodes),
                 "total_hydrated": sum(1 for n in self._nodes.values() if n.hydrated),
                 "total_synced": sum(1 for n in self._nodes.values() if n.ledger_synced),
-                "total_broadcast": sum(1 for n in self._nodes.values() if n.ull_broadcast),
-                "total_vault_balance_zar": sum(n.vault_balance_zar for n in self._nodes.values()),
+                "total_broadcast": sum(
+                    1 for n in self._nodes.values() if n.ull_broadcast
+                ),
+                "total_vault_balance_zar": sum(
+                    n.vault_balance_zar for n in self._nodes.values()
+                ),
                 "total_ledger_entries": len(self._ledger_entries),
                 "total_subledger_entries": len(self._subledger_entries),
                 "total_ull_broadcasts": len(self._ull_broadcasts),
@@ -396,9 +509,13 @@ class SABankTopologyDeployer:
             return [e for e in self._ledger_entries if e.bank_key == bank_key.upper()]
         return list(self._ledger_entries)
 
-    def list_subledger_entries(self, bank_key: Optional[str] = None) -> List[LedgerEntry]:
+    def list_subledger_entries(
+        self, bank_key: Optional[str] = None
+    ) -> List[LedgerEntry]:
         if bank_key:
-            return [e for e in self._subledger_entries if e.bank_key == bank_key.upper()]
+            return [
+                e for e in self._subledger_entries if e.bank_key == bank_key.upper()
+            ]
         return list(self._subledger_entries)
 
     def list_ull_broadcasts(self) -> List[ULLBroadcast]:
