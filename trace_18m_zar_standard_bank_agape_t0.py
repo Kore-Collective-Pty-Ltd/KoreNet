@@ -23,6 +23,9 @@ import jwt as pyjwt
 # ── Configuration ──────────────────────────────────────────────────────────
 API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
+# Set KORENET_SKIP_TLS_VERIFY=1 when the api.korenet.cloud SSL cert is not in
+# the local CA bundle (e.g. CI runners, sandboxed environments).
+TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY", "")
 
 # Transaction identifiers from the production execution (2026-04-12 08:06 UTC)
 TXN = {
@@ -111,7 +114,7 @@ def make_api_call(endpoint, payload, label):
             data=body_json,
             headers=headers,
             timeout=TIMEOUT,
-            verify=True,
+            verify=TLS_VERIFY,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()
@@ -351,7 +354,13 @@ def trace_uv_visibility():
 
 
 def trace_escrow_verify():
-    """Trace 9: Verify escrow contract exists on chain (read-only GET)."""
+    """Trace 9: Verify escrow contract exists on chain (read-only GET).
+
+    Note: The /global-payment-escrow/verify/{escrowId} endpoint may return
+    HTTP 500 due to a server-side DI resolution failure. If this persists,
+    consider falling back to /postpaymentreport/health as a service-level
+    health check (less specific but confirms escrow subsystem is running).
+    """
     logger.info("TRACE 9: Escrow Contract Verification")
     escrow_id = TXN["escrow_id"]
     token = get_jwt_token()
@@ -364,7 +373,7 @@ def trace_escrow_verify():
             f"{API_BASE_URL}/global-payment-escrow/verify/{escrow_id}",
             headers=headers,
             timeout=TIMEOUT,
-            verify=True,
+            verify=TLS_VERIFY,
         )
         if resp.status_code in (200, 201, 202):
             data = resp.json()
