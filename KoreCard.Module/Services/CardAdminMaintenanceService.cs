@@ -170,8 +170,23 @@ namespace KoreCard.Module.Services
                             }
                         }
 
-                        // LedgerSyncEnabled and BalanceSyncEnabled are [NotMapped] —
-                        // sync flags are no longer stored on the card record
+                        if (card.Status == "ACTIVE" && (!card.LedgerSyncEnabled || !card.BalanceSyncEnabled))
+                        {
+                            detail.ActionsPerformed.Add($"SYNC_FLAGS_MISMATCH:Ledger={card.LedgerSyncEnabled},Balance={card.BalanceSyncEnabled}");
+
+                            if (!request.DryRun)
+                            {
+                                card.LedgerSyncEnabled = true;
+                                card.BalanceSyncEnabled = true;
+                                card.UpdatedAt = DateTime.UtcNow;
+                                detail.ActionsPerformed.Add("SYNC_FLAGS_FIXED");
+                                result.SyncFlagsFixed++;
+                            }
+                            else
+                            {
+                                detail.ActionsPerformed.Add("WOULD_FIX_SYNC_FLAGS");
+                            }
+                        }
 
                         detail.Success = true;
                         result.CardsProcessed.Add(detail);
@@ -305,9 +320,11 @@ namespace KoreCard.Module.Services
                         var totalAppliedLoads = existingLoadTransactions.Sum(t => t.Amount);
                         var expectedBalance = totalAppliedLoads;
 
-                        // Balance is tracked via transactions, not on the card record;
-                        // balance update is a no-op since Balance is [NotMapped]
-                        detail.ActionsPerformed.Add($"BALANCE_TRACKED_VIA_TRANSACTIONS");
+                        var needsBalanceUpdate = cardRecord.Balance < expectedBalance + load.Amount;
+                        if (needsBalanceUpdate)
+                        {
+                            detail.ActionsPerformed.Add($"BALANCE_MISMATCH:Current={cardRecord.Balance},Expected={expectedBalance + load.Amount}");
+                        }
 
                         if (!request.DryRun)
                         {
@@ -324,7 +341,14 @@ namespace KoreCard.Module.Services
                                 detail.ActionsPerformed.Add($"SETTLEMENT_UPDATED:{detail.OriginalSettlementStatus}->SETTLED");
                             }
 
-                            // Balance is tracked via transactions; just update the card timestamp
+                            if (needsBalanceUpdate)
+                            {
+                                cardRecord.Balance = expectedBalance + load.Amount;
+                                cardRecord.AvailableBalance = expectedBalance + load.Amount;
+                                detail.ActionsPerformed.Add($"BALANCE_ADJUSTED:{cardRecord.Balance}");
+                                result.BalancesAdjusted++;
+                            }
+
                             cardRecord.UpdatedAt = DateTime.UtcNow;
 
                             load.AuditTrail += $"\nForce released via admin maintenance at {DateTime.UtcNow}";
