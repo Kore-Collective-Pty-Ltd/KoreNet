@@ -223,7 +223,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new PoolLinkResult(false, null, poolId, "Card not found");
         var linkId = _koreIdService.GeneratePairingKoreId();
-        var pairing = new CardVaultPairing { Id = linkId, CardId = cardId, VaultId = poolId, IsPrimaryFunding = true, PairingStatus = "ACTIVE", PairedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "LINK_POOL", timestamp = DateTime.UtcNow }) };
+        var pairing = new CardVaultPairing { Id = Guid.NewGuid(), CardId = cardId, VaultId = poolId, IsPrimaryFunding = true, PairingStatus = "ACTIVE", PairedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "LINK_POOL", timestamp = DateTime.UtcNow }) };
         card.VaultId = poolId;
         card.LastModified = DateTime.UtcNow;
         _dbContext.CardVaultPairings.Add(pairing);
