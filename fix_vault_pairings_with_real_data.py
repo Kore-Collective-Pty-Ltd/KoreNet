@@ -237,7 +237,7 @@ def main():
         resolved_region = SWIFT_TO_REGION.get(swift_prefix, region)
         regional_data = REGION_MAP.get(resolved_region, REGION_MAP["SA"])
 
-        iban = generate_iban(account_number, region)
+        iban = generate_iban(account_number, resolved_region)
 
         signers = get_authorized_signers(entity_name, entity_type)
 

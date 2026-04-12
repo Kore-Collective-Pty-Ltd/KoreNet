@@ -352,8 +352,9 @@ def _resolve_bank_for_pairing(account_data, vault_data):
 
     # Check institutional vault registry by exact SWIFT or 8-char prefix
     for registry_swift, registry_data in INSTITUTIONAL_VAULT_REGISTRY.items():
-        if registry_swift == swift_from_account or registry_swift.startswith(
-            swift_from_account[:8]
+        if swift_from_account and (
+            registry_swift == swift_from_account
+            or registry_swift[:8] == swift_from_account[:8]
         ):
             nostro = registry_data.get("nostro_account", {})
             if nostro.get("is_active"):

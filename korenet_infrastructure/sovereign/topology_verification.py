@@ -515,6 +515,21 @@ class TopologyVerificationEngine:
         with open(pairings_file, "r") as f:
             pairings = json.load(f)
 
+        # Map nostro reference prefixes to expected bank name substrings
+        _PREFIX_TO_BANK = {
+            "INVESTEC": "INVESTEC",
+            "KASIKORN": "KASIKORN",
+            "BOC": "BANK OF CHINA",
+            "BKKBANK": "BANGKOK BANK",
+            "WESTPAC": "WESTPAC",
+            "MINSHENG": "MINSHENG",
+            "BOFA": "BANK OF AMERICA",
+            "CITI": "CITI",
+            "HSBC": "HSBC",
+            "SCBL": "STANDARD CHARTERED",
+            "BARC": "BARCLAYS",
+        }
+
         mismatches: List[str] = []
         for pairing in pairings:
             bank = pairing.get("bank_name", "")
@@ -524,7 +539,8 @@ class TopologyVerificationEngine:
             if nostro_ref and "-" in nostro_ref:
                 ref_prefix = nostro_ref.split("-")[0].upper()
                 bank_upper = bank.upper()
-                if ref_prefix == "INVESTEC" and "INVESTEC" not in bank_upper:
+                expected_bank = _PREFIX_TO_BANK.get(ref_prefix)
+                if expected_bank and expected_bank not in bank_upper:
                     mismatches.append(
                         f"{vault_id}: nostro '{nostro_ref}' vs bank '{bank}'"
                     )
