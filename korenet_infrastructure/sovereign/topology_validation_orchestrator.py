@@ -333,6 +333,21 @@ class TopologyValidationOrchestrator:
         with open(pairings_file, "r") as f:
             pairings = json.load(f)
 
+        # Map nostro reference prefixes to expected bank name substrings
+        _PREFIX_TO_BANK = {
+            "INVESTEC": "INVESTEC",
+            "KASIKORN": "KASIKORN",
+            "BOC": "BANK OF CHINA",
+            "BKKBANK": "BANGKOK BANK",
+            "WESTPAC": "WESTPAC",
+            "MINSHENG": "MINSHENG",
+            "BOFA": "BANK OF AMERICA",
+            "CITI": "CITI",
+            "HSBC": "HSBC",
+            "SCBL": "STANDARD CHARTERED",
+            "BARC": "BARCLAYS",
+        }
+
         mismatches = []
         for pairing in pairings:
             swift = pairing.get("swift_code", "")
@@ -341,16 +356,15 @@ class TopologyValidationOrchestrator:
             vault_id = pairing.get("vault_id", "")
 
             # Check if nostro reference prefix matches bank name
-            if nostro_ref and bank:
-                # Extract prefix before the dash in nostro reference
-                ref_prefix = nostro_ref.split("-")[0] if "-" in nostro_ref else ""
+            if nostro_ref and bank and "-" in nostro_ref:
+                ref_prefix = nostro_ref.split("-")[0].upper()
                 bank_upper = bank.upper()
 
-                # Flag mismatch: e.g. nostro says INVESTEC- but bank is Kasikorn
-                if ref_prefix == "INVESTEC" and "INVESTEC" not in bank_upper:
+                expected_bank = _PREFIX_TO_BANK.get(ref_prefix)
+                if expected_bank and expected_bank not in bank_upper:
                     mismatches.append(
                         f"Vault {vault_id}: nostro ref '{nostro_ref}' points to "
-                        f"Investec but bank is '{bank}'"
+                        f"{expected_bank} but bank is '{bank}'"
                     )
 
         all_ok = len(mismatches) == 0
