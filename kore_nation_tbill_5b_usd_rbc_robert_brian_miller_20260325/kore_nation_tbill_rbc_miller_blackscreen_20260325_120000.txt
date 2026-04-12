@@ -27,8 +27,8 @@ COUPON:       7.5% per annum (Fixed)
 | IDENTIFIER     | VALUE                                            |
 +----------------+--------------------------------------------------+
 | ISIN           | ZAKN3TBILL64                                     |
-| CUSIP          | KN3TBILL6
-| CINS           | SKN3TBIL5                                        |                                        |
+| CUSIP          | KN3TBILL6                                        |
+| CINS           | SKN3TBIL5                                        |
 | USI            | KORECOLLNCD20260325KN3TBIL                       |
 | ETR            | kore-tbill-20260325-5busd-rbc-kn3tbill           |
 | CoreLedger     | CLBK20260325KN3TBIL                              |
