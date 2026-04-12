@@ -225,7 +225,8 @@
           "role": "Legal Notarization"
         }
       ],
-      "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf"
+      "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_100M_USD_NCD_Full_Pack.pdf",
+      "cins": "C25242931"
     },
     {
       "pack_type": "CAISSE_FINANCIAL_GROUP_15B_USD_NCD_FINAL_PACK",
@@ -448,7 +449,8 @@
           "role": "Legal Notarization"
         }
       ],
-      "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_15B_USD_NCD_Full_Pack.pdf"
+      "full_pack_pdf": "/home/ubuntu/repos/KoreNet/caisse_financial_group_ncds_20260318_112946/Caisse_Financial_Group_15B_USD_NCD_Full_Pack.pdf",
+      "cins": "C12160351"
     }
   ]
 }
