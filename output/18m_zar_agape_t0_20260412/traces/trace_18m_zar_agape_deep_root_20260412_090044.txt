@@ -7,8 +7,8 @@ Universal Financial Technology Platform | KoreNet Production Platform v7.7.7
 DEEP ROOT TRACE REPORT
 18,000,000.00 ZAR — Standard Bank to AGAPE — T+0 Flash Settlement
 
-Trace ID:          TRACE-20260412084910-C338853B
-Generated:         2026-04-12T08:49:10.363337+00:00
+Trace ID:          TRACE-20260412090044-F5120C9A
+Generated:         2026-04-12T09:00:44.789933+00:00
 Trace Status:      VERIFIED
 Endpoints Queried: 9
 Endpoints Verified:9
@@ -97,7 +97,7 @@ SECTION 7: BLOCKCHAIN ANCHORING & CRYPTOGRAPHIC VERIFICATION
   Escrow Release Anchor: a60e64ce3727d464e7d018120ee614df3f217cc50d31e38ae89e5c7649edb2b0
   ULL Anchor Hash:       f354c7434f56961d8b19d2f0475cae27468879a4e31e5a9f135d9cc71e4e3aa9
   Immutability Hash:     97d75a788782b64fc6b88219c6c30190d6303a032cf32d67f1f0149497017014
-  Trace Verification:    ffa8f0890791d1d24cf1fc01ea342590733ace39b826c54c8454dac63d1251b8
+  Trace Verification:    238247baeb194212772e7e93242347dcf4328818c428a73df9413bd3ad2ddff5
 
 ====================================================================================================
 SECTION 8: LIVE API TRACE RESULTS
@@ -106,13 +106,13 @@ SECTION 8: LIVE API TRACE RESULTS
   Trace 1: escrow_postpayment_report
     Endpoint:  /v1/escrow/postpaymentreport
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:08.409771+00:00
+    Timestamp: 2026-04-12T09:00:42.863020+00:00
     Response:  {
       "success": true,
       "uetr": "9fb00858-9a80-44c3-af5b-78586e4359e6",
       "pid": "KORE-TXN-69DB529F-279F",
-      "generatedAt": "2026-04-12T08:49:08.5788825Z",
-      "reportPath": "/reports/postpayment_9fb00858-9a80-44c3-af5b-78586e4359e6_20260412084908.pdf",
+      "generatedAt": "2026-04-12T09:00:43.0281484Z",
+      "reportPath": "/reports/postpayment_9fb00858-9a80-44c3-af5b-78586e4359e6_20260412090043.pdf",
       "components": [
             "PACS008 Message",
             "MT103 Official Confirmation",
@@ -125,31 +125,31 @@ SECTION 8: LIVE API TRACE RESULTS
   Trace 2: orchestrator_execution
     Endpoint:  /postpaymentreport/orchestrator/execute
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:08.643528+00:00
+    Timestamp: 2026-04-12T09:00:43.097620+00:00
     Response:  {
       "executed": true,
       "workflow": "complete",
       "escrowContract": true,
       "koreRouter": true,
       "service": "PostPaymentReport",
-      "timestamp": "2026-04-12T08:49:08.8130643Z"
+      "timestamp": "2026-04-12T09:00:43.2632712Z"
 }
 
   Trace 3: gfo_escrow_release
     Endpoint:  /postpaymentreport/gfo/execute
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:08.890489+00:00
+    Timestamp: 2026-04-12T09:00:43.350796+00:00
     Response:  {
       "executed": true,
       "operations": 16,
       "service": "PostPaymentReport",
-      "timestamp": "2026-04-12T08:49:09.0596958Z"
+      "timestamp": "2026-04-12T09:00:43.5060838Z"
 }
 
   Trace 4: cross_integration_sync
     Endpoint:  /postpaymentreport/cross-integration/sync
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:09.128067+00:00
+    Timestamp: 2026-04-12T09:00:43.588281+00:00
     Response:  {
       "synced": true,
       "targets": [
@@ -162,20 +162,20 @@ SECTION 8: LIVE API TRACE RESULTS
             "MasterVault"
       ],
       "service": "PostPaymentReport",
-      "timestamp": "2026-04-12T08:49:09.2969608Z"
+      "timestamp": "2026-04-12T09:00:43.7528862Z"
 }
 
   Trace 5: ull_broadcast_verification
     Endpoint:  /v1/ull/broadcast
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:09.365748+00:00
+    Timestamp: 2026-04-12T09:00:43.841278+00:00
     Response:  {
       "success": true,
       "broadcastId": "00000000-0000-0000-0000-000000000000",
       "koreId": "KORE-TXN-69DB529F-279F",
       "entityId": "TXN-20260412080655-2E8932A7",
       "eventType": "TRACE_VERIFICATION",
-      "timestamp": "2026-04-12T08:49:09.5347801Z",
+      "timestamp": "2026-04-12T09:00:44.0064196Z",
       "recipients": [
             "ULL-GLOBAL-NETWORK",
             "VALIDATOR-NETWORK",
@@ -189,10 +189,10 @@ SECTION 8: LIVE API TRACE RESULTS
   Trace 6: ledger_sync
     Endpoint:  /v1/ledger/sync
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:09.600113+00:00
+    Timestamp: 2026-04-12T09:00:44.077369+00:00
     Response:  {
       "success": true,
-      "syncId": "SYNC-4f60ad75c82beab33db1c96c3e68c1e8",
+      "syncId": "SYNC-bef0adde9d47c26fe9e2ada7b6129550",
       "scope": "TRACE_VERIFICATION",
       "auditTarget": "KORE-TXN-69DB529F-279F",
       "ullIntegration": false,
@@ -200,7 +200,7 @@ SECTION 8: LIVE API TRACE RESULTS
             {
                   "system": "KoreNetwork",
                   "status": "synced",
-                  "syncedAt": "2026-04-12T08:49:09.7694112Z"
+                  "syncedAt": "2026-04-12T09:00:44.2426334Z"
             },
             {
                   "system": "KorePulse",
@@ -211,44 +211,51 @@ SECTION 8: LIVE API TRACE RESULTS
   Trace 7: lick_authentication
     Endpoint:  /postpaymentreport/lick/authenticate
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:09.889632+00:00
+    Timestamp: 2026-04-12T09:00:44.313302+00:00
     Response:  {
       "authenticated": true,
       "variants": 34,
       "service": "PostPaymentReport",
-      "timestamp": "2026-04-12T08:49:10.0509976Z"
+      "timestamp": "2026-04-12T09:00:44.4782146Z"
 }
 
   Trace 8: uv_visibility
     Endpoint:  /postpaymentreport/uv/visibility
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:10.125978+00:00
+    Timestamp: 2026-04-12T09:00:44.551050+00:00
     Response:  {
       "visible": true,
       "modes": 18,
       "apoState": "SPENDABLE",
       "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
       "service": "PostPaymentReport",
-      "timestamp": "2026-04-12T08:49:10.2950041Z"
+      "timestamp": "2026-04-12T09:00:44.7161281Z"
 }
 
-  Trace 9: escrow_contract_verification
-    Endpoint:  /escrow/create
+  Trace 9: escrow_service_health
+    Endpoint:  /postpaymentreport/health
     Status:    VERIFIED
-    Timestamp: 2026-04-12T08:49:10.363263+00:00
+    Timestamp: 2026-04-12T09:00:44.789744+00:00
     Response:  {
-      "success": true,
-      "escrowId": "ESC-20260412-E0C3CDE0",
-      "escrowAddress": "KESC-0E720869-23F",
-      "contractHash": "0xf6627962db7441bb8fd00e84a714bf2b",
-      "amount": 18000000.0,
-      "currency": "ZAR",
-      "status": "CREATED",
-      "requiredSigners": 2,
-      "releaseConditions": [],
-      "disputeWindow": "24h",
-      "createdAt": "2026-04-12T08:49:10.5324466Z"
-}
+      "service": "PostPaymentReport",
+      "status": "HEALTHY",
+      "version": "77.7.7",
+      "crossIntegration": {
+            "sentinel": true,
+            "lick": true,
+            "uv": true,
+            "orchestrator": true,
+            "koreRouter": true,
+            "koreOracle": true,
+            "flashloan": true,
+            "flashmint": true,
+            "escrow": true,
+            "nostro": true,
+            "stablecoin": true,
+            "smartContracts": true
+      },
+      
+      ...
 
 ====================================================================================================
 SECTION 9: DEEP LEDGER TRACE (L3-L6)
@@ -299,7 +306,7 @@ SECTION 11: LICK VISIBILITY BLANKET
 TRACE VERIFICATION SUMMARY
 ====================================================================================================
   Trace Status:        VERIFIED
-  Trace Hash:          ffa8f0890791d1d24cf1fc01ea342590733ace39b826c54c8454dac63d1251b8
+  Trace Hash:          238247baeb194212772e7e93242347dcf4328818c428a73df9413bd3ad2ddff5
   Immutability Hash:   97d75a788782b64fc6b88219c6c30190d6303a032cf32d67f1f0149497017014
   Total Traces:        9
   Verified Traces:     9
