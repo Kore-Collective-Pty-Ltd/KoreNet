@@ -16,29 +16,66 @@ Phases:
 ================================================================
 """
 
-import os, sys, json, hmac, hashlib, uuid, time, logging
-from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
+import json
+import logging
+import os
+import sys
+import time
+import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
 
-import requests
 import jwt
+import requests
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
 JWT_SECRET = os.environ.get("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
 
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
+
 AUTH_TIERS = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
 
 
 class LKorePhase(Enum):
@@ -55,7 +92,9 @@ class PhaseResult:
     status: str
     data: Dict[str, Any] = field(default_factory=dict)
     error: Optional[str] = None
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
 
 @dataclass
@@ -80,24 +119,48 @@ def _generate_jwt_token() -> str:
         "sovereignOverride": True,
         "superadminOverride": True,
         "globalAutonomyState": "ACTIVE",
-        "signatories": ["bw-maiden", "governor", "kore-society-sovereign-dao-cooperative", "general-benjii"],
+        "signatories": [
+            "bw-maiden",
+            "governor",
+            "kore-society-sovereign-dao-cooperative",
+            "general-benjii",
+        ],
         "signatory_threshold": 4,
         "auth_tiers": AUTH_TIERS,
         "fleet_agent": "MASS",
         "permissions": [
-            "ledger:sync", "ledger:merge", "fleet:deploy", "fleet:coordinate",
-            "mesh:activate", "mesh:seal", "life:launch", "global:resync",
-            "vault:create", "vault:write", "vault:hydrate", "vault:global",
-            "sovereign:override", "omniversal:orchestrate", "omnifinal:execute",
-            "lick:all", "uv:all", "topology:bind", "topology:sync",
-            "korenation:launch", "mass:coordinate", "lkore:all", "lkore:sovereign",
+            "ledger:sync",
+            "ledger:merge",
+            "fleet:deploy",
+            "fleet:coordinate",
+            "mesh:activate",
+            "mesh:seal",
+            "life:launch",
+            "global:resync",
+            "vault:create",
+            "vault:write",
+            "vault:hydrate",
+            "vault:global",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "lick:all",
+            "uv:all",
+            "topology:bind",
+            "topology:sync",
+            "korenation:launch",
+            "mass:coordinate",
+            "lkore:all",
+            "lkore:sovereign",
         ],
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
 def _lick_sig(payload_str: str, lick: str) -> str:
-    return hmac.new(f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(
+        f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256
+    ).hexdigest()
 
 
 def _headers(lick: str, payload: Dict) -> Dict[str, str]:
@@ -118,8 +181,14 @@ def _headers(lick: str, payload: Dict) -> Dict[str, str]:
 def _api(method: str, endpoint: str, payload: Dict, lick: str) -> Dict:
     url = f"{API_BASE_URL}/{endpoint}"
     try:
-        resp = requests.request(method, url, headers=_headers(lick, payload), json=payload, timeout=30)
-        return {"status": resp.status_code, "data": resp.json() if resp.content else {}, "success": resp.ok}
+        resp = requests.request(
+            method, url, headers=_headers(lick, payload), json=payload, timeout=30
+        )
+        return {
+            "status": resp.status_code,
+            "data": resp.json() if resp.content else {},
+            "success": resp.ok,
+        }
     except Exception as exc:
         logger.error("API [%s %s]: %s", method, endpoint, exc)
         return {"status": 0, "data": {}, "success": False, "error": str(exc)}
@@ -135,9 +204,13 @@ class LKoreOrchestrator:
             execution_id=self.execution_id,
             start_time=datetime.now(timezone.utc).isoformat(),
         )
-        logger.info("[%s] LKore Orchestrator initialized — GODMODE ACTIVE", self.execution_id)
+        logger.info(
+            "[%s] LKore Orchestrator initialized — GODMODE ACTIVE", self.execution_id
+        )
 
-    def _run_phase(self, phase: LKorePhase, endpoint: str, extra: Optional[Dict] = None) -> PhaseResult:
+    def _run_phase(
+        self, phase: LKorePhase, endpoint: str, extra: Optional[Dict] = None
+    ) -> PhaseResult:
         payload = {
             "system": "lkore",
             "phase": phase.value,
@@ -164,32 +237,53 @@ class LKoreOrchestrator:
 
     def _phase_lkore_init(self):
         return self._run_phase(
-            LKorePhase.LKORE_INIT, "orchestrator/lkore/init",
+            LKorePhase.LKORE_INIT,
+            "orchestrator/lkore/init",
             {"lkore_mode": "SOVEREIGN", "initialize_all": True, "godmode_tier": "APEX"},
         )
 
     def _phase_lkore_registry(self):
         return self._run_phase(
-            LKorePhase.LKORE_REGISTRY, "orchestrator/lkore/registry",
-            {"registry_type": "GLOBAL_SOVEREIGN", "auto_register": True, "sovereign_bind": True},
+            LKorePhase.LKORE_REGISTRY,
+            "orchestrator/lkore/registry",
+            {
+                "registry_type": "GLOBAL_SOVEREIGN",
+                "auto_register": True,
+                "sovereign_bind": True,
+            },
         )
 
     def _phase_lkore_ledger_bind(self):
         return self._run_phase(
-            LKorePhase.LKORE_LEDGER_BIND, "orchestrator/lkore/ledger/bind",
-            {"bind_mode": "FULL", "ledger_type": "SOVEREIGN_GLOBAL", "omniversal": True},
+            LKorePhase.LKORE_LEDGER_BIND,
+            "orchestrator/lkore/ledger/bind",
+            {
+                "bind_mode": "FULL",
+                "ledger_type": "SOVEREIGN_GLOBAL",
+                "omniversal": True,
+            },
         )
 
     def _phase_lkore_sovereign_seal(self):
         return self._run_phase(
-            LKorePhase.LKORE_SOVEREIGN_SEAL, "orchestrator/lkore/sovereign/seal",
-            {"seal_type": "OMNIVERSAL", "sovereign_lock": True, "auth_tiers": AUTH_TIERS},
+            LKorePhase.LKORE_SOVEREIGN_SEAL,
+            "orchestrator/lkore/sovereign/seal",
+            {
+                "seal_type": "OMNIVERSAL",
+                "sovereign_lock": True,
+                "auth_tiers": AUTH_TIERS,
+            },
         )
 
     def _phase_lkore_broadcast(self):
         return self._run_phase(
-            LKorePhase.LKORE_BROADCAST, "orchestrator/lkore/broadcast",
-            {"broadcast_mode": "GLOBAL", "include_fleet": True, "include_international": True},
+            LKorePhase.LKORE_BROADCAST,
+            "orchestrator/lkore/broadcast",
+            {
+                "broadcast_mode": "GLOBAL",
+                "include_fleet": True,
+                "include_international": True,
+            },
         )
 
     def orchestrate(self) -> LKoreResult:
@@ -201,7 +295,9 @@ class LKoreOrchestrator:
         self._phase_lkore_broadcast()
         self.result.end_time = datetime.now(timezone.utc).isoformat()
         failed = [p for p in self.result.phases if p.status != "SUCCESS"]
-        self.result.status = "COMPLETED" if not failed else f"PARTIAL ({len(failed)} failed)"
+        self.result.status = (
+            "COMPLETED" if not failed else f"PARTIAL ({len(failed)} failed)"
+        )
         logger.info("[%s] LKore complete → %s", self.execution_id, self.result.status)
         return self.result
 
@@ -209,8 +305,15 @@ class LKoreOrchestrator:
 if __name__ == "__main__":
     orch = LKoreOrchestrator()
     result = orch.orchestrate()
-    print(json.dumps({
-        "execution_id": result.execution_id,
-        "status": result.status,
-        "phases": [{"phase": p.phase, "status": p.status} for p in result.phases],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "execution_id": result.execution_id,
+                "status": result.status,
+                "phases": [
+                    {"phase": p.phase, "status": p.status} for p in result.phases
+                ],
+            },
+            indent=2,
+        )
+    )
