@@ -257,7 +257,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<WebhookDeliveryResult> DeliverWebhookAsync(string webhookId, WebhookPayload payload, CancellationToken ct = default)
         {
-            var webhookId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var deliveryId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Delivering webhook {WebhookId}, delivery {DeliveryId}", webhookId, deliveryId);
 
             try
