@@ -7,8 +7,6 @@ namespace Fabric.Data.Data.Models
     [Table("CardVaultPairings")]
     public class CardVaultPairing
     {
-        // ── Columns that exist in production DB ──
-
         [Key]
         [Column("Id", TypeName = "uuid")]
         public Guid Id { get; set; } = Guid.NewGuid();
@@ -24,6 +22,9 @@ namespace Fabric.Data.Data.Models
         [Column("PairingType")]
         public string PairingType { get; set; }
 
+        [Column("IsPrimaryFunding")]
+        public bool IsPrimaryFunding { get; set; }
+
         [Column("Status")]
         public string Status { get; set; } = "ACTIVE";
 
@@ -33,7 +34,16 @@ namespace Fabric.Data.Data.Models
         [Column("UpdatedAt")]
         public DateTime? UpdatedAt { get; set; }
 
-        // ── Convenience aliases (not mapped to DB columns) ──
+        [Column("DissolvedAt")]
+        public DateTime? DissolvedAt { get; set; }
+
+        [Column("DissolutionReason")]
+        public string DissolutionReason { get; set; }
+
+        [Column("AuditTrail")]
+        public string AuditTrail { get; set; }
+
+        // ── Convenience aliases ──
 
         [NotMapped]
         public string PairingStatus
@@ -43,22 +53,10 @@ namespace Fabric.Data.Data.Models
         }
 
         [NotMapped]
-        public bool IsPrimaryFunding { get; set; }
-
-        [NotMapped]
         public DateTime PairedAt
         {
             get => CreatedAt;
             set => CreatedAt = value;
         }
-
-        [NotMapped]
-        public DateTime? DissolvedAt { get; set; }
-
-        [NotMapped]
-        public string DissolutionReason { get; set; }
-
-        [NotMapped]
-        public string AuditTrail { get; set; }
     }
 }
