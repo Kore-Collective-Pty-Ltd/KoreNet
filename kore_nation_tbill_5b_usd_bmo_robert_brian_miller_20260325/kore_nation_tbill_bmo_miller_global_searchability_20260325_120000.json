@@ -2,8 +2,9 @@
   "global_searchability_manifest": {
     "isin": "ZAKN4TBILL71",
     "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
     "batch_id": "KORE-TBILL-BMO-20260325-5B",
-    "total_databases": 21,
+    "total_databases": 22,
     "all_registered": true,
     "all_searchable": true,
     "all_claimable": true,
@@ -162,6 +163,14 @@
       "status": "REGISTERED",
       "searchable": true,
       "identifier_used": "FIGI"
+    },
+    {
+      "name": "S&P CINS Master File",
+      "provider": "Standard & Poor's CUSIP Service Bureau",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "CINS",
+      "cins_id": "SKN4TBIL3"
     }
   ]
 }
