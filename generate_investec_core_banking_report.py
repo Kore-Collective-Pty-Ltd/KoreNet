@@ -127,11 +127,29 @@ def _kv_client() -> SecretClient:
     return _cached_kv_client
 
 
-def get_secret(name: str) -> str:
-    """Retrieve a single secret from Azure Key Vault."""
+def get_secret(name: str, retries: int = 3, backoff: float = 2.0) -> str:
+    """Retrieve a single secret from Azure Key Vault with retry.
+
+    Azure AD credential propagation can cause the first call to fail
+    with AADSTS7000215 even when the secret is valid.  Retrying after
+    a short back-off resolves this transient condition.
+    """
     client = _kv_client()
-    secret = client.get_secret(name)
-    return secret.value
+    last_err: Optional[Exception] = None
+    for attempt in range(retries):
+        try:
+            secret = client.get_secret(name)
+            return secret.value
+        except Exception as exc:
+            last_err = exc
+            if attempt < retries - 1:
+                wait = backoff * (attempt + 1)
+                print(
+                    f"  [retry] Key Vault get_secret('{name}') attempt "
+                    f"{attempt + 1} failed, retrying in {wait:.0f}s..."
+                )
+                time.sleep(wait)
+    raise last_err
 
 
 # ---------------------------------------------------------------------------
