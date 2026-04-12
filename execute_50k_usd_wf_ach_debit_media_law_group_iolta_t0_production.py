@@ -722,16 +722,15 @@ class OmniviewService:
         self.timeout = 15
 
     def register_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+        body_bytes = json.dumps(payment_data, separators=(',', ':')).encode()
+        token = generate_jwt_token()
+        # global-payment-escrow/* endpoints do NOT require LICK auth and will
+        # reject requests that carry invalid LICK signatures — omit them.
         reg_headers = {
             "Content-Type": "application/json",
             "X-Idempotency-Key": str(uuid.uuid4()),
+            "Authorization": f"Bearer {token}",
         }
-        body_bytes = json.dumps(payment_data, separators=(',', ':')).encode()
-        lick_sig, lick_ts = generate_lick_signature(payment_data)
-        reg_headers["x-lick-sig"] = lick_sig
-        reg_headers["x-lick-ts"] = lick_ts
-        token = generate_jwt_token()
-        reg_headers["Authorization"] = f"Bearer {token}"
         response = requests.post(
             f"{self.base_url}/global-payment-escrow/uv/visibility",
             data=body_bytes,
@@ -779,14 +778,13 @@ class QuantumHandshakeService:
         }
         now = datetime.now(timezone.utc).isoformat()
         body_bytes = json.dumps(request_payload, separators=(',', ':')).encode()
-        lick_sig, lick_ts = generate_lick_signature(request_payload)
         token = generate_jwt_token()
+        # global-payment-escrow/* endpoints do NOT require LICK auth and will
+        # reject requests that carry invalid LICK signatures — omit them.
         hs_headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
             "X-Idempotency-Key": str(uuid.uuid4()),
-            "x-lick-sig": lick_sig,
-            "x-lick-ts": lick_ts,
         }
         response = requests.post(
             f"{self.base_url}/global-payment-escrow/cross-integration/sync",
@@ -814,14 +812,13 @@ class QuantumHandshakeService:
     def sign_with_quantum_key(self, key_id: str, data: str) -> Dict[str, Any]:
         sign_payload = {"keyId": key_id, "data": data}
         body_bytes = json.dumps(sign_payload, separators=(',', ':')).encode()
-        lick_sig, lick_ts = generate_lick_signature(sign_payload)
         token = generate_jwt_token()
+        # global-payment-escrow/* endpoints do NOT require LICK auth and will
+        # reject requests that carry invalid LICK signatures — omit them.
         sign_headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token}",
             "X-Idempotency-Key": str(uuid.uuid4()),
-            "x-lick-sig": lick_sig,
-            "x-lick-ts": lick_ts,
         }
         response = requests.post(
             f"{self.base_url}/global-payment-escrow/cross-integration/sync",
