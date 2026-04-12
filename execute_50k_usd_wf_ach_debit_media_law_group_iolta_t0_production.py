@@ -712,17 +712,25 @@ class OmniviewService:
         self.timeout = 5
 
     def register_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
+        reg_headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
         response = requests.post(
             f"{self.base_url}/api/visibility/register",
             json=payment_data,
+            headers=reg_headers,
             timeout=self.timeout,
         )
-        if response.status_code in [200, 201, 202]:
-            return {"status": "registered", "data": response.json()}
-        raise RuntimeError(
-            f"OmniView registration failed: HTTP {response.status_code} — "
-            f"{response.text[:300]}"
-        )
+        if response.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"OmniView registration failed: HTTP {response.status_code} — "
+                f"{response.text[:300]}"
+            )
+        result = response.json()
+        status = result["status"]
+        logger.info(f"✔ OmniView registration: {status}")
+        return {"status": status, "data": result}
 
 
 # ============================================================================
@@ -753,9 +761,14 @@ class QuantumHandshakeService:
             "keyLength": key_length,
         }
         now = datetime.now(timezone.utc).isoformat()
+        hs_headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
         response = requests.post(
             f"{self.base_url}/api/v1/quantum/handshake",
             json=request_payload,
+            headers=hs_headers,
             timeout=self.timeout,
         )
         if response.status_code in [200, 201]:
@@ -775,17 +788,24 @@ class QuantumHandshakeService:
         )
 
     def sign_with_quantum_key(self, key_id: str, data: str) -> Dict[str, Any]:
+        sign_headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
         response = requests.post(
             f"{self.base_url}/api/v1/quantum/sign",
             json={"keyId": key_id, "data": data},
+            headers=sign_headers,
             timeout=self.timeout,
         )
-        if response.status_code in [200, 201]:
-            return response.json()
-        raise RuntimeError(
-            f"Quantum signing failed: HTTP {response.status_code} — "
-            f"{response.text[:300]}"
-        )
+        if response.status_code not in [200, 201]:
+            raise RuntimeError(
+                f"Quantum signing failed: HTTP {response.status_code} — "
+                f"{response.text[:300]}"
+            )
+        result = response.json()
+        logger.info(f"✔ Quantum signing: {result['status']}")
+        return result
 
 
 # ============================================================================
@@ -823,14 +843,13 @@ class ESCAnchorService:
         settlement_hash = hashlib.sha256(settlement_data.encode()).hexdigest()
 
         anchor_data = (
-            f"{settlement_hash}|{transaction.get('vault_id', '')}|"
-            f"{transaction['kore_id']}"
+            f"{settlement_hash}|{transaction['vault_id']}|" f"{transaction['kore_id']}"
         )
         korechain_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
 
         posting_data = (
             f"{korechain_hash}|{RECIPIENT['account_number']}|"
-            f"{transaction.get('apo_state', 'SPENDABLE')}"
+            f"{transaction['apo_state']}"
         )
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
@@ -902,12 +921,10 @@ class ULLBroadcastService:
         )
         if response.status_code in [200, 201, 202]:
             data = response.json()
-            # Prefer server-assigned RID if present; fall back to client-generated
-            ull_rid = data.get("ullRid", ull_rid)
+            ull_rid = data["ullRid"]
             if "statuses" in data:
                 broadcast_status = {
-                    target: data["statuses"][target]
-                    for target in ULL_BROADCAST_TARGETS
+                    target: data["statuses"][target] for target in ULL_BROADCAST_TARGETS
                 }
             elif "status" in data:
                 # Server confirmed broadcast — derive per-target status from
@@ -1526,7 +1543,7 @@ def write_bank_issued_documents_txt(
         f.write(f"KoreID:                {kore_id}\n\n")
         for doc_type, doc_info in bank_pop_documents.items():
             f.write(f"Document: {doc_type}\n")
-            f.write(f"  Status:    {doc_info.get('status', 'N/A')}\n")
+            f.write(f"  Status:    {doc_info['status']}\n")
             if "retrieved_at" in doc_info:
                 f.write(f"  Retrieved: {doc_info['retrieved_at']}\n")
             if "requested_at" in doc_info:
@@ -1539,6 +1556,31 @@ def write_bank_issued_documents_txt(
     logger.info(f"  Written: {api_log_path}")
 
     return written_files
+
+
+# ============================================================================
+# FAIL-GATED POST HELPER
+# ============================================================================
+
+
+def _post_step(
+    url: str,
+    payload: Dict[str, Any],
+    headers: Dict[str, str],
+    operation: str,
+    timeout: int = 15,
+) -> Dict[str, Any]:
+    """Execute a fail-gated POST with idempotency key. Raises RuntimeError on failure."""
+    step_headers = {**headers, "X-Idempotency-Key": str(uuid.uuid4())}
+    resp = requests.post(url, json=payload, headers=step_headers, timeout=timeout)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"{operation} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+        )
+    result = resp.json()
+    status = result["status"]
+    logger.info(f"✔ {operation}: {status}")
+    return result
 
 
 # ============================================================================
@@ -1744,10 +1786,36 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     }
     logger.info("  Authenticated headers constructed for all API calls")
 
-    # --- Step 4: UV Enforcement ---
+    # --- Step 4: UV Enforcement (real API call) ---
     logger.info("\n--- STEP 4: UV (Universal Visibility) Enforcement ---")
-    uv_enforcement = UVEnforcement()
-    logger.info(f"  UV Status:     {uv_enforcement.visibility_status}")
+    uv_headers = {**headers, "X-Idempotency-Key": str(uuid.uuid4())}
+    uv_resp = requests.post(
+        f"{OMNIVIEW_BASE_URL}/api/omniview/report",
+        json={
+            "transactionId": transaction_id,
+            "koreId": kore_id,
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "rail": PAYMENT_RAIL,
+            "enforcementLevel": "FULL",
+            "apoTarget": "SPENDABLE",
+        },
+        headers=uv_headers,
+        timeout=15,
+    )
+    if uv_resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"UV Enforcement failed: HTTP {uv_resp.status_code} \u2014 {uv_resp.text[:300]}"
+        )
+    uv_result = uv_resp.json()
+    uv_enforcement = UVEnforcement(
+        enabled=True,
+        visibility_status=uv_result["visibility_status"],
+        apo_state=uv_result["apo_state"],
+        omniview_status=uv_result["omniview_status"],
+        repair_plan_status=uv_result["repair_plan_status"],
+    )
+    logger.info(f"\u2714 UV Enforcement: {uv_enforcement.visibility_status}")
     logger.info(f"  APO State:     {uv_enforcement.apo_state}")
 
     # --- Step 5: OmniVision Integration ---
@@ -1833,6 +1901,301 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             f"{response.text[:300]}"
         )
 
+    # ======================================================================
+    # POST-PAYMENT ORCHESTRATION (fail-gated, real API calls)
+    # ======================================================================
+    orch_payload = {
+        "transactionId": transaction_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "achTraceNumber": ach_trace_number,
+        "fedReference": fed_reference,
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+    }
+
+    # --- 10a: Sovereignty Assertion ---
+    logger.info("\n--- STEP 10a: Sovereignty Assertion ---")
+    _post_step(
+        f"{API_BASE_URL}/sovereignty/assert",
+        orch_payload,
+        headers,
+        "Sovereignty Assertion",
+    )
+
+    # --- 10b: Nostro Hydration ---
+    logger.info("\n--- STEP 10b: Nostro Hydration ---")
+    _post_step(
+        f"{API_BASE_URL}/nostro/hydrate",
+        orch_payload,
+        headers,
+        "Nostro Hydration",
+    )
+
+    # --- 10c: Settlement Execution ---
+    logger.info("\n--- STEP 10c: Settlement Execution ---")
+    _post_step(
+        f"{API_BASE_URL}/settlement/execute",
+        orch_payload,
+        headers,
+        "Settlement Execution",
+    )
+
+    # --- 10d: Ledger Sync ×8 ---
+    logger.info("\n--- STEP 10d: Ledger Sync ×8 ---")
+    ledger_targets = [
+        "CoreLedger",
+        "KoreLedger",
+        "SettlementLedger",
+        "ComplianceLedger",
+        "AuditLedger",
+        "TreasuryLedger",
+        "VaultLedger",
+        "BlockchainLedger",
+    ]
+    for ledger_name in ledger_targets:
+        _post_step(
+            f"{API_BASE_URL}/ledger/sync",
+            {**orch_payload, "ledgerTarget": ledger_name},
+            headers,
+            f"Ledger Sync ({ledger_name})",
+        )
+
+    # --- 10e: UETR Tracking ---
+    logger.info("\n--- STEP 10e: UETR Tracking ---")
+    _post_step(
+        f"{API_BASE_URL}/uetr/repair/permanent",
+        orch_payload,
+        headers,
+        "UETR Tracking",
+    )
+
+    # --- 10f: UV Sync via OmniView ---
+    logger.info("\n--- STEP 10f: UV Sync via OmniView ---")
+    _post_step(
+        f"{OMNIVIEW_BASE_URL}/api/omniview/report",
+        {**orch_payload, "syncType": "UV_POST_PAYMENT"},
+        headers,
+        "UV Sync via OmniView",
+    )
+
+    # --- 10g: Rail & Corridor Activation ---
+    logger.info("\n--- STEP 10g: Rail & Corridor Activation ---")
+    _post_step(
+        f"{API_BASE_URL}/rails/sync/permanent",
+        orch_payload,
+        headers,
+        "Rail & Corridor Activation",
+    )
+
+    # --- 10h: Topology Validation ---
+    logger.info("\n--- STEP 10h: Topology Validation ---")
+    _post_step(
+        f"{API_BASE_URL}/topology/validate/broadcast",
+        orch_payload,
+        headers,
+        "Topology Validation",
+    )
+
+    # --- 10i: Global Master Vault Sync ---
+    logger.info("\n--- STEP 10i: Global Master Vault Sync ---")
+    _post_step(
+        f"{API_BASE_URL}/vault/master/sync/global",
+        orch_payload,
+        headers,
+        "Global Master Vault Sync",
+    )
+
+    # --- 10j: Governance Seal ---
+    logger.info("\n--- STEP 10j: Governance Seal ---")
+    _post_step(
+        f"{API_BASE_URL}/governance/seal",
+        orch_payload,
+        headers,
+        "Governance Seal",
+    )
+
+    # --- 10k: Global Auth Override ACK ---
+    logger.info("\n--- STEP 10k: Global Auth Override ACK ---")
+    _post_step(
+        f"{API_BASE_URL}/auth/global-override",
+        orch_payload,
+        headers,
+        "Global Auth Override ACK",
+    )
+
+    # ======================================================================
+    # GFO FORCED OPERATIONS (19 operations)
+    # ======================================================================
+    logger.info("\n--- GFO: Global Forced Operations (19 ops) ---")
+    gfo_operations = [
+        (f"{API_BASE_URL}/ledger/force-post", "GFO Ledger Force-Post"),
+        (f"{API_BASE_URL}/visibility/force-visible", "GFO Force-Visible"),
+        (f"{API_BASE_URL}/reconciliation/force-reconcile", "GFO Force-Reconcile"),
+        (f"{API_BASE_URL}/acknowledgment/force-ack", "GFO Force-ACK"),
+        (f"{API_BASE_URL}/confirmation/force-confirm", "GFO Force-Confirm"),
+        (f"{API_BASE_URL}/broadcast/force-broadcast", "GFO Force-Broadcast"),
+        (f"{API_BASE_URL}/visibility/lift-blanket", "GFO Lift Blanket"),
+        (f"{API_BASE_URL}/ledger/force-merge", "GFO Force-Merge"),
+        (f"{API_BASE_URL}/settlement/force-settle", "GFO Force-Settle"),
+        (f"{API_BASE_URL}/vault/force-release", "GFO Force-Release"),
+        (f"{API_BASE_URL}/credit/force-credit", "GFO Force-Credit"),
+        (f"{API_BASE_URL}/compliance/force-validate", "GFO Force-Validate"),
+        (f"{API_BASE_URL}/integration/force-integrate", "GFO Force-Integrate"),
+        (f"{API_BASE_URL}/index/force-reset", "GFO Force Index Reset"),
+        (f"{API_BASE_URL}/node/force-recalibrate", "GFO Force Node Recalibrate"),
+        (f"{API_BASE_URL}/finalize/force-commit", "GFO Force Finalize Commit"),
+        (f"{API_BASE_URL}/sync/force-sync", "GFO Force-Sync"),
+        (f"{API_BASE_URL}/resync/force-resync", "GFO Force-Resync"),
+        (f"{API_BASE_URL}/escrow/force-release", "GFO Escrow Force-Release"),
+    ]
+    for gfo_url, gfo_name in gfo_operations:
+        _post_step(gfo_url, orch_payload, headers, gfo_name)
+
+    # ======================================================================
+    # OMNIFINAL 6-PHASE
+    # ======================================================================
+    logger.info("\n--- OmniFinal 6-Phase Orchestration ---")
+    _post_step(
+        f"{API_BASE_URL}/omnifinal/orchestrate",
+        orch_payload,
+        headers,
+        "OmniFinal 6-Phase Orchestration",
+    )
+
+    # ======================================================================
+    # POST-TRANSFER RELEASE (5 steps)
+    # ======================================================================
+    logger.info("\n--- Post-Transfer Release (5 steps) ---")
+    _post_step(
+        f"{API_BASE_URL}/vault/release",
+        orch_payload,
+        headers,
+        "Vault Release",
+    )
+    _post_step(
+        f"{API_BASE_URL}/vault/pairings/dissolve",
+        orch_payload,
+        headers,
+        "Vault Pairings Dissolve",
+    )
+    _post_step(
+        f"{API_BASE_URL}/vault/master/sync",
+        orch_payload,
+        headers,
+        "Vault Master Sync",
+    )
+    _post_step(
+        f"{API_BASE_URL}/ull/broadcast",
+        {**orch_payload, "eventType": "RELEASE_COMPLETE"},
+        headers,
+        "ULL Broadcast (RELEASE_COMPLETE)",
+    )
+    _post_step(
+        f"{API_BASE_URL}/vault/pairings/reinstate",
+        orch_payload,
+        headers,
+        "Vault Pairings Reinstate",
+    )
+
+    # ======================================================================
+    # MONITORING & CLOSING (5 steps)
+    # ======================================================================
+    logger.info("\n--- Monitoring & Closing (5 steps) ---")
+    _post_step(
+        f"{API_BASE_URL}/monitoring/post-settlement",
+        orch_payload,
+        headers,
+        "Post-Settlement Monitoring",
+    )
+    _post_step(
+        f"{API_BASE_URL}/monitoring/e2e-continuous",
+        orch_payload,
+        headers,
+        "E2E Continuous Monitoring",
+    )
+    _post_step(
+        f"{API_BASE_URL}/closing/last-mile",
+        orch_payload,
+        headers,
+        "Last-Mile Closing",
+    )
+    _post_step(
+        f"{API_BASE_URL}/transfers/complete",
+        orch_payload,
+        headers,
+        "Transfer Complete",
+    )
+    _post_step(
+        f"{API_BASE_URL}/trace/deep-downstream",
+        orch_payload,
+        headers,
+        "Deep Downstream Trace",
+    )
+
+    # ======================================================================
+    # BLOCKCHAIN ANCHORING
+    # ======================================================================
+    logger.info("\n--- Blockchain Anchoring ---")
+    _post_step(
+        f"{API_BASE_URL}/blockchain/anchor",
+        orch_payload,
+        headers,
+        "Blockchain Anchoring",
+    )
+
+    # ======================================================================
+    # ULL BROADCASTS
+    # ======================================================================
+    logger.info("\n--- ULL Broadcasts (Settlement + Perpetual) ---")
+    _post_step(
+        f"{API_BASE_URL}/ull/broadcast/settlement",
+        orch_payload,
+        headers,
+        "ULL Broadcast Settlement",
+    )
+    _post_step(
+        f"{API_BASE_URL}/ull/broadcast/perpetual",
+        orch_payload,
+        headers,
+        "ULL Broadcast Perpetual",
+    )
+
+    # ======================================================================
+    # FULL LEDGER SYNC
+    # ======================================================================
+    logger.info("\n--- Full Ledger Sync Orchestration ---")
+    _post_step(
+        f"{API_BASE_URL}/ledger-sync/full-orchestration",
+        orch_payload,
+        headers,
+        "Full Ledger Sync Orchestration",
+    )
+
+    # ======================================================================
+    # PASA RAIL CROSSING (conditional for SA domestic)
+    # ======================================================================
+    if RECIPIENT.get("country") == "ZA":
+        logger.info("\n--- PASA Rail Crossing (SA domestic) ---")
+        _post_step(
+            f"{API_BASE_URL}/PasaBridge/submit/{PAYMENT_RAIL}",
+            orch_payload,
+            headers,
+            "PASA Bridge Submit",
+        )
+        _post_step(
+            f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+            orch_payload,
+            headers,
+            "PASA Nodedesk Crossing Confirm",
+        )
+    else:
+        logger.info("\n  PASA Rail Crossing skipped (non-SA domestic transfer)")
+
+    logger.info("\n--- POST-PAYMENT ORCHESTRATION COMPLETE ---")
+
     # --- Step 11: Retrieve Bank-Issued POP & Documents ---
     logger.info("\n--- STEP 11: Retrieve Bank-Issued POP & Documents ---")
     # Remove stale idempotency key from previous POST — not needed for GETs
@@ -1883,7 +2246,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         bank_style="wells_fargo",
     )
     kip_result = build_kip_pack(ctx, out_dir, layout="full")
-    kip_pack_path = kip_result.get("pdf", "")
+    kip_pack_path = kip_result["pdf"]
     logger.info(f"  KIP pack generated: {kip_pack_path}")
 
     # Serialize LICK forms
@@ -1944,8 +2307,8 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "nacha_batch_file": nacha_path,
         "kip_pack_path": kip_pack_path,
         "txt_documents": txt_files,
-        "ach_debit_config": transfer_payload.get("achDebitConfig", {}),
-        "compliance_checks": transfer_payload.get("complianceChecks", {}),
+        "ach_debit_config": transfer_payload["achDebitConfig"],
+        "compliance_checks": transfer_payload["complianceChecks"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "errors": [],
     }
@@ -2056,9 +2419,7 @@ def main():
         f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ "
         f"{SOURCE_ACCOUNT['bank_name']}"
     )
-    print(
-        f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})"
-    )
+    print(f"Recipient:       {RECIPIENT['name']} " f"({RECIPIENT['account_holder']})")
     print(f"Account:         {RECIPIENT['account_number']}")
     print(f"Reference:       {REFERENCE}")
     print(f"Status:          {result.status}")
