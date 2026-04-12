@@ -177,7 +177,12 @@ def _api(method: str, endpoint: str, payload: Dict, lick: str) -> Dict:
     url = f"{API_BASE_URL}/{endpoint}"
     try:
         resp = requests.request(
-            method, url, headers=_headers(lick, payload), json=payload, timeout=30
+            method,
+            url,
+            headers=_headers(lick, payload),
+            json=payload,
+            timeout=30,
+            verify=_SSL_VERIFY,
         )
         return {
             "status": resp.status_code,

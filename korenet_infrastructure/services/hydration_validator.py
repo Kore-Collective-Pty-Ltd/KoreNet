@@ -175,7 +175,12 @@ def _api_call(
     headers = _get_auth_headers(payload, variant)
     try:
         resp = requests.request(
-            method, url, json=payload, headers=headers, timeout=timeout
+            method,
+            url,
+            json=payload,
+            headers=headers,
+            timeout=timeout,
+            verify=_SSL_VERIFY,
         )
         try:
             body = resp.json()
