@@ -103,8 +103,6 @@ class ComprehensiveFinancialOperations:
                 logger.warning(f"Attempt {attempt + 1} failed for {endpoint}: {e}")
                 if attempt < 2:
                     time.sleep(2**attempt)
-
-                raise RuntimeError(f"Operation failed: {e}") from e
         return None
 
     def cancel_real_sunnex_payments(self) -> bool:
