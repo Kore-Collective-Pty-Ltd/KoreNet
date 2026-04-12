@@ -1,5 +1,12 @@
 -- Vault Bank Account Pairings - Insert Statements
 -- Generated: 2025-11-17T18:04:10.137895
+--
+-- NOTE: These sample pairings are for the 33 Investec SA accounts created on
+-- 2025-11-17.  For institutional vaults at other banks (Kasikorn, Bank of
+-- China, Bangkok Bank, Westpac, Minsheng) the pairing script now resolves the
+-- correct bank from the institutional_vaults/*.json configs via the
+-- INSTITUTIONAL_VAULT_REGISTRY instead of hardcoding Investec defaults.
+-- See Scripts/complete_vault_pairing_and_deliverables.py for the updated logic.
 
 INSERT INTO "BankAccountPairings" (
   "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",
