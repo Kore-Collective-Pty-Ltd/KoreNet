@@ -5,6 +5,8 @@ Manages:
 - 8 major Canadian banks with full KoreNet integration
 - Lynx RTGS real-time gross settlement
 - Payments Canada clearing integration
+- ACSS (Automated Clearing Settlement System) — batch clearing
+- Interac e-Transfer — real-time retail payments
 - OSFI regulatory compliance
 - FINTRAC AML reporting
 - CDIC deposit insurance
@@ -12,6 +14,7 @@ Manages:
 - Surety bonds for all participants
 - Welcome packs with onboarding credentials
 """
+
 from __future__ import annotations
 
 import uuid
@@ -29,8 +32,16 @@ CANADA_BANKS: Dict[str, Dict[str, str]] = {
     "td": {"name": "Toronto-Dominion Bank", "bic": "TDOMCATT", "type": "big5"},
     "bmo": {"name": "Bank of Montreal", "bic": "BOFMCAM2", "type": "big5"},
     "scotiabank": {"name": "Bank of Nova Scotia", "bic": "NOSCCATT", "type": "big5"},
-    "cibc": {"name": "Canadian Imperial Bank of Commerce", "bic": "CIBCCATT", "type": "big5"},
-    "national_bank": {"name": "National Bank of Canada", "bic": "BNDCCAMM", "type": "major"},
+    "cibc": {
+        "name": "Canadian Imperial Bank of Commerce",
+        "bic": "CIBCCATT",
+        "type": "big5",
+    },
+    "national_bank": {
+        "name": "National Bank of Canada",
+        "bic": "BNDCCAMM",
+        "type": "major",
+    },
     "desjardins": {"name": "Desjardins Group", "bic": "CCDQCAMM", "type": "major"},
     "hsbc_canada": {"name": "HSBC Bank Canada", "bic": "HKBCCATT", "type": "major"},
 }
@@ -85,7 +96,9 @@ class CanadaBankNode:
 
 @dataclass
 class CanadaCorridor:
-    corridor_id: str = field(default_factory=lambda: f"CA-COR-{uuid.uuid4().hex[:8].upper()}")
+    corridor_id: str = field(
+        default_factory=lambda: f"CA-COR-{uuid.uuid4().hex[:8].upper()}"
+    )
     from_bank: str = ""
     to_bank: str = ""
     from_bic: str = ""
