@@ -532,6 +532,9 @@ class TeamsGraphIntegration:
             msg_record["routed_to_eventbus"] = False
             msg_record["eventbus_error"] = bus_result.get("reason", "unknown")
 
+        if not msg_record["routed_to_eventbus"]:
+            return {"status": "COMMAND_ROUTING_FAILED", "command": msg_record}
+
         return {"status": "COMMAND_RECEIVED", "command": msg_record}
 
     def get_dashboard(self) -> Dict:

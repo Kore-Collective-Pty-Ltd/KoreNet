@@ -310,56 +310,79 @@ class MasterOrchestratorProduction:
         self._epoch_certificates.append(cert)
         return cert
 
-    def run_ecosystem_hardening(self) -> OrchestrationPhaseResult:
-        """Run full ecosystem production hardening."""
-        self.run_phase(
-            "eventbus_wiring",
-            "EventBus wired to all error paths — payment errors → Teams queue, "
-            "all control planes connected, no silent fallbacks",
+    def run_ecosystem_hardening(self) -> List[OrchestrationPhaseResult]:
+        """Run full ecosystem production hardening.
+
+        Returns all sub-phase results so callers can detect intermediate failures.
+        """
+        sub_results: List[OrchestrationPhaseResult] = []
+        sub_results.append(
+            self.run_phase(
+                "eventbus_wiring",
+                "EventBus wired to all error paths — payment errors → Teams queue, "
+                "all control planes connected, no silent fallbacks",
+            )
         )
-        self.run_phase(
-            "graph_api_integration",
-            "Graph API fully configured — 2-way communication active, "
-            "Copilot Studio agents integrated, Teams bots responding",
+        sub_results.append(
+            self.run_phase(
+                "graph_api_integration",
+                "Graph API fully configured — 2-way communication active, "
+                "Copilot Studio agents integrated, Teams bots responding",
+            )
         )
-        self.run_phase(
-            "teams_channel_wiring",
-            "All Teams channels wired — Payment Errors, Settlement, Compliance, "
-            "Infrastructure, Vault, Topology Sync, Nostro Sync, Clearing House, "
-            "Registry, Accreditation, Kore Nation, Kore Society, KoreHQ, Quest, "
-            "Frontliners, LIFE KORS, Watchdog",
+        sub_results.append(
+            self.run_phase(
+                "teams_channel_wiring",
+                "All Teams channels wired — Payment Errors, Settlement, Compliance, "
+                "Infrastructure, Vault, Topology Sync, Nostro Sync, Clearing House, "
+                "Registry, Accreditation, Kore Nation, Kore Society, KoreHQ, Quest, "
+                "Frontliners, LIFE KORS, Watchdog",
+            )
         )
-        self.run_phase(
-            "perpetual_topology_sync",
-            "Perpetual topology sync active — 9 regions, 220 banks, 14000+ corridors "
-            "syncing every 30s, merged, broadcasting",
+        sub_results.append(
+            self.run_phase(
+                "perpetual_topology_sync",
+                "Perpetual topology sync active — 9 regions, 220 banks, 14000+ corridors "
+                "syncing every 30s, merged, broadcasting",
+            )
         )
-        self.run_phase(
-            "perpetual_nostro_sync",
-            "Perpetual nostro sync active — 33 pairings hydrated, correct bank alignment, "
-            "syncing every 30s, broadcasting",
+        sub_results.append(
+            self.run_phase(
+                "perpetual_nostro_sync",
+                "Perpetual nostro sync active — 33 pairings hydrated, correct bank alignment, "
+                "syncing every 30s, broadcasting",
+            )
         )
-        self.run_phase(
-            "clearing_house_activation",
-            "Clearing house active — RTGS/SAMOS, ACH/PASA, PayShap, SWIFT/FIN, "
-            "PAPSS, Clearstream, Euroclear, CLS all connected",
+        sub_results.append(
+            self.run_phase(
+                "clearing_house_activation",
+                "Clearing house active — RTGS/SAMOS, ACH/PASA, PayShap, SWIFT/FIN, "
+                "PAPSS, Clearstream, Euroclear, CLS all connected",
+            )
         )
-        self.run_phase(
-            "registry_activation",
-            "Registries active — NCD, ISIN, CUSIP, UETR, VAULT, CORRIDOR, BIC, LEI "
-            "all registered, validated, immutable",
+        sub_results.append(
+            self.run_phase(
+                "registry_activation",
+                "Registries active — NCD, ISIN, CUSIP, UETR, VAULT, CORRIDOR, BIC, LEI "
+                "all registered, validated, immutable",
+            )
         )
-        self.run_phase(
-            "accreditation_activation",
-            "Accreditations issued — KoreNet, AFRA, ACB, GBCC, Clearing House, "
-            "Depository, Registry, PASA, SARB all accredited",
+        sub_results.append(
+            self.run_phase(
+                "accreditation_activation",
+                "Accreditations issued — KoreNet, AFRA, ACB, GBCC, Clearing House, "
+                "Depository, Registry, PASA, SARB all accredited",
+            )
         )
-        return self.run_phase(
-            "ecosystem_hardening",
-            "Full ecosystem production hardening complete — all components armed, "
-            "EventBus wired, Graph API integrated, Teams channels active, "
-            "perpetual sync running, no stubs, no fallbacks, no placeholders",
+        sub_results.append(
+            self.run_phase(
+                "ecosystem_hardening",
+                "Full ecosystem production hardening complete — all components armed, "
+                "EventBus wired, Graph API integrated, Teams channels active, "
+                "perpetual sync running, no stubs, no fallbacks, no placeholders",
+            )
         )
+        return sub_results
 
     def run_omniview_goodmonde_repair(self) -> OrchestrationPhaseResult:
         return self.run_phase(
@@ -395,7 +418,7 @@ class MasterOrchestratorProduction:
         results.append(self.run_cross_module_integration())
         results.append(self.run_cross_level_integration())
         results.append(self.run_global_restrictions_remediation())
-        results.append(self.run_ecosystem_hardening())
+        results.extend(self.run_ecosystem_hardening())
         results.append(self.run_post_genesis_seal())
         cert = self.issue_epoch_certificate()
         results.append(self.run_omniview_goodmonde_repair())

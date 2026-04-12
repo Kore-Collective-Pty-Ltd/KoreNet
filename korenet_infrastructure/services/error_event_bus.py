@@ -451,13 +451,47 @@ def publish_payment_error(
     3. Sent to Azure Service Bus payment-errors topic
     4. Routed to Teams Payment Errors channel via webhook
     """
+    if category not in PAYMENT_ERROR_CATEGORIES:
+        logger.warning(
+            "Unknown payment error category '%s' — routing to default topic. "
+            "Valid categories: %s",
+            category,
+            PAYMENT_ERROR_CATEGORIES,
+        )
+
+    # Route to the correct Teams channel based on error category
+    if category in ("SANCTIONS_BLOCK", "AML_FLAG"):
+        teams_channel = "compliance-errors"
+    elif category in (
+        "VAULT_LOCK_VIOLATION",
+        "NCD_MATURITY_ERROR",
+        "CREDIT_LINE_EXCEEDED",
+        "TREASURY_SEAL_BROKEN",
+        "INSUFFICIENT_FUNDS",
+    ):
+        teams_channel = "vault-errors"
+    elif category in (
+        "RAIL_TIMEOUT",
+        "CORRIDOR_UNAVAILABLE",
+        "HYDRATION_INCOMPLETE",
+        "TOPOLOGY_DRIFT",
+        "LEDGER_INCONSISTENCY",
+        "RTGS_TIMEOUT",
+        "NOSTRO_MISMATCH",
+    ):
+        teams_channel = "infrastructure-errors"
+    elif category in ("SETTLEMENT_FAILURE", "ESCROW_RELEASE_FAILED"):
+        teams_channel = "settlement-errors"
+    else:
+        teams_channel = "payment-errors"
+
     metadata = {
         "payment_error_category": category,
         "corridor": corridor,
         "sender_bic": sender_bic,
         "receiver_bic": receiver_bic,
         "routed_to_teams": "true",
-        "teams_channel": "payment-errors",
+        "teams_channel": teams_channel,
     }
     event = ErrorEvent(
         service_name=service_name,
