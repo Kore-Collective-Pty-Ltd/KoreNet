@@ -136,7 +136,7 @@ namespace Fabric.Data.Services
 
                 var pairingRecord = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = request.VaultId,
                     IsPrimaryFunding = request.PrimaryFundingSource,

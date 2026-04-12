@@ -91,7 +91,7 @@ namespace KoreCard.Module.Services
                                 var pairingId = _koreIdService.GeneratePairingKoreId();
                                 var newPairing = new CardVaultPairing
                                 {
-                                    Id = pairingId,
+                                    Id = Guid.NewGuid(),
                                     CardId = card.Id,
                                     VaultId = card.VaultId,
                                     IsPrimaryFunding = card.IsPrimaryFunding,
