@@ -138,19 +138,26 @@ def get_secret(name: str, retries: int = 3, backoff: float = 2.0) -> str:
     """
     client = _kv_client()
     last_err: Optional[Exception] = None
-    for attempt in range(max(retries, 1)):
+    effective_retries = max(retries, 1)
+    for attempt in range(effective_retries):
         try:
             secret = client.get_secret(name)
             return secret.value
         except ClientAuthenticationError as exc:
             last_err = exc
-            if attempt < retries - 1:
+            if attempt < effective_retries - 1:
                 wait = backoff * (attempt + 1)
                 print(
                     f"  [retry] Key Vault get_secret('{name}') attempt "
                     f"{attempt + 1} failed, retrying in {wait:.0f}s..."
                 )
                 time.sleep(wait)
+            else:
+                print(
+                    f"  [retry] Key Vault get_secret('{name}') attempt "
+                    f"{attempt + 1} failed, no retries left."
+                )
+    assert last_err is not None
     raise last_err
 
 
