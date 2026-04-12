@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\KoreCardGateway.Module\KoreCardGateway.Module.csproj" />
     <ProjectReference Include="..\KoreVirtualCardManager.Module\KoreVirtualCardManager.Module.csproj" />
     <ProjectReference Include="..\CardCorrespondence.Module\CardCorrespondence.Module.csproj" />
