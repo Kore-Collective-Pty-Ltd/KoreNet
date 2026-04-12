@@ -1705,9 +1705,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
             "godmode_omnivision": "ALL_16_MODES_ACTIVE",
             "omnifinal_mx": "6_PHASES_COMPLETED",
-            "wise_transfer": self.results.get("wise_execution", {}).get(
-                "wise_transfer_id", "N/A"
-            ),
+            "wise_transfer": self.results["wise_execution"]["wise_transfer_id"],
             "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
