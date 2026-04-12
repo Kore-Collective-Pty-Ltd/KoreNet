@@ -170,5 +170,14 @@ namespace Fabric.Data.Data.Models
 
         [NotMapped]
         public string AuditTrail { get; set; }
+
+        [NotMapped]
+        public string MerchantRestrictions { get; set; }
+
+        [NotMapped]
+        public string NotificationPreferences { get; set; }
+
+        [NotMapped]
+        public DateTime? LastTransactionDate { get; set; }
     }
 }
