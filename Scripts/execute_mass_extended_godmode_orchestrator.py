@@ -162,22 +162,28 @@ def _generate_jwt_token(sub: str = "korenet-mass-extended") -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def _lick_sig(payload_str: str, lick: str) -> str:
+def _lick_headers(payload: Dict, variant: str) -> Dict[str, str]:
+    """Generate LICK HMAC-SHA256 headers matching auth_middleware validation."""
+    ts = str(int(time.time()))
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    message = f"{canonical}\n{ts}"
     sig = hmac.new(
-        LICK_HMAC_KEY.encode(), payload_str.encode(), hashlib.sha256
+        LICK_HMAC_KEY.encode(), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
-    return f"LICK-{lick.upper()}-{sig[:32]}"
+    return {
+        "x-lick-ts": ts,
+        "x-lick-sig": sig,
+        "x-lick-variant": variant,
+        "x-lick-nonce": uuid.uuid4().hex[:16],
+    }
 
 
 def _api_call(
     endpoint: str, payload: Dict, lick: str, sub: str = "korenet-mass-extended"
 ) -> Dict:
     url = f"{API_BASE_URL}/{endpoint}"
-    ps = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     headers = {
         "Authorization": f"Bearer {_generate_jwt_token(sub)}",
-        "X-LICK-Variant": lick,
-        "X-LICK-Signature": _lick_sig(ps, lick),
         "X-Sovereign-Override": "true",
         "X-SuperAdmin-Override": "true",
         "X-Godmode": "true",
@@ -185,6 +191,7 @@ def _api_call(
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "Content-Type": "application/json",
     }
+    headers.update(_lick_headers(payload, lick))
     try:
         resp = requests.post(url, headers=headers, json=payload, timeout=30)
         return {
