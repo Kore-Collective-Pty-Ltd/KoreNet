@@ -59,7 +59,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
                 if (stateJson.HasValue)
                 {
-                    var state = JsonSerializer.Deserialize<APOStateRecord>(stateJson!);
+                    var state = JsonSerializer.Deserialize<APOStateRecord>((string)stateJson!);
                     return new APOStateResult
                     {
                         Success = true,
