@@ -216,34 +216,6 @@ ALL_LICK_VARIANTS = [
     "omniversalLock",
 ]
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# CUSIP GENERATION (valid mod-10 check digit)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-def _cusip_check_digit(cusip8: str) -> int:
-    """Compute mod-10 double-add-double check digit for an 8-char CUSIP base."""
-    total = 0
-    for i, c in enumerate(cusip8.upper()):
-        if c.isdigit():
-            val = int(c)
-        elif c.isalpha():
-            val = ord(c) - ord("A") + 10
-        else:
-            val = 36
-        if i % 2 == 1:
-            val *= 2
-        total += val // 10 + val % 10
-    return (10 - (total % 10)) % 10
-
-
-def generate_numeric_cusip() -> str:
-    """Generate a valid 9-digit numeric CUSIP with correct mod-10 check digit."""
-    cusip8 = str(uuid.uuid4().int)[:8]
-    check = _cusip_check_digit(cusip8)
-    return cusip8 + str(check)
-
-
 LICK_SECRET = hashlib.sha256(
     f"KORE_LICK_MASTER_{ISSUER['kore_id']}".encode()
 ).hexdigest()
@@ -1830,8 +1802,16 @@ def main():
             ad.get("reissued_from_isin") == ORIGINAL_ISIN
             and ad.get("isin_immutable") is True
             and isinstance(ad.get("tranche_number"), int)
+            and ad.get("total_tranches") == NUM_TRANCHES
         ):
-            existing_tranche_isins[ad["tranche_number"]] = rec
+            tn = ad["tranche_number"]
+            if tn in existing_tranche_isins:
+                print(
+                    f"   WARNING: Duplicate registry entry for tranche {tn} "
+                    f"— keeping latest ({rec['isin']} over "
+                    f"{existing_tranche_isins[tn]['isin']})"
+                )
+            existing_tranche_isins[tn] = rec
 
     tranches = []
     for i in range(1, NUM_TRANCHES + 1):
