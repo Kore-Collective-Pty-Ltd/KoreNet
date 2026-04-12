@@ -37,9 +37,7 @@ metadata:
       more_set_headers "X-XSS-Protection: 1; mode=block";
       more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains";
     
-    # Certificate management (cert-manager)
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
-    cert-manager.io/acme-challenge-type: "http01"
+    # Using Azure Key Vault Premium wildcard certificate
     
     # Azure specific annotations
     appgw.ingress.kubernetes.io/backend-protocol: "grpc"
@@ -51,7 +49,7 @@ spec:
   - hosts:
     - api.korenet.com
     - database-api.korenet.com
-    secretName: database-service-tls
+    secretName: wildcardcloudcert
   rules:
   - host: api.korenet.com
     http:
