@@ -1959,10 +1959,6 @@ def main():
         registry._save_registry()
 
         tranches.append(t)
-        print(
-            f"   Tranche {i}: ISIN {isin} | CUSIP {cusip} | "
-            f"Reg: {record['registration_id']}"
-        )
 
     print(f"\n   All {NUM_TRANCHES} ISINs registered with valid Luhn check digits.\n")
 
