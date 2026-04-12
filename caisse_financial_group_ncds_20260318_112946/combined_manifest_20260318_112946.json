@@ -454,14 +454,12 @@
     }
   ],
   "custodial_depository": {
-    "custodian": "Assiniboine Credit Union",
-    "custodian_swift": "ASNBCAM2XXX",
-    "custodian_lei": "549300EXAMPLE0ACU01",
-    "custodian_address": "200 Main Street, Winnipeg, Manitoba R3C 1A8, Canada",
+    "custodian": "Caisse Financial Group",
+    "custodian_swift": "CAISFGXX",
+    "custodian_address": "400 - 205 Provencher Boulevard, Winnipeg, Manitoba R2H 0G4, Canada",
     "custodian_jurisdiction": "Canada",
-    "custodian_regulator": "Credit Union Deposit Guarantee Corporation of Manitoba (CUDGC)",
+    "custodian_regulator": "Office of the Superintendent of Financial Institutions (OSFI), Canada",
     "custodian_type": "CREDIT_UNION",
-    "custodian_membership": "Canadian Credit Union Association (CCUA)",
     "custody_status": "ACTIVE",
     "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
   }
