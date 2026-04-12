@@ -158,8 +158,8 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
     key_path = cert_dir / "client.key"
     ca_bundle_path = cert_dir / "ca_bundle.pem"
 
-    # If certs already present, reuse them
-    if cert_path.is_file() and key_path.is_file():
+    # If certs already present, reuse them (all three components required)
+    if cert_path.is_file() and key_path.is_file() and ca_bundle_path.is_file():
         print(f"mTLS certificates already present at {cert_dir}")
         return str(cert_path), str(key_path), str(ca_bundle_path)
 
@@ -947,8 +947,12 @@ class GoLiveOrchestratorService:
                 f"{self.mtls_key}. Cannot proceed without mTLS."
             )
         session.cert = (self.mtls_cert, self.mtls_key)
-        if os.path.isfile(self.ca_bundle):
-            session.verify = self.ca_bundle
+        if not os.path.isfile(self.ca_bundle):
+            raise RuntimeError(
+                f"CA bundle not found at {self.ca_bundle}. "
+                f"Cannot proceed without CA bundle for mTLS."
+            )
+        session.verify = self.ca_bundle
         logger.info("mTLS session configured with universal certificate")
         return session
 
