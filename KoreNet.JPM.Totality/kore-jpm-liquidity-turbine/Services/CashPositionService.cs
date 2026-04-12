@@ -49,7 +49,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                     };
                 }
 
-                return JsonSerializer.Deserialize<CashPosition>(data!) ?? new CashPosition { AccountId = accountId, Currency = currency };
+                return JsonSerializer.Deserialize<CashPosition>((string)data!) ?? new CashPosition { AccountId = accountId, Currency = currency };
             }
             catch (Exception ex)
             {
@@ -73,7 +73,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 if (data.IsNullOrEmpty)
                     return new List<CashPosition>(); // Production: empty list return
 
-                return JsonSerializer.Deserialize<List<CashPosition>>(data!) ?? new List<CashPosition>();
+                return JsonSerializer.Deserialize<List<CashPosition>>((string)data!) ?? new List<CashPosition>();
             }
             catch (Exception ex)
             {
@@ -118,12 +118,12 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                     PortfolioId = portfolioId,
                     ForecastDate = DateTime.UtcNow,
                     DaysAhead = daysAhead,
-                    DailyForecasts = new List<DailyForecast>()
+                    DailyForecasts = new List<CashDailyForecast>()
                 };
 
                 if (!data.IsNullOrEmpty)
                 {
-                    forecast = JsonSerializer.Deserialize<CashForecast>(data!) ?? forecast;
+                    forecast = JsonSerializer.Deserialize<CashForecast>((string)data!) ?? forecast;
                 }
 
                 return forecast;
@@ -158,11 +158,11 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
         public string PortfolioId { get; set; } = string.Empty;
         public DateTime ForecastDate { get; set; }
         public int DaysAhead { get; set; }
-        public List<DailyForecast> DailyForecasts { get; set; } = new();
+        public List<CashDailyForecast> DailyForecasts { get; set; } = new();
         public string? ErrorMessage { get; set; }
     }
 
-    public class DailyForecast
+    public class CashDailyForecast
     {
         public DateTime Date { get; set; }
         public decimal ProjectedBalance { get; set; }
