@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute 1000 USDC transfer to Ethereum address 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
-Using Ethereum Validator Service
+Execute 3 BTC transfer to Bitcoin address bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh
+With preceding 0.001 BTC test transfer for validation
 
 NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
