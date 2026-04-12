@@ -316,7 +316,7 @@ public class LiquidityCardService : ILiquidityCardService
         var balanceInfo = await GetBalanceAsync(request.CardId);
         if (balanceInfo.AvailableBalance < request.Amount) return new TransactionResult(false, null, "DECLINED", null, "INSUFFICIENT_FUNDS", "Insufficient balance");
         var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-        var transaction = new CardTransaction { Id = transactionId, CardId = request.CardId, TransactionType = "PURCHASE", Amount = (double)request.Amount, Currency = request.Currency, MerchantName = request.MerchantName, MerchantCategory = request.MCC, SettlementType = "T1", SettlementStatus = "PENDING", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "PURCHASE", merchantId = request.MerchantId, timestamp = DateTime.UtcNow }) };
+        var transaction = new CardTransaction { Id = transactionId, CardId = request.CardId, TransactionType = "PURCHASE", Amount = (double)request.Amount, Currency = request.Currency, Reference = request.MerchantId, SettlementType = "T1", SettlementStatus = "PENDING", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "PURCHASE", merchantId = request.MerchantId, merchantName = request.MerchantName, mcc = request.MCC, timestamp = DateTime.UtcNow }) };
         card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
@@ -327,7 +327,7 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var t = await _dbContext.CardTransactions.FirstOrDefaultAsync(tx => tx.Id == transactionId);
         if (t == null) return null!; // Production: null-forgiving return
-        return new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.MerchantName ?? "", t.MerchantCategory ?? "", t.TransactionStatus, t.CreatedAt, 0);
+        return new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.Reference ?? "", "", t.TransactionStatus, t.CreatedAt, 0);
     }
 
     public async Task<IEnumerable<TransactionInfo>> GetTransactionsAsync(string cardId, TransactionQueryRequest query)
@@ -337,7 +337,7 @@ public class LiquidityCardService : ILiquidityCardService
         if (query.To.HasValue) q = q.Where(t => t.CreatedAt <= query.To.Value);
         if (!string.IsNullOrEmpty(query.Status)) q = q.Where(t => t.TransactionStatus == query.Status);
         var transactions = await q.OrderByDescending(t => t.CreatedAt).Take(query.Limit).ToListAsync();
-        return transactions.Select(t => new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.MerchantName ?? "", t.MerchantCategory ?? "", t.TransactionStatus, t.CreatedAt, 0));
+        return transactions.Select(t => new TransactionInfo(t.Id, t.CardId ?? "", (decimal)t.Amount, t.Currency, t.Reference ?? "", "", t.TransactionStatus, t.CreatedAt, 0));
     }
 
     public async Task<RefundResult> RefundTransactionAsync(string transactionId, decimal? amount = null)
@@ -395,7 +395,7 @@ public class LiquidityCardService : ILiquidityCardService
             .OrderByDescending(t => t.CreatedAt)
             .Take(limit)
             .ToListAsync();
-        return transactions.Select(t => new RewardsHistory(t.Id, t.TransactionType == "PURCHASE" ? "EARNED" : "REDEEMED", t.TransactionType == "PURCHASE" ? (int)(t.Amount * 0.01) : (int)t.Amount, t.CreatedAt, t.TransactionType == "PURCHASE" ? $"Purchase at {t.MerchantName}" : "Points Redemption"));
+        return transactions.Select(t => new RewardsHistory(t.Id, t.TransactionType == "PURCHASE" ? "EARNED" : "REDEEMED", t.TransactionType == "PURCHASE" ? (int)(t.Amount * 0.01) : (int)t.Amount, t.CreatedAt, t.TransactionType == "PURCHASE" ? $"Purchase at {t.Reference}" : "Points Redemption"));
     }
 
     public async Task<VirtualCardResult> CreateVirtualCardAsync(string cardId, VirtualCardRequest request)
