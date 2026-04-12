@@ -1032,7 +1032,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         logger.info("POST-PAYMENT ORCHESTRATION (fail-gated, real API calls)")
         logger.info("=" * 80)
 
-        headers = generate_lick_headers(self.kore_id, "POST_PAYMENT_ORCHESTRATION")
+        headers = generate_lick_headers(self.kore_id)
         orch_payload = {
             "transactionId": self.workflow_id,
             "koreId": self.kore_id,
