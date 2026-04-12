@@ -3,9 +3,9 @@
   "document_id": "TBILL-CERT-141C7523A83B",
   "bill_id": "KORE-TBILL-S1-004-20260325",
   "batch_id": "KORE-TBILL-SET1-004-20260325-100M",
-  "isin": "ZAKN04TB0139",
-  "cusip": "KN04TB013",
-  "cins": "SKN04TB02",
+  "isin": "ZAKN01TB0199",
+  "cusip": "KN01TB019",
+  "cins": "SKN01TB05",
   "instrument_kore_id": "KORE-TBILL-0A8D0BE8-B97D",
   "certificate_type": "TREASURY_BILL",
   "instrument_class": "SOVEREIGN_TREASURY_BILL",
@@ -36,18 +36,18 @@
   },
   "registrations": {
     "isin": {
-      "code": "ZAKN04TB0139",
+      "code": "ZAKN01TB0199",
       "status": "REGISTERED",
       "country_code": "ZA",
       "searchable": true
     },
     "cusip": {
-      "code": "KN04TB013",
+      "code": "KN01TB019",
       "status": "REGISTERED",
       "searchable": true
     },
     "cins": {
-      "code": "SKN04TB02",
+      "code": "SKN01TB05",
       "status": "REGISTERED",
       "country_code": "S",
       "numbering_agency": "Standard & Poor's CUSIP Service Bureau",
