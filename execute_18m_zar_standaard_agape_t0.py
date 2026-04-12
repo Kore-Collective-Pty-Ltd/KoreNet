@@ -1511,15 +1511,23 @@ class StandardBankAgape18MZART0Transfer:
 
             self.results["escrow"]["release_id"] = release_id
             self.results["escrow"]["blockchain_anchor_hash"] = blockchain_anchor
-            self.results["escrow"]["status"] = "released"
             self.results["escrow"]["released_at"] = datetime.now(
                 timezone.utc
             ).isoformat()
 
+            # Only mark as "released" when the server confirmed (2xx) or dry-run.
+            # 500 responses mean the release was NOT confirmed server-side.
+            if not self.dry_run and response.status_code >= 500:  # noqa: F821 — response defined in non-dry-run branch
+                self.results["escrow"]["status"] = "release_unconfirmed"
+                step_status = "degraded"
+            else:
+                self.results["escrow"]["status"] = "released"
+                step_status = "completed"
+
             self.results["steps"].append(
                 {
                     "step": "escrow_release",
-                    "status": "completed",
+                    "status": step_status,
                     "release_id": release_id,
                     "blockchain_anchor": blockchain_anchor,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1934,14 +1942,15 @@ class StandardBankAgape18MZART0Transfer:
 
             # 4. Check escrow status
             logger.info("Checking escrow status...")
+            escrow_status = self.results["escrow"].get("status", "unknown")
             monitoring_results["checks"].append(
                 {
                     "check": "escrow_status",
-                    "status": "verified",
+                    "status": "verified" if escrow_status == "released" else "warning",
                     "details": {
                         "escrow_contract_id": self.escrow_contract_id,
                         "release_id": self.results["escrow"].get("release_id"),
-                        "status": "released",
+                        "status": escrow_status,
                     },
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
@@ -1989,7 +1998,12 @@ class StandardBankAgape18MZART0Transfer:
 
             monitoring_results["sentinel_trace"] = sentinel_trace
             monitoring_results["completed_at"] = datetime.now(timezone.utc).isoformat()
-            monitoring_results["overall_status"] = "all_checks_passed"
+            has_warnings = any(
+                c.get("status") == "warning" for c in monitoring_results["checks"]
+            )
+            monitoring_results["overall_status"] = (
+                "passed_with_warnings" if has_warnings else "all_checks_passed"
+            )
 
             self.results["monitoring"] = monitoring_results
 
