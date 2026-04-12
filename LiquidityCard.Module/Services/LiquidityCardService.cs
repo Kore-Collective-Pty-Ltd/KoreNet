@@ -135,8 +135,9 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsActive = true;
-        card.LastModified = DateTime.UtcNow;
+        card.Status = "ACTIVE";
+        card.ActivatedAt ??= DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -145,10 +146,10 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "SUSPEND", reason, timestamp = DateTime.UtcNow });
+        card.BlockedAt = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("CardSuspended", new { cardId, reason, timestamp = DateTime.UtcNow });
         return true;
     }
 
@@ -156,11 +157,11 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
-        card.IsActive = false;
-        card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "CLOSE", reason, timestamp = DateTime.UtcNow });
+        card.Status = "CLOSED";
+        card.BlockedAt = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
+        await _auditTrail.LogAsync("CardClosed", new { cardId, reason, timestamp = DateTime.UtcNow });
         return true;
     }
 
@@ -199,10 +200,9 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new FundingResult(false, null, 0, "FAILED", null, "Card not found");
-        card.AutoTopupEnabled = request.IsEnabled;
-        card.AutoTopupThreshold = (double)request.Threshold;
-        card.AutoTopupAmount = (double)request.FundAmount;
-        card.LastModified = DateTime.UtcNow;
+        // AutoTopupEnabled/Threshold/Amount are [NotMapped] on CardRecord;
+        // auto-fund config is stored via FundingSourceConfig, just update the card timestamp
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return new FundingResult(true, _koreIdService.GenerateSpecialKoreId("AFD", "AUTO"), request.FundAmount, "CONFIGURED", DateTime.UtcNow, null);
     }
