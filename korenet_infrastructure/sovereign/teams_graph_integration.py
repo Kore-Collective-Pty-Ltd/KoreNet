@@ -9,11 +9,13 @@ Graph API fully configured for Copilot and bot 2-way messaging.
 
 from __future__ import annotations
 
-import hashlib
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+
+logger = logging.getLogger("korenet.teams_graph")
 
 INTEGRATION_VERSION = "7.7.7-SOVEREIGN"
 
