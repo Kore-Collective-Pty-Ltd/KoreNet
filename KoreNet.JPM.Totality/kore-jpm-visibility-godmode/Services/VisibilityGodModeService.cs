@@ -54,7 +54,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 TransactionVisibility visibility;
                 if (visibilityJson.HasValue)
                 {
-                    visibility = JsonSerializer.Deserialize<TransactionVisibility>(visibilityJson!) ?? new TransactionVisibility();
+                    visibility = JsonSerializer.Deserialize<TransactionVisibility>((string)visibilityJson!) ?? new TransactionVisibility();
                 }
                 else
                 {
@@ -93,7 +93,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 var visibilityJson = await db.StringGetAsync(visibilityKey);
 
                 var visibility = visibilityJson.HasValue
-                    ? JsonSerializer.Deserialize<TransactionVisibility>(visibilityJson!) ?? new TransactionVisibility()
+                    ? JsonSerializer.Deserialize<TransactionVisibility>((string)visibilityJson!) ?? new TransactionVisibility()
                     : new TransactionVisibility { TransactionId = transactionId };
 
                 visibility.Level = level;
@@ -139,7 +139,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     var visibilityJson = await db.StringGetAsync(key);
                     if (visibilityJson.HasValue)
                     {
-                        var visibility = JsonSerializer.Deserialize<TransactionVisibility>(visibilityJson!);
+                        var visibility = JsonSerializer.Deserialize<TransactionVisibility>((string)visibilityJson!);
                         if (visibility != null && MatchesQuery(visibility, query))
                         {
                             results.Add(visibility);
@@ -177,7 +177,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     var eventJson = await db.StringGetAsync($"visibility:event:{eventKey}");
                     if (eventJson.HasValue)
                     {
-                        var evt = JsonSerializer.Deserialize<TimelineEvent>(eventJson!);
+                        var evt = JsonSerializer.Deserialize<TimelineEvent>((string)eventJson!);
                         if (evt != null)
                         {
                             events.Add(evt);

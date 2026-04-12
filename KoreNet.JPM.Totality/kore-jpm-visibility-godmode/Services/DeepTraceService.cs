@@ -226,7 +226,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             Timestamp = DateTime.UtcNow.AddMinutes(-7),
                             Details = new Dictionary<string, object>
                             {
-                                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                                { "uetr", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" },
                                 { "messageType", "MT103" }
                             }
                         },
