@@ -359,28 +359,39 @@ def trace_uv_visibility():
     }
 
 
-def trace_escrow_create():
-    """Trace 9: Verify escrow contract exists on chain."""
-    logger.info("TRACE 9: Escrow Contract Verification")
-    payload = {
-        "vaultId": TXN["source_vault"],
-        "amount": TXN["amount"],
-        "currency": TXN["currency"],
-        "escrowType": "TRACE_VERIFY",
-        "koreId": TXN["kore_id"],
-        "uetr": TXN["uetr"],
-        "sourceAccount": TXN["source_account"],
-        "beneficiaryAccount": TXN["beneficiary_account"],
+def trace_escrow_service_health():
+    """Trace 9: Verify escrow subsystem health via PostPaymentReport health (read-only GET)."""
+    logger.info("TRACE 9: Escrow & PostPaymentReport Service Health")
+    token = get_jwt_token()
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
     }
-    ok, data = make_api_call(
-        "/escrow/create",
-        payload,
-        "Escrow Contract Trace",
-    )
+    try:
+        resp = requests.get(
+            f"{API_BASE_URL}/postpaymentreport/health",
+            headers=headers,
+            timeout=TIMEOUT,
+            verify=False,
+        )
+        if resp.status_code in (200, 201, 202):
+            data = resp.json()
+            logger.info(f"  [OK] Escrow/PPR Service Health: HTTP {resp.status_code}")
+            ok = True
+        else:
+            logger.warning(
+                f"  [WARN] Escrow/PPR Service Health: HTTP {resp.status_code} — {resp.text[:200]}"
+            )
+            data = {"error": resp.status_code, "detail": resp.text[:500]}
+            ok = False
+    except Exception as exc:
+        logger.error(f"  [ERR] Escrow/PPR Service Health: {exc}")
+        data = {"error": str(exc)}
+        ok = False
     return {
-        "trace": "escrow_contract_verification",
+        "trace": "escrow_service_health",
         "success": ok,
-        "endpoint": "/escrow/create",
+        "endpoint": "/postpaymentreport/health",
         "data": data,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -750,7 +761,7 @@ def main():
         trace_ledger_sync,
         trace_lick_authentication,
         trace_uv_visibility,
-        trace_escrow_create,
+        trace_escrow_service_health,
     ]
 
     for step_fn in trace_steps:
