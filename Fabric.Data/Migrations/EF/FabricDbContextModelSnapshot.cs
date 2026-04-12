@@ -111,6 +111,10 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("text")
                         .HasColumnName("Id");
 
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ActivatedAt");
+
                     b.Property<double?>("AtmDailyLimit")
                         .HasColumnType("double precision")
                         .HasColumnName("AtmDailyLimit");
@@ -147,20 +151,34 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("boolean")
                         .HasColumnName("BalanceSyncEnabled");
 
-                    b.Property<string>("CardLast4")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("CardLast4");
+                    b.Property<DateTime?>("BlockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("BlockedAt");
 
-                    b.Property<string>("CardNetwork")
-                        .IsRequired()
+                    b.Property<string>("CardBrand")
                         .HasColumnType("text")
-                        .HasColumnName("CardNetwork");
+                        .HasColumnName("CardBrand");
 
                     b.Property<string>("CardNumberHash")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("CardNumberHash");
+
+                    b.Property<string>("CardType")
+                        .HasColumnType("text")
+                        .HasColumnName("CardType");
+
+                    b.Property<string>("CardholderEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("CardholderEmail");
+
+                    b.Property<string>("CardholderName")
+                        .HasColumnType("text")
+                        .HasColumnName("CardholderName");
+
+                    b.Property<string>("CardholderPhone")
+                        .HasColumnType("text")
+                        .HasColumnName("CardholderPhone");
 
                     b.Property<bool>("ContactlessEnabled")
                         .HasColumnType("boolean")
@@ -178,6 +196,18 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("double precision")
                         .HasColumnName("DailyLimit");
 
+                    b.Property<int?>("ExpiryMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("ExpiryMonth");
+
+                    b.Property<int?>("ExpiryYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("ExpiryYear");
+
+                    b.Property<string>("FundingSourceRegistrationId")
+                        .HasColumnType("text")
+                        .HasColumnName("FundingSourceRegistrationId");
+
                     b.Property<string>("HolderKoreId")
                         .HasColumnType("text")
                         .HasColumnName("HolderKoreId");
@@ -186,29 +216,37 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("boolean")
                         .HasColumnName("InternationalTransactionsEnabled");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("IsActive");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean")
-                        .HasColumnName("IsLocked");
-
                     b.Property<bool>("IsPrimaryFunding")
                         .HasColumnType("boolean")
                         .HasColumnName("IsPrimaryFunding");
 
-                    b.Property<DateTime>("LastModified")
+                    b.Property<bool>("IsVirtual")
+                        .HasColumnType("boolean")
+                        .HasColumnName("IsVirtual");
+
+                    b.Property<string>("LastFourDigits")
+                        .HasColumnType("text")
+                        .HasColumnName("LastFourDigits");
+
+                    b.Property<DateTime?>("LastTransactionDate")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("LastModified");
+                        .HasColumnName("LastTransactionDate");
 
                     b.Property<bool>("LedgerSyncEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("LedgerSyncEnabled");
 
+                    b.Property<string>("MerchantRestrictions")
+                        .HasColumnType("text")
+                        .HasColumnName("MerchantRestrictions");
+
                     b.Property<double?>("MonthlyLimit")
                         .HasColumnType("double precision")
                         .HasColumnName("MonthlyLimit");
+
+                    b.Property<string>("NotificationPreferences")
+                        .HasColumnType("text")
+                        .HasColumnName("NotificationPreferences");
 
                     b.Property<bool>("OnlineTransactionsEnabled")
                         .HasColumnType("boolean")
@@ -222,9 +260,21 @@ namespace Fabric.Data.Migrations.EF
                         .HasColumnType("double precision")
                         .HasColumnName("PerTransactionLimit");
 
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("Status");
+
                     b.Property<bool>("ThreeDSecureEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("ThreeDSecureEnabled");
+
+                    b.Property<string>("ThreeDSecureEnrollmentId")
+                        .HasColumnType("text")
+                        .HasColumnName("ThreeDSecureEnrollmentId");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<string>("VaultId")
                         .HasColumnType("text")
@@ -249,86 +299,86 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("Id")
                         .HasMaxLength(34)
                         .HasColumnType("character varying(34)")
-                        .HasColumnName("id");
+                        .HasColumnName("Id");
 
                     b.Property<bool?>("AmlCheckPassed")
                         .HasColumnType("boolean")
-                        .HasColumnName("aml_check_passed");
+                        .HasColumnName("AmlCheckPassed");
 
                     b.Property<double>("Amount")
                         .HasColumnType("double precision")
-                        .HasColumnName("amount");
+                        .HasColumnName("Amount");
 
                     b.Property<string>("AuditTrail")
                         .HasColumnType("text")
-                        .HasColumnName("audit_trail");
+                        .HasColumnName("AuditTrail");
 
                     b.Property<string>("BlockchainAnchorHash")
                         .HasColumnType("text")
-                        .HasColumnName("blockchain_anchor_hash");
+                        .HasColumnName("BlockchainAnchorHash");
 
                     b.Property<string>("CardId")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("card_id");
+                        .HasColumnName("CardId");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
+                        .HasColumnName("CreatedAt");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("currency");
+                        .HasColumnName("Currency");
 
                     b.Property<bool?>("KycVerificationPassed")
                         .HasColumnType("boolean")
-                        .HasColumnName("kyc_verification_passed");
+                        .HasColumnName("KycVerificationPassed");
 
                     b.Property<string>("MerchantCategory")
                         .HasColumnType("text")
-                        .HasColumnName("merchant_category");
+                        .HasColumnName("MerchantCategory");
 
                     b.Property<string>("MerchantName")
                         .HasColumnType("text")
-                        .HasColumnName("merchant_name");
+                        .HasColumnName("MerchantName");
 
                     b.Property<string>("Reference")
                         .HasColumnType("text")
-                        .HasColumnName("reference");
+                        .HasColumnName("Reference");
 
                     b.Property<bool?>("SanctionsCheckPassed")
                         .HasColumnType("boolean")
-                        .HasColumnName("sanctions_check_passed");
+                        .HasColumnName("SanctionsCheckPassed");
 
                     b.Property<DateTime?>("SettledAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("settled_at");
+                        .HasColumnName("SettledAt");
 
                     b.Property<string>("SettlementId")
                         .HasColumnType("text")
-                        .HasColumnName("settlement_id");
+                        .HasColumnName("SettlementId");
 
                     b.Property<string>("SettlementStatus")
                         .HasColumnType("text")
-                        .HasColumnName("settlement_status");
+                        .HasColumnName("SettlementStatus");
 
                     b.Property<string>("SettlementType")
                         .HasColumnType("text")
-                        .HasColumnName("settlement_type");
+                        .HasColumnName("SettlementType");
 
                     b.Property<string>("TransactionStatus")
                         .HasColumnType("text")
-                        .HasColumnName("transaction_status");
+                        .HasColumnName("TransactionStatus");
 
                     b.Property<string>("TransactionType")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("transaction_type");
+                        .HasColumnName("TransactionType");
 
                     b.Property<string>("VaultId")
                         .HasColumnType("text")
-                        .HasColumnName("vault_id");
+                        .HasColumnName("VaultId");
 
                     b.HasKey("Id");
 
@@ -347,43 +397,51 @@ namespace Fabric.Data.Migrations.EF
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CardVaultPairing", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text")
-                        .HasColumnName("id");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
 
                     b.Property<string>("AuditTrail")
                         .HasColumnType("text")
-                        .HasColumnName("audit_trail");
+                        .HasColumnName("AuditTrail");
 
                     b.Property<string>("CardId")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("card_id");
+                        .HasColumnName("CardId");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
 
                     b.Property<string>("DissolutionReason")
                         .HasColumnType("text")
-                        .HasColumnName("dissolution_reason");
+                        .HasColumnName("DissolutionReason");
 
                     b.Property<DateTime?>("DissolvedAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("dissolved_at");
+                        .HasColumnName("DissolvedAt");
 
                     b.Property<bool>("IsPrimaryFunding")
                         .HasColumnType("boolean")
-                        .HasColumnName("is_primary_funding");
+                        .HasColumnName("IsPrimaryFunding");
 
-                    b.Property<DateTime>("PairedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("paired_at");
-
-                    b.Property<string>("PairingStatus")
+                    b.Property<string>("PairingType")
                         .HasColumnType("text")
-                        .HasColumnName("pairing_status");
+                        .HasColumnName("PairingType");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("Status");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("UpdatedAt");
 
                     b.Property<string>("VaultId")
                         .IsRequired()
                         .HasColumnType("text")
-                        .HasColumnName("vault_id");
+                        .HasColumnName("VaultId");
 
                     b.HasKey("Id");
 
@@ -394,6 +452,88 @@ namespace Fabric.Data.Migrations.EF
                     b.HasIndex("CardId", "VaultId");
 
                     b.ToTable("CardVaultPairings", (string)null);
+                });
+
+            modelBuilder.Entity("Fabric.Data.Data.Models.FundingSourceConfig", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("AuditTrail")
+                        .HasColumnType("text")
+                        .HasColumnName("AuditTrail");
+
+                    b.Property<bool>("AutoTopUpEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("AutoTopUpEnabled");
+
+                    b.Property<double?>("AutoTopUpAmount")
+                        .HasColumnType("double precision")
+                        .HasColumnName("AutoTopUpAmount");
+
+                    b.Property<double?>("AutoTopUpThreshold")
+                        .HasColumnType("double precision")
+                        .HasColumnName("AutoTopUpThreshold");
+
+                    b.Property<string>("CardId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("CardId");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<double?>("DailyTopUpLimit")
+                        .HasColumnType("double precision")
+                        .HasColumnName("DailyTopUpLimit");
+
+                    b.Property<string>("FundingMode")
+                        .HasColumnType("text")
+                        .HasColumnName("FundingMode");
+
+                    b.Property<int>("FundingPriority")
+                        .HasColumnType("integer")
+                        .HasColumnName("FundingPriority");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("IsPrimary");
+
+                    b.Property<DateTime>("LastModified")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModified");
+
+                    b.Property<double?>("MonthlyTopUpLimit")
+                        .HasColumnType("double precision")
+                        .HasColumnName("MonthlyTopUpLimit");
+
+                    b.Property<bool>("NoLimitTopUp")
+                        .HasColumnType("boolean")
+                        .HasColumnName("NoLimitTopUp");
+
+                    b.Property<string>("PairingId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("PairingId");
+
+                    b.Property<string>("SettlementType")
+                        .HasColumnType("text")
+                        .HasColumnName("SettlementType");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text")
+                        .HasColumnName("Status");
+
+                    b.Property<string>("VaultId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("VaultId");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FundingSourceConfigs", (string)null);
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CreditLineEntity", b =>
