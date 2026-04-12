@@ -641,10 +641,8 @@ namespace KoreNet.API.Handlers
                     return false;
                 }
 
-                cardRecord.Balance += (double)amount;
-                cardRecord.AvailableBalance += (double)amount;
-                cardRecord.LastModified = DateTime.UtcNow;
-                cardRecord.LastTransactionDate = DateTime.UtcNow;
+                // Balance is tracked via transactions, not on the card record
+                cardRecord.UpdatedAt = DateTime.UtcNow;
 
                 var transaction = new CardTransaction
                 {
