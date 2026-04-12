@@ -186,7 +186,7 @@ namespace KoreCardOrchestrator.Module.Services
                 configId, request.CardId, request.VaultId, request.NoLimitTopUp);
 
             var pairing = await _dbContext.CardVaultPairings
-                .FirstOrDefaultAsync(p => p.CardId == request.CardId && p.VaultId == request.VaultId,
+                .FirstOrDefaultAsync(p => p.CardId == request.CardId && p.VaultId == request.VaultId && p.PairingStatus == "ACTIVE",
                     cancellationToken);
 
             if (pairing == null)
