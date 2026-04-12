@@ -96,6 +96,7 @@ class PaymentRemittanceAdviceGenerator:
         item.advice_id = result["advice_id"]
 
         self._store[item.advice_id] = item
+
         logger.info(
             "Remittance advice generated %s (status=%s)",
             item.advice_id,

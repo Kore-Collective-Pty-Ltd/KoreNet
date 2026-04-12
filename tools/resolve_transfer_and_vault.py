@@ -8,7 +8,6 @@ import sys
 from typing import Any, Dict, List, Optional
 
 import requests
-from requests.exceptions import RequestException
 
 API_BASE = os.environ["KORENET_API_URL"]
 TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]

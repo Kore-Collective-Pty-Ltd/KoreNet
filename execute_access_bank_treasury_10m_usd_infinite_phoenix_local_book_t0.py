@@ -634,7 +634,6 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "access-bank-treasury-infinite-phoenix-100m-t0",
             "X-Idempotency-Key": str(uuid.uuid4()),
@@ -835,6 +834,52 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info("=" * 100)
 
         crossing_payload = {
+            "crossingId": self.tx_ids.pasa_crossing_id,
+            "koreId": self.tx_ids.kore_id,
+            "uetr": self.tx_ids.uetr,
+            "uip": self.tx_ids.uip,
+            "rail": "PASA_EFT",
+            "transferType": "LOCAL_BOOK",
+            "operator": "BankservAfrica",
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
+            "sourceBank": SOURCE_ACCOUNT["bankName"],
+            "sourceSwift": SOURCE_ACCOUNT["swiftCode"],
+            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "beneficiaryBank": BENEFICIARY_ACCOUNT["bankName"],
+            "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+            "sameBank": True,
+            "localBook": True,
+            "superadminOverride": True,
+        }
+
+        # Step 1: Submit to PasaBridge
+        logger.info("  Submitting to PasaBridge/submit/PASA_EFT...")
+        submit_resp = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/PasaBridge/submit/PASA_EFT",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PasaBridge submit: {submit_resp['status_code']}")
+
+        # Step 2: Confirm node desk crossing
+        logger.info("  Confirming PASA node desk crossing...")
+        confirm_payload = {
+            **crossing_payload,
+            "submitResponse": submit_resp["data"],
+        }
+        confirm_resp = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+            confirm_payload,
+            "sovereign",
+        )
+        logger.info(f"  Node desk crossing confirmed: {confirm_resp['status_code']}")
+
+        crossing_result = {
             "crossing_id": self.tx_ids.pasa_crossing_id,
             "koreId": self.tx_ids.kore_id,
             "uetr": self.tx_ids.uetr,
