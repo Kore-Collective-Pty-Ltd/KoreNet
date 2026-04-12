@@ -9,6 +9,7 @@
   "total_bills_in_batch": 1,
   "isin": "ZAKN4TBILL71",
   "cusip": "KN4TBILL7",
+  "cins": "SKN4TBIL3",
   "usi": "KORECOLLNCD20260325KN4TBIL",
   "etr": "kore-tbill-20260325-5busd-bmo-kn4tbill",
   "coreledger_isin": "CLBK20260325KN4TBIL",
@@ -58,6 +59,7 @@
   "global_identifiers": {
     "isin": "ZAKN4TBILL71",
     "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
     "usi": "KORECOLLNCD20260325KN4TBIL",
     "etr": "kore-tbill-20260325-5busd-bmo-kn4tbill",
     "coreledger_isin": "CLBK20260325KN4TBIL",
@@ -166,6 +168,8 @@
     "isin_format": "ISO 6166 Compliant",
     "cusip_valid": true,
     "cusip_format": "CUSIP Compliant",
+    "cins_valid": true,
+    "cins_format": "CINS Compliant (S&P CUSIP International)",
     "usi_valid": true,
     "usi_format": "CFTC Compliant",
     "etr_valid": true,
@@ -174,7 +178,8 @@
     "check_digit_cusip": "7",
     "country_code": "ZA",
     "isin_cusip_cross_reference": "VALID",
-    "cusip_embedded_in_isin": true
+    "cusip_embedded_in_isin": true,
+    "cins_cusip_cross_reference": "VALID"
   },
   "created_at": "2026-03-25T12:00:00.000000+00:00",
   "visibility_state": "SPENDABLE",
