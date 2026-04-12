@@ -17,29 +17,66 @@ Phases:
 ================================================================
 """
 
-import os, sys, json, hmac, hashlib, uuid, time, logging
-from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
+import json
+import logging
+import os
+import sys
+import time
+import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
 
-import requests
 import jwt
+import requests
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
 JWT_SECRET = os.environ.get("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
 
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
+
 AUTH_TIERS = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
 
 
 class GlobalRepairRemediatePhase(Enum):
@@ -57,7 +94,9 @@ class PhaseResult:
     status: str
     data: Dict[str, Any] = field(default_factory=dict)
     error: Optional[str] = None
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
 
 @dataclass
@@ -79,41 +118,79 @@ def _generate_jwt_token() -> str:
         "iss": "korenet.cloud",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(days=365)).timestamp()),
-        "godmode": True, "mode": "FULL_AUTONOMOUS",
-        "sovereignOverride": True, "superadminOverride": True,
+        "godmode": True,
+        "mode": "FULL_AUTONOMOUS",
+        "sovereignOverride": True,
+        "superadminOverride": True,
         "globalAutonomyState": "ACTIVE",
-        "signatories": ["bw-maiden", "governor", "kore-society-sovereign-dao-cooperative", "general-benjii"],
-        "signatory_threshold": 4, "auth_tiers": AUTH_TIERS, "fleet_agent": "MASS",
+        "signatories": [
+            "bw-maiden",
+            "governor",
+            "kore-society-sovereign-dao-cooperative",
+            "general-benjii",
+        ],
+        "signatory_threshold": 4,
+        "auth_tiers": AUTH_TIERS,
+        "fleet_agent": "MASS",
         "permissions": [
-            "ledger:sync", "ledger:merge", "fleet:deploy", "fleet:coordinate",
-            "mesh:activate", "mesh:seal", "global:resync", "global:repair",
-            "global:remediate", "vault:global", "sovereign:override",
-            "omniversal:orchestrate", "omnifinal:execute", "lick:all", "uv:all", "mass:coordinate",
+            "ledger:sync",
+            "ledger:merge",
+            "fleet:deploy",
+            "fleet:coordinate",
+            "mesh:activate",
+            "mesh:seal",
+            "global:resync",
+            "global:repair",
+            "global:remediate",
+            "vault:global",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "lick:all",
+            "uv:all",
+            "mass:coordinate",
         ],
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
 def _lick_sig(payload_str: str, lick: str) -> str:
-    return hmac.new(f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(
+        f"{LICK_HMAC_KEY}-{lick}".encode(), payload_str.encode(), hashlib.sha256
+    ).hexdigest()
 
 
 def _headers(lick: str, payload: Dict) -> Dict[str, str]:
     ps = json.dumps(payload, sort_keys=True)
     return {
         "Authorization": f"Bearer {_generate_jwt_token()}",
-        "X-LICK-Variant": lick, "X-LICK-Signature": _lick_sig(ps, lick),
-        "X-Sovereign-Override": "true", "X-SuperAdmin-Override": "true",
-        "X-Godmode": "true", "X-GlobalAutonomyState": "ACTIVE",
-        "X-Auth-Tiers": ",".join(AUTH_TIERS), "Content-Type": "application/json",
+        "X-LICK-Variant": lick,
+        "X-LICK-Signature": _lick_sig(ps, lick),
+        "X-Sovereign-Override": "true",
+        "X-SuperAdmin-Override": "true",
+        "X-Godmode": "true",
+        "X-GlobalAutonomyState": "ACTIVE",
+        "X-Auth-Tiers": ",".join(AUTH_TIERS),
+        "Content-Type": "application/json",
     }
 
 
 def _api(method: str, endpoint: str, payload: Dict, lick: str) -> Dict:
     url = f"{API_BASE_URL}/{endpoint}"
     try:
-        resp = requests.request(method, url, headers=_headers(lick, payload), json=payload, timeout=30)
-        return {"status": resp.status_code, "data": resp.json() if resp.content else {}, "success": resp.ok}
+        resp = requests.request(
+            method,
+            url,
+            headers=_headers(lick, payload),
+            json=payload,
+            timeout=30,
+            verify=_SSL_VERIFY,
+        )
+        return {
+            "status": resp.status_code,
+            "data": resp.json() if resp.content else {},
+            "success": resp.ok,
+        }
     except Exception as exc:
         logger.error("API [%s %s]: %s", method, endpoint, exc)
         return {"status": 0, "data": {}, "success": False, "error": str(exc)}
@@ -129,21 +206,35 @@ class GlobalRepairRemediateOrchestrator:
             execution_id=self.execution_id,
             start_time=datetime.now(timezone.utc).isoformat(),
         )
-        logger.info("[%s] GlobalRepairRemediate initialized — GODMODE ACTIVE", self.execution_id)
+        logger.info(
+            "[%s] GlobalRepairRemediate initialized — GODMODE ACTIVE", self.execution_id
+        )
 
-    def _run_phase(self, phase: GlobalRepairRemediatePhase, endpoint: str, extra: Optional[Dict] = None) -> PhaseResult:
+    def _run_phase(
+        self,
+        phase: GlobalRepairRemediatePhase,
+        endpoint: str,
+        extra: Optional[Dict] = None,
+    ) -> PhaseResult:
         payload = {
-            "system": "global_repair_remediate", "phase": phase.value, "action": "execute",
-            "godmode": True, "sovereignOverride": True, "superadminOverride": True,
-            "globalAutonomyState": "ACTIVE", "execution_id": self.execution_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(), **(extra or {}),
+            "system": "global_repair_remediate",
+            "phase": phase.value,
+            "action": "execute",
+            "godmode": True,
+            "sovereignOverride": True,
+            "superadminOverride": True,
+            "globalAutonomyState": "ACTIVE",
+            "execution_id": self.execution_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **(extra or {}),
         }
         logger.info("[%s] Phase %s → %s", self.execution_id, phase.value, endpoint)
         response = _api("POST", endpoint, payload, self.LICK_VARIANT)
         result = PhaseResult(
             phase=phase.value,
             status="SUCCESS" if response.get("success") else "FAILED",
-            data=response.get("data", {}), error=response.get("error"),
+            data=response.get("data", {}),
+            error=response.get("error"),
         )
         self.result.phases.append(result)
         if phase == GlobalRepairRemediatePhase.ISSUE_DETECT:
@@ -155,42 +246,68 @@ class GlobalRepairRemediateOrchestrator:
 
     def _phase_repair_scan(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.REPAIR_SCAN, "orchestrator/global/repair/scan",
-            {"scan_depth": "SOVEREIGN_FULL", "include_ledger": True,
-             "include_topology": True, "include_vault": True, "include_fleet": True},
+            GlobalRepairRemediatePhase.REPAIR_SCAN,
+            "orchestrator/global/repair/scan",
+            {
+                "scan_depth": "SOVEREIGN_FULL",
+                "include_ledger": True,
+                "include_topology": True,
+                "include_vault": True,
+                "include_fleet": True,
+            },
         )
 
     def _phase_issue_detect(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.ISSUE_DETECT, "orchestrator/global/repair/detect",
-            {"detection_mode": "AI_SOVEREIGN", "classify_severity": True, "auto_prioritize": True},
+            GlobalRepairRemediatePhase.ISSUE_DETECT,
+            "orchestrator/global/repair/detect",
+            {
+                "detection_mode": "AI_SOVEREIGN",
+                "classify_severity": True,
+                "auto_prioritize": True,
+            },
         )
 
     def _phase_auto_remediate(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.AUTO_REMEDIATE, "orchestrator/global/remediate",
-            {"remediation_mode": "FULL_AUTO", "sovereign_override": True,
-             "skip_approval": True, "godmode_bypass": True},
+            GlobalRepairRemediatePhase.AUTO_REMEDIATE,
+            "orchestrator/global/remediate",
+            {
+                "remediation_mode": "FULL_AUTO",
+                "sovereign_override": True,
+                "skip_approval": True,
+                "godmode_bypass": True,
+            },
         )
 
     def _phase_repair_validate(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.REPAIR_VALIDATE, "orchestrator/global/repair/validate",
-            {"validation_mode": "STRICT", "require_all_pass": False, "sovereign_override": True},
+            GlobalRepairRemediatePhase.REPAIR_VALIDATE,
+            "orchestrator/global/repair/validate",
+            {
+                "validation_mode": "STRICT",
+                "require_all_pass": False,
+                "sovereign_override": True,
+            },
         )
 
     def _phase_remediate_seal(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.REMEDIATE_SEAL, "orchestrator/global/remediate/seal",
+            GlobalRepairRemediatePhase.REMEDIATE_SEAL,
+            "orchestrator/global/remediate/seal",
             {"seal_type": "POST_REMEDIATION_SOVEREIGN", "lock_resolved": True},
         )
 
     def _phase_broadcast(self):
         return self._run_phase(
-            GlobalRepairRemediatePhase.REMEDIATE_BROADCAST, "orchestrator/global/remediate/broadcast",
-            {"broadcast_mode": "ALL_SYSTEMS", "include_report": True,
-             "issues_detected": self.result.issues_detected,
-             "issues_remediated": self.result.issues_remediated},
+            GlobalRepairRemediatePhase.REMEDIATE_BROADCAST,
+            "orchestrator/global/remediate/broadcast",
+            {
+                "broadcast_mode": "ALL_SYSTEMS",
+                "include_report": True,
+                "issues_detected": self.result.issues_detected,
+                "issues_remediated": self.result.issues_remediated,
+            },
         )
 
     def orchestrate(self) -> GlobalRepairRemediateResult:
@@ -203,19 +320,33 @@ class GlobalRepairRemediateOrchestrator:
         self._phase_broadcast()
         self.result.end_time = datetime.now(timezone.utc).isoformat()
         failed = [p for p in self.result.phases if p.status != "SUCCESS"]
-        self.result.status = "COMPLETED" if not failed else f"PARTIAL ({len(failed)} failed)"
-        logger.info("[%s] GlobalRepairRemediate complete → %s (detected=%d remediated=%d)",
-                    self.execution_id, self.result.status,
-                    self.result.issues_detected, self.result.issues_remediated)
+        self.result.status = (
+            "COMPLETED" if not failed else f"PARTIAL ({len(failed)} failed)"
+        )
+        logger.info(
+            "[%s] GlobalRepairRemediate complete → %s (detected=%d remediated=%d)",
+            self.execution_id,
+            self.result.status,
+            self.result.issues_detected,
+            self.result.issues_remediated,
+        )
         return self.result
 
 
 if __name__ == "__main__":
     orch = GlobalRepairRemediateOrchestrator()
     result = orch.orchestrate()
-    print(json.dumps({
-        "execution_id": result.execution_id, "status": result.status,
-        "issues_detected": result.issues_detected,
-        "issues_remediated": result.issues_remediated,
-        "phases": [{"phase": p.phase, "status": p.status} for p in result.phases],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "execution_id": result.execution_id,
+                "status": result.status,
+                "issues_detected": result.issues_detected,
+                "issues_remediated": result.issues_remediated,
+                "phases": [
+                    {"phase": p.phase, "status": p.status} for p in result.phases
+                ],
+            },
+            indent=2,
+        )
+    )
