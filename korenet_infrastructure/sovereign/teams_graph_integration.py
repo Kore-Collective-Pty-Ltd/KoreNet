@@ -233,6 +233,10 @@ class TeamsGraphIntegration:
             ),
             ("pasa-events", ["korenet-api", "pasa-ach", "teams-webhook", "sarb"]),
             ("agent-fleet-events", ["korenet-api", "bot-framework", "teams-webhook"]),
+            (
+                "korenet-payment-errors",
+                ["korenet-api", "teams-webhook", "payment-errors-channel", "audit-log"],
+            ),
         ]
         for name, subs in topic_defs:
             topic = ServiceBusTopic(topic_name=name, subscriptions=subs)
@@ -499,7 +503,7 @@ class TeamsGraphIntegration:
             "KoreHQ Command": "broadcast-events",
         }
         target_topic = topic_map.get(channel_name, "broadcast-events")
-        self.publish_to_service_bus(
+        bus_result = self.publish_to_service_bus(
             target_topic,
             {
                 "source": "teams_inbound",
@@ -507,6 +511,14 @@ class TeamsGraphIntegration:
                 "payload": payload or {},
             },
         )
+        if bus_result.get("status") == "ERROR":
+            logger.error(
+                "Failed to route Teams command to EventBus topic %s: %s",
+                target_topic,
+                bus_result.get("error", "unknown"),
+            )
+            msg_record["routed_to_eventbus"] = False
+            msg_record["eventbus_error"] = bus_result.get("error", "unknown")
 
         return {"status": "COMMAND_RECEIVED", "command": msg_record}
 

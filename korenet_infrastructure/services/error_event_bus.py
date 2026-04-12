@@ -47,6 +47,7 @@ PAYMENT_ERROR_CATEGORIES = [
     "INSUFFICIENT_FUNDS",
     "SANCTIONS_BLOCK",
     "AML_FLAG",
+    "UETR_DUPLICATE",
     "CORRIDOR_UNAVAILABLE",
     "FX_RATE_EXPIRED",
     "ESCROW_RELEASE_FAILED",
@@ -61,6 +62,8 @@ PAYMENT_ERROR_CATEGORIES = [
     "SWIFT_NACK",
     "CREDIT_LINE_EXCEEDED",
     "TREASURY_SEAL_BROKEN",
+    "HYDRATION_INCOMPLETE",
+    "TOPOLOGY_DRIFT",
 ]
 
 
@@ -377,6 +380,7 @@ class AzureServiceBusErrorEventBus:
 
 
 _error_event_bus: Optional[AzureServiceBusErrorEventBus] = None
+_payment_error_event_bus: Optional[AzureServiceBusErrorEventBus] = None
 _singleton_lock = threading.Lock()
 
 
@@ -388,6 +392,18 @@ def get_error_event_bus() -> AzureServiceBusErrorEventBus:
             if _error_event_bus is None:
                 _error_event_bus = AzureServiceBusErrorEventBus()
     return _error_event_bus
+
+
+def get_payment_error_event_bus() -> AzureServiceBusErrorEventBus:
+    """Get or create the singleton payment error event bus (dedicated topic)."""
+    global _payment_error_event_bus
+    if _payment_error_event_bus is None:
+        with _singleton_lock:
+            if _payment_error_event_bus is None:
+                _payment_error_event_bus = AzureServiceBusErrorEventBus(
+                    topic_name=PAYMENT_ERROR_TOPIC_NAME
+                )
+    return _payment_error_event_bus
 
 
 def publish_error(
@@ -461,7 +477,7 @@ def publish_payment_error(
         transaction_id=transaction_id,
         metadata=metadata,
     )
-    get_error_event_bus().publish_error_sync(event)
+    get_payment_error_event_bus().publish_error_sync(event)
     logger.error(
         "PAYMENT ERROR [%s] %s/%s: %s | TxnId=%s Corridor=%s",
         category,
