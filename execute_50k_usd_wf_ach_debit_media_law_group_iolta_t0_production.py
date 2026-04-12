@@ -902,12 +902,14 @@ class ULLBroadcastService:
         )
         if response.status_code in [200, 201, 202]:
             data = response.json()
+            # Prefer server-assigned RID if present; fall back to client-generated
+            ull_rid = data.get("ullRid", ull_rid)
             if "statuses" in data:
                 broadcast_status = {
                     target: data["statuses"][target]
                     for target in ULL_BROADCAST_TARGETS
                 }
-            else:
+            elif "status" in data:
                 # Server confirmed broadcast — derive per-target status from
                 # top-level status field (e.g. GodmodeOrchestrator returns
                 # {"status": "BROADCAST", "recipients": [...]}).
@@ -915,6 +917,11 @@ class ULLBroadcastService:
                 broadcast_status = {
                     target: server_status for target in ULL_BROADCAST_TARGETS
                 }
+            else:
+                raise RuntimeError(
+                    f"ULL broadcast response missing 'statuses' and 'status' "
+                    f"fields: {json.dumps(data)[:300]}"
+                )
         else:
             raise RuntimeError(
                 f"ULL broadcast failed: HTTP {response.status_code} — "
@@ -1828,6 +1835,8 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 11: Retrieve Bank-Issued POP & Documents ---
     logger.info("\n--- STEP 11: Retrieve Bank-Issued POP & Documents ---")
+    # Remove stale idempotency key from previous POST — not needed for GETs
+    headers.pop("X-Idempotency-Key", None)
     bank_pop_documents = golive_service.retrieve_bank_pop_documents(
         transaction_id, kore_id, headers
     )
@@ -2028,7 +2037,11 @@ def main():
     logger.info("NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY")
     logger.info("=" * 100)
 
-    result = execute_ach_debit_payment()
+    try:
+        result = execute_ach_debit_payment()
+    except Exception:
+        logger.exception("PAYMENT EXECUTION FAILED")
+        return 1
 
     logger.info("\n" + "=" * 100)
     logger.info("PAYMENT EXECUTION SUCCESSFUL")
