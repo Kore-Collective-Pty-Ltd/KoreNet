@@ -395,8 +395,6 @@ class OmegaPrimeInfinityExecutor:
             logger.error(f"Failed to generate JWT token: {e}")
             return ""
 
-            raise RuntimeError(f"Operation failed: {e}") from e
-
     def _generate_kore_id(self) -> str:
         """Generate unique KoreID"""
         timestamp = int(time.time())
@@ -609,8 +607,6 @@ class OmegaPrimeInfinityExecutor:
         except Exception as e:
             logger.error(f"OMEGA PRIME INFINITY++: Critical failure: {e}")
             result.errors.append(str(e))
-
-            raise RuntimeError(f"Operation failed: {e}") from e
         end_time = time.time()
         result.completed_at = datetime.utcnow().isoformat()
         result.duration_seconds = round(end_time - start_time, 2)

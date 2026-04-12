@@ -324,8 +324,6 @@ class RetroOpsGlobalForceReconcile:
             except Exception as e:
                 logger.warning(f"Failed to load idempotency state: {e}")
                 self.idempotency_state = {}
-
-                raise RuntimeError(f"Operation failed: {e}") from e
         # Also check for previous RETRO_OPS sessions
         for prev_dir in Path("/home/ubuntu/repos/KoreNet").glob(
             "retro_ops_global_force_reconcile_*"
@@ -368,8 +366,6 @@ class RetroOpsGlobalForceReconcile:
                     temp_file.unlink()
                 except:
                     pass
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def _initialize_credentials(self):
         """Initialize authentication credentials"""
@@ -437,8 +433,6 @@ class RetroOpsGlobalForceReconcile:
                 ).digest()
                 logger.info("Using fallback credentials")
 
-                raise RuntimeError(f"Operation failed: {e}") from e
-
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with all permissions"""
         try:
@@ -474,8 +468,6 @@ class RetroOpsGlobalForceReconcile:
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
             return self._generate_fallback_jwt()
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def _generate_fallback_jwt(self) -> str:
         """Generate fallback JWT token"""
@@ -581,8 +573,6 @@ class RetroOpsGlobalForceReconcile:
                 "success": False,
                 "sentinel_trace_id": sentinel_trace_id,
             }
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation with Sentinel audit (thread-safe)"""
@@ -912,8 +902,6 @@ class RetroOpsGlobalForceReconcile:
         except Exception as e:
             logger.warning(f"Failed to normalize payment: {e}")
             return None
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def execute_gfo_operation(
         self,
@@ -1546,7 +1534,6 @@ class RetroOpsGlobalForceReconcile:
                         # Thread-safe counter increment
                         with self._counters_lock:
                             self._transactions_failed_count += 1
-                        raise RuntimeError(f"Operation failed: {e}") from e
         else:
             # Sequential execution
             for tx in transactions:
@@ -1565,8 +1552,6 @@ class RetroOpsGlobalForceReconcile:
                     # Thread-safe counter increment (consistent with parallel path)
                     with self._counters_lock:
                         self._transactions_failed_count += 1
-
-                    raise RuntimeError(f"Operation failed: {e}") from e
         # Sync thread-safe counters to summary after parallel execution completes
         with self._counters_lock:
             self.summary.transactions_processed = self._transactions_processed_count
@@ -1799,8 +1784,6 @@ class RetroOpsGlobalForceReconcile:
 
         except Exception as e:
             logger.warning(f"Failed to generate PDF report: {e}")
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def _run_post_payment_orchestration(
         self, payment_ref: str, kore_id: str
