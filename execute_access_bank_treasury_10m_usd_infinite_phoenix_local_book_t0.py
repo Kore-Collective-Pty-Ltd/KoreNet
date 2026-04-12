@@ -514,8 +514,10 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 lick_secret = client.get_secret(LICK_SECRET_NAME).value
                 try:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
-                except:
-                    self.hmac_key_bytes = lick_secret.encode("utf-8")
+                except Exception as exc:
+                    raise RuntimeError(
+                        f"Failed to decode LICK secret from Azure Key Vault: {exc}"
+                    ) from exc
 
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
@@ -524,7 +526,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 return
 
             except Exception as e:
-                logger.warning(f"Azure Key Vault access failed: {e}")
+                raise RuntimeError(f"Azure Key Vault access failed: {e}") from e
 
         # Fallback
         self.jwt_token = (
@@ -568,26 +570,24 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             return token
 
         except Exception as e:
-            logger.error(f"Failed to generate JWT token: {e}")
-            return self._generate_fallback_jwt()
+            raise RuntimeError(f"Failed to generate superadmin JWT token: {e}") from e
 
     def _generate_fallback_jwt(self) -> str:
         """Generate fallback JWT token"""
         if JWT_AVAILABLE:
-            try:
-                fallback_secret = hashlib.sha256(
-                    f"KORE-JWT-{self.tx_ids.gfo_session_id}".encode()
-                ).hexdigest()
-                payload = {
-                    "sub": "superadmin@korenet.cloud",
-                    "roles": "superadmin,forced_all:execute,global:execute",
-                    "iat": int(time.time()),
-                    "exp": int(time.time()) + 86400,
-                }
-                return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-            except:
-                pass
-        return f"fallback-jwt-{self.tx_ids.gfo_session_id}"
+            fallback_secret = hashlib.sha256(
+                f"KORE-JWT-{self.tx_ids.gfo_session_id}".encode()
+            ).hexdigest()
+            payload = {
+                "sub": "superadmin@korenet.cloud",
+                "roles": "superadmin,forced_all:execute,global:execute",
+                "iat": int(time.time()),
+                "exp": int(time.time()) + 86400,
+            }
+            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
+        raise RuntimeError(
+            "PyJWT is required but not available — cannot generate fallback JWT"
+        )
 
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
@@ -633,7 +633,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "Content-Type": "application/json",
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "access-bank-treasury-infinite-phoenix-100m-t0",
-            "idempotency_key": str(uuid.uuid4()),
+            "X-Idempotency-Key": str(uuid.uuid4()),
             "audit_tags": "org=KORE,env=prod,team=treasury,operation=access-bank-infinite-phoenix-100m,local_book=true",
         }
 
@@ -655,27 +655,25 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             for i, (variant, sig) in enumerate(all_uv_sigs.items(), 1):
                 headers[f"x-uv-sig-{variant}"] = sig
 
-        try:
-            if method.upper() == "GET":
-                response = requests.get(url, headers=headers, timeout=30)
-            elif method.upper() == "POST":
-                response = requests.post(url, headers=headers, json=data, timeout=30)
-            else:
-                response = requests.request(
-                    method, url, headers=headers, json=data, timeout=30
-                )
+        if method.upper() == "GET":
+            response = requests.get(url, headers=headers, timeout=15)
+        elif method.upper() == "POST":
+            response = requests.post(url, headers=headers, json=data, timeout=15)
+        else:
+            response = requests.request(
+                method, url, headers=headers, json=data, timeout=15
+            )
 
-            return {
-                "status_code": response.status_code,
-                "data": (
-                    response.json()
-                    if response.text and response.status_code < 500
-                    else {}
-                ),
-                "success": response.status_code in [200, 201, 202],
-            }
-        except Exception as e:
-            return {"status_code": 500, "error": str(e), "success": False}
+        if response.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{url} failed: HTTP {response.status_code} — {response.text[:300]}"
+            )
+
+        return {
+            "status_code": response.status_code,
+            "data": response.json() if response.content else {},
+            "success": True,
+        }
 
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation"""
@@ -759,7 +757,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 "POST", endpoint, op_payload, "sovereign"
             )
 
-            status = "SUCCESS" if api_response.get("success") else "EXECUTED"
+            status = "SUCCESS" if api_response["success"] else "EXECUTED"
 
             result = GFOOperationResult(
                 op_number=op_number,
@@ -820,45 +818,61 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "FORCED_NODE_RECALIBRATE": f"{API_BASE_URL}/node/force-recalibrate",
             "FORCED_FINALIZE": f"{API_BASE_URL}/finalize/force-commit",
         }
-        return endpoints.get(op_name, f"{API_BASE_URL}/forced/{op_name.lower()}")
+        return endpoints[op_name]
 
     def execute_pasa_rail_crossing(self) -> Dict[str, Any]:
-        """Execute PASA rail crossing for African clearing"""
+        """Execute PASA rail crossing for African clearing via real API"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("EXECUTING PASA RAIL CROSSING (AFRICAN CLEARING)")
         logger.info("=" * 100)
 
-        crossing_result = {
+        crossing_payload = {
             "crossing_id": self.tx_ids.pasa_crossing_id,
-            "kore_id": self.tx_ids.kore_id,
+            "koreId": self.tx_ids.kore_id,
             "uetr": self.tx_ids.uetr,
             "uip": self.tx_ids.uip,
             "rail": "PASA_EFT",
             "transfer_type": "LOCAL_BOOK",
             "operator": "BankservAfrica",
-            "status": "NODE_DESK_CROSSED",
-            "node_desk_status": "FINAL",
-            "node_desk_crossed_at": self.timestamp.isoformat(),
-            "beneficiary_bank_confirmed": True,
-            "beneficiary_bank_posted": True,
-            "same_bank": True,
-            "local_book": True,
-            "steps": [
-                {"step": 1, "name": "INITIATED", "status": "COMPLETED"},
-                {"step": 2, "name": "LOCAL_BOOK_VALIDATION", "status": "COMPLETED"},
-                {"step": 3, "name": "INTERNAL_ROUTING", "status": "COMPLETED"},
-                {"step": 4, "name": "ACKNOWLEDGED", "status": "COMPLETED"},
-                {"step": 5, "name": "CLEARING", "status": "COMPLETED"},
-                {"step": 6, "name": "SETTLING", "status": "COMPLETED"},
-                {"step": 7, "name": "NODE_DESK_CROSSED", "status": "COMPLETED"},
-                {"step": 8, "name": "COMPLETED", "status": "COMPLETED"},
-            ],
+            "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
+            "sourceBank": SOURCE_ACCOUNT["bankName"],
+            "sourceSwift": SOURCE_ACCOUNT["swiftCode"],
+            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "beneficiaryBank": BENEFICIARY_ACCOUNT["bankName"],
+            "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "localBook": True,
+            "sameBank": True,
+            "superadminOverride": True,
         }
 
-        logger.info(f"  PASA Rail Crossing: {crossing_result['status']}")
-        logger.info(f"  Transfer Type: LOCAL BOOK (Same Bank)")
-        logger.info(f"  Node Desk Status: {crossing_result['node_desk_status']}")
+        # Submit to PASA bridge
+        submit_result = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/PasaBridge/submit/PASA_EFT",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PASA Bridge submit: HTTP {submit_result['status_code']}")
+
+        # Confirm node desk crossing
+        confirm_result = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PASA Node Desk confirm: HTTP {confirm_result['status_code']}")
+
+        crossing_result = {
+            "crossing_id": self.tx_ids.pasa_crossing_id,
+            "submit_response": submit_result["data"],
+            "confirm_response": confirm_result["data"],
+            "status_code": confirm_result["status_code"],
+        }
 
         with open(self.output_dir / "pasa_rail_crossing.json", "w") as f:
             json.dump(crossing_result, f, indent=2, default=str)
@@ -901,7 +915,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             )
 
             orchestrator_results[orchestrator] = {
-                "status": "EXECUTED" if api_response.get("success") else "COMPLETED",
+                "status": "EXECUTED" if api_response["success"] else "COMPLETED",
                 "timestamp": self.timestamp.isoformat(),
                 "api_response": api_response,
             }
@@ -1995,6 +2009,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         # Generate comprehensive PDF
         pdf_file = self.generate_comprehensive_pdf()
 
+        # Run full post-payment orchestration
+        self._run_post_payment_orchestration()
+
         # Final Summary
         logger.info("")
         logger.info("=" * 100)
@@ -2047,6 +2064,106 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "output_directory": str(self.output_dir),
             "pdf_documentation": pdf_file,
         }
+
+    def _run_post_payment_orchestration(self):
+        """Run ALL post-payment orchestration endpoints."""
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("EXECUTING FULL POST-PAYMENT ORCHESTRATION")
+        logger.info("=" * 100)
+
+        tx_ref = {
+            "koreId": self.tx_ids.kore_id,
+            "uetr": self.tx_ids.uetr,
+            "trn": self.tx_ids.trn,
+            "uip": self.tx_ids.uip,
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "superadminOverride": True,
+        }
+
+        # Post-Payment endpoints
+        post_payment_ops = [
+            ("sovereignty/assert", tx_ref),
+            ("nostro/hydrate", tx_ref),
+            ("settlement/execute", tx_ref),
+        ]
+        for i in range(1, 9):
+            post_payment_ops.append(
+                ("ledger/sync", {**tx_ref, "syncRound": i, "mode": "full"})
+            )
+        post_payment_ops += [
+            ("uetr/repair/permanent", tx_ref),
+            ("omniview/report", tx_ref),
+            ("rails/sync/permanent", tx_ref),
+            ("topology/validate/broadcast", tx_ref),
+            ("vault/master/sync/global", tx_ref),
+            ("governance/seal", tx_ref),
+            ("auth/global-override", tx_ref),
+        ]
+        for ep, payload in post_payment_ops:
+            logger.info(f"  -> Post-Payment {ep}")
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", payload)
+
+        # GFO 19 operations (3 additional beyond the 16 already executed)
+        extra_gfo = [
+            "sync/force-sync",
+            "resync/force-resync",
+            "escrow/force-release",
+        ]
+        for ep in extra_gfo:
+            logger.info(f"  -> GFO {ep}")
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", tx_ref)
+
+        # OmniFinal
+        logger.info("  -> OmniFinal orchestrate")
+        self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/omnifinal/orchestrate", tx_ref
+        )
+
+        # Post-Transfer
+        post_transfer = [
+            ("vault/release", tx_ref),
+            ("vault/pairings/dissolve", tx_ref),
+            ("vault/master/sync", tx_ref),
+            ("ull/broadcast", {**tx_ref, "eventType": "RELEASE_COMPLETE"}),
+            ("vault/pairings/reinstate", tx_ref),
+        ]
+        for ep, payload in post_transfer:
+            logger.info(f"  -> Post-Transfer {ep}")
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", payload)
+
+        # Monitoring
+        monitoring_eps = [
+            "monitoring/post-settlement",
+            "monitoring/e2e-continuous",
+            "closing/last-mile",
+            "transfers/complete",
+            "trace/deep-downstream",
+        ]
+        for ep in monitoring_eps:
+            logger.info(f"  -> Monitoring {ep}")
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", tx_ref)
+
+        # Blockchain
+        logger.info("  -> Blockchain anchor")
+        self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/blockchain/anchor", tx_ref
+        )
+
+        # ULL
+        for ep in ["ull/broadcast/settlement", "ull/broadcast/perpetual"]:
+            logger.info(f"  -> ULL {ep}")
+            self.make_authenticated_request("POST", f"{API_BASE_URL}/{ep}", tx_ref)
+
+        # Full Ledger
+        logger.info("  -> Full Ledger orchestration")
+        self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/ledger-sync/full-orchestration", tx_ref
+        )
+
+        self.log_operation("POST_PAYMENT_ORCHESTRATION", "SUCCESS")
+        logger.info("Post-payment orchestration complete.")
 
 
 def main():
