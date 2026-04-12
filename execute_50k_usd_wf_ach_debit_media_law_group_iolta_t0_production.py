@@ -93,9 +93,6 @@ GOLIVE_BASE_URL = os.getenv(
 )
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://quantum.korenet.cloud")
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:443")
-WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
 
 # mTLS Certificate Paths
 MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", "/opt/korenet/certs/client.crt")
@@ -1668,7 +1665,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info("=" * 100)
 
     return ACHDebitPaymentResult(
-        success=True,
+        success=len(errors) == 0 or api_status in ["PROCESSING", "COMPLETED"],
         transaction_id=transaction_id,
         kore_id=kore_id,
         uetr=uetr,
