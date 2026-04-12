@@ -1036,14 +1036,15 @@ class EventCoordinator:
                     try:
                         await self._process_saga_execution(execution)
                     except Exception as e:
-                        raise RuntimeError(
+                        logger.error(
                             f"Error processing saga {execution_id}: {str(e)}"
                         )
 
                 await asyncio.sleep(5)  # Process sagas every 5 seconds
 
             except Exception as e:
-                raise RuntimeError(f"Saga orchestrator error: {str(e)}")
+                logger.error(f"Saga orchestrator error: {str(e)}")
+                await asyncio.sleep(5)
 
     async def _process_saga_execution(self, execution: SagaExecution):
         """Process individual saga execution."""
@@ -1238,7 +1239,8 @@ class EventCoordinator:
                 await asyncio.sleep(30)  # Monitor every 30 seconds
 
             except Exception as e:
-                raise RuntimeError(f"Event lag monitoring error: {str(e)}")
+                logger.error(f"Event lag monitoring error: {str(e)}")
+                await asyncio.sleep(30)
 
     async def _cleanup_completed_sagas(self):
         """Clean up completed saga executions."""
@@ -1270,7 +1272,8 @@ class EventCoordinator:
                 await asyncio.sleep(3600)  # Cleanup every hour
 
             except Exception as e:
-                raise RuntimeError(f"Saga cleanup error: {str(e)}")
+                logger.error(f"Saga cleanup error: {str(e)}")
+                await asyncio.sleep(3600)
 
     async def get_event_metrics(self) -> Dict[str, Any]:
         """Get comprehensive event coordinator metrics."""

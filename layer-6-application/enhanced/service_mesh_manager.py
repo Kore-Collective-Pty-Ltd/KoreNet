@@ -1065,7 +1065,8 @@ class ServiceMeshManager:
                 await asyncio.sleep(30)  # Check every 30 seconds
 
             except Exception as e:
-                raise RuntimeError(f"Service health monitoring error: {str(e)}")
+                logger.error(f"Service health monitoring error: {str(e)}")
+                await asyncio.sleep(30)
 
     async def _check_service_health(self, service_def: ServiceDefinition):
         """Check health of a specific service."""
@@ -1139,7 +1140,8 @@ class ServiceMeshManager:
                 await asyncio.sleep(10)  # Check every 10 seconds
 
             except Exception as e:
-                raise RuntimeError(f"Circuit breaker management error: {str(e)}")
+                logger.error(f"Circuit breaker management error: {str(e)}")
+                await asyncio.sleep(10)
 
     def _parse_duration(self, duration_str: str) -> timedelta:
         """Parse duration string to timedelta."""
@@ -1190,7 +1192,8 @@ class ServiceMeshManager:
                 await asyncio.sleep(300)  # Sync every 5 minutes
 
             except Exception as e:
-                raise RuntimeError(f"Service mesh config sync error: {str(e)}")
+                logger.error(f"Service mesh config sync error: {str(e)}")
+                await asyncio.sleep(300)
 
     async def get_mesh_status(self) -> ServiceMeshStatus:
         """Get service mesh status."""
