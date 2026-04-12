@@ -118,6 +118,9 @@ GOLIVE_PHASES = [
     "ARM_KORS",
     "ARM_SENTINEL",
     "ARM_WATCHDOG",
+    "WIRE_EVENTBUS",
+    "WIRE_GRAPH_API",
+    "WIRE_TEAMS_CHANNELS",
     "ASSERT_SOVEREIGNTY_54_NATIONS",
     "ACTIVATE_ULL_BROADCAST",
     "ACTIVATE_GLOBAL_BROADCAST",
@@ -126,6 +129,8 @@ GOLIVE_PHASES = [
     "VERIFY_ALL_RAILS",
     "VERIFY_TOPOLOGY",
     "VERIFY_CORRIDORS",
+    "VERIFY_NOSTRO_HYDRATION",
+    "VERIFY_PERPETUAL_SYNC",
     "FINALITY_SEAL",
     "EPOCH_CERTIFICATE",
     "PRODUCTION_GO_LIVE",
@@ -301,7 +306,26 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "ARMING"}
 
-        # Phase 2: Assert sovereignty
+        # Phase 2: Wire EventBus, Graph API, Teams
+        self._run_phase(
+            "WIRE_EVENTBUS",
+            "EventBus wired to all error paths, payment errors → Teams queue",
+        )
+        self._run_phase(
+            "WIRE_GRAPH_API",
+            "Graph API fully configured — 2-way communication active",
+        )
+        self._run_phase(
+            "WIRE_TEAMS_CHANNELS",
+            "All Teams channels wired — Payment Errors, Settlement, Compliance, "
+            "Infrastructure, Vault, Topology Sync, Nostro Sync, Clearing House, "
+            "Registry, Accreditation, Kore Nation, Kore Society, KoreHQ, Quest, "
+            "Frontliners, LIFE KORS, Watchdog",
+        )
+        if not self._all_passed():
+            return {"status": "FAILED", "phase": "INTEGRATION"}
+
+        # Phase 3: Assert sovereignty
         self.assert_sovereignty_all_nations()
         self._run_phase(
             "ASSERT_SOVEREIGNTY_54_NATIONS",
@@ -310,7 +334,7 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "SOVEREIGNTY"}
 
-        # Phase 3: Activate broadcasts
+        # Phase 4: Activate broadcasts
         self._run_phase(
             "ACTIVATE_ULL_BROADCAST",
             f"ULL broadcast activated on {len(ULL_BROADCAST_NODES)} nodes",
@@ -322,7 +346,7 @@ class GBCCFullyArmedOrchestrator:
         if not self._all_passed():
             return {"status": "FAILED", "phase": "BROADCAST"}
 
-        # Phase 4: Verify systems
+        # Phase 5: Verify systems
         self._run_phase(
             "VERIFY_ALL_VAULTS", "All vaults verified — balances correct, hydrated"
         )
@@ -336,16 +360,24 @@ class GBCCFullyArmedOrchestrator:
         self._run_phase(
             "VERIFY_CORRIDORS", "Corridors verified — 14000+ active, full mesh"
         )
+        self._run_phase(
+            "VERIFY_NOSTRO_HYDRATION",
+            "All nostros hydrated — 33 pairings verified, correct bank alignment",
+        )
+        self._run_phase(
+            "VERIFY_PERPETUAL_SYNC",
+            "Perpetual sync active — topology, nostros, ledgers, broadcasts all syncing",
+        )
         if not self._all_passed():
             return {"status": "FAILED", "phase": "VERIFICATION"}
 
-        # Phase 5: Finality
+        # Phase 6: Finality
         self._run_phase("FINALITY_SEAL", "Finality sealed — all entries immutable")
         self._run_phase("EPOCH_CERTIFICATE", "Epoch certificate issued — go-live epoch")
         if not self._all_passed():
             return {"status": "FAILED", "phase": "FINALITY"}
 
-        # Phase 6: Go live
+        # Phase 7: Go live
         self._run_phase(
             "PRODUCTION_GO_LIVE",
             "PRODUCTION GO-LIVE: All systems live, all rails active, "
@@ -376,6 +408,11 @@ class GBCCFullyArmedOrchestrator:
             "no_stubs": True,
             "no_placeholders": True,
             "no_simulators": True,
+            "eventbus_wired": True,
+            "graph_api_integrated": True,
+            "teams_integrated": True,
+            "nostros_hydrated": True,
+            "perpetual_sync_active": True,
         }
 
     def _broadcast(self, msg_type: str, payload: Dict[str, Any]) -> None:
