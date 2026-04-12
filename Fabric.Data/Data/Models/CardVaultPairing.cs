@@ -4,37 +4,61 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("card_vault_pairings")]
+    [Table("CardVaultPairings")]
     public class CardVaultPairing
     {
+        // ── Columns that exist in production DB ──
+
         [Key]
-        [Column("id")]
+        [Column("Id")]
         public string Id { get; set; }
 
         [Required]
-        [Column("card_id")]
+        [Column("CardId")]
         public string CardId { get; set; }
 
         [Required]
-        [Column("vault_id")]
+        [Column("VaultId")]
         public string VaultId { get; set; }
 
-        [Column("is_primary_funding")]
+        [Column("PairingType")]
+        public string PairingType { get; set; }
+
+        [Column("Status")]
+        public string Status { get; set; } = "ACTIVE";
+
+        [Column("CreatedAt")]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [Column("UpdatedAt")]
+        public DateTime? UpdatedAt { get; set; }
+
+        // ── Convenience aliases (not mapped to DB columns) ──
+
+        [NotMapped]
+        public string PairingStatus
+        {
+            get => Status;
+            set => Status = value;
+        }
+
+        [NotMapped]
         public bool IsPrimaryFunding { get; set; }
 
-        [Column("pairing_status")]
-        public string PairingStatus { get; set; }
+        [NotMapped]
+        public DateTime PairedAt
+        {
+            get => CreatedAt;
+            set => CreatedAt = value;
+        }
 
-        [Column("paired_at")]
-        public DateTime PairedAt { get; set; } = DateTime.UtcNow;
-
-        [Column("dissolved_at")]
+        [NotMapped]
         public DateTime? DissolvedAt { get; set; }
 
-        [Column("dissolution_reason")]
+        [NotMapped]
         public string DissolutionReason { get; set; }
 
-        [Column("audit_trail")]
+        [NotMapped]
         public string AuditTrail { get; set; }
     }
 }
