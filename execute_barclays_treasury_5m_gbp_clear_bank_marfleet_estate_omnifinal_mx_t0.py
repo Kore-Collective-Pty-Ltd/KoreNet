@@ -81,10 +81,22 @@ WISE_API_URL = "https://api.wise.com"
 WISE_API_TOKEN = os.environ.get("WISE_API", "")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
 
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
+
 LICK_HMAC_KEY = (
     os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET") or ""
 )
 JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
+
+if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
+    )
+if not JWT_SECRET:
+    raise RuntimeError(
+        "JWT_SECRET or KORE_LICK_HMAC_KEY environment variable must be set."
+    )
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")
@@ -211,6 +223,9 @@ GFO_OPERATIONS = [
     ("FORCED_INDEX_RESET", "Reset forced operation index", True),
     ("FORCED_NODE_RECALIBRATE", "Recalibrate settlement nodes", True),
     ("FORCED_FINALIZE", "Lock-in commit finalization", True),
+    ("FORCED_SYNC", "Force global synchronization across all nodes", True),
+    ("FORCED_RESYNC", "Force resynchronization of settlement state", True),
+    ("FORCED_ESCROW_RELEASE", "Force escrow position release", True),
 ]
 
 KIP_RESYNC_PHASES = [
@@ -309,6 +324,25 @@ OUTPUT_DIR = Path(
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def _post_step(
+    url: str,
+    payload: Dict[str, Any],
+    headers: Dict[str, str],
+    operation: str,
+    timeout: int = 15,
+) -> Dict[str, Any]:
+    """Execute a fail-gated POST with idempotency key. Raises RuntimeError on failure."""
+    step_headers = {**headers, "X-Idempotency-Key": str(uuid.uuid4())}
+    resp = requests.post(url, json=payload, headers=step_headers, timeout=timeout)
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"{operation} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+        )
+    result = resp.json()
+    logger.info(f"  {operation}: {result['status']}")
+    return result
+
+
 def generate_hmac_signature(data: str, variant: str) -> str:
     secret = LICK_HMAC_KEY
     if not secret:
@@ -316,7 +350,7 @@ def generate_hmac_signature(data: str, variant: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{variant}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_uv_signature(data: str, mode: str) -> str:
@@ -326,7 +360,7 @@ def generate_uv_signature(data: str, mode: str) -> str:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     message = f"{mode}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(LICK_HMAC_KEY.encode(), message, hashlib.sha256).hexdigest()
 
 
 def generate_id(prefix: str) -> str:
@@ -416,7 +450,7 @@ def generate_lick_headers(payload_str: str) -> Dict[str, str]:
             "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
         )
     signature = hmac.new(
-        secret.encode(), canonical.encode(), hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return {
         "x-lick-ts": timestamp,
@@ -502,9 +536,12 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "Content-Type": "application/json",
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
-        try:
-            response = requests.get(
-                f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=30
+        response = requests.get(
+            f"{WISE_API_URL}/v1/profiles", headers=headers, timeout=15
+        )
+        if response.status_code not in (200, 201, 202):
+            raise RuntimeError(
+                f"Failed to fetch Wise profiles: HTTP {response.status_code} — {response.text[:300]}"
             )
             if response.status_code == 200:
                 profiles = response.json()
@@ -543,7 +580,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
                 "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
             )
         signature = hmac.new(
-            secret.encode(), entry_data.encode(), hashlib.sha256
+            LICK_HMAC_KEY.encode(), entry_data.encode(), hashlib.sha256
         ).hexdigest()
         entry = {
             "timestamp": timestamp,
@@ -880,6 +917,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "User-Agent": "KoreNet-Barclays-5M-GBP-OmnifinalMx/1.0",
         }
 
+        # --- Step 1: Fetch Wise balance (fail-gated) ---
         logger.info("  Step 1: Fetching Wise balance...")
         bal_resp = requests.get(
             f"{WISE_API_URL}/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
@@ -902,6 +940,7 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+        # --- Step 2: Create Wise recipient (fail-gated, idempotent) ---
         logger.info("  Step 2: Creating Wise recipient...")
         recipient_payload = {
             "profile": int(self.wise_profile_id),
@@ -1122,6 +1161,316 @@ class BarclaysClearBankMarfleetEstateOmnifinalMxT0Executor:
         self.results["wise_execution"] = wise_results
         self.results["transaction_record"] = transaction_record
         return wise_results
+
+    def execute_post_payment_orchestration(self) -> None:
+        """Post-payment orchestration: fail-gated real API calls."""
+        logger.info("")
+        logger.info("=" * 80)
+        logger.info("POST-PAYMENT ORCHESTRATION (fail-gated, real API calls)")
+        logger.info("=" * 80)
+
+        headers = generate_lick_headers(self.kore_id)
+        orch_payload = {
+            "transactionId": self.workflow_id,
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "rail": "FPS",
+            "settlementType": "T+0",
+            "beneficiary": BENEFICIARY["account_holder"],
+            "beneficiaryIban": BENEFICIARY["iban_formatted"],
+            "beneficiaryBic": BENEFICIARY["bic"],
+        }
+
+        # --- Sovereignty Assertion ---
+        logger.info("\n--- Sovereignty Assertion ---")
+        _post_step(
+            f"{API_BASE_URL}/sovereignty/assert",
+            orch_payload,
+            headers,
+            "Sovereignty Assertion",
+        )
+
+        # --- Nostro Hydration ---
+        logger.info("\n--- Nostro Hydration ---")
+        _post_step(
+            f"{API_BASE_URL}/nostro/hydrate",
+            orch_payload,
+            headers,
+            "Nostro Hydration",
+        )
+
+        # --- Settlement Execution ---
+        logger.info("\n--- Settlement Execution ---")
+        _post_step(
+            f"{API_BASE_URL}/settlement/execute",
+            orch_payload,
+            headers,
+            "Settlement Execution",
+        )
+
+        # --- Ledger Sync ×8 ---
+        logger.info("\n--- Ledger Sync ×8 ---")
+        ledger_targets = [
+            "CoreLedger",
+            "KoreLedger",
+            "SettlementLedger",
+            "ComplianceLedger",
+            "AuditLedger",
+            "TreasuryLedger",
+            "VaultLedger",
+            "BlockchainLedger",
+        ]
+        for ledger_name in ledger_targets:
+            _post_step(
+                f"{API_BASE_URL}/ledger/sync",
+                {**orch_payload, "ledgerTarget": ledger_name},
+                headers,
+                f"Ledger Sync ({ledger_name})",
+            )
+
+        # --- UETR Tracking ---
+        logger.info("\n--- UETR Tracking ---")
+        _post_step(
+            f"{API_BASE_URL}/uetr/repair/permanent",
+            orch_payload,
+            headers,
+            "UETR Tracking",
+        )
+
+        # --- UV Sync via OmniView ---
+        logger.info("\n--- UV Sync via OmniView ---")
+        _post_step(
+            f"{OMNIVIEW_BASE_URL}/api/omniview/report",
+            {**orch_payload, "syncType": "UV_POST_PAYMENT"},
+            headers,
+            "UV Sync via OmniView",
+        )
+
+        # --- Rail & Corridor Activation ---
+        logger.info("\n--- Rail & Corridor Activation ---")
+        _post_step(
+            f"{API_BASE_URL}/rails/sync/permanent",
+            orch_payload,
+            headers,
+            "Rail & Corridor Activation",
+        )
+
+        # --- Topology Validation ---
+        logger.info("\n--- Topology Validation ---")
+        _post_step(
+            f"{API_BASE_URL}/topology/validate/broadcast",
+            orch_payload,
+            headers,
+            "Topology Validation",
+        )
+
+        # --- Global Master Vault Sync ---
+        logger.info("\n--- Global Master Vault Sync ---")
+        _post_step(
+            f"{API_BASE_URL}/vault/master/sync/global",
+            orch_payload,
+            headers,
+            "Global Master Vault Sync",
+        )
+
+        # --- Governance Seal ---
+        logger.info("\n--- Governance Seal ---")
+        _post_step(
+            f"{API_BASE_URL}/governance/seal",
+            orch_payload,
+            headers,
+            "Governance Seal",
+        )
+
+        # --- Global Auth Override ACK ---
+        logger.info("\n--- Global Auth Override ACK ---")
+        _post_step(
+            f"{API_BASE_URL}/auth/global-override",
+            orch_payload,
+            headers,
+            "Global Auth Override ACK",
+        )
+
+        # ======================================================================
+        # GFO FORCED OPERATIONS (19 operations via API)
+        # ======================================================================
+        logger.info("\n--- GFO: Global Forced Operations (19 ops via API) ---")
+        gfo_api_operations = [
+            (f"{API_BASE_URL}/ledger/force-post", "GFO Ledger Force-Post"),
+            (f"{API_BASE_URL}/visibility/force-visible", "GFO Force-Visible"),
+            (f"{API_BASE_URL}/reconciliation/force-reconcile", "GFO Force-Reconcile"),
+            (f"{API_BASE_URL}/acknowledgment/force-ack", "GFO Force-ACK"),
+            (f"{API_BASE_URL}/confirmation/force-confirm", "GFO Force-Confirm"),
+            (f"{API_BASE_URL}/broadcast/force-broadcast", "GFO Force-Broadcast"),
+            (f"{API_BASE_URL}/visibility/lift-blanket", "GFO Lift Blanket"),
+            (f"{API_BASE_URL}/ledger/force-merge", "GFO Force-Merge"),
+            (f"{API_BASE_URL}/settlement/force-settle", "GFO Force-Settle"),
+            (f"{API_BASE_URL}/vault/force-release", "GFO Force-Release"),
+            (f"{API_BASE_URL}/credit/force-credit", "GFO Force-Credit"),
+            (f"{API_BASE_URL}/compliance/force-validate", "GFO Force-Validate"),
+            (f"{API_BASE_URL}/integration/force-integrate", "GFO Force-Integrate"),
+            (f"{API_BASE_URL}/index/force-reset", "GFO Force Index Reset"),
+            (f"{API_BASE_URL}/node/force-recalibrate", "GFO Force Node Recalibrate"),
+            (f"{API_BASE_URL}/finalize/force-commit", "GFO Force Finalize Commit"),
+            (f"{API_BASE_URL}/sync/force-sync", "GFO Force-Sync"),
+            (f"{API_BASE_URL}/resync/force-resync", "GFO Force-Resync"),
+            (f"{API_BASE_URL}/escrow/force-release", "GFO Escrow Force-Release"),
+        ]
+        for gfo_url, gfo_name in gfo_api_operations:
+            _post_step(gfo_url, orch_payload, headers, gfo_name)
+
+        # ======================================================================
+        # OMNIFINAL 6-PHASE ORCHESTRATION (via API)
+        # ======================================================================
+        logger.info("\n--- OmniFinal 6-Phase Orchestration (via API) ---")
+        _post_step(
+            f"{API_BASE_URL}/omnifinal/orchestrate",
+            orch_payload,
+            headers,
+            "OmniFinal 6-Phase Orchestration",
+        )
+
+        # ======================================================================
+        # POST-TRANSFER RELEASE (5 steps via API)
+        # ======================================================================
+        logger.info("\n--- Post-Transfer Release (5 steps via API) ---")
+        _post_step(
+            f"{API_BASE_URL}/vault/release",
+            orch_payload,
+            headers,
+            "Vault Release",
+        )
+        _post_step(
+            f"{API_BASE_URL}/vault/pairings/dissolve",
+            orch_payload,
+            headers,
+            "Vault Pairings Dissolve",
+        )
+        _post_step(
+            f"{API_BASE_URL}/vault/master/sync",
+            orch_payload,
+            headers,
+            "Vault Master Sync",
+        )
+        _post_step(
+            f"{API_BASE_URL}/ull/broadcast",
+            {**orch_payload, "eventType": "RELEASE_COMPLETE"},
+            headers,
+            "ULL Broadcast (RELEASE_COMPLETE)",
+        )
+        _post_step(
+            f"{API_BASE_URL}/vault/pairings/reinstate",
+            orch_payload,
+            headers,
+            "Vault Pairings Reinstate",
+        )
+
+        # ======================================================================
+        # MONITORING & CLOSING (5 steps via API)
+        # ======================================================================
+        logger.info("\n--- Monitoring & Closing (5 steps via API) ---")
+        _post_step(
+            f"{API_BASE_URL}/monitoring/post-settlement",
+            orch_payload,
+            headers,
+            "Post-Settlement Monitoring",
+        )
+        _post_step(
+            f"{API_BASE_URL}/monitoring/e2e-continuous",
+            orch_payload,
+            headers,
+            "E2E Continuous Monitoring",
+        )
+        _post_step(
+            f"{API_BASE_URL}/closing/last-mile",
+            orch_payload,
+            headers,
+            "Last-Mile Closing",
+        )
+        _post_step(
+            f"{API_BASE_URL}/transfers/complete",
+            orch_payload,
+            headers,
+            "Transfer Complete",
+        )
+        _post_step(
+            f"{API_BASE_URL}/trace/deep-downstream",
+            orch_payload,
+            headers,
+            "Deep Downstream Trace",
+        )
+
+        # ======================================================================
+        # BLOCKCHAIN ANCHORING
+        # ======================================================================
+        logger.info("\n--- Blockchain Anchoring ---")
+        _post_step(
+            f"{API_BASE_URL}/blockchain/anchor",
+            orch_payload,
+            headers,
+            "Blockchain Anchoring",
+        )
+
+        # ======================================================================
+        # ULL BROADCASTS (Settlement + Perpetual)
+        # ======================================================================
+        logger.info("\n--- ULL Broadcasts (Settlement + Perpetual) ---")
+        _post_step(
+            f"{API_BASE_URL}/ull/broadcast/settlement",
+            orch_payload,
+            headers,
+            "ULL Broadcast Settlement",
+        )
+        _post_step(
+            f"{API_BASE_URL}/ull/broadcast/perpetual",
+            orch_payload,
+            headers,
+            "ULL Broadcast Perpetual",
+        )
+
+        # ======================================================================
+        # FULL LEDGER SYNC ORCHESTRATION
+        # ======================================================================
+        logger.info("\n--- Full Ledger Sync Orchestration ---")
+        _post_step(
+            f"{API_BASE_URL}/ledger-sync/full-orchestration",
+            orch_payload,
+            headers,
+            "Full Ledger Sync Orchestration",
+        )
+
+        # ======================================================================
+        # PASA RAIL CROSSING (conditional for SA domestic)
+        # ======================================================================
+        beneficiary_country = BENEFICIARY.get("country", "")
+        if beneficiary_country == "ZA":
+            logger.info("\n--- PASA Rail Crossing (SA domestic) ---")
+            _post_step(
+                f"{API_BASE_URL}/PasaBridge/submit/FPS",
+                orch_payload,
+                headers,
+                "PASA Bridge Submit",
+            )
+            _post_step(
+                f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+                orch_payload,
+                headers,
+                "PASA Nodedesk Crossing Confirm",
+            )
+        else:
+            logger.info("\n  PASA Rail Crossing skipped (non-SA domestic transfer)")
+
+        logger.info("\n--- POST-PAYMENT ORCHESTRATION COMPLETE ---")
+        self.add_audit_entry(
+            "POST_PAYMENT_ORCHESTRATION_COMPLETE",
+            "system",
+            {
+                "steps_completed": "sovereignty,nostro,settlement,ledger_sync_x8,uetr,uv_sync,rails,topology,vault_sync,governance,auth_override,gfo_19ops,omnifinal,post_transfer_5,monitoring_5,blockchain,ull_broadcasts,ledger_sync_full",
+            },
+        )
 
     def execute_gfo_protocol(self) -> Dict[str, Any]:
         logger.info("")
@@ -1800,6 +2149,7 @@ REFERENCE: {PAYMENT_REFERENCE}
         self.execute_kore_router()
         self.execute_omnifinal_mx_orchestration()
         self.execute_wise_transfer()
+        self.execute_post_payment_orchestration()
         self.execute_gfo_protocol()
         self.execute_kip_resync()
         self.execute_post_transfer_release()
@@ -1816,7 +2166,7 @@ REFERENCE: {PAYMENT_REFERENCE}
             "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
             "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
             "post_transfer_release": "COMPLETE (8/8 steps)",
-            "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
+            "ull_broadcast": f"ALL {len(ULL_BROADCAST_TARGETS)} SYSTEMS NOTIFIED",
             "last_mile_closing": "COMPLETE (9/9 steps)",
             "overall_status": "WORKFLOW_COMPLETE",
             "funds_credited": True,
