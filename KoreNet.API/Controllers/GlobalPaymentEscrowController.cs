@@ -18,14 +18,14 @@ namespace KoreNet.API.Controllers
     [Route("api/global-payment-escrow")]
     public partial class GlobalPaymentEscrowController : ControllerBase
     {
-        private readonly IGlobalPaymentEscrowOrchestrator? _orchestrator;
+        private readonly IGlobalPaymentEscrowOrchestrator _orchestrator;
         private readonly ILogger<GlobalPaymentEscrowController> _logger;
         private readonly IAuditTrail _auditTrail;
 
         public GlobalPaymentEscrowController(
+            IGlobalPaymentEscrowOrchestrator orchestrator,
             ILogger<GlobalPaymentEscrowController> logger,
-            IAuditTrail auditTrail,
-            IGlobalPaymentEscrowOrchestrator? orchestrator = null)
+            IAuditTrail auditTrail)
         {
             _orchestrator = orchestrator;
             _logger = logger;
@@ -67,9 +67,6 @@ namespace KoreNet.API.Controllers
                     IsProduction = true
                 };
 
-                if (_orchestrator == null)
-                    return StatusCode(503, new { error = "Orchestrator unavailable", operationId });
-
                 var result = await _orchestrator.ProcessPaymentWithEscrowAsync(serviceRequest, ct);
                 return Ok(result);
             }
@@ -97,9 +94,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("API: Executing auto-configured global payment escrow");
                 var operationId = $"GPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-
-                if (_orchestrator == null)
-                    return StatusCode(503, new { error = "Orchestrator unavailable", operationId });
 
                 var request = new GlobalPaymentRequest
                 {
@@ -139,11 +133,6 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("GLOBAL_PAYMENT_ESCROW: Verifying escrow {EscrowId}", escrowId);
-
-                if (_orchestrator == null)
-                    return StatusCode(503, new { error = "Orchestrator unavailable", escrowId });
-
                 var result = await _orchestrator.VerifyPaymentEscrowAsync(escrowId, ct);
                 return Ok(result);
             }
@@ -174,9 +163,6 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (_orchestrator == null)
-                    return StatusCode(503, new { error = "Orchestrator unavailable" });
-
                 var result = await _orchestrator.BroadcastPaymentToULLAsync(request.PaymentId, request.EscrowId, ct);
                 return Ok(result);
             }
