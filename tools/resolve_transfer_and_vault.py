@@ -1,47 +1,38 @@
 #!/usr/bin/env python3
-import os
-import sys
-import json
 import argparse
 import glob
+import json
+import os
 import re
-from typing import Any, Dict, Optional, List
-import requests
-from requests.exceptions import RequestException
+import sys
+from typing import Any, Dict, List, Optional
 
-API_BASE = (
-    os.environ.get("KORE_VAULT_ENDPOINT")
-    or os.environ.get("KORENET_API_BASE")
-    or "https://api.korenet.cloud"
-)
-# Prefer KORE_API_KEY when present
-TOKEN = (
-    os.environ.get("KORE_API_KEY")
-    or os.environ.get("KORENET_PROD_TOKEN")
-    or os.environ.get("JWT_BEARER")
-)
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
 
 
 def headers():
-    h = {"Content-Type": "application/json"}
-    if TOKEN:
-        h["Authorization"] = f"Bearer {TOKEN}"
-    return h
+    return {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {TOKEN}",
+    }
 
 
 def try_get(path: str, params: Optional[dict] = None):
-    try:
-        r = requests.get(
-            f"{API_BASE}{path}", headers=headers(), params=params or {}, timeout=60
-        )
-        if r.status_code == 404:
-            return None, 404, "not_found"
-        r.raise_for_status()
-        if "application/json" in r.headers.get("content-type", "").lower():
-            return r.json(), r.status_code, "ok"
-        return r.text, r.status_code, "ok"
-    except RequestException as e:
-        return {"error": str(e)}, 0, "error"
+    r = requests.get(
+        f"{API_BASE}{path}",
+        headers=headers(),
+        params=params or {},
+        timeout=15,
+    )
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"GET {path} failed: {r.status_code} {r.text[:500]}")
+    ct = r.headers.get("content-type", "").lower()
+    if "application/json" in ct:
+        return r.json(), r.status_code, "ok"
+    return r.text, r.status_code, "ok"
 
 
 def api_lookup_transfer_by_koreid(kore_id: str) -> Optional[Dict[str, Any]]:
@@ -73,11 +64,11 @@ def api_list_vaults() -> List[Dict[str, Any]]:
         data, code, status = try_get(ep)
         if status == "ok" and isinstance(data, list):
             return data
-    return []
+    raise RuntimeError("Failed to list vaults from any endpoint")
 
 
 def find_equity_uganda_vault_id(
-    candidates: Optional[List[Dict[str, Any]]] = None
+    candidates: Optional[List[Dict[str, Any]]] = None,
 ) -> Optional[str]:
     items = candidates or api_list_vaults()
     for v in items:
@@ -94,31 +85,27 @@ def find_equity_uganda_vault_id(
             if "investec" in low and "treasury" in low:
                 return vid
     for p in glob.glob("equity_uganda_*vault*_documentation_*.json"):
-        try:
-            with open(p, "r") as f:
-                j = json.load(f)
-            for k in j.keys():
-                if "vault" in k and isinstance(j[k], dict):
-                    cand = j[k].get("vault_id") or j[k].get("vaultId")
-                    if cand:
-                        return cand
-        except Exception:
-            pass
+        with open(p, "r") as f:
+            j = json.load(f)
+        for k in j.keys():
+            if "vault" in k and isinstance(j[k], dict):
+                cand = j[k].get("vault_id") or j[k].get("vaultId")
+                if cand:
+                    return cand
     return None
 
 
-def scan_tmp_for_transfer(basis: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def scan_tmp_for_transfer(
+    basis: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
     paths = sorted(glob.glob("/tmp/transfer_*.json"), reverse=True)
     pat = basis or ""
     for p in paths:
-        try:
-            with open(p, "r") as f:
-                j = json.load(f)
-            s = json.dumps(j)
-            if not pat or pat in s:
-                return j
-        except Exception:
-            continue
+        with open(p, "r") as f:
+            j = json.load(f)
+        s = json.dumps(j)
+        if not pat or pat in s:
+            return j
     return None
 
 
@@ -185,7 +172,7 @@ def main():
     vid = find_equity_uganda_vault_id(vaults)
     result["vaultId"] = vid
 
-    if args.print:
+    if getattr(args, "print"):
         print((result.get("transferId") or "") + "," + (result.get("vaultId") or ""))
         return
 
