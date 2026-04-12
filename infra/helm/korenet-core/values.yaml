@@ -761,7 +761,7 @@ rabbitmq:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podSecurityContext:
   fsGroup: 1000
