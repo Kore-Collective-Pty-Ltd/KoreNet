@@ -291,8 +291,8 @@ namespace KoreCardOrchestrator.Module.Services
                 CardLast4 = card.LastFourDigits ?? "",
                 IsActive = card.Status == "ACTIVE",
                 IsLocked = card.BlockedAt.HasValue,
-                Balance = 0,
-                AvailableBalance = 0,
+                Balance = card.Balance,
+                AvailableBalance = card.AvailableBalance,
                 Currency = card.Currency ?? "ZAR",
                 VaultId = card.VaultId,
                 IsPrimaryFunding = pairing != null,
@@ -305,12 +305,12 @@ namespace KoreCardOrchestrator.Module.Services
                 FeaturesEnabled = new CardFeaturesStatus
                 {
                     ThreeDSecure = card.ThreeDSecureEnabled,
-                    Contactless = true,
-                    OnlineTransactions = true,
-                    InternationalTransactions = true,
-                    AtmWithdrawals = true,
-                    LedgerSync = true,
-                    BalanceSync = true
+                    Contactless = card.ContactlessEnabled,
+                    OnlineTransactions = card.OnlineTransactionsEnabled,
+                    InternationalTransactions = card.InternationalTransactionsEnabled,
+                    AtmWithdrawals = card.AtmWithdrawalsEnabled,
+                    LedgerSync = card.LedgerSyncEnabled,
+                    BalanceSync = card.BalanceSyncEnabled
                 },
                 RecentTransactionCount = recentTransactions.Count,
                 LastTransactionAt = recentTransactions.FirstOrDefault()?.CreatedAt
@@ -549,9 +549,14 @@ namespace KoreCardOrchestrator.Module.Services
                 {
                     // Update existing card to point to new vault
                     existingCard.VaultId = request.VaultId;
+                    existingCard.IsPrimaryFunding = true;
                     existingCard.Status = "ACTIVE";
                     existingCard.BlockedAt = null;
+                    existingCard.AutoTopupEnabled = request.NoLimitTopUp || request.AutoTopUpEnabled;
+                    existingCard.AutoTopupThreshold = request.AutoTopUpThreshold ?? 0;
+                    existingCard.AutoTopupAmount = request.AutoTopUpAmount ?? 0;
                     existingCard.UpdatedAt = DateTime.UtcNow;
+                    existingCard.AuditTrail += $"\nRe-paired with vault {request.VaultId} via production workflow {result.OrchestrationId}";
                     cardId = existingCard.Id;
                 }
                 else
@@ -566,12 +571,27 @@ namespace KoreCardOrchestrator.Module.Services
                         CardType = "DEBIT",
                         VaultId = request.VaultId,
                         CardholderName = request.HolderKoreId,
+                        HolderKoreId = request.HolderKoreId,
                         Status = "ACTIVE",
                         Currency = request.Currency,
                         IsVirtual = false,
+                        IsPrimaryFunding = true,
+                        Balance = 0,
+                        AvailableBalance = 0,
+                        PendingBalance = 0,
+                        AutoTopupEnabled = request.NoLimitTopUp || request.AutoTopUpEnabled,
+                        AutoTopupThreshold = request.AutoTopUpThreshold ?? 0,
+                        AutoTopupAmount = request.AutoTopUpAmount ?? 0,
                         ThreeDSecureEnabled = true,
+                        ContactlessEnabled = true,
+                        OnlineTransactionsEnabled = true,
+                        InternationalTransactionsEnabled = true,
+                        AtmWithdrawalsEnabled = true,
+                        LedgerSyncEnabled = true,
+                        BalanceSyncEnabled = true,
                         CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
+                        UpdatedAt = DateTime.UtcNow,
+                        AuditTrail = $"Card paired with vault {request.VaultId} via production workflow {result.OrchestrationId}"
                     };
 
                     _dbContext.CardRecords.Add(cardRecord);
@@ -713,7 +733,13 @@ namespace KoreCardOrchestrator.Module.Services
                 if (card == null)
                     throw new InvalidOperationException($"Card {result.CardId} not found after pairing");
 
-                // Enable card features and set production status
+                // Enable all card features for production
+                card.ContactlessEnabled = true;
+                card.OnlineTransactionsEnabled = true;
+                card.InternationalTransactionsEnabled = true;
+                card.AtmWithdrawalsEnabled = true;
+                card.LedgerSyncEnabled = true;
+                card.BalanceSyncEnabled = true;
                 card.ThreeDSecureEnabled = true;
                 card.Status = "ACTIVE";
                 card.BlockedAt = null;
@@ -855,7 +881,9 @@ namespace KoreCardOrchestrator.Module.Services
                 var anchorData = $"{transactionId}:{settlementId}:{request.LoadAmount}:{request.Currency}:{DateTime.UtcNow:O}";
                 transaction.BlockchainAnchorHash = await _encryption.GenerateHashAsync(anchorData);
 
-                // Mark card as updated (balance is tracked via transactions, not on the card record)
+                // Update card balance and timestamp
+                card.Balance += (double)request.LoadAmount;
+                card.AvailableBalance += (double)request.LoadAmount;
                 card.UpdatedAt = DateTime.UtcNow;
 
                 _dbContext.CardTransactions.Add(transaction);
