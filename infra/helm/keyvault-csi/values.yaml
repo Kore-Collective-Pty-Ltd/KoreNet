@@ -52,12 +52,12 @@ secrets:
       objectAlias: "OKX_SECRET_KEY"
 
   tlsCertificates:
-    - objectName: "korenetcloud"
+    - objectName: "wildcardcloudcert"
       objectType: "secret"
-      objectAlias: "korenetcloud"
-    - objectName: "korenetvip"
+      objectAlias: "wildcardcloudcert"
+    - objectName: "wildcardvipcert"
       objectType: "secret"
-      objectAlias: "korenetvip"
+      objectAlias: "wildcardvipcert"
 
 secretProviderClass:
   name: "azure-keyvault-secrets"
@@ -66,4 +66,4 @@ secretProviderClass:
 syncSecrets:
   enabled: true
   secretName: "korenet-keyvault-secrets"
-  tlsSecretName: "korenetcloud"
+  tlsSecretName: "wildcardcloudcert"
