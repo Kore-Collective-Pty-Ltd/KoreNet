@@ -7,6 +7,7 @@
     "total_bills": 1,
     "isin": "ZAKN4TBILL71",
     "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
     "issue_date": "2026-03-25",
     "maturity_date": "2036-03-24"
   },
