@@ -684,7 +684,7 @@ class StandardBankTreasuryToQuantumQuantityLesotho:
         """Execute a real POST API call with idempotency key. Raises RuntimeError on failure."""
         url = f"{API_BASE_URL}/api/v1/{endpoint}"
         headers = get_lick_auth_headers_all_variants(
-            json.dumps(payload, default=str), SOURCE_ACCOUNT["vaultId"]
+            json.dumps(payload, default=str)
         )
         headers["X-Idempotency-Key"] = str(uuid.uuid4())
         resp = requests.post(url, json=payload, headers=headers, timeout=15)
@@ -2022,7 +2022,7 @@ def main():
         print("\n" + "=" * 100)
         print("TRANSFER FAILED")
         print("=" * 100)
-        print(f"Error: {result['error']}")
+        print(f"Error: {result.get('error', 'Unknown error')}")
         print("=" * 100)
 
     return result
