@@ -200,8 +200,9 @@ public class LiquidityCardService : ILiquidityCardService
     {
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new FundingResult(false, null, 0, "FAILED", null, "Card not found");
-        // AutoTopupEnabled/Threshold/Amount are [NotMapped] on CardRecord;
-        // auto-fund config is stored via FundingSourceConfig, just update the card timestamp
+        card.AutoTopupEnabled = request.IsEnabled;
+        card.AutoTopupThreshold = (double)request.Threshold;
+        card.AutoTopupAmount = (double)request.FundAmount;
         card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return new FundingResult(true, _koreIdService.GenerateSpecialKoreId("AFD", "AUTO"), request.FundAmount, "CONFIGURED", DateTime.UtcNow, null);
@@ -273,7 +274,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return false;
         card.DailyLimit = (double)limits.DailyLimit;
-        // WeeklyLimit is no longer a DB column; only DailyLimit and MonthlyLimit are mapped
+        card.WeeklyLimit = (double)limits.WeeklyLimit;
         card.MonthlyLimit = (double)limits.MonthlyLimit;
         card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
@@ -285,8 +286,9 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == cardId);
         if (card == null) return new SpendingLimits(0, 0, 0, 0, 0);
         var daily = (decimal)(card.DailyLimit ?? 0);
+        var weekly = (decimal)(card.WeeklyLimit ?? 0);
         var monthly = (decimal)(card.MonthlyLimit ?? 0);
-        return new SpendingLimits(daily, 0, monthly, daily, daily);
+        return new SpendingLimits(daily, weekly, monthly, daily, daily);
     }
 
     public async Task<bool> SetMerchantRestrictionsAsync(string cardId, MerchantRestrictions restrictions)
