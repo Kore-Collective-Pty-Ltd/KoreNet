@@ -17,15 +17,8 @@ import os
 import logging
 from datetime import datetime, timezone
 
-try:
-    import requests
-except ImportError:
-    raise RuntimeError("requests library required: pip install requests")
-
-try:
-    import jwt as pyjwt
-except ImportError:
-    raise RuntimeError("PyJWT library required: pip install PyJWT")
+import requests
+import jwt as pyjwt
 
 # ── Configuration ──────────────────────────────────────────────────────────
 API_BASE_URL = "https://api.korenet.cloud/api"
