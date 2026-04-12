@@ -58,7 +58,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         {
             var canConnect = await _dbContext.Database.CanConnectAsync();
             var totalTokens = await _dbContext.CardRecords.CountAsync();
-            var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+            var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
             return new HealthCheckResult(canConnect, "7.7.7", DateTime.UtcNow, totalTokens, activeTokens, "AES-256-GCM");
         }
         catch
@@ -357,7 +357,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         _logger.LogInformation("PRODUCTION: Generating compliance report");
         var reportId = $"CRP-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var totalTokens = await _dbContext.CardRecords.CountAsync();
-        var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         await _auditTrail.LogAsync("ComplianceReport.Generated", new { reportId, totalTokens, activeTokens, timestamp = DateTime.UtcNow });
         return new ComplianceReport(reportId, Array.Empty<byte>(), request.Format, DateTime.UtcNow, totalTokens, activeTokens);
     }
@@ -380,7 +380,7 @@ public class CardTokenVaultService : ICardTokenVaultService
     {
         _logger.LogInformation("PRODUCTION: Rotating encryption key {KeyId}", keyId);
         var newKeyId = _koreIdService.GenerateSpecialKoreId("KEY", "RKEY");
-        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         await _auditTrail.LogAsync("EncryptionKey.Rotated", new { oldKeyId = keyId, newKeyId, affectedTokens = tokenCount, timestamp = DateTime.UtcNow });
         return new KeyRotationResult(true, newKeyId, DateTime.UtcNow, tokenCount, null);
     }
@@ -388,7 +388,7 @@ public class CardTokenVaultService : ICardTokenVaultService
     public async Task<IEnumerable<EncryptionKeyInfo>> GetActiveKeysAsync()
     {
         _logger.LogInformation("PRODUCTION: Getting active encryption keys");
-        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         var key = new EncryptionKeyInfo("KEY-PRIMARY", "AES-256-GCM", "ACTIVE", DateTime.UtcNow.AddYears(-1), DateTime.UtcNow.AddYears(1), tokenCount);
         return new[] { key };
     }

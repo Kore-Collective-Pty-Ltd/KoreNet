@@ -180,7 +180,7 @@ namespace KoreNet.API.Handlers
             if (cardRecord != null)
             {
                 var pairing = await _dbContext.CardVaultPairings
-                    .FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+                    .FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
 
                 var provider = "TymeBank"; // Default
                 if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
@@ -542,7 +542,7 @@ namespace KoreNet.API.Handlers
                 var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
                 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardLast4 == last4 && c.CardNetwork == "TymeBank");
+                    .FirstOrDefaultAsync(c => c.LastFourDigits == last4 && c.CardBrand == "TymeBank");
 
                 if (cardRecord == null)
                 {
@@ -599,7 +599,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardLast4 == last4Digits && c.CardNetwork == "TymeBank");
+                    .FirstOrDefaultAsync(c => c.LastFourDigits == last4Digits && c.CardBrand == "TymeBank");
 
                 await _auditTrail.LogAsync("MorrisonFindTymeCardByPan", new
                 {
