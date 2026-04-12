@@ -240,8 +240,6 @@ class GlobalTransactionDiscovery:
         except Exception as e:
             return {"status_code": 500, "error": str(e), "success": False}
 
-            raise RuntimeError(f"Operation failed: {e}") from e
-
     def discover_from_api(self) -> List[TransactionDescriptor]:
         """Discover transactions from KoreNet API endpoints"""
         logger.info("Discovering transactions from KoreNet APIs...")
@@ -343,8 +341,6 @@ class GlobalTransactionDiscovery:
                                             self.seen_ids.add(tx.id)
                         except Exception:
                             pass
-
-                            raise RuntimeError(f"Operation failed: {e}") from e
         logger.info(f"   Found {len(transactions)} transactions from files")
         return transactions
 
@@ -432,8 +428,6 @@ class GlobalTransactionDiscovery:
         except Exception as e:
             logger.warning(f"Failed to normalize payment: {e}")
             return None
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def discover_all(self) -> List[TransactionDescriptor]:
         """Discover ALL transactions from all sources"""
@@ -523,8 +517,6 @@ class SimulationMigrator:
                 tx.raw["promotion_response"] = response.json() if response.text else {}
         except Exception as e:
             logger.info(f"   Promotion API not available, using local migration: {e}")
-
-            raise RuntimeError(f"Operation failed: {e}") from e
         tx.raw["migrated_at"] = datetime.now(timezone.utc).isoformat()
         tx.raw["original_simulation"] = True
 
@@ -583,8 +575,6 @@ class GlobalForcedOperationsOrchestrator:
             except Exception:
                 self.idempotency_state = {}
 
-                raise RuntimeError(f"Operation failed: {e}") from e
-
     def _save_idempotency_state(self):
         """Save idempotency state to file"""
         with open(self.idempotency_file, "w") as f:
@@ -637,8 +627,6 @@ class GlobalForcedOperationsOrchestrator:
                     self.hmac_key_bytes = base64.b64decode(lick_secret)
                 except Exception:
                     self.hmac_key_bytes = lick_secret.encode("utf-8")
-
-                    raise RuntimeError(f"Operation failed: {e}") from e
                 # Fetch JWT secret and generate token
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
@@ -656,8 +644,6 @@ class GlobalForcedOperationsOrchestrator:
                     f"KORE-LICK-{self.session_id}".encode()
                 ).digest()
                 logger.info("Using fallback credentials")
-
-                raise RuntimeError(f"Operation failed: {e}") from e
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with all permissions"""
@@ -692,8 +678,6 @@ class GlobalForcedOperationsOrchestrator:
             logger.error(f"Failed to generate JWT token: {e}")
             return self._generate_fallback_jwt()
 
-            raise RuntimeError(f"Operation failed: {e}") from e
-
     def _generate_fallback_jwt(self) -> str:
         """Generate fallback JWT token"""
         try:
@@ -711,8 +695,6 @@ class GlobalForcedOperationsOrchestrator:
             return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
         except Exception:
             return f"fallback-jwt-{self.session_id}"
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def _setup_pdf_styles(self):
         """Setup PDF styles"""
@@ -813,8 +795,6 @@ class GlobalForcedOperationsOrchestrator:
             }
         except Exception as e:
             return {"status_code": 500, "error": str(e), "success": False}
-
-            raise RuntimeError(f"Operation failed: {e}") from e
 
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation"""
@@ -1334,7 +1314,6 @@ class GlobalForcedOperationsOrchestrator:
                                 "error": str(e),
                             }
                         )
-                        raise RuntimeError(f"Operation failed: {e}") from e
         else:
             # Sequential execution
             for tx in transactions:
@@ -1350,8 +1329,6 @@ class GlobalForcedOperationsOrchestrator:
                             "error": str(e),
                         }
                     )
-
-                    raise RuntimeError(f"Operation failed: {e}") from e
         # Generate summary
         summary = {
             "session_id": self.session_id,
