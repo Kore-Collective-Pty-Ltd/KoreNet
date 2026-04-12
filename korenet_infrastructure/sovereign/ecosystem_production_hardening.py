@@ -39,32 +39,9 @@ def _seal(data: str) -> str:
 # EventBus Payment Error Routing
 # ---------------------------------------------------------------------------
 
-PAYMENT_ERROR_CATEGORIES = [
-    "SETTLEMENT_FAILURE",
-    "RAIL_TIMEOUT",
-    "BIC_VALIDATION_ERROR",
-    "NOSTRO_MISMATCH",
-    "INSUFFICIENT_FUNDS",
-    "SANCTIONS_BLOCK",
-    "AML_FLAG",
-    "UETR_DUPLICATE",
-    "CORRIDOR_UNAVAILABLE",
-    "FX_RATE_EXPIRED",
-    "ESCROW_RELEASE_FAILED",
-    "LEDGER_INCONSISTENCY",
-    "VAULT_LOCK_VIOLATION",
-    "NCD_MATURITY_ERROR",
-    "CLEARING_HOUSE_REJECTION",
-    "RTGS_TIMEOUT",
-    "PAYSHAP_DECLINE",
-    "ACH_RETURN",
-    "FEDWIRE_REJECT",
-    "SWIFT_NACK",
-    "CREDIT_LINE_EXCEEDED",
-    "TREASURY_SEAL_BROKEN",
-    "HYDRATION_INCOMPLETE",
-    "TOPOLOGY_DRIFT",
-]
+from korenet_infrastructure.services.error_event_bus import (
+    PAYMENT_ERROR_CATEGORIES,
+)
 
 TEAMS_ERROR_CHANNELS = {
     "payment-errors": "Payment Errors Queue — all payment failures route here",
@@ -733,13 +710,13 @@ class EcosystemProductionHardening:
         sender_bic: str = "",
         receiver_bic: str = "",
     ) -> PaymentErrorEvent:
-        """Route a payment error to EventBus topics and Teams channels.
+        """Determine routing for a payment error and record it.
 
-        Every payment error is:
-        1. Logged (structured logging)
-        2. Sent to EventBus topics (based on error category routing)
-        3. Sent to Teams payment-errors channel
-        Never silently swallowed.
+        Resolves the correct EventBus topics and Teams channel based on
+        the error category, creates a sealed ``PaymentErrorEvent``, and
+        logs it.  The caller is responsible for actually publishing the
+        event to EventBus (via ``publish_payment_error``) and Teams
+        (via ``route_payment_error_to_teams``).
         """
         topics = self.eventbus_routes.get(category, ["korenet-payment-errors"])
         teams_channel = "payment-errors"
