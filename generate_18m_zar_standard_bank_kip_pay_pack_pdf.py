@@ -18,6 +18,8 @@ Version: 7.7.7
 """
 
 import hashlib
+import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -155,15 +157,31 @@ def draw_standard_bank_logo(c, x, y, width=220, height=50):
     c.rect(x + width - 8, y - height, 8, height, fill=1, stroke=0)
 
 
+# Track temp files for cleanup after PDF generation
+_temp_files = []
+
+
 def generate_qr_code_image(data):
     """Generate a QR code image and return the file path."""
+    fd, tmp_path = tempfile.mkstemp(suffix=".png", prefix="qr_")
+    os.close(fd)
     qr = qrcode.QRCode(version=1, box_size=4, border=2)
     qr.add_data(data)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
-    tmp_path = f"/tmp/qr_{hashlib.md5(data.encode()).hexdigest()[:8]}.png"
     img.save(tmp_path)
+    _temp_files.append(tmp_path)
     return tmp_path
+
+
+def cleanup_temp_files():
+    """Remove temporary QR code image files."""
+    for path in _temp_files:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    _temp_files.clear()
 
 
 def compute_document_hash():
@@ -484,7 +502,10 @@ def generate_kip_pay_pack_pdf(output_dir):
 
     draw_page_footer(c, margin, width, height)
 
-    c.save()
+    try:
+        c.save()
+    finally:
+        cleanup_temp_files()
     return filename
 
 
