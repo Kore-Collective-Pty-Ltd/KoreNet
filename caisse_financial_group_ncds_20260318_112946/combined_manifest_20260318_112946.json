@@ -456,7 +456,6 @@
   "custodial_depository": {
     "custodian": "Caisse Assiniboine Credit Union",
     "custodian_swift": "CASNCA22XXX",
-    "custodian_lei": "549300CACU2026MAR18",
     "custodian_address": "200 Main Street, Winnipeg, Manitoba R3C 1A8, Canada",
     "custodian_jurisdiction": "Canada",
     "custodian_regulator": "Credit Union Deposit Guarantee Corporation of Manitoba (CUDGC)",
