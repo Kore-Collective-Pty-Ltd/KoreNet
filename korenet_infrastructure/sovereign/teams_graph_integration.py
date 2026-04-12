@@ -517,10 +517,10 @@ class TeamsGraphIntegration:
             logger.error(
                 "Failed to route Teams command to EventBus topic %s: %s",
                 target_topic,
-                bus_result.get("error", "unknown"),
+                bus_result.get("reason", "unknown"),
             )
             msg_record["routed_to_eventbus"] = False
-            msg_record["eventbus_error"] = bus_result.get("error", "unknown")
+            msg_record["eventbus_error"] = bus_result.get("reason", "unknown")
 
         return {"status": "COMMAND_RECEIVED", "command": msg_record}
 
