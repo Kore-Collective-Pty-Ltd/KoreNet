@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute 1000 USDC transfer to Ethereum address 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
-Using Ethereum Validator Service
+Execute 5000 USDT transfers to Tron wallet and OVEX ERC20 address
+Dual transfer: TRC20 to TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg + ERC20 to OVEX
 
 NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
@@ -364,21 +364,21 @@ def main() -> int:
 
     headers = get_authenticated_headers({"action": "5000_usdt_transfers"})
 
-    # --- UV Enforcement ---
-    print("\n[UV] Enforcing Universal Visibility...")
-    uv_result = post(
-        "UV enforcement",
-        f"{API_BASE_URL}/uv/enforce",
-        {
-            "transferId": str(uuid.uuid4()),
-            "amount": TRANSFER_AMOUNT * 2,
-            "currency": CURRENCY,
-        },
-        headers,
-    )
-    print(f"  UV Status: {uv_result['status']}")
-
     try:
+        # --- UV Enforcement ---
+        print("\n[UV] Enforcing Universal Visibility...")
+        uv_result = post(
+            "UV enforcement",
+            f"{API_BASE_URL}/uv/enforce",
+            {
+                "transferId": str(uuid.uuid4()),
+                "amount": TRANSFER_AMOUNT * 2,
+                "currency": CURRENCY,
+            },
+            headers,
+        )
+        print(f"  UV Status: {uv_result['status']}")
+
         tron_result = execute_tron_transfer(headers)
         ovex_result = execute_ovex_transfer(headers)
 
