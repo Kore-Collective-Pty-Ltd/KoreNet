@@ -895,7 +895,7 @@ class ULLBroadcastService:
             "blockNumber": anchor.block_number,
         }
         response = requests.post(
-            f"{self.base_url}/api/v1/ull/broadcast",
+            f"{self.base_url}/ull/broadcast",
             json=payload,
             headers=headers,
             timeout=self.timeout,
@@ -1562,8 +1562,6 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info(f"Orchestrator:  GoLive")
     logger.info("=" * 100)
 
-    errors: List[str] = []
-
     # --- Generate identifiers ---
     kore_id = generate_kore_id()
     uetr = generate_uetr()
@@ -1709,7 +1707,6 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Idempotency-Key": str(uuid.uuid4()),
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-Krpt-Route": "ach-debit-50k-wf-media-law-group-iolta",
         "X-KoreID": kore_id,
@@ -1776,6 +1773,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 7: ULL Broadcast ---
     logger.info("\n--- STEP 7: ULL Broadcast ---")
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
     ull_broadcast = ull_service.broadcast_payment(esc_anchor, transaction_id, headers)
     logger.info(f"  ULL RID: {ull_broadcast.ull_rid}")
     for target, status in ull_broadcast.broadcast_status.items():
@@ -1790,6 +1788,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 9: GoLive Orchestrator Execution ---
     logger.info("\n--- STEP 9: GoLive Orchestrator Execution ---")
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
     golive_result = golive_service.orchestrate_payment(transfer_payload, headers)
     logger.info(f"  GoLive Status:     {golive_result['status']}")
     logger.info(f"  Autonomy State:    {golive_result['autonomy_state']}")
@@ -1800,6 +1799,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     # --- Step 10: Execute ACH Debit via Production API ---
     logger.info("\n--- STEP 10: Execute ACH Debit via Production API ---")
     url = f"{API_BASE_URL}/transfer/ach-debit"
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
     response = requests.post(url, json=transfer_payload, headers=headers, timeout=10)
     if response.status_code in [200, 201, 202]:
         result = response.json()
@@ -1965,14 +1965,10 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info(f"Output Dir:      {out_dir}")
     logger.info(f"TXT Docs:        {len(txt_files)} files generated")
     logger.info(f"KIP Pack:        {kip_pack_path}")
-    if errors:
-        logger.warning(f"Errors encountered: {len(errors)}")
-        for err in errors:
-            logger.warning(f"  - {err}")
     logger.info("=" * 100)
 
     return ACHDebitPaymentResult(
-        success=len(errors) == 0,
+        success=True,
         transaction_id=transaction_id,
         kore_id=kore_id,
         uetr=uetr,
@@ -1996,7 +1992,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         golive_orchestration=golive_result,
         bank_pop_documents=bank_pop_documents,
         kip_pack_path=kip_pack_path,
-        errors=errors,
+        errors=[],
     )
 
 
