@@ -220,7 +220,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            Guid.NewGuid().ToString("N"); // Generated card ID
+            var cardId = Guid.NewGuid().ToString("N"); // Generated card ID
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
@@ -401,7 +401,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            Guid.NewGuid().ToString("N"); // Generated card ID
+            var cardId = Guid.NewGuid().ToString("N"); // Generated card ID
             
             try
             {
