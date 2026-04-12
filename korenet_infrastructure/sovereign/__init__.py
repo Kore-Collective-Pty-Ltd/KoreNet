@@ -36,6 +36,9 @@ from korenet_infrastructure.sovereign.corridor_mesh_engine import (
 from korenet_infrastructure.sovereign.corridor_toggle_rail_orchestrator import (
     CorridorToggleRailOrchestrator,
 )
+from korenet_infrastructure.sovereign.ecosystem_production_hardening import (
+    EcosystemProductionHardening,
+)
 from korenet_infrastructure.sovereign.fail_gate_enforcer import FailGateEnforcer
 from korenet_infrastructure.sovereign.ftp_provisioning import (
     FTPProvisioningEngine,
@@ -171,4 +174,5 @@ __all__ = [
     "NostroOrchestrationOrchestrator",
     "GlobalLedgerRepairRemediateOrchestrator",
     "FailGateEnforcer",
+    "EcosystemProductionHardening",
 ]
