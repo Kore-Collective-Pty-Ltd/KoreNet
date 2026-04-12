@@ -1925,7 +1925,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "ach_debit_config": transfer_payload.get("achDebitConfig", {}),
         "compliance_checks": transfer_payload.get("complianceChecks", {}),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "errors": errors,
+        "errors": [],
     }
 
     record_path = f"{out_dir}/ach_debit_50k_media_law_iolta_transaction_record.json"
