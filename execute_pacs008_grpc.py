@@ -62,8 +62,8 @@ except Exception as e:
     print(f"\n❌ Failed to create gRPC channel: {e}")
     sys.exit(1)
 
-# Note: This is a placeholder for actual gRPC service implementation
-# The actual gRPC proto definitions would be needed for full implementation
+# gRPC Fabric execution requires proto definitions from fabric.korenet.cloud
+# Proto files must be generated and imported before full gRPC submission is available
 print(f"\n⚠️  gRPC Fabric execution requires proto definitions")
 print(f"📋 Payment prepared for gRPC submission:")
 print(f"   - PACS.008 XML ready")
@@ -86,11 +86,11 @@ execution_record = {
         "account": BENEFICIARY_ACCOUNT,
         "routing": BENEFICIARY_ROUTING,
         "swift": BENEFICIARY_SWIFT,
-        "address": BENEFICIARY_ADDRESS
+        "address": BENEFICIARY_ADDRESS,
     },
     "sourceVault": SOURCE_VAULT,
-    "timestamp": datetime.utcnow().isoformat() + 'Z',
-    "status": "PREPARED_FOR_GRPC"
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "status": "PREPARED_FOR_GRPC",
 }
 
 with open(f"wells_fargo_25m_grpc_execution_{int(time.time())}.json", "w") as f:
