@@ -29,13 +29,13 @@ info:
   version: 4.2.1
   contact:
     name: KoreNet Trace Support
-    url: https://trace.korenet.com/support
-    email: trace@korenet.com
+    url: https://trace.korenet.cloud/support
+    email: trace@korenet.cloud
 
 servers:
-  - url: https://trace.korenet.com/api/v4
+  - url: https://trace.korenet.cloud/api/v4
     description: Production trace server
-  - url: https://staging-trace.korenet.com/api/v4
+  - url: https://staging-trace.korenet.cloud/api/v4
     description: Staging trace environment
 
 security:

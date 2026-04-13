@@ -14,7 +14,7 @@ import hashlib
 import base64
 from datetime import datetime, timezone
 
-FABRIC_FQDN = "fabric.korenet.com"
+FABRIC_FQDN = "fabric.korenet.cloud"
 GRPC_PORT_SECURE = "443"
 SERVICE = "fabric.vault.v1.VaultService"
 

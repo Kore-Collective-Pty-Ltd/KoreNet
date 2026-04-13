@@ -11,7 +11,7 @@ echo ""
 
 # Update all scripts to use internal endpoint
 for script in grpc_execute_*.sh; do
-    sed -i "s|fabric.korenet.com:443|$INTERNAL_FABRIC|g" "$script"
+    sed -i "s|fabric.korenet.cloud:443|$INTERNAL_FABRIC|g" "$script"
     sed -i "s|-plaintext||g" "$script"  # Remove plaintext flag for internal TLS
     echo "✅ Updated: $script"
 done

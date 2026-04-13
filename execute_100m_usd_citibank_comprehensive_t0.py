@@ -60,7 +60,7 @@ class CitibankT0Settlement:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
-        self.fabric_endpoint = "fabric.korenet.com:443"
+        self.fabric_endpoint = "fabric.korenet.cloud:443"
         self.jwt_token = None
         self.lick_secret = None
         self.transaction_id = None

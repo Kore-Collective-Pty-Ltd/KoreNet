@@ -270,7 +270,7 @@ data:
       jaegerEndpoint: "http://jaeger-collector:14268/api/traces"
     {{- if eq $serviceName "auth" }}
     jwt:
-      issuer: "korenet.com"
+      issuer: "korenet.cloud"
       expiry: "24h"
     {{- end }}
     {{- if eq $serviceName "payment" }}
