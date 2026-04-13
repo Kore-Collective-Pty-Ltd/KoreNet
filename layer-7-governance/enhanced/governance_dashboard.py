@@ -29,7 +29,7 @@ import asyncio
 import logging
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Union, Tuple
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -219,7 +219,7 @@ class Alert:
     alert_type: str
     entity_id: Optional[str] = None
     entity_type: Optional[str] = None
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     acknowledged: bool = False
     acknowledged_by: Optional[str] = None
     acknowledged_at: Optional[datetime] = None
@@ -470,7 +470,7 @@ class GovernanceDashboard:
                 "sub": user.user_id,
                 "username": user.username,
                 "role": user.role.value,
-                "exp": datetime.utcnow() + td(hours=8),
+                "exp": datetime.now(timezone.utc) + td(hours=8),
             }
             token = jwt.encode(token_data, self.secret_key, algorithm=self.algorithm)
 
@@ -481,7 +481,7 @@ class GovernanceDashboard:
             )
 
             # Update user last login
-            user.last_login = datetime.utcnow()
+            user.last_login = datetime.now(timezone.utc)
             user.session_id = session_id
 
             return {
@@ -600,7 +600,7 @@ class GovernanceDashboard:
 
                 if not overview_data:
                     overview_data = {
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "kpis": {
                             "total_transactions": 0,
                             "transaction_volume": 0.0,
@@ -658,38 +658,38 @@ class GovernanceDashboard:
 
             if not compliance_data:
                 compliance_data = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "overall_score": 98.5,
                     "regulation_compliance": {
                         "AML/CFT": {
                             "score": 99.2,
                             "status": "compliant",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                         "KYC": {
                             "score": 98.8,
                             "status": "compliant",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                         "PCI DSS": {
                             "score": 97.5,
                             "status": "compliant",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                         "SOX": {
                             "score": 99.1,
                             "status": "compliant",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                         "GDPR": {
                             "score": 96.8,
                             "status": "needs_attention",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                         "Basel III": {
                             "score": 98.9,
                             "status": "compliant",
-                            "last_check": datetime.utcnow().isoformat(),
+                            "last_check": datetime.now(timezone.utc).isoformat(),
                         },
                     },
                     "policy_compliance": {
@@ -705,7 +705,7 @@ class GovernanceDashboard:
                             "policy": "Transaction Limit Policy",
                             "severity": "medium",
                             "description": "Transaction exceeded daily limit",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     ],
                     "upcoming_assessments": [
@@ -713,7 +713,7 @@ class GovernanceDashboard:
                             "regulation": "SOX",
                             "type": "annual_review",
                             "due_date": (
-                                datetime.utcnow() + timedelta(days=30)
+                                datetime.now(timezone.utc) + timedelta(days=30)
                             ).isoformat(),
                         }
                     ],
@@ -755,7 +755,7 @@ class GovernanceDashboard:
 
             if not risk_data:
                 risk_data = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "overall_risk_score": 2.3,
                     "risk_categories": {
                         "market_risk": {
@@ -807,7 +807,7 @@ class GovernanceDashboard:
                         },
                     },
                     "stress_test_results": {
-                        "last_test": datetime.utcnow().isoformat(),
+                        "last_test": datetime.now(timezone.utc).isoformat(),
                         "scenario": "Market Crash",
                         "portfolio_impact": -12.5,
                         "capital_adequacy": 18.5,
@@ -819,7 +819,7 @@ class GovernanceDashboard:
                             "type": "concentration_risk",
                             "severity": "medium",
                             "description": "Single counterparty exposure approaching limit",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     ],
                 }
@@ -844,12 +844,12 @@ class GovernanceDashboard:
             if start_date:
                 start_dt = datetime.fromisoformat(start_date)
             else:
-                start_dt = datetime.utcnow() - timedelta(days=7)
+                start_dt = datetime.now(timezone.utc) - timedelta(days=7)
 
             if end_date:
                 end_dt = datetime.fromisoformat(end_date)
             else:
-                end_dt = datetime.utcnow()
+                end_dt = datetime.now(timezone.utc)
 
             # Query audit trail from governance API
             api_url = os.environ.get(
@@ -878,7 +878,7 @@ class GovernanceDashboard:
 
             if not audit_data:
                 audit_data = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "total_events": 0,
                     "events": [],
                     "summary": {
@@ -920,7 +920,7 @@ class GovernanceDashboard:
 
             if not policy_data:
                 policy_data = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "summary": {
                         "total_policies": 45,
                         "active": 42,
@@ -946,7 +946,7 @@ class GovernanceDashboard:
                             "evaluations": 156,
                             "violations": 8,
                             "compliance_rate": 94.9,
-                            "last_evaluation": datetime.utcnow().isoformat(),
+                            "last_evaluation": datetime.now(timezone.utc).isoformat(),
                         }
                     ],
                     "exceptions": {
@@ -983,7 +983,7 @@ class GovernanceDashboard:
                 format=report_request["format"],
                 parameters=report_request.get("parameters", {}),
                 requested_by=user.user_id,
-                requested_at=datetime.utcnow(),
+                requested_at=datetime.now(timezone.utc),
             )
 
             # Add background task for report generation
@@ -998,7 +998,7 @@ class GovernanceDashboard:
                 "request_id": request_id,
                 "status": "processing",
                 "estimated_completion": (
-                    datetime.utcnow() + timedelta(minutes=5)
+                    datetime.now(timezone.utc) + timedelta(minutes=5)
                 ).isoformat(),
             }
 
@@ -1020,7 +1020,7 @@ class GovernanceDashboard:
 
             report_request.status = "completed"
             report_request.file_path = file_path
-            report_request.completed_at = datetime.utcnow()
+            report_request.completed_at = datetime.now(timezone.utc)
 
             # Notify user via WebSocket
             await self._notify_report_completion(report_request)
@@ -1109,14 +1109,19 @@ class GovernanceDashboard:
                     "Compliance Score",
                     "98.5%",
                     "Good",
-                    datetime.utcnow().strftime("%Y-%m-%d"),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 ],
-                ["Risk Score", "2.3", "Low", datetime.utcnow().strftime("%Y-%m-%d")],
+                [
+                    "Risk Score",
+                    "2.3",
+                    "Low",
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                ],
                 [
                     "Active Policies",
                     "42",
                     "Normal",
-                    datetime.utcnow().strftime("%Y-%m-%d"),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 ],
             ]
 
@@ -1143,14 +1148,19 @@ class GovernanceDashboard:
                     "Compliance Score",
                     "98.5%",
                     "Good",
-                    datetime.utcnow().strftime("%Y-%m-%d"),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 ],
-                ["Risk Score", "2.3", "Low", datetime.utcnow().strftime("%Y-%m-%d")],
+                [
+                    "Risk Score",
+                    "2.3",
+                    "Low",
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                ],
                 [
                     "Active Policies",
                     "42",
                     "Normal",
-                    datetime.utcnow().strftime("%Y-%m-%d"),
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 ],
             ]
 
@@ -1211,7 +1221,7 @@ class GovernanceDashboard:
             ]
 
             alerts_data = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "total_alerts": len(alerts),
                 "alerts": [asdict(alert) for alert in alerts],
                 "summary": {"critical": 0, "error": 1, "warning": 1, "info": 0},
@@ -1233,7 +1243,7 @@ class GovernanceDashboard:
                 "alert_id": alert_id,
                 "acknowledged": True,
                 "acknowledged_by": user.user_id,
-                "acknowledged_at": datetime.utcnow().isoformat(),
+                "acknowledged_at": datetime.now(timezone.utc).isoformat(),
             }
 
         except Exception as e:
@@ -1296,7 +1306,10 @@ class GovernanceDashboard:
                 if not widget.role_access or user.role in widget.role_access:
                     user_widgets.append(asdict(widget))
 
-            return {"timestamp": datetime.utcnow().isoformat(), "widgets": user_widgets}
+            return {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "widgets": user_widgets,
+            }
 
         except Exception as e:
             logger.error(f"Failed to get widgets: {str(e)}")
@@ -1316,7 +1329,9 @@ class GovernanceDashboard:
                 data = {"value": 98.5, "min": 0, "max": 100}
             elif widget.chart_type == ChartType.LINE:
                 dates = [
-                    (datetime.utcnow() - timedelta(days=i)).strftime("%Y-%m-%d")
+                    (datetime.now(timezone.utc) - timedelta(days=i)).strftime(
+                        "%Y-%m-%d"
+                    )
                     for i in range(30, 0, -1)
                 ]
                 values = [
@@ -1334,7 +1349,7 @@ class GovernanceDashboard:
 
             return {
                 "widget_id": widget_id,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "data": data,
             }
 
@@ -1406,7 +1421,7 @@ class GovernanceDashboard:
                             "alert_id": str(uuid.uuid4()),
                             "message": "New risk threshold exceeded",
                             "severity": "warning",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                     }
 
@@ -1425,7 +1440,7 @@ class GovernanceDashboard:
                     update_data = {
                         "type": "dashboard_update",
                         "data": {
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                             "active_transactions": len(self.active_connections),
                             "system_load": 0.0,
                         },
