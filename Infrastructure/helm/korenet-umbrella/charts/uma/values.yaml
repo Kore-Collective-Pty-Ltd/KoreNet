@@ -48,6 +48,8 @@ ingress:
     - secretName: wildcardcloudcert
       hosts:
         - uma.korenet.cloud
+grpcIngress:
+  enabled: false
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
