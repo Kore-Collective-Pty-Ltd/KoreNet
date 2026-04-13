@@ -1,0 +1,30 @@
+================================================================================
+ABSA BANK LIMITED - RECEIVER REPLY / ACKNOWLEDGMENT
+================================================================================
+Date: 2026-04-13 14:52:40 UTC
+Original Reference: TRN-CAPITEC-ABSA-1B-20260413145240
+SAMOS Reference: SAMOS202604131960174
+
+ACKNOWLEDGMENT:
+  Message Type: SAMOS RTGS Credit Notification
+  Status: ACCEPTED AND POSTED
+  Posting Time: 2026-04-13 14:52:40 UTC
+  Account Credited: 4123642931
+  Account Holder: STRATEGIC FIVE ENERGY (PTY) LTD
+  Amount: ZAR 1,000,000,000.00
+
+BANK RESPONSE:
+  ACK Status: POSITIVE
+  Reason: PAYMENT_ACCEPTED
+  Posting Status: POSTED TO CUSTOMER ACCOUNT
+  Visibility: SPENDABLE
+
+REFERENCES:
+  KoreID: KORE-TXN-13042640/D64B-D504
+  UETR: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
+  SAMOS Ref: SAMOS202604131960174
+  SARB Ref: SARB20260413960174
+  ABSA Internal Ref: ABSA-INT-C28F8B27C6
+================================================================================
+Absa Bank Limited Reg. 1986/004794/06
+================================================================================
