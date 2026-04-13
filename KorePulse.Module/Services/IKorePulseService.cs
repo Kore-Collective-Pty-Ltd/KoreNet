@@ -44,7 +44,27 @@ public interface IKorePulseService
     Task<IEnumerable<ComponentStatus>> GetComponentStatusesAsync();
     Task<bool> SetMaintenanceModeAsync(string componentId, bool enabled, string reason);
     Task<IEnumerable<MaintenanceWindow>> GetMaintenanceWindowsAsync();
+
+    // UETR Search — compulsory across all Kore services
+    Task<PulseUetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default);
 }
+
+public record PulseUetrSearchResult(
+    bool Success,
+    string Uetr,
+    string? KoreId,
+    string? CoreStatus,
+    string? KoreStatus,
+    decimal? Amount,
+    string? Currency,
+    string? BeneficiaryName,
+    string? BeneficiaryAccount,
+    string? SenderBic,
+    string? BeneficiaryBic,
+    string Source,
+    DateTime Timestamp,
+    Dictionary<string, object> AdditionalData
+);
 
 // Heartbeat Types
 public record HeartbeatRequest(string ServiceId, string ServiceName, Dictionary<string, object>? Metadata = null);
