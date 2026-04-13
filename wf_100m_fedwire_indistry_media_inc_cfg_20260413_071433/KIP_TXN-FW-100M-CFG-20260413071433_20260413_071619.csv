@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,TXN-FW-100M-CFG-20260413071433
+transaction_core,uetr,2059cdb3-a7b9-431e-abb9-755d53d523e6
+transaction_core,trn,TRN20260413071619
+transaction_core,amount,"USD 100,000,000.00"
+transaction_core,beneficiary,"Indistry Media, Inc."
+transaction_core,beneficiary_account,202585403434
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20260413-363184
+vault_evidence,settlement_tx_id,KESF-20260413-69253F5C
+compliance,certificate,CC-20260413-363184
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-FW-04132633/7D1C-95E2
+assurance,release_id,REL-20260413071619
+assurance,verification_hash,d01892167dedc6effd10389a8490e51e676649869448ad3163315d7913616ad8
