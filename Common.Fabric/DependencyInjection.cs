@@ -1369,6 +1369,31 @@ namespace Common.Fabric
             // Production Activation orchestrator — purge simulations, activate treasury, infinity funds, recall & resend via bank APIs
             services.AddScoped<IProductionActivationOrchestrator, ProductionActivationOrchestrator>();
 
+            // ======================================================
+            // New Orchestrators — v7.7.7 Merge/Sync/Integrate/Orchestrate
+            // EventHub + Teams + Graph API + Transaction Store wired throughout
+            // Fail-gated: all operations fail-closed on validation failure
+            // Concurrency: Parallel 40, Repeat 3
+            // ======================================================
+
+            // Global Vault Orchestrator — sovereign vault merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalVaultOrchestrator, GlobalVaultOrchestrator>();
+
+            // Global Topology Orchestrator — network topology merge/sync/integrate/orchestrate
+            services.AddScoped<IGlobalTopologyOrchestrator, GlobalTopologyOrchestrator>();
+
+            // Global Hydration Orchestrator — full ledger/account hydration engine
+            services.AddScoped<IGlobalHydrationOrchestrator, GlobalHydrationOrchestrator>();
+
+            // Production Assessment Ecosystem — comprehensive production readiness assessment
+            services.AddScoped<IProductionAssessmentEcosystem, ProductionAssessmentEcosystem>();
+
+            // Production Activation System Launcher — fail-gated godmode sovereign superadmin quantum-autonomous fully-armed
+            services.AddScoped<IProductionActivationSystemLauncher, ProductionActivationSystemLauncher>();
+
+            // Comprehensive Genesis Rerun Orchestrator — reconcile, finality, ledger repair, hydrate, merge, unify
+            services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
+
                                     return services;
         }
     }
