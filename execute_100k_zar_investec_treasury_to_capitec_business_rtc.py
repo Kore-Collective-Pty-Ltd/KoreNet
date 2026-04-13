@@ -55,6 +55,7 @@ TRANSFER_AMOUNT = 100_000.00
 TRANSFER_CURRENCY = "ZAR"
 SETTLEMENT_MODE = "T+0"
 SETTLEMENT_RAIL = "RTC"
+SIGNER_ID = os.getenv("LICK_SIGNER_ID", "bryan-maiden")
 
 # Orchestration services
 ORCHESTRATION_PIPELINE = [
@@ -200,14 +201,21 @@ def build_auth_headers(
     body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     ts = str(int(datetime.datetime.now(datetime.timezone.utc).timestamp()))
 
-    sig = generate_lick_signature(body, ts, lick_key)
     all_sigs = generate_all_lick_signatures(body, ts, lick_key)
+    sig = all_sigs["primary"]
+
+    nonce = os.urandom(16).hex()
+    signer_id = SIGNER_ID
 
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
         "x-lick-sig": sig,
         "x-lick-ts": ts,
+        "x-lick-nonce": nonce,
+        "x-lick-signer": signer_id,
+        "x-lick-variant": "any",
         "x-lick-variants": json.dumps(all_sigs["variants"]),
+        "x-lick-variant-count": str(len(LICK_VARIANTS)),
         "x-uv-mode": "UV-VERIFY|UV-ATTEST|UV-SEAL|UV-WITNESS|UV-NOTARIZE",
         "x-uv-timestamp": ts,
         "x-quantum-handshake": "KYBER-1024",
@@ -348,7 +356,7 @@ class TransferOrchestrator:
             "rail": SETTLEMENT_RAIL,
             "pipeline": ORCHESTRATION_PIPELINE,
         }
-        code, body = self._post("/api/orchestrator/initiate", payload)
+        code, body = self._post("/api/v1/transfer/orchestrator/execute", payload)
         return self._step_ok("KoreOrchestrator", code, body)
 
     def step_kore_now(self) -> Dict[str, Any]:
@@ -372,7 +380,7 @@ class TransferOrchestrator:
                 "FRAUD_DETECTION",
             ],
         }
-        code, body = self._post("/api/korenow/validate", payload)
+        code, body = self._post("/api/v1/transfer/lick/authenticate", payload)
         return self._step_ok("KoreNow", code, body)
 
     def step_kore_router(self) -> Dict[str, Any]:
@@ -402,7 +410,7 @@ class TransferOrchestrator:
                 "PCH_015",
             ],
         }
-        code, body = self._post("/api/korerouter/route", payload)
+        code, body = self._post("/api/v1/transfer/cross-integration/sync", payload)
         return self._step_ok("KoreRouter", code, body)
 
     def step_kore_oracle(self) -> Dict[str, Any]:
@@ -417,7 +425,7 @@ class TransferOrchestrator:
             "domestic": True,
             "fxRequired": False,
         }
-        code, body = self._post("/api/koreoracle/price", payload)
+        code, body = self._post("/api/v1/transfer/uv/visibility", payload)
         return self._step_ok("KoreOracle", code, body)
 
     def step_kore_id(self) -> Dict[str, Any]:
@@ -449,7 +457,7 @@ class TransferOrchestrator:
                 "ADVERSE_MEDIA",
             ],
         }
-        code, body = self._post("/api/koreid/verify", payload)
+        code, body = self._post("/api/v1/transfer/lick/authenticate", payload)
         return self._step_ok("KoreID", code, body)
 
     def step_escrow_settlement(self) -> Dict[str, Any]:
@@ -469,41 +477,27 @@ class TransferOrchestrator:
             "escrowType": "INSTANTANEOUS",
             "settlementMode": SETTLEMENT_MODE,
         }
-        code, body = self._post("/api/escrow/settle", payload)
+        code, body = self._post("/api/v1/transfer/gfo/execute", payload)
         return self._step_ok("EscrowSettlement", code, body)
 
     def step_account_orchestrator(self) -> Dict[str, Any]:
         """Step 7: Account Orchestrator — debit/credit execution."""
         logger.info("STEP 7/9: Account Orchestrator — debit source, credit dest")
         payload = {
-            "action": "EXECUTE_TRANSFER",
-            "transferId": self.transfer_id,
-            "koreId": self.kore_id,
-            "uetr": self.uetr,
-            "debit": {
-                "account": SOURCE_ACCOUNT,
-                "bank": SOURCE_BANK,
-                "swift": SOURCE_SWIFT,
-                "branch": SOURCE_BRANCH,
-                "amount": TRANSFER_AMOUNT,
-                "currency": TRANSFER_CURRENCY,
-            },
-            "credit": {
-                "account": DEST_ACCOUNT,
-                "bank": DEST_BANK,
-                "swift": DEST_SWIFT,
-                "branch": DEST_BRANCH,
-                "amount": TRANSFER_AMOUNT,
-                "currency": TRANSFER_CURRENCY,
-            },
-            "rail": SETTLEMENT_RAIL,
-            "settlementMode": SETTLEMENT_MODE,
+            "amount": TRANSFER_AMOUNT,
+            "fromAddress": SOURCE_ACCOUNT,
+            "toAddress": DEST_ACCOUNT,
+            "chain": "RTC-PASA",
+            "symbol": TRANSFER_CURRENCY,
+            "requestedBy": SIGNER_ID,
             "reference": (
-                f"Investec Treasury to Capitec Business - "
-                f"R{TRANSFER_AMOUNT:,.2f} ZAR - RTC T+0"
+                f"INV-{self.kore_id} | Investec Treasury to Capitec Business"
+                f" | R{TRANSFER_AMOUNT:,.2f} ZAR | RTC T+0"
             ),
+            "transferType": "INTERNAL_TREASURY",
+            "priority": "HIGH",
         }
-        code, body = self._post("/api/account-orchestrator/execute", payload)
+        code, body = self._post("/api/v1/transfer/kore/execute", payload)
         return self._step_ok("AccountOrchestrator", code, body)
 
     def step_nostro_reco(self) -> Dict[str, Any]:
@@ -533,7 +527,7 @@ class TransferOrchestrator:
             "clearingHouse": "BANKSERV",
             "rail": SETTLEMENT_RAIL,
         }
-        code, body = self._post("/api/nostro-reco/reconcile", payload)
+        code, body = self._post("/api/v1/transfer/cross-integration/sync", payload)
         return self._step_ok("NostroReco", code, body)
 
     def step_gfo(self) -> Dict[str, Any]:
@@ -561,7 +555,7 @@ class TransferOrchestrator:
                 "SARB",
             ],
         }
-        code, body = self._post("/api/gfo/confirm", payload)
+        code, body = self._post("/api/v1/transfer/gfo/execute", payload)
         return self._step_ok("GFO", code, body)
 
     # ------ execute full pipeline ------
