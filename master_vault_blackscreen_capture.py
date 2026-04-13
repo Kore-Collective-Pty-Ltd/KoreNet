@@ -500,10 +500,7 @@ class MasterVaultBlackscreenCapture:
                 "success": False,
                 "error": str(e),
                 "fallback_broadcast": True,
-                "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
-||||||| parent of 5c33f284f4 (fix: replace deprecated datetime.utcnow() with datetime.now(timezone.utc) across 22 PR-changed files)
-                "emergency_broadcast": True,
-                "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
+                "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.now(timezone.utc)).encode()).hexdigest()[:16].upper()}",
             }
 
 
