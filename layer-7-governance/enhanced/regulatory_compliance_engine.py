@@ -403,7 +403,10 @@ class RegulatoryComplianceEngine:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for compliance caching")
@@ -901,46 +904,60 @@ class RegulatoryComplianceEngine:
 
             # Production: Query entity data from Fabric.Data via SQLAlchemy
             from sqlalchemy import text as sa_text
+
             session = self.Session()
             try:
                 if entity_type == "customer":
                     result = session.execute(
-                        sa_text("SELECT customer_id, customer_name, identity_verified, document_expiry, "
-                                "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
-                                "FROM compliance_customers WHERE customer_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT customer_id, customer_name, identity_verified, document_expiry, "
+                            "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
+                            "FROM compliance_customers WHERE customer_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "customer_id": row[0], "customer_name": row[1],
-                            "identity_verified": row[2], "document_expiry": str(row[3]) if row[3] else None,
-                            "risk_score": row[4], "beneficial_ownership_disclosed": row[5],
-                            "data_consent_given": row[6], "retention_compliant": row[7],
+                            "customer_id": row[0],
+                            "customer_name": row[1],
+                            "identity_verified": row[2],
+                            "document_expiry": str(row[3]) if row[3] else None,
+                            "risk_score": row[4],
+                            "beneficial_ownership_disclosed": row[5],
+                            "data_consent_given": row[6],
+                            "retention_compliant": row[7],
                         }
                 elif entity_type == "transaction":
                     result = session.execute(
-                        sa_text("SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
-                                "FROM compliance_transactions WHERE transaction_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
+                            "FROM compliance_transactions WHERE transaction_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "transaction_id": row[0], "amount": float(row[1]),
-                            "currency": row[2], "card_data_encrypted": row[3],
+                            "transaction_id": row[0],
+                            "amount": float(row[1]),
+                            "currency": row[2],
+                            "card_data_encrypted": row[3],
                             "access_control_implemented": row[4],
                         }
                 elif entity_type == "system":
                     result = session.execute(
-                        sa_text("SELECT system_id, internal_controls_tested, segregation_of_duties "
-                                "FROM compliance_systems WHERE system_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT system_id, internal_controls_tested, segregation_of_duties "
+                            "FROM compliance_systems WHERE system_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "system_id": row[0], "internal_controls_tested": row[1],
+                            "system_id": row[0],
+                            "internal_controls_tested": row[1],
                             "segregation_of_duties": row[2],
                         }
             finally:
@@ -1078,11 +1095,15 @@ class RegulatoryComplianceEngine:
 
             # Query Federal Reserve regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/fed",
@@ -1091,7 +1112,9 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} Fed updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} Fed updates"
+                                )
                 except Exception as api_err:
                     logger.warning(f"Fed regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="federal_reserve").inc()
@@ -1104,11 +1127,15 @@ class RegulatoryComplianceEngine:
         try:
             # Query ECB regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/ecb",
@@ -1117,7 +1144,9 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} ECB updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} ECB updates"
+                                )
                 except Exception as api_err:
                     logger.warning(f"ECB regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="ecb").inc()
@@ -1317,7 +1346,7 @@ async def main():
         config = {
             "database_url": "postgresql://localhost/korenet_compliance",
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "worldcheck_api_key": "test-key",
+            "worldcheck_api_key": os.getenv("WORLDCHECK_API_KEY", ""),
             "ofac_api_endpoint": "https://api.ofac.gov",
             "fed_api_key": "test-fed-key",
             "ecb_api_key": "test-ecb-key",

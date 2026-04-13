@@ -17,6 +17,7 @@ from typing import Dict, Any
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class Emirates9BZARtoUSDWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
@@ -25,8 +26,9 @@ class Emirates9BZARtoUSDWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
-
+            logger.warning("JWT_BEARER not set")
         if not self.lick_key:
+            logger.warning("KORE_LICK_HMAC_KEY not set")
 
         self.exchange_rate = 18.50
         self.zar_amount = 9000000000.00  # 9B ZAR
@@ -77,7 +79,9 @@ class Emirates9BZARtoUSDWorkflow:
         """Generate LICK HMAC signature"""
         try:
             if not self.lick_key:
-                return "FALLBACK_SIGNATURE"
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
@@ -87,7 +91,9 @@ class Emirates9BZARtoUSDWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""
@@ -739,6 +745,7 @@ Support: bryan@korenet.cloud
 
         logger.info(f"Results saved to: {filename}")
 
+
 def main():
     """Main execution function"""
     workflow = Emirates9BZARtoUSDWorkflow()
@@ -786,6 +793,7 @@ def main():
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
         workflow.save_results(result)
+
 
 if __name__ == "__main__":
     main()
