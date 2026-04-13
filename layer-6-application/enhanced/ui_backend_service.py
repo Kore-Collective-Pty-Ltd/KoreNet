@@ -1441,11 +1441,19 @@ class UIBackendService:
 async def main():
     """Main function for testing UI Backend Service."""
     try:
+        jwt_secret = os.getenv("JWT_SECRET")
+        if not jwt_secret:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+            )
+
         # Configuration
         config = {
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "database_url": "postgresql+asyncpg://localhost/korenet",
             "jwt_secret": "your-secret-key-here",
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+            "jwt_secret": os.getenv("JWT_SECRET", ""),
             "cors_origins": ["https://app.korenet.cloud", "http://api.korenet.cloud"],
         }
 
