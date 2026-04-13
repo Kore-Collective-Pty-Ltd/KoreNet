@@ -218,11 +218,10 @@ class StandardBankTreasuryStatementExecutor:
                 self.results["authentication"]["hmac_source"] = "environment"
 
         if not self.hmac_key_bytes:
-            logger.warning(
-                "HMAC key not configured — LICK signatures require KORE_LICK_HMAC_KEY environment variable. "
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] HMAC key not configured. "
                 "Set KORE_LICK_HMAC_KEY or configure Azure Key Vault."
             )
-            self.results["authentication"]["hmac_source"] = "none"
 
         self.production_token = os.getenv("KORENET_PROD_TOKEN")
         if self.production_token:
