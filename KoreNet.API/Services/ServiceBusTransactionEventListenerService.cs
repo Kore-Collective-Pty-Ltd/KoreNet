@@ -28,7 +28,7 @@ namespace KoreNet.API.Services
         {
             "korenet.vault.events",
             "korenet.bank.events",
-            "korenet.cloudpliance.events",
+            "korenet.compliance.events",
             "korenet.settlement.events"
         };
 
