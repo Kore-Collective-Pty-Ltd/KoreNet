@@ -468,7 +468,7 @@ class TransferOrchestrator:
             "escrowType": "INSTANTANEOUS",
             "settlementMode": SETTLEMENT_MODE,
         }
-        code, body = self._post("/api/settlement/orchestrator/execute", payload)
+        code, body = self._post("/api/v1/transfer/gfo/execute", payload)
         return self._step_ok("EscrowSettlement", code, body)
 
     def step_account_orchestrator(self) -> Dict[str, Any]:
@@ -518,7 +518,7 @@ class TransferOrchestrator:
             "clearingHouse": "BANKSERV",
             "rail": SETTLEMENT_RAIL,
         }
-        code, body = self._post("/api/settlement/cross-integration/sync", payload)
+        code, body = self._post("/api/v1/transfer/cross-integration/sync", payload)
         return self._step_ok("NostroReco", code, body)
 
     def step_gfo(self) -> Dict[str, Any]:
