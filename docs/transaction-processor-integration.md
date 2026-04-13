@@ -190,7 +190,7 @@ TRANSACTION_DB_TIMEOUT=30
 # RabbitMQ exchanges
 RABBITMQ_VAULT_EXCHANGE=korenet.vault.events
 RABBITMQ_BANK_EXCHANGE=korenet.bank.events
-RABBITMQ_COMPLIANCE_EXCHANGE=korenet.cloudpliance.events
+RABBITMQ_COMPLIANCE_EXCHANGE=korenet.compliance.events
 RABBITMQ_SETTLEMENT_EXCHANGE=korenet.settlement.events
 
 # Feature flags
