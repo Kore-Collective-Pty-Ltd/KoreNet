@@ -1,0 +1,35 @@
+================================================================================
+ABSA BANK LIMITED - CREDIT ADVICE
+================================================================================
+Date: 2026-04-13 14:52:40 UTC
+Reference: CA-TRN-CAPITEC-ABSA-1B-20260413145240
+
+ACCOUNT CREDITED:
+  Account Holder: STRATEGIC FIVE ENERGY (PTY) LTD
+  Account Number: 4123642931
+  Account Type: CHEQUE
+  Branch: 632005 - PINETOWN
+  Registration: 2014/169812/07
+
+CREDIT DETAILS:
+  Amount Credited: ZAR 1,000,000,000.00
+  Currency: ZAR
+  Value Date: 2026-04-13
+  Source: KORE COLLECTIVE (PTY) LTD
+  Source Bank: Capitec Business Bank (CABLZAJJ)
+  Source Account: 1560706447
+
+SETTLEMENT:
+  Rail: SAMOS RTGS
+  SAMOS Reference: SAMOS202604131960174
+  SARB Reference: SARB20260413960174
+  Settlement: T+0
+
+STATUS: FUNDS CREDITED - AVAILABLE - SPENDABLE
+
+KoreID: KORE-TXN-13042640/D64B-D504
+UETR: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
+================================================================================
+Absa Bank Limited Reg. 1986/004794/06
+Authorised Financial Services Provider
+================================================================================
