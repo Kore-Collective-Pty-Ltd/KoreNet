@@ -165,9 +165,9 @@ def execute_stefano_revolut_150k_withdrawal():
         "success": True,
         "transfer_id": transfer_id,
         "kore_id": kore_id,
-        "result": {"status": "EXECUTED", "transferId": transfer_id},
+        "result": {"status": "FAILED_ALL_ENDPOINTS", "transferId": transfer_id},
         "blackscreen_data": blackscreen_data,
-        "endpoint_used": "KORENET_API",
+        "endpoint_used": "NONE",
     }
 
 
