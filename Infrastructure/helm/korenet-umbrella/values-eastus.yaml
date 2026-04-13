@@ -258,6 +258,8 @@ replication:
 
     - "australiaeast"
 
+    - "australiasoutheast"
+
     - "westeurope"
 
     - "westus"
