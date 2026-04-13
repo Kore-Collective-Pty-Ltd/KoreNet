@@ -2,6 +2,7 @@ using Common.Fabric.Genesis.Reconcile;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Gating;
+using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +60,9 @@ builder.Services.AddSingleton<IUniversalLickService, UniversalLickService>();
 builder.Services.AddSingleton<ICoreLedgerDataService, CoreLedgerDataService>();
 builder.Services.AddSingleton<IKoreLedgerDataService, KoreLedgerDataService>();
 builder.Services.AddSingleton<IWebhookSignatureValidator, HmacWebhookSignatureValidator>();
+
+// Register FabricDbContext for direct DB fallback in ledger data services
+builder.Services.AddFabricData(builder.Configuration);
 
 // Add the worker as a hosted service
 builder.Services.AddHostedService<GenesisReconcileWorker>();
