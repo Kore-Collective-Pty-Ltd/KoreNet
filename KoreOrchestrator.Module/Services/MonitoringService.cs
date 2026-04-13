@@ -34,9 +34,10 @@ public class MonitoringService : IMonitoringService
         try
         {
             var client = _httpClientFactory.CreateClient("MetricsClient");
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var response = await client.GetAsync(
                 $"{metricsEndpoint}/service/{serviceName}/summary",
-                new CancellationTokenSource(TimeSpan.FromSeconds(10)).Token);
+                cts.Token);
             
             if (response.IsSuccessStatusCode)
             {
