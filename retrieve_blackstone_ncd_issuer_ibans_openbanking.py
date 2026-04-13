@@ -28,7 +28,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
@@ -322,10 +322,10 @@ def _server_ts() -> Tuple[str, str]:
     try:
         r = requests.get(f"{KORENET_API}/health", timeout=5)
         if r.status_code == 200:
-            return datetime.utcnow().isoformat() + "Z", str(int(time.time()))
+            return datetime.now(timezone.utc).isoformat() + "Z", str(int(time.time()))
     except Exception:
         pass
-    return datetime.utcnow().isoformat() + "Z", str(int(time.time()))
+    return datetime.now(timezone.utc).isoformat() + "Z", str(int(time.time()))
 
 
 def _lick_sig(payload: Dict, key: str, variant: str = "omega777") -> Tuple[str, str]:
@@ -422,7 +422,7 @@ def build_headers(payload: Dict, jwt: Optional[str], lick_key: str) -> Dict[str,
 
 
 def _kore_id() -> str:
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     pfx = now.strftime("%d%m%y")
     uid = uuid.uuid4().hex[:24].upper()
     return f"{pfx}13/{uid[:8]}-{uid[8:12]}-{uid[12:16]}-{uid[16:20]}-{uid[20:24]}XX"[
@@ -488,7 +488,7 @@ def retrieve_iban_for_bank(
         "uvModes": UV_MODES,
         "omnivision": {"enabled": True, "mode": "FULL", "depth": "MAXIMUM"},
         "genesis": {"enabled": True, "tier": "SOVEREIGN", "mode": "PRODUCTION"},
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     headers = build_headers(base_payload, jwt, lick_key)
@@ -568,7 +568,7 @@ def retrieve_iban_for_bank(
         "iban": None,
         "source": None,
         "note": "All retrieval endpoints unreachable — verify credentials and network access",
-        "retrieved_at": datetime.utcnow().isoformat() + "Z",
+        "retrieved_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -584,7 +584,7 @@ def _build_result(source: str, bank: Dict, kore_id: str, iban: str, raw: Dict) -
         "iban": iban,
         "source": source,
         "raw_response": raw,
-        "retrieved_at": datetime.utcnow().isoformat() + "Z",
+        "retrieved_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -594,7 +594,7 @@ def _build_result(source: str, bank: Dict, kore_id: str, iban: str, raw: Dict) -
 
 
 def main():
-    ts_str = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     run_id = f"NCD-IBAN-RETRIEVE-{ts_str}"
 
     logger.info("=" * 78)
@@ -664,7 +664,7 @@ def main():
     output = {
         "run_id": run_id,
         "holder": HOLDER,
-        "queried_at": datetime.utcnow().isoformat() + "Z",
+        "queried_at": datetime.now(timezone.utc).isoformat() + "Z",
         "authentication": {
             "lick_variants": LICK_VARIANTS,
             "uv_modes": UV_MODES,
@@ -728,7 +728,7 @@ def _build_summary(results: Dict) -> Dict:
         "not_retrieved": len(results) - len(success),
         "ibans_found": {r["ncd_key"]: r.get("iban") for r in results.values()},
         "sources_used": list({r.get("source") for r in success if r.get("source")}),
-        "completed_at": datetime.utcnow().isoformat() + "Z",
+        "completed_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
