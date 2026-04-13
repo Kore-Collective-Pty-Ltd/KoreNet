@@ -55,6 +55,7 @@ TRANSFER_AMOUNT = 100_000.00
 TRANSFER_CURRENCY = "ZAR"
 SETTLEMENT_MODE = "T+0"
 SETTLEMENT_RAIL = "RTC"
+SIGNER_ID = os.getenv("LICK_SIGNER_ID", "bryan-maiden")
 
 # Orchestration services
 ORCHESTRATION_PIPELINE = [
@@ -200,11 +201,11 @@ def build_auth_headers(
     body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     ts = str(int(datetime.datetime.now(datetime.timezone.utc).timestamp()))
 
-    sig = generate_lick_signature(body, ts, lick_key)
     all_sigs = generate_all_lick_signatures(body, ts, lick_key)
+    sig = all_sigs["primary"]
 
     nonce = os.urandom(16).hex()
-    signer_id = "bryan-maiden"
+    signer_id = SIGNER_ID
 
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
@@ -480,7 +481,7 @@ class TransferOrchestrator:
             "toAddress": DEST_ACCOUNT,
             "chain": "RTC-PASA",
             "symbol": TRANSFER_CURRENCY,
-            "requestedBy": "bryan-maiden",
+            "requestedBy": SIGNER_ID,
             "reference": (
                 f"INV-{self.kore_id} | Investec Treasury to Capitec Business"
                 f" | R{TRANSFER_AMOUNT:,.2f} ZAR | RTC T+0"
@@ -488,7 +489,7 @@ class TransferOrchestrator:
             "transferType": "INTERNAL_TREASURY",
             "priority": "HIGH",
         }
-        code, body = self._post("/api/v1/transfer/orchestrator/execute", payload)
+        code, body = self._post("/api/v1/transfer/kore/execute", payload)
         return self._step_ok("AccountOrchestrator", code, body)
 
     def step_nostro_reco(self) -> Dict[str, Any]:
