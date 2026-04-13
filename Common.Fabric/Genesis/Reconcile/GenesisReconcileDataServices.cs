@@ -22,7 +22,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<CoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
-        private readonly FabricDbContext? _dbContext;
+        private readonly IServiceScopeFactory? _scopeFactory;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
