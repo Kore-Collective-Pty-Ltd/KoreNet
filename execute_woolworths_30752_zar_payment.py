@@ -145,8 +145,10 @@ class WoolworthsPaymentOrchestrator:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_key:
-            logger.warning("⚠️ LICK key not available, using fallback")
-            return "FALLBACK_SIGNATURE"
+            logger.error("❌ LICK key not available — cannot sign request")
+            raise RuntimeError(
+                "LICK HMAC key required. Set KORE_LICK_HMAC_KEY env var."
+            )
 
         try:
             canonical_string = f"{body}\n{timestamp}"
@@ -158,7 +160,7 @@ class WoolworthsPaymentOrchestrator:
             return signature
         except Exception as e:
             logger.error(f"❌ Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(f"LICK signature generation failed: {e}") from e
 
     def get_auth_headers(
         self, payload: Optional[Dict[str, Any]] = None

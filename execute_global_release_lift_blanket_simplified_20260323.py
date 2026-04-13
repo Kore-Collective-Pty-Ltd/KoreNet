@@ -622,10 +622,10 @@ def main():
 
     # Verify authentication
     if not LICK_HMAC_KEY:
-        print("⚠️  WARNING: LICK HMAC Key not configured!")
+        print("❌ FATAL: LICK HMAC Key not configured!")
         print("   Set MANUAL_LICK_KEY in script or KORE_LICK_HMAC_KEY env var")
-        print("   Continuing with mock signatures...")
-        print()
+        print("   Cannot proceed without LICK authentication.")
+        sys.exit(1)
     else:
         print(
             f"✅ LICK HMAC Key: {'*' * 32}...{LICK_HMAC_KEY[-8:]}"
