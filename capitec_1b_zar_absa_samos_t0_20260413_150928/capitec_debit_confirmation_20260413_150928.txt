@@ -1,9 +1,9 @@
 ================================================================================
 CAPITEC BUSINESS BANK - DEBIT CONFIRMATION
 ================================================================================
-Date: 2026-04-13 14:52:40 UTC
-Transaction Reference: TRN-CAPITEC-ABSA-1B-20260413145240
-SAMOS Reference: SAMOS202604131960174
+Date: 2026-04-13 15:09:28 UTC
+Transaction Reference: TRN-CAPITEC-ABSA-1B-20260413150928
+SAMOS Reference: SAMOS202604132968577
 
 Account Debited: 1560706447
 Account Holder: KORE COLLECTIVE (PTY) LTD
@@ -18,9 +18,9 @@ Beneficiary Bank: Absa Bank Limited (ABSAZAJJ)
 Settlement: SAMOS RTGS - T+0
 Finality: IRREVOCABLE
 
-KoreID: KORE-TXN-13042640/D64B-D504
-UETR: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
-SARB Reference: SARB20260413960174
+KoreID: KORE-TXN-13042628/7092-B180
+UETR: 0472919c-f57f-4a51-bce7-30cd1704216a
+SARB Reference: SARB20260413968577
 
 STATUS: DEBIT CONFIRMED - SETTLEMENT FINAL
 ================================================================================
