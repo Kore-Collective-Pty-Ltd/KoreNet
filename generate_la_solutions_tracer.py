@@ -69,8 +69,12 @@ class LICKVisibilityBlanket:
     def __init__(self, transaction_ref: ImmutableTransactionReference):
         self.transaction_ref = transaction_ref
         self.timestamp = datetime.now(timezone.utc)
-        self.lick_key = os.environ.get('KORE_LICK_HMAC_KEY', 'KORE-LICK-SOVEREIGN-KEY-4096')
-        
+        self.lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
+
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         return hmac.new(
