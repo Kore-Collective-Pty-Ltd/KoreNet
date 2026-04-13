@@ -282,7 +282,11 @@ class GovernanceDashboard:
         self.active_connections: Dict[str, WebSocket] = {}
 
         # Authentication
-        self.secret_key = config.get("secret_key", os.getenv("JWT_SECRET", ""))
+        self.secret_key = config.get("secret_key") or os.getenv("JWT_SECRET")
+        if not self.secret_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] JWT_SECRET or config secret_key is required."
+            )
         self.algorithm = "HS256"
         self.pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
         self.security = HTTPBearer()

@@ -46,12 +46,10 @@ FABRIC_ENDPOINTS = [
 
 # Get credentials from environment
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
-
-# Fallback LICK key if not in environment (for local testing)
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_KEY")
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv(
-        "LICK_HMAC_KEY", "KoreNetLickHmacSecretKey2024Production"
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY or LICK_HMAC_KEY environment variable is required."
     )
 
 # Payment configuration
