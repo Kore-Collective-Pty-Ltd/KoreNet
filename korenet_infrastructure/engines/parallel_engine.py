@@ -257,15 +257,16 @@ class ParallelEngine:
                     )
 
                     if self._fail_fast:
-                        # Cancel remaining futures
+                        # Cancel remaining futures — only mark CANCELLED
+                        # when Future.cancel() actually succeeds.
                         for remaining_future in future_map:
                             if not remaining_future.done():
-                                remaining_future.cancel()
-                                remaining_idx = future_map[remaining_future]
-                                parallel_tasks[remaining_idx].status = (
-                                    TaskStatus.CANCELLED
-                                )
-                                batch.cancelled += 1
+                                if remaining_future.cancel():
+                                    remaining_idx = future_map[remaining_future]
+                                    parallel_tasks[remaining_idx].status = (
+                                        TaskStatus.CANCELLED
+                                    )
+                                    batch.cancelled += 1
                         break
 
         elapsed_ms = int((time.monotonic() - start) * 1000)

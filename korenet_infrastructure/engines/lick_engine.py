@@ -239,6 +239,15 @@ class LICKEngine:
         The message format is: canonical_json(payload) + '\\n' + timestamp.
         This matches the KoreNet LICK authentication standard.
         """
+        # Validate variant against the LICKVariant enum — fail-closed.
+        try:
+            LICKVariant(variant)
+        except ValueError:
+            valid = [v.value for v in LICKVariant]
+            raise ValueError(
+                f"Unknown LICK variant '{variant}'. " f"Valid variants: {valid}"
+            )
+
         key = self._get_key(variant)
         if not key:
             raise ValueError("LICK root secret not configured — set KORE_LICK_HMAC_KEY")
