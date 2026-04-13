@@ -1290,7 +1290,7 @@ class GovernanceDashboard:
                     "y": ["Low", "Medium", "High"],
                 }
             else:
-                data = {"message": "Widget data not implemented"}
+                data = {"message": f"Unsupported chart type: {widget.chart_type}"}
 
             return {
                 "widget_id": widget_id,

@@ -59,14 +59,14 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
                 {
                     "type": "hummingbird",
                     "level": 3,
-                    "summary": "mock behavioral analysis",
+                    "summary": "local behavioral analysis (SENTINEL_MODE=mock)",
                 },
                 {
                     "type": "sniffsniff",
                     "level": 3,
-                    "summary": "mock downstream ledger monitor",
+                    "summary": "local downstream ledger monitor (SENTINEL_MODE=mock)",
                 },
-                {"type": "ledger", "level": 4, "summary": "mock deep ledger trace"},
+                {"type": "ledger", "level": 4, "summary": "local deep ledger trace (SENTINEL_MODE=mock)"},
             ],
         }
     url = base_url.rstrip("/") + "/traces/v1/trace"

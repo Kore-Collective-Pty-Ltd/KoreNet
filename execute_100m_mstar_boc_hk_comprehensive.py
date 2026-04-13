@@ -78,8 +78,8 @@ class MstarBOCHK100MPayment:
     def generate_lick_signature(self):
         """Generate LICK HMAC-SHA256 signature for authentication"""
         if not self.lick_key:
-            logger.warning("⚠️ JWT_SECRET not found, using placeholder")
-            return "PRODUCTION_SIGNATURE"
+            logger.error("JWT_SECRET not found — cannot generate LICK signature")
+            raise RuntimeError("JWT_SECRET environment variable required for LICK signature generation")
 
         canonical_string = f"{self.transfer_id}\n{self.lick_timestamp}"
         signature = hmac.new(

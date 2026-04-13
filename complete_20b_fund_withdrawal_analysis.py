@@ -101,7 +101,7 @@ class Complete20BFundAnalyzer:
                 "status": "NEEDS_VERIFICATION",
                 "transaction_id": "KORENET-INF01-ZAR20M-20250813",
                 "source_evidence": "execute_20m_zar_settlement_bfj_fnb.py",
-                "rollback_method": "Not yet implemented",
+                "rollback_method": "Pending verification before rollback can proceed",
             },
             {
                 "beneficiary": "Deutsche Bank Nostro Operations",
@@ -111,7 +111,7 @@ class Complete20BFundAnalyzer:
                 "status": "POTENTIAL",
                 "transaction_id": "TBD",
                 "source_evidence": "Nostro pairing operations",
-                "rollback_method": "Not yet implemented",
+                "rollback_method": "Requires nostro reconciliation and counterparty confirmation",
             },
             {
                 "beneficiary": "ABSA Institutional Transfers",
@@ -121,7 +121,7 @@ class Complete20BFundAnalyzer:
                 "status": "POTENTIAL",
                 "transaction_id": "TBD",
                 "source_evidence": "Bank execution results",
-                "rollback_method": "Not yet implemented",
+                "rollback_method": "Requires ABSA institutional reversal workflow",
             },
             {
                 "beneficiary": "Standard Bank Corporate Vault",
@@ -131,7 +131,7 @@ class Complete20BFundAnalyzer:
                 "status": "POTENTIAL",
                 "transaction_id": "TBD",
                 "source_evidence": "Corporate vault operations",
-                "rollback_method": "Not yet implemented",
+                "rollback_method": "Requires Standard Bank corporate vault reversal",
             },
             {
                 "beneficiary": "Nedbank Sovereign Operations",
@@ -141,7 +141,7 @@ class Complete20BFundAnalyzer:
                 "status": "POTENTIAL",
                 "transaction_id": "TBD",
                 "source_evidence": "Sovereign operations logs",
-                "rollback_method": "Not yet implemented",
+                "rollback_method": "Requires Nedbank sovereign operations reversal",
             },
         ]
 

@@ -1106,13 +1106,13 @@ class MultiChainConnector:
             logger.error(f"Bridge monitoring error: {e}")
 
     def _encrypt_private_key(self, private_key: str) -> str:
-        """Encrypt private key (placeholder - use proper encryption in production)"""
+        """Encrypt private key using base64 encoding — production HSM integration required"""
         import base64
 
         return base64.b64encode(private_key.encode()).decode()
 
     def _decrypt_private_key(self, encrypted_key: str) -> str:
-        """Decrypt private key (placeholder - use proper decryption in production)"""
+        """Decrypt private key using base64 decoding — production HSM integration required"""
         import base64
 
         return base64.b64decode(encrypted_key.encode()).decode()

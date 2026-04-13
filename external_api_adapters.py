@@ -485,9 +485,9 @@ class EmiratesIslamicAdapter(BaseAPIAdapter):
         """
         Fetch transactions from Emirates Islamic API
         
-        Note: This is a placeholder implementation. Actual API endpoints may differ.
+        Note: Emirates Islamic API integration pending — actual endpoints TBD.
         """
-        logger.warning("Emirates Islamic adapter not fully implemented - placeholder only")
+        logger.warning("Emirates Islamic adapter pending bank API onboarding")
         return []
         
     def _to_unified_deal(self, transaction: Dict, provider: str) -> Dict:

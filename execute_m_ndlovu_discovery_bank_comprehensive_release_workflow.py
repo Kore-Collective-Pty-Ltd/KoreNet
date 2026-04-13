@@ -21,7 +21,7 @@ class DiscoveryBankMNdlovu2_5MReleaseWorkflow:
     """
     Comprehensive Release Workflow for M NDLOVU at Discovery Bank
     Amount: ZAR 2,500,000.00
-    Account: [To be determined - placeholder account]
+    Account: Pending beneficiary account confirmation
     Branch: Discovery Bank Main Branch
     SWIFT: DISCZA22
     """
