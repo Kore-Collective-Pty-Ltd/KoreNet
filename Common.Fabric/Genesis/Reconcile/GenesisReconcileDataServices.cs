@@ -5,9 +5,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Common.Fabric.Genesis.Reconcile
 {
@@ -19,7 +17,6 @@ namespace Common.Fabric.Genesis.Reconcile
     {
         private readonly ILogger<CoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
-        private readonly GenesisReconcileConfig _config;
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -28,12 +25,10 @@ namespace Common.Fabric.Genesis.Reconcile
 
         public CoreLedgerDataService(
             ILogger<CoreLedgerDataService> logger,
-            IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("CoreLedger");
-            _config = config.Value;
 
             var endpoint = Environment.GetEnvironmentVariable("CORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -153,7 +148,6 @@ namespace Common.Fabric.Genesis.Reconcile
     {
         private readonly ILogger<KoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
-        private readonly GenesisReconcileConfig _config;
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -162,12 +156,10 @@ namespace Common.Fabric.Genesis.Reconcile
 
         public KoreLedgerDataService(
             ILogger<KoreLedgerDataService> logger,
-            IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("KoreLedger");
-            _config = config.Value;
 
             var endpoint = Environment.GetEnvironmentVariable("KORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
