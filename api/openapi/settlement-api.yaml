@@ -30,13 +30,13 @@ info:
   version: 4.2.1
   contact:
     name: KoreNet Settlement Support
-    url: https://settlement.korenet.com/support
-    email: settlement@korenet.com
+    url: https://settlement.korenet.cloud/support
+    email: settlement@korenet.cloud
 
 servers:
-  - url: https://settlement.korenet.com/api/v4
+  - url: https://settlement.korenet.cloud/api/v4
     description: Production settlement server
-  - url: https://staging-settlement.korenet.com/api/v4
+  - url: https://staging-settlement.korenet.cloud/api/v4
     description: Staging settlement environment
 
 security:

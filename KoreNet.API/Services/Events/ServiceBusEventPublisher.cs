@@ -91,12 +91,12 @@ namespace KoreNet.API.Messaging
             // Map topic patterns to queue names
             // e.g., "vault.transfer.created" -> "korenet.vault.events"
             // e.g., "bank.transfer.completed" -> "korenet.bank.events"
-            // e.g., "compliance.check.passed" -> "korenet.compliance.events"
+            // e.g., "compliance.check.passed" -> "korenet.cloudpliance.events"
             // e.g., "settlement.completed" -> "korenet.settlement.events"
             
             if (topic.StartsWith("vault.")) return "korenet.vault.events";
             if (topic.StartsWith("bank.")) return "korenet.bank.events";
-            if (topic.StartsWith("compliance.")) return "korenet.compliance.events";
+            if (topic.StartsWith("compliance.")) return "korenet.cloudpliance.events";
             if (topic.StartsWith("settlement.")) return "korenet.settlement.events";
             if (topic.StartsWith("gbcc.")) return topic; // GBCC topics use their own queues
             if (topic.StartsWith("treasury.")) return topic; // Treasury topics use their own queues

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_BASE = "https://fabric.korenet.com"
+FABRIC_GRPC_BASE = "https://fabric.korenet.cloud"
 BITCOIN_SERVICE_BASE = "http://korenet-bitcoinservice.korenet.svc.cluster.local:80"
 
 LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
@@ -484,7 +484,7 @@ def main():
     else:
         print("\n⚠️  All payments failed. Check infrastructure accessibility:")
         print("   - api.korenet.cloud")
-        print("   - fabric.korenet.com")
+        print("   - fabric.korenet.cloud")
         print("   - Internal cluster services")
 
     return 0 if success_count > 0 else 1

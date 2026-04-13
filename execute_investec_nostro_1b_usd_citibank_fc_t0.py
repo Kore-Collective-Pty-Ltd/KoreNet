@@ -46,7 +46,7 @@ import requests
 
 # KoreNet Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_API_URL = "https://fabric.korenet.com:443"
+FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Try to import reportlab for PDF generation
 try:

@@ -94,7 +94,7 @@ logger = logging.getLogger(__name__)
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.com:443")
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv(
     "AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/"
 )
