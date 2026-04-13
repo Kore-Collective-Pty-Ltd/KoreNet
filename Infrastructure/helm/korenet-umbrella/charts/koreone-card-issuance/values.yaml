@@ -9,7 +9,7 @@ serviceAccount:
   create: true
   automount: true
   annotations: {}
-  name: ""
+  name: "koreone-card-issuance"
 podAnnotations:
   prometheus.io/scrape: "true"
   prometheus.io/port: "8080"
@@ -60,5 +60,49 @@ resources:
     memory: 1Gi
 networkPolicy:
   enabled: false
-pdb:
+podDisruptionBudget:
   enabled: false
+  minAvailable: 1
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  PROGRAM_CODE: "KOREONE"
+  SCHEME: "VISA"
+  PRODUCT_TIER: "omega-ultra-sovereign"
+  DAMPENING_WINDOW_HOURS: "24"
+  BLOCKCHAIN_MODE: "anchored"
+serviceBus:
+  namespace: "korenet-servicebus.servicebus.windows.net"
+  topicName: "korenet-events"
+  subscriptionName: "koreone-card-issuance"
+cosmosDb:
+  endpoint: "https://korenet-cosmos.documents.azure.com:443/"
+  databaseName: "korenet"
+  containerName: "card-issuance"
+grpc:
+  enabled: "true"
+  reflection: "true"
+sentinel:
+  enabled: "true"
+  humanGateActor: "sentinel-gate"
+  escalationMode: "auto"
+  dampeningWindowHours: "24"
+processor:
+  enabled: "true"
+  endpoint: "http://korenet-processor:8080"
+  timeout: "30"
+secrets:
+  enabled: false
+  secretProviderClass: "korenet-keyvault"
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 5
