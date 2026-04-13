@@ -90,14 +90,11 @@ def generate_uetr() -> str:
 
 def get_lick_signature(body: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature for authentication"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
-        # Use production default for internal operations
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
-        if not lick_secret:
-            raise RuntimeError(
-                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
-            )
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
 
     message = (body + timestamp).encode("utf-8")
     signature = hmac.new(

@@ -54,7 +54,7 @@ class R10BFNBToCapitecWorkflow:
         }
 
     def generate_kore_id(self) -> str:
-        return f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-R10B"
+        return f"KORE-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')}-R10B"
 
     def generate_uetr(self) -> str:
         return str(uuid.uuid4())

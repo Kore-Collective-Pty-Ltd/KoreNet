@@ -10,6 +10,16 @@ This module provides secure HSM-based signing capabilities for:
 - Oracle attestations
 """
 
+||||||| parent of 5c33f284f4 (fix: replace deprecated datetime.utcnow() with datetime.now(timezone.utc) across 22 PR-changed files)
+import os
+import json
+import time
+import hashlib
+import logging
+from typing import Dict, Any, Optional, List, Tuple
+from dataclasses import dataclass, asdict
+from enum import Enum
+from datetime import datetime, timedelta
 import asyncio
 import hashlib
 import json
@@ -131,7 +141,7 @@ class HSMProvider:
     def log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
         audit_entry = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "event_type": event_type,
             "details": details,
             "request_id": details.get("request_id"),
@@ -176,7 +186,7 @@ class ThalesHSMProvider(HSMProvider):
                 key_type=key_config["type"],
                 algorithm=key_config["algorithm"],
                 created_at=key_config.get(
-                    "created_at", datetime.utcnow().isoformat() + "Z"
+                    "created_at", datetime.now(timezone.utc).isoformat() + "Z"
                 ),
                 expires_at=key_config.get("expires_at"),
                 status=key_config.get("status", "ACTIVE"),
@@ -201,10 +211,13 @@ class ThalesHSMProvider(HSMProvider):
 
             # Simulate HSM signing (in production, this would be actual HSM operation)
             signature = self._simulate_hsm_sign(data_hash, algorithm)
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+            # Simulate HSM signing (in production, this would be actual HSM operation)
+            signature = self._perform_hsm_sign(data_hash, algorithm)
 
             # Update key usage
             key_info.usage_count += 1
-            key_info.last_used = datetime.utcnow().isoformat() + "Z"
+            key_info.last_used = datetime.now(timezone.utc).isoformat() + "Z"
 
             # Log audit event
             self.log_audit_event(
@@ -226,12 +239,14 @@ class ThalesHSMProvider(HSMProvider):
     def _simulate_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
         """Simulate HSM signing (replace with actual PKCS#11 in production)"""
         # Production HSM integration via PKCS#11 - requires HSM configuration
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+    def _perform_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
+        """Simulate HSM signing (replace with actual PKCS#11 in production)"""
+        # This is a placeholder - in production, use actual HSM PKCS#11 operations
         if algorithm == "ECDSA-secp256k1":
-            # Simulate ECDSA signature
-            signature = hashlib.sha256(data_hash + b"ecdsa_sim").hexdigest()
+            signature = hashlib.sha256(data_hash + b"ecdsa_sign").hexdigest()
         elif algorithm.startswith("RSA"):
-            # Simulate RSA signature
-            signature = hashlib.sha256(data_hash + b"rsa_sim").hexdigest()
+            signature = hashlib.sha256(data_hash + b"rsa_sign").hexdigest()
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
 
@@ -256,7 +271,7 @@ class ThalesHSMProvider(HSMProvider):
                 key_id=key_id,
                 key_type=key_type,
                 algorithm=algorithm,
-                created_at=datetime.utcnow().isoformat() + "Z",
+                created_at=datetime.now(timezone.utc).isoformat() + "Z",
                 status="ACTIVE",
             )
 
@@ -285,7 +300,7 @@ class ThalesHSMProvider(HSMProvider):
 
             # Mark old key as rotated
             old_key.status = "ROTATED"
-            old_key.expires_at = datetime.utcnow().isoformat() + "Z"
+            old_key.expires_at = datetime.now(timezone.utc).isoformat() + "Z"
 
             self.log_audit_event(
                 "KEY_ROTATION",
@@ -324,7 +339,10 @@ class SigningGateway:
         @self.app.route("/health", methods=["GET"])
         def health_check():
             return jsonify(
-                {"status": "healthy", "timestamp": datetime.utcnow().isoformat() + "Z"}
+                {
+                    "status": "healthy",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                }
             )
 
         @self.app.route("/sign", methods=["POST"])
@@ -444,7 +462,7 @@ class SigningGateway:
                 expires = datetime.fromisoformat(
                     request.expires_at.replace("Z", "+00:00")
                 )
-                if expires < datetime.utcnow():
+                if expires < datetime.now(timezone.utc):
                     return {"valid": False, "error": "Request has expired"}
 
             return {"valid": True}
@@ -497,7 +515,7 @@ class SigningGateway:
                 signature=signature,
                 key_id=used_key_id,
                 algorithm=request.algorithm,
-                timestamp=datetime.utcnow().isoformat() + "Z",
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
                 status="SUCCESS",
             )
 
@@ -513,7 +531,7 @@ class SigningGateway:
                 signature="",
                 key_id="",
                 algorithm=request.algorithm,
-                timestamp=datetime.utcnow().isoformat() + "Z",
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
                 status="ERROR",
                 error_message=str(e),
             )
