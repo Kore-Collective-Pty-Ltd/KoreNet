@@ -978,7 +978,7 @@ def write_bank_issued_documents_txt(
     with open(pop_path, "w") as f:
         f.write("=" * 80 + "\n")
         f.write("WELLS FARGO BANK, N.A. — PROOF OF PAYMENT (POP)\n")
-        f.write("ACH DIRECT DEBIT CONFIRMATION\n")
+        f.write("MX FEDWIRE CONFIRMATION\n")
         f.write("=" * 80 + "\n\n")
         f.write(f"Date Issued:           {now.strftime('%B %d, %Y %H:%M:%S UTC')}\n")
         f.write(f"Transaction ID:        {transaction_id}\n")
@@ -986,7 +986,7 @@ def write_bank_issued_documents_txt(
         f.write(f"UETR:                  {uetr}\n")
         f.write(f"Fedwire IMAD Number:      {ach_trace}\n")
         f.write(f"FED Reference:         {fed_ref}\n")
-        f.write(f"Payment Rail:          ACH Direct Debit\n")
+        f.write(f"Payment Rail:          MX Fedwire (PACS.008)\n")
         f.write(f"Settlement:            T+0 (Same Day Fedwire)\n\n")
         f.write("SENDER DETAILS\n")
         f.write("-" * 80 + "\n")
@@ -1108,7 +1108,7 @@ def write_bank_issued_documents_txt(
     settle_path = f"{out_dir}/05_SETTLEMENT_ADVICE_{transaction_id}.txt"
     with open(settle_path, "w") as f:
         f.write("=" * 80 + "\n")
-        f.write("FEDERAL RESERVE — ACH SETTLEMENT ADVICE\n")
+        f.write("FEDERAL RESERVE — FEDWIRE SETTLEMENT ADVICE\n")
         f.write("=" * 80 + "\n\n")
         f.write(f"Settlement Date:       {now.strftime('%B %d, %Y')}\n")
         f.write(f"Settlement Type:       Same Day Fedwire (T+0)\n")
