@@ -288,7 +288,9 @@ class GlobalReleaseLiftBlanketOrchestrator:
             return signature
         except Exception as e:
             logger.error(f"❌ LICK signature generation failed for {variant}: {e}")
-            return f"ERROR-SIG-{variant}"
+            raise RuntimeError(
+                f"LICK signature generation failed for variant {variant}: {e}"
+            ) from e
 
     def apply_all_lick_variants(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Apply ALL LICK authentication variants"""
