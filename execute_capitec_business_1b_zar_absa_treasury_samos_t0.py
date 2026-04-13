@@ -51,12 +51,11 @@ import struct
 import sys
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict
 
 try:
     import jwt as pyjwt
@@ -68,13 +67,12 @@ except ImportError:
 try:
     from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.enums import TA_CENTER
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import inch, mm
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
         Flowable,
-        KeepTogether,
         PageBreak,
         Paragraph,
         SimpleDocTemplate,
@@ -170,7 +168,7 @@ SOURCE_TREASURY = {
     "bank_name": "Capitec Business Bank",
     "swift_bic": "CABLZAJJ",
     "branch_code": "470010",
-    "account_number": os.getenv("AccountNo", "1053597150"),
+    "account_number": os.getenv("AccountNo", "1560706447"),
     "account_name": "Kore Collective Pty Ltd - Business Treasury",
     "eft_participant": True,
     "samos_participant": True,
