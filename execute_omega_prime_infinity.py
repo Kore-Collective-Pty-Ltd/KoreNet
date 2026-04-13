@@ -142,7 +142,7 @@ class EscAnchor:
     uetr: str
     kore_id: str
     timestamp: str
-    posting_authority_placeholder: str
+    posting_authority_reference: str
     settlement_status: str
     anchor_type: str
     chain_references: Dict[str, str]
@@ -828,7 +828,7 @@ BENEFICIARY NAME
             uetr=txn.uetr,
             kore_id=txn.kore_id,
             timestamp=now.isoformat(),
-            posting_authority_placeholder=f"POSTING-AUTH-{txn.provider}-{now.strftime('%Y%m%d')}",
+            posting_authority_reference=f"POSTING-AUTH-{txn.provider}-{now.strftime('%Y%m%d')}",
             settlement_status="ANCHORED",
             anchor_type="OMEGA_PRIME_INFINITY",
             chain_references={
