@@ -315,7 +315,6 @@ def grpc_call_json(service, method, payload):
 
     endpoints = [
         (FABRIC_GRPC_URL, []),
-        ("fabric.korenet.cloud:443", []),
         ("4.236.240.87:80", ["-plaintext"]),
     ]
 
