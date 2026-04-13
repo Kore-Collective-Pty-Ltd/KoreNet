@@ -491,7 +491,7 @@ class MasterVaultBlackscreenCapture:
                 return {
                     "success": False,
                     "error": response.text,
-                    "mock_broadcast": True,
+                    "fallback_broadcast": True,
                 }
 
         except Exception as e:
