@@ -296,7 +296,7 @@
   "alternative_execution_methods": {
     "method_1_grpc_fabric": {
       "description": "Execute via gRPC Fabric payments service",
-      "endpoint": "fabric.korenet.com:443",
+      "endpoint": "fabric.korenet.cloud:443",
       "service": "fabric.payments.v1.Payments",
       "method": "ExecuteNostroTransfer or ExecuteWiseGbpTransfer",
       "authentication": "LICK HMAC-SHA256 with Azure Key Vault secrets",

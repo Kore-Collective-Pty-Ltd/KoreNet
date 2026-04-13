@@ -10,7 +10,7 @@ public class KorePulseIntegrationService : FabricIntegrationBase, IKorePulseInte
         ILogger<KorePulseIntegrationService> logger)
         : base(
             "KorePulse",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
             configuration["Redis:ConnectionString"] ?? "redis:6379",
             logger)

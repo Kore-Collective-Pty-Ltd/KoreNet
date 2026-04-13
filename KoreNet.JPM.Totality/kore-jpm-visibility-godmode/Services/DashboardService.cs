@@ -49,7 +49,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     };
                 }
 
-                return JsonSerializer.Deserialize<DashboardData>(data!) ?? new DashboardData { UserId = userId };
+                return JsonSerializer.Deserialize<DashboardData>((string)data!) ?? new DashboardData { UserId = userId };
             }
             catch (Exception ex)
             {
@@ -72,7 +72,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                 if (data.IsNullOrEmpty)
                     return GetDefaultWidgets();
 
-                return JsonSerializer.Deserialize<List<DashboardWidget>>(data!) ?? GetDefaultWidgets();
+                return JsonSerializer.Deserialize<List<DashboardWidget>>((string)data!) ?? GetDefaultWidgets();
             }
             catch (Exception ex)
             {
@@ -117,7 +117,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
                 if (!data.IsNullOrEmpty)
                 {
-                    metrics = JsonSerializer.Deserialize<DashboardMetrics>(data!) ?? metrics;
+                    metrics = JsonSerializer.Deserialize<DashboardMetrics>((string)data!) ?? metrics;
                 }
 
                 return metrics;

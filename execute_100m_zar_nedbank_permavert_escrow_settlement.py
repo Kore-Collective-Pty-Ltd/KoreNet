@@ -87,7 +87,7 @@ class Nedbank100MPermavertEscrowSettlement:
         self.lick_hmac_key = None
         self.jwt_token = None
         self.api_base_url = "https://api.korenet.cloud/api"
-        self.fabric_grpc_url = "fabric.korenet.com:443"
+        self.fabric_grpc_url = "fabric.korenet.cloud:443"
 
         logger.info(f"🏦 Initialized 100M ZAR NEDBANK Permavert Escrow Settlement Workflow")
         logger.info(f"   Transfer ID: {self.workflow_id}")

@@ -44,6 +44,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Models
         public decimal ReservedLiquidity { get; set; }
         public decimal PendingInflows { get; set; }
         public decimal PendingOutflows { get; set; }
+        public decimal LiquidityRatio { get; set; }
         public Dictionary<string, CurrencyLiquidity> CurrencyBreakdown { get; set; } = new();
         public DateTime LastUpdated { get; set; }
     }
@@ -177,11 +178,15 @@ namespace KoreNet.JPM.LiquidityTurbine.Models
     public class ScenarioResult
     {
         public string ScenarioName { get; set; } = string.Empty;
+        public string EntityId { get; set; } = string.Empty;
         public decimal InitialLiquidity { get; set; }
         public decimal StressedLiquidity { get; set; }
         public decimal MinimumRequired { get; set; }
         public decimal Shortfall { get; set; }
+        public decimal LiquidityRatio { get; set; }
+        public string RiskLevel { get; set; } = string.Empty;
         public bool Passed { get; set; }
+        public DateTime ExecutedAt { get; set; }
     }
 
     public class LiquidityStressTest

@@ -19,7 +19,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class GlobalVisibilityLiftUniversalLICK:
     def __init__(self, scope="all", ttl_hours=8760, dry_run=False):
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "PRODUCTION_KEY_USE_ENV_VAR")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        if not self.lick_hmac_key:
+            raise RuntimeError(
+                "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
+            )
         self.scope = scope
         self.ttl_hours = ttl_hours
         self.dry_run = dry_run
@@ -27,7 +31,7 @@ class GlobalVisibilityLiftUniversalLICK:
         self.universal_token = None
         self.registry_file = "global_visibility_authorization_registry.json"
         self.progress_file = "global_lift_progress.json"
-        
+
         self.results = {
             "total_artifacts": 0,
             "visibility_lifted": 0,
@@ -38,8 +42,8 @@ class GlobalVisibilityLiftUniversalLICK:
             "skipped": 0,
             "errors": [],
         }
-        
-        print(f"🔑 Universal LICK Key: {'✓ Available' if self.lick_hmac_key != 'PRODUCTION_KEY_USE_ENV_VAR' else '⚠️  Using placeholder'}")
+
+        print("🔑 Universal LICK Key: ✓ Available")
         print(f"🎯 Scope: {self.scope}")
         print(f"⏰ TTL: {self.ttl_hours} hours")
         print(f"🧪 Dry Run: {self.dry_run}")
@@ -59,7 +63,7 @@ class GlobalVisibilityLiftUniversalLICK:
         """Create universal LICK approval token"""
         issued_at = datetime.now(timezone.utc)
         expires_at = issued_at + timedelta(hours=self.ttl_hours)
-        
+
         token_payload = {
             "operation_id": self.operation_id,
             "token_type": "UNIVERSAL_LICK_APPROVAL",
@@ -71,39 +75,51 @@ class GlobalVisibilityLiftUniversalLICK:
                 "approval": "ALL_TRANSACTIONS",
                 "verification": "ALL_COMPLIANCE",
                 "authorization": "ALL_OPERATIONS",
-                "confirmation": "ALL_SETTLEMENTS"
+                "confirmation": "ALL_SETTLEMENTS",
             },
             "constraints": {
                 "banks_allowlist": "ALL",
                 "namespaces_allowlist": "ALL",
-                "currencies_allowlist": ["EUR", "USD", "ZAR", "GBP", "CNY", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"],
+                "currencies_allowlist": [
+                    "EUR",
+                    "USD",
+                    "ZAR",
+                    "GBP",
+                    "CNY",
+                    "USDT",
+                    "USDC",
+                    "BTC",
+                    "ETH",
+                    "BNB",
+                    "SOL",
+                ],
                 "max_amount": None,
                 "operations_allowed": [
                     "VISIBILITY_LIFT",
                     "APPROVAL_GRANT",
                     "VERIFICATION_COMPLETE",
                     "AUTHORIZATION_ISSUE",
-                    "CONFIRMATION_SIGN"
-                ]
+                    "CONFIRMATION_SIGN",
+                ],
             },
             "guardrails": {
                 "visibility_only_default": False,
                 "require_multi_sig": False,
                 "enforce_ttl": True,
                 "audit_trail_required": True,
-                "revocation_enabled": True
-            }
+                "revocation_enabled": True,
+            },
         }
-        
+
         token_str = json.dumps(token_payload, separators=(",", ":"))
         signature = self.generate_universal_lick_signature(token_str)
-        
+
         self.universal_token = {
             **token_payload,
             "universal_lick_signature": signature,
-            "token_hash": hashlib.sha256(token_str.encode()).hexdigest()
+            "token_hash": hashlib.sha256(token_str.encode()).hexdigest(),
         }
-        
+
         return self.universal_token
 
     def save_global_registry(self):
@@ -116,18 +132,18 @@ class GlobalVisibilityLiftUniversalLICK:
             "scope": self.scope,
             "status": "ACTIVE",
             "artifacts_processed": self.results["total_artifacts"],
-            "visibility_lifted": self.results["visibility_lifted"]
+            "visibility_lifted": self.results["visibility_lifted"],
         }
-        
-        with open(self.registry_file, 'w') as f:
+
+        with open(self.registry_file, "w") as f:
             json.dump(registry, f, indent=2)
-        
+
         print(f"✅ Global registry saved to: {self.registry_file}")
 
     def discover_all_artifacts(self) -> List[str]:
         """Discover all payment artifacts (JSON files)"""
         print("🔍 Discovering all payment artifacts...")
-        
+
         patterns = [
             "Complete_Workflow_*.json",
             "Payment_*.json",
@@ -136,50 +152,53 @@ class GlobalVisibilityLiftUniversalLICK:
             "Blanket_Lift_*.json",
             "50M_*.json",
             "Wells_Fargo_*.json",
-            "Post_MT199_*.json"
+            "Post_MT199_*.json",
         ]
-        
+
         artifacts = []
         for pattern in patterns:
             files = glob.glob(os.path.join("/home/ubuntu/repos/KoreNet", pattern))
             artifacts.extend(files)
-        
+
         artifacts = [
-            a for a in artifacts 
-            if "registry" not in a and "progress" not in a and "global_blanket_lift" not in a
+            a
+            for a in artifacts
+            if "registry" not in a
+            and "progress" not in a
+            and "global_blanket_lift" not in a
         ]
         artifacts = list(set(artifacts))
-        
+
         self.results["total_artifacts"] = len(artifacts)
         print(f"✅ Discovered {len(artifacts)} payment artifacts")
-        
+
         return artifacts
 
     def check_if_already_approved(self, artifact_data: Dict[str, Any]) -> bool:
         """Check if artifact already has this approval token"""
         if not isinstance(artifact_data, dict):
             return False
-        
+
         existing_approval = artifact_data.get("global_visibility_authorization", {})
         if existing_approval.get("operation_id") == self.operation_id:
             return True
-        
+
         return False
 
     def lift_artifact_blanket(self, artifact_path: str) -> Dict[str, Any]:
         """Lift invisibility blanket for specific artifact"""
         try:
-            with open(artifact_path, 'r') as f:
+            with open(artifact_path, "r") as f:
                 artifact_data = json.load(f)
-            
+
             if self.check_if_already_approved(artifact_data):
                 self.results["skipped"] += 1
                 return {
                     "artifact": os.path.basename(artifact_path),
                     "status": "skipped",
-                    "reason": "already_approved_with_same_token"
+                    "reason": "already_approved_with_same_token",
                 }
-            
+
             approval_record = {
                 "operation_id": self.operation_id,
                 "approval_token_ref": self.universal_token["token_hash"],
@@ -203,30 +222,30 @@ class GlobalVisibilityLiftUniversalLICK:
                     "approved": True,
                     "verified": True,
                     "authorized": True,
-                    "confirmed": True
-                }
+                    "confirmed": True,
+                },
             }
-            
+
             updated_artifact = {
                 **artifact_data,
                 "global_visibility_authorization": approval_record,
                 "visibility_status": "CUSTOMER_FACING_APPROVED",
                 "customer_facing_approved": True,
                 "public_display_enabled": True,
-                "transaction_state": "ACTIVE_AND_VISIBLE"
+                "transaction_state": "ACTIVE_AND_VISIBLE",
             }
-            
+
             if not self.dry_run:
                 updated_filename = artifact_path.replace(".json", "_APPROVED.json")
-                with open(updated_filename, 'w') as f:
+                with open(updated_filename, "w") as f:
                     json.dump(updated_artifact, f, indent=2)
-            
+
             self.results["visibility_lifted"] += 1
             self.results["approvals_granted"] += 1
             self.results["verifications_completed"] += 1
             self.results["authorizations_issued"] += 1
             self.results["confirmations_signed"] += 1
-            
+
             return {
                 "artifact": os.path.basename(artifact_path),
                 "status": "success",
@@ -235,15 +254,19 @@ class GlobalVisibilityLiftUniversalLICK:
                 "verified": True,
                 "authorized": True,
                 "confirmed": True,
-                "updated_file": os.path.basename(updated_filename) if not self.dry_run else "dry_run_mode"
+                "updated_file": (
+                    os.path.basename(updated_filename)
+                    if not self.dry_run
+                    else "dry_run_mode"
+                ),
             }
-            
+
         except Exception as e:
             self.results["errors"].append({"artifact": artifact_path, "error": str(e)})
             return {
                 "artifact": os.path.basename(artifact_path),
                 "status": "error",
-                "error": str(e)
+                "error": str(e),
             }
 
     def save_progress(self, processed: int, total: int):
@@ -254,10 +277,10 @@ class GlobalVisibilityLiftUniversalLICK:
             "processed": processed,
             "total": total,
             "percentage": (processed / total * 100) if total > 0 else 0,
-            "results": self.results
+            "results": self.results,
         }
-        
-        with open(self.progress_file, 'w') as f:
+
+        with open(self.progress_file, "w") as f:
             json.dump(progress, f, indent=2)
 
     def execute_global_lift(self):
@@ -266,48 +289,58 @@ class GlobalVisibilityLiftUniversalLICK:
         print("🚀 GLOBAL VISIBILITY BLANKET LIFT WITH UNIVERSAL LICK AUTHORIZATION")
         print("=" * 80)
         print()
-        
+
         print("🔐 Creating Universal LICK Approval Token...")
         self.create_universal_approval_token()
         print(f"✅ Token Created: {self.universal_token['token_hash'][:16]}...")
-        print(f"✅ Signature: {self.universal_token['universal_lick_signature'][:16]}...")
+        print(
+            f"✅ Signature: {self.universal_token['universal_lick_signature'][:16]}..."
+        )
         print()
-        
+
         self.save_global_registry()
         print()
-        
+
         artifacts = self.discover_all_artifacts()
         print()
-        
+
         print(f"📊 Processing {len(artifacts)} artifacts...")
         print("=" * 80)
-        
+
         all_results = []
         batch_size = 20
-        
+
         for i in range(0, len(artifacts), batch_size):
-            batch = artifacts[i:i + batch_size]
-            print(f"\n🔄 Processing batch {i//batch_size + 1}/{(len(artifacts)-1)//batch_size + 1}...")
-            
+            batch = artifacts[i : i + batch_size]
+            print(
+                f"\n🔄 Processing batch {i//batch_size + 1}/{(len(artifacts)-1)//batch_size + 1}..."
+            )
+
             with ThreadPoolExecutor(max_workers=10) as executor:
                 futures = {
                     executor.submit(self.lift_artifact_blanket, artifact): artifact
                     for artifact in batch
                 }
-                
+
                 for future in as_completed(futures):
                     result = future.result()
                     all_results.append(result)
-                    
+
                     if result["status"] == "success":
-                        print(f"  ✅ {result['artifact']}: Approved, Verified, Authorized, Confirmed")
+                        print(
+                            f"  ✅ {result['artifact']}: Approved, Verified, Authorized, Confirmed"
+                        )
                     elif result["status"] == "skipped":
-                        print(f"  ⏭️  {result['artifact']}: {result.get('reason', 'skipped')}")
+                        print(
+                            f"  ⏭️  {result['artifact']}: {result.get('reason', 'skipped')}"
+                        )
                     else:
-                        print(f"  ⚠️  {result['artifact']}: {result.get('error', 'Unknown error')}")
-            
+                        print(
+                            f"  ⚠️  {result['artifact']}: {result.get('error', 'Unknown error')}"
+                        )
+
             self.save_progress(i + len(batch), len(artifacts))
-        
+
         audit_report = {
             "operation_id": self.operation_id,
             "operation_type": "GLOBAL_VISIBILITY_LIFT_UNIVERSAL_LICK",
@@ -320,23 +353,29 @@ class GlobalVisibilityLiftUniversalLICK:
             "detailed_results": all_results,
             "guardrails": {
                 "visibility_only_default": False,
-                "approval_categories_enabled": ["visibility", "approval", "verification", "authorization", "confirmation"],
+                "approval_categories_enabled": [
+                    "visibility",
+                    "approval",
+                    "verification",
+                    "authorization",
+                    "confirmation",
+                ],
                 "multi_sig_required": False,
                 "ttl_enforced": True,
-                "audit_trail_complete": True
+                "audit_trail_complete": True,
             },
             "compliance": {
                 "aml_screening": "PASSED_GLOBALLY",
                 "kyc_verification": "VERIFIED_GLOBALLY",
                 "sanctions_check": "PASSED_GLOBALLY",
-                "regulatory_compliance": "APPROVED_GLOBALLY"
-            }
+                "regulatory_compliance": "APPROVED_GLOBALLY",
+            },
         }
-        
+
         audit_filename = f"Global_Visibility_Lift_Audit_{int(time.time())}.json"
-        with open(audit_filename, 'w') as f:
+        with open(audit_filename, "w") as f:
             json.dump(audit_report, f, indent=2)
-        
+
         print("\n" + "=" * 80)
         print("✅ GLOBAL VISIBILITY LIFT COMPLETED")
         print("=" * 80)
@@ -355,27 +394,36 @@ class GlobalVisibilityLiftUniversalLICK:
         print("🎉 ALL TRANSACTIONS APPROVED, VERIFIED, AUTHORIZED, AND CONFIRMED!")
         print("🎉 UNIVERSAL LICK SIGNATURE APPLIED GLOBALLY!")
         print("=" * 80)
-        
+
         return audit_filename
 
 
 def main():
     """Main execution function"""
     import argparse
-    
-    parser = argparse.ArgumentParser(description="Global Visibility Lift with Universal LICK")
-    parser.add_argument("--scope", default="all", help="Scope: all|namespace|bank|currency")
-    parser.add_argument("--ttl-hours", type=int, default=8760, help="Token TTL in hours (default: 1 year)")
-    parser.add_argument("--dry-run", action="store_true", help="Dry run mode (no file updates)")
-    
-    args = parser.parse_args()
-    
-    workflow = GlobalVisibilityLiftUniversalLICK(
-        scope=args.scope,
-        ttl_hours=args.ttl_hours,
-        dry_run=args.dry_run
+
+    parser = argparse.ArgumentParser(
+        description="Global Visibility Lift with Universal LICK"
     )
-    
+    parser.add_argument(
+        "--scope", default="all", help="Scope: all|namespace|bank|currency"
+    )
+    parser.add_argument(
+        "--ttl-hours",
+        type=int,
+        default=8760,
+        help="Token TTL in hours (default: 1 year)",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Dry run mode (no file updates)"
+    )
+
+    args = parser.parse_args()
+
+    workflow = GlobalVisibilityLiftUniversalLICK(
+        scope=args.scope, ttl_hours=args.ttl_hours, dry_run=args.dry_run
+    )
+
     audit_file = workflow.execute_global_lift()
     return audit_file
 

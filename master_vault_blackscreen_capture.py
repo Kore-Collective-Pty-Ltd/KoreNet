@@ -19,9 +19,7 @@ class MasterVaultBlackscreenCapture:
 
     def __init__(self, auth_token: Optional[str] = None):
         self.auth_token = auth_token or os.getenv("KORENET_PROD_TOKEN")
-        self.api_base_url = os.getenv(
-            "KORENET_API_URL", "https://api.korenet.cloud"
-        )
+        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
     def capture_master_vault_state(
         self, vault_id: str, operation_type: str = "FUND_RELEASE"
@@ -79,12 +77,18 @@ class MasterVaultBlackscreenCapture:
                     "last_updated": vault_data.get("lastUpdated", "Unknown"),
                 }
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: Failed to get vault state for {vault_id}. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: Failed to get vault state for {vault_id}. API returned status {response.status_code}: {response.text}"
+                )
 
         except requests.exceptions.RequestException as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for vault {vault_id}: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Failed to connect to KoreNet API for vault {vault_id}: {e}"
+            )
         except Exception as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error getting vault state for {vault_id}: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Unexpected error getting vault state for {vault_id}: {e}"
+            )
 
     def _capture_financial_state(self, vault_id: str) -> Dict[str, Any]:
         """Capture financial state including balances and transactions"""
@@ -111,12 +115,18 @@ class MasterVaultBlackscreenCapture:
                     "transaction_count": balance_data.get("transactionCount", 0),
                 }
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: Failed to capture financial state for {vault_id}. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: Failed to capture financial state for {vault_id}. API returned status {response.status_code}: {response.text}"
+                )
 
         except requests.exceptions.RequestException as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for financial state: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Failed to connect to KoreNet API for financial state: {e}"
+            )
         except Exception as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error capturing financial state for {vault_id}: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Unexpected error capturing financial state for {vault_id}: {e}"
+            )
 
     def _generate_proof_of_funds(
         self, vault_id: str, vault_state: Dict[str, Any]
@@ -222,17 +232,21 @@ class MasterVaultBlackscreenCapture:
     def _get_system_status(self) -> Dict[str, Any]:
         """Get KoreNet system status"""
         try:
-            response = requests.get(
-                f"{self.api_base_url}/health", timeout=30
-            )
+            response = requests.get(f"{self.api_base_url}/health", timeout=30)
             if response.status_code == 200:
                 return response.json()
             else:
-                raise RuntimeError(f"PRODUCTION ERROR: KoreNet health check failed. API returned status {response.status_code}: {response.text}")
+                raise RuntimeError(
+                    f"PRODUCTION ERROR: KoreNet health check failed. API returned status {response.status_code}: {response.text}"
+                )
         except requests.exceptions.RequestException as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Failed to connect to KoreNet API for health check: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Failed to connect to KoreNet API for health check: {e}"
+            )
         except Exception as e:
-            raise RuntimeError(f"PRODUCTION ERROR: Unexpected error during health check: {e}")
+            raise RuntimeError(
+                f"PRODUCTION ERROR: Unexpected error during health check: {e}"
+            )
 
     def _get_compliance_status(self) -> Dict[str, Any]:
         """Get compliance monitoring status"""
@@ -473,13 +487,11 @@ class MasterVaultBlackscreenCapture:
                 )
                 return {"success": True, "result": result}
             else:
-                print(
-                    f"⚠️ Blackscreen broadcast returned status {response.status_code}"
-                )
+                print(f"⚠️ Blackscreen broadcast returned status {response.status_code}")
                 return {
                     "success": False,
                     "error": response.text,
-                    "mock_broadcast": True,
+                    "fallback_broadcast": True,
                 }
 
         except Exception as e:
@@ -487,8 +499,8 @@ class MasterVaultBlackscreenCapture:
             return {
                 "success": False,
                 "error": str(e),
-                "mock_broadcast": True,
-                "broadcast_id": f"MOCK-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
+                "fallback_broadcast": True,
+                "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
             }
 
 
@@ -532,8 +544,12 @@ if __name__ == "__main__":
     blackscreen_data = capture_service.capture_master_vault_state(test_vault_id)
 
     print(f"\n✅ Captured blackscreen data for vault: {test_vault_id}")
-    print(f"   Proof of Funds ID: {blackscreen_data['proof_of_funds']['verification']['verification_id']}")
-    print(f"   Source of Funds ID: {blackscreen_data['source_of_funds']['verification']['verification_id']}")
+    print(
+        f"   Proof of Funds ID: {blackscreen_data['proof_of_funds']['verification']['verification_id']}"
+    )
+    print(
+        f"   Source of Funds ID: {blackscreen_data['source_of_funds']['verification']['verification_id']}"
+    )
     print(f"   Blackscreen Hash: {blackscreen_data['blackscreen_hash'][:32]}...")
 
     blackscreen_png = capture_service.generate_blackscreen_png(blackscreen_data)

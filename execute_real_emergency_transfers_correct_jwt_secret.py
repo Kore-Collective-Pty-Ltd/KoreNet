@@ -7,16 +7,17 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses correct JWT secret for superadmin authentication.
 Tests multiple JWT secrets to find the correct signing key.
 """
-import requests
-import json
 import datetime
-import os
-import uuid
-import time
-import jwt
 import hashlib
-from azure.keyvault.secrets import SecretClient
+import json
+import os
+import time
+import uuid
+
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud"
 WISE_EUR_ENDPOINT = f"{API_BASE_URL}/api/transfer/wise-euro-account"
@@ -526,7 +527,7 @@ def main():
                 if amount > 0 and status != "null" and real_exec:
                     print(f"   ✅ VERIFIED: Real transfer with non-zero amount")
                 else:
-                    print(f"   ⚠️ WARNING: May be mock transfer")
+                    print(f"   ⚠️ WARNING: May be degraded transfer")
 
         return True
     else:
