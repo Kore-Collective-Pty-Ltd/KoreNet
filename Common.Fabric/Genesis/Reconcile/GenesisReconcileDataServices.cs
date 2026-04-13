@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -33,12 +34,12 @@ namespace Common.Fabric.Genesis.Reconcile
             ILogger<CoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
             IOptions<GenesisReconcileConfig> config,
-            FabricDbContext? dbContext = null)
+            IServiceScopeFactory? scopeFactory = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("CoreLedger");
             _config = config.Value;
-            _dbContext = dbContext;
+            _scopeFactory = scopeFactory;
 
             var endpoint = Environment.GetEnvironmentVariable("CORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -102,15 +103,18 @@ namespace Common.Fabric.Genesis.Reconcile
             List<string>? currencyFilter,
             CancellationToken ct)
         {
-            if (_dbContext == null)
+            if (_scopeFactory == null)
             {
-                _logger.LogWarning("No database context available for CoreLedger fallback");
+                _logger.LogWarning("No service scope factory available for CoreLedger fallback");
                 return new List<CoreLedgerTransaction>();
             }
 
             try
             {
-                var query = _dbContext.Payments.AsNoTracking().AsQueryable();
+                using var dbScope = _scopeFactory.CreateScope();
+                var dbContext = dbScope.ServiceProvider.GetRequiredService<FabricDbContext>();
+
+                var query = dbContext.Payments.AsNoTracking().AsQueryable();
 
                 if (minAmount > 0)
                     query = query.Where(p => p.Amount >= minAmount);
@@ -123,6 +127,20 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 if (timeWindow?.End.HasValue == true)
                     query = query.Where(p => p.CreatedAt <= timeWindow.End.Value);
+
+                switch (scope.Type)
+                {
+                    case TargetScopeType.BANK:
+                        if (!string.IsNullOrEmpty(scope.BankCode))
+                            query = query.Where(p => p.SenderInstitution == scope.BankCode);
+                        break;
+                    case TargetScopeType.RANGE:
+                    case TargetScopeType.TAG:
+                        _logger.LogWarning(
+                            "CoreLedger DB fallback does not support {ScopeType} filtering, returning unscoped results",
+                            scope.Type);
+                        break;
+                }
 
                 query = query.Where(p =>
                     p.CurrentState == "PENDING" ||
@@ -224,7 +242,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<KoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
-        private readonly FabricDbContext? _dbContext;
+        private readonly IServiceScopeFactory? _scopeFactory;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -236,12 +254,12 @@ namespace Common.Fabric.Genesis.Reconcile
             ILogger<KoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
             IOptions<GenesisReconcileConfig> config,
-            FabricDbContext? dbContext = null)
+            IServiceScopeFactory? scopeFactory = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("KoreLedger");
             _config = config.Value;
-            _dbContext = dbContext;
+            _scopeFactory = scopeFactory;
 
             var endpoint = Environment.GetEnvironmentVariable("KORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -305,15 +323,18 @@ namespace Common.Fabric.Genesis.Reconcile
             List<string>? currencyFilter,
             CancellationToken ct)
         {
-            if (_dbContext == null)
+            if (_scopeFactory == null)
             {
-                _logger.LogWarning("No database context available for KoreLedger fallback");
+                _logger.LogWarning("No service scope factory available for KoreLedger fallback");
                 return new List<KoreLedgerTransaction>();
             }
 
             try
             {
-                var query = _dbContext.SettlementTransactions.AsNoTracking().AsQueryable();
+                using var dbScope = _scopeFactory.CreateScope();
+                var dbContext = dbScope.ServiceProvider.GetRequiredService<FabricDbContext>();
+
+                var query = dbContext.SettlementTransactions.AsNoTracking().AsQueryable();
 
                 if (minAmount > 0)
                     query = query.Where(t => t.Amount >= minAmount);
@@ -326,6 +347,20 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 if (timeWindow?.End.HasValue == true)
                     query = query.Where(t => t.CreatedAt <= timeWindow.End.Value);
+
+                switch (scope.Type)
+                {
+                    case TargetScopeType.BANK:
+                        if (!string.IsNullOrEmpty(scope.BankCode))
+                            query = query.Where(t => t.BankSwift == scope.BankCode);
+                        break;
+                    case TargetScopeType.RANGE:
+                    case TargetScopeType.TAG:
+                        _logger.LogWarning(
+                            "KoreLedger DB fallback does not support {ScopeType} filtering, returning unscoped results",
+                            scope.Type);
+                        break;
+                }
 
                 query = query.Where(t =>
                     t.Status == "SYNCED" ||
