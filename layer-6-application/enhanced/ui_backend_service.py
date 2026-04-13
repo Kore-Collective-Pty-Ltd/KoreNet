@@ -541,9 +541,14 @@ class UIBackendService:
         """Refresh JWT access token."""
         try:
             # Validate refresh token
+            jwt_secret = self.config.get("jwt_secret")
+            if not jwt_secret:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+                )
             payload = jwt.decode(
                 credentials.credentials,
-                self.config.get("jwt_secret", "secret"),
+                jwt_secret,
                 algorithms=["HS256"],
             )
 
@@ -1280,16 +1285,22 @@ class UIBackendService:
             "iat": datetime.now(timezone.utc),
         }
 
-        return jwt.encode(
-            payload, self.config.get("jwt_secret", "secret"), algorithm="HS256"
-        )
+        jwt_secret = self.config.get("jwt_secret")
+        if not jwt_secret:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+            )
+        return jwt.encode(payload, jwt_secret, algorithm="HS256")
 
     async def _validate_session(self, token: str) -> Optional[UserSession]:
         """Validate JWT token and return session."""
         try:
-            payload = jwt.decode(
-                token, self.config.get("jwt_secret", "secret"), algorithms=["HS256"]
-            )
+            jwt_secret = self.config.get("jwt_secret")
+            if not jwt_secret:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] jwt_secret not found in service config."
+                )
+            payload = jwt.decode(token, jwt_secret, algorithms=["HS256"])
 
             if payload.get("type") != "access":
                 return None

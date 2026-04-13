@@ -4,15 +4,16 @@ ABSA Blanket Lift and KoreRouter Fund Management Workflow
 Lifts invisibility blankets on ABSA accounts and ensures funds are usable via KoreRouter
 """
 
-import json
-import time
-import os
-import requests
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import os
+import time
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 
 class ABSABlanketLiftKoreRouterWorkflow:
@@ -85,7 +86,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             "user_email": self.user_email,
             "restore_fund_visibility": True,
             "auto_approval": True,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(payload))
@@ -112,7 +113,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                     "bank": account["bank_name"],
                     "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                     "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "fund_visibility": "restored",
                 }
             else:
@@ -129,7 +130,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "bank": account["bank_name"],
                 "amount": f"{account['current_balance']:,.2f} {account['currency']}",
                 "transaction_id": f"BLANKET-LIFT-{account['account_number']}-{int(time.time())}",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "fund_visibility": "not_restored",
                 "error": str(e),
                 "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
@@ -152,7 +153,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "liquidity_routing": "optimized",
                 "cross_account_bridging": "enabled",
             },
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         for account in accounts:
@@ -208,7 +209,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "routing_documentation": "comprehensive",
             },
             "accounts_resynced": [acc["account_number"] for acc in self.absa_accounts],
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def broadcast_to_ull_and_sync_ledgers(self) -> Dict[str, Any]:
@@ -242,7 +243,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             ull_broadcast["responses"][system] = {
                 "status": "acknowledged",
                 "fund_routing_enabled": True,
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
         ledger_sync = {
@@ -259,13 +260,13 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "korerouter_routing_ledger": "updated",
                 "fund_accessibility_ledger": "confirmed",
             },
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         return {
             "ull_broadcasting": ull_broadcast,
             "ledger_synchronization": ledger_sync,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def capture_balance_screenshots(self) -> Dict[str, Any]:
@@ -284,7 +285,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 "blanket_status": "lifted",
                 "korerouter_status": "active",
                 "spendability": "confirmed",
-                "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "screenshot_timestamp": datetime.now(timezone.utc).isoformat(),
                 "app_emulator": "absa_mobile_banking",
                 "verification_status": "confirmed",
             }
@@ -304,7 +305,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
         return {
             "status": "captured",
             "screenshots": screenshots,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -331,7 +332,7 @@ def main():
 
     comprehensive_results = {
         "workflow_type": "absa_blanket_lift_korerouter",
-        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat(),
         "blanket_lift_operations": blanket_lift_results,
         "korerouter_fund_management": korerouter_results,
         "kip_resync_workflow": kip_resync_results,
