@@ -82,6 +82,8 @@ cosmosDb:
 grpc:
   enabled: "true"
   reflection: "true"
+  maxReceiveMessageSize: 4194304
+  maxSendMessageSize: 4194304
 sentinel:
   enabled: "true"
   humanGateActor: "sentinel-gate"
@@ -94,6 +96,24 @@ processor:
 secrets:
   enabled: false
   secretProviderClass: "korenet-keyvault"
+monitoring:
+  logging:
+    level: "Information"
+  prometheus:
+    enabled: true
+    port: 8080
+    path: "/metrics"
+  tracing:
+    enabled: false
+    jaegerEndpoint: ""
+walletProvisioning:
+  enabled: false
+  applePay:
+    enabled: false
+  googlePay:
+    enabled: false
+  samsungPay:
+    enabled: false
 livenessProbe:
   httpGet:
     path: /health
