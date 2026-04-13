@@ -87,7 +87,7 @@ echo $KORE_LICK_HMAC_KEY
 ### Root Causes
 
 #### 1. Network Firewall or Policy Blocking
-**Problem**: Outbound traffic to `fabric.korenet.com:443` is blocked.
+**Problem**: Outbound traffic to `fabric.korenet.cloud:443` is blocked.
 
 **Solution**: Check and configure network policies:
 
@@ -123,7 +123,7 @@ EOF
 **For Corporate Firewall**:
 - Contact infrastructure team to whitelist:
   - Internal: `fabric-data.default.svc.cluster.local:5001`
-  - External: `fabric.korenet.com:443`
+  - External: `fabric.korenet.cloud:443`
 
 #### 2. gRPC Connection Timeout Too Short
 **Problem**: Client-side connection timeout expires before handshake completes.
@@ -188,7 +188,7 @@ metadata:
     nginx.ingress.kubernetes.io/enable-http2: "true"
 spec:
   rules:
-  - host: fabric.korenet.com
+  - host: fabric.korenet.cloud
     http:
       paths:
       - path: /
@@ -251,7 +251,7 @@ kubectl exec -it <pod-name> -n korenet -- grpcurl \
 **Test DNS resolution**:
 ```bash
 kubectl exec -it <pod-name> -n korenet -- nslookup fabric-data.default.svc.cluster.local
-kubectl exec -it <pod-name> -n korenet -- dig fabric.korenet.com
+kubectl exec -it <pod-name> -n korenet -- dig fabric.korenet.cloud
 ```
 
 **Test TCP connectivity**:
@@ -260,12 +260,12 @@ kubectl exec -it <pod-name> -n korenet -- dig fabric.korenet.com
 kubectl exec -it <pod-name> -n korenet -- nc -zv fabric-data.default.svc.cluster.local 5001
 
 # External endpoint
-kubectl exec -it <pod-name> -n korenet -- nc -zv fabric.korenet.com 443
+kubectl exec -it <pod-name> -n korenet -- nc -zv fabric.korenet.cloud 443
 ```
 
 **Test HTTP/2 support**:
 ```bash
-kubectl exec -it <pod-name> -n korenet -- curl -v --http2 https://fabric.korenet.com/health
+kubectl exec -it <pod-name> -n korenet -- curl -v --http2 https://fabric.korenet.cloud/health
 ```
 
 ---
@@ -287,7 +287,7 @@ kubectl exec -it <pod-name> -n korenet -- curl -v --http2 https://fabric.korenet
 - [ ] Message size limits set (50MB recommended)
 - [ ] Network policies allow egress to Fabric service
 - [ ] Firewall rules permit traffic to port 443/50051
-- [ ] DNS resolution working for `fabric.korenet.com`
+- [ ] DNS resolution working for `fabric.korenet.cloud`
 - [ ] NGINX ingress configured with `backend-protocol: GRPC`
 
 ### Container Images
@@ -344,7 +344,7 @@ kubectl get secret <secret-name> -n korenet -o jsonpath='{.data.KORE_LICK_HMAC_K
 - **Solution**: Verify server enforces HTTP/2 (already applied)
 - **Check**: NGINX ingress has `backend-protocol: GRPC` annotation
 
-### "Name resolution failure for fabric.korenet.com"
+### "Name resolution failure for fabric.korenet.cloud"
 - **Cause**: DNS configuration issue
 - **Solution**: Use internal service name `fabric-data.default.svc.cluster.local:5001`
 - **Check**: DNS resolution with `kubectl exec ... -- nslookup`

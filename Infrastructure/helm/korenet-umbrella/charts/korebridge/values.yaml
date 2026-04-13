@@ -57,7 +57,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8008;http://+:5008
   - name: KoreChain__Endpoint
-    value: https://api.korechain.io
+    value: https://api.korenet.cloud
   - name: KoreChain__Network
     value: KoreChain
   - name: KoreChain__Transport

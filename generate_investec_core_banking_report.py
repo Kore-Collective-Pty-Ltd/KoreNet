@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt as pyjwt
 import requests
+from azure.core.exceptions import ClientAuthenticationError
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 from reportlab.lib import colors
@@ -127,11 +128,37 @@ def _kv_client() -> SecretClient:
     return _cached_kv_client
 
 
-def get_secret(name: str) -> str:
-    """Retrieve a single secret from Azure Key Vault."""
+def get_secret(name: str, retries: int = 3, backoff: float = 2.0) -> str:
+    """Retrieve a single secret from Azure Key Vault with retry.
+
+    Azure AD credential propagation can cause the first call to fail
+    with AADSTS7000215 even when the secret is valid.  Only
+    ``ClientAuthenticationError`` is retried; other errors (e.g.
+    ``SecretNotFound``) are raised immediately.
+    """
     client = _kv_client()
-    secret = client.get_secret(name)
-    return secret.value
+    last_err: Optional[Exception] = None
+    effective_retries = max(retries, 1)
+    for attempt in range(effective_retries):
+        try:
+            secret = client.get_secret(name)
+            return secret.value
+        except ClientAuthenticationError as exc:
+            last_err = exc
+            if attempt < effective_retries - 1:
+                wait = backoff * (attempt + 1)
+                print(
+                    f"  [retry] Key Vault get_secret('{name}') attempt "
+                    f"{attempt + 1} failed, retrying in {wait:.0f}s..."
+                )
+                time.sleep(wait)
+            else:
+                print(
+                    f"  [retry] Key Vault get_secret('{name}') attempt "
+                    f"{attempt + 1} failed, no retries left."
+                )
+    assert last_err is not None
+    raise last_err
 
 
 # ---------------------------------------------------------------------------

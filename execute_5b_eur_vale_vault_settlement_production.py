@@ -5,17 +5,18 @@ Executes through KoreNet's Universal Payment Reconciliator (QUESTSystem)
 Uses comprehensive 7-phase settlement workflow with real banking integration
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -85,14 +86,18 @@ class ValeVaultSettlementProduction:
             except Exception as e:
                 logger.warning(f"⚠️ Could not retrieve Azure Key Vault secret: {e}")
                 logger.info("🔄 Using fallback LICK authentication")
-                self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+                )
                 return True
 
         except ImportError:
             logger.warning(
                 "⚠️ Azure SDK not available, using fallback LICK authentication"
             )
-            self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
             return True
 
     def generate_lick_signature(

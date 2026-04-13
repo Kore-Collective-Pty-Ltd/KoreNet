@@ -1,0 +1,45 @@
+# Cluster: aks-southafricanorth | Region: southafricanorth | Class: m (medium)
+# South Africa North production cluster
+global:
+  clusterName: aks-southafricanorth
+  clusterClass: m
+  region: southafricanorth
+  environment: production
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    api: "api-southafricanorth.korenet.cloud"
+    command: "command-southafricanorth.korenet.cloud"
+    treasury: "treasury-southafricanorth.korenet.cloud"
+    vault: "vault-southafricanorth.korenet.cloud"
+    settlement: "settlement-southafricanorth.korenet.cloud"
+    openbanking: "openbanking-southafricanorth.korenet.cloud"
+    bond: "bond-southafricanorth.korenet.cloud"
+    crypto: "crypto-southafricanorth.korenet.cloud"
+    one: "one-southafricanorth.korenet.cloud"
+    globalmesh: "globalmesh-southafricanorth.korenet.cloud"
+    governance: "governance-southafricanorth.korenet.cloud"
+    compliance: "compliance-southafricanorth.korenet.cloud"
+    security: "security-southafricanorth.korenet.cloud"
+
+# South Africa North specific: Investec hub integration
+mesh:
+  env:
+    - name: REGION
+      value: "southafricanorth"
+    - name: INVESTEC_HUB_ENABLED
+      value: "true"
+
+replication:
+  enabled: true
+  regions:
+    - "eastus"
+    - "australiaeast"
+    - "australiasoutheast"
+    - "westeurope"
+    - "westus"

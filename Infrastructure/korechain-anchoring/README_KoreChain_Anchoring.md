@@ -41,8 +41,8 @@ Required variables:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `KORECHAIN_RPC_URL` | KoreChain mainnet RPC endpoint | `https://rpc.korechain.io` |
-| `KORECHAIN_TESTNET_RPC_URL` | KoreChain testnet RPC endpoint | `https://testnet-rpc.korechain.io` |
+| `KORECHAIN_RPC_URL` | KoreChain mainnet RPC endpoint | `https://rpc.korenet.cloud` |
+| `KORECHAIN_TESTNET_RPC_URL` | KoreChain testnet RPC endpoint | `https://testnet-rpc.korenet.cloud` |
 | `KORECHAIN_DEPLOYER_KEY` | Private key for deployer account | `0x...` (never commit!) |
 | `KORECHAIN_NOTARY_ADDRESS` | Deployed contract address | `0x...` (set after deployment) |
 | `META_JSON_CID` | IPFS CID for metadata JSON | `ipfs://Qm...` |
@@ -257,7 +257,7 @@ node verification/verify-anchoring.js \
 node verification/verify-anchoring.js \
   --contract 0x<contract_address> \
   --documents-dir documents \
-  --rpc https://rpc.korechain.io
+  --rpc https://rpc.korenet.cloud
 
 # Using spec file
 node verification/verify-anchoring.js \
@@ -273,7 +273,7 @@ KoreNet Signing Pack Anchoring Verification
 ============================================================
 
 Contract: 0x...
-RPC URL: https://rpc.korechain.io
+RPC URL: https://rpc.korenet.cloud
 Reference ID: KORENET_SIGNING_PACK_TOTALITY
 
 Loading spec from: config/KoreNet_SigningPack_KoreChain_AnchorSpec.json
