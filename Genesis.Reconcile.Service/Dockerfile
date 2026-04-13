@@ -6,14 +6,19 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj", "Genesis.Reconcile.Service/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
-RUN dotnet restore "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj"
+
+# Copy build props and all project files for restore
+COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.targets", "./"]
 COPY . .
+
+# Remove stale lock files
+RUN find . -name "packages.lock.json" -delete
+
+RUN dotnet restore "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj" -p:RestorePackagesWithLockFile=false
+
 WORKDIR "/src/Genesis.Reconcile.Service"
-RUN dotnet build "Genesis.Reconcile.Service.csproj" -c Release -o /app/build
+RUN dotnet build "Genesis.Reconcile.Service.csproj" -c Release -o /app/build -p:RestorePackagesWithLockFile=false
 
 FROM build AS publish
 RUN dotnet publish "Genesis.Reconcile.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
