@@ -104,6 +104,8 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            hydrated = 0; failures = 0;
+
             var tasks = HydrationTargets.Select(async target =>
             {
                 await semaphore.WaitAsync(ct);
@@ -119,6 +121,8 @@ public class GlobalHydrationOrchestrator : IGlobalHydrationOrchestrator
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
+
+            if (failures == 0) break;
         }
 
         var sig = await _lickSigner.SignAsync($"HYDRATION_MERGE:{mergeId}:{hydrated}:{failures}", ct);

@@ -241,6 +241,9 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            reconciled = 0; discrepancies = 0; resolved = 0;
+            ledgerStatuses = new ConcurrentBag<string>();
+
             var tasks = AllLedgers.Select(async ledger =>
             {
                 await semaphore.WaitAsync(ct);
@@ -286,6 +289,8 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
+
+            if (discrepancies <= resolved) break;
         }
 
         var sig = await _lickSigner.SignAsync($"GENESIS_RECONCILE:{reconcileId}:{reconciled}:{discrepancies}:{resolved}", ct);
@@ -381,6 +386,8 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            accounts = 0; ledgers = 0; vaults = 0; corridors = 0;
+
             var tasks = HydrationTargets.Select(async target =>
             {
                 await semaphore.WaitAsync(ct);
@@ -401,6 +408,8 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
+
+            if (accounts > 0 && ledgers > 0 && vaults > 0 && corridors > 0) break;
         }
 
         bool fullyHydrated = accounts > 0 && ledgers > 0 && vaults > 0 && corridors > 0;
