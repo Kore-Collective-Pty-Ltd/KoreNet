@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import jwt
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from requests.exceptions import RequestException
 import time
 
@@ -21,8 +21,8 @@ def generate_jwt_token():
             "role": "superadmin",
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "iat": datetime.utcnow(),
-            "exp": datetime.utcnow() + timedelta(hours=24),
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24),
             "permissions": [
                 "vault:read",
                 "vault:write",
