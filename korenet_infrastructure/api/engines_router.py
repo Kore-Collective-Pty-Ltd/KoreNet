@@ -107,7 +107,7 @@ async def lick_list_variants() -> Dict[str, Any]:
 
 
 @router.post("/lick/sign")
-async def lick_sign(req: LICKSignRequest) -> Dict[str, Any]:
+def lick_sign(req: LICKSignRequest) -> Dict[str, Any]:
     try:
         sig = _lick.sign(req.payload, req.variant, req.timestamp)
         return sig.to_dict()
@@ -116,7 +116,7 @@ async def lick_sign(req: LICKSignRequest) -> Dict[str, Any]:
 
 
 @router.post("/lick/sign-all")
-async def lick_sign_all(req: LICKSignRequest) -> Dict[str, Any]:
+def lick_sign_all(req: LICKSignRequest) -> Dict[str, Any]:
     try:
         multi = _lick.sign_all_variants(req.payload, req.timestamp)
         return multi.to_dict()
@@ -125,7 +125,7 @@ async def lick_sign_all(req: LICKSignRequest) -> Dict[str, Any]:
 
 
 @router.post("/lick/validate")
-async def lick_validate(req: LICKValidateRequest) -> Dict[str, Any]:
+def lick_validate(req: LICKValidateRequest) -> Dict[str, Any]:
     result = _lick.validate(req.payload, req.signature, req.timestamp, req.variant)
     if not result.valid:
         raise HTTPException(status_code=401, detail=result.reason)
@@ -143,7 +143,7 @@ async def lick_dashboard() -> Dict[str, Any]:
 
 
 @router.post("/uv/register")
-async def uv_register(req: UVRegisterRequest) -> Dict[str, Any]:
+def uv_register(req: UVRegisterRequest) -> Dict[str, Any]:
     asset = _uv.register_asset(
         asset_id=req.asset_id,
         bank_slug=req.bank_slug,
@@ -157,7 +157,7 @@ async def uv_register(req: UVRegisterRequest) -> Dict[str, Any]:
 
 
 @router.post("/uv/transition")
-async def uv_transition(req: UVTransitionRequest) -> Dict[str, Any]:
+def uv_transition(req: UVTransitionRequest) -> Dict[str, Any]:
     try:
         t = _uv.transition(req.asset_id, req.target_state, req.mode, req.reason)
         return t.to_dict()
@@ -166,9 +166,7 @@ async def uv_transition(req: UVTransitionRequest) -> Dict[str, Any]:
 
 
 @router.post("/uv/progress-to-spendable/{asset_id}")
-async def uv_progress_to_spendable(
-    asset_id: str, mode: str = "standard"
-) -> Dict[str, Any]:
+def uv_progress_to_spendable(asset_id: str, mode: str = "standard") -> Dict[str, Any]:
     try:
         transitions = _uv.progress_to_spendable(asset_id, mode)
         return {"transitions": [t.to_dict() for t in transitions]}
@@ -195,18 +193,18 @@ async def uv_dashboard() -> Dict[str, Any]:
 
 
 @router.post("/quantum/handshake")
-async def quantum_handshake(req: QHHandshakeRequest) -> Dict[str, Any]:
+def quantum_handshake(req: QHHandshakeRequest) -> Dict[str, Any]:
     result = _quantum.handshake(req.node_a, req.node_b, req.protocol)
     return result.to_dict()
 
 
 @router.post("/quantum/handshake-all")
-async def quantum_handshake_all() -> Dict[str, Any]:
+def quantum_handshake_all() -> Dict[str, Any]:
     return _quantum.handshake_all_nodes()
 
 
 @router.post("/quantum/mpc-sign")
-async def quantum_mpc_sign(req: MPCSignRequest) -> Dict[str, Any]:
+def quantum_mpc_sign(req: MPCSignRequest) -> Dict[str, Any]:
     return _quantum.mpc_sign(req.payload, req.participating_nodes)
 
 
@@ -226,7 +224,7 @@ async def quantum_dashboard() -> Dict[str, Any]:
 
 
 @router.post("/parallel/set-tier")
-async def parallel_set_tier(req: ParallelTierRequest) -> Dict[str, Any]:
+def parallel_set_tier(req: ParallelTierRequest) -> Dict[str, Any]:
     try:
         return _parallel.set_tier(req.tier)
     except ValueError as exc:
@@ -244,7 +242,7 @@ async def parallel_dashboard() -> Dict[str, Any]:
 
 
 @router.post("/redundancy/set-mode")
-async def redundancy_set_mode(req: RedundancyModeRequest) -> Dict[str, Any]:
+def redundancy_set_mode(req: RedundancyModeRequest) -> Dict[str, Any]:
     try:
         return _redundancy.set_mode(req.mode)
     except ValueError as exc:
@@ -262,7 +260,7 @@ async def redundancy_dashboard() -> Dict[str, Any]:
 
 
 @router.post("/sovereign/bootstrap-quantum")
-async def sovereign_bootstrap_quantum() -> Dict[str, Any]:
+def sovereign_bootstrap_quantum() -> Dict[str, Any]:
     return _orchestrator.bootstrap_quantum_mesh()
 
 
