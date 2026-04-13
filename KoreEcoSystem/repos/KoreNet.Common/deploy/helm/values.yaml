@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korecollective.azurecr.io/korenet.cloudmon
+  repository: korecollective.azurecr.io/korenet.common
   pullPolicy: IfNotPresent
   tag: "7.7.7"
 

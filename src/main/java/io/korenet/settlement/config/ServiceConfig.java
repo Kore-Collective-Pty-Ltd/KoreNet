@@ -15,8 +15,8 @@ import io.korenet.settlement.client.AuthServiceClient;
 import io.korenet.settlement.repository.SettlementRepository;
 import io.korenet.settlement.messaging.SettlementEventPublisher;
 
-import io.korenet.cloudmon.security.CryptoProvider;
-import io.korenet.cloudmon.metrics.MetricsService;
+import io.korenet.common.security.CryptoProvider;
+import io.korenet.common.metrics.MetricsService;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
