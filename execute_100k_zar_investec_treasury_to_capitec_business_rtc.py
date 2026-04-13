@@ -17,10 +17,9 @@ import hmac
 import json
 import logging
 import os
-import sys
 import time
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import requests
 
@@ -234,7 +233,7 @@ class TransferOrchestrator:
         self.trace_id = str(uuid.uuid4())
         self.transfer_id = str(uuid.uuid4())
         self.kore_id = (
-            f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+            f"KORE-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')}"
             f"-INV100K-CAP"
         )
         self.uetr = str(uuid.uuid4())
