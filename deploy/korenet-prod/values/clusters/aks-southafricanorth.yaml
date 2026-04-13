@@ -38,6 +38,7 @@ mesh:
 replication:
   enabled: true
   regions:
+    - "eastus"
     - "australiaeast"
     - "australiasoutheast"
     - "westeurope"
