@@ -132,6 +132,12 @@ def lick_sig(variant, payload, key=None):
                 "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
             )
         key = _k.encode("utf-8")
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+        key = os.getenv("KORE_LICK_HMAC_KEY", "").encode() or None
+    if not key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
     msg = f"{variant}:{payload}:{TIMESTAMP_ISO}".encode()
     return hmac.new(key, msg, hashlib.sha256).hexdigest()
 
