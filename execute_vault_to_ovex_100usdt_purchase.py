@@ -249,7 +249,7 @@ class VaultToOvexUsdtPurchase:
         vault_balance = self.check_vault_balance()
         if "error" in vault_balance:
             logger.warning(
-                "Vault balance check failed - continuing with mock operation"
+                "Vault balance check failed - continuing with degraded operation"
             )
 
         usdt_price = self.get_usdt_price()
