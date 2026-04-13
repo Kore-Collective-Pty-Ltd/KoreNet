@@ -376,7 +376,7 @@ def canonicalize_json(body_str: str) -> str:
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes matching C# LickKeyService implementation"""
     try:
-        return base64.b64decode(secret)
+        return base64.b64decode(secret, validate=True)
     except Exception:
         return secret.encode("utf-8")
 
