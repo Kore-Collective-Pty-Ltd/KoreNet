@@ -23,7 +23,7 @@ class BSUKIWiseVaultCreator:
         self.wise_api_key = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
         self.base_url = "https://api.korenet.cloud"
-        self.fabric_url = "https://fabric.korenet.com:443"
+        self.fabric_url = "https://fabric.korenet.cloud:443"
         self.jwt_secret = os.getenv("JWT_SECRET")
 
         self.bryan_account = {

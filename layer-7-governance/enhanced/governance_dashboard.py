@@ -490,7 +490,7 @@ class GovernanceDashboard:
                 "admin": DashboardUser(
                     user_id="admin-001",
                     username="admin",
-                    email="admin@korenet.com",
+                    email="admin@korenet.cloud",
                     role=DashboardRole.ADMIN,
                     permissions=["all"],
                     business_units=["all"],
@@ -498,7 +498,7 @@ class GovernanceDashboard:
                 "executive": DashboardUser(
                     user_id="exec-001",
                     username="executive",
-                    email="executive@korenet.com",
+                    email="executive@korenet.cloud",
                     role=DashboardRole.EXECUTIVE,
                     permissions=["view_executive", "view_compliance", "view_risk"],
                     business_units=["all"],
@@ -506,7 +506,7 @@ class GovernanceDashboard:
                 "compliance": DashboardUser(
                     user_id="comp-001",
                     username="compliance",
-                    email="compliance@korenet.com",
+                    email="compliance@korenet.cloud",
                     role=DashboardRole.COMPLIANCE_OFFICER,
                     permissions=["view_compliance", "manage_policies", "view_audit"],
                     business_units=["compliance"],
@@ -538,7 +538,7 @@ class GovernanceDashboard:
             user_data = {
                 "user_id": user_id,
                 "username": payload.get("username"),
-                "email": f"{payload.get('username')}@korenet.com",
+                "email": f"{payload.get('username')}@korenet.cloud",
                 "role": DashboardRole(payload.get("role")),
                 "permissions": ["all"] if payload.get("role") == "admin" else ["view"],
                 "business_units": ["all"],

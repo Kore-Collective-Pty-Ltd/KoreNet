@@ -112,7 +112,7 @@ metadata = [
     f"x-lick-ts:{timestamp}",
     f"x-lick-sig:{signature}",
     f"x-sentinel-trace:{str(uuid.uuid4())}",
-    f"authority:fabric.korenet.com",
+    f"authority:fabric.korenet.cloud",
     f"idempotency_key:{str(uuid.uuid4())}",
     f"audit_tags:org=KORE,env=prod,team=payments",
 ]
@@ -123,7 +123,7 @@ cmd = [
     body_json,
     *sum([["-H", m] for m in metadata], []),
     "-servername",
-    "fabric.korenet.com",
+    "fabric.korenet.cloud",
     "-format",
     "json",
     "-insecure",
