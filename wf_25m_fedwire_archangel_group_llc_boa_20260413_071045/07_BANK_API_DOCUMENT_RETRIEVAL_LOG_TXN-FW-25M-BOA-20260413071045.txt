@@ -1,0 +1,52 @@
+================================================================================
+BANK API — DOCUMENT RETRIEVAL LOG
+================================================================================
+
+Retrieval Timestamp:   2026-04-13T07:12:32.166Z
+Transaction ID:        TXN-FW-25M-BOA-20260413071045
+KoreID:                KORE-FW-04132645/932D-745B
+
+Document: pop
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:11:21.792403+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/pop/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a241d0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: fedwire_confirmation
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:11:31.847516+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/fedwire-confirmation/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a25700>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: settlement_advice
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:11:41.900983+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/settlement-advice/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a25af0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: debit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:11:51.954078+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/debit-notification/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a25f40>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: credit_notification
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:12:02.006936+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/credit-notification/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f20b2300>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: receiver_reply
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:12:12.060295+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/receiver-reply/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f09faa20>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: fed_reference_report
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:12:22.113292+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/fed-reference/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a25eb0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: credit_advice
+  Status:    REQUESTED
+  Requested: 2026-04-13T07:12:32.165567+00:00
+  Note:      HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/credit-advice/TXN-FW-25M-BOA-20260413071045 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f05f0a25940>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))
+
+Document: receiver_reply_branded
+  Status:    CONFIGURED
+
+================================================================================
