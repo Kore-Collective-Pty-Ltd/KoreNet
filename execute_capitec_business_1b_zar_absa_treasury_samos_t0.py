@@ -478,14 +478,16 @@ class SamosAutonomousOrchestrator:
         source: Dict[str, Any],
         beneficiary: Dict[str, Any],
         quantum_handshake: Dict[str, Any],
+        samos_reference: str = "",
+        sarb_reference: str = "",
     ) -> Dict[str, Any]:
         """Execute SAMOS RTGS settlement via autonomous orchestrator"""
         logger.info("=" * 80)
         logger.info("SAMOS AUTONOMOUS ORCHESTRATOR - RTGS SETTLEMENT")
         logger.info("=" * 80)
 
-        samos_ref = self.generate_samos_reference()
-        sarb_id = self.generate_sarb_settlement_id()
+        samos_ref = samos_reference or self.generate_samos_reference()
+        sarb_id = sarb_reference or self.generate_sarb_settlement_id()
 
         # Phase 1: Pre-settlement validation
         logger.info("[1/8] Pre-settlement validation...")
@@ -2616,6 +2618,8 @@ REFERENCES:
             SOURCE_TREASURY,
             BENEFICIARY,
             quantum_result,
+            samos_reference=samos_reference,
+            sarb_reference=sarb_reference,
         )
 
         # Step 8: PASA SAMOS rail crossing
