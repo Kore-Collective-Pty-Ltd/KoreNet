@@ -16,7 +16,7 @@ import grpc
 from payments_pb2 import ExecuteTreasuryTransferRequest
 from payments_pb2_grpc import PaymentsStub
 
-FABRIC_ENDPOINTS = ["fabric.korenet.com:443", "fabric.korenet.cloud:443"]
+FABRIC_ENDPOINTS = ["fabric.korenet.cloud:443", "fabric.korenet.cloud:443"]
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
 

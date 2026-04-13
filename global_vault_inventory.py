@@ -79,7 +79,7 @@ class GlobalVaultInventory:
                 credentials = grpc.ssl_channel_credentials()
                 channel = grpc.aio.secure_channel(self.grpc_endpoint, credentials)
             elif PRODUCTION_MODE:
-                raise Exception("PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.com:443 endpoints")
+                raise Exception("PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints")
             else:
                 channel = grpc.aio.insecure_channel(self.grpc_endpoint)
             

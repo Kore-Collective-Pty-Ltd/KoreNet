@@ -9,7 +9,7 @@ at Fabric.Data/Protos/muntaha_deposit_rail.proto and serves as the
 bridge between KoreNet's internal gRPC mesh and the Muntaha REST API.
 
 gRPC Endpoint: fabric-grpc.korenet-prod.svc.cluster.local:50051 (internal)
-               fabric.korenet.com:443 (external)
+               fabric.korenet.cloud:443 (external)
 """
 
 import asyncio

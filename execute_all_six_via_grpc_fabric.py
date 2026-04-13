@@ -80,7 +80,7 @@ def create_grpc_call(transfer_name: str, transfer_data: dict) -> str:
   -H 'audit-tags: org=KORE,env=prod,team=payments' \\
   -d '{payload_escaped}' \\
   -plaintext \\
-  fabric.korenet.com:443 \\
+  fabric.korenet.cloud:443 \\
   fabric.payments.v1.Payments/ExecuteSwiftTransfer"""
 
     return grpc_cmd

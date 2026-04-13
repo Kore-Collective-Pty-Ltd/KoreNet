@@ -33,7 +33,7 @@ def execute_blackstone_transfer():
         "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED"
     )
 
-    FQDN = "fabric.korenet.com"  # Correct domain from infrastructure notes
+    FQDN = "fabric.korenet.cloud"  # Correct domain from infrastructure notes
     DIRECT_IP = "4.236.240.87"  # Direct IP for DNS resolution issues
     SERVICE = "fabric.payments.v1.Payments"
     METHOD = "ExecuteWiseGbpTransfer"
