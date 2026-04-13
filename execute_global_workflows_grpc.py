@@ -4,17 +4,18 @@ KoreNet Global Workflows via gRPC Fabric
 Execute all incomplete payments + global release + resync + card operations
 """
 
-import os
-import sys
-import json
-import time
-import grpc
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict
+from datetime import datetime
+from typing import Dict, List
+
+import grpc
 
 FABRIC_ENDPOINT = "fabric.korenet.cloud:443"
 
@@ -58,7 +59,9 @@ class GlobalWorkflowExecutor:
         except:
             pass
 
-        return "KORE_LICK_PRODUCTION_KEY_2024"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] Azure Key Vault KORE-LICK-HMAC-KEY is required. No hardcoded keys allowed."
+        )
 
     def generate_lick_signature(self, payload: str) -> tuple:
         """Generate LICK HMAC-SHA256 signature"""

@@ -23,20 +23,20 @@ Author: Devin AI
 Date: 2026-01-11
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
+import os
 import subprocess
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional, Tuple
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import requests
@@ -353,11 +353,7 @@ def generate_lick_signature(
 def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and ALL LICK variants, UV modes, OmniVision, Genesis"""
     jwt_token = os.getenv("KORENET_PROD_TOKEN") or get_azure_secret("JWT-API-KEY")
-    lick_key = (
-        os.getenv("KORE_LICK_HMAC_KEY")
-        or get_azure_secret("KORE-LICK-HMAC-KEY")
-        or "korenet-production-lick-key"
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY") or get_azure_secret("KORE-LICK-HMAC-KEY")
 
     headers = {
         "Content-Type": "application/json",
