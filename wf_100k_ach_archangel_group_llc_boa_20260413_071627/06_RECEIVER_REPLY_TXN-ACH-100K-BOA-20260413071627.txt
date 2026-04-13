@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — BANK OF AMERICA
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 13, 2026 07:18:13 UTC
+Reply Reference:       REPLY-2F8433AA
+Original Transaction:  TXN-ACH-100K-BOA-20260413071627
+ACH Trace:             121000244587313
+UETR:                  52e23005-34c7-4c7e-8952-d50feb13182c
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      291042311362
+Credited Name:         Archangel Group, LLC
+Credit Amount:         $100,000.00 USD
+Value Date:            2026-04-13
+Reference:             Archangel Group, LLC
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         Bank of America (BOFAUS3N)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================

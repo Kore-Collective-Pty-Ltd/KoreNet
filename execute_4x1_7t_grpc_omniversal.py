@@ -16,7 +16,7 @@ from datetime import datetime
 
 sys.path.append("/home/ubuntu/repos/KoreNet/Fabric.Data/Protos")
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 FABRIC_INTERNAL_ENDPOINT = "fabric-grpc.korenet-prod.svc.cluster.local:50051"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))

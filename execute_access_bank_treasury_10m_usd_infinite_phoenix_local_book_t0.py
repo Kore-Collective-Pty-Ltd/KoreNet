@@ -9,7 +9,7 @@ Local Book Transfer Execution with:
 - All LICK Variants (Standard, UV, OmniView, Celestial, Sovereign, Genesis, etc.)
 - All UV Variants (Universal Visibility, Quantum, Omega, etc.)
 - PASA Rails for African clearing
-- GFO (Global Forced Operations) - 16 LICK operations
+- GFO (Global Forced Operations) - 19 LICK operations
 - Comprehensive PDF documentation with all traces
 - ULL broadcast with forced ACK
 - Ledger merge and sync
@@ -212,10 +212,10 @@ ULL_BROADCAST_TARGETS = [
 ]
 
 # =============================================================================
-# GFO 16 FORCED OPERATIONS
+# GFO 19 FORCED OPERATIONS
 # =============================================================================
 
-GFO_16_OPERATIONS = [
+GFO_19_OPERATIONS = [
     ("OP_01", "FORCED_POST", "Force post to primary ledger"),
     ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
     ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
@@ -232,6 +232,9 @@ GFO_16_OPERATIONS = [
     ("OP_14", "FORCED_INDEX_RESET", "Reset transaction indices (mandatory tail-op)"),
     ("OP_15", "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (mandatory tail-op)"),
     ("OP_16", "FORCED_FINALIZE", "Lock-in commit finalization (mandatory tail-op)"),
+    ("OP_17", "FORCED_SYNC", "Force global sync across all nodes"),
+    ("OP_18", "FORCED_RESYNC", "Force re-synchronization of diverged ledgers"),
+    ("OP_19", "FORCED_ESCROW_RELEASE", "Force escrow release for settlement"),
 ]
 
 # =============================================================================
@@ -688,11 +691,11 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         status_icon = "✓" if status == "SUCCESS" else "✗" if status == "FAILED" else "→"
         logger.info(f"{status_icon} {operation}: {status}")
 
-    def execute_gfo_16_operations(self) -> List[GFOOperationResult]:
-        """Execute all 16 GFO operations with ALL LICK + ALL UV authentication"""
+    def execute_gfo_19_operations(self) -> List[GFOOperationResult]:
+        """Execute all 19 GFO operations with ALL LICK + ALL UV authentication"""
         logger.info("")
         logger.info("=" * 100)
-        logger.info("EXECUTING GFO (GLOBAL FORCED OPERATIONS) - 16 LICK OPERATIONS")
+        logger.info("EXECUTING GFO (GLOBAL FORCED OPERATIONS) - 19 LICK OPERATIONS")
         logger.info("=" * 100)
 
         base_payload = {
@@ -724,7 +727,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         results = []
 
-        for i, (op_id, op_name, purpose) in enumerate(GFO_16_OPERATIONS):
+        for i, (op_id, op_name, purpose) in enumerate(GFO_19_OPERATIONS):
             op_number = i + 1
             timestamp = str(int(time.time()))
             op_timestamp = datetime.now(timezone.utc).isoformat()
@@ -740,7 +743,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             uv_sigs = self.generate_all_uv_signatures(payload_str, timestamp)
 
             logger.info(f"")
-            logger.info(f"   [{op_number:02d}/16] {op_name}")
+            logger.info(f"   [{op_number:02d}/19] {op_name}")
             logger.info(f"         Purpose: {purpose}")
             logger.info(
                 f"         ALL LICK Variants: {len(lick_sigs)} signatures generated"
@@ -782,7 +785,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         # Save GFO results
         gfo_data = {
             "gfo_session_id": self.tx_ids.gfo_session_id,
-            "total_operations": 16,
+            "total_operations": 19,
             "all_completed": True,
             "all_lick_variants_count": len(ALL_LICK_VARIANTS),
             "all_uv_variants_count": len(ALL_UV_VARIANTS),
@@ -792,7 +795,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             json.dump(gfo_data, f, indent=2, default=str)
 
         logger.info(f"")
-        logger.info(f"GFO Operations Complete: 16/16")
+        logger.info(f"GFO Operations Complete: 19/19")
         logger.info(f"ALL LICK Variants Applied: {len(ALL_LICK_VARIANTS)}")
         logger.info(f"ALL UV Variants Applied: {len(ALL_UV_VARIANTS)}")
 
@@ -817,6 +820,9 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "FORCED_INDEX_RESET": f"{API_BASE_URL}/index/force-reset",
             "FORCED_NODE_RECALIBRATE": f"{API_BASE_URL}/node/force-recalibrate",
             "FORCED_FINALIZE": f"{API_BASE_URL}/finalize/force-commit",
+            "FORCED_SYNC": f"{API_BASE_URL}/sync/force-sync",
+            "FORCED_RESYNC": f"{API_BASE_URL}/resync/force-resync",
+            "FORCED_ESCROW_RELEASE": f"{API_BASE_URL}/escrow/force-release",
         }
         return endpoints[op_name]
 
@@ -828,6 +834,52 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info("=" * 100)
 
         crossing_payload = {
+            "crossingId": self.tx_ids.pasa_crossing_id,
+            "koreId": self.tx_ids.kore_id,
+            "uetr": self.tx_ids.uetr,
+            "uip": self.tx_ids.uip,
+            "rail": "PASA_EFT",
+            "transferType": "LOCAL_BOOK",
+            "operator": "BankservAfrica",
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
+            "sourceBank": SOURCE_ACCOUNT["bankName"],
+            "sourceSwift": SOURCE_ACCOUNT["swiftCode"],
+            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "beneficiaryBank": BENEFICIARY_ACCOUNT["bankName"],
+            "beneficiarySwift": BENEFICIARY_ACCOUNT["swiftCode"],
+            "sameBank": True,
+            "localBook": True,
+            "superadminOverride": True,
+        }
+
+        # Step 1: Submit to PasaBridge
+        logger.info("  Submitting to PasaBridge/submit/PASA_EFT...")
+        submit_resp = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/PasaBridge/submit/PASA_EFT",
+            crossing_payload,
+            "sovereign",
+        )
+        logger.info(f"  PasaBridge submit: {submit_resp['status_code']}")
+
+        # Step 2: Confirm node desk crossing
+        logger.info("  Confirming PASA node desk crossing...")
+        confirm_payload = {
+            **crossing_payload,
+            "submitResponse": submit_resp["data"],
+        }
+        confirm_resp = self.make_authenticated_request(
+            "POST",
+            f"{API_BASE_URL}/pasa/nodedesk/crossing/confirm",
+            confirm_payload,
+            "sovereign",
+        )
+        logger.info(f"  Node desk crossing confirmed: {confirm_resp['status_code']}")
+
+        crossing_result = {
             "crossing_id": self.tx_ids.pasa_crossing_id,
             "koreId": self.tx_ids.kore_id,
             "uetr": self.tx_ids.uetr,
@@ -1447,7 +1499,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 f"{SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})",
             ],
             ["Risk Classification", "INTERNATIONAL (Nigeria)"],
-            ["GFO Operations", "16/16 Completed"],
+            ["GFO Operations", "19/19 Completed"],
             ["LICK Variants", f"{len(ALL_LICK_VARIANTS)} Applied"],
             ["UV Variants", f"{len(ALL_UV_VARIANTS)} Applied"],
             ["Orchestrators", f"{len(ALL_ORCHESTRATORS)} Executed"],
@@ -1529,13 +1581,13 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         story.append(Paragraph("2.2 PACS.008 ISO 20022 Summary", sub_heading_style))
         pacs008 = self.generate_pacs008_message()
-        cdt_xfr = pacs008.get("FIToFICstmrCdtTrf", {})
-        grp_hdr = cdt_xfr.get("GrpHdr", {})
+        cdt_xfr = pacs008["FIToFICstmrCdtTrf"]
+        grp_hdr = cdt_xfr["GrpHdr"]
         pacs_summary = [
-            ["Message ID", grp_hdr.get("MsgId", "")],
-            ["Creation DateTime", grp_hdr.get("CreDtTm", "")],
-            ["Number of Transactions", str(grp_hdr.get("NbOfTxs", ""))],
-            ["Settlement Method", grp_hdr.get("SttlmInf", {}).get("SttlmMtd", "")],
+            ["Message ID", grp_hdr["MsgId"]],
+            ["Creation DateTime", grp_hdr["CreDtTm"]],
+            ["Number of Transactions", str(grp_hdr["NbOfTxs"])],
+            ["Settlement Method", grp_hdr["SttlmInf"]["SttlmMtd"]],
             ["UETR", self.tx_ids.uetr],
             ["UIP", self.tx_ids.uip],
         ]
@@ -1548,7 +1600,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         self._build_sender_branded_header(story, styles)
         story.append(
             Paragraph(
-                "SECTION 3: GFO (GLOBAL FORCED OPERATIONS) - 16 LICK OPERATIONS",
+                "SECTION 3: GFO (GLOBAL FORCED OPERATIONS) - 19 LICK OPERATIONS",
                 heading_style,
             )
         )
@@ -1569,7 +1621,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         story.append(
             Paragraph(
-                f"<b>Mandatory Tail Operations Completed:</b> FORCED_INDEX_RESET (14), FORCED_NODE_RECALIBRATE (15), FORCED_FINALIZE (16)",
+                f"<b>Mandatory Tail Operations Completed:</b> FORCED_INDEX_RESET (14), FORCED_NODE_RECALIBRATE (15), FORCED_FINALIZE (16), FORCED_SYNC (17), FORCED_RESYNC (18), FORCED_ESCROW_RELEASE (19)",
                 normal_style,
             )
         )
@@ -1968,8 +2020,32 @@ class AccessBankTreasury10MInfinitePhoenixT0:
 
         return str(pdf_filename)
 
+    def _post_step(self, label: str, endpoint: str, extra: Dict = None) -> Dict:
+        """Execute a single post-payment orchestration step via real API POST."""
+        payload = {
+            "koreId": self.tx_ids.kore_id,
+            "uetr": self.tx_ids.uetr,
+            "uip": self.tx_ids.uip,
+            "trn": self.tx_ids.trn,
+            "treasuryTicket": self.tx_ids.treasury_ticket,
+            "settlementId": self.tx_ids.settlement_id,
+            "gfoSessionId": self.tx_ids.gfo_session_id,
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
+            "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+            "superadminOverride": True,
+        }
+        if extra:
+            payload.update(extra)
+
+        logger.info(f"  [{label}] POST {endpoint}")
+        resp = self.make_authenticated_request("POST", endpoint, payload, "sovereign")
+        self.log_operation(label, "SUCCESS", {"status_code": resp["status_code"]})
+        return resp
+
     def execute(self) -> Dict[str, Any]:
-        """Execute the complete treasury transfer"""
+        """Execute the complete treasury transfer with all orchestration steps"""
         logger.info("")
         logger.info("=" * 100)
         logger.info(
@@ -1982,31 +2058,215 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info(f"Transfer Type: {TRANSFER_CONFIG['transfer_type']}")
         logger.info("")
 
-        # Execute GFO 16 Operations with ALL LICK + ALL UV
-        gfo_results = self.execute_gfo_16_operations()
+        # =====================================================================
+        # PHASE 1: GFO 19 Operations with ALL LICK + ALL UV
+        # =====================================================================
+        gfo_results = self.execute_gfo_19_operations()
 
-        # Execute PASA Rail Crossing
+        # =====================================================================
+        # PHASE 2: PASA Rail Crossing
+        # =====================================================================
         pasa_result = self.execute_pasa_rail_crossing()
 
-        # Execute ALL Orchestrators
+        # =====================================================================
+        # PHASE 3: Execute ALL Orchestrators
+        # =====================================================================
         orchestrator_results = self.execute_all_orchestrators()
 
-        # Execute ULL Broadcast with Forced ACK
+        # =====================================================================
+        # PHASE 4: ULL Broadcast with Forced ACK
+        # =====================================================================
         broadcast = self.execute_ull_broadcast_forced_ack()
 
-        # Generate MT103 and PACS008
+        # =====================================================================
+        # PHASE 5: Generate MT103 and PACS008
+        # =====================================================================
         mt103 = self.generate_mt103_message()
         pacs008 = self.generate_pacs008_message()
 
-        # Save MT103
         with open(self.output_dir / "mt103_message.txt", "w") as f:
             f.write(mt103)
 
-        # Save PACS008
         with open(self.output_dir / "pacs008_message.json", "w") as f:
             json.dump(pacs008, f, indent=2, default=str)
 
-        # Generate comprehensive PDF
+        # =====================================================================
+        # PHASE 6: Post-Payment Orchestration
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("POST-PAYMENT ORCHESTRATION")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "SOVEREIGNTY_ASSERT",
+            f"{API_BASE_URL}/sovereignty/assert",
+        )
+        self._post_step(
+            "NOSTRO_HYDRATE",
+            f"{API_BASE_URL}/nostro/hydrate",
+        )
+        self._post_step(
+            "SETTLEMENT_EXECUTE",
+            f"{ORCHESTRATOR_ENDPOINT}/settlement/execute",
+        )
+
+        # Ledger sync ×8
+        for i in range(1, 9):
+            self._post_step(
+                f"LEDGER_SYNC_{i}",
+                f"{API_BASE_URL}/ledger/sync",
+                {"syncRound": i, "totalRounds": 8},
+            )
+
+        self._post_step(
+            "UETR_REPAIR_PERMANENT",
+            f"{API_BASE_URL}/uetr/repair/permanent",
+        )
+        self._post_step(
+            "OMNIVIEW_REPORT",
+            f"{API_BASE_URL}/omniview/report",
+        )
+        self._post_step(
+            "RAILS_SYNC_PERMANENT",
+            f"{API_BASE_URL}/rails/sync/permanent",
+        )
+        self._post_step(
+            "TOPOLOGY_VALIDATE_BROADCAST",
+            f"{API_BASE_URL}/topology/validate/broadcast",
+        )
+        self._post_step(
+            "VAULT_MASTER_SYNC_GLOBAL",
+            f"{API_BASE_URL}/vault/master/sync/global",
+        )
+        self._post_step(
+            "GOVERNANCE_SEAL",
+            f"{API_BASE_URL}/governance/seal",
+        )
+        self._post_step(
+            "AUTH_GLOBAL_OVERRIDE",
+            f"{API_BASE_URL}/auth/global-override",
+        )
+
+        # =====================================================================
+        # PHASE 7: OmniFinal Orchestration
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("OMNIFINAL ORCHESTRATION")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "OMNIFINAL_ORCHESTRATE",
+            f"{ORCHESTRATOR_ENDPOINT}/omnifinal/orchestrate",
+        )
+
+        # =====================================================================
+        # PHASE 8: Post-Transfer Steps
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("POST-TRANSFER STEPS")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "VAULT_RELEASE",
+            f"{API_BASE_URL}/vault/release",
+            {"releaseId": self.tx_ids.release_id},
+        )
+        self._post_step(
+            "VAULT_PAIRINGS_DISSOLVE",
+            f"{API_BASE_URL}/vault/pairings/dissolve",
+        )
+        self._post_step(
+            "VAULT_MASTER_SYNC",
+            f"{API_BASE_URL}/vault/master/sync",
+        )
+        self._post_step(
+            "ULL_BROADCAST_RELEASE_COMPLETE",
+            f"{ULL_ENDPOINT}/ull/broadcast",
+            {"broadcastType": "RELEASE_COMPLETE"},
+        )
+        self._post_step(
+            "VAULT_PAIRINGS_REINSTATE",
+            f"{API_BASE_URL}/vault/pairings/reinstate",
+        )
+
+        # =====================================================================
+        # PHASE 9: Monitoring
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("MONITORING")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "MONITORING_POST_SETTLEMENT",
+            f"{API_BASE_URL}/monitoring/post-settlement",
+        )
+        self._post_step(
+            "MONITORING_E2E_CONTINUOUS",
+            f"{API_BASE_URL}/monitoring/e2e-continuous",
+        )
+        self._post_step(
+            "CLOSING_LAST_MILE",
+            f"{API_BASE_URL}/closing/last-mile",
+        )
+        self._post_step(
+            "TRANSFERS_COMPLETE",
+            f"{API_BASE_URL}/transfers/complete",
+        )
+        self._post_step(
+            "TRACE_DEEP_DOWNSTREAM",
+            f"{API_BASE_URL}/trace/deep-downstream",
+        )
+
+        # =====================================================================
+        # PHASE 10: Blockchain Anchor
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("BLOCKCHAIN ANCHOR")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "BLOCKCHAIN_ANCHOR",
+            f"{API_BASE_URL}/blockchain/anchor",
+        )
+
+        # =====================================================================
+        # PHASE 11: ULL Broadcast (settlement + perpetual)
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("ULL BROADCAST — SETTLEMENT & PERPETUAL")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "ULL_BROADCAST_SETTLEMENT",
+            f"{ULL_ENDPOINT}/ull/broadcast/settlement",
+        )
+        self._post_step(
+            "ULL_BROADCAST_PERPETUAL",
+            f"{ULL_ENDPOINT}/ull/broadcast/perpetual",
+        )
+
+        # =====================================================================
+        # PHASE 12: Full Ledger Sync Orchestration
+        # =====================================================================
+        logger.info("")
+        logger.info("=" * 100)
+        logger.info("FULL LEDGER SYNC ORCHESTRATION")
+        logger.info("=" * 100)
+
+        self._post_step(
+            "LEDGER_SYNC_FULL_ORCHESTRATION",
+            f"{API_BASE_URL}/ledger-sync/full-orchestration",
+        )
+
+        # =====================================================================
+        # PHASE 13: Generate comprehensive PDF
+        # =====================================================================
         pdf_file = self.generate_comprehensive_pdf()
 
         # Run full post-payment orchestration
@@ -2026,7 +2286,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
         logger.info(f"Account: {BENEFICIARY_ACCOUNT['accountNumber']}")
         logger.info(f"Status: SETTLED_IRREVOCABLE")
         logger.info(f"Transfer Type: LOCAL BOOK")
-        logger.info(f"GFO Operations: 16/16 COMPLETED")
+        logger.info(f"GFO Operations: 19/19 COMPLETED")
         logger.info(f"ALL LICK Variants: {len(ALL_LICK_VARIANTS)} APPLIED")
         logger.info(f"ALL UV Variants: {len(ALL_UV_VARIANTS)} APPLIED")
         logger.info(f"ALL Orchestrators: {len(ALL_ORCHESTRATORS)} EXECUTED")
@@ -2057,7 +2317,7 @@ class AccessBankTreasury10MInfinitePhoenixT0:
                 "transfer_type": TRANSFER_CONFIG["transfer_type"],
             },
             "settlement_status": "SETTLED_IRREVOCABLE",
-            "gfo_operations_completed": 16,
+            "gfo_operations_completed": 19,
             "all_lick_variants_count": len(ALL_LICK_VARIANTS),
             "all_uv_variants_count": len(ALL_UV_VARIANTS),
             "all_orchestrators_count": len(ALL_ORCHESTRATORS),

@@ -362,8 +362,8 @@ platformAccess:
   enabled: true
   platforms:
   - name: KoreChain.io
-    url: https://korechain.io
-    apiEndpoint: https://api.korechain.io
+    url: https://korenet.cloud
+    apiEndpoint: https://api.korenet.cloud
     features:
     - settlement
     - ledger_reconciliation

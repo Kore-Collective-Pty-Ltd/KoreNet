@@ -95,7 +95,7 @@ public class BlockchainAnchoringService : IBlockchainAnchoringService
         ["immutablex"] = "https://immutascan.io/tx/",
         ["loopring"] = "https://explorer.loopring.io/tx/",
         
-        ["korechain"] = "https://explorer.korechain.io/tx/"
+        ["korechain"] = "https://explorer.korenet.cloud/tx/"
     };
 
     public BlockchainAnchoringService(

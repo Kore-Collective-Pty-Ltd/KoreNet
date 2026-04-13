@@ -1,56 +1,48 @@
 #!/usr/bin/env python3
+import argparse
+import glob
+import json
 import os
 import sys
-import json
-import glob
-import argparse
-import requests
-from requests.exceptions import RequestException
 
-API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
 
 
 def headers():
-    if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+    return {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json",
+    }
 
 
-def try_get(path, params=None):
-    try:
-        r = requests.get(
-            f"{API_BASE}{path}", headers=headers(), params=params or {}, timeout=30
-        )
-        if r.status_code == 404:
-            return None, 404, "not_found"
-        r.raise_for_status()
-        return (
-            (
-                r.json()
-                if "application/json" in r.headers.get("content-type", "").lower()
-                else r.text
-            ),
-            r.status_code,
-            "ok",
-        )
-    except RequestException as e:
-        return {"error": str(e)}, 0, "error"
+def do_get(path, params=None):
+    r = requests.get(
+        f"{API_BASE}{path}",
+        headers=headers(),
+        params=params or {},
+        timeout=15,
+    )
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"GET {path} failed: {r.status_code} {r.text[:500]}")
+    ct = r.headers.get("content-type", "").lower()
+    if "application/json" in ct:
+        return r.json(), r.status_code, "ok"
+    return r.text, r.status_code, "ok"
 
 
 def search_local_equity_docs():
     out = []
     for p in glob.glob("equity_uganda_*vault*_documentation_*.json"):
-        try:
-            with open(p, "r") as f:
-                j = json.load(f)
-            k = "equity_uganda_vault_escrow_workflow"
-            if k in j:
-                v = j[k].get("vault_creation", {}).get("vault_id")
-                if v:
-                    out.append({"source": p, "vaultId": v})
-        except Exception:
-            pass
+        with open(p, "r") as f:
+            j = json.load(f)
+        k = "equity_uganda_vault_escrow_workflow"
+        if k in j:
+            v = j[k].get("vault_creation", {}).get("vault_id")
+            if v:
+                out.append({"source": p, "vaultId": v})
     return out
 
 
@@ -71,11 +63,11 @@ def main():
 
     results = {"api": [], "local": []}
 
-    data, code, status = try_get("/api/vault/list")
+    data, code, status = do_get("/api/vault/list")
     if status == "ok" and isinstance(data, list):
         results["api"] = data
     else:
-        data2, code2, status2 = try_get("/api/vaults")
+        data2, code2, status2 = do_get("/api/vaults")
         if status2 == "ok" and isinstance(data2, list):
             results["api"] = data2
 

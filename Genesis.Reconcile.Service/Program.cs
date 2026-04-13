@@ -2,6 +2,7 @@ using Common.Fabric.Genesis.Reconcile;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Gating;
+using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +51,21 @@ builder.Services.AddSingleton<IGenesisReconcileJobEnqueuer, ServiceBusGenesisRec
 builder.Services.AddSingleton<IGenesisReconcileAuditService, FileBasedGenesisReconcileAuditService>();
 builder.Services.AddSingleton<IKillSwitchService, KillSwitchService>();
 builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
+
+// Register services required by LogicAppWebhookBridgeController
+builder.Services.AddSingleton<ISentinelGenesisReconcileTrigger, SentinelGenesisReconcileTrigger>();
+builder.Services.AddSingleton<IGenesisReconcilePlanner, GenesisReconcilePlanner>();
+builder.Services.AddSingleton<IGenesisReconcileOpsNotifier, GenesisReconcileOpsNotifier>();
+builder.Services.AddSingleton<IUniversalLickService, UniversalLickService>();
+builder.Services.AddSingleton<ICoreLedgerDataService, CoreLedgerDataService>();
+builder.Services.AddSingleton<IKoreLedgerDataService, KoreLedgerDataService>();
+builder.Services.AddSingleton<IWebhookSignatureValidator, HmacWebhookSignatureValidator>();
+
+// Register FabricDbContext for direct DB fallback in ledger data services
+builder.Services.AddFabricData(builder.Configuration);
+// Forward DbContext resolution to FabricDbContext so Common.Fabric can resolve it without a direct reference
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>());
 
 // Add the worker as a hosted service
 builder.Services.AddHostedService<GenesisReconcileWorker>();

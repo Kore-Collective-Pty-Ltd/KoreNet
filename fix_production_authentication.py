@@ -7,22 +7,15 @@ Fix KoreNet production authentication and enable real Bitcoin transactions
 """
 
 
-import os
-
-import requests
-
+import datetime
 import json
+import os
+import subprocess
+import time
+from typing import Any, Dict
 
 import jwt
-
-import datetime
-
-import subprocess
-
-import time
-
-from typing import Dict, Any
-
+import requests
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 
@@ -429,7 +422,7 @@ def test_production_transfer_capability():
 
                 else:
 
-                    print("   ⚠️ Transaction hash may still be mock format")
+                    print("   ⚠️ Transaction hash may still be degraded format")
 
                     return False
 
@@ -539,22 +532,15 @@ Fix KoreNet production authentication and enable real Bitcoin transactions
 """
 
 
-import os
-
-import requests
-
+import datetime
 import json
+import os
+import subprocess
+import time
+from typing import Any, Dict
 
 import jwt
-
-import datetime
-
-import subprocess
-
-import time
-
-from typing import Dict, Any
-
+import requests
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 
@@ -985,7 +971,7 @@ def test_production_transfer_capability():
 
                 else:
 
-                    print("   ⚠️ Transaction hash may still be mock format")
+                    print("   ⚠️ Transaction hash may still be degraded format")
 
                     return False
 

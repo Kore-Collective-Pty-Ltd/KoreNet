@@ -82,10 +82,9 @@ class FifteenBillionUSDHSBCHKFoundationStar:
     def generate_lick_signature(self, data):
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_key:
-            logger.warning("LICK key not available, using placeholder")
-            return (
-                "PRODUCTION_SIGNATURE_"
-                + hashlib.sha256(str(data).encode()).hexdigest()[:32]
+            logger.error("JWT_SECRET not found — cannot generate LICK signature")
+            raise RuntimeError(
+                "JWT_SECRET environment variable required for LICK signature generation"
             )
 
         message = f"{json.dumps(data)}{self.lick_timestamp}"

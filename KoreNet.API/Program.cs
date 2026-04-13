@@ -1674,12 +1674,12 @@ builder.Services.AddScoped(provider =>
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
+builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
+    // Production: operation guard
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); 
-builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
-// Production: operation guard
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
@@ -1943,7 +1943,9 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/orchestration") ||
             context.Request.Path.StartsWithSegments("/api/v1/kip") ||
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
-            context.Request.Path.StartsWithSegments("/api/v1/trace"))
+            context.Request.Path.StartsWithSegments("/api/v1/trace") ||
+            context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
+            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");

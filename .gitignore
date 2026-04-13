@@ -151,6 +151,7 @@ standard_bank_officers_assignment_*.json
 standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
 std_bank_officers_*.log
 stubs.txt
+*.tgz
 tfplan
 transaction_repair_summary_*.json
 ucc_deed_kip_pack_*/
