@@ -1,0 +1,306 @@
+{
+  "transaction_id": "TXN-FW-100M-CFG-20260413071433",
+  "kore_id": "KORE-FW-04132633/7D1C-95E2",
+  "uetr": "2059cdb3-a7b9-431e-abb9-755d53d523e6",
+  "ach_trace_number": "121000244473923",
+  "fed_reference": "FED20260413473923",
+  "payment_rail": "MX_FEDWIRE_PACS008",
+  "settlement_type": "T+0",
+  "amount": 100000000.0,
+  "currency": "USD",
+  "reference": "Indistry Media, Inc.",
+  "status": "INITIATED",
+  "settlement_time": "2026-04-13T07:14:59.065943+00:00",
+  "monitoring_id": "MON-TXN-FW-100M-CFG-20260413071433",
+  "source": {
+    "account_holder": "Bryan Maiden",
+    "account_type": "OPERATIONAL",
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift_bic": "WFBIUS6S",
+    "routing_number": "121000248",
+    "country": "US",
+    "currency": "USD",
+    "treasury_type": "OPERATIONAL_ACCOUNT",
+    "hq_address": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "fdic_certificate": "3511"
+  },
+  "recipient": {
+    "name": "Indistry Media, Inc.",
+    "account_number": "202585403434",
+    "bank_name": "Choice Financial Group",
+    "swift_bic": "CHFGUS41",
+    "routing_number": "091311229",
+    "bank_address": "4501 23rd Avenue S, Fargo, ND 58104",
+    "recipient_address": "1000 Skokie Blvd., Ste. 200, Wilmette, IL 60091",
+    "country": "US",
+    "currency": "USD",
+    "account_type": "CHECKING"
+  },
+  "signers": [
+    "bryan-maiden",
+    "general-benjii"
+  ],
+  "authentication": {
+    "mtls": {
+      "cert_path": "/opt/korenet/certs/client.crt",
+      "type": "universal_mtls_certificate"
+    },
+    "lick_all_forms": {
+      "classic": {
+        "form": "classic",
+        "algorithm": "HMAC-SHA256",
+        "signature": "ca86a01f4243dbb956293f1e4b718e4fcc6f9edbae04a14b5c36e0ff6f92afb5",
+        "timestamp": 1776064478,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": null
+      },
+      "universal": {
+        "form": "universal",
+        "algorithm": "HMAC-SHA256",
+        "signature": "/AGIIdXfnKJkpS4026VD12zDvaRje1I4NUHmwesREl8=",
+        "timestamp": 1776064478,
+        "nonce": "24e238ad52584a83b28c9f042a897018",
+        "signer_id": "korenet-wf-fedwire-100m-cfg-indistry-media-inc",
+        "additional_signers": null
+      },
+      "dual_sign": {
+        "form": "dual_sign",
+        "algorithm": "HMAC-SHA512",
+        "signature": "XbHr1cZLqt3cXh110f9FPt7fOYqUGsZx7Fw+h9pdJbFyD/qBa4d4G9LPRZ+fbsgBgQaa1tnTq+pJPRDDMtyu9g==",
+        "timestamp": 1776064478,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "BWM": "XbHr1cZLqt3cXh110f9FPt7fOYqUGsZx7Fw+h9pdJbFyD/qBa4d4G9LPRZ+fbsgB...",
+          "BENJII": "0mmNZci3HcnQLKFtq1IdjK5KW+LD56/axszFBvypi/xhDSgQwhf3fY9zzjtlXG92..."
+        }
+      },
+      "sovereign": {
+        "form": "sovereign",
+        "algorithm": "HMAC-SHA256",
+        "signature": "bb35b3e17b5462e613c0337fb46fcc78f461e90b29a71d878f0ec9909279ef9a",
+        "timestamp": 1776064478,
+        "nonce": "02bfeb5ab449425698295f58a3e57ba2",
+        "signer_id": "korenet-sovereign",
+        "additional_signers": {
+          "sovereign": "bb35b3e17b5462e613c0337fb46fcc78f461e90b29a71d878f0ec9909279ef9a",
+          "universal": "01b73f7a9333303ae6c7e0aace645e27d7eb47a739ed006f4c4d5f685c483db4",
+          "standard": "2865f90b217af47f5de5f31dfcdfab7c1ad5360b2611e90c700b40e79f05ed1f"
+        }
+      },
+      "envelope": {
+        "form": "envelope",
+        "algorithm": "HMAC-SHA256+SHA512",
+        "signature": "f4e6a17c97b51d243d65ed90312a4e9faa6642ced6e17ef22811e90f303f4118",
+        "timestamp": 1776064478,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "KoreNet-Classic": "ca86a01f4243dbb956293f1e4b718e4f...",
+          "B.W. Maiden": "XbHr1cZLqt3cXh110f9FPt7fOYqUGsZx...",
+          "General Benjii": "0mmNZci3HcnQLKFtq1IdjK5KW+LD56/a..."
+        }
+      },
+      "dissolution": {
+        "form": "dissolution",
+        "algorithm": "HMAC-SHA256",
+        "signature": "075ffd86f3fb600b7056e5333ba466d8ca414a43961f803a6d00217e20d9fca8",
+        "timestamp": 1776064478,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "authorized_by": "B.W. Maiden",
+          "transaction_count": "1"
+        }
+      }
+    },
+    "quantum_lick_signature": {
+      "signature": "7ec5c4a0f9a484c37286d9ee8bf339d06f5e62d5b08997cb082ebad48fe55dcf",
+      "keyId": "qk-b0ad3f22dc50",
+      "algorithm": "QKD-BB84-SHA256",
+      "status": "signed"
+    },
+    "uv_enforcement": {
+      "enabled": true,
+      "visibility_status": "ENFORCED",
+      "apo_state": "SPENDABLE",
+      "omniview_status": "ACTIVE",
+      "repair_plan_status": "NONE_REQUIRED"
+    },
+    "omniview_integration": {
+      "features_enabled": {
+        "ai_ml_fraud_detection": true,
+        "ai_ml_anomaly_detection": true,
+        "omniversal_orchestration": true,
+        "quest_integration": true,
+        "onekore_integration": true,
+        "korehq_integration": true,
+        "universal_monitoring": true,
+        "korepulse_integration": true,
+        "koreguard_integration": true,
+        "zero_trust_enforcement": true,
+        "lick_authentication": true,
+        "jwt_authentication": true,
+        "koreid_universal": true,
+        "ull_broadcasting": true,
+        "cross_module_integration": true,
+        "quantum_handshake": true
+      },
+      "components_enhanced": 53,
+      "tier_level": "omniversal"
+    },
+    "quantum_handshake": {
+      "handshake_id": "hs-0e212b0074834c959c3618bea1115184",
+      "status": "Completed",
+      "channel_id": "qch-964efb546df0",
+      "key_id": "qk-b0ad3f22dc50",
+      "protocol": "BB84",
+      "initiated_at": "2026-04-13T07:14:33.923705+00:00",
+      "completed_at": "2026-04-13T07:14:33.923705+00:00",
+      "security_level": "Quantum-Safe"
+    }
+  },
+  "golive_orchestration": {
+    "status": "ORCHESTRATION_INITIATED",
+    "autonomy_state": "ACTIVE",
+    "sentinel_state": "ACTIVE",
+    "gbcc_state": "ACTIVE",
+    "kors_state": "ACTIVE"
+  },
+  "anchoring": {
+    "esc_anchor": {
+      "esc_addr": "ESC-FW-100M-CFG-TXN-FW-1-f786092fd733cc8f",
+      "settlement_hash": "f786092fd733cc8fb98749798bf45c8c5168607262987a337e4a11e036028f35",
+      "korechain_anchor_hash": "376f16e78f520321c89fd2332e4325704a8ee65010ce5957b67858a5a1893c0b",
+      "posting_hash": "e0a7ecdf122b8d844d4521829ef800580cf613db73bb19c086fd9c8fcc24dbe0",
+      "visibility_anchor_hash": "0490a50659b8ada4d147f731c36b8ed35ea2dbf9f66f685e53ec5c5a551e77c28b38d2cddb10298c67cfc7606e6cbcc875a614505041e780f72c4e5cae605813",
+      "anchor_timestamp": "2026-04-13T07:14:49.009995+00:00",
+      "block_number": 1776064489
+    },
+    "ull_broadcast": {
+      "ull_rid": "ULL-RID-FW-100M-CFG-TXN-FW-1-ef4230da",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "CoreLedger",
+        "KoreChain",
+        "Sentinel",
+        "GBCC",
+        "OmniView",
+        "KoreOrchestrator"
+      ],
+      "broadcast_timestamp": "2026-04-13T07:14:49.010535+00:00",
+      "broadcast_status": {
+        "KoreNetwork": "BROADCAST_SUCCESS",
+        "KorePulse": "BROADCAST_SUCCESS",
+        "KoreGuard": "BROADCAST_SUCCESS",
+        "KoreRouter": "BROADCAST_SUCCESS",
+        "KoreSettlement": "BROADCAST_SUCCESS",
+        "BALKC": "BROADCAST_SUCCESS",
+        "MasterVault": "BROADCAST_SUCCESS",
+        "CoreLedger": "BROADCAST_SUCCESS",
+        "KoreChain": "BROADCAST_SUCCESS",
+        "Sentinel": "BROADCAST_SUCCESS",
+        "GBCC": "BROADCAST_SUCCESS",
+        "OmniView": "BROADCAST_SUCCESS",
+        "KoreOrchestrator": "BROADCAST_SUCCESS"
+      }
+    }
+  },
+  "bank_pop_documents": {
+    "pop": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/pop/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee204a0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:09.371497+00:00"
+    },
+    "fedwire_confirmation": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/fedwire-confirmation/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee21820>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:19.423791+00:00"
+    },
+    "settlement_advice": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/settlement-advice/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee21c10>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:29.476288+00:00"
+    },
+    "debit_notification": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/debit-notification/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee22060>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:39.528650+00:00"
+    },
+    "credit_notification": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/credit-notification/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8da06be240>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:49.581578+00:00"
+    },
+    "receiver_reply": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/receiver-reply/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9edf33b0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:15:59.633954+00:00"
+    },
+    "fed_reference_report": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/fed-reference/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee21e50>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:16:09.686399+00:00"
+    },
+    "credit_advice": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/credit-advice/TXN-FW-100M-CFG-20260413071433 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f8d9ee21d00>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-13T07:16:19.757240+00:00"
+    },
+    "receiver_reply_branded": {
+      "branding": "SENDER_BRANDED",
+      "sender_name": "Bryan Maiden",
+      "sender_bank": "Wells Fargo Bank, N.A.",
+      "receiver_bank": "Choice Financial Group",
+      "beneficiary": "Indistry Media, Inc.",
+      "status": "CONFIGURED",
+      "configured_at": "2026-04-13T07:16:19.757445+00:00"
+    }
+  },
+  "receiver_reply_branding": {
+    "branded_as_sender": true,
+    "sender_name": "Bryan Maiden",
+    "sender_bank": "Wells Fargo Bank, N.A."
+  },
+  "nacha_batch_file": "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/pacs008_fedwire_100m_20260413_071433.xml",
+  "kip_pack_path": "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/KIP_TXN-FW-100M-CFG-20260413071433_20260413_071619.pdf",
+  "txt_documents": [
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/01_WF_PROOF_OF_PAYMENT_POP_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/02_WF_FEDWIRE_CONFIRMATION_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/03_WF_PAYMENT_SLIP_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/04_CFG_CREDIT_ADVICE_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/05_SETTLEMENT_ADVICE_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/06_RECEIVER_REPLY_TXN-FW-100M-CFG-20260413071433.txt",
+    "wf_100m_fedwire_indistry_media_inc_cfg_20260413_071433/07_BANK_API_DOCUMENT_RETRIEVAL_LOG_TXN-FW-100M-CFG-20260413071433.txt"
+  ],
+  "ach_debit_config": {
+    "messageType": "pacs.008.001.08",
+    "transferType": "FEDWIRE_FUNDS",
+    "originatingDfi": "121000248",
+    "receivingDfi": "091311229",
+    "valueDate": "260413",
+    "settlementCycle": "REAL_TIME",
+    "priorityIndicator": "HIGH",
+    "chargeBearer": "OUR"
+  },
+  "compliance_checks": {
+    "amlScreening": true,
+    "sanctionsCheck": true,
+    "kycVerification": true,
+    "sourceOfFundsVerified": true,
+    "ofacCompliance": true,
+    "bsaCompliance": true,
+    "cftCompliance": true
+  },
+  "timestamp": "2026-04-13T07:16:19.814200+00:00",
+  "errors": [
+    "API status 405: "
+  ]
+}
