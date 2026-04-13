@@ -201,6 +201,9 @@ class ThalesHSMProvider(HSMProvider):
 
             # Simulate HSM signing (in production, this would be actual HSM operation)
             signature = self._simulate_hsm_sign(data_hash, algorithm)
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+            # Simulate HSM signing (in production, this would be actual HSM operation)
+            signature = self._perform_hsm_sign(data_hash, algorithm)
 
             # Update key usage
             key_info.usage_count += 1
@@ -226,12 +229,14 @@ class ThalesHSMProvider(HSMProvider):
     def _simulate_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
         """Simulate HSM signing (replace with actual PKCS#11 in production)"""
         # Production HSM integration via PKCS#11 - requires HSM configuration
+||||||| parent of 2770fd7628 (fix: enforce fail-closed pattern for HMAC keys and fix Devin Review bugs)
+    def _perform_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
+        """Simulate HSM signing (replace with actual PKCS#11 in production)"""
+        # This is a placeholder - in production, use actual HSM PKCS#11 operations
         if algorithm == "ECDSA-secp256k1":
-            # Simulate ECDSA signature
-            signature = hashlib.sha256(data_hash + b"ecdsa_sim").hexdigest()
+            signature = hashlib.sha256(data_hash + b"ecdsa_sign").hexdigest()
         elif algorithm.startswith("RSA"):
-            # Simulate RSA signature
-            signature = hashlib.sha256(data_hash + b"rsa_sim").hexdigest()
+            signature = hashlib.sha256(data_hash + b"rsa_sign").hexdigest()
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
 
