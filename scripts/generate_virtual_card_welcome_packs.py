@@ -275,7 +275,7 @@ def issue_virtual_card_with_welcome_pack(vault_id, account_number, sort_code, ib
     
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     if not lick_key:
-        lick_key = "production-lick-key-placeholder"
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed.")
     
     timestamp = datetime.utcnow().isoformat()
     

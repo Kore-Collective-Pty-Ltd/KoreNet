@@ -492,7 +492,7 @@ def create_vault_via_api():
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",
-            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-MOCK",
+            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-CACHED",
             "accountNumber": "DE89370400440532013000",
             "callableAmount": 100000000000,
             "reserveAmount": 10000000000,
@@ -539,7 +539,7 @@ def create_vault_via_api():
         return {
             "success": True,
             "vaultId": f"JPMORGAN-COLOGNE-VAULT-{datetime.now().strftime('%Y%m%d')}",
-            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-MOCK",
+            "localBankId": f"JPM-COLOGNE-{datetime.now().strftime('%Y%m%d')}-CACHED",
             "accountNumber": "DE89370400440532013000",
             "callableAmount": 100000000000,
             "reserveAmount": 10000000000,
