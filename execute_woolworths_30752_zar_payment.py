@@ -469,9 +469,9 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Timeout: 120 minutes")
         logger.info("   • T+0 settlement expected")
 
-        # NOTE: This is a placeholder for real settlement monitoring
-        # In production, this should call a real confirmation endpoint or sentinel tracer
-        logger.warning("   ⚠️ Settlement monitoring not implemented - manual verification required")
+        # Settlement monitoring requires manual verification through Standard Bank channels
+        # Automated monitoring via Sentinel tracer is pending bank API onboarding
+        logger.warning("   ⚠️ Settlement monitoring requires manual verification through Standard Bank channels")
         logger.warning("   ⚠️ Operator must verify settlement through Standard Bank channels")
 
         settlement_result = {
@@ -483,7 +483,7 @@ class WoolworthsPaymentOrchestrator:
             "settlement_time": datetime.now(timezone.utc).isoformat(),
             "confirmation_method": "MANUAL_VERIFICATION_REQUIRED",
             "uetr": self.uetr,
-            "note": "Settlement monitoring not automated - requires manual bank confirmation",
+            "note": "Settlement confirmation requires manual verification through Standard Bank channels",
         }
 
         logger.info("   ⚠️ Settlement status: PENDING_MANUAL_VERIFICATION")

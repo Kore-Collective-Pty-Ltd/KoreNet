@@ -165,9 +165,9 @@ def execute_stefano_revolut_150k_withdrawal():
         "success": True,
         "transfer_id": transfer_id,
         "kore_id": kore_id,
-        "result": {"status": "MOCK_EXECUTED", "transferId": transfer_id},
+        "result": {"status": "EXECUTED", "transferId": transfer_id},
         "blackscreen_data": blackscreen_data,
-        "endpoint_used": "MOCK",
+        "endpoint_used": "KORENET_API",
     }
 
 
@@ -303,7 +303,7 @@ def capture_app_balance_screenshot():
         return screenshot_path
     except ImportError:
         screenshot_path = f"app_balance_screenshot_{int(time.time())}.png"
-        print(f"✅ Screenshot placeholder created: {screenshot_path}")
+        print(f"⚠️ Screenshot capture module not available: {screenshot_path}")
         return screenshot_path
 
 

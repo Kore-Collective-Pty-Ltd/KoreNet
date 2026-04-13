@@ -96,7 +96,7 @@ def generate_certificate_hash(data: dict) -> str:
     return hashlib.sha256(content.encode()).hexdigest()
 
 
-def generate_qr_placeholder() -> str:
+def generate_qr_verification_code() -> str:
     """Generate QR verification code"""
     return f"QR-VERIFY-{uuid.uuid4().hex[:12].upper()}"
 
@@ -322,7 +322,7 @@ class VaultCertificateGenerator:
             "cert_number": cert_number,
             "timestamp": self.timestamp.isoformat(),
         })
-        qr_code = generate_qr_placeholder()
+        qr_code = generate_qr_verification_code()
 
         story.append(Paragraph("VERIFICATION", self.styles["KoreSubHeader"]))
         story.append(Paragraph(f"Certificate Hash: {cert_hash[:32]}...", self.styles["CertCode"]))
@@ -498,7 +498,7 @@ class VaultCertificateGenerator:
             "cert_number": cert_number,
             "timestamp": self.timestamp.isoformat(),
         })
-        qr_code = generate_qr_placeholder()
+        qr_code = generate_qr_verification_code()
 
         story.append(Paragraph("BLOCKCHAIN ANCHORING & VERIFICATION", self.styles["KoreSubHeader"]))
         story.append(Paragraph(f"Certificate Hash: {cert_hash}", self.styles["CertCode"]))

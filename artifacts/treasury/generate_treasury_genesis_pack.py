@@ -926,7 +926,7 @@ def convert_pdf_to_docx(pdf_path):
         date_para = doc.add_paragraph(get_local_date())
         date_para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         
-        # Add placeholder content
+        # Add companion notice
         doc.add_paragraph(
             "This document is a companion DOCX version of the PDF. "
             "Please refer to the PDF for the fully formatted version with letterhead branding."

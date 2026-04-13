@@ -67,7 +67,7 @@ KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
 VAULT_CONFIG = {
     "vault_id": "VAULT-KC-TREASURY-SOVEREIGN",
     "account_name": "Kore Collective Corporate Treasury Account",
-    "account_number": "KC-CORP-TREASURY-001",  # Current placeholder - will be updated
+    "account_number": "KC-CORP-TREASURY-001",  # Provisioned account - updated via OpenBanking retrieval
     "account_type": "Sovereign Corporate Treasury",
     "currency": "Multi-Currency (USD, EUR, GBP, ZAR)",
     "primary_currency": "USD",

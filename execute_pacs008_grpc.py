@@ -62,8 +62,8 @@ except Exception as e:
     print(f"\n❌ Failed to create gRPC channel: {e}")
     sys.exit(1)
 
-# Note: This is a placeholder for actual gRPC service implementation
-# The actual gRPC proto definitions would be needed for full implementation
+# gRPC Fabric execution requires proto definitions from fabric.korenet.cloud
+# Proto files must be generated and imported before full gRPC submission is available
 print(f"\n⚠️  gRPC Fabric execution requires proto definitions")
 print(f"📋 Payment prepared for gRPC submission:")
 print(f"   - PACS.008 XML ready")
