@@ -559,7 +559,9 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
                 return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
             except Exception:
                 pass
-        return f"fallback-jwt-{self.session_id}"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation."
+        )
 
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")

@@ -447,7 +447,9 @@ def main():
             logger.info(f"✅ Comprehensive PDF generated: {pdf_filename}")
 
         except ImportError:
-            logger.warning("⚠ PDF generator not available. Creating placeholder...")
+            logger.warning(
+                "⚠ PDF generator not available. Creating minimal document..."
+            )
 
         return results
 

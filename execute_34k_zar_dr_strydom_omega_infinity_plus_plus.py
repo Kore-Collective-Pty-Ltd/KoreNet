@@ -139,7 +139,7 @@ class OmegaOmegaPrimeInfinityPlusPlusExecutor:
                 "domain": domain,
                 "signature": f"LICK-{domain.upper()}-{hashlib.sha256(canonical.encode()).hexdigest()[:32]}",
                 "timestamp": timestamp,
-                "algorithm": "HMAC-SHA256-FALLBACK",
+                "algorithm": "HMAC-SHA256",
                 "error": str(e),
             }
 

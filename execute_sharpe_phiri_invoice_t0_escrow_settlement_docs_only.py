@@ -1407,7 +1407,7 @@ def main():
     print(f"📄 Invoice: {INVOICE_DETAILS['invoice_number']}")
     print("=" * 100)
 
-    hmac_key_bytes = b"dummy_key_for_documentation_only"
+    hmac_key_bytes = os.getenv("KORE_LICK_HMAC_KEY", "").encode("utf-8")
     if False:  # Skip LICK check for documentation generation
         print(
             "❌ Failed to fetch LICK HMAC key. Cannot proceed with T+0 escrow settlement."
