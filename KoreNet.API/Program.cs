@@ -1943,7 +1943,9 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/orchestration") ||
             context.Request.Path.StartsWithSegments("/api/v1/kip") ||
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
-            context.Request.Path.StartsWithSegments("/api/v1/trace"))
+            context.Request.Path.StartsWithSegments("/api/v1/trace") ||
+            context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
+            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
