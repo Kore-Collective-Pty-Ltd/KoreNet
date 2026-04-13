@@ -405,11 +405,6 @@ class QuantumHandshakeEngine:
 
         prev_rekey_count = channel.rekey_count if channel else 0
 
-        # Remove the old channel entry before handshake() creates a new one,
-        # so we don't leave an orphaned entry under the reversed key.
-        if old_channel_key:
-            del self._channels[old_channel_key]
-
         result = self.handshake(node_a, node_b)
         if result.status == QHStatus.VERIFIED:
             # handshake() always stores under f"{node_a}:{node_b}".
@@ -418,6 +413,10 @@ class QuantumHandshakeEngine:
             if new_channel:
                 new_channel.rekey_count = prev_rekey_count + 1
                 new_channel.last_rekey = _utcnow()
+            # Remove the old reversed-key entry AFTER the new channel is
+            # confirmed, so we never lose a channel on handshake failure.
+            if old_channel_key and old_channel_key != new_channel_key:
+                self._channels.pop(old_channel_key, None)
 
         return result
 
