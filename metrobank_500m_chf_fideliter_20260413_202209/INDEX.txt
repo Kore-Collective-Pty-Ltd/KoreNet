@@ -1,0 +1,28 @@
+==============================================================================
+DOCUMENT INDEX
+MetroBank Manila 500M CHF -> First Fideliter Holdings Inc
+KoreID: KORE-TXN-13042601/9827763B-0232
+UETR: e5ba4d87684846ca8e313f1ff9fc7147
+Generated: 2026-04-13T20:22:09.654496+00:00
+==============================================================================
+
+BANK-ISSUED TEXT FILES:
+----------------------------------------
+  mt103_confirmation_20260413_202209.txt
+  proof_of_payment_20260413_202209.txt
+  deposit_slip_credit_advice_20260413_202209.txt
+  swift_screen_20260413_202209.txt
+  mt910_credit_notification_20260413_202209.txt
+  statement_extract_20260413_202209.txt
+
+PAY PACK:
+----------------------------------------
+  PayPack_v7.7.7_MetroBank_500M_CHF_FirstFideliter_20260413_202209.pdf
+
+EXECUTION SUMMARY:
+----------------------------------------
+  execution_summary_20260413_202209.json
+
+==============================================================================
+Total documents: 8
+==============================================================================
