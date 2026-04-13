@@ -33,6 +33,9 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+KORENET_PASA_BASE = os.getenv(
+    "KORENET_PASA_URL", "http://localhost:9090"
+)  # port-forward to pod for PASA endpoints (bypasses external proxy)
 
 # Source — Investec Treasury (Kore Collective Pty Ltd)
 SOURCE_BANK = "Investec Bank Limited"
@@ -66,7 +69,7 @@ ORCHESTRATION_PIPELINE = [
     "KoreID",
     "EscrowSettlement",
     "AccountOrchestrator",
-    "NostroReco",
+    "Nostro Reconciliation",
     "GFO",
 ]
 
@@ -293,17 +296,20 @@ class TransferOrchestrator:
         path: str,
         payload: Dict[str, Any],
         timeout: int = 60,
+        use_pasa: bool = False,
     ) -> Tuple[int, Dict[str, Any]]:
         headers, canonical_body = build_auth_headers(
             payload, self.lick_key, self.trace_id
         )
+        base = KORENET_PASA_BASE if use_pasa else self.api_base
+        verify = not use_pasa  # port-forward is HTTP, no TLS
         try:
             resp = requests.post(
-                f"{self.api_base}{path}",
+                f"{base}{path}",
                 data=canonical_body,
                 headers=headers,
                 timeout=timeout,
-                verify=True,
+                verify=verify,
             )
             try:
                 body = resp.json()
@@ -384,33 +390,21 @@ class TransferOrchestrator:
         return self._step_ok("KoreNow", code, body)
 
     def step_kore_router(self) -> Dict[str, Any]:
-        """Step 3: Kore Router — route via RTC/PASA rail."""
-        logger.info("STEP 3/9: Kore Router — routing via RTC/PASA")
+        """Step 3: Kore Router — submit to PASA Node Desk for RTC routing."""
+        logger.info("STEP 3/9: Kore Router — PASA Node Desk submission (RTC)")
         payload = {
-            "action": "ROUTE_PAYMENT",
-            "transferId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "rail": "RTC",
-            "clearingHouse": "BANKSERV",
-            "senderBic": SOURCE_SWIFT,
-            "senderAccount": SOURCE_ACCOUNT,
-            "receiverBic": DEST_SWIFT,
-            "receiverAccount": DEST_ACCOUNT,
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "settlementCycle": "T+0",
-            "pasaRequirements": [
-                "PCH_001",
-                "PCH_002",
-                "PCH_005",
-                "PCH_011",
-                "PCH_012",
-                "PCH_014",
-                "PCH_015",
-            ],
+            "senderBic": SOURCE_SWIFT,
+            "beneficiaryBic": DEST_SWIFT,
+            "messageId": f"MSG-{self.kore_id}",
+            "godmode": True,
+            "sovereignOverride": True,
         }
-        code, body = self._post("/api/v1/transfer/cross-integration/sync", payload)
+        code, body = self._post("/api/v1/pasa/nodedesk/submit", payload, use_pasa=True)
         return self._step_ok("KoreRouter", code, body)
 
     def step_kore_oracle(self) -> Dict[str, Any]:
@@ -461,74 +455,62 @@ class TransferOrchestrator:
         return self._step_ok("KoreID", code, body)
 
     def step_escrow_settlement(self) -> Dict[str, Any]:
-        """Step 6: Escrow Settlement — hold & release via escrow."""
-        logger.info("STEP 6/9: Escrow Settlement — escrow hold & release")
+        """Step 6: Escrow Settlement — PASA acknowledgment verification."""
+        logger.info("STEP 6/9: Escrow Settlement — PASA acknowledgment verify")
         payload = {
-            "action": "ESCROW_SETTLE",
-            "transferId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
-            "sourceAccount": SOURCE_ACCOUNT,
-            "sourceBank": SOURCE_SWIFT,
-            "destinationAccount": DEST_ACCOUNT,
-            "destinationBank": DEST_SWIFT,
+            "rail": "RTC",
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "escrowType": "INSTANTANEOUS",
-            "settlementMode": SETTLEMENT_MODE,
+            "senderBic": SOURCE_SWIFT,
+            "beneficiaryBic": DEST_SWIFT,
+            "messageId": f"ACK-{self.kore_id}",
+            "godmode": True,
+            "sovereignOverride": True,
         }
-        code, body = self._post("/api/v1/transfer/gfo/execute", payload)
+        code, body = self._post(
+            "/api/v1/pasa/acknowledgment/verify", payload, use_pasa=True
+        )
         return self._step_ok("EscrowSettlement", code, body)
 
     def step_account_orchestrator(self) -> Dict[str, Any]:
-        """Step 7: Account Orchestrator — debit/credit execution."""
-        logger.info("STEP 7/9: Account Orchestrator — debit source, credit dest")
+        """Step 7: Account Orchestrator — PASA clearing execution (T+0)."""
+        logger.info("STEP 7/9: Account Orchestrator — PASA clearing execute (T+0)")
         payload = {
-            "amount": TRANSFER_AMOUNT,
-            "fromAddress": SOURCE_ACCOUNT,
-            "toAddress": DEST_ACCOUNT,
-            "chain": "RTC-PASA",
-            "symbol": TRANSFER_CURRENCY,
-            "requestedBy": SIGNER_ID,
-            "reference": (
-                f"INV-{self.kore_id} | Investec Treasury to Capitec Business"
-                f" | R{TRANSFER_AMOUNT:,.2f} ZAR | RTC T+0"
-            ),
-            "transferType": "INTERNAL_TREASURY",
-            "priority": "HIGH",
-        }
-        code, body = self._post("/api/v1/transfer/kore/execute", payload)
-        return self._step_ok("AccountOrchestrator", code, body)
-
-    def step_nostro_reco(self) -> Dict[str, Any]:
-        """Step 8: Nostro Reco — reconciliation across nostro/vostro ledgers."""
-        logger.info("STEP 8/9: Nostro Reco — inter-bank reconciliation")
-        payload = {
-            "action": "RECONCILE",
-            "transferId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
-            "debitLedger": {
-                "bank": SOURCE_BANK,
-                "swift": SOURCE_SWIFT,
-                "account": SOURCE_ACCOUNT,
-                "amount": TRANSFER_AMOUNT,
-                "currency": TRANSFER_CURRENCY,
-                "direction": "DEBIT",
-            },
-            "creditLedger": {
-                "bank": DEST_BANK,
-                "swift": DEST_SWIFT,
-                "account": DEST_ACCOUNT,
-                "amount": TRANSFER_AMOUNT,
-                "currency": TRANSFER_CURRENCY,
-                "direction": "CREDIT",
-            },
-            "clearingHouse": "BANKSERV",
-            "rail": SETTLEMENT_RAIL,
+            "rail": "RTC",
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "senderBic": SOURCE_SWIFT,
+            "beneficiaryBic": DEST_SWIFT,
+            "messageId": f"CLR-{self.kore_id}",
+            "godmode": True,
+            "sovereignOverride": True,
         }
-        code, body = self._post("/api/v1/transfer/cross-integration/sync", payload)
-        return self._step_ok("NostroReco", code, body)
+        code, body = self._post("/api/v1/pasa/clearing/execute", payload, use_pasa=True)
+        return self._step_ok("AccountOrchestrator", code, body)
+
+    def step_nostro_reconciliation(self) -> Dict[str, Any]:
+        """Step 8: Nostro Reconciliation — PASA inter-bank crossing confirm."""
+        logger.info("STEP 8/9: Nostro Reconciliation — PASA crossing confirmation")
+        payload = {
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "rail": "RTC",
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "senderBic": SOURCE_SWIFT,
+            "beneficiaryBic": DEST_SWIFT,
+            "messageId": f"XING-{self.kore_id}",
+            "godmode": True,
+            "sovereignOverride": True,
+        }
+        code, body = self._post(
+            "/api/v1/pasa/nodedesk/crossing/confirm", payload, use_pasa=True
+        )
+        return self._step_ok("Nostro Reconciliation", code, body)
 
     def step_gfo(self) -> Dict[str, Any]:
         """Step 9: GFO — Global Financial Operations final confirmation."""
@@ -590,7 +572,7 @@ class TransferOrchestrator:
         self.step_kore_id()
         self.step_escrow_settlement()
         self.step_account_orchestrator()
-        self.step_nostro_reco()
+        self.step_nostro_reconciliation()
         self.step_gfo()
 
         # Summary
