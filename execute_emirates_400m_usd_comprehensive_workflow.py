@@ -10,15 +10,15 @@ Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
 SWIFT: MEBLAEADXXX
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import datetime
 import uuid
-import logging
-from typing import Dict, Any
+from typing import Any, Dict
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -73,7 +73,9 @@ class Emirates400MWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""

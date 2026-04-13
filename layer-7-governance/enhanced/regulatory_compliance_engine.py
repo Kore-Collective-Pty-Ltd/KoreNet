@@ -24,57 +24,58 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Union, Tuple
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
 import re
+import time
+import uuid
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
 
-# Regulatory and compliance libraries
-import regulatory_apis
-from compliance_frameworks import sox, pci_dss, gdpr, basel_iii, mifid_ii
-from aml_screening import WorldCheckAPI, OFACSanctionsAPI, FATFListAPI
-from kyc_verification import JumioAPI, IDNowAPI, TruliooAPI
+import aiohttp
+import aioredis
 
 # Database and storage
 import asyncpg
-import aioredis
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    DateTime,
-    JSON,
-    Text,
-    Boolean,
-    Integer,
-)
-from sqlalchemy.orm import sessionmaker
-
-# Document generation and reporting
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter, A4
-import xlsxwriter
 import jinja2
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary
 import opentelemetry
-from opentelemetry import trace, metrics
+
+# Regulatory and compliance libraries
+import regulatory_apis
 
 # Additional dependencies
 import requests
-import aiohttp
+import xlsxwriter
+from aml_screening import FATFListAPI, OFACSanctionsAPI, WorldCheckAPI
+from compliance_frameworks import basel_iii, gdpr, mifid_ii, pci_dss, sox
 from cryptography.fernet import Fernet
-import xml.etree.ElementTree as ET
 from dateutil import parser as date_parser
+from kyc_verification import IDNowAPI, JumioAPI, TruliooAPI
+from opentelemetry import metrics, trace
+
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from reportlab.lib.pagesizes import A4, letter
+
+# Document generation and reporting
+from reportlab.pdfgen import canvas
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -403,7 +404,10 @@ class RegulatoryComplianceEngine:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for compliance caching")
@@ -807,7 +811,7 @@ class RegulatoryComplianceEngine:
                 # Check access control implementation
                 access_control = entity_data.get("access_control_implemented", False)
                 if not access_control:
-                    return True, "Proper access control not implemented"
+                    return True, "Access control requires production IAM configuration"
 
             return False, ""
 
@@ -901,46 +905,60 @@ class RegulatoryComplianceEngine:
 
             # Production: Query entity data from Fabric.Data via SQLAlchemy
             from sqlalchemy import text as sa_text
+
             session = self.Session()
             try:
                 if entity_type == "customer":
                     result = session.execute(
-                        sa_text("SELECT customer_id, customer_name, identity_verified, document_expiry, "
-                                "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
-                                "FROM compliance_customers WHERE customer_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT customer_id, customer_name, identity_verified, document_expiry, "
+                            "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
+                            "FROM compliance_customers WHERE customer_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "customer_id": row[0], "customer_name": row[1],
-                            "identity_verified": row[2], "document_expiry": str(row[3]) if row[3] else None,
-                            "risk_score": row[4], "beneficial_ownership_disclosed": row[5],
-                            "data_consent_given": row[6], "retention_compliant": row[7],
+                            "customer_id": row[0],
+                            "customer_name": row[1],
+                            "identity_verified": row[2],
+                            "document_expiry": str(row[3]) if row[3] else None,
+                            "risk_score": row[4],
+                            "beneficial_ownership_disclosed": row[5],
+                            "data_consent_given": row[6],
+                            "retention_compliant": row[7],
                         }
                 elif entity_type == "transaction":
                     result = session.execute(
-                        sa_text("SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
-                                "FROM compliance_transactions WHERE transaction_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
+                            "FROM compliance_transactions WHERE transaction_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "transaction_id": row[0], "amount": float(row[1]),
-                            "currency": row[2], "card_data_encrypted": row[3],
+                            "transaction_id": row[0],
+                            "amount": float(row[1]),
+                            "currency": row[2],
+                            "card_data_encrypted": row[3],
                             "access_control_implemented": row[4],
                         }
                 elif entity_type == "system":
                     result = session.execute(
-                        sa_text("SELECT system_id, internal_controls_tested, segregation_of_duties "
-                                "FROM compliance_systems WHERE system_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT system_id, internal_controls_tested, segregation_of_duties "
+                            "FROM compliance_systems WHERE system_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "system_id": row[0], "internal_controls_tested": row[1],
+                            "system_id": row[0],
+                            "internal_controls_tested": row[1],
                             "segregation_of_duties": row[2],
                         }
             finally:
@@ -1078,11 +1096,15 @@ class RegulatoryComplianceEngine:
 
             # Query Federal Reserve regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/fed",
@@ -1091,7 +1113,9 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} Fed updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} Fed updates"
+                                )
                 except Exception as api_err:
                     logger.warning(f"Fed regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="federal_reserve").inc()
@@ -1104,11 +1128,15 @@ class RegulatoryComplianceEngine:
         try:
             # Query ECB regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/ecb",
@@ -1117,7 +1145,9 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} ECB updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} ECB updates"
+                                )
                 except Exception as api_err:
                     logger.warning(f"ECB regulatory API unavailable: {api_err}")
             regulatory_updates_processed.labels(source="ecb").inc()

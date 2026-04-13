@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 """Final Authenticated Global Workflows Execution"""
-import os, sys, json, time, hmac, hashlib, requests, subprocess, jwt
-from datetime import datetime, timedelta
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 API_BASE = "https://api.korenet.cloud"
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
@@ -57,7 +66,9 @@ def get_lick_secret():
             return result.stdout.strip()
     except:
         pass
-    return "KORE_LICK_PRODUCTION_KEY_2024"
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] Azure Key Vault KORE-LICK-HMAC-KEY is required. No hardcoded keys allowed."
+    )
 
 
 def execute_payment(pfile, token, lick_secret):
