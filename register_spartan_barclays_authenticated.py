@@ -10,7 +10,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -38,8 +38,8 @@ def generate_jwt_token():
         "roles": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
     }
 
     token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
@@ -128,7 +128,7 @@ def register_bank_account():
                 json.dump(
                     {
                         "success": True,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "vault_id": VAULT_ID,
                         "bank": BANK_NAME,
                         "pairing_id": result.get("pairingId"),

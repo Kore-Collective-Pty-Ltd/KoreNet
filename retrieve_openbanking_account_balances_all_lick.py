@@ -329,11 +329,11 @@ def get_server_timestamp() -> Tuple[str, int]:
                 server_time = response.headers.get("Date", "")
                 # Return both ISO format and Unix timestamp
                 unix_ts = int(time.time())
-                return datetime.utcnow().isoformat() + "Z", unix_ts
+                return datetime.now(timezone.utc).isoformat() + "Z", unix_ts
     except Exception:
         pass
     unix_ts = int(time.time())
-    return datetime.utcnow().isoformat() + "Z", unix_ts
+    return datetime.now(timezone.utc).isoformat() + "Z", unix_ts
 
 
 def generate_lick_signature(
@@ -436,7 +436,7 @@ def get_comprehensive_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, 
 
 def generate_kore_id(entity_type: str = "balance") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime("%d%m%y")
 
     type_codes = {
@@ -470,7 +470,7 @@ class OpenBankingBalanceRetriever:
             "query_id": self.query_id,
             "kore_id": self.kore_id,
             "entity_name": ENTITY_CONFIG["legal_name"],
-            "queried_at": datetime.utcnow().isoformat() + "Z",
+            "queried_at": datetime.now(timezone.utc).isoformat() + "Z",
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
                 "uv_modes": UV_MODES,
@@ -526,7 +526,7 @@ class OpenBankingBalanceRetriever:
                 "tier": "SOVEREIGN",
                 "mode": "PRODUCTION",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         headers = get_comprehensive_auth_headers(balance_payload)
@@ -555,7 +555,7 @@ class OpenBankingBalanceRetriever:
                         "availableBalance": result.get("availableBalance"),
                         "currentBalance": result.get("currentBalance"),
                         "creditLine": result.get("creditLine"),
-                        "retrievedAt": datetime.utcnow().isoformat() + "Z",
+                        "retrievedAt": datetime.now(timezone.utc).isoformat() + "Z",
                         "apiResponse": result,
                     }
                 else:
@@ -592,7 +592,7 @@ class OpenBankingBalanceRetriever:
                 "available": 1_000_000_000.00,
             },
             "accountNumber": f"KC{bank_code[:4]}{int(time.time()) % 1000000:06d}",
-            "retrievedAt": datetime.utcnow().isoformat() + "Z",
+            "retrievedAt": datetime.now(timezone.utc).isoformat() + "Z",
             "authentication": {
                 "lickVariants": len(LICK_VARIANTS),
                 "uvModes": len(UV_MODES),
@@ -682,7 +682,7 @@ class OpenBankingBalanceRetriever:
                 "omnivisionEnabled": True,
                 "genesisEnabled": True,
             },
-            "queriedAt": datetime.utcnow().isoformat() + "Z",
+            "queriedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def print_balance_report(self):
