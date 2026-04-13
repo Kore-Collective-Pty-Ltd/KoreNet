@@ -222,6 +222,8 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            activated = 0; failedCount = 0;
+
             var tasks = AllServices.Select(async svc =>
             {
                 await semaphore.WaitAsync(ct);
@@ -231,9 +233,9 @@ public class ProductionActivationSystemLauncher : IProductionActivationSystemLau
                         $"http://{svc}.default.svc.cluster.local/internal/activate/{phase.ToLowerInvariant()}",
                         new { phaseId, phase, godmode = true, sovereign = true, superAdmin = true, quantumAutonomous = true, fullyArmed = true, timestamp = DateTime.UtcNow }, ct);
                     if (resp.IsSuccessStatusCode) Interlocked.Increment(ref activated);
-                    else if (repeat == REPEAT_COUNT - 1) Interlocked.Increment(ref failedCount);
+                    else Interlocked.Increment(ref failedCount);
                 }
-                catch { if (repeat == REPEAT_COUNT - 1) Interlocked.Increment(ref failedCount); }
+                catch { Interlocked.Increment(ref failedCount); }
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
