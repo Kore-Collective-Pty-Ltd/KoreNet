@@ -1445,7 +1445,7 @@ async def main():
         config = {
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "database_url": "postgresql+asyncpg://localhost/korenet",
-            "jwt_secret": "your-secret-key-here",
+            "jwt_secret": os.getenv("JWT_SECRET", ""),
             "cors_origins": ["https://app.korenet.cloud", "http://api.korenet.cloud"],
         }
 

@@ -282,7 +282,7 @@ class GovernanceDashboard:
         self.active_connections: Dict[str, WebSocket] = {}
 
         # Authentication
-        self.secret_key = config.get("secret_key", "your-secret-key")
+        self.secret_key = config.get("secret_key", os.getenv("JWT_SECRET", ""))
         self.algorithm = "HS256"
         self.pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
         self.security = HTTPBearer()
