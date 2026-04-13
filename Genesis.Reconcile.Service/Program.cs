@@ -51,6 +51,15 @@ builder.Services.AddSingleton<IGenesisReconcileAuditService, FileBasedGenesisRec
 builder.Services.AddSingleton<IKillSwitchService, KillSwitchService>();
 builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
 
+// Register services required by LogicAppWebhookBridgeController
+builder.Services.AddSingleton<ISentinelGenesisReconcileTrigger, SentinelGenesisReconcileTrigger>();
+builder.Services.AddSingleton<IGenesisReconcilePlanner, GenesisReconcilePlanner>();
+builder.Services.AddSingleton<IGenesisReconcileOpsNotifier, GenesisReconcileOpsNotifier>();
+builder.Services.AddSingleton<IUniversalLickService, UniversalLickService>();
+builder.Services.AddSingleton<ICoreLedgerDataService, CoreLedgerDataService>();
+builder.Services.AddSingleton<IKoreLedgerDataService, KoreLedgerDataService>();
+builder.Services.AddSingleton<IWebhookSignatureValidator, HmacWebhookSignatureValidator>();
+
 // Add the worker as a hosted service
 builder.Services.AddHostedService<GenesisReconcileWorker>();
 
