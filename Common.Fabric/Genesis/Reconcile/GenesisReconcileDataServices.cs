@@ -176,23 +176,31 @@ namespace Common.Fabric.Genesis.Reconcile
                     command.Parameters.Add(p);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
-                using var reader = await command.ExecuteReaderAsync(ct);
-                while (await reader.ReadAsync(ct))
+                try
                 {
-                    transactions.Add(new CoreLedgerTransaction
+                    using var reader = await command.ExecuteReaderAsync(ct);
+                    while (await reader.ReadAsync(ct))
                     {
-                        TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
-                        UETR = reader.IsDBNull(1) ? null : reader.GetGuid(1).ToString(),
-                        InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
-                        BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
-                        Currency = reader.GetString(4),
-                        Amount = reader.GetDecimal(5),
-                        CreatedAt = reader.GetDateTime(6),
-                        CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
-                        Status = reader.GetString(8),
-                        HasBankAck = reader.GetString(8) == "POSTED" || reader.GetString(8) == "SETTLED",
-                        WorkflowStage = reader.IsDBNull(9) ? null : reader.GetString(9)
-                    });
+                        var status = reader.GetString(8);
+                        transactions.Add(new CoreLedgerTransaction
+                        {
+                            TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
+                            UETR = reader.IsDBNull(1) ? null : reader.GetGuid(1).ToString(),
+                            InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
+                            BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                            Currency = reader.GetString(4),
+                            Amount = reader.GetDecimal(5),
+                            CreatedAt = reader.GetDateTime(6),
+                            CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
+                            Status = status,
+                            HasBankAck = status == "POSTED" || status == "SETTLED",
+                            WorkflowStage = reader.IsDBNull(9) ? null : reader.GetString(9)
+                        });
+                    }
+                }
+                finally
+                {
+                    await dbContext.Database.CloseConnectionAsync();
                 }
 
                 _logger.LogInformation(
@@ -426,23 +434,31 @@ namespace Common.Fabric.Genesis.Reconcile
                     command.Parameters.Add(p);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
-                using var reader = await command.ExecuteReaderAsync(ct);
-                while (await reader.ReadAsync(ct))
+                try
                 {
-                    transactions.Add(new KoreLedgerTransaction
+                    using var reader = await command.ExecuteReaderAsync(ct);
+                    while (await reader.ReadAsync(ct))
                     {
-                        TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
-                        UETR = reader.IsDBNull(1) ? null : reader.GetString(1),
-                        InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
-                        BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
-                        Currency = reader.GetString(4),
-                        Amount = reader.GetDecimal(5),
-                        CreatedAt = reader.GetDateTime(6),
-                        CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
-                        Status = reader.GetString(8),
-                        HasOpsNotification = reader.GetBoolean(9),
-                        WorkflowStage = reader.GetString(8)
-                    });
+                        var status = reader.GetString(8);
+                        transactions.Add(new KoreLedgerTransaction
+                        {
+                            TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
+                            UETR = reader.IsDBNull(1) ? null : reader.GetString(1),
+                            InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
+                            BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                            Currency = reader.GetString(4),
+                            Amount = reader.GetDecimal(5),
+                            CreatedAt = reader.GetDateTime(6),
+                            CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
+                            Status = status,
+                            HasOpsNotification = reader.GetBoolean(9),
+                            WorkflowStage = status
+                        });
+                    }
+                }
+                finally
+                {
+                    await dbContext.Database.CloseConnectionAsync();
                 }
 
                 _logger.LogInformation(
