@@ -192,7 +192,7 @@ def execute_emergency_transfers_latest_retry():
                         transfer_successful = True
                     else:
                         print(
-                            f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})"
+                            f"⚠️ {transfer['name']} returned empty execution (amount: {amount}, status: {status})"
                         )
                 else:
                     print(f"❌ {transfer['name']} failed: HTTP {response.status_code}")
@@ -214,7 +214,7 @@ def execute_emergency_transfers_latest_retry():
         print("⚠️ Partial success - one transfer completed")
         return False
     else:
-        print("❌ Both transfers failed or returned mock executions")
+        print("❌ Both transfers failed or returned empty executions")
         print("Consider server-side execution as fallback")
         return False
 
