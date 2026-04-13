@@ -94,7 +94,7 @@ print(f"LICK Signature: {signature[:32]}...")
 print(f"Sentinel Trace: {SENTINEL_TRACE}")
 
 # Try to connect to Fabric gRPC service
-FABRIC_HOST = "fabric.korenet.com:443"
+FABRIC_HOST = "fabric.korenet.cloud:443"
 
 print(f"\n{'=' * 60}")
 print(f"Attempting gRPC connection to {FABRIC_HOST}")

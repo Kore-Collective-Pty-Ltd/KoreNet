@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute All 3 Production Transfers via gRPC Fabric
-NO SIMULATION CODE - Production Only via fabric.korenet.com:443
+NO SIMULATION CODE - Production Only via fabric.korenet.cloud:443
 
 Transfers:
 1. 5M EUR Sohar Bank → Kings Queens TV Ltd (s2siban, remittance: Payroll)
