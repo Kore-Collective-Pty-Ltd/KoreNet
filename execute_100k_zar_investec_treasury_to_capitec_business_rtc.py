@@ -190,8 +190,13 @@ def build_auth_headers(
     payload: Dict[str, Any],
     lick_key: str,
     trace_id: str,
-) -> Dict[str, str]:
-    """Build full authentication headers: LICK + UV + Quantum."""
+) -> Tuple[Dict[str, str], str]:
+    """Build full authentication headers: LICK + UV + Quantum.
+
+    Returns (headers, canonical_body) so the caller can send the exact
+    bytes that were signed — using ``data=canonical_body`` instead of
+    ``json=payload`` avoids serialisation mismatches.
+    """
     body = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     ts = str(int(datetime.datetime.now(datetime.timezone.utc).timestamp()))
 
@@ -216,7 +221,7 @@ def build_auth_headers(
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
 
-    return headers
+    return headers, body
 
 
 # ---------------------------------------------------------------------------
@@ -277,11 +282,13 @@ class TransferOrchestrator:
         payload: Dict[str, Any],
         timeout: int = 60,
     ) -> Tuple[int, Dict[str, Any]]:
-        headers = build_auth_headers(payload, self.lick_key, self.trace_id)
+        headers, canonical_body = build_auth_headers(
+            payload, self.lick_key, self.trace_id
+        )
         try:
             resp = requests.post(
                 f"{self.api_base}{path}",
-                json=payload,
+                data=canonical_body,
                 headers=headers,
                 timeout=timeout,
                 verify=True,
