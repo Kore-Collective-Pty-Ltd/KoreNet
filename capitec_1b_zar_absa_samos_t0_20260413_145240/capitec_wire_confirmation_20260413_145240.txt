@@ -1,0 +1,30 @@
+================================================================================
+CAPITEC BUSINESS BANK - WIRE CONFIRMATION
+================================================================================
+Wire Reference: TRN-CAPITEC-ABSA-1B-20260413145240
+Date: 2026-04-13 14:52:40 UTC
+Type: SAMOS RTGS HIGH-VALUE PAYMENT
+
+FROM:
+  KORE COLLECTIVE (PTY) LTD
+  Account: 1560706447
+  Capitec Business Bank (CABLZAJJ)
+
+TO:
+  STRATEGIC FIVE ENERGY (PTY) LTD
+  Account: 4123642931
+  Absa Bank Limited (ABSAZAJJ)
+  Branch: 632005 - PINETOWN
+
+WIRE DETAILS:
+  Amount: ZAR 1,000,000,000.00
+  Rail: SAMOS Real-Time Gross Settlement
+  SAMOS Ref: SAMOS202604131960174
+  SARB Ref: SARB20260413960174
+  Settlement: T+0 Immediate
+  Charges: OUR (Sender bears all charges)
+
+CONFIRMATION: WIRE SENT AND SETTLED
+Remittance ID: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
+KoreID: KORE-TXN-13042640/D64B-D504
+================================================================================

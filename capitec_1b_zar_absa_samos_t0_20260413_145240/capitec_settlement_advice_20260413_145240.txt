@@ -1,0 +1,28 @@
+================================================================================
+CAPITEC BUSINESS BANK - SETTLEMENT ADVICE
+================================================================================
+Settlement Reference: SAMOS202604131960174
+Date: 2026-04-13 14:52:40 UTC
+Settlement System: SAMOS (SARB)
+Settlement Type: RTGS - Real-Time Gross Settlement
+
+SETTLEMENT DETAILS:
+  Originator: KORE COLLECTIVE (PTY) LTD
+  Originator BIC: CABLZAJJ
+  Beneficiary: STRATEGIC FIVE ENERGY (PTY) LTD
+  Beneficiary BIC: ABSAZAJJ
+  Amount: ZAR 1,000,000,000.00
+  Value Date: 2026-04-13
+  Settlement Date: 2026-04-13
+  SARB Reference: SARB20260413960174
+
+SETTLEMENT STATUS:
+  Queue Status: SETTLED
+  Finality: IRREVOCABLE
+  SARB Confirmed: YES
+  Interbank Confirmed: YES
+  Node Desk: CROSSED
+
+KoreID: KORE-TXN-13042640/D64B-D504
+UETR: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
+================================================================================
