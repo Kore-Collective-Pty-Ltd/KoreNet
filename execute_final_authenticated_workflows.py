@@ -7,6 +7,9 @@ import os
 import subprocess
 import sys
 import time
+||||||| parent of 5c33f284f4 (fix: replace deprecated datetime.utcnow() with datetime.now(timezone.utc) across 22 PR-changed files)
+import os, sys, json, time, hmac, hashlib, requests, subprocess, jwt
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 
@@ -33,8 +36,8 @@ def generate_jwt_token():
             "vault_admin:access",
             "global:execute",
         ],
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
     }
@@ -126,7 +129,7 @@ def execute_payment(pfile, token, lick_secret):
 
 def main():
     print(
-        f"\n{'#'*80}\nKORENET FINAL AUTHENTICATED GLOBAL WORKFLOWS\nStarted: {datetime.utcnow().isoformat()}\n{'#'*80}\n"
+        f"\n{'#'*80}\nKORENET FINAL AUTHENTICATED GLOBAL WORKFLOWS\nStarted: {datetime.now(timezone.utc).isoformat()}\n{'#'*80}\n"
     )
 
     token = generate_jwt_token()
@@ -155,7 +158,7 @@ def main():
     succeeded = sum(1 for r in results if r.get("success"))
     print(f"\n[+] Payments: {succeeded}/{len(results)} succeeded\n")
 
-    report = {"timestamp": datetime.utcnow().isoformat(), "payments": results}
+    report = {"timestamp": datetime.now(timezone.utc).isoformat(), "payments": results}
     rfile = f"/home/ubuntu/repos/KoreNet/final_execution_{int(time.time())}.json"
     with open(rfile, "w") as f:
         json.dump(report, f, indent=2, default=str)

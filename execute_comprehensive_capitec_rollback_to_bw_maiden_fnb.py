@@ -107,7 +107,9 @@ class CapitecRollbackToFNBWorkflow:
         }
 
     def generate_kore_id(self, payment_ref: str) -> str:
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y%m%d%H%M%S"
+        )
         return f"KORE-{timestamp}-ROLLBACK-{payment_ref[:8].upper()}"
 
     def generate_uetr(self) -> str:

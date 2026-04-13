@@ -11,6 +11,8 @@ import os
 import subprocess
 import sys
 import time
+||||||| parent of 5c33f284f4 (fix: replace deprecated datetime.utcnow() with datetime.now(timezone.utc) across 22 PR-changed files)
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import Dict, List
@@ -29,7 +31,7 @@ class GlobalWorkflowExecutor:
             "global_release": {},
             "global_resync": {},
             "card_operations": {},
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def get_lick_secret(self) -> str:
@@ -165,7 +167,7 @@ class GlobalWorkflowExecutor:
             "file": payment_file,
             "data": payment_data,
             "result": result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def execute_all_payments_parallel(self, payments: List[Dict]):
@@ -505,7 +507,7 @@ class GlobalWorkflowExecutor:
         """Execute complete global workflow"""
         print(f"\n{'#'*80}")
         print("KORENET GLOBAL WORKFLOWS - SERVER-SIDE EXECUTION")
-        print(f"Started: {datetime.utcnow().isoformat()}")
+        print(f"Started: {datetime.now(timezone.utc).isoformat()}")
         print(f"{'#'*80}\n")
 
         try:
