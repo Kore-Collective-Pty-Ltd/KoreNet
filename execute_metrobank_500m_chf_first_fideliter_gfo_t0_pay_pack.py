@@ -534,27 +534,32 @@ def _get_lick_key_bytes(secret: str) -> bytes:
 
 
 def generate_lick_signature(
-    payload: Dict,
+    body_str: str,
     variant: str,
     timestamp: int,
     nonce: str,
     signer_id: str,
     vault_id: str,
 ) -> str:
-    """Generate LICK HMAC-SHA256 signature for a specific variant."""
+    """Generate LICK HMAC-SHA256 signature for a specific variant.
+
+    ``body_str`` must be the **exact** serialised JSON that will be sent
+    over the wire (via ``data=body_str``).  The server's ``LickSigner``
+    verifies against the raw request body, so signing a re-sorted or
+    re-serialised copy would produce a mismatch and a 401.
+    """
     secret = LICK_HMAC_SECRET or JWT_SECRET
     if not secret:
-        return hashlib.sha256(f"{payload}{timestamp}{variant}".encode()).hexdigest()
+        return hashlib.sha256(f"{body_str}{timestamp}{variant}".encode()).hexdigest()
 
     key_bytes = _get_lick_key_bytes(secret)
-    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
     if variant in ("any", "standard"):
-        message = f"{canonical}\n{timestamp}"
+        message = f"{body_str}\n{timestamp}"
         return hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest().lower()
     else:
         message = (
-            f"{canonical}|{timestamp}|{nonce}|"
+            f"{body_str}|{timestamp}|{nonce}|"
             f"{signer_id}|{vault_id}|{variant.upper()}"
         )
         return base64.b64encode(
@@ -573,25 +578,20 @@ def get_lick_auth_headers(
     trace_id = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
 
-    try:
-        payload = json.loads(body_str) if body_str else {}
-    except Exception:
-        payload = {}
-
     any_sig = generate_lick_signature(
-        payload, "any", int(timestamp), nonce, signer_id, vault_id
+        body_str, "any", int(timestamp), nonce, signer_id, vault_id
     )
     uv_sig = generate_lick_signature(
-        payload, "uv", int(timestamp), nonce, signer_id, vault_id
+        body_str, "uv", int(timestamp), nonce, signer_id, vault_id
     )
     omniview_sig = generate_lick_signature(
-        payload, "omni-view", int(timestamp), nonce, signer_id, vault_id
+        body_str, "omni-view", int(timestamp), nonce, signer_id, vault_id
     )
     sovereign_sig = generate_lick_signature(
-        payload, "sovereign", int(timestamp), nonce, signer_id, vault_id
+        body_str, "sovereign", int(timestamp), nonce, signer_id, vault_id
     )
     omega_csq_sig = generate_lick_signature(
-        payload,
+        body_str,
         "omega-celestial-sovereign-quantum",
         int(timestamp),
         nonce,
@@ -599,13 +599,13 @@ def get_lick_auth_headers(
         vault_id,
     )
     primeval_sig = generate_lick_signature(
-        payload, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id
+        body_str, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id
     )
     genesis_sig = generate_lick_signature(
-        payload, "genesis", int(timestamp), nonce, signer_id, vault_id
+        body_str, "genesis", int(timestamp), nonce, signer_id, vault_id
     )
     quantum_sig = generate_lick_signature(
-        payload, "military", int(timestamp), nonce, signer_id, vault_id
+        body_str, "military", int(timestamp), nonce, signer_id, vault_id
     )
 
     headers = {
@@ -683,24 +683,65 @@ def get_lick_auth_headers(
 def _execute_request(
     method: str,
     url: str,
-    payload: dict,
+    body_str: str,
     headers: dict,
     timeout: float,
 ) -> requests.Response:
-    """Execute a single HTTP request."""
+    """Execute a single HTTP request.
+
+    Uses ``data=body_str`` (not ``json=``) so the exact bytes that were
+    LICK-signed are sent over the wire.  This avoids HMAC mismatches
+    caused by ``requests`` re-serialising the payload with different
+    JSON separators.
+    """
     if method.upper() == "POST":
         return requests.post(
-            url, json=payload, headers=headers, timeout=timeout, verify=True
+            url, data=body_str, headers=headers, timeout=timeout, verify=True
         )
     elif method.upper() == "GET":
         return requests.get(url, headers=headers, timeout=timeout, verify=True)
     elif method.upper() == "PUT":
         return requests.put(
-            url, json=payload, headers=headers, timeout=timeout, verify=True
+            url, data=body_str, headers=headers, timeout=timeout, verify=True
         )
     return requests.request(
-        method, url, json=payload, headers=headers, timeout=timeout, verify=True
+        method, url, data=body_str, headers=headers, timeout=timeout, verify=True
     )
+
+
+def _get_jwt_only_headers(body_str: str) -> Dict[str, str]:
+    """Return headers with JWT bearer token but **no** LICK signature headers.
+
+    Endpoints behind the ``[Authorize]`` middleware (i.e. those *without*
+    ``[AllowAnonymous]``) will fail with 401 if LICK headers are present
+    because the middleware validates them with its own server-side LICK
+    key which differs from the script's key.  For these endpoints we
+    send only the JWT bearer token.
+    """
+    headers: Dict[str, str] = {"Content-Type": "application/json"}
+    if KORENET_PROD_TOKEN:
+        headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
+    else:
+        try:
+            token = generate_jwt_token()
+            headers["Authorization"] = f"Bearer {token}"
+        except Exception as e:
+            print(f"  Warning: Could not generate JWT token: {e}")
+    return headers
+
+
+# Endpoints that sit behind [Authorize] middleware (no [AllowAnonymous]).
+# Sending LICK headers to these causes middleware to validate with its own
+# server-side key and reject with 401.  Use JWT-only auth instead.
+_MIDDLEWARE_AUTH_PREFIXES = (
+    "/api/KoreTunnel/",
+    "/api/Escrow/",
+    "/api/escrow/",
+    "/api/vault/sync",
+    "/api/ssi/",
+    "/api/transfer/",
+    "/api/kip/",
+)
 
 
 def api_call(
@@ -712,11 +753,20 @@ def api_call(
     initial_backoff: float = None,
     timeout: float = 15.0,
 ) -> dict:
-    """Make authenticated API call with exponential backoff retry and IP fallback."""
+    """Make authenticated API call with exponential backoff retry and IP fallback.
+
+    Automatically selects LICK + JWT auth for ``[AllowAnonymous]``
+    controller endpoints and JWT-only auth for middleware-protected
+    endpoints to avoid LICK key mismatch 401s.
+    """
     retries = max_retries if max_retries is not None else API_MAX_RETRIES
     backoff = initial_backoff if initial_backoff is not None else API_INITIAL_BACKOFF
     body_str = json.dumps(payload, separators=(",", ":")) if payload else ""
-    headers = get_lick_auth_headers(body_str)
+
+    if any(endpoint.startswith(p) for p in _MIDDLEWARE_AUTH_PREFIXES):
+        headers = _get_jwt_only_headers(body_str)
+    else:
+        headers = get_lick_auth_headers(body_str)
 
     # Try primary URL first, then fallback IP on connection errors
     urls_to_try = [f"{base_url or API_BASE_URL}{endpoint}"]
@@ -729,7 +779,7 @@ def api_call(
         current_backoff = backoff
         for attempt in range(1, retries + 1):
             try:
-                resp = _execute_request(method, url, payload, headers, timeout)
+                resp = _execute_request(method, url, body_str, headers, timeout)
                 print(f"    API {method} {endpoint} -> {resp.status_code}")
                 try:
                     return resp.json()
@@ -832,13 +882,14 @@ def generate_all_lick_signatures() -> List[Dict[str, str]]:
         "currency": TRANSFER["currency"],
         "beneficiary": BENEFICIARY["name"],
     }
+    body_str = json.dumps(payload, separators=(",", ":"))
     ts = int(time.time())
     nonce = uuid.uuid4().hex
     signer_id = "korenet-metrobank-500m-chf-fideliter-t0"
     vault_id = "KORENET-MASTER-SETTLEMENT-VAULT"
 
     for variant in ALL_LICK_VARIANTS:
-        sig = generate_lick_signature(payload, variant, ts, nonce, signer_id, vault_id)
+        sig = generate_lick_signature(body_str, variant, ts, nonce, signer_id, vault_id)
         signatures.append(
             {
                 "variant": variant,
@@ -886,58 +937,79 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
 
 
 class MetroBankConnector:
-    """MetroBank Manila bank connector for API-based document retrieval."""
+    """MetroBank Manila bank connector for API-based document retrieval.
+
+    Routes requests through the KoreNet BankBridge API first
+    (``api.korenet.cloud/api/v1/BankBridge``).  Falls back to the external
+    MetroBank API (``api.metrobank.com.ph``) only when the bridge is
+    unavailable.  This resolves the DNS-unreachable issue with the
+    external endpoint while keeping the external path as a fallback.
+    """
 
     def __init__(self):
         self.api_base = METROBANK_API_URL
+        self.bridge_base = f"{API_BASE_URL}/api/v1/BankBridge"
         self.bank_name = "Metropolitan Bank and Trust Company"
         self.swift = "MBTCPHMMXXX"
 
     def _bank_api_call(
         self, endpoint: str, method: str = "GET", payload: dict = None
     ) -> Dict[str, Any]:
-        """Call MetroBank API with full LICK + UV + Quantum auth and retry."""
-        url = f"{self.api_base}{endpoint}"
+        """Call MetroBank API with full LICK + UV + Quantum auth and retry.
+
+        Tries the KoreNet BankBridge proxy first, then the external
+        MetroBank API as fallback.
+        """
+        urls_to_try = [
+            f"{self.bridge_base}{endpoint}",
+            f"{self.api_base}{endpoint}",
+        ]
         body_str = json.dumps(payload, separators=(",", ":")) if payload else ""
         headers = get_lick_auth_headers(body_str)
         headers["X-Bank-Connector"] = "METROBANK-MANILA-PH"
         headers["X-Bank-SWIFT"] = self.swift
         headers["X-Quantum-Handshake-Complete"] = "true"
 
-        bank_max_retries = 2  # External bank API - fewer retries
-        backoff = API_INITIAL_BACKOFF
+        bank_max_retries = 2
         last_error = None
-        for attempt in range(1, bank_max_retries + 1):
-            try:
-                resp = _execute_request(method, url, payload, headers, timeout=5.0)
-                print(f"    MetroBank API {endpoint} -> {resp.status_code}")
-                resp.raise_for_status()
-                return resp.json() if resp.text else {}
-            except (
-                requests.exceptions.ConnectionError,
-                requests.exceptions.ReadTimeout,
-            ) as e:
-                last_error = e
-                if attempt < bank_max_retries:
+        for url in urls_to_try:
+            backoff = API_INITIAL_BACKOFF
+            for attempt in range(1, bank_max_retries + 1):
+                try:
+                    resp = _execute_request(method, url, body_str, headers, timeout=5.0)
+                    print(f"    MetroBank API {endpoint} -> {resp.status_code}")
+                    resp.raise_for_status()
+                    return resp.json() if resp.text else {}
+                except (
+                    requests.exceptions.ConnectionError,
+                    requests.exceptions.ReadTimeout,
+                ) as e:
+                    last_error = e
+                    if attempt < bank_max_retries:
+                        print(
+                            f"    MetroBank API {endpoint} -> RETRY"
+                            f" {attempt}/{bank_max_retries}"
+                            f" (backoff {backoff:.1f}s)"
+                        )
+                        time.sleep(backoff)
+                        backoff = min(backoff * 2, 30.0)
+                    else:
+                        host = url.split("/")[2]
+                        print(
+                            f"    MetroBank API {endpoint} -> FAILED"
+                            f" after {bank_max_retries} retries on {host}"
+                        )
+                        break  # try next URL
+                except requests.exceptions.HTTPError as e:
                     print(
-                        f"    MetroBank API {endpoint} -> RETRY"
-                        f" {attempt}/{bank_max_retries}"
-                        f" (backoff {backoff:.1f}s)"
+                        f"    MetroBank API {endpoint}"
+                        f" -> HTTP {e.response.status_code}"
                     )
-                    time.sleep(backoff)
-                    backoff = min(backoff * 2, 30.0)
-                else:
-                    print(
-                        f"    MetroBank API {endpoint} -> FAILED"
-                        f" after {bank_max_retries} retries"
-                    )
-            except requests.exceptions.HTTPError as e:
-                print(f"    MetroBank API {endpoint} -> HTTP {e.response.status_code}")
-                return {"error": str(e), "status_code": e.response.status_code}
-            except requests.exceptions.RequestException as e:
-                print(f"    MetroBank API {endpoint} -> ERROR: {e}")
-                last_error = e
-                break
+                    return {"error": str(e), "status_code": e.response.status_code}
+                except requests.exceptions.RequestException as e:
+                    print(f"    MetroBank API {endpoint} -> ERROR: {e}")
+                    last_error = e
+                    break  # try next URL
 
         raise requests.exceptions.ConnectionError(
             f"MetroBank API exhausted for {endpoint}: {last_error}"
@@ -1498,19 +1570,23 @@ def execute_gfo_protocol() -> List[Dict[str, Any]]:
             "koreId": KORE_ID,
             "uetr": UETR,
             "gfoSession": GFO_SESSION,
+            "sessionId": GFO_SESSION,
             "operationNumber": op_num,
             "operationCode": op_code,
             "operationDescription": op_desc,
             "transferId": TRANSFER_ID,
             "escrowId": ESCROW_ID,
+            "vaultId": "KORENET-MASTER-SETTLEMENT-VAULT",
             "amount": float(TRANSFER["amount"]),
             "currency": TRANSFER["currency"],
             "beneficiary": BENEFICIARY["name"],
             "beneficiaryAccount": BENEFICIARY["account"],
+            "accountNumber": BENEFICIARY["account"],
             "beneficiarySwift": BENEFICIARY_BANK["swift"],
+            "isSimulation": False,
         }
 
-        resp = api_call("POST", f"/api/gfo/execute/{op_num}", gfo_payload)
+        resp = api_call("POST", f"/api/v1/gfo/execute-operation/{op_num}", gfo_payload)
         elapsed = time.time() - op_start
 
         result = {
@@ -1589,7 +1665,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
         "phases": phases,
     }
 
-    resp = api_call("POST", "/api/orchestrator/execute", orchestrator_payload)
+    resp = api_call("POST", "/api/v1/gfo/orchestrator/execute", orchestrator_payload)
 
     phase_results = []
     for i, phase in enumerate(phases, 1):
