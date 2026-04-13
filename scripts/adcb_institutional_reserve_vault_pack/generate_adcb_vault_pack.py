@@ -61,13 +61,13 @@ from reportlab.platypus import (
 
 KORE_COLLECTIVE_NAME = "Kore Collective (Pty) Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"
-_LICK_FALLBACK = "production-lick-key-placeholder"
+_LICK_FALLBACK = None  # No fallback - production enforcement requires real key
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("LICK_SECRET", _LICK_FALLBACK)
 )
 if not LICK_HMAC_KEY or LICK_HMAC_KEY == _LICK_FALLBACK:
     print(
-        "[WARN] KORE_LICK_HMAC_KEY / LICK_SECRET not set - using fallback placeholder key. "
+        "[ERROR] KORE_LICK_HMAC_KEY / LICK_SECRET not set - production key required. "
         "Signatures will NOT be production-grade."
     )
     if not LICK_HMAC_KEY:
