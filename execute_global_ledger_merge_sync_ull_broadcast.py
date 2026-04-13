@@ -248,17 +248,34 @@ class GlobalLedgerMergeSyncOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = os.getenv("JWT_SECRET", "").encode(
-                            "utf-8"
+                        jwt_secret = os.getenv("JWT_SECRET") or os.getenv(
+                            "KORE_LICK_HMAC_KEY"
                         )
+                        if not jwt_secret:
+                            raise RuntimeError(
+                                "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+                            )
+                        self.hmac_key_bytes = jwt_secret.encode("utf-8")
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = os.getenv("JWT_SECRET", "").encode("utf-8")
+                    jwt_secret = os.getenv("JWT_SECRET") or os.getenv(
+                        "KORE_LICK_HMAC_KEY"
+                    )
+                    if not jwt_secret:
+                        raise RuntimeError(
+                            "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+                        )
+                    self.hmac_key_bytes = jwt_secret.encode("utf-8")
             else:
-                self.hmac_key_bytes = os.getenv("JWT_SECRET", "").encode("utf-8")
+                jwt_secret = os.getenv("JWT_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+                if not jwt_secret:
+                    raise RuntimeError(
+                        "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+                    )
+                self.hmac_key_bytes = jwt_secret.encode("utf-8")
 
             self.production_token = os.getenv("JWT_BEARER") or os.getenv(
                 "KORENET_PROD_TOKEN"

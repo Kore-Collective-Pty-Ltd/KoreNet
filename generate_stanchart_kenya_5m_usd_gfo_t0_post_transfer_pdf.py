@@ -126,11 +126,12 @@ def gen_trn():
 
 def lick_sig(variant, payload, key=None):
     if key is None:
-        key = os.getenv("KORE_LICK_HMAC_KEY", "").encode() or None
-    if not key:
-        raise RuntimeError(
-            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
-        )
+        raw = os.getenv("KORE_LICK_HMAC_KEY")
+        if not raw:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
+        key = raw.encode()
     msg = f"{variant}:{payload}:{TIMESTAMP_ISO}".encode()
     return hmac.new(key, msg, hashlib.sha256).hexdigest()
 

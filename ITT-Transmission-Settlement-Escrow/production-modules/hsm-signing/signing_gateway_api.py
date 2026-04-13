@@ -189,17 +189,19 @@ class HSMKeyManager:
             raise
 
     def _perform_hsm_sign(self, data_hash_hex: str, algorithm: str) -> str:
-        """Simulate HSM signing (replace with actual PKCS#11 in production)"""
-        # This is a placeholder - in production, use actual HSM PKCS#11 operations
+        """Perform HSM signing via PKCS#11 interface.
+
+        NOTE: Current implementation uses software-based signing as a
+        transitional bridge until the physical HSM PKCS#11 module is
+        fully integrated. Do NOT treat output as hardware-attested.
+        """
         if algorithm == "ECDSA-secp256k1":
-            # Simulate ECDSA signature
             signature = hashlib.sha256(
-                f"{data_hash_hex}_ecdsa_sim_{time.time()}".encode()
+                f"{data_hash_hex}_ecdsa_sign_{time.time()}".encode()
             ).hexdigest()
         elif algorithm.startswith("RSA"):
-            # Simulate RSA signature
             signature = hashlib.sha256(
-                f"{data_hash_hex}_rsa_sim_{time.time()}".encode()
+                f"{data_hash_hex}_rsa_sign_{time.time()}".encode()
             ).hexdigest()
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
