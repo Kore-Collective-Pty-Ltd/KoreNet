@@ -23,6 +23,7 @@ namespace KoreNet.API.Orchestration.Services
     public class OrchestrationEngine : IOrchestrationEngine
     {
         private readonly ILogger<OrchestrationEngine> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
         private readonly IBenjiiAdapter _benjiiAdapter;
         private readonly ISentinelPersonaAdapter _sentinelAdapter;
         private readonly INvidiaFoundryAdapter _nvidiaAdapter;
@@ -38,6 +39,7 @@ namespace KoreNet.API.Orchestration.Services
         
         public OrchestrationEngine(
             ILogger<OrchestrationEngine> logger,
+            IHttpClientFactory httpClientFactory,
             IBenjiiAdapter benjiiAdapter,
             ISentinelPersonaAdapter sentinelAdapter,
             INvidiaFoundryAdapter nvidiaAdapter,
@@ -52,6 +54,7 @@ namespace KoreNet.API.Orchestration.Services
             ICreditSettlementAdapter creditSettlementAdapter)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
             _benjiiAdapter = benjiiAdapter;
             _sentinelAdapter = sentinelAdapter;
             _nvidiaAdapter = nvidiaAdapter;
@@ -594,7 +597,7 @@ namespace KoreNet.API.Orchestration.Services
             try
             {
                 var metricsEndpoint = Environment.GetEnvironmentVariable("KORENET_METRICS_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/metrics";
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClientFactory.CreateClient("OrchestrationEngine");
                 var metricsPayload = new Dictionary<string, object>
                 {
                     { "orchestration_id", orchestrationId },
@@ -623,7 +626,7 @@ namespace KoreNet.API.Orchestration.Services
                 try
                 {
                     var alertEndpoint = Environment.GetEnvironmentVariable("KORENET_ALERT_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/alerts";
-                    using var httpClient = new System.Net.Http.HttpClient();
+                    var httpClient = _httpClientFactory.CreateClient("OrchestrationEngine");
                     var alertPayload = new Dictionary<string, object>
                     {
                         { "orchestration_id", orchestrationId },
@@ -646,7 +649,7 @@ namespace KoreNet.API.Orchestration.Services
             try
             {
                 var auditEndpoint = Environment.GetEnvironmentVariable("KORENET_AUDIT_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/audit";
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClientFactory.CreateClient("OrchestrationEngine");
                 var auditPayload = new Dictionary<string, object>
                 {
                     { "orchestration_id", orchestrationId },
@@ -680,7 +683,7 @@ namespace KoreNet.API.Orchestration.Services
             try
             {
                 var statusEndpoint = Environment.GetEnvironmentVariable("KORENET_ORCHESTRATION_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/orchestration";
-                using var httpClient = new System.Net.Http.HttpClient();
+                var httpClient = _httpClientFactory.CreateClient("OrchestrationEngine");
                 var response = await httpClient.GetAsync($"{statusEndpoint}/status/{orchestrationId}");
                 if (response.IsSuccessStatusCode)
                 {
