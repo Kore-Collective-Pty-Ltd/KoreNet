@@ -17,7 +17,7 @@ data:
   # RabbitMQ topics for transaction events
   RABBITMQ_VAULT_EXCHANGE: "korenet.vault.events"
   RABBITMQ_BANK_EXCHANGE: "korenet.bank.events"
-  RABBITMQ_COMPLIANCE_EXCHANGE: "korenet.compliance.events"
+  RABBITMQ_COMPLIANCE_EXCHANGE: "korenet.cloudpliance.events"
   RABBITMQ_SETTLEMENT_EXCHANGE: "korenet.settlement.events"
   
   # Processing configuration
