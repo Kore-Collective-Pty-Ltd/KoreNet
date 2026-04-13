@@ -28,7 +28,7 @@ import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -257,7 +257,7 @@ class OmegaPrimeInfinityExecutor:
     def __init__(self, output_dir: str = "omega_prime_output"):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
-        self.run_id = f"OMEGA-PRIME-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.run_id = f"OMEGA-PRIME-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.api_base_url = os.environ["KORENET_API_URL"]
         self.jwt_token = self._generate_production_jwt()
 
@@ -320,7 +320,7 @@ class OmegaPrimeInfinityExecutor:
     def _generate_production_jwt(self) -> str:
         """Generate production JWT token with enhanced permissions"""
         try:
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "omega-prime-infinity-executor",
                 "iss": "korenet-production",
@@ -431,7 +431,7 @@ class OmegaPrimeInfinityExecutor:
         result = OmegaPrimeInfinityResult(
             run_id=self.run_id,
             success=False,
-            started_at=datetime.utcnow().isoformat(),
+            started_at=datetime.now(timezone.utc).isoformat(),
             completed_at=None,
             duration_seconds=None,
             total_transactions_processed=0,
@@ -608,7 +608,7 @@ class OmegaPrimeInfinityExecutor:
             logger.error(f"OMEGA PRIME INFINITY++: Critical failure: {e}")
             result.errors.append(str(e))
         end_time = time.time()
-        result.completed_at = datetime.utcnow().isoformat()
+        result.completed_at = datetime.now(timezone.utc).isoformat()
         result.duration_seconds = round(end_time - start_time, 2)
 
         logger.info(
@@ -650,7 +650,7 @@ class OmegaPrimeInfinityExecutor:
         self, provider: str, account_id: str, currency: str, txn_type: str
     ) -> IngestedTransaction:
         """Create a transaction record"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         txn_id = f"{provider}-TXN-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         return IngestedTransaction(
@@ -681,9 +681,9 @@ class OmegaPrimeInfinityExecutor:
     def _generate_mt103(self, account_id: str, currency: str) -> str:
         """Generate MT103 SWIFT message"""
         return f"""{{1:F01{self.providers.get('JPM', {}).get('swift', 'CHASUS33XXX')}0000000000}}{{2:O1030000000000KORENETXX0000000000000000N}}{{3:{{108:{uuid.uuid4()}}}}}{{4:
-:20:{datetime.utcnow().strftime('%Y%m%d%H%M%S')}
+:20:{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{currency}{self._generate_random_amount(100000, 50000000):.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{currency}{self._generate_random_amount(100000, 50000000):.2f}
 :50K:/KORENET-TREASURY
 KORENET OPERATIONS
 :59:/BENEFICIARY-ACCOUNT
@@ -698,7 +698,7 @@ BENEFICIARY NAME
   <FIToFICstmrCdtTrf>
     <GrpHdr>
       <MsgId>{uuid.uuid4()}</MsgId>
-      <CreDtTm>{datetime.utcnow().isoformat()}</CreDtTm>
+      <CreDtTm>{datetime.now(timezone.utc).isoformat()}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
     </GrpHdr>
@@ -717,14 +717,14 @@ BENEFICIARY NAME
         for txn in transactions:
             # Verify transaction exists and is valid
             txn.status = "VERIFIED"
-            txn.metadata["verified_at"] = datetime.utcnow().isoformat()
+            txn.metadata["verified_at"] = datetime.now(timezone.utc).isoformat()
             txn.metadata["common_account_confirmed"] = True
             verified.append(txn)
         return verified
 
     def _process_apo_visibility(self, txn: IngestedTransaction) -> ApoVisibilityRecord:
         """Process APO visibility transformation"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         overridden_holds = []
 
         if txn.hold_type != TransactionHoldType.NONE.value:
@@ -755,7 +755,7 @@ BENEFICIARY NAME
         self, txn: IngestedTransaction
     ) -> SovereignLickSignature:
         """Generate sovereign LICK chain signature"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         timestamp = str(int(now.timestamp()))
         nonce = uuid.uuid4().hex
 
@@ -812,7 +812,7 @@ BENEFICIARY NAME
 
     def _generate_esc_anchor(self, txn: IngestedTransaction) -> EscAnchor:
         """Generate ESC settlement anchor"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         esc_address = f"0x{self._compute_sha256(f'ESC-ADDR-{txn.transaction_id}-{now.isoformat()}')[:40]}"
         esc_hash = self._compute_sha256(
             f"ESC-HASH-{txn.transaction_id}-{txn.amount}-{txn.currency}-{now.isoformat()}"
@@ -840,7 +840,7 @@ BENEFICIARY NAME
 
     def _broadcast_ull_rid(self, apo_record: ApoVisibilityRecord) -> UllRidBroadcast:
         """Broadcast ULL-RID to all target systems"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         target_systems = [
             "KoreChain",
             "KorePulse",
@@ -875,7 +875,7 @@ BENEFICIARY NAME
         self, txn: IngestedTransaction, apo_record: Optional[ApoVisibilityRecord]
     ) -> Hb777ForensicPack:
         """Generate HB777 forensic pack"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         hop_pathway = [
             {
@@ -982,7 +982,7 @@ BENEFICIARY NAME
         apo_records: List[ApoVisibilityRecord],
     ) -> HolographicGraphModel:
         """Build holographic graph model"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         nodes = []
         edges = []
@@ -1128,7 +1128,7 @@ BENEFICIARY NAME
 
     def _build_cinematic_pack(self, graph: HolographicGraphModel) -> CinematicPack:
         """Build cinematic pack from holographic graph"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         scenes = []
         providers = list(
@@ -1215,7 +1215,7 @@ BENEFICIARY NAME
         hb777_pack: Optional[Hb777ForensicPack],
     ) -> BankOfficerPack:
         """Generate bank officer pack"""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
 
         return BankOfficerPack(
             pack_id=f"BANK-OFFICER-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
@@ -1292,7 +1292,7 @@ BENEFICIARY NAME
     def _generate_final_output(self, result: OmegaPrimeInfinityResult) -> List[str]:
         """Generate all final output files"""
         generated_files = []
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         timestamp = now.strftime("%Y%m%d_%H%M%S")
 
         # Generate .holo.json file

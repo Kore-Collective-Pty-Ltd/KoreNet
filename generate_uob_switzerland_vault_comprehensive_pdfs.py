@@ -296,7 +296,7 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/uob_switzerland_vault_documents"
 
 def generate_kore_id(entity_type: str = "vault") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime("%d%m%y")
     type_codes = {
         "vault": "01",
@@ -319,7 +319,7 @@ def generate_lick_signature(payload: str, variant: str = "omega777") -> tuple:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
         )
-    timestamp = int(datetime.utcnow().timestamp())
+    timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload}\n{timestamp}"
     signature = hmac.new(
         lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
@@ -351,7 +351,7 @@ class UOBSwitzerlandDocumentGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.kore_id = generate_kore_id("vault")
         self.document_ref = f"UOB-CH/VAULT/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
         self.verification_hash = None
@@ -2078,7 +2078,7 @@ def main():
         print(f"  - {os.path.basename(f)}")
 
     manifest = {
-        "generation_timestamp": datetime.utcnow().isoformat(),
+        "generation_timestamp": datetime.now(timezone.utc).isoformat(),
         "entity": ENTITY_CONFIG,
         "bank": {
             "name": UOB_SWITZERLAND_TREASURY_ACCOUNT["bank_name"],
@@ -2096,7 +2096,7 @@ def main():
 
     manifest_path = os.path.join(
         OUTPUT_DIR,
-        f"UOB_Switzerland_Vault_Manifest_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
+        f"UOB_Switzerland_Vault_Manifest_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
     )
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2)

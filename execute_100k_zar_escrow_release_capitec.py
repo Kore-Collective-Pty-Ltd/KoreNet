@@ -59,7 +59,7 @@ class EscrowReleaseWorkflow:
         ]
 
     def generate_kore_id(self) -> str:
-        return f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-ESC100K"
+        return f"KORE-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')}-ESC100K"
 
     def generate_uetr(self) -> str:
         return str(uuid.uuid4())

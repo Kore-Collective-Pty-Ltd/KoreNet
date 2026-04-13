@@ -27,7 +27,7 @@ import asyncio
 import logging
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Union, Tuple
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -177,7 +177,7 @@ class ComplianceRule:
     rule_logic: str  # Python expression or SQL query
     severity: ViolationSeverity
     enabled: bool = True
-    effective_date: datetime = field(default_factory=datetime.utcnow)
+    effective_date: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     expiry_date: Optional[datetime] = None
     parameters: Dict[str, Any] = field(default_factory=dict)
     remediation_guidance: str = ""
@@ -307,8 +307,12 @@ class RegulatoryComplianceEngine:
                 Column("parameters", JSON),
                 Column("remediation_guidance", Text),
                 Column("regulatory_reference", String),
-                Column("created_at", DateTime, default=datetime.utcnow),
-                Column("updated_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
+                Column(
+                    "updated_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Compliance violations table
@@ -364,7 +368,9 @@ class RegulatoryComplianceEngine:
                 Column("priority", String),
                 Column("source", String),
                 Column("published_at", DateTime),
-                Column("processed_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "processed_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             self.metadata.create_all(self.engine)
@@ -536,7 +542,10 @@ class RegulatoryComplianceEngine:
                     )
                     and rule.regulation_type == regulation_type
                     and rule.enabled
-                    and (not rule.expiry_date or rule.expiry_date > datetime.utcnow())
+                    and (
+                        not rule.expiry_date
+                        or rule.expiry_date > datetime.now(timezone.utc)
+                    )
                 ]
 
                 violations = []
@@ -602,9 +611,9 @@ class RegulatoryComplianceEngine:
                     status=status,
                     score=total_score,
                     violations=violations,
-                    assessed_at=datetime.utcnow(),
+                    assessed_at=datetime.now(timezone.utc),
                     assessor="automated_system",
-                    next_assessment_due=datetime.utcnow() + timedelta(days=90),
+                    next_assessment_due=datetime.now(timezone.utc) + timedelta(days=90),
                     recommendations=recommendations,
                 )
 
@@ -684,7 +693,7 @@ class RegulatoryComplianceEngine:
                     violation_type=rule.regulation_type.value,
                     severity=rule.severity,
                     description=f"{rule.rule_name}: {violation_details}",
-                    detected_at=datetime.utcnow(),
+                    detected_at=datetime.now(timezone.utc),
                     remediation_actions=(
                         [rule.remediation_guidance] if rule.remediation_guidance else []
                     ),
@@ -775,7 +784,7 @@ class RegulatoryComplianceEngine:
                 doc_expiry = entity_data.get("document_expiry")
                 if doc_expiry:
                     expiry_date = date_parser.parse(doc_expiry)
-                    if expiry_date < datetime.utcnow():
+                    if expiry_date < datetime.now(timezone.utc):
                         return True, f"Identity document expired on {expiry_date}"
 
             elif rule.rule_name == "beneficial_ownership":
@@ -1215,7 +1224,7 @@ class RegulatoryComplianceEngine:
                 await self._generate_daily_summary()
 
                 # Generate weekly detailed report
-                now = datetime.utcnow()
+                now = datetime.now(timezone.utc)
                 if now.weekday() == 0:  # Monday
                     await self._generate_weekly_report()
 
@@ -1240,13 +1249,13 @@ class RegulatoryComplianceEngine:
                     session.query(self.violations_table)
                     .filter(
                         self.violations_table.c.detected_at
-                        >= datetime.utcnow() - timedelta(days=1)
+                        >= datetime.now(timezone.utc) - timedelta(days=1)
                     )
                     .all()
                 )
 
                 summary = {
-                    "date": datetime.utcnow().date().isoformat(),
+                    "date": datetime.now(timezone.utc).date().isoformat(),
                     "total_violations": len(violations),
                     "critical_violations": len(
                         [v for v in violations if v.severity == "critical"]
@@ -1314,7 +1323,7 @@ class RegulatoryComplianceEngine:
                 )
 
                 metrics = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "active_rules": len(self.compliance_rules),
                     "total_violations": total_violations,
                     "open_violations": open_violations,
