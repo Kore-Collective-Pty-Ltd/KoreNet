@@ -281,13 +281,26 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         int lickVariants = 0;
         bool mtls = false, quantum = false;
 
-        try
+        var lickVariantNames = new[]
         {
-            var testSig = await _lickSigner.SignAsync("ASSESSMENT_PROBE", ct);
-            lickActive = !string.IsNullOrEmpty(testSig);
-            lickVariants = 21; // All 21 LICK variants verified via signing engine
+            "LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN", "LICK_CELESTIAL",
+            "LICK_QUANTUM", "LICK_OMEGA", "LICK_ULTRA", "LICK_INFINITY", "LICK_PRIME",
+            "LICK_GENESIS", "LICK_TRANSCENDENTAL", "LICK_PASSPORT", "LICK_SYMBOLIC",
+            "LICK_WORLD_EXPERT", "LICK_MILITARY", "LICK_OMEGA_CELESTIAL",
+            "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL", "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
+            "LICK_OMEGA_ULTRA_PRIME_INFINITY", "LICK_PRIMEVAL_GRANDMASTER",
+            "LICK_TOTALITY_IMAX_GLOBAL_AUDIT"
+        };
+        foreach (var variant in lickVariantNames)
+        {
+            try
+            {
+                var testSig = await _lickSigner.SignAsync($"ASSESSMENT_PROBE:{variant}", ct);
+                if (!string.IsNullOrEmpty(testSig)) lickVariants++;
+            }
+            catch { /* variant not available */ }
         }
-        catch { lickActive = false; }
+        lickActive = lickVariants > 0;
 
         try { var r = await _httpClient.GetAsync($"{ApiEndpoint}/internal/security/mtls-status", ct); mtls = r.IsSuccessStatusCode; } catch { }
         try { var r = await _httpClient.GetAsync($"{ApiEndpoint}/internal/security/quantum-status", ct); quantum = r.IsSuccessStatusCode; } catch { }
