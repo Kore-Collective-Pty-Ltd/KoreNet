@@ -25,7 +25,28 @@ public interface IKoreOracleService
     
     // Health
     Task<HealthCheckResult> GetHealthAsync();
+
+    // UETR Search — compulsory across all Kore services
+    Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default);
 }
+
+// UETR Search Result
+public record UetrSearchResult(
+    bool Success,
+    string Uetr,
+    string? KoreId,
+    string? CoreStatus,
+    string? KoreStatus,
+    decimal? Amount,
+    string? Currency,
+    string? BeneficiaryName,
+    string? BeneficiaryAccount,
+    string? SenderBic,
+    string? BeneficiaryBic,
+    string Source,
+    DateTime Timestamp,
+    Dictionary<string, object> AdditionalData
+);
 
 // Response Models
 public record PriceFeedResult(
