@@ -25,7 +25,9 @@ VAULT_RECORD_FILE = "/tmp/hsbc_uk_vault_record.json"
 WITHDRAWAL_RECORDS_FILE = "/tmp/hsbc_uk_fund_withdrawals.json"
 CREST_IMAGE_PATH = "/tmp/kore_collective_crest.png"
 OUTPUT_DIR = "/tmp"
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'production-lick-key-placeholder')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed.")
 
 KORE_COLLECTIVE_NAME = "Kore Collective (Pty) Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"

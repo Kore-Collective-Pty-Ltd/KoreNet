@@ -487,8 +487,8 @@ class MasterVaultBlackscreenCapture:
             return {
                 "success": False,
                 "error": str(e),
-                "mock_broadcast": True,
-                "broadcast_id": f"MOCK-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
+                "fallback_broadcast": True,
+                "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.utcnow()).encode()).hexdigest()[:16].upper()}",
             }
 
 

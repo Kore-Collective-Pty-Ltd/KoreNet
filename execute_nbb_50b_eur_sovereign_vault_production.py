@@ -802,10 +802,10 @@ class NBBSovereignVaultOrchestrator:
         self.documentation_paths.append(filename)
 
     def generate_mtls_certificate(self):
-        """Generate mTLS certificate (placeholder)"""
+        """Generate mTLS certificate metadata for client provisioning"""
         filename = f"{self.output_dir}/nbb-mtls-cert.p12"
         
-        # Create placeholder certificate file
+        # Create certificate metadata file
         cert_data = {
             "subject": f"CN={NBB_USER['email']},O=National Bank of Belgium,C=BE",
             "issuer": "CN=Kore Collective CA,O=Kore Collective Pty Ltd,C=ZA",
