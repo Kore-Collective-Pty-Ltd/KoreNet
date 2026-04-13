@@ -2,8 +2,8 @@
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
 <FIToFICstmrCdtTrf>
 <GrpHdr>
-<MsgId>PACS008-20260413-60ACDB66</MsgId>
-<CreDtTm>2026-04-13T15:05:38.940901+00:00</CreDtTm>
+<MsgId>PACS008-20260413-41F13AA3</MsgId>
+<CreDtTm>2026-04-13T15:09:28.575888+00:00</CreDtTm>
 <NbOfTxs>1</NbOfTxs>
 <TtlIntrBkSttlmAmt Ccy="ZAR">1000000000.00</TtlIntrBkSttlmAmt>
 <IntrBkSttlmDt>2026-04-13</IntrBkSttlmDt>
@@ -16,10 +16,10 @@
 </GrpHdr>
 <CdtTrfTxInf>
 <PmtId>
-<InstrId>INSTR-20260413150538-E79CC4</InstrId>
-<EndToEndId>f2caea36-a4e3-44c9-989d-bdb5612a751b</EndToEndId>
-<UETR>f2caea36-a4e3-44c9-989d-bdb5612a751b</UETR>
-<TxId>KORE-TXN-13042638/2C16-908B</TxId>
+<InstrId>INSTR-20260413150928-DD8B8E</InstrId>
+<EndToEndId>0472919c-f57f-4a51-bce7-30cd1704216a</EndToEndId>
+<UETR>0472919c-f57f-4a51-bce7-30cd1704216a</UETR>
+<TxId>KORE-TXN-13042628/7092-B180</TxId>
 </PmtId>
 <PmtTpInf>
 <InstrPrty>HIGH</InstrPrty>
@@ -98,7 +98,7 @@
 </Tp>
 </CdtrAcct>
 <RmtInf>
-<Ustrd>CAPITEC-ABSA-1B-T0-SAMOS-SETTLEMENT - KoreID: KORE-TXN-13042638/2C16-908B</Ustrd>
+<Ustrd>CAPITEC-ABSA-1B-T0-SAMOS-SETTLEMENT - KoreID: KORE-TXN-13042628/7092-B180</Ustrd>
 </RmtInf>
 </CdtTrfTxInf>
 </FIToFICstmrCdtTrf>
