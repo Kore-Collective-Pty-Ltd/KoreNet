@@ -26,7 +26,7 @@ if not LICK_HMAC_KEY:
 JWT_BEARER = os.getenv("JWT_BEARER", "")
 
 # Fabric gRPC endpoint
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
 ESCROW_CONFIG = {
     "amount": 2000000000.00,

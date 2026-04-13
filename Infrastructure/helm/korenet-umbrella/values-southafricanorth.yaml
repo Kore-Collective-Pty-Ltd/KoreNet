@@ -240,6 +240,19 @@ storageClasses:
 
 
 
+ingress-nginx:
+
+  controller:
+
+    service:
+
+      loadBalancerIP: ""
+
+      annotations:
+
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: ""
+
+
 networking:
 
   loadBalancerIP: ""
@@ -253,6 +266,8 @@ replication:
   enabled: true
 
   regions:
+
+    - "eastus"
 
     - "australiaeast"
 

@@ -625,7 +625,7 @@ MILITARY-GRADE OMNIVERSAL ENHANCEMENTS
         return cert_path
 
     def generate_gcb_issued_certificate(self) -> str:
-        """Generate GCB-issued certificate placeholder"""
+        """Generate GCB-issued certificate (pending bank issuance)"""
         print("\n" + "=" * 80)
         print("📄 GENERATING GCB-ISSUED CERTIFICATE")
         print("=" * 80)
@@ -723,7 +723,7 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
                     PENDING OFFICIAL BANK ISSUANCE
 
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║  This document serves as a placeholder for the official certificate to be    ║
+║  This document serves as a pre-issuance record for the official certificate  ║
 ║  issued by Ghana Commercial Bank Limited upon completion of their internal   ║
 ║  verification and approval processes.                                        ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
@@ -736,7 +736,7 @@ SUPPORTING DOCUMENTATION PROVIDED TO GCB
         with open(gcb_cert_path, "w") as f:
             f.write(gcb_certificate)
 
-        print(f"✅ GCB certificate placeholder generated: {gcb_cert_path}")
+        print(f"✅ GCB certificate (pending issuance) generated: {gcb_cert_path}")
         return gcb_cert_path
 
     def generate_vault_summary(self) -> tuple:

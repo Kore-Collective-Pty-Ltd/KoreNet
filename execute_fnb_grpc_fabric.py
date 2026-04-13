@@ -11,7 +11,7 @@ from datetime import datetime
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
-GRPC_ENDPOINT = "fabric.korenet.com:443"
+GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 JWT_BEARER = os.environ.get("JWT_BEARER", "")
 
 # LICK HMAC key from Azure Key Vault (retrieved earlier)

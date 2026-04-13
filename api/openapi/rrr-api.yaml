@@ -30,13 +30,13 @@ info:
   version: 4.2.7
   contact:
     name: KoreNet RRR Emergency Response
-    url: https://rrr.korenet.com/emergency
-    email: emergency@korenet.com
+    url: https://rrr.korenet.cloud/emergency
+    email: emergency@korenet.cloud
 
 servers:
-  - url: https://rrr.korenet.com/api/v4
+  - url: https://rrr.korenet.cloud/api/v4
     description: Production RRR server
-  - url: https://backup-rrr.korenet.com/api/v4
+  - url: https://backup-rrr.korenet.cloud/api/v4
     description: Backup RRR environment
 
 security:

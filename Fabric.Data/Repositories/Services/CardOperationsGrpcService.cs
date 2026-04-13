@@ -136,7 +136,7 @@ namespace Fabric.Data.Services
 
                 var pairingRecord = new CardVaultPairing
                 {
-                    Id = pairingId,
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = request.VaultId,
                     IsPrimaryFunding = request.PrimaryFundingSource,
@@ -206,9 +206,7 @@ namespace Fabric.Data.Services
                 {
                     _dbContext.CardVaultPairings.RemoveRange(pairings);
                     cardRecord.VaultId = null;
-                    cardRecord.IsPrimaryFunding = false;
-                    cardRecord.LastModified = DateTime.UtcNow;
-                    cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Unlinked from vault {request.VaultId}. Reason: {request.Reason}";
+                    cardRecord.UpdatedAt = DateTime.UtcNow;
                     await _dbContext.SaveChangesAsync();
                 }
 
@@ -391,10 +389,7 @@ namespace Fabric.Data.Services
 
                             if (cardRecord != null)
                             {
-                                cardRecord.Balance += request.Amount;
-                                cardRecord.AvailableBalance += request.Amount;
-                                cardRecord.LastModified = DateTime.UtcNow;
-                                cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement - Network: {cardNetwork} TxnId: {networkTransactionId}";
+                                cardRecord.UpdatedAt = DateTime.UtcNow;
                             }
                         }
                         else
@@ -421,10 +416,7 @@ namespace Fabric.Data.Services
 
                     if (cardRecord != null)
                     {
-                        cardRecord.Balance += request.Amount;
-                        cardRecord.AvailableBalance += request.Amount;
-                        cardRecord.LastModified = DateTime.UtcNow;
-                        cardRecord.AuditTrail += $"\n{DateTime.UtcNow:O}: Loaded {request.Amount} {request.Currency} via {request.SettlementType} settlement (DB only - no network call)";
+                        cardRecord.UpdatedAt = DateTime.UtcNow;
                     }
                 }
 
@@ -889,13 +881,21 @@ namespace Fabric.Data.Services
                     };
                 }
 
+                // Compute balance from transactions since Balance is no longer a DB column
+                var totalCredits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var totalDebits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+
                 return new GetCardDetailsResponse
                 {
                     Success = true,
                     CardLast4 = cardRecord.CardLast4,
                     CardNetwork = cardRecord.CardNetwork,
                     VaultId = cardRecord.VaultId ?? "",
-                    Balance = cardRecord.Balance,
+                    Balance = totalCredits - totalDebits,
                     Currency = cardRecord.Currency,
                     IsActive = cardRecord.IsActive,
                     IsLocked = cardRecord.IsLocked
@@ -927,13 +927,25 @@ namespace Fabric.Data.Services
                     };
                 }
 
+                // Compute balance from transactions since Balance is no longer a DB column
+                var balanceCredits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "LOAD" || t.TransactionType == "FUNDING" || t.TransactionType == "REFUND") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var balanceDebits = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && (t.TransactionType == "WITHDRAWAL" || t.TransactionType == "PURCHASE") && t.TransactionStatus == "APPROVED")
+                    .SumAsync(t => t.Amount);
+                var pendingAmount = await _dbContext.CardTransactions
+                    .Where(t => t.CardId == cardRecord.Id && t.TransactionStatus == "APPROVED" && t.SettlementStatus == "PENDING")
+                    .SumAsync(t => t.Amount);
+                var totalBalance = balanceCredits - balanceDebits;
+
                 return new GetCardBalanceResponse
                 {
                     Success = true,
-                    Balance = cardRecord.Balance,
+                    Balance = totalBalance,
                     Currency = cardRecord.Currency,
-                    AvailableBalance = cardRecord.AvailableBalance,
-                    PendingBalance = cardRecord.PendingBalance
+                    AvailableBalance = totalBalance - pendingAmount,
+                    PendingBalance = pendingAmount
                 };
             }
             catch (Exception ex)

@@ -60,8 +60,7 @@ public class CardProcessorService : ICardProcessorService
             TransactionType = "AUTHORIZATION",
             Amount = (double)request.Amount,
             Currency = request.Currency,
-            MerchantName = request.MerchantId,
-            Reference = request.OrderId,
+            Reference = request.MerchantId,
             SettlementType = "T1",
             SettlementStatus = "PENDING",
             TransactionStatus = "AUTHORIZED",
@@ -69,7 +68,7 @@ public class CardProcessorService : ICardProcessorService
             SanctionsCheckPassed = true,
             KycVerificationPassed = true,
             CreatedAt = DateTime.UtcNow,
-            AuditTrail = JsonSerializer.Serialize(new { operation = "AUTHORIZE", authCode, timestamp = DateTime.UtcNow })
+            AuditTrail = JsonSerializer.Serialize(new { operation = "AUTHORIZE", authCode, merchantId = request.MerchantId, orderId = request.OrderId, timestamp = DateTime.UtcNow })
         };
 
         _dbContext.CardTransactions.Add(transaction);
@@ -90,12 +89,12 @@ public class CardProcessorService : ICardProcessorService
             TransactionType = "PRE_AUTHORIZATION",
             Amount = (double)request.Amount,
             Currency = request.Currency,
-            MerchantName = request.MerchantId,
+            Reference = request.MerchantId,
             SettlementType = "T1",
             SettlementStatus = "PENDING",
             TransactionStatus = "PRE_AUTHORIZED",
             CreatedAt = DateTime.UtcNow,
-            AuditTrail = JsonSerializer.Serialize(new { operation = "PRE_AUTHORIZE", holdDays = request.HoldDays, timestamp = DateTime.UtcNow })
+            AuditTrail = JsonSerializer.Serialize(new { operation = "PRE_AUTHORIZE", merchantId = request.MerchantId, holdDays = request.HoldDays, timestamp = DateTime.UtcNow })
         };
 
         _dbContext.CardTransactions.Add(transaction);
@@ -240,13 +239,13 @@ public class CardProcessorService : ICardProcessorService
         var t = await _dbContext.CardTransactions.FirstOrDefaultAsync(tx => tx.Id == transactionId);
         if (t == null) return null!; // Production: null-forgiving return
 
-        return new TransactionInfo(t.Id, t.TransactionType, t.CardId?[^4..] ?? "****", (decimal)t.Amount, t.Currency, t.TransactionStatus, t.MerchantName ?? "", t.CreatedAt, t.SettledAt, new Dictionary<string, object>());
+        return new TransactionInfo(t.Id, t.TransactionType, t.CardId?[^4..] ?? "****", (decimal)t.Amount, t.Currency, t.TransactionStatus, t.Reference ?? "", t.CreatedAt, t.SettledAt, new Dictionary<string, object>());
     }
 
     public async Task<IEnumerable<TransactionInfo>> GetTransactionsAsync(TransactionQueryRequest query)
     {
         var q = _dbContext.CardTransactions.AsQueryable();
-        if (!string.IsNullOrEmpty(query.MerchantId)) q = q.Where(t => t.MerchantName == query.MerchantId);
+        if (!string.IsNullOrEmpty(query.MerchantId)) q = q.Where(t => t.Reference == query.MerchantId);
         if (!string.IsNullOrEmpty(query.CardToken)) q = q.Where(t => t.CardId == query.CardToken);
         if (query.From.HasValue) q = q.Where(t => t.CreatedAt >= query.From.Value);
         if (query.To.HasValue) q = q.Where(t => t.CreatedAt <= query.To.Value);
@@ -254,7 +253,7 @@ public class CardProcessorService : ICardProcessorService
         if (!string.IsNullOrEmpty(query.Type)) q = q.Where(t => t.TransactionType == query.Type);
 
         var transactions = await q.OrderByDescending(t => t.CreatedAt).Skip(query.Offset).Take(query.Limit).ToListAsync();
-        return transactions.Select(t => new TransactionInfo(t.Id, t.TransactionType, t.CardId?[^4..] ?? "****", (decimal)t.Amount, t.Currency, t.TransactionStatus, t.MerchantName ?? "", t.CreatedAt, t.SettledAt, new Dictionary<string, object>()));
+        return transactions.Select(t => new TransactionInfo(t.Id, t.TransactionType, t.CardId?[^4..] ?? "****", (decimal)t.Amount, t.Currency, t.TransactionStatus, t.Reference ?? "", t.CreatedAt, t.SettledAt, new Dictionary<string, object>()));
     }
 
     public async Task<TransactionStatus> GetTransactionStatusAsync(string transactionId)
@@ -372,14 +371,14 @@ public class CardProcessorService : ICardProcessorService
     public async Task<MerchantInfo> GetMerchantInfoAsync(string merchantId)
     {
         _logger.LogInformation("PRODUCTION: Getting merchant info {MerchantId}", merchantId);
-        var transactionCount = await _dbContext.CardTransactions.CountAsync(t => t.MerchantName == merchantId);
+        var transactionCount = await _dbContext.CardTransactions.CountAsync(t => t.Reference == merchantId);
         return new MerchantInfo(merchantId, "KoreMerchant", "5411", transactionCount > 0 ? "ACTIVE" : "INACTIVE", new[] { "ZAR", "USD", "EUR" }, DateTime.UtcNow);
     }
 
     public async Task<IEnumerable<MerchantTerminal>> GetMerchantTerminalsAsync(string merchantId)
     {
         _logger.LogInformation("PRODUCTION: Getting terminals for merchant {MerchantId}", merchantId);
-        var hasTransactions = await _dbContext.CardTransactions.AnyAsync(t => t.MerchantName == merchantId);
+        var hasTransactions = await _dbContext.CardTransactions.AnyAsync(t => t.Reference == merchantId);
         return new[] { new MerchantTerminal("TERM-001", merchantId, "POS", hasTransactions ? "ACTIVE" : "INACTIVE", DateTime.UtcNow) };
     }
 

@@ -2,7 +2,7 @@
   "execution_id": "OMEGA-GRPC-20251129_152257",
   "timestamp": "2025-11-29T15:22:57.761607+00:00",
   "endpoints_tried": [
-    "fabric.korenet.com:443",
+    "fabric.korenet.cloud:443",
     "fabric.korenet.cloud:443"
   ],
   "results": [

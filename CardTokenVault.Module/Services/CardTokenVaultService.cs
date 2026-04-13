@@ -58,7 +58,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         {
             var canConnect = await _dbContext.Database.CanConnectAsync();
             var totalTokens = await _dbContext.CardRecords.CountAsync();
-            var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+            var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
             return new HealthCheckResult(canConnect, "7.7.7", DateTime.UtcNow, totalTokens, activeTokens, "AES-256-GCM");
         }
         catch
@@ -82,18 +82,12 @@ public class CardTokenVaultService : ICardTokenVaultService
         {
             Id = cardId,
             CardNumberHash = cardNumberHash,
-            CardLast4 = cardLast4,
-            CardNetwork = "VISA",
-            IsPrimaryFunding = true,
-            Balance = 0,
+            LastFourDigits = cardLast4,
+            CardBrand = "VISA",
             Currency = "ZAR",
-            AvailableBalance = 0,
-            PendingBalance = 0,
-            IsActive = true,
-            IsLocked = false,
+            Status = "ACTIVE",
             CreatedAt = DateTime.UtcNow,
-            LastModified = DateTime.UtcNow,
-            AuditTrail = JsonSerializer.Serialize(new { operation = "TOKENIZE", timestamp = DateTime.UtcNow })
+            UpdatedAt = DateTime.UtcNow
         };
 
         _dbContext.CardRecords.Add(cardRecord);
@@ -115,8 +109,8 @@ public class CardTokenVaultService : ICardTokenVaultService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == token);
         if (card == null) return false;
 
-        card.IsActive = false;
-        card.LastModified = DateTime.UtcNow;
+        card.Status = "INACTIVE";
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -132,9 +126,9 @@ public class CardTokenVaultService : ICardTokenVaultService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == token);
         if (card == null) return new TokenizeResult(false, null, null, null, null, "Token not found");
 
-        card.LastModified = DateTime.UtcNow;
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
-        return new TokenizeResult(true, token, card.CardLast4, card.CardNetwork, DateTime.UtcNow.AddYears(5), null);
+        return new TokenizeResult(true, token, card.LastFourDigits, card.CardBrand, DateTime.UtcNow.AddYears(5), null);
     }
 
     public async Task<ValidationResult> ValidateTokenAsync(string token)
@@ -142,7 +136,9 @@ public class CardTokenVaultService : ICardTokenVaultService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == token);
         if (card == null) return new ValidationResult(false, token, "NOT_FOUND", null, new[] { "Token not found" });
 
-        return new ValidationResult(card.IsActive && !card.IsLocked, token, card.IsActive ? "ACTIVE" : "INACTIVE", DateTime.UtcNow.AddYears(5), Array.Empty<string>());
+        var isActive = card.Status == "ACTIVE";
+        var isLocked = card.BlockedAt.HasValue;
+        return new ValidationResult(isActive && !isLocked, token, isActive ? "ACTIVE" : "INACTIVE", DateTime.UtcNow.AddYears(5), Array.Empty<string>());
     }
 
     public async Task<bool> IsTokenActiveAsync(string token)
@@ -201,8 +197,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         if (card == null) return false;
 
         card.IsLocked = true;
-        card.LastModified = DateTime.UtcNow;
-        card.AuditTrail = JsonSerializer.Serialize(new { operation = "SUSPEND", reason, timestamp = DateTime.UtcNow });
+        card.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
         return true;
     }
@@ -357,7 +352,7 @@ public class CardTokenVaultService : ICardTokenVaultService
         _logger.LogInformation("PRODUCTION: Generating compliance report");
         var reportId = $"CRP-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var totalTokens = await _dbContext.CardRecords.CountAsync();
-        var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var activeTokens = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         await _auditTrail.LogAsync("ComplianceReport.Generated", new { reportId, totalTokens, activeTokens, timestamp = DateTime.UtcNow });
         return new ComplianceReport(reportId, Array.Empty<byte>(), request.Format, DateTime.UtcNow, totalTokens, activeTokens);
     }
@@ -380,7 +375,7 @@ public class CardTokenVaultService : ICardTokenVaultService
     {
         _logger.LogInformation("PRODUCTION: Rotating encryption key {KeyId}", keyId);
         var newKeyId = _koreIdService.GenerateSpecialKoreId("KEY", "RKEY");
-        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         await _auditTrail.LogAsync("EncryptionKey.Rotated", new { oldKeyId = keyId, newKeyId, affectedTokens = tokenCount, timestamp = DateTime.UtcNow });
         return new KeyRotationResult(true, newKeyId, DateTime.UtcNow, tokenCount, null);
     }
@@ -388,7 +383,7 @@ public class CardTokenVaultService : ICardTokenVaultService
     public async Task<IEnumerable<EncryptionKeyInfo>> GetActiveKeysAsync()
     {
         _logger.LogInformation("PRODUCTION: Getting active encryption keys");
-        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.IsActive);
+        var tokenCount = await _dbContext.CardRecords.CountAsync(c => c.Status == "ACTIVE");
         var key = new EncryptionKeyInfo("KEY-PRIMARY", "AES-256-GCM", "ACTIVE", DateTime.UtcNow.AddYears(-1), DateTime.UtcNow.AddYears(1), tokenCount);
         return new[] { key };
     }

@@ -113,7 +113,6 @@ def main():
     endpoints = [
         ("4.236.240.87:80", ["-plaintext"]),
         ("fabric.korenet.cloud:443", []),
-        ("fabric.korenet.com:443", []),
     ]
     tried = []
     for method in method_candidates:
