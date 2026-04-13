@@ -15,7 +15,7 @@ public static class KoreNetConstants
     {
         public const string ApiBaseUrl = "https://api.korenet.cloud";
         public const string FabricGrpcInternal = "fabric-grpc.korenet-prod.svc.cluster.local:50051";
-        public const string FabricGrpcExternal = "fabric.korenet.com:443";
+        public const string FabricGrpcExternal = "fabric.korenet.cloud:443";
         public const string VaultEndpoint = "https://vault.korenet.cloud";
         public const string SettlementEndpoint = "https://settlement.korenet.cloud";
         public const string OmegaPortalEndpoint = "https://omega-portal.korenet.cloud";
@@ -52,7 +52,7 @@ public static class KoreNetConstants
         public const string TransactionUpdated = "korenet.transaction.updated";
         public const string TransactionCompleted = "korenet.transaction.completed";
         public const string VaultUpdated = "korenet.vault.updated";
-        public const string ComplianceAlert = "korenet.compliance.alert";
+        public const string ComplianceAlert = "korenet.cloudpliance.alert";
         public const string ULLBroadcast = "korenet.ull.broadcast";
     }
     

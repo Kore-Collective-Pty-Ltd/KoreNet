@@ -40,7 +40,7 @@ except ImportError:
 
 # Configuration
 FABRIC_ENDPOINTS = [
-    "fabric.korenet.com:443",
+    "fabric.korenet.cloud:443",
     "fabric.korenet.cloud:443",
 ]
 

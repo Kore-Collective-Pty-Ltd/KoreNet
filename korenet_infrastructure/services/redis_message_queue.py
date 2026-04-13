@@ -178,7 +178,7 @@ class RedisMessageQueue:
         default_channels = [
             "korenet.payments",
             "korenet.settlements",
-            "korenet.compliance",
+            "korenet.cloudpliance",
             "korenet.webhooks",
             "korenet.alerts",
             "korenet.audit",

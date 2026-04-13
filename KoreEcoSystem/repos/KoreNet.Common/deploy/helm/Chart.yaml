@@ -1,5 +1,5 @@
 apiVersion: v2
-name: korenet.common
+name: korenet.cloudmon
 description: Helm chart for KoreNet.Common service
 type: application
 version: 0.1.0

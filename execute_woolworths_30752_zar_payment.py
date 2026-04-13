@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-GRPC_ENDPOINT = os.getenv("GRPC_ENDPOINT", "fabric.korenet.com:443")
+GRPC_ENDPOINT = os.getenv("GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
 
 # Payment Details
