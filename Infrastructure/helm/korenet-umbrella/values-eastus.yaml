@@ -240,6 +240,19 @@ storageClasses:
 
 
 
+ingress-nginx:
+
+  controller:
+
+    service:
+
+      loadBalancerIP: "172.191.98.135"
+
+      annotations:
+
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
+
+
 networking:
 
   loadBalancerIP: "172.191.98.135"
