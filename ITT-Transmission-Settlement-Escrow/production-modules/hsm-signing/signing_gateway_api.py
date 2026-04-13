@@ -16,7 +16,7 @@ import uuid
 from typing import Dict, Any, Optional, List, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import asyncio
 from flask import Flask, request, jsonify, g
 from flask_limiter import Limiter
@@ -169,7 +169,7 @@ class HSMKeyManager:
             key_config["usage_count"] += 1
 
             # Log audit event
-            audit_ref = f"sgw-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
+            audit_ref = f"sgw-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
             self._log_audit_event(
                 "SIGNING_OPERATION",
                 {
@@ -247,7 +247,7 @@ MIIC{key_id.replace('-', '')[:32]}...
             old_config = self.keys[key_id]
             new_config = {
                 "algorithm": old_config["algorithm"],
-                "created_at": datetime.utcnow().isoformat() + "Z",
+                "created_at": datetime.now(timezone.utc).isoformat() + "Z",
                 "status": "ACTIVE",
                 "usage_count": 0,
             }
@@ -256,7 +256,7 @@ MIIC{key_id.replace('-', '')[:32]}...
 
             # Mark old key as archived
             old_config["status"] = "ARCHIVED"
-            old_config["archived_at"] = datetime.utcnow().isoformat() + "Z"
+            old_config["archived_at"] = datetime.now(timezone.utc).isoformat() + "Z"
 
             # Copy purpose mapping
             if key_id in self.key_purposes:
@@ -281,7 +281,7 @@ MIIC{key_id.replace('-', '')[:32]}...
     def _log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
         audit_entry = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "event_type": event_type,
             "details": details,
             "request_id": details.get("audit_ref"),
@@ -329,7 +329,7 @@ class SigningGatewayAPI:
             return jsonify(
                 {
                     "status": "healthy",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "version": "1.0.0",
                 }
             )
@@ -401,7 +401,7 @@ class SigningGatewayAPI:
                 key_id=data["key_id"],
                 signature_hex=signature_hex,
                 algo=data["algo"],
-                signed_at=datetime.utcnow().isoformat() + "Z",
+                signed_at=datetime.now(timezone.utc).isoformat() + "Z",
                 signature_format="DER",  # In production, this would be determined by HSM
                 audit_ref=audit_ref,
             )
