@@ -52,7 +52,7 @@ public static class KoreNetConstants
         public const string TransactionUpdated = "korenet.transaction.updated";
         public const string TransactionCompleted = "korenet.transaction.completed";
         public const string VaultUpdated = "korenet.vault.updated";
-        public const string ComplianceAlert = "korenet.cloudpliance.alert";
+        public const string ComplianceAlert = "korenet.compliance.alert";
         public const string ULLBroadcast = "korenet.ull.broadcast";
     }
     
