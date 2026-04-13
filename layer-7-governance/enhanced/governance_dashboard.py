@@ -130,6 +130,7 @@ dashboard_response_time = Histogram(
     "dashboard_response_time_seconds", "Dashboard response time"
 )
 
+
 class DashboardRole(Enum):
     """Dashboard user roles"""
 
@@ -139,6 +140,7 @@ class DashboardRole(Enum):
     AUDITOR = "auditor"
     OPERATIONS = "operations"
     ADMIN = "admin"
+
 
 class ReportType(Enum):
     """Report types"""
@@ -152,6 +154,7 @@ class ReportType(Enum):
     TRANSACTION_ANALYSIS = "transaction_analysis"
     PERFORMANCE_METRICS = "performance_metrics"
 
+
 class AlertSeverity(Enum):
     """Alert severity levels"""
 
@@ -159,6 +162,7 @@ class AlertSeverity(Enum):
     WARNING = "warning"
     ERROR = "error"
     CRITICAL = "critical"
+
 
 class ChartType(Enum):
     """Chart types for visualization"""
@@ -171,6 +175,7 @@ class ChartType(Enum):
     GAUGE = "gauge"
     TABLE = "table"
     TREEMAP = "treemap"
+
 
 @dataclass
 class DashboardUser:
@@ -186,6 +191,7 @@ class DashboardUser:
     last_login: Optional[datetime] = None
     session_id: Optional[str] = None
 
+
 @dataclass
 class DashboardWidget:
     """Dashboard widget definition"""
@@ -200,6 +206,7 @@ class DashboardWidget:
     size: Dict[str, int] = field(default_factory=dict)
     config: Dict[str, Any] = field(default_factory=dict)
     role_access: List[DashboardRole] = field(default_factory=list)
+
 
 @dataclass
 class Alert:
@@ -221,6 +228,7 @@ class Alert:
     resolved_at: Optional[datetime] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+
 @dataclass
 class ReportRequest:
     """Report generation request"""
@@ -235,6 +243,7 @@ class ReportRequest:
     file_path: Optional[str] = None
     completed_at: Optional[datetime] = None
     error_message: Optional[str] = None
+
 
 class GovernanceDashboard:
     """
@@ -426,7 +435,10 @@ class GovernanceDashboard:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for dashboard sessions")
@@ -559,7 +571,9 @@ class GovernanceDashboard:
                 span.set_attribute("user.role", user.role.value)
 
                 # Query live data from KoreNet API and Fabric.Data
-                api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+                api_url = os.environ.get(
+                    "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+                )
                 api_token = os.environ.get("KORENET_PROD_TOKEN", "")
                 overview_data = None
 
@@ -576,7 +590,9 @@ class GovernanceDashboard:
                                 if resp.status == 200:
                                     overview_data = await resp.json()
                     except Exception as api_err:
-                        logger.warning(f"Dashboard API unavailable, using cached data: {api_err}")
+                        logger.warning(
+                            f"Dashboard API unavailable, using cached data: {api_err}"
+                        )
 
                 if not overview_data:
                     overview_data = {
@@ -617,7 +633,9 @@ class GovernanceDashboard:
         """Get compliance summary data."""
         try:
             # Query compliance data from governance API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             compliance_data = None
 
@@ -636,66 +654,66 @@ class GovernanceDashboard:
 
             if not compliance_data:
                 compliance_data = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "overall_score": 98.5,
-                "regulation_compliance": {
-                    "AML/CFT": {
-                        "score": 99.2,
-                        "status": "compliant",
-                        "last_check": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "overall_score": 98.5,
+                    "regulation_compliance": {
+                        "AML/CFT": {
+                            "score": 99.2,
+                            "status": "compliant",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
+                        "KYC": {
+                            "score": 98.8,
+                            "status": "compliant",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
+                        "PCI DSS": {
+                            "score": 97.5,
+                            "status": "compliant",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
+                        "SOX": {
+                            "score": 99.1,
+                            "status": "compliant",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
+                        "GDPR": {
+                            "score": 96.8,
+                            "status": "needs_attention",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
+                        "Basel III": {
+                            "score": 98.9,
+                            "status": "compliant",
+                            "last_check": datetime.utcnow().isoformat(),
+                        },
                     },
-                    "KYC": {
-                        "score": 98.8,
-                        "status": "compliant",
-                        "last_check": datetime.utcnow().isoformat(),
+                    "policy_compliance": {
+                        "active_policies": 45,
+                        "compliant": 42,
+                        "violations": 3,
+                        "exceptions": 2,
+                        "compliance_rate": 93.3,
                     },
-                    "PCI DSS": {
-                        "score": 97.5,
-                        "status": "compliant",
-                        "last_check": datetime.utcnow().isoformat(),
-                    },
-                    "SOX": {
-                        "score": 99.1,
-                        "status": "compliant",
-                        "last_check": datetime.utcnow().isoformat(),
-                    },
-                    "GDPR": {
-                        "score": 96.8,
-                        "status": "needs_attention",
-                        "last_check": datetime.utcnow().isoformat(),
-                    },
-                    "Basel III": {
-                        "score": 98.9,
-                        "status": "compliant",
-                        "last_check": datetime.utcnow().isoformat(),
-                    },
-                },
-                "policy_compliance": {
-                    "active_policies": 45,
-                    "compliant": 42,
-                    "violations": 3,
-                    "exceptions": 2,
-                    "compliance_rate": 93.3,
-                },
-                "recent_violations": [
-                    {
-                        "id": "viol-001",
-                        "policy": "Transaction Limit Policy",
-                        "severity": "medium",
-                        "description": "Transaction exceeded daily limit",
-                        "timestamp": datetime.utcnow().isoformat(),
-                    }
-                ],
-                "upcoming_assessments": [
-                    {
-                        "regulation": "SOX",
-                        "type": "annual_review",
-                        "due_date": (
-                            datetime.utcnow() + timedelta(days=30)
-                        ).isoformat(),
-                    }
-                ],
-            }
+                    "recent_violations": [
+                        {
+                            "id": "viol-001",
+                            "policy": "Transaction Limit Policy",
+                            "severity": "medium",
+                            "description": "Transaction exceeded daily limit",
+                            "timestamp": datetime.utcnow().isoformat(),
+                        }
+                    ],
+                    "upcoming_assessments": [
+                        {
+                            "regulation": "SOX",
+                            "type": "annual_review",
+                            "due_date": (
+                                datetime.utcnow() + timedelta(days=30)
+                            ).isoformat(),
+                        }
+                    ],
+                }
 
             dashboard_requests.labels(
                 endpoint="compliance", user_role=user.role.value
@@ -712,7 +730,9 @@ class GovernanceDashboard:
         """Get risk metrics data."""
         try:
             # Query risk data from governance API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             risk_data = None
 
@@ -731,70 +751,74 @@ class GovernanceDashboard:
 
             if not risk_data:
                 risk_data = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "overall_risk_score": 2.3,
-                "risk_categories": {
-                    "market_risk": {"score": 2.1, "trend": "stable", "var_95": 1250000},
-                    "credit_risk": {
-                        "score": 1.8,
-                        "trend": "decreasing",
-                        "expected_loss": 85000,
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "overall_risk_score": 2.3,
+                    "risk_categories": {
+                        "market_risk": {
+                            "score": 2.1,
+                            "trend": "stable",
+                            "var_95": 1250000,
+                        },
+                        "credit_risk": {
+                            "score": 1.8,
+                            "trend": "decreasing",
+                            "expected_loss": 85000,
+                        },
+                        "operational_risk": {
+                            "score": 2.5,
+                            "trend": "increasing",
+                            "incidents": 3,
+                        },
+                        "liquidity_risk": {
+                            "score": 1.9,
+                            "trend": "stable",
+                            "coverage_ratio": 1.25,
+                        },
+                        "settlement_risk": {
+                            "score": 1.6,
+                            "trend": "stable",
+                            "failed_settlements": 2,
+                        },
+                        "concentration_risk": {
+                            "score": 2.8,
+                            "trend": "stable",
+                            "max_exposure": 0.15,
+                        },
                     },
-                    "operational_risk": {
-                        "score": 2.5,
-                        "trend": "increasing",
-                        "incidents": 3,
+                    "risk_limits": {
+                        "var_limit": {
+                            "current": 1250000,
+                            "limit": 2000000,
+                            "utilization": 62.5,
+                        },
+                        "credit_limit": {
+                            "current": 15000000,
+                            "limit": 25000000,
+                            "utilization": 60.0,
+                        },
+                        "concentration_limit": {
+                            "current": 0.15,
+                            "limit": 0.20,
+                            "utilization": 75.0,
+                        },
                     },
-                    "liquidity_risk": {
-                        "score": 1.9,
-                        "trend": "stable",
-                        "coverage_ratio": 1.25,
+                    "stress_test_results": {
+                        "last_test": datetime.utcnow().isoformat(),
+                        "scenario": "Market Crash",
+                        "portfolio_impact": -12.5,
+                        "capital_adequacy": 18.5,
+                        "status": "passed",
                     },
-                    "settlement_risk": {
-                        "score": 1.6,
-                        "trend": "stable",
-                        "failed_settlements": 2,
-                    },
-                    "concentration_risk": {
-                        "score": 2.8,
-                        "trend": "stable",
-                        "max_exposure": 0.15,
-                    },
-                },
-                "risk_limits": {
-                    "var_limit": {
-                        "current": 1250000,
-                        "limit": 2000000,
-                        "utilization": 62.5,
-                    },
-                    "credit_limit": {
-                        "current": 15000000,
-                        "limit": 25000000,
-                        "utilization": 60.0,
-                    },
-                    "concentration_limit": {
-                        "current": 0.15,
-                        "limit": 0.20,
-                        "utilization": 75.0,
-                    },
-                },
-                "stress_test_results": {
-                    "last_test": datetime.utcnow().isoformat(),
-                    "scenario": "Market Crash",
-                    "portfolio_impact": -12.5,
-                    "capital_adequacy": 18.5,
-                    "status": "passed",
-                },
-                "risk_alerts": [
-                    {
-                        "id": "risk-alert-001",
-                        "type": "concentration_risk",
-                        "severity": "medium",
-                        "description": "Single counterparty exposure approaching limit",
-                        "timestamp": datetime.utcnow().isoformat(),
-                    }
-                ],
-            }
+                    "risk_alerts": [
+                        {
+                            "id": "risk-alert-001",
+                            "type": "concentration_risk",
+                            "severity": "medium",
+                            "description": "Single counterparty exposure approaching limit",
+                            "timestamp": datetime.utcnow().isoformat(),
+                        }
+                    ],
+                }
 
             dashboard_requests.labels(endpoint="risk", user_role=user.role.value).inc()
             return risk_data
@@ -824,7 +848,9 @@ class GovernanceDashboard:
                 end_dt = datetime.utcnow()
 
             # Query audit trail from governance API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             audit_data = None
 
@@ -869,7 +895,9 @@ class GovernanceDashboard:
         """Get policy status overview."""
         try:
             # Query policy data from governance API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             policy_data = None
 
@@ -888,38 +916,42 @@ class GovernanceDashboard:
 
             if not policy_data:
                 policy_data = {
-                "timestamp": datetime.utcnow().isoformat(),
-                "summary": {
-                    "total_policies": 45,
-                    "active": 42,
-                    "inactive": 2,
-                    "draft": 1,
-                    "compliance_rate": 93.3,
-                },
-                "by_type": {
-                    "transaction_limit": {"total": 8, "active": 8, "violations": 2},
-                    "risk_limit": {"total": 12, "active": 11, "violations": 1},
-                    "compliance_rule": {"total": 15, "active": 15, "violations": 0},
-                    "security_policy": {"total": 6, "active": 5, "violations": 0},
-                    "operational_policy": {"total": 4, "active": 3, "violations": 0},
-                },
-                "recent_evaluations": [
-                    {
-                        "policy_id": "pol-001",
-                        "policy_name": "Large Transaction Approval",
-                        "evaluations": 156,
-                        "violations": 8,
-                        "compliance_rate": 94.9,
-                        "last_evaluation": datetime.utcnow().isoformat(),
-                    }
-                ],
-                "exceptions": {
-                    "pending": 3,
-                    "approved": 12,
-                    "rejected": 2,
-                    "expired": 1,
-                },
-            }
+                    "timestamp": datetime.utcnow().isoformat(),
+                    "summary": {
+                        "total_policies": 45,
+                        "active": 42,
+                        "inactive": 2,
+                        "draft": 1,
+                        "compliance_rate": 93.3,
+                    },
+                    "by_type": {
+                        "transaction_limit": {"total": 8, "active": 8, "violations": 2},
+                        "risk_limit": {"total": 12, "active": 11, "violations": 1},
+                        "compliance_rule": {"total": 15, "active": 15, "violations": 0},
+                        "security_policy": {"total": 6, "active": 5, "violations": 0},
+                        "operational_policy": {
+                            "total": 4,
+                            "active": 3,
+                            "violations": 0,
+                        },
+                    },
+                    "recent_evaluations": [
+                        {
+                            "policy_id": "pol-001",
+                            "policy_name": "Large Transaction Approval",
+                            "evaluations": 156,
+                            "violations": 8,
+                            "compliance_rate": 94.9,
+                            "last_evaluation": datetime.utcnow().isoformat(),
+                        }
+                    ],
+                    "exceptions": {
+                        "pending": 3,
+                        "approved": 12,
+                        "rejected": 2,
+                        "expired": 1,
+                    },
+                }
 
             dashboard_requests.labels(
                 endpoint="policies", user_role=user.role.value
@@ -1134,7 +1166,9 @@ class GovernanceDashboard:
         """Get active alerts."""
         try:
             # Query live alerts from governance API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
 
             if api_token:
@@ -1281,7 +1315,9 @@ class GovernanceDashboard:
                     (datetime.utcnow() - timedelta(days=i)).strftime("%Y-%m-%d")
                     for i in range(30, 0, -1)
                 ]
-                values = [0 for _ in dates]  # Production: populate from real transaction volume data
+                values = [
+                    0 for _ in dates
+                ]  # Production: populate from real transaction volume data
                 data = {"x": dates, "y": values}
             elif widget.chart_type == ChartType.HEATMAP:
                 data = {
@@ -1453,6 +1489,7 @@ class GovernanceDashboard:
             logger.error(f"Failed to start dashboard server: {str(e)}")
             raise
 
+
 # Example usage and testing
 async def main():
     """Main function for testing Governance Dashboard."""
@@ -1490,6 +1527,7 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

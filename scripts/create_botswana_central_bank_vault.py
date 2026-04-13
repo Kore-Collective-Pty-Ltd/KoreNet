@@ -47,7 +47,9 @@ OUTPUT_DIR = "/tmp"
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
+    )
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "BOB100B01126001"  # 16 characters - SWIFT standard TRN format
