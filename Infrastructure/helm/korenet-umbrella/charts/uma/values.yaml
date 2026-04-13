@@ -48,6 +48,11 @@ ingress:
     - secretName: wildcardcloudcert
       hosts:
         - uma.korenet.cloud
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
 autoscaling:
   enabled: false
 resources:
