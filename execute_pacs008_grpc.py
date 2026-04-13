@@ -86,11 +86,11 @@ execution_record = {
         "account": BENEFICIARY_ACCOUNT,
         "routing": BENEFICIARY_ROUTING,
         "swift": BENEFICIARY_SWIFT,
-        "address": BENEFICIARY_ADDRESS
+        "address": BENEFICIARY_ADDRESS,
     },
     "sourceVault": SOURCE_VAULT,
-    "timestamp": datetime.utcnow().isoformat() + 'Z',
-    "status": "PREPARED_FOR_GRPC"
+    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "status": "PREPARED_FOR_GRPC",
 }
 
 with open(f"wells_fargo_25m_grpc_execution_{int(time.time())}.json", "w") as f:
