@@ -242,7 +242,7 @@ storageClasses:
 
 networking:
 
-  loadBalancerIP: ""
+  loadBalancerIP: "172.191.98.135"
 
   serviceType: "LoadBalancer"
 
