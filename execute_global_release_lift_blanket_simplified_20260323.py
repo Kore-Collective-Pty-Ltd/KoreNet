@@ -185,8 +185,8 @@ class GlobalReleaseLiftBlanketOrchestrator:
     def generate_lick_signature(self, payload: str, timestamp: str, variant: str = "standard") -> str:
         """Generate LICK HMAC-SHA256 signature for a specific variant"""
         if not self.lick_hmac_key:
-            logger.warning(f"⚠️  LICK HMAC key not configured for variant {variant}")
-            return f"MOCK-SIG-{variant}-{timestamp}"
+            logger.error(f"LICK HMAC key not configured for variant {variant} — cannot sign")
+            raise RuntimeError(f"LICK HMAC key required for variant {variant}. Set KORE_LICK_HMAC_KEY env var.")
         
         try:
             # Create variant-specific message

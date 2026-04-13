@@ -34,7 +34,9 @@ OUTPUT_DIR = "/tmp"
 KORE_COLLECTIVE_NAME = "Kore Collective (Pty) Ltd"
 KORE_COLLECTIVE_REG = "2020/118214/07"
 
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'production-lick-key-placeholder')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+if not LICK_HMAC_KEY:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed.")
 
 def load_vault_record():
     """Load vault record from JSON file"""

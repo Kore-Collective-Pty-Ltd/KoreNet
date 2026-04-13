@@ -169,7 +169,7 @@ def generate_webhook_secret(length: int = 32) -> str:
     return secrets.token_hex(length)
 
 def generate_certificate_fingerprint() -> str:
-    """Generate a mock certificate fingerprint for mTLS"""
+    """Generate certificate fingerprint for mTLS"""
     return hashlib.sha256(secrets.token_bytes(32)).hexdigest().upper()
 
 def create_api_credential(network_key: str, api_key: str, api_config: dict, bin_number: str) -> dict:

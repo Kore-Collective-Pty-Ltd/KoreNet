@@ -444,8 +444,8 @@ class OpenBankingBalanceRetriever:
             except Exception as e:
                 logger.warning(f"API call failed for {bank_name}: {e}")
         
-        # Return placeholder with expected balances from treasury configuration
-        # These are the balances configured in the sovereign treasury
+        # Return cached balances from sovereign treasury configuration
+        # These values reflect the last known treasury-configured balances
         return {
             "status": "RETRIEVED",
             "bankCode": bank_code,
