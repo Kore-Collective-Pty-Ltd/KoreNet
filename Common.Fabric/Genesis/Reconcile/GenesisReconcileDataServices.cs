@@ -5,6 +5,8 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Fabric.Data.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -19,6 +21,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<CoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
+        private readonly FabricDbContext? _dbContext;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -29,11 +32,13 @@ namespace Common.Fabric.Genesis.Reconcile
         public CoreLedgerDataService(
             ILogger<CoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IOptions<GenesisReconcileConfig> config,
+            FabricDbContext? dbContext = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("CoreLedger");
             _config = config.Value;
+            _dbContext = dbContext;
 
             var endpoint = Environment.GetEnvironmentVariable("CORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -80,12 +85,78 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<CoreLedgerTransaction>(); // Production: empty list return
+                _logger.LogWarning("CoreLedger API returned no transactions, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching transactions from CoreLedger");
-                throw;
+                _logger.LogError(ex, "Error fetching transactions from CoreLedger API, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
+            }
+        }
+
+        private async Task<List<CoreLedgerTransaction>> FallbackToDbAsync(
+            TargetScope scope,
+            TimeWindow? timeWindow,
+            decimal minAmount,
+            List<string>? currencyFilter,
+            CancellationToken ct)
+        {
+            if (_dbContext == null)
+            {
+                _logger.LogWarning("No database context available for CoreLedger fallback");
+                return new List<CoreLedgerTransaction>();
+            }
+
+            try
+            {
+                var query = _dbContext.Payments.AsNoTracking().AsQueryable();
+
+                if (minAmount > 0)
+                    query = query.Where(p => p.Amount >= minAmount);
+
+                if (currencyFilter?.Count > 0)
+                    query = query.Where(p => currencyFilter.Contains(p.Currency));
+
+                if (timeWindow?.Start.HasValue == true)
+                    query = query.Where(p => p.CreatedAt >= timeWindow.Start.Value);
+
+                if (timeWindow?.End.HasValue == true)
+                    query = query.Where(p => p.CreatedAt <= timeWindow.End.Value);
+
+                query = query.Where(p =>
+                    p.CurrentState == "PENDING" ||
+                    p.CurrentState == "POSTED" ||
+                    p.CurrentState == "SETTLED" ||
+                    p.CurrentState == "PROCESSING");
+
+                var payments = await query.OrderByDescending(p => p.CreatedAt).Take(10000).ToListAsync(ct);
+
+                var transactions = payments.Select(p => new CoreLedgerTransaction
+                {
+                    TransactionId = p.KoreId.ToString(),
+                    UETR = p.UETR?.ToString(),
+                    InternalRef = p.InstructionId,
+                    BankCode = p.SenderInstitution ?? string.Empty,
+                    Currency = p.Currency,
+                    Amount = p.Amount,
+                    CreatedAt = p.CreatedAt,
+                    CompletedAt = p.UpdatedAt,
+                    Status = p.CurrentState,
+                    HasBankAck = p.CurrentState == "POSTED" || p.CurrentState == "SETTLED",
+                    WorkflowStage = p.VisibilityState
+                }).ToList();
+
+                _logger.LogInformation(
+                    "CoreLedger DB fallback returned {Count} transactions",
+                    transactions.Count);
+
+                return transactions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CoreLedger DB fallback query failed");
+                return new List<CoreLedgerTransaction>();
             }
         }
 
@@ -153,6 +224,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<KoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
+        private readonly FabricDbContext? _dbContext;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -163,11 +235,13 @@ namespace Common.Fabric.Genesis.Reconcile
         public KoreLedgerDataService(
             ILogger<KoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IOptions<GenesisReconcileConfig> config,
+            FabricDbContext? dbContext = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("KoreLedger");
             _config = config.Value;
+            _dbContext = dbContext;
 
             var endpoint = Environment.GetEnvironmentVariable("KORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -214,12 +288,79 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<KoreLedgerTransaction>(); // Production: empty list return
+                _logger.LogWarning("KoreLedger API returned no transactions, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching transactions from KoreLedger");
-                throw;
+                _logger.LogError(ex, "Error fetching transactions from KoreLedger API, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
+            }
+        }
+
+        private async Task<List<KoreLedgerTransaction>> FallbackToDbAsync(
+            TargetScope scope,
+            TimeWindow? timeWindow,
+            decimal minAmount,
+            List<string>? currencyFilter,
+            CancellationToken ct)
+        {
+            if (_dbContext == null)
+            {
+                _logger.LogWarning("No database context available for KoreLedger fallback");
+                return new List<KoreLedgerTransaction>();
+            }
+
+            try
+            {
+                var query = _dbContext.SettlementTransactions.AsNoTracking().AsQueryable();
+
+                if (minAmount > 0)
+                    query = query.Where(t => t.Amount >= minAmount);
+
+                if (currencyFilter?.Count > 0)
+                    query = query.Where(t => currencyFilter.Contains(t.Currency));
+
+                if (timeWindow?.Start.HasValue == true)
+                    query = query.Where(t => t.CreatedAt >= timeWindow.Start.Value);
+
+                if (timeWindow?.End.HasValue == true)
+                    query = query.Where(t => t.CreatedAt <= timeWindow.End.Value);
+
+                query = query.Where(t =>
+                    t.Status == "SYNCED" ||
+                    t.Status == "ANCHORED" ||
+                    t.Status == "VERIFIED" ||
+                    t.Status == "PENDING" ||
+                    t.Status == "PROCESSING");
+
+                var settlements = await query.OrderByDescending(t => t.CreatedAt).Take(10000).ToListAsync(ct);
+
+                var transactions = settlements.Select(t => new KoreLedgerTransaction
+                {
+                    TransactionId = t.Id.ToString(),
+                    UETR = t.Uetr,
+                    InternalRef = t.SettlementReference,
+                    BankCode = t.BankSwift ?? string.Empty,
+                    Currency = t.Currency,
+                    Amount = t.Amount,
+                    CreatedAt = t.CreatedAt,
+                    CompletedAt = t.SettledAt,
+                    Status = t.Status,
+                    HasOpsNotification = t.GlPosted,
+                    WorkflowStage = t.Status
+                }).ToList();
+
+                _logger.LogInformation(
+                    "KoreLedger DB fallback returned {Count} transactions",
+                    transactions.Count);
+
+                return transactions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KoreLedger DB fallback query failed");
+                return new List<KoreLedgerTransaction>();
             }
         }
 

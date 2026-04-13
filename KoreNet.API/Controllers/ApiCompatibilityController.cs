@@ -232,17 +232,6 @@ namespace KoreNet.API.Controllers
         #endregion
     
     /// <summary>
-    /// Health.
-    /// </summary>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
-    [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "ApiCompatibility", timestamp = DateTime.UtcNow, version = "7.7.7" });
-
-    /// <summary>
     /// Readiness.
     /// </summary>
     /// <returns>An IActionResult with the operation result.</returns>
