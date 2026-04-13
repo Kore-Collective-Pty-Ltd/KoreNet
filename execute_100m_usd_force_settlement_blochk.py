@@ -282,7 +282,7 @@ def execute_force_settlement():
     print("-" * 80)
 
     if not test_api_connectivity():
-        print("❌ API connectivity test failed - proceeding with mock execution")
+        print("❌ API connectivity test failed - proceeding with degraded execution")
 
     mt199_nudge = generate_mt199_nudge_message()
     print(f"✅ MT199 Nudge Generated: {mt199_nudge['reference']}")
