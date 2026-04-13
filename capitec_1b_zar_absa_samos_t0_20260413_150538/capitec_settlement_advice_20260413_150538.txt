@@ -1,8 +1,8 @@
 ================================================================================
 CAPITEC BUSINESS BANK - SETTLEMENT ADVICE
 ================================================================================
-Settlement Reference: SAMOS202604131960174
-Date: 2026-04-13 14:52:40 UTC
+Settlement Reference: SAMOS202604132738942
+Date: 2026-04-13 15:05:38 UTC
 Settlement System: SAMOS (SARB)
 Settlement Type: RTGS - Real-Time Gross Settlement
 
@@ -14,7 +14,7 @@ SETTLEMENT DETAILS:
   Amount: ZAR 1,000,000,000.00
   Value Date: 2026-04-13
   Settlement Date: 2026-04-13
-  SARB Reference: SARB20260413960174
+  SARB Reference: SARB20260413738942
 
 SETTLEMENT STATUS:
   Queue Status: SETTLED
@@ -23,6 +23,6 @@ SETTLEMENT STATUS:
   Interbank Confirmed: YES
   Node Desk: CROSSED
 
-KoreID: KORE-TXN-13042640/D64B-D504
-UETR: f67ec0a4-8f43-44e4-aaa0-c088eda5d122
+KoreID: KORE-TXN-13042638/2C16-908B
+UETR: f2caea36-a4e3-44c9-989d-bdb5612a751b
 ================================================================================
