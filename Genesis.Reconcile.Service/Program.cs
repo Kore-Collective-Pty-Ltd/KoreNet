@@ -63,6 +63,9 @@ builder.Services.AddSingleton<IWebhookSignatureValidator, HmacWebhookSignatureVa
 
 // Register FabricDbContext for direct DB fallback in ledger data services
 builder.Services.AddFabricData(builder.Configuration);
+// Forward DbContext resolution to FabricDbContext so Common.Fabric can resolve it without a direct reference
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>());
 
 // Add the worker as a hosted service
 builder.Services.AddHostedService<GenesisReconcileWorker>();
