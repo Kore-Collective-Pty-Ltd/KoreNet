@@ -24,6 +24,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 class CapitecRollbackToFNBWorkflow:
     def __init__(self):
         self.api_base_url = "https://4.157.37.241"
@@ -117,8 +118,10 @@ class CapitecRollbackToFNBWorkflow:
         try:
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
-                logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_SIGNATURE"
+                logger.error("LICK key not found - failing closed")
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
 
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
@@ -129,7 +132,9 @@ class CapitecRollbackToFNBWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any] = None) -> Dict[str, str]:
         """Generate authentication headers"""
@@ -665,6 +670,7 @@ class CapitecRollbackToFNBWorkflow:
 
         logger.info(f"📄 Results saved to: {filename}")
 
+
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -708,6 +714,7 @@ def main():
         print(f"\n❌ WORKFLOW FAILED: {e}")
         logger.error(f"Comprehensive rollback failed: {e}")
         raise
+
 
 if __name__ == "__main__":
     main()
