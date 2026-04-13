@@ -1047,10 +1047,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - api.korenet.com
+    - api.korenet.cloud
     secretName: korenet-tls-secret
   rules:
-  - host: api.korenet.com
+  - host: api.korenet.cloud
     http:
       paths:
       - path: /ledger
@@ -1086,7 +1086,7 @@ metadata:
   namespace: korenet-production
 spec:
   rules:
-  - host: api.korenet.com
+  - host: api.korenet.cloud
     http:
       paths:
       - path: /
@@ -1287,14 +1287,14 @@ Write-Host "🎉 KoreNet is ready for production use!" -ForegroundColor Green
 ## Support and Documentation
 
 - **Architecture Documentation**: See architecture diagrams in `docs/architecture/`
-- **API Documentation**: Available at `https://api.korenet.com/swagger`
+- **API Documentation**: Available at `https://api.korenet.cloud/swagger`
 - **Monitoring Dashboards**: Grafana at `https://<grafana-endpoint>`
 - **Application Insights**: Azure Portal > Application Insights > korenet-appinsights-prod
 
 ## Security Contacts
 
-- **Security Team**: security@korenet.com
-- **DevOps Team**: devops@korenet.com
+- **Security Team**: security@korenet.cloud
+- **DevOps Team**: devops@korenet.cloud
 - **Emergency Hotline**: +1-XXX-XXX-XXXX
 
 ---

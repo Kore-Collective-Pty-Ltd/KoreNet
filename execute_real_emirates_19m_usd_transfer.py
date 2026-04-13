@@ -21,7 +21,7 @@ from typing import Dict, Any, Optional
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/transfer/nostro-transfer"
-FABRIC_GRPC_URL = "fabric.korenet.com:443"
+FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
 EMIRATES_TRANSFER = {
@@ -235,7 +235,7 @@ def execute_kip_resync(transfer_id: str, jwt_token: str) -> bool:
         print(f"Transfer ID: {transfer_id}")
 
         print("\n⚠️ KIP Resync requires gRPC service call")
-        print("   Service: fabric.korenet.com:443")
+        print("   Service: fabric.korenet.cloud:443")
         print("   Method: KIPService.ResyncTransfer")
         print("   This ensures all stages are completed and documented")
 

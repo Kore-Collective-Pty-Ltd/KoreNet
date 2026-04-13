@@ -194,7 +194,7 @@ public class CrossChainController : ControllerBase
             ["arbitrum"] = "https://arbiscan.io",
             ["optimism"] = "https://optimistic.etherscan.io",
             ["base"] = "https://basescan.org",
-            ["korechain"] = "https://explorer.korechain.io"
+            ["korechain"] = "https://explorer.korenet.cloud"
         };
 
         if (!explorerUrls.TryGetValue(chain.ToLower(), out var url))

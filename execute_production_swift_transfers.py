@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 # KoreNet Production API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
-FABRIC_API_URL = "https://fabric.korenet.com:443"
+FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Authentication
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
