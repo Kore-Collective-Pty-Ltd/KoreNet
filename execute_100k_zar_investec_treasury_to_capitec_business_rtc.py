@@ -203,11 +203,18 @@ def build_auth_headers(
     sig = generate_lick_signature(body, ts, lick_key)
     all_sigs = generate_all_lick_signatures(body, ts, lick_key)
 
+    nonce = os.urandom(16).hex()
+    signer_id = "bryan-maiden"
+
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
         "x-lick-sig": sig,
         "x-lick-ts": ts,
+        "x-lick-nonce": nonce,
+        "x-lick-signer": signer_id,
+        "x-lick-variant": "any",
         "x-lick-variants": json.dumps(all_sigs["variants"]),
+        "x-lick-variant-count": str(len(LICK_VARIANTS)),
         "x-uv-mode": "UV-VERIFY|UV-ATTEST|UV-SEAL|UV-WITNESS|UV-NOTARIZE",
         "x-uv-timestamp": ts,
         "x-quantum-handshake": "KYBER-1024",
