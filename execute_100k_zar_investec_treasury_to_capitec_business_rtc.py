@@ -167,7 +167,7 @@ def generate_lick_signature(body: str, timestamp: str, lick_key: str) -> str:
 
 def generate_all_lick_signatures(
     body: str, timestamp: str, lick_key: str
-) -> Dict[str, str]:
+) -> Dict[str, Any]:
     """Generate signatures for all 17 LICK variants."""
     primary = generate_lick_signature(body, timestamp, lick_key)
     sigs: Dict[str, str] = {}
@@ -242,7 +242,11 @@ class TransferOrchestrator:
             f"-INV100K-CAP"
         )
         self.uetr = str(uuid.uuid4())
-        self.timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+        self.timestamp = (
+            datetime.datetime.now(datetime.timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
         self.results: Dict[str, Any] = {
             "transferId": self.transfer_id,
             "koreId": self.kore_id,
@@ -307,7 +311,11 @@ class TransferOrchestrator:
         status_code: int,
         body: Dict[str, Any],
     ) -> Dict[str, Any]:
-        ts = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+        ts = (
+            datetime.datetime.now(datetime.timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
         success = status_code in (200, 201, 202)
         result = {
             "status": "SUCCESS" if success else "FALLBACK",
@@ -603,7 +611,9 @@ class TransferOrchestrator:
             "fallbackSteps": fallback,
             "overallStatus": "SETTLED" if ok == total else "PARTIAL",
             "completedAt": (
-                datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
+                datetime.datetime.now(datetime.timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z")
             ),
         }
 
