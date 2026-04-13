@@ -109,6 +109,8 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            nodes = 0; edges = 0; conflicts = 0;
+
             var tasks = TopologyRegions.Select(async region =>
             {
                 await semaphore.WaitAsync(ct);
@@ -124,6 +126,8 @@ public class GlobalTopologyOrchestrator : IGlobalTopologyOrchestrator
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
+
+            if (conflicts == 0) break;
         }
 
         var sig = await _lickSigner.SignAsync($"TOPOLOGY_MERGE:{mergeId}:{nodes}:{edges}", ct);

@@ -4,9 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -112,6 +109,8 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
         {
+            merged = 0; conflicts = 0;
+
             var tasks = VaultTypes.Select(async vault =>
             {
                 await semaphore.WaitAsync(ct);
@@ -134,6 +133,8 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
                 finally { semaphore.Release(); }
             });
             await Task.WhenAll(tasks);
+
+            if (conflicts == 0) break;
         }
 
         var sig = await _lickSigner.SignAsync($"VAULT_MERGE:{mergeId}:{merged}:{conflicts}", ct);
