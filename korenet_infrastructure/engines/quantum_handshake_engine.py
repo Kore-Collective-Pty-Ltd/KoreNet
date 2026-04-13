@@ -400,9 +400,13 @@ class QuantumHandshakeEngine:
             channel = self._channels.get(channel_key)
 
         result = self.handshake(node_a, node_b)
-        if channel and result.status == QHStatus.VERIFIED:
-            channel.rekey_count += 1
-            channel.last_rekey = _utcnow()
+        if result.status == QHStatus.VERIFIED:
+            # Fetch the NEW channel created by handshake() — the local
+            # ``channel`` variable captured above is stale after re-keying.
+            new_channel = self._channels.get(channel_key)
+            if new_channel:
+                new_channel.rekey_count += (channel.rekey_count + 1) if channel else 1
+                new_channel.last_rekey = _utcnow()
 
         return result
 
