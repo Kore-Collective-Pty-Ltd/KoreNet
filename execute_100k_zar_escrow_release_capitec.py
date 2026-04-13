@@ -69,8 +69,10 @@ class EscrowReleaseWorkflow:
         try:
             lick_key = os.getenv("KORE_LICK_HMAC_KEY")
             if not lick_key:
-                logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_SIGNATURE"
+                logger.error("LICK key not found - failing closed")
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
 
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
@@ -81,7 +83,9 @@ class EscrowReleaseWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any] = None) -> Dict[str, str]:
         """Generate authentication headers with JWT and LICK signature"""
