@@ -1,16 +1,37 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: korenet
+  name: korenet-umbrella
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/managed-by: argocd
 spec:
+  project: default
   destination:
     namespace: korenet
     server: https://kubernetes.default.svc
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
-    targetRevision: feat/korenet-prod-umbrella-orchestrator
-    path: charts/korenet-umbrella
+    targetRevision: main
+    path: Infrastructure/helm/korenet-umbrella
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+        - values-prod-tls.yaml
+        - values-prod-endpoints.yaml
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - PrunePropagationPolicy=foreground
+    retry:
+      limit: 3
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
