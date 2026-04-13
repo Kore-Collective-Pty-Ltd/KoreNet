@@ -16,6 +16,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE_URL = "https://api.korenet.cloud/api/v1"
 
+
 def create_vault_with_custom_id():
     """Create vault and map to custom ID svlt-bnbz-sov-0001"""
 
@@ -51,6 +52,7 @@ def create_vault_with_custom_id():
     except requests.exceptions.RequestException as e:
         print(f"⚠ Failed to connect to KoreNet API: {e}")
         return None
+
 
 def pair_visa_card(vault_id):
     """Pair Visa card 4483860087201286 with vault"""
@@ -88,6 +90,7 @@ def pair_visa_card(vault_id):
         print(f"⚠ Failed to connect to KoreNet API: {e}")
         return None
 
+
 def verify_vault_card_pairing(vault_id):
     """Verify the vault-card pairing was successful"""
 
@@ -112,6 +115,7 @@ def verify_vault_card_pairing(vault_id):
     except requests.exceptions.RequestException as e:
         print(f"⚠ Failed to verify vault: {e}")
         return False
+
 
 if __name__ == "__main__":
     print("🔗 Pairing vault svlt-bnbz-sov-0001 with Visa card 4483860087201286")
