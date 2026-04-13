@@ -31,7 +31,7 @@ import os
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
 
@@ -161,7 +161,7 @@ class WebSocketConnection:
     websocket: WebSocket
     user_session: UserSession
     subscriptions: List[str] = field(default_factory=list)
-    connected_at: datetime = field(default_factory=datetime.utcnow)
+    connected_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # Pydantic models for API
@@ -253,7 +253,7 @@ class Query(graphene.ObjectType):
                 amount=10000.0 + i * 1000,
                 currency="USD",
                 status="completed",
-                created_at=datetime.utcnow().isoformat(),
+                created_at=datetime.now(timezone.utc).isoformat(),
                 source_account=f"ACC{i:03d}",
                 destination_account=f"ACC{i+100:03d}",
             )
@@ -280,7 +280,7 @@ class Query(graphene.ObjectType):
             amount=50000.0,
             currency="USD",
             status="processing",
-            created_at=datetime.utcnow().isoformat(),
+            created_at=datetime.now(timezone.utc).isoformat(),
             source_account="ACC001",
             destination_account="ACC002",
         )
@@ -624,7 +624,7 @@ class UIBackendService:
                 "priority": request.priority,
                 "status": "pending",
                 "created_by": session.user_id,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
             }
 
             # Store in Redis for demo
@@ -647,7 +647,7 @@ class UIBackendService:
                 status="pending",
                 created_at=settlement_data["created_at"],
                 estimated_completion=(
-                    datetime.utcnow() + timedelta(minutes=5)
+                    datetime.now(timezone.utc) + timedelta(minutes=5)
                 ).isoformat(),
             )
 
@@ -696,7 +696,9 @@ class UIBackendService:
                     "amount": 10000.0 + i * 1000,
                     "currency": "USD",
                     "status": "completed" if i % 3 == 0 else "pending",
-                    "created_at": (datetime.utcnow() - timedelta(hours=i)).isoformat(),
+                    "created_at": (
+                        datetime.now(timezone.utc) - timedelta(hours=i)
+                    ).isoformat(),
                     "source_account": f"ACC{i:03d}",
                     "destination_account": f"ACC{i+100:03d}",
                 }
@@ -760,19 +762,19 @@ class UIBackendService:
                     "amount": 50000.0,
                     "currency": "USD",
                     "status": "processing",
-                    "created_at": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
                     "source_account": "ACC001",
                     "destination_account": "ACC002",
                     "progress": [
                         {
                             "step": "validation",
                             "status": "completed",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                         {
                             "step": "compliance",
                             "status": "in_progress",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                     ],
                 }
@@ -807,7 +809,9 @@ class UIBackendService:
                     settlement_data = json.loads(cached_data)
                     settlement_data["status"] = "cancelled"
                     settlement_data["cancelled_by"] = session.user_id
-                    settlement_data["cancelled_at"] = datetime.utcnow().isoformat()
+                    settlement_data["cancelled_at"] = datetime.now(
+                        timezone.utc
+                    ).isoformat()
 
                     await self.redis_client.setex(
                         f"settlement:{settlement_id}",
@@ -879,7 +883,7 @@ class UIBackendService:
                         "amount": 50000.0,
                         "currency": "USD",
                         "status": "completed",
-                        "created_at": datetime.utcnow().isoformat(),
+                        "created_at": datetime.now(timezone.utc).isoformat(),
                     }
                 ],
             )
@@ -959,7 +963,7 @@ class UIBackendService:
                 "size": file.size,
                 "content_type": file.content_type,
                 "uploaded_by": session.user_id,
-                "uploaded_at": datetime.utcnow().isoformat(),
+                "uploaded_at": datetime.now(timezone.utc).isoformat(),
                 "scan_status": scan_status,
             }
 
@@ -1201,7 +1205,7 @@ class UIBackendService:
                 await connection.websocket.send_json(
                     {
                         "type": "pong",
-                        "data": {"timestamp": datetime.utcnow().isoformat()},
+                        "data": {"timestamp": datetime.now(timezone.utc).isoformat()},
                     }
                 )
 
@@ -1246,7 +1250,7 @@ class UIBackendService:
     ) -> UserSession:
         """Create user session."""
         session_id = str(uuid.uuid4())
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         session = UserSession(
             session_id=session_id,
@@ -1271,9 +1275,9 @@ class UIBackendService:
             "user_id": session.user_id,
             "username": session.username,
             "type": token_type,
-            "exp": datetime.utcnow()
+            "exp": datetime.now(timezone.utc)
             + timedelta(hours=1 if token_type == "access" else 24),
-            "iat": datetime.utcnow(),
+            "iat": datetime.now(timezone.utc),
         }
 
         return jwt.encode(
@@ -1295,7 +1299,7 @@ class UIBackendService:
 
             if session and session.status == SessionStatus.ACTIVE:
                 # Update last activity
-                session.last_activity = datetime.utcnow()
+                session.last_activity = datetime.now(timezone.utc)
                 return session
 
             return None
@@ -1354,7 +1358,7 @@ class UIBackendService:
         """Background task to clean up expired sessions."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
                 expired_sessions = [
                     session_id
                     for session_id, session in self.active_sessions.items()
@@ -1396,7 +1400,9 @@ class UIBackendService:
                         await connection.websocket.send_json(
                             {
                                 "type": "heartbeat",
-                                "data": {"timestamp": datetime.utcnow().isoformat()},
+                                "data": {
+                                    "timestamp": datetime.now(timezone.utc).isoformat()
+                                },
                             }
                         )
                     except Exception:
@@ -1418,7 +1424,7 @@ class UIBackendService:
         """Health check endpoint."""
         return {
             "status": "healthy",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "version": "2.0.0",
             "services": {
                 "database": "connected",
