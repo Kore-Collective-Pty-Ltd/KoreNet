@@ -31,20 +31,17 @@ import hashlib
 import hmac
 import json
 import os
-import sys
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm, inch, mm
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    HRFlowable,
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -484,7 +481,6 @@ def make_table(
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 6),
         ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
     ]
     # Alternate row shading
     for i in range(1, len(data_rows)):
@@ -1220,7 +1216,7 @@ def build_cbs_statement_pdf(
     txn_rows.append(
         [
             TIMESTAMP.strftime("%Y-%m-%d"),
-            f"CL-ACT-001",
+            "CL-ACT-001",
             f"Credit Line Activation ({credit_line['currency']})",
             format_amount(credit_line["amount"], credit_line["currency"]),
             "ACTIVE",
@@ -1230,7 +1226,7 @@ def build_cbs_statement_pdf(
     txn_rows.append(
         [
             TIMESTAMP.strftime("%Y-%m-%d"),
-            f"CD-001",
+            "CD-001",
             f"Courtesy Deposit ({credit_line['currency']})",
             format_amount(credit_line["amount"], credit_line["currency"]),
             "DEPOSITED",
