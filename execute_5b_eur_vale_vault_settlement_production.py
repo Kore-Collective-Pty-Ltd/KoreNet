@@ -85,15 +85,17 @@ class ValeVaultSettlementProduction:
             except Exception as e:
                 logger.warning(f"⚠️ Could not retrieve Azure Key Vault secret: {e}")
                 logger.info("🔄 Using fallback LICK authentication")
-                self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
-                return True
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+                )
 
         except ImportError:
             logger.warning(
                 "⚠️ Azure SDK not available, using fallback LICK authentication"
             )
-            self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
-            return True
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
 
     def generate_lick_signature(
         self, body: Dict[str, Any], timestamp: str

@@ -185,7 +185,9 @@ class FNBBWMaiden4BProductionTransfer:
         try:
             obj = json.loads(json_str)
             # Match C# JsonNamingPolicy.CamelCase behavior
-            return json.dumps(obj, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
+            return json.dumps(
+                obj, separators=(",", ":"), ensure_ascii=False, sort_keys=False
+            )
         except json.JSONDecodeError:
             return json_str.strip()
 
@@ -196,7 +198,7 @@ class FNBBWMaiden4BProductionTransfer:
             response = requests.get(
                 "https://api.korenet.cloud/api/health",
                 timeout=5,
-                headers={"Accept": "application/json"}
+                headers={"Accept": "application/json"},
             )
             if response.status_code == 200:
                 data = response.json()
@@ -206,7 +208,7 @@ class FNBBWMaiden4BProductionTransfer:
                     return str(int(data["serverTime"]))
         except Exception as e:
             logger.debug(f"Could not fetch server time: {e}")
-        
+
         # Fallback to local time in seconds (not milliseconds)
         return str(int(dt.utcnow().timestamp()))
 
@@ -215,21 +217,27 @@ class FNBBWMaiden4BProductionTransfer:
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_LICK_SIGNATURE"
-            
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
+
             # Canonicalize body to match server-side format
             canonical_body = self.canonicalize_json(body)
-            
+
             # Format: canonical + newline + timestamp (matches LickHmac.ComputeHexHmac)
             canonical_string = f"{canonical_body}\n{timestamp}"
-            
+
             # Generate HMAC-SHA256 and return lowercase hex (matches Convert.ToHexString().ToLowerInvariant())
-            signature = hmac.new(
-                self.lick_key.encode("utf-8"),
-                canonical_string.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest().lower()
-            
+            signature = (
+                hmac.new(
+                    self.lick_key.encode("utf-8"),
+                    canonical_string.encode("utf-8"),
+                    hashlib.sha256,
+                )
+                .hexdigest()
+                .lower()
+            )
+
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
@@ -1264,7 +1272,9 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
                 logger.info(f"   ✓ API call successful: {description}")
                 return True, response.json()
             elif response.status_code == 401:
-                logger.warning(f"   ⚠ LICK authentication failed ({response.status_code}): {description}")
+                logger.warning(
+                    f"   ⚠ LICK authentication failed ({response.status_code}): {description}"
+                )
                 logger.warning(f"   Response: {response.text[:200]}")
                 return False, {"error": "LICK authentication failed"}
             else:
@@ -1394,7 +1404,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
                 "currency": self.currency,
                 "action": "finalize_4b_production_transfer",
             },
-            separators=(",", ":")
+            separators=(",", ":"),
         )
 
         lick_signature = self.generate_lick_signature(body, timestamp)

@@ -58,7 +58,9 @@ class GlobalWorkflowExecutor:
         except:
             pass
 
-        return "KORE_LICK_PRODUCTION_KEY_2024"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY must be set via environment variable or Azure Key Vault."
+        )
 
     def generate_lick_signature(self, payload: str) -> tuple:
         """Generate LICK HMAC-SHA256 signature"""

@@ -20,6 +20,7 @@ from typing import Dict, Any, List
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class UrgentEmiratesRedirectionWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
@@ -28,7 +29,9 @@ class UrgentEmiratesRedirectionWorkflow:
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korenet.cloud")
 
         if not self.jwt_token:
+            logger.warning("JWT_BEARER not set")
         if not self.lick_key:
+            logger.warning("KORE_LICK_HMAC_KEY not set")
 
         self.emirates_bank_config = {
             "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
@@ -86,7 +89,9 @@ class UrgentEmiratesRedirectionWorkflow:
         """Generate LICK HMAC signature"""
         try:
             if not self.lick_key:
-                return "FALLBACK_SIGNATURE"
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
@@ -96,7 +101,9 @@ class UrgentEmiratesRedirectionWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, transfer_data: Dict[str, Any]) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""
@@ -757,6 +764,7 @@ class UrgentEmiratesRedirectionWorkflow:
         logger.info(f"📁 Results saved to: {filename}")
         return filename
 
+
 def main():
     """Main execution function"""
     logger.info("🚨 URGENT EMIRATES TRANSFERS REDIRECTION TO DUBAI")
@@ -811,6 +819,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Urgent redirection failed: {e}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

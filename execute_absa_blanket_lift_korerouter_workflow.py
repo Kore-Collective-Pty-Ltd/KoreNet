@@ -14,6 +14,7 @@ import base64
 from datetime import datetime
 from typing import Dict, Any, List
 
+
 class ABSABlanketLiftKoreRouterWorkflow:
     def __init__(self):
         self.absa_accounts = [
@@ -40,25 +41,35 @@ class ABSABlanketLiftKoreRouterWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
+            secret_key = os.environ.get("JWT_SECRET")
+            if not secret_key:
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+                )
             signature = hmac.new(
                 secret_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
             return signature
         except Exception as e:
             # PRODUCTION: Fail explicitly instead of using simulated signature
-            is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                           os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-            
+            is_production = (
+                os.getenv("ENVIRONMENT", "").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            )
+
             if is_production:
                 raise RuntimeError(
                     f"LICK signature generation failed: {e}. "
                     "Simulated signatures are not allowed in production. "
                     "Ensure LICK_SECRET_KEY is properly configured."
                 )
-            
-            print(f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)")
-            raise RuntimeError("LICK signature generation failed - no simulation in production")
+
+            print(
+                f"⚠️  LICK signature generation failed: {e} (PRODUCTION ERROR in dev mode)"
+            )
+            raise RuntimeError(
+                "LICK signature generation failed - no simulation in production"
+            )
 
     def execute_blanket_lift_operation(self, account: Dict[str, Any]) -> Dict[str, Any]:
         """Execute invisibility blanket lifting operation for ABSA account"""
@@ -84,7 +95,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
         lick_signature = self.generate_lick_signature(json.dumps(payload))
 
         headers = {
-            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "production-jwt-token")}',
+            "Authorization": f'Bearer {os.environ.get("JWT_BEARER", "")}',
             "X-LICK-Signature": lick_signature,
             "Content-Type": "application/json",
         }
@@ -112,7 +123,9 @@ class ABSABlanketLiftKoreRouterWorkflow:
                 raise Exception(f"API returned status {response.status_code}")
 
         except Exception as e:
-            print(f"ERROR: Blanket lift API failed for {account['account_number']}: {e}")
+            print(
+                f"ERROR: Blanket lift API failed for {account['account_number']}: {e}"
+            )
             return {
                 "status": "failed",
                 "operation": "blanket_lift",
@@ -298,6 +311,7 @@ class ABSABlanketLiftKoreRouterWorkflow:
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
+
 def main():
     print("🚀 EXECUTING ABSA BLANKET LIFT AND KOREROUTER FUND MANAGEMENT WORKFLOW")
     print("=" * 80)
@@ -362,6 +376,7 @@ def main():
     print("🎉 ABSA BLANKET LIFT AND KOREROUTER WORKFLOW COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()
