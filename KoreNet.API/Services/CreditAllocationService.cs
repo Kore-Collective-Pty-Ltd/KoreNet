@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
@@ -13,7 +14,7 @@ namespace KoreNet.API.Services
     public class CreditAllocationService : ICreditAllocationService
     {
         private readonly ILogger<CreditAllocationService> _logger;
-        private readonly IAuditTrail _auditTrail;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
 
