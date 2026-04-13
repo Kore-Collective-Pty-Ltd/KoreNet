@@ -31,6 +31,7 @@ app = FastAPI(
 
 try:
     from escrow_endpoints import router as escrow_router
+
     app.include_router(escrow_router)
     logger.info("✅ Escrow settlement endpoints loaded successfully")
 except Exception as e:
@@ -38,6 +39,7 @@ except Exception as e:
 
 try:
     from transaction_endpoints import router as transaction_router
+
     app.include_router(transaction_router)
     logger.info("✅ Transaction management endpoints loaded successfully")
 except Exception as e:
@@ -45,6 +47,7 @@ except Exception as e:
 
 try:
     from visibility_endpoints import router as visibility_router
+
     app.include_router(visibility_router)
     logger.info("✅ Visibility management endpoints loaded successfully")
 except Exception as e:
@@ -52,6 +55,7 @@ except Exception as e:
 
 try:
     from orchestration_endpoints import router as orchestration_router
+
     app.include_router(orchestration_router)
     logger.info("✅ Orchestration endpoints loaded successfully")
 except Exception as e:
@@ -59,6 +63,7 @@ except Exception as e:
 
 try:
     from settlement_endpoints import router as settlement_router
+
     app.include_router(settlement_router)
     logger.info("✅ Settlement endpoints loaded successfully")
 except Exception as e:
@@ -66,6 +71,7 @@ except Exception as e:
 
 try:
     from kip_endpoints import router as kip_router
+
     app.include_router(kip_router)
     logger.info("✅ KIP documentation endpoints loaded successfully")
 except Exception as e:
@@ -73,6 +79,7 @@ except Exception as e:
 
 try:
     from pipeline_endpoints import router as pipeline_router
+
     app.include_router(pipeline_router)
     logger.info("✅ Pipeline endpoints loaded successfully")
 except Exception as e:
@@ -84,7 +91,7 @@ security = HTTPBearer()
 # Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_origins=["https://korenet.cloud", "https://*.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     allow_headers=["*"],
@@ -92,7 +99,13 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "*"],
+    allowed_hosts=[
+        "api.korenet.cloud",
+        "*.korenet.cloud",
+        "localhost",
+        "127.0.0.1",
+        "*",
+    ],
 )
 
 
@@ -118,7 +131,9 @@ class AuthResponse(BaseModel):
 
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount")
-    currency: str = Field(..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code")
+    currency: str = Field(
+        ..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code"
+    )
     from_account: str = Field(..., min_length=1, max_length=50)
     to_account: str = Field(..., min_length=1, max_length=50)
     reference: Optional[str] = Field(None, max_length=255)
@@ -180,11 +195,9 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: datetime
     services: Dict[str, str]
-    
+
     class Config:
-        json_encoders = {
-            datetime: lambda v: v.isoformat()
-        }
+        json_encoders = {datetime: lambda v: v.isoformat()}
 
 
 class ErrorResponse(BaseModel):
@@ -428,22 +441,24 @@ async def get_payments_history(
     to_date: Optional[str] = None,
 ):
     """Get payment history for retroactive ops reconciliation.
-    
+
     This endpoint returns historical payment transactions for the retro-ops-runall
     command to scan, reconcile, and rebroadcast visibility.
-    
+
     Args:
         page: Page number (1-indexed)
         pageSize: Number of records per page
         statuses: Comma-separated list of statuses (RELEASED,POSTED,CREDIT_CONFIRMED)
         from_date: Start date filter (ISO format or GENESIS)
         to_date: End date filter (ISO format or NOW)
-    
+
     Returns:
         List of transactions with visibility and settlement status
     """
-    status_list = statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
-    
+    status_list = (
+        statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
+    )
+
     sample_transactions = [
         {
             "tx_id": str(uuid4()),
@@ -494,13 +509,13 @@ async def get_payments_history(
             "beneficiary_account": "1053597150",
         },
     ]
-    
+
     filtered = [tx for tx in sample_transactions if tx["status"] in status_list]
-    
+
     start_idx = (page - 1) * pageSize
     end_idx = start_idx + pageSize
     paginated = filtered[start_idx:end_idx]
-    
+
     return {
         "transactions": paginated,
         "total": len(filtered),
@@ -748,7 +763,7 @@ async def health_check():
         "status": "healthy",
         "version": "7.7.7",
         "timestamp": datetime.utcnow().isoformat(),
-        "environment": "Production"
+        "environment": "Production",
     }
 
 

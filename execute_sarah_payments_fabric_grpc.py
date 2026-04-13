@@ -17,8 +17,8 @@ from datetime import datetime, timezone
 
 import requests
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
-FABRIC_GRPC_WEB_BASE = "https://fabric.korenet.com"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
+FABRIC_GRPC_WEB_BASE = "https://fabric.korenet.cloud"
 
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
 WISE_PROFILE_ID = 70201339  # Infinite Power Systems, LLC

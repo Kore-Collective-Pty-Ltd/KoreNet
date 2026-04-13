@@ -39,7 +39,7 @@ builder.Services.AddAuthentication()
         options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
     });
 
-var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korechain.io";
+var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korenet.cloud";
 var koreChainNetwork = builder.Configuration["KoreChain:Network"] ?? "KoreChain";
 var koreChainApiKeySecretName = builder.Configuration["KoreChain:ApiKeySecretName"] ?? "jwt-api-key";
 

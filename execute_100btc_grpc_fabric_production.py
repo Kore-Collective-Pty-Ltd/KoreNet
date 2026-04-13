@@ -13,7 +13,7 @@ import time
 import sys
 from datetime import datetime
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-GRPC-FABRIC-{TIMESTAMP}"

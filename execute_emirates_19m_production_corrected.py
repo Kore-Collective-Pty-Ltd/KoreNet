@@ -120,7 +120,7 @@ def execute_emirates_payment():
     timestamp = str(int(time.time() * 1000))
     signature = generate_lick_signature(body_json, timestamp)
 
-    grpc_endpoint = "fabric.korenet.com:443"
+    grpc_endpoint = "fabric.korenet.cloud:443"
     service = "fabric.payments.v1.Payments"
     method = "ExecuteInternationalPayment"
 
