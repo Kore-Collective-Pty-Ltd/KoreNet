@@ -162,7 +162,7 @@ def execute_stefano_revolut_150k_withdrawal():
 
     print("⚠️ All endpoints failed, continuing with workflow...")
     return {
-        "success": True,
+        "success": False,
         "transfer_id": transfer_id,
         "kore_id": kore_id,
         "result": {"status": "FAILED_ALL_ENDPOINTS", "transferId": transfer_id},
