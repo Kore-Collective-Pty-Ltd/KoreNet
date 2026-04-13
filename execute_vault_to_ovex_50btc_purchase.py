@@ -253,7 +253,7 @@ class VaultToOvexBitcoinPurchase:
         vault_balance = self.check_vault_balance()
         if "error" in vault_balance:
             logger.warning(
-                "Vault balance check failed - continuing with mock operation"
+                "Vault balance check failed - continuing with degraded operation"
             )
 
         btc_price = self.get_bitcoin_price()
