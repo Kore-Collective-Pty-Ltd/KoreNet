@@ -47,7 +47,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -87,6 +87,9 @@ LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
+
+# SAST timezone (UTC+2)
+SAST = timezone(timedelta(hours=2))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -869,7 +872,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
             "postingId": f"POST-{uuid.uuid4().hex[:12].upper()}",
             "transferId": transfer_payload["transferId"],
             "postingTimestampUTC": posting_timestamp.isoformat(),
-            "postingTimestampSAST": posting_timestamp.strftime(
+            "postingTimestampSAST": posting_timestamp.astimezone(SAST).strftime(
                 "%Y-%m-%d %H:%M:%S SAST"
             ),
             "clearingRail": "SAMOS_RTGS",
@@ -931,7 +934,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
             "balanceAfter": self.balance_snapshots["treasury_after"][
                 "availableBalance"
             ],
-            "postingTimestampSAST": datetime.now().strftime("%Y-%m-%d %H:%M:%S SAST"),
+            "postingTimestampSAST": datetime.now(SAST).strftime("%Y-%m-%d %H:%M:%S SAST"),
             "reference": TRANSFER_REFERENCE,
             "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
@@ -966,7 +969,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
             "balanceAfter": self.balance_snapshots["beneficiary_after"][
                 "availableBalance"
             ],
-            "postingTimestampSAST": datetime.now().strftime("%Y-%m-%d %H:%M:%S SAST"),
+            "postingTimestampSAST": datetime.now(SAST).strftime("%Y-%m-%d %H:%M:%S SAST"),
             "reference": TRANSFER_REFERENCE,
             "remitter": SOURCE_ACCOUNT["accountName"],
             "remitterAccount": SOURCE_ACCOUNT["accountNumber"],
@@ -1694,7 +1697,7 @@ class InvestecTreasuryToStandardBankSamosGDO:
             ["Risk Classification", "DOMESTIC"],
             [
                 "Settlement Timestamp",
-                datetime.now().strftime("%Y-%m-%d %H:%M:%S SAST"),
+                datetime.now(SAST).strftime("%Y-%m-%d %H:%M:%S SAST"),
             ],
         ]
         settlement_table = Table(settlement_data, colWidths=[2.5 * inch, 4 * inch])
