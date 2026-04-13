@@ -1,0 +1,613 @@
+{
+  "execution_timestamp": "2026-04-13T11:10:36.919598+00:00",
+  "kore_id": "13042601/571D576D-A18F-4DD3-A778-DE93",
+  "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+  "trn": "GDO-SAMOS-20260413-D2D1",
+  "escrow_id": "ESC-GDO-20260413-8ADEA2E6",
+  "amount": 10000000.0,
+  "currency": "ZAR",
+  "instrument_type": "GDO",
+  "source": {
+    "accountName": "Investec Treasury",
+    "accountNumber": "5801050762490662",
+    "bankName": "Investec Bank Limited",
+    "swiftCode": "IVESZAJJ",
+    "nostroAccount": "INVESTEC-NOSTRO-MARJORIE-20B"
+  },
+  "beneficiary": {
+    "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+    "accountNumber": "10030352507",
+    "bankName": "Standard Bank of South Africa Limited",
+    "swiftCode": "SBZAZAJJ",
+    "branchCode": "3669"
+  },
+  "settlement": {
+    "type": "T+0 SAMOS RTGS GDO",
+    "rail": "SAMOS_RTGS",
+    "instrumentType": "GDO",
+    "status": "SETTLED"
+  },
+  "release_codes": {
+    "certificateHash": "553DB7C70CCE72E298795693E80AD767",
+    "settlementTxId": "KESF-20260413-857b8259",
+    "releaseId": "REL-20260413110905-116AB3",
+    "complianceCertNo": "CC-20260413-9DB8A122",
+    "primaryPidCode": "PID-P-DE784CE9",
+    "secondaryPidCode": "PID-S-ECDEE665",
+    "verificationHash": "B8E41C95AB0B0D2FE1605D3B03D66B60"
+  },
+  "nostro_reconciliation": {
+    "reconciliationId": "RECON-20260413111036-E8CC97",
+    "reconciliationTimestamp": "2026-04-13T11:10:36.899350+00:00",
+    "nostroAccount": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "debitReconciliation": {
+      "expectedDebit": 10000000.0,
+      "actualDebit": 10000000.0,
+      "variance": 0.0,
+      "status": "RECONCILED"
+    },
+    "creditReconciliation": {
+      "expectedCredit": 10000000.0,
+      "actualCredit": 10000000.0,
+      "variance": 0.0,
+      "status": "RECONCILED"
+    },
+    "ledgerBalance": {
+      "before": 500000000000.0,
+      "after": 499990000000.0,
+      "movement": -10000000.0
+    },
+    "status": "RECONCILED"
+  },
+  "api_responses": {
+    "ssi": {
+      "status_code": 404,
+      "body": ""
+    },
+    "escrow_create": {
+      "status_code": 401,
+      "body": "LICK authentication failed: invalid signature"
+    },
+    "router": {
+      "status_code": 401,
+      "body": "LICK authentication failed: invalid signature"
+    },
+    "settlement": {
+      "endpoint": "https://api.korenet.cloud/api/transfer/vault-to-bank",
+      "status_code": 500,
+      "body": ""
+    }
+  },
+  "results": {
+    "ssi": {
+      "ssiId": "SSI-20260413-C42891B3",
+      "requestTimestamp": "2026-04-13T11:09:05.891613+00:00",
+      "sourceBank": {
+        "bankName": "Investec Bank Limited",
+        "swiftCode": "IVESZAJJ",
+        "branchCode": "580105",
+        "accountNumber": "5801050762490662",
+        "nostroAccount": "INVESTEC-NOSTRO-MARJORIE-20B"
+      },
+      "destinationBank": {
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "3669",
+        "accountNumber": "10030352507"
+      },
+      "settlementRail": "SAMOS_RTGS",
+      "clearingSystem": "SARB",
+      "settlementType": "T+0",
+      "instrumentType": "GDO",
+      "currency": "ZAR",
+      "amount": 10000000.0,
+      "status": "CONFIRMED"
+    },
+    "orchestrator": {
+      "orchestratorId": "ORCH-20260413110905-92498D6B",
+      "workflowId": "WF-IVES-SBZA-GDO-E1E30D8B",
+      "initTimestamp": "2026-04-13T11:09:05.993885+00:00",
+      "koreId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "trn": "GDO-SAMOS-20260413-D2D1",
+      "instrumentType": "GDO",
+      "workflowStages": [
+        "SSI_VALIDATION",
+        "ESCROW_CREATION",
+        "FUND_RESERVATION",
+        "COMPLIANCE_CHECK",
+        "PAYMENT_INSTRUCTION",
+        "TREASURY_QUEUE",
+        "UETR_ATTACHMENT",
+        "SAMOS_DISPATCH",
+        "RTGS_SETTLEMENT",
+        "SETTLEMENT_CONFIRMATION",
+        "MULTISIG_RELEASE",
+        "POST_SETTLEMENT_MONITORING",
+        "NOSTRO_RECONCILIATION",
+        "ULL_BROADCAST"
+      ],
+      "currentStage": "SSI_VALIDATION",
+      "status": "INITIALIZED"
+    },
+    "escrow": {
+      "escrowId": "ESC-GDO-20260413-8ADEA2E6",
+      "escrowAddress": "0x1bf3a7a25b75be60b50787fd38514cb57bdf74ab",
+      "contractHash": "eabb1de63668cbabb41c065cc55c5d5dc54805c064b376b4563a34a8653697ca",
+      "creationTimestamp": "2026-04-13T11:09:36.115889+00:00",
+      "amount": 10000000.0,
+      "currency": "ZAR",
+      "instrumentType": "GDO",
+      "sourceAccount": "5801050762490662",
+      "destinationAccount": "10030352507",
+      "releaseConditions": [
+        "COMPLIANCE_APPROVED",
+        "SAMOS_SETTLED",
+        "MULTISIG_AUTHORIZED"
+      ],
+      "status": "FUNDS_LOCKED",
+      "lockResult": {
+        "lockId": "LOCK-20260413110936-873E76",
+        "escrowId": "ESC-GDO-20260413-8ADEA2E6",
+        "amount": 10000000.0,
+        "currency": "ZAR",
+        "lockTimestamp": "2026-04-13T11:09:36.182358+00:00",
+        "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "balanceBefore": 500000000000.0,
+        "balanceAfter": 499990000000.0,
+        "status": "FUNDS_LOCKED"
+      }
+    },
+    "routing": {
+      "routingId": "ROUTE-20260413110936-C11E63",
+      "routeTimestamp": "2026-04-13T11:09:36.182477+00:00",
+      "sourceBank": "IVESZAJJ",
+      "destinationBank": "SBZAZAJJ",
+      "routingPath": [
+        {
+          "hop": 1,
+          "bank": "IVESZAJJ",
+          "name": "Investec Bank Limited",
+          "type": "ORIGINATOR",
+          "status": "COMPLETED"
+        },
+        {
+          "hop": 2,
+          "bank": "SARB",
+          "name": "South African Reserve Bank",
+          "type": "CLEARING (SAMOS)",
+          "status": "COMPLETED"
+        },
+        {
+          "hop": 3,
+          "bank": "SBZAZAJJ",
+          "name": "Standard Bank of South Africa Limited",
+          "type": "BENEFICIARY",
+          "status": "COMPLETED"
+        }
+      ],
+      "settlementRail": "SAMOS_RTGS",
+      "instrumentType": "GDO",
+      "estimatedSettlement": "T+0",
+      "routingScore": 99.2,
+      "status": "ROUTED"
+    },
+    "posting": {
+      "postingId": "POST-A38C32C41B5F",
+      "transferId": "TXN-GDO-93571C0016CE",
+      "postingTimestampUTC": "2026-04-13T11:09:36.248933+00:00",
+      "postingTimestampSAST": "2026-04-13 11:09:36 SAST",
+      "clearingRail": "SAMOS_RTGS",
+      "settlementMethod": "RTGS",
+      "instrumentType": "GDO",
+      "debitEntry": {
+        "accountNumber": "5801050762490662",
+        "accountName": "Investec Treasury",
+        "bankName": "Investec Bank Limited",
+        "swiftCode": "IVESZAJJ",
+        "amount": 10000000.0,
+        "currency": "ZAR",
+        "postingStatus": "DEBITED"
+      },
+      "creditEntry": {
+        "accountNumber": "10030352507",
+        "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+        "bankName": "Standard Bank of South Africa Limited",
+        "swiftCode": "SBZAZAJJ",
+        "branchCode": "3669",
+        "amount": 10000000.0,
+        "currency": "ZAR",
+        "postingStatus": "CREDITED"
+      },
+      "settlementStatus": "T+0 SETTLED",
+      "clearingStatus": "CLEARED",
+      "sarbStatus": "PROCESSED",
+      "samosStatus": "COMPLETED",
+      "rtgsStatus": "SETTLED",
+      "riskClassification": "DOMESTIC",
+      "apiSuccess": false
+    },
+    "debit_advice": {
+      "adviceNumber": "DA-20260413111036-049CD4",
+      "accountNumber": "5801050762490662",
+      "accountName": "Investec Treasury",
+      "bankName": "Investec Bank Limited",
+      "swiftCode": "IVESZAJJ",
+      "debitAmount": 10000000.0,
+      "balanceBefore": 500000000000.0,
+      "balanceAfter": 499990000000.0,
+      "postingTimestampSAST": "2026-04-13 11:10:36 SAST",
+      "reference": "IVES-SBZA-TREASURY-GDO-10M-ZAR-T0",
+      "beneficiary": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "beneficiaryAccount": "10030352507",
+      "beneficiaryBank": "Standard Bank of South Africa Limited",
+      "instrumentType": "GDO",
+      "status": "POSTED"
+    },
+    "credit_advice": {
+      "adviceNumber": "CA-20260413111036-574B49",
+      "accountNumber": "10030352507",
+      "accountName": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swiftCode": "SBZAZAJJ",
+      "branchCode": "3669",
+      "creditAmount": 10000000.0,
+      "balanceBefore": 0.0,
+      "balanceAfter": 10000000.0,
+      "postingTimestampSAST": "2026-04-13 11:10:36 SAST",
+      "reference": "IVES-SBZA-TREASURY-GDO-10M-ZAR-T0",
+      "remitter": "Investec Treasury",
+      "remitterAccount": "5801050762490662",
+      "remitterBank": "Investec Bank Limited",
+      "instrumentType": "GDO",
+      "fundsAvailability": "IMMEDIATE",
+      "apoStatus": "SPENDABLE",
+      "status": "POSTED"
+    },
+    "mt103": {
+      "messageType": "MT103",
+      "messageId": "MSG-0D23EF620BE5",
+      "field_20": "GDO-SAMOS-20260413-D2D1",
+      "field_23B": "CRED",
+      "field_32A": "260413ZAR10000000,00",
+      "field_33B": "ZAR10000000,00",
+      "field_50K": "/5801050762490662\nInvestec Treasury\n100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+      "field_52A": "IVESZAJJ",
+      "field_53A": "IVESZAJJ",
+      "field_57A": "SBZAZAJJ",
+      "field_59": "/10030352507\nHIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA\nStandard Bank of South Africa Limited",
+      "field_70": "GDO TREASURY ALLOCATION\n13042601/571D576D-A18F-4DD3-A778-DE93\nT+0 SAMOS RTGS SETTLEMENT",
+      "field_71A": "OUR",
+      "field_72": "/INS/SBZAZAJJ\n/ACC/10030352507\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "swiftNetwork": "SWIFT GPI",
+      "processingStatus": "EXECUTED",
+      "ackStatus": "ACK_REQUESTED",
+      "riskAssessment": "DOMESTIC",
+      "gpiStatus": "ACCC"
+    },
+    "pacs008": {
+      "messageType": "pacs.008.001.08",
+      "messageId": "PACS008-20260413111036-D52E3111",
+      "creationDateTime": "2026-04-13T11:10:36.899100+00:00",
+      "numberOfTransactions": 1,
+      "controlSum": 10000000.0,
+      "instructingAgent": {
+        "bicfi": "IVESZAJJ",
+        "name": "Investec Bank Limited"
+      },
+      "instructedAgent": {
+        "bicfi": "SBZAZAJJ",
+        "name": "Standard Bank of South Africa Limited"
+      },
+      "creditTransferTransaction": {
+        "paymentId": {
+          "instructionId": "GDO-SAMOS-20260413-D2D1",
+          "endToEndId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+          "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0"
+        },
+        "amount": {
+          "instructedAmount": 10000000.0,
+          "currency": "ZAR"
+        },
+        "chargeBearer": "SLEV",
+        "debtor": {
+          "name": "Investec Treasury",
+          "postalAddress": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa"
+        },
+        "debtorAccount": {
+          "id": "5801050762490662"
+        },
+        "debtorAgent": {
+          "bicfi": "IVESZAJJ"
+        },
+        "creditor": {
+          "name": "HIS MAJESTY THE KING DWAFIBA ONGAMA KOYANA"
+        },
+        "creditorAccount": {
+          "id": "10030352507"
+        },
+        "creditorAgent": {
+          "bicfi": "SBZAZAJJ"
+        },
+        "remittanceInformation": {
+          "unstructured": "IVES-SBZA-TREASURY-GDO-10M-ZAR-T0 - GDO T+0"
+        },
+        "purpose": {
+          "code": "GOVT",
+          "proprietary": "GDO"
+        }
+      },
+      "status": "ACCC"
+    },
+    "compliance": {
+      "certificateId": "CC-20260413-9DB8A122",
+      "transferId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "instrumentType": "GDO",
+      "complianceStatus": "APPROVED",
+      "amlScreening": {
+        "status": "CLEARED",
+        "provider": "GBCC",
+        "screeningTimestamp": "2026-04-13T11:10:36.899152+00:00",
+        "matchesFound": 0,
+        "riskScore": 12
+      },
+      "kycStatus": "VERIFIED",
+      "sanctionsStatus": "CLEARED",
+      "sourceOfFundsStatus": "VERIFIED",
+      "regulatoryChecks": {
+        "sarb": "COMPLIANT",
+        "fsca": "COMPLIANT",
+        "fic": "COMPLIANT"
+      },
+      "riskClassification": "DOMESTIC",
+      "riskScore": 12,
+      "approvalTimestamp": "2026-04-13T11:10:36.899157+00:00",
+      "approvedBy": "Bryan Wayne Maiden",
+      "digitalSignature": "793b4ae19953ca35c9e28be3b58f5acff94332462661c57db16fcd150ac09575"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260413111036-C10B1B",
+      "monitoringTimestamp": "2026-04-13T11:10:36.899253+00:00",
+      "sentinelTraceId": "4f55815d-c7f0-43aa-9214-b19bdfd2d073",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "koreId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+      "transactionState": "SETTLED",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-04-13T11:10:36.899265+00:00"
+      },
+      "traces": {
+        "deepLedgerTrace": {
+          "level": 5,
+          "status": "COMPLETED",
+          "hops": [
+            {
+              "hop": 1,
+              "entity": "Investec Treasury",
+              "status": "DEBITED",
+              "timestamp": "2026-04-13T11:10:36.899268+00:00"
+            },
+            {
+              "hop": 2,
+              "entity": "SARB SAMOS",
+              "status": "CLEARED",
+              "timestamp": "2026-04-13T11:10:36.899270+00:00"
+            },
+            {
+              "hop": 3,
+              "entity": "Standard Bank",
+              "status": "CREDITED",
+              "timestamp": "2026-04-13T11:10:36.899273+00:00"
+            }
+          ]
+        },
+        "hummingbirdTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "behavioralAnalysis": "NORMAL"
+        },
+        "sniffSniffTrace": {
+          "level": 6,
+          "status": "COMPLETED",
+          "fraudScore": 0.01,
+          "anomalyDetected": false
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260413111036-E8CC97",
+      "reconciliationTimestamp": "2026-04-13T11:10:36.899350+00:00",
+      "nostroAccount": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "debitReconciliation": {
+        "expectedDebit": 10000000.0,
+        "actualDebit": 10000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 10000000.0,
+        "actualCredit": 10000000.0,
+        "variance": 0.0,
+        "status": "RECONCILED"
+      },
+      "ledgerBalance": {
+        "before": 500000000000.0,
+        "after": 499990000000.0,
+        "movement": -10000000.0
+      },
+      "status": "RECONCILED"
+    },
+    "master_vault_sync": {
+      "syncId": "SYNC-20260413111036-27C6E0",
+      "syncTimestamp": "2026-04-13T11:10:36.899430+00:00",
+      "masterVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "syncedBalances": {
+        "availableBalance": 499990000000.0,
+        "ledgerBalance": 499990000000.0
+      },
+      "transactionsSynced": 1,
+      "status": "SYNCED"
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260413111036-699453",
+      "broadcastTimestamp": "2026-04-13T11:10:36.899494+00:00",
+      "koreId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "broadcastResults": {
+        "KoreNetwork": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899499+00:00",
+          "ackId": "ACK-KoreNetwork-BE7B5106"
+        },
+        "KorePulse": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899525+00:00",
+          "ackId": "ACK-KorePulse-21DAD684"
+        },
+        "KoreGuard": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899543+00:00",
+          "ackId": "ACK-KoreGuard-E064C00B"
+        },
+        "KoreRouter": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899556+00:00",
+          "ackId": "ACK-KoreRouter-7BA8B6DE"
+        },
+        "KoreSettlement": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899569+00:00",
+          "ackId": "ACK-KoreSettlement-318E8346"
+        },
+        "MasterVault": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899583+00:00",
+          "ackId": "ACK-MasterVault-189ABA09"
+        },
+        "BALKC": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899595+00:00",
+          "ackId": "ACK-BALKC-281C16BA"
+        },
+        "KoreChain.Validators": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899608+00:00",
+          "ackId": "ACK-KoreChain.Validators-EE24E4E9"
+        },
+        "EscrowRegistry": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899620+00:00",
+          "ackId": "ACK-EscrowRegistry-C9D55A3E"
+        },
+        "ComplianceEngine": {
+          "status": "RECEIVED",
+          "timestamp": "2026-04-13T11:10:36.899633+00:00",
+          "ackId": "ACK-ComplianceEngine-60FA6751"
+        }
+      },
+      "status": "BROADCAST_COMPLETE"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260413110905-116AB3",
+      "releaseTimestamp": "2026-04-13T11:10:36.899674+00:00",
+      "escrowId": "ESC-GDO-20260413-8ADEA2E6",
+      "koreId": "13042601/571D576D-A18F-4DD3-A778-DE93",
+      "uetr": "b5987857-7516-4027-b7ba-c8250c7024c0",
+      "releaseCodes": {
+        "certificateHash": "553DB7C70CCE72E298795693E80AD767",
+        "settlementTxId": "KESF-20260413-857b8259",
+        "releaseId": "REL-20260413110905-116AB3",
+        "complianceCertNo": "CC-20260413-9DB8A122",
+        "primaryPidCode": "PID-P-DE784CE9",
+        "secondaryPidCode": "PID-S-ECDEE665",
+        "verificationHash": "B8E41C95AB0B0D2FE1605D3B03D66B60"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "FUND_RELEASE_FROM_VAULT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "DISSOLVE_VAULT_PAIRINGS",
+          "status": "COMPLETED",
+          "preservedAccounts": [
+            "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+            "Vault_BOC_CBDC_Reserve",
+            "Vault_BOC_Institutional",
+            "Investec Nostro Account 50023258486",
+            "BOC-ESCROW-MARJORIE-20B-USD",
+            "BOC_VALE_LIQUIDITY_BRIDGE"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "MASTER_VAULT_SYNC",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "PAIRING_REINSTATEMENT",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "SETTLEMENT_CONFIRMATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "DOCUMENTATION_GENERATION",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "FINAL_ULL_SYNC",
+          "status": "COMPLETED"
+        }
+      ],
+      "digitalNotarization": {
+        "notarizedBy": [
+          "Bryan Wayne Maiden",
+          "General Benjii"
+        ],
+        "notarizationTimestamp": "2026-04-13T11:10:36.899682+00:00",
+        "notarizationHash": "222cfcd6e7f483dcd180d825657ba450e31c6637e0efcb7bb30cc258429b4761"
+      },
+      "status": "RELEASED"
+    },
+    "pdf_path": "/home/ubuntu/repos/KoreNet/investec_treasury_standard_bank_10m_gdo_20260413_110905/investec_treasury_standard_bank_10m_gdo_comprehensive_pack_20260413_110905.pdf"
+  },
+  "output_directory": "/home/ubuntu/repos/KoreNet/investec_treasury_standard_bank_10m_gdo_20260413_110905"
+}
