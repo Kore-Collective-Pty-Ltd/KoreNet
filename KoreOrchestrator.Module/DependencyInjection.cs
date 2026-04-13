@@ -8,6 +8,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
     {
+        services.AddHttpClient("MetricsClient");
+        services.AddSingleton<IMonitoringService, MonitoringService>();
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
         
         services.AddSingleton<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
