@@ -393,20 +393,30 @@ class QuantumHandshakeEngine:
 
     def rekey_channel(self, node_a: str, node_b: str) -> HandshakeResult:
         """Re-key an existing quantum channel with fresh key material."""
-        channel_key = f"{node_a}:{node_b}"
-        channel = self._channels.get(channel_key)
-        if not channel:
-            channel_key = f"{node_b}:{node_a}"
-            channel = self._channels.get(channel_key)
+        # Look up existing channel — may be stored in either key direction.
+        old_channel_key: Optional[str] = None
+        channel = self._channels.get(f"{node_a}:{node_b}")
+        if channel:
+            old_channel_key = f"{node_a}:{node_b}"
+        else:
+            channel = self._channels.get(f"{node_b}:{node_a}")
+            if channel:
+                old_channel_key = f"{node_b}:{node_a}"
+
+        prev_rekey_count = channel.rekey_count if channel else 0
 
         result = self.handshake(node_a, node_b)
         if result.status == QHStatus.VERIFIED:
-            # Fetch the NEW channel created by handshake() — the local
-            # ``channel`` variable captured above is stale after re-keying.
-            new_channel = self._channels.get(channel_key)
+            # handshake() always stores under f"{node_a}:{node_b}".
+            new_channel_key = f"{node_a}:{node_b}"
+            new_channel = self._channels.get(new_channel_key)
             if new_channel:
-                new_channel.rekey_count += (channel.rekey_count + 1) if channel else 1
+                new_channel.rekey_count = prev_rekey_count + 1
                 new_channel.last_rekey = _utcnow()
+            # Remove the old reversed-key entry AFTER the new channel is
+            # confirmed, so we never lose a channel on handshake failure.
+            if old_channel_key and old_channel_key != new_channel_key:
+                self._channels.pop(old_channel_key, None)
 
         return result
 
