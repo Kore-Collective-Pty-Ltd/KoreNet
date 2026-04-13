@@ -653,11 +653,12 @@ def main():
     print(f"   Payment Rail: {payment_instruction['payment_rail']}")
     print()
 
-    lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
-    if lick_key == "demo-key-for-development-only":
-        print("⚠️  Using demo LICK key (production key not found in environment)")
-    else:
-        print(f"✅ LICK key loaded: {lick_key[:10]}...")
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
+    print(f"LICK key loaded: {lick_key[:10]}...")
     print()
 
     print("📨 Step 1: Generating MT199 Nudge Message (Domestic RTGS)...")
