@@ -6,7 +6,7 @@ Uses superadmin JWT token for authentication.
 
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -32,8 +32,8 @@ def generate_superadmin_token(secret):
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
     }
 
     token = jwt.encode(payload, secret, algorithm="HS256")
@@ -111,7 +111,8 @@ def register_bank_account_via_api():
                 print(f"✅ Pairing ID: {pairing_id}")
 
                 save_result = {
-                    "registration_timestamp": datetime.utcnow().isoformat() + "Z",
+                    "registration_timestamp": datetime.now(timezone.utc).isoformat()
+                    + "Z",
                     "registration_method": "REST API",
                     "vault_id": vault_id,
                     "bank_name": bank_name,

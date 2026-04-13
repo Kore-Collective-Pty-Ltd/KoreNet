@@ -11,6 +11,8 @@ import os
 import subprocess
 import sys
 import time
+||||||| parent of 5c33f284f4 (fix: replace deprecated datetime.utcnow() with datetime.now(timezone.utc) across 22 PR-changed files)
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from typing import Dict, List
@@ -264,7 +266,7 @@ def main():
     """Execute complete global workflow"""
     print(f"\n{'#'*80}")
     print("KORENET COMPLETE GLOBAL WORKFLOWS EXECUTION")
-    print(f"Started: {datetime.utcnow().isoformat()}")
+    print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print(f"API: {API_BASE}")
     print(f"{'#'*80}")
 
@@ -277,7 +279,7 @@ def main():
     card_results = execute_global_card_operations(lick_secret)
 
     report = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "payments": payment_results,
         "global_release": release_results,
         "global_resync": resync_result,
