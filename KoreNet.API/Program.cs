@@ -1674,12 +1674,12 @@ builder.Services.AddScoped(provider =>
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
+builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
+// Production: operation guard
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] 
         ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured."); 
-builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
-// Production: operation guard
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
