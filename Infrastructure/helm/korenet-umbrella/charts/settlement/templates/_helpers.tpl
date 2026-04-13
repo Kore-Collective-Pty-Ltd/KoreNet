@@ -1,11 +1,49 @@
+{{/*
+Expand the name of the chart.
+*/}}
 {{- define "settlement.name" -}}
-settlement
-{{- end -}}
+{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- end }}
 
+{{/*
+Create a default fully qualified app name.
+*/}}
 {{- define "settlement.fullname" -}}
-{{ printf "%s-%s" .Release.Name "settlement" | trunc 63 | trimSuffix "-" }}
-{{- end -}}
+{{- if .Values.fullnameOverride }}
+{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- $name := default .Chart.Name .Values.nameOverride }}
+{{- if contains $name .Release.Name }}
+{{- .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+{{- end }}
 
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
 {{- define "settlement.chart" -}}
-{{ .Chart.Name }}-{{ .Chart.Version }}
-{{- end -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
+{{- define "settlement.labels" -}}
+helm.sh/chart: {{ include "settlement.chart" . }}
+{{ include "settlement.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/*
+Selector labels
+*/}}
+{{- define "settlement.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "settlement.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
