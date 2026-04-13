@@ -83,7 +83,9 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_key:
             logger.error("JWT_SECRET not found — cannot generate LICK signature")
-            raise RuntimeError("JWT_SECRET environment variable required for LICK signature generation")
+            raise RuntimeError(
+                "JWT_SECRET environment variable required for LICK signature generation"
+            )
 
         message = f"{json.dumps(data)}{self.lick_timestamp}"
         signature = hmac.new(
