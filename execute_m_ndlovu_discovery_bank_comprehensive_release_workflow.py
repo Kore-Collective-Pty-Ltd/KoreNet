@@ -34,9 +34,7 @@ class DiscoveryBankMNdlovu2_5MReleaseWorkflow:
         self.amount = 2500000.00
         self.currency = "ZAR"
         self.beneficiary_name = "M NDLOVU"
-        self.beneficiary_account = (
-            "1234567890"  
-        )
+        self.beneficiary_account = "1234567890"
         self.bank_name = "Discovery Bank"
         self.branch_code = "470010"  # Discovery Bank main branch code
         self.swift_code = "DISCZA22"

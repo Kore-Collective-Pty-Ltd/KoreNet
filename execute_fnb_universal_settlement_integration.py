@@ -602,9 +602,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             token_data = {
                 "grant_type": "client_credentials",
                 "client_id": os.getenv("FNB_CLIENT_ID", ""),
-                "client_secret": os.getenv(
-                    "FNB_CLIENT_SECRET", ""
-                ),
+                "client_secret": os.getenv("FNB_CLIENT_SECRET", ""),
                 "scope": "internal_transfer",
             }
 
@@ -618,7 +616,9 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
                 return response.json().get("access_token")
             else:
                 logger.error(f"OAuth token request failed: HTTP {response.status_code}")
-                raise RuntimeError(f"OAuth token request failed: HTTP {response.status_code}")
+                raise RuntimeError(
+                    f"OAuth token request failed: HTTP {response.status_code}"
+                )
 
         except Exception as e:
             logger.error(f"OAuth token generation failed: {e}")
