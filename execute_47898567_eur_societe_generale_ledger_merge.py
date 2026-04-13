@@ -24,7 +24,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
 KORENET_API_BASE = "https://api.korenet.cloud"
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 SENTINEL_ENDPOINT = "sentinel.korenet.cloud:443"
 
 AMOUNT = 47898567.00

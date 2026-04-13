@@ -22,7 +22,7 @@
 - **VIP Certificate**: Azure Key Vault Premium certificate `wildcardvipcert` for *.korenet.vip
 - **Auto-renewal**: Managed by Azure Key Vault
 - **TLS secret**: `wildcardcloudcert` (synced from Azure Key Vault via CSI driver)
-- **Note**: `*.korenet.com` domains (database-service) still use cert-manager with `database-service-tls`
+- **Note**: `*.korenet.cloud` domains (database-service) still use cert-manager with `database-service-tls`
 
 ## Deployment Steps
 
@@ -63,7 +63,7 @@ kubectl delete ingress korenet-korenet-api -n korenet --ignore-not-found=true
 # Delete old certificate secrets (optional)
 kubectl delete secret korenet-api-tls -n korenet --ignore-not-found=true
 kubectl delete secret api-korenet-cloud-tls -n korenet --ignore-not-found=true
-# NOTE: database-service-tls is still used for *.korenet.com domains — do NOT delete
+# NOTE: database-service-tls is still used for *.korenet.cloud domains — do NOT delete
 ```
 
 ### Step 4: Apply Fixed Configuration

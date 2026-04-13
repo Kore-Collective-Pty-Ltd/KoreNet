@@ -28,7 +28,7 @@ def poll_status(transfer_id: str):
     method = "GetTransferStatus"
     endpoints = [
         ("fabric.korenet.cloud:443", []),
-        ("fabric.korenet.com:443", []),
+        ("fabric.korenet.cloud:443", []),
         ("4.236.240.87:80", ["-plaintext"]),
     ]
     snapshots = []

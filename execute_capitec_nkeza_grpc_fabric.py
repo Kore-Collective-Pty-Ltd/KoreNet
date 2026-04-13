@@ -100,7 +100,7 @@ def execute_fabric_payment(amount: float, description: str):
     signature = generate_lick_signature(body_json, timestamp)
 
     # Prepare grpcurl command
-    grpc_endpoint = "fabric.korenet.com:443"
+    grpc_endpoint = "fabric.korenet.cloud:443"
     service = "fabric.payments.v1.Payments"
     method = "ExecuteZarPayment"
 

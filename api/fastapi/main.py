@@ -84,7 +84,7 @@ security = HTTPBearer()
 # Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_origins=["https://korenet.cloud", "https://*.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     allow_headers=["*"],
@@ -92,7 +92,7 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "*"],
+    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.cloud", "*.korenet.cloud", "localhost", "127.0.0.1", "*"],
 )
 
 

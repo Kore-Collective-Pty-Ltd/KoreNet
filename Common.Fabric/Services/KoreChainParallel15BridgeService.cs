@@ -69,7 +69,7 @@ namespace Common.Fabric.Services
             new("FANTOM", "FTM", 250, "https://rpc.ftm.tools", true),
             new("CRONOS", "CRO", 25, "https://evm.cronos.org", true),
             new("NEAR", "NEAR", 0, "https://rpc.mainnet.near.org", true),
-            new("KORECHAIN", "KORE", 7777, "https://rpc.korechain.io", true)
+            new("KORECHAIN", "KORE", 7777, "https://rpc.korenet.cloud", true)
         };
 
         // 15 Bridge Protocols

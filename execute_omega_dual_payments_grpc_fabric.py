@@ -27,7 +27,7 @@ from payments_pb2_grpc import PaymentsStub
 
 # Configuration - Multiple endpoints to try
 FABRIC_ENDPOINTS = [
-    "fabric.korenet.com:443",
+    "fabric.korenet.cloud:443",
     "fabric.korenet.cloud:443",
 ]
 
