@@ -113,16 +113,10 @@ istio:
     host: umbrella.korenet.cloud
 
 # -----------------------------------------------------------------
-# Cluster: akskoreneet  |  Region: eastus  |  Single-cluster setup
-# Static IPs locked to MC_korenetprod_akskoreneet_eastus
+# ingress-nginx moved to regional values files (values-eastus.yaml,
+# values-southafricanorth.yaml) to avoid eastus-specific LB IP and
+# resource group annotation bleeding into other clusters.
 # -----------------------------------------------------------------
-
-ingress-nginx:
-  controller:
-    service:
-      loadBalancerIP: "172.191.98.135"
-      annotations:
-        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
 
 global:
   environment: "production"
