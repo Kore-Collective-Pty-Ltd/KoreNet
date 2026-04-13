@@ -724,6 +724,7 @@ from korenet_infrastructure.services.africa_bank_africa_bank_african_development
 from korenet_infrastructure.services.africa_bank_africa_bank_afreximbank import AfricaBankAfreximbank
 from korenet_infrastructure.services.africa_bank_africa_bank_papss_operator import AfricaBankPAPSSOperator
 from korenet_infrastructure.services.autonomous_orchestrator import AutonomousOrchestrator, PaymentInstruction
+from korenet_infrastructure.api.engines_router import router as engines_router
 
 def create_app(
     paypack_output_dir: str = "paypack_output",
@@ -819,6 +820,9 @@ def create_app(
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
+
+    # ── Sovereign Engines Router ─────────────────────────────────
+    app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
