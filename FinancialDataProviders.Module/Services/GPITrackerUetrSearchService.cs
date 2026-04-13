@@ -1,0 +1,208 @@
+using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using KoreNet.Messaging.Abstractions;
+using KoreNet.Messaging.Models;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+using System.Net.Http.Json;
+
+namespace FinancialDataProviders.Module.Services;
+
+/// <summary>
+/// PRODUCTION SWIFT GPI Tracker for payment tracking and visibility UETR Search Service
+/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL)
+/// </summary>
+public class GPITrackerUetrSearchService : IGPITrackerUetrSearchService
+{
+    private readonly ILogger<GPITrackerUetrSearchService> _logger;
+    private readonly IAuditTrail _auditTrail;
+    private readonly IStructuredLogger _structuredLogger;
+    private readonly IEventPublisher _eventPublisher;
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public GPITrackerUetrSearchService(
+        ILogger<GPITrackerUetrSearchService> logger,
+        IAuditTrail auditTrail,
+        IStructuredLogger structuredLogger,
+        IEventPublisher eventPublisher,
+        IHttpClientFactory httpClientFactory)
+    {
+        _logger = logger;
+        _auditTrail = auditTrail;
+        _structuredLogger = structuredLogger;
+        _eventPublisher = eventPublisher;
+        _httpClientFactory = httpClientFactory;
+    }
+
+    public async Task<GPITrackerUetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("GPITracker SearchByUetr: searching for UETR {Uetr}", uetr);
+
+        // Publish search event to EventBus
+        var searchEvent = new UetrSearchEvent
+        {
+            Uetr = uetr,
+            SearchSource = "GPITracker",
+            SearchStatus = "Initiated",
+            TransactionStoreQueried = true,
+            GraphApiQueried = true,
+            CorrelationId = Guid.NewGuid().ToString(),
+            Source = "GPITracker"
+        };
+        await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
+
+        // Query transaction store via Fabric (Azure PostgreSQL)
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+
+        string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
+        string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
+        decimal? amount = null;
+        string? providerReference = null, providerStatus = null;
+        var providerData = new Dictionary<string, object>();
+
+        try
+        {
+            await using var conn = new NpgsqlConnection(connectionString);
+            await conn.OpenAsync(cancellationToken);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
+                                       beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
+                                FROM transactions
+                                WHERE uetr = @uetr
+                                  AND core_status IN ('POSTED','SETTLED')
+                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
+                                LIMIT 1";
+            cmd.Parameters.AddWithValue("uetr", uetr);
+            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                koreId = reader.IsDBNull(0) ? null : reader.GetString(0);
+                coreStatus = reader.IsDBNull(1) ? null : reader.GetString(1);
+                koreStatus = reader.IsDBNull(2) ? null : reader.GetString(2);
+                amount = reader.IsDBNull(3) ? null : reader.GetDecimal(3);
+                currency = reader.IsDBNull(4) ? null : reader.GetString(4);
+                beneficiaryName = reader.IsDBNull(5) ? null : reader.GetString(5);
+                beneficiaryAccount = reader.IsDBNull(6) ? null : reader.GetString(6);
+                senderBic = reader.IsDBNull(7) ? null : reader.GetString(7);
+                beneficiaryBic = reader.IsDBNull(8) ? null : reader.GetString(8);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GPITracker SearchByUetr: transaction store query failed for UETR {Uetr}", uetr);
+            providerData["transactionStoreError"] = ex.Message;
+        }
+
+        // Query GPITracker provider API
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var providerEndpoint = Environment.GetEnvironmentVariable("GPITRACKER_API_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/providers/gpitracker";
+            var response = await client.GetAsync($"{providerEndpoint}/search/uetr/{uetr}", cancellationToken);
+            if (response.IsSuccessStatusCode)
+            {
+                var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: cancellationToken);
+                if (data != null)
+                {
+                    providerReference = data.TryGetValue("reference", out var refVal) ? refVal?.ToString() : null;
+                    providerStatus = data.TryGetValue("status", out var statusVal) ? statusVal?.ToString() : null;
+                    foreach (var kvp in data)
+                        providerData[$"provider_{kvp.Key}"] = kvp.Value ?? "";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GPITracker SearchByUetr: provider API query failed for UETR {Uetr}", uetr);
+            providerData["providerApiError"] = ex.Message;
+        }
+
+        // Query Graph API
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var graphApiEndpoint = Environment.GetEnvironmentVariable("KORS_GRAPH_API_ENDPOINT")
+                ?? "https://api.korenet.cloud/api/v1/graph";
+            var graphResponse = await client.GetAsync($"{graphApiEndpoint}/correlations/uetr/{uetr}", cancellationToken);
+            if (graphResponse.IsSuccessStatusCode)
+            {
+                var graphData = await graphResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: cancellationToken);
+                if (graphData != null)
+                    foreach (var kvp in graphData)
+                        providerData[$"graph_{kvp.Key}"] = kvp.Value ?? "";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "GPITracker SearchByUetr: Graph API query failed for UETR {Uetr}", uetr);
+        }
+
+        var success = koreId != null;
+
+        // Publish result event
+        var resultEvent = new UetrSearchResultEvent
+        {
+            Uetr = uetr,
+            ResultSource = "GPITracker",
+            MatchCount = success ? 1 : 0,
+            CoreStatus = coreStatus,
+            KoreStatus = koreStatus,
+            Amount = amount,
+            Currency = currency,
+            BeneficiaryName = beneficiaryName,
+            BeneficiaryAccount = beneficiaryAccount,
+            CorrelationId = searchEvent.CorrelationId,
+            Source = "GPITracker"
+        };
+        await _eventPublisher.PublishAsync(resultEvent, cancellationToken);
+
+        await _auditTrail.LogAsync(new AuditEntry
+        {
+            Action = "SearchByUetr",
+            Entity = "Transaction",
+            EntityId = uetr,
+            Details = $"GPITracker UETR search: success={success}, koreId={koreId}",
+            Timestamp = DateTime.UtcNow
+        });
+
+        return new GPITrackerUetrSearchResult(
+            success, uetr, koreId, coreStatus, koreStatus, amount, currency,
+            beneficiaryName, beneficiaryAccount, senderBic, beneficiaryBic,
+            "GPITracker", DateTime.UtcNow, providerReference, providerStatus, providerData
+        );
+    }
+
+    public async Task<GPITrackerUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
+    {
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+
+        try
+        {
+            await using var conn = new NpgsqlConnection(connectionString);
+            await conn.OpenAsync(cancellationToken);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
+            cmd.Parameters.AddWithValue("koreId", koreId);
+            var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
+            if (!string.IsNullOrEmpty(uetr))
+                return await SearchByUetrAsync(uetr, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GPITracker SearchByKoreId: query failed for KoreId {KoreId}", koreId);
+        }
+
+        return new GPITrackerUetrSearchResult(false, "", koreId, null, null, null, null, null, null, null, null, "GPITracker", DateTime.UtcNow, null, null, new Dictionary<string, object>());
+    }
+
+    public async Task<IEnumerable<GPITrackerUetrSearchResult>> BatchSearchByUetrAsync(IEnumerable<string> uetrs, CancellationToken cancellationToken = default)
+    {
+        var results = new List<GPITrackerUetrSearchResult>();
+        foreach (var uetr in uetrs)
+            results.Add(await SearchByUetrAsync(uetr, cancellationToken));
+        return results;
+    }
+}

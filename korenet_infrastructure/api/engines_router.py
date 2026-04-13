@@ -284,3 +284,8 @@ async def engines_dashboard() -> Dict[str, Any]:
         "redundancy": _redundancy.get_dashboard(),
         "sovereign": _orchestrator.get_dashboard(),
     }
+
+from korenet_infrastructure.api.uetr_search_router import uetr_search_router
+
+# Wire UETR search router into engines router
+engines_router.include_router(uetr_search_router)
