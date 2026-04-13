@@ -763,9 +763,6 @@ def create_app(
         allow_headers=["*"],
     )
 
-
-    # ── Sovereign Engines Router ─────────────────────────────────
-    app.include_router(engines_router)
     # ── Shared services ──────────────────────────────────────────
     bic_validator = BICValidator()
     rail_dispatcher: Optional[RailDispatcher] = None
@@ -823,6 +820,9 @@ def create_app(
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
+
+    # ── Sovereign Engines Router ─────────────────────────────────
+    app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # Feature 9: Transaction repair engine
     from ..services.transaction_repair import TransactionRepairEngine
