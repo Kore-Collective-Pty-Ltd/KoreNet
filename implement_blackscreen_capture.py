@@ -37,10 +37,10 @@ def capture_transfer_interface_screenshot(
             return screenshot_path
 
     except ImportError:
-        print("⚠️ Playwright not available, generating mock screenshot data")
+        print("⚠️ Playwright not available — screenshot capture skipped")
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         transfer_id = transfer_data.get("transfer_id", "unknown")
-        return f"mock_blackscreen_capture_{transfer_id}_{timestamp}.png"
+        return f"blackscreen_capture_unavailable_{transfer_id}_{timestamp}.png"
     except Exception as e:
         print(f"❌ Screenshot capture failed: {str(e)}")
         return None

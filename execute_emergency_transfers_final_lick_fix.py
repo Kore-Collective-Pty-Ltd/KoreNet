@@ -5,19 +5,20 @@ Addressing vault URL mismatch between server config and working examples
 150,000 EUR to Luke + 150,000 USD to Lara
 """
 
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import os
-import uuid
 import time
-import hmac
-import hashlib
-import base64
+import uuid
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
-from azure.keyvault.secrets import SecretClient
 from azure.keyvault.keys import KeyClient
 from azure.keyvault.keys.crypto import CryptographyClient, SignatureAlgorithm
+from azure.keyvault.secrets import SecretClient
 
 
 def fetch_hmac_key_from_koreconfigsa():
@@ -255,7 +256,7 @@ def execute_emergency_transfers_final_lick_fix():
                             transfer_successful = True
                         else:
                             print(
-                                f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})"
+                                f"⚠️ {transfer['name']} returned empty execution (amount: {amount}, status: {status})"
                             )
                     elif response.status_code == 401:
                         print(

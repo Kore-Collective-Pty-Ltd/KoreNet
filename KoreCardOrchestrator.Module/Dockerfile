@@ -13,6 +13,7 @@ COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
 COPY ["KoreVirtualCardManager.Module/KoreVirtualCardManager.Module.csproj", "KoreVirtualCardManager.Module/"]
 COPY ["CardCorrespondence.Module/CardCorrespondence.Module.csproj", "CardCorrespondence.Module/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 RUN dotnet restore "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj"
 

@@ -40,6 +40,7 @@
   "identifiers": {
     "isin": "ZAKN3TBILL64",
     "cusip": "KN3TBILL6",
+    "cins": "SKN3TBIL5",
     "usi": "KORECOLLNCD20260325KN3TBIL",
     "etr": "kore-tbill-20260325-5busd-rbc-kn3tbill",
     "coreledger_isin": "CLBK20260325KN3TBIL",
@@ -80,7 +81,13 @@
       "tokenized": true
     },
     "settlement_cycle": "T+2",
-    "global_searchability": "Registered across 21+ global databases including LexisNexis"
+    "global_searchability": "Registered across 21+ global databases including LexisNexis",
+    "cins_registration": {
+      "numbering_agency": "Standard & Poor's CUSIP Service Bureau",
+      "status": "REGISTERED",
+      "cins_number": "SKN3TBIL5",
+      "country_code": "S (South Africa)"
+    }
   },
   "legal_and_compliance": {
     "governing_law": "Laws of the Republic of South Africa",

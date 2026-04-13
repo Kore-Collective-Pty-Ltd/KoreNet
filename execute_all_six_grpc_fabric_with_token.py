@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute all 6 SWIFT transfers via gRPC Fabric with LICK authentication
-Direct gRPC connection to fabric.korenet.com:443
+Direct gRPC connection to fabric.korenet.cloud:443
 """
 
 import os
@@ -101,9 +101,9 @@ def execute_wise_gbp_transfer(transfer_name, transfer_data):
     )
 
     try:
-        print(f"  Connecting to fabric.korenet.com:443 via gRPC...")
+        print(f"  Connecting to fabric.korenet.cloud:443 via gRPC...")
         credentials = grpc.ssl_channel_credentials()
-        channel = grpc.secure_channel("fabric.korenet.com:443", credentials)
+        channel = grpc.secure_channel("fabric.korenet.cloud:443", credentials)
 
         stub = payments_pb2_grpc.PaymentsStub(channel)
 
@@ -160,7 +160,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 TRANSFERS VIA gRPC FABRIC")
     print("=" * 80)
-    print(f"Endpoint: fabric.korenet.com:443")
+    print(f"Endpoint: fabric.korenet.cloud:443")
     print(f"Protocol: gRPC with TLS")
     print(f"Authentication: LICK HMAC-SHA256 + Bearer JWT")
 
