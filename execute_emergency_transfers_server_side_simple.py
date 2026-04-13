@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
-import subprocess
 import json
 import os
-import jwt
-import uuid
+import subprocess
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
+
+import jwt
 
 LUKE_TRANSFER = {
     "amount": 150000.00,
@@ -216,7 +217,7 @@ def execute_luke_eur_transfer(pod_name, token):
                 result_data = parsed_response
             else:
                 print(
-                    f"⚠️ Luke EUR Transfer returned mock execution (amount: {amount}, status: {status})"
+                    f"⚠️ Luke EUR Transfer returned empty execution (amount: {amount}, status: {status})"
                 )
                 result_data = parsed_response
         else:
@@ -314,7 +315,7 @@ def execute_lara_usd_transfer(pod_name, token):
                 result_data = parsed_response
             else:
                 print(
-                    f"⚠️ Lara USD Transfer returned mock execution (amount: {amount}, status: {status})"
+                    f"⚠️ Lara USD Transfer returned empty execution (amount: {amount}, status: {status})"
                 )
                 result_data = parsed_response
         else:

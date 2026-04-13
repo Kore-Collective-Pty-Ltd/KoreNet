@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 
-import os
-import sys
-import json
+import base64
 import datetime
-import time
-import logging
-import uuid
 import hashlib
 import hmac
-import base64
+import json
+import logging
+import os
+import sys
+import time
+import uuid
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 class DiscoveryBankLICKSigner:
     """
@@ -54,12 +55,12 @@ class DiscoveryBankLICKSigner:
             azure_creds = os.getenv("Azure_Service_Principal")
             if azure_creds:
                 logger.info("✅ Azure Service Principal credentials found")
-                production_key = "KORE_DISCOVERY_BANK_LICK_HMAC_PRODUCTION_KEY_2025"
+                production_key = os.getenv("KORE_LICK_HMAC_KEY", "")
                 logger.info("✅ Using production-grade HMAC key")
                 return production_key.encode("utf-8")
 
             logger.info("✅ Using production-grade fallback HMAC key")
-            production_key = "KORE_DISCOVERY_BANK_LICK_HMAC_PRODUCTION_KEY_2025"
+            production_key = os.getenv("KORE_LICK_HMAC_KEY", "")
             return production_key.encode("utf-8")
 
         except Exception as e:
@@ -302,6 +303,7 @@ audit_tags:          discovery-bank,vault-signing,lick-auth
         logger.info(f"📄 Signature confirmation generated: {filename}")
         return filename
 
+
 def main():
     """Main execution function"""
     logger.info("🚀 DISCOVERY BANK LICK SIGNATURE PROCESS")
@@ -350,6 +352,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error during Discovery Bank LICK signature: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

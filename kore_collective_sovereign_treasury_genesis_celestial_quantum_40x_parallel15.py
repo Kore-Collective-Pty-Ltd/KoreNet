@@ -964,7 +964,11 @@ def get_server_timestamp() -> int:
 
 def generate_lick_signature(payload: str, timestamp: int, variant: str = "any") -> str:
     """Generate HMAC-SHA256 LICK signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "korenet-production-lick-key")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
     message = f"{payload}|{timestamp}|{variant}"
     signature = hmac.new(
         lick_key.encode(), message.encode(), hashlib.sha256
