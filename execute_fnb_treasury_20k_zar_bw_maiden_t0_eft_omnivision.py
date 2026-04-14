@@ -455,22 +455,10 @@ class FNBTreasury20KBWMaidenExecutor:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        if JWT_AVAILABLE:
-            try:
-                fallback_secret = hashlib.sha256(
-                    f"KORE-JWT-{self.session_id}".encode()
-                ).hexdigest()
-                payload = {
-                    "sub": "superadmin@korenet.cloud",
-                    "roles": "superadmin,forced_all:execute,global:execute",
-                    "iat": int(time.time()),
-                    "exp": int(time.time()) + 86400,
-                }
-                return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-            except Exception:
-                pass
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation."
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
+            "No fallback JWT generation allowed in production."
         )
 
     def generate_kore_id(self) -> str:

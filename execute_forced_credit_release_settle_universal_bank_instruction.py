@@ -309,24 +309,11 @@ class ForcedCreditReleaseSettleOrchestrator:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        try:
-            import jwt as pyjwt
-
-            fallback_secret = hashlib.sha256(
-                f"KORE-JWT-{self.session_id}".encode()
-            ).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_credit:execute,forced_release:execute,forced_settle:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except:
-            raise RuntimeError(
-                "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation."
-            )
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def _setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
