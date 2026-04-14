@@ -9,6 +9,7 @@ Purpose: Single-signer authority for DIT, BlockRoot signatures, and oracle attes
 
 import asyncio
 import hashlib
+import hmac
 import json
 import logging
 import os
@@ -319,14 +320,18 @@ class SigningGatewayAPI:
             )
 
         sgw_admin_token = os.environ.get("SGW_ADMIN_TOKEN")
+        if not sgw_admin_token:
+            logger.warning(
+                "SGW_ADMIN_TOKEN not set — key rotation endpoint will be unavailable"
+            )
 
         @self.auth.verify_token
         def verify_token(token):
             try:
-                if sgw_admin_token and token == sgw_admin_token:
+                if sgw_admin_token and hmac.compare_digest(token, sgw_admin_token):
                     g.current_user = "admin"
                     return True
-                if token == sgw_token:
+                if hmac.compare_digest(token, sgw_token):
                     g.current_user = "korenet-service"
                     return True
                 return False
@@ -474,14 +479,7 @@ class SigningGatewayAPI:
 
             # Enforce admin-only access for key rotation
             if g.current_user != "admin":
-                return (
-                    jsonify(
-                        {
-                            "error": "Admin access required. Use SGW_ADMIN_TOKEN for key rotation."
-                        }
-                    ),
-                    403,
-                )
+                return jsonify({"error": "Admin access required"}), 403
 
             # Rotate key
             new_key_id = asyncio.run(self.hsm_manager.rotate_key(data["key_id"]))

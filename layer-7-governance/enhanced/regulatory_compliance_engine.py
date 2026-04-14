@@ -895,6 +895,14 @@ class RegulatoryComplianceEngine:
                 return False, ""
 
             violation = False
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                threshold, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a numeric 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+
             if operator == "gt" and isinstance(value, (int, float)):
                 violation = value > threshold
             elif operator == "lt" and isinstance(value, (int, float)):
@@ -903,6 +911,11 @@ class RegulatoryComplianceEngine:
                 violation = value >= threshold
             elif operator == "lte" and isinstance(value, (int, float)):
                 violation = value <= threshold
+            elif operator in ("eq", "neq") and threshold is None:
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
             elif operator == "eq":
                 violation = value == threshold
             elif operator == "neq":
