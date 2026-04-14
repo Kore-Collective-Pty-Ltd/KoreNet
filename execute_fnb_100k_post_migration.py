@@ -7,7 +7,7 @@ import hashlib
 import hmac
 import time
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 
 print("=" * 60)
 print("100K ZAR FNB PAYMENT EXECUTION - POST MIGRATION")
@@ -15,8 +15,8 @@ print("=" * 60)
 
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
-JWT_BEARER = os.environ.get("JWT_BEARER", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_BEARER = os.environ.get("JWT_BEARER")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
@@ -31,7 +31,7 @@ BRANCH_CODE = "250655"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # Generate unique identifiers
-timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 kore_id = f"KORE-TXN-{hashlib.md5(timestamp.encode()).hexdigest()[:8].upper()}-{int(time.time()) % 10000}"
 uetr = f"{hashlib.md5((timestamp + 'uetr').encode()).hexdigest()[:8]}-{hashlib.md5((timestamp + 'a').encode()).hexdigest()[:4]}-{hashlib.md5((timestamp + 'b').encode()).hexdigest()[:4]}-{hashlib.md5((timestamp + 'c').encode()).hexdigest()[:4]}-{hashlib.md5((timestamp + 'd').encode()).hexdigest()[:12]}"
 
@@ -53,7 +53,7 @@ headers = {
 results = {
     "kore_id": kore_id,
     "uetr": uetr,
-    "timestamp": datetime.utcnow().isoformat(),
+    "timestamp": datetime.now(timezone.utc).isoformat(),
     "amount": AMOUNT,
     "currency": CURRENCY,
     "beneficiary": BENEFICIARY_NAME,
@@ -261,7 +261,7 @@ except Exception as e:
     })
 
 # Save results
-output_file = f"fnb_100k_post_migration_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+output_file = f"fnb_100k_post_migration_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 with open(output_file, "w") as f:
     json.dump(results, f, indent=2)
 print(f"\nResults saved to: {output_file}")

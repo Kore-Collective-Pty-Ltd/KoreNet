@@ -6,7 +6,7 @@ import json
 import os
 import subprocess
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -45,7 +45,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
             "withdrawal_type": "KIP_FORCED_WITHDRAWAL",
             "reference": self.kip_reference,
             "user_email": self.user_email,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(withdrawal_payload, sort_keys=True)
@@ -53,7 +53,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -72,7 +72,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                     "account": self.source_account,
                     "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -85,7 +85,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 "account": self.source_account,
                 "amount": f"{self.withdrawal_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -108,7 +108,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -124,7 +124,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 "core_posting": {
                     "core_systems": ["KoreNetwork", "KorePulse", "KoreGuard"],
                     "posting_status": "completed",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -169,7 +169,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 "balance": f"{10000000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
                 "available_balance": f"{9500000000.00 - self.withdrawal_amount:,.2f} {self.currency}",
                 "last_transaction": f"KIP Withdrawal: -{self.withdrawal_amount:,.2f} {self.currency}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = f"fnb_balance_screenshot_{int(time.time())}.json"
@@ -215,7 +215,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 "master_ledger": "updated",
                 "balance_verification": "completed",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -223,7 +223,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 "status": "acknowledged",
                 "screenshot_received": True,
                 "balance_data_processed": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
@@ -253,7 +253,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_withdrawal": kip_withdrawal_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,

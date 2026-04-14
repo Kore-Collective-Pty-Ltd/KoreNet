@@ -90,7 +90,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
         "autoApprove": True,
         "flashSettle": True,
         "traceId": trace_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     headers = {
@@ -257,7 +257,7 @@ def main():
     logger.info("=" * 80)
     logger.info("🌉 VALE → OVEX → BINANCE PRODUCTION TRANSFERS")
     logger.info("=" * 80)
-    logger.info(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     logger.info(f"Source: {VALE_SOURCE}")
     logger.info(f"Via: {VIA_EXCHANGE}")
     logger.info(f"Destination: {DESTINATION_EXCHANGE}")

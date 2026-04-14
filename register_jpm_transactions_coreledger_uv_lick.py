@@ -74,7 +74,7 @@ OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud
 CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", "https://api.korenet.cloud/api/v1/coreledger")
 
 # Authentication - LICK HMAC key from environment or secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
 
 # LICK Variants (8 total)
 LICK_VARIANTS = [

@@ -229,7 +229,7 @@ def release_single_vault_funds(vault):
                 "release_id": release_id,
                 "status": result.get("status", "COMPLETED"),
                 "amount_released": result.get("amountReleased", 0),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         else:
             logger.error(
@@ -243,7 +243,7 @@ def release_single_vault_funds(vault):
                 "release_id": None, "error": "API call failed",
                 "status": "FAILED",
                 "amount_released": "FULL_BALANCE",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "error": "API connectivity failed",
             }
 
@@ -253,7 +253,7 @@ def release_single_vault_funds(vault):
             "success": False,
             "vault_id": vault_id,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 def execute_parallel_vault_releases(target_vaults):
@@ -282,7 +282,7 @@ def execute_parallel_vault_releases(target_vaults):
                     {
                         "success": False,
                         "error": str(e),
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
 
@@ -412,7 +412,7 @@ def release_vault_pairings():
                         {
                             "pairingId": pairing_id,
                             "status": "RELEASED",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
                     logger.info(f"âœ… RELEASED: Pairing {pairing_id}")
@@ -421,7 +421,7 @@ def release_vault_pairings():
                         {
                             "pairingId": pairing_id,
                             "status": "FAILED",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
                     logger.info(f"ðŸ”„ PRODUCTION ERROR: Pairing {pairing_id} release")
@@ -508,7 +508,7 @@ def reinstate_vault_pairings(released_pairings):
                     {
                         "pairingId": pairing_id,
                         "status": "REINSTATED",
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 logger.info(f"âœ… REINSTATED: Pairing {pairing_id}")
@@ -517,7 +517,7 @@ def reinstate_vault_pairings(released_pairings):
                     {
                         "pairingId": pairing_id,
                         "status": "FAILED",
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 logger.info(f"ðŸ”„ PRODUCTION ERROR: Pairing {pairing_id} reinstatement")
@@ -577,7 +577,7 @@ def confirm_fund_settlement(release_operations):
                 "release_id": release_id,
                 "settlement_status": settlement_status,
                 "confirmed": settlement_status in ["SETTLED", "COMPLETED"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -597,7 +597,7 @@ def confirm_fund_settlement(release_operations):
 
 def generate_operations_pdf(operations_data):
     """Generate comprehensive PDF documentation for all operations"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"20b_fund_release_operations_{timestamp}.pdf"
     filepath = os.path.join(os.getcwd(), filename)
 
@@ -619,7 +619,7 @@ def generate_operations_pdf(operations_data):
     story.append(Paragraph("OPERATION SUMMARY", styles["Heading2"]))
     story.append(
         Paragraph(
-            f"Execution Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+            f"Execution Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC",
             styles["Normal"],
         )
     )
@@ -740,7 +740,7 @@ def main():
     """Main execution function for 20B fund release operations"""
     print("ðŸš€ EXECUTING 20B FUND RELEASE OPERATIONS")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
     print(
         f"Wise Card Exclusion: {WISE_CARD_EXCLUSION['cardholderName']} (****{WISE_CARD_EXCLUSION['cardNumber'][-4:]})"

@@ -7,7 +7,7 @@ import argparse
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def validate_iban(iban: str) -> bool:
@@ -25,7 +25,7 @@ def validate_bic(bic: str) -> bool:
 
 
 def build_pain001(payment: dict) -> str:
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">',
@@ -45,7 +45,7 @@ def build_pain001(payment: dict) -> str:
         "      <PmtTpInf>",
         "        <SvcLvl><Cd>SEPA</Cd></SvcLvl>",
         "      </PmtTpInf>",
-        "      <ReqdExctnDt>" + datetime.utcnow().date().isoformat() + "</ReqdExctnDt>",
+        "      <ReqdExctnDt>" + datetime.now(timezone.utc).date().isoformat() + "</ReqdExctnDt>",
         "      <Dbtr>",
         f'        <Nm>{payment["debtor_name"]}</Nm>',
         "      </Dbtr>",
@@ -135,7 +135,7 @@ def main():
         raise SystemExit("IBAN appears invalid")
 
     instr = {
-        "id": f"PI-{int(datetime.utcnow().timestamp())}",
+        "id": f"PI-{int(datetime.now(timezone.utc).timestamp())}",
         "amount": args.amount,
         "currency": args.currency,
         "debtor_name": args.debtor_name,

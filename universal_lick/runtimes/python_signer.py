@@ -13,7 +13,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import base64
@@ -78,7 +78,7 @@ def sign_payload(payload: dict, key_material: dict, cert_ref: str = None) -> dic
     """
     payload = dict(payload)  # shallow copy
     payload_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
 
     if key_material.get("type") == "pfx" and CRYPTO_AVAILABLE:
         private_key = key_material["private_key"]

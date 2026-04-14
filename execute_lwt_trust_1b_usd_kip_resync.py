@@ -5,6 +5,7 @@ LWT Trust (LW Dixon Att Trust) 1B USD Callable Bond Comprehensive KIP Resync
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -30,7 +31,7 @@ class LWTTrustKIPResync:
         """Execute LWT Trust 1B USD callable bond resync"""
         logger.info("🔄 Executing LWT Trust 1B USD callable bond resync...")
 
-        transaction_id = f"LWT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"LWT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
         bond_id = f"CALLABLE-BOND-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
@@ -45,8 +46,8 @@ class LWTTrustKIPResync:
             "branch_code": self.payment_details["branch_code"],
             "bond_type": self.payment_details["bond_type"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-LWT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-LWT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "CALLABLE_BOND_DRAWDOWN",
             "priority": "HIGH",
         }
@@ -57,14 +58,14 @@ class LWTTrustKIPResync:
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "LW Dixon Attorneys Trust",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"LWT-TRUST-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
                 "bond_type": "CALLABLE_BOND",
@@ -81,7 +82,7 @@ class LWTTrustKIPResync:
                 "branch_code": payment_result["branch_code"],
                 "payment_purpose": "Callable Bond Drawdown - LW Dixon Attorneys Trust",
                 "bond_reference": f"Callable Surety Bond {payment_result['bond_id']} - LW Dixon Att Trust - Kore Collective",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
@@ -326,7 +327,7 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = (
         f"LWT_Trust_1B_USD_Callable_Bond_Comprehensive_KIP_Pack_{timestamp}.json"
     )

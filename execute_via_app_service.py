@@ -41,7 +41,7 @@ print(f"Account: {PAYMENT['beneficiary_account']}")
 print(f"Bank: FNB ({PAYMENT['swift_bic']})")
 
 # Get authentication tokens
-JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
 LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

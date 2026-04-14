@@ -13,7 +13,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -108,7 +108,7 @@ class VaultToCapitecAccountTransfer:
             "accountId": self.account_id,
             "amount": self.amount,
             "currency": self.currency,
-            "reference": f"Card 5456 Funding - Vault to Account Transfer - {datetime.utcnow().isoformat()}",
+            "reference": f"Card 5456 Funding - Vault to Account Transfer - {datetime.now(timezone.utc).isoformat()}",
             "signers": ["General Benjii", "BW Maiden"],
         }
 

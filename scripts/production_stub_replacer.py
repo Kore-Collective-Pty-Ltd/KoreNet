@@ -174,22 +174,22 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
     # Pattern: lick_secret = "kore-lick-secret-key-2024" or similar
     hardcoded_patterns = [
         (r'(\s*)(lick_secret\s*=\s*"kore-lick-secret-key-2024".*)',
-         'lick_secret = os.environ.get("KORE_LICK_HMAC_KEY", "")\n'
+         'lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
          '{indent}if not lick_secret:\n'
          '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")'),
 
         (r'(\s*)(LICK_SECRET\s*=\s*"kore-lick-secret-key-2024")',
-         'LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "")\n'
+         'LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")\n'
          '{indent}if not LICK_SECRET:\n'
          '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed.")'),
 
         (r'(\s*)(secret\s*=\s*os\.getenv\("KORE_LICK_HMAC_KEY",\s*"kore-lick-secret-key"\))',
-         'secret = os.environ.get("KORE_LICK_HMAC_KEY", "")\n'
+         'secret = os.environ.get("KORE_LICK_HMAC_KEY")\n'
          '{indent}if not secret:\n'
          '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'),
 
         (r'(\s*)(secret\s*=\s*os\.getenv\("LICK_SECRET",\s*"kore-lick-secret-key-2024"\))',
-         'secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET", "")\n'
+         'secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")\n'
          '{indent}if not secret:\n'
          '{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'),
     ]
@@ -311,7 +311,7 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         indent = match.group(1)
         old_text = match.group(0)
         new_text = (
-            f'{indent}jwt_secret = os.environ.get("JWT_SECRET", "")\n'
+            f'{indent}jwt_secret = os.environ.get("JWT_SECRET")\n'
             f'{indent}if not jwt_secret:\n'
             f'{indent}    raise RuntimeError("Production enforcement: JWT_SECRET env var is required. No fallback keys allowed.")'
         )
@@ -326,7 +326,7 @@ def fix_hardcoded_hmac_keys(content: str, filepath: str) -> Tuple[str, int]:
         indent = match.group(1)
         old_text = match.group(0)
         new_text = (
-            f'{indent}fallback_key = os.environ.get("KORE_LICK_HMAC_KEY", "")\n'
+            f'{indent}fallback_key = os.environ.get("KORE_LICK_HMAC_KEY")\n'
             f'{indent}if not fallback_key:\n'
             f'{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'
         )
@@ -425,7 +425,7 @@ def fix_hardcoded_default_hmac_in_init(content: str, filepath: str) -> Tuple[str
         indent = match.group(1)
         old_text = match.group(0)
         new_text = (
-            f'{indent}self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")\n'
+            f'{indent}self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")\n'
             f'{indent}if not self.lick_hmac_key:\n'
             f'{indent}    raise RuntimeError("Production enforcement: KORE_LICK_HMAC_KEY env var is required.")'
         )
@@ -578,7 +578,7 @@ def fix_ledger_stub(content: str, filepath: str) -> Tuple[str, int]:
         logger = logging.getLogger("SYMBOLIC.Ledger")
 
         api_base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        jwt_token = os.environ.get("JWT_BEARER", "")
+        jwt_token = os.environ.get("JWT_BEARER")
 
         if not jwt_token:
             raise RuntimeError(

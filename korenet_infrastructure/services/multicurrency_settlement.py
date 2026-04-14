@@ -199,7 +199,7 @@ class MultiCurrencySettlementEngine:
         """
         import json as _json
 
-        api_key = os.environ.get("KORENET_FX_API_KEY", "")
+        api_key = os.environ.get("KORENET_FX_API_KEY")
         base_url = os.environ.get(
             "KORENET_FX_API_URL",
             "https://openexchangerates.org/api/latest.json",

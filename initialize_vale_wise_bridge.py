@@ -8,6 +8,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 from requests.exceptions import RequestException
 
@@ -30,8 +31,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "vale-wise-bridge-sync",
         "role": "superadmin",
         "permissions": [

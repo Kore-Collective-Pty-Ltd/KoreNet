@@ -10,7 +10,7 @@ import json
 import time
 import asyncio
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 import logging
 
@@ -26,7 +26,7 @@ class KoreNetIntegrationOrchestrator:
     def __init__(self, namespace: str = "korenet-prod"):
         self.namespace = namespace
         self.integration_report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": namespace,
             "fabric_layer": {},
             "message_bus": {},

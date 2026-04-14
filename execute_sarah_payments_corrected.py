@@ -24,13 +24,13 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 WISE_API_BASE = "https://api.transferwise.com"
 
-WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN", ""))
+WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN"))
 WISE_PROFILE_ID = 70201339  # Numeric ID for Infinite Power Systems, LLC
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "")
-BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
+BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
+BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY")
 LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
 
 BITCOIN_POD = "bitcoin-core-0"

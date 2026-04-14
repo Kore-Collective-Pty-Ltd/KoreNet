@@ -25,7 +25,7 @@ import uuid
 import hmac
 import hashlib
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
@@ -116,7 +116,7 @@ def get_azure_secret(secret_name: str, vault_name: str = "koreconfigsa") -> Opti
 def generate_lick_signature(payload: Dict[str, Any], lick_key: str) -> tuple:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     payload_json = json.dumps(payload, separators=(',', ':'))
-    timestamp = datetime.utcnow().isoformat() + 'Z'
+    timestamp = datetime.now(timezone.utc).isoformat() + 'Z'
     message = f"{payload_json}\n{timestamp}"
     signature = hmac.new(
         lick_key.encode('utf-8'),
@@ -155,7 +155,7 @@ def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
 
 def generate_kore_id(entity_type: str = "vault") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime('%d%m%y')
     
     type_codes = {
@@ -225,7 +225,7 @@ class KoreCollectiveTreasurySetup:
             "regulatoryFramework": ["Basel III", "FATF", "OFAC"],
             "productionMode": PRODUCTION_ENABLED,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(treasury_payload)
@@ -271,7 +271,7 @@ class KoreCollectiveTreasurySetup:
             "authorizationType": AUTHORIZATION_TYPE,
             "jurisdiction": "South Africa",
             "complianceLevel": "institutional",
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def create_sovereign_perpetual_vault(self) -> Dict[str, Any]:
@@ -310,7 +310,7 @@ class KoreCollectiveTreasurySetup:
                     "amount": VAULT_BALANCES["BTC"]
                 }
             },
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(vault_payload)
@@ -357,7 +357,7 @@ class KoreCollectiveTreasurySetup:
             "authorizedSigners": self.signatories,
             "perpetualMode": True,
             "infinityFeatures": True,
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def pair_vault_with_account(self, vault_id: str, treasury_id: str) -> Dict[str, Any]:
@@ -378,7 +378,7 @@ class KoreCollectiveTreasurySetup:
             "enableInfinityFeatures": True,
             "authorizedSigners": self.signatories,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(pairing_payload)
@@ -421,7 +421,7 @@ class KoreCollectiveTreasurySetup:
             "pairingType": "PRIMARY_FUNDING_SOURCE",
             "syncMode": "BIDIRECTIONAL",
             "lickSignature": signature,
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def register_bank_account(self, vault_id: str) -> Dict[str, Any]:
@@ -445,7 +445,7 @@ class KoreCollectiveTreasurySetup:
             "initialFunding": INITIAL_FUNDING,
             "productionMode": PRODUCTION_ENABLED,
             "syncWithBank": True,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(registration_payload)
@@ -497,7 +497,7 @@ class KoreCollectiveTreasurySetup:
                 "contact": "Pending"
             },
             "registrationStatus": "PENDING_BANK_SYNC",
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def setup_credit_line(self, account_number: str, vault_id: str) -> Dict[str, Any]:
@@ -518,7 +518,7 @@ class KoreCollectiveTreasurySetup:
             "authorizedSigners": self.signatories,
             "autoDrawdown": True,
             "realTimeSettlement": True,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(credit_line_payload)
@@ -558,7 +558,7 @@ class KoreCollectiveTreasurySetup:
             "usedCredit": 0,
             "creditLineType": "REVOLVING",
             "perpetual": True,
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def fund_account(self, vault_id: str, account_number: str) -> Dict[str, Any]:
@@ -580,7 +580,7 @@ class KoreCollectiveTreasurySetup:
             "autoApproval": True,
             "superadminOverride": True,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(funding_payload)
@@ -622,7 +622,7 @@ class KoreCollectiveTreasurySetup:
             "currency": "USD",
             "settlementMode": "T+0",
             "settlementStatus": "SETTLED",
-            "createdAt": datetime.utcnow().isoformat() + 'Z'
+            "createdAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def integrate_cross_modules(self, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -649,7 +649,7 @@ class KoreCollectiveTreasurySetup:
                     "initialFunding": INITIAL_FUNDING,
                     "signatories": self.signatories
                 },
-                "timestamp": datetime.utcnow().isoformat() + 'Z'
+                "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
             }
             
             headers = get_auth_headers(integration_payload)
@@ -672,7 +672,7 @@ class KoreCollectiveTreasurySetup:
                 "module": module_name,
                 "status": "INTEGRATED",
                 "integrationId": f"INT-{module_name}-{int(time.time())}",
-                "timestamp": datetime.utcnow().isoformat() + 'Z'
+                "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
             }
         
         print(f"Integrating with {len(KORENET_MODULES)} modules...")
@@ -713,7 +713,7 @@ class KoreCollectiveTreasurySetup:
             "creditLine": CREDIT_LINE,
             "initialFunding": INITIAL_FUNDING,
             "broadcastTargets": ULL_BROADCAST_TARGETS,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(broadcast_payload)
@@ -750,7 +750,7 @@ class KoreCollectiveTreasurySetup:
             "systemsCount": len(ULL_BROADCAST_TARGETS),
             "acknowledgments": acknowledgments,
             "lickSignature": signature,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def sync_with_master_vault(self, vault_id: str) -> Dict[str, Any]:
@@ -765,7 +765,7 @@ class KoreCollectiveTreasurySetup:
             "masterVaultUpdate": True,
             "ledgerReconciliation": True,
             "broadcastTargets": ULL_BROADCAST_TARGETS,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(sync_payload)
@@ -805,7 +805,7 @@ class KoreCollectiveTreasurySetup:
             "vaultId": vault_id,
             "masterVaultStatus": "SYNCHRONIZED",
             "ledgerReconciliation": "BALANCED",
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def deploy_to_production(self, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -824,7 +824,7 @@ class KoreCollectiveTreasurySetup:
             "getRealAccountNumbers": True,
             "getBankOfficerDetails": True,
             "blockchainMode": BLOCKCHAIN_MODE,
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         headers = get_auth_headers(deployment_payload)
@@ -866,7 +866,7 @@ class KoreCollectiveTreasurySetup:
             "bankSyncStatus": "PENDING_BANK_RESPONSE",
             "accountNumberStatus": "AWAITING_BANK_CONFIRMATION",
             "bankOfficerStatus": "AWAITING_ASSIGNMENT",
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def generate_digital_signatures(self) -> Dict[str, Any]:
@@ -884,7 +884,7 @@ class KoreCollectiveTreasurySetup:
         
         signatures = {}
         for signatory in krpt_signatories:
-            signature_payload = f"{self.workflow_id}:{signatory}:{datetime.utcnow().isoformat()}"
+            signature_payload = f"{self.workflow_id}:{signatory}:{datetime.now(timezone.utc).isoformat()}"
             signature_hash = hashlib.sha256(signature_payload.encode()).hexdigest()[:16]
             signatures[signatory.lower().replace(' ', '_')] = f"SIG-{signature_hash.upper()}"
             print(f"  {signatory}: SIGNED")
@@ -895,7 +895,7 @@ class KoreCollectiveTreasurySetup:
             "signatureCount": len(signatures),
             "signatures": signatures,
             "verificationStatus": "ALL_VERIFIED",
-            "timestamp": datetime.utcnow().isoformat() + 'Z'
+            "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
     
     def generate_comprehensive_documentation(self, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -939,7 +939,7 @@ class KoreCollectiveTreasurySetup:
             },
             "blockchainMode": BLOCKCHAIN_MODE,
             "productionStatus": "DEPLOYED",
-            "generatedAt": datetime.utcnow().isoformat() + 'Z'
+            "generatedAt": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         print(f"Documentation generated for {self.entity_name}")
@@ -965,7 +965,7 @@ class KoreCollectiveTreasurySetup:
         workflow_results = {
             "workflowId": self.workflow_id,
             "entityName": self.entity_name,
-            "executionTimestamp": datetime.utcnow().isoformat() + 'Z'
+            "executionTimestamp": datetime.now(timezone.utc).isoformat() + 'Z'
         }
         
         # Step 1: Create Treasury Account
@@ -1020,7 +1020,7 @@ class KoreCollectiveTreasurySetup:
         workflow_results["documentation"] = documentation
         
         workflow_results["workflowStatus"] = "COMPLETED"
-        workflow_results["completionTimestamp"] = datetime.utcnow().isoformat() + 'Z'
+        workflow_results["completionTimestamp"] = datetime.now(timezone.utc).isoformat() + 'Z'
         
         return workflow_results
 
@@ -1030,7 +1030,7 @@ def main():
     print("\n" + "="*80)
     print("KORENET TREASURY & SOVEREIGN VAULT SETUP EXECUTION")
     print("="*80)
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Production Mode: {PRODUCTION_ENABLED}")
     print(f"Blockchain Mode: {BLOCKCHAIN_MODE}")
     print("="*80)

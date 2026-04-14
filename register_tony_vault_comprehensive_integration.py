@@ -199,7 +199,7 @@ class TonyVaultRegistrationOrchestrator:
 
         except Exception as e:
             logger.warning(f"JWT generation failed: {e}, using environment token")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def _get_lick_hmac_key(self) -> bytes:
         """Get LICK HMAC key for authentication"""

@@ -5,6 +5,7 @@ S. Moyo 150M ZAR Sovereign Surety Bond Comprehensive KIP Resync
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -30,7 +31,7 @@ class SMoyoKIPResync:
         """Execute S. Moyo 150M ZAR sovereign surety bond resync"""
         logger.info("🔄 Executing S. Moyo 150M ZAR sovereign surety bond resync...")
 
-        transaction_id = f"SM-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"SM-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
         bond_id = f"BOND-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
@@ -45,8 +46,8 @@ class SMoyoKIPResync:
             "branch_code": self.payment_details["branch_code"],
             "bond_type": self.payment_details["bond_type"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-SM-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-SM-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "SOVEREIGN_BOND_DRAWDOWN",
             "priority": "HIGH",
         }
@@ -59,14 +60,14 @@ class SMoyoKIPResync:
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "S. Moyo Infrastructure Development",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"S-MOYO-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
                 "bond_type": "SOVEREIGN_SURETY_BOND",
@@ -83,7 +84,7 @@ class SMoyoKIPResync:
                 "branch_code": payment_result["branch_code"],
                 "payment_purpose": "Sovereign Surety Bond - S. Moyo Infrastructure Development",
                 "bond_reference": f"Sovereign Surety Bond {payment_result['bond_id']} - S. Moyo Infrastructure Development - KCSA Vault 500B EUR",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
@@ -314,7 +315,7 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = (
         f"S_Moyo_150M_ZAR_Sovereign_Bond_Comprehensive_KIP_Pack_{timestamp}.json"
     )

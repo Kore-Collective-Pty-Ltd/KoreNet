@@ -8,6 +8,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 import sys
 from requests.exceptions import RequestException
@@ -48,10 +49,10 @@ def execute_spectrocoin_usd_transfer():
     print(f"   Amount: {TRANSFER_CONFIG['Amount']:,.2f} USDT (from USD)")
     print(f"   Destination: {TRANSFER_CONFIG['ToAddress']}")
     print(f"   Signers: {', '.join(TRANSFER_CONFIG['Signers'])}")
-    print(f"   Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("-" * 80)
 
-    fresh_token = os.getenv("KORENET_PROD_TOKEN", "")
+    fresh_token = os.getenv("KORENET_PROD_TOKEN")
     print(f"🔑 Using JWT token provided by user")
 
     headers = {
@@ -73,7 +74,7 @@ def execute_spectrocoin_usd_transfer():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["Bryan Wayne Maiden", "General Benjii"],
-        "reference": f"SPECTROCOIN-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"SPECTROCOIN-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
         "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",
@@ -162,8 +163,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "spectrocoin-usd-transfer",
         "role": "superadmin",
         "permissions": [
@@ -189,8 +190,8 @@ def generate_working_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "spectrocoin-usd-transfer",
         "role": "superadmin",
         "permissions": [
@@ -248,7 +249,7 @@ def find_working_api_endpoint():
 def log_transfer_audit(result, config):
     """Log transfer details for compliance and audit trail"""
     audit_entry = {
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "operation": "SpectroCoin_USD_to_USDT_Transfer",
         "original_currency": "USD",
         "amount": config["Amount"],

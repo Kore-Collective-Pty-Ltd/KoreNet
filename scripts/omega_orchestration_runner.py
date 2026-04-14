@@ -38,8 +38,8 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # All KoreNet modules to integrate
 ALL_KORENET_MODULES = [

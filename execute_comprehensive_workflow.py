@@ -8,11 +8,11 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 TRANSFER_ID = "b64d8a08-6662-4d24-801e-7ccefd7227d7"
 WOOLWORTHS_PAYMENT = {
     "amount": 30752.16,
@@ -34,7 +34,7 @@ def make_request(method, endpoint, data=None, description=""):
     }
     
     print(f"\n{'='*80}")
-    print(f"[{datetime.utcnow().isoformat()}] {description}")
+    print(f"[{datetime.now(timezone.utc).isoformat()}] {description}")
     print(f"{'='*80}")
     print(f"Method: {method}")
     print(f"URL: {url}")
@@ -231,7 +231,7 @@ JWT Token: {'✓ Present' if JWT_TOKEN else '✗ Missing'}
     results['release_workflow'] = release_result
     
     # Save comprehensive results
-    output_file = f"/home/ubuntu/repos/KoreNet/woolworths_comprehensive_workflow_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/woolworths_comprehensive_workflow_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2, default=str)
     

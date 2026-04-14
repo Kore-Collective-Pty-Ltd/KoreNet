@@ -9,7 +9,7 @@ import json
 import logging
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 import requests
@@ -114,7 +114,7 @@ def get_production_auth_token():
 
         jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",
@@ -142,7 +142,7 @@ def get_production_auth_token():
             subprocess.check_call(["pip", "install", "PyJWT"])
             import jwt
 
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "settlement.executor@korenet.vip",
                 "email": "settlement.executor@korenet.vip",

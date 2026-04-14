@@ -20,7 +20,7 @@ Branch: Village Mall Bugolobi
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -66,7 +66,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print(f"Transfer Method: Anonymous Test Vault Transfer")
 
-#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+#     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 #     print("=" * 80)
 
@@ -243,7 +243,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "transfer_id": transfer_result.get('transferId'),
 
-#             "timestamp": datetime.utcnow().isoformat() + "Z",
+#             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 
 #             "success": transfer_result.get('success', False),
 
@@ -303,7 +303,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "reference": request['request']['description'],
 
-#                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+#                 "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
 
 # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
@@ -336,7 +336,7 @@ if os.getenv("ENVIRONMENT") == "development":
 # }
 
 
-#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
 #     with open(filename, 'w') as f:
 
@@ -488,7 +488,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     print(f"Transfer Method: Anonymous Test Vault Transfer")
 
-#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+#     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 #     print("=" * 80)
 
@@ -665,7 +665,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #             "transfer_id": transfer_result.get('transferId'),
 
-#             "timestamp": datetime.utcnow().isoformat() + "Z",
+#             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 
 #             "success": transfer_result.get('success', False),
 
@@ -725,7 +725,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #                 "reference": request['request']['description'],
 
-#                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+#                 "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
 
 # "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
 
@@ -758,7 +758,7 @@ if os.getenv("ENVIRONMENT") == "development":
 # }
 
 
-#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+#     filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
 #     with open(filename, 'w') as f:
 

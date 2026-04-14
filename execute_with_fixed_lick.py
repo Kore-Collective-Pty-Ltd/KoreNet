@@ -39,7 +39,7 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found in Key Vault")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Use production JWT secret from user notes
 JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

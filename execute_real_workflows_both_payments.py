@@ -16,12 +16,12 @@ import uuid
 import hmac
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any, List
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=")
 
 PAYMENTS = [
@@ -343,7 +343,7 @@ def execute_comprehensive_workflow(payment: Dict[str, Any]) -> Dict[str, Any]:
         "payment": payment["name"],
         "koreId": payment["koreId"],
         "uetr": payment["uetr"],
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "workflows": {}
     }
     
@@ -417,7 +417,7 @@ def main():
     execution_time = time.time() - start_time
     
     summary = {
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "execution_time_seconds": round(execution_time, 2),
         "total_payments": len(PAYMENTS),
         "successful_payments": len([r for r in all_results if r.get("overall_status") == "SUCCESS"]),

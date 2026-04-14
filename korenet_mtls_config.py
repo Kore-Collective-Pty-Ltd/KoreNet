@@ -447,8 +447,8 @@ class KoreNetMtlsCertificateManager:
         """Load SUPERADMIN mTLS certificate from available sources"""
 
         # Source 1: Environment variables (PEM content)
-        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
         if cert_env and key_env:
             self._cert_pem = cert_env

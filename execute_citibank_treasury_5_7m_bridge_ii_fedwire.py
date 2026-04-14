@@ -173,7 +173,7 @@ class APOStatus(Enum):
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key:
         key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
         if not key:

@@ -6,7 +6,7 @@ import hmac
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -46,7 +46,7 @@ class KoreNet10BTransferWorkflow:
             "currency": self.currency,
             "reference": self.transaction_reference,
             "user_email": self.user_email,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(transfer_payload, sort_keys=True)
@@ -54,7 +54,7 @@ class KoreNet10BTransferWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "Content-Type": "application/json",
             }
@@ -74,7 +74,7 @@ class KoreNet10BTransferWorkflow:
                     "destination_account": self.destination_account,
                     "amount": f"{self.transfer_amount:,.2f} {self.currency}",
                     "reference": self.transaction_reference,
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -88,7 +88,7 @@ class KoreNet10BTransferWorkflow:
                 "destination_account": self.destination_account,
                 "amount": f"{self.transfer_amount:,.2f} {self.currency}",
                 "reference": self.transaction_reference,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -109,7 +109,7 @@ class KoreNet10BTransferWorkflow:
                 },
                 "vault_sync": {
                     "status": "synchronized",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
             },
         }
@@ -128,7 +128,7 @@ class KoreNet10BTransferWorkflow:
             "status": "completed",
             "transfer_reference": self.transaction_reference,
             "systems": ull_systems,
-            "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+            "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "responses": {},
         }
 
@@ -136,7 +136,7 @@ class KoreNet10BTransferWorkflow:
             broadcast_results["responses"][system] = {
                 "status": "acknowledged",
                 "transfer_notified": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
@@ -155,7 +155,7 @@ class KoreNet10BTransferWorkflow:
                 "balance_status": "credited",
                 "amount_credited": f"{self.transfer_amount:,.2f} {self.currency}",
             },
-            "verification_timestamp": datetime.utcnow().isoformat() + "Z",
+            "verification_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 
@@ -178,7 +178,7 @@ def main():
     verification_result = workflow.verify_transfer_completion()
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transfer_execution": transfer_result,
         "vault_operations": vault_result,
         "ull_broadcasting": ull_result,

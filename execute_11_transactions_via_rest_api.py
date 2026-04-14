@@ -7,13 +7,13 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 TRANSACTIONS = [
     {
@@ -197,7 +197,7 @@ def generate_pdf_report(
     kip_result: Dict[str, Any],
 ) -> str:
     """Generate comprehensive PDF report for transaction."""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     report_filename = (
         f"comprehensive_release_pack_{transaction['name']}_{timestamp}.json"
     )
@@ -304,7 +304,7 @@ def main():
     print(f"Failed: {failed}")
     print("=" * 80)
 
-    summary_path = f"/home/ubuntu/artifacts/production_rest_releases/execution_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    summary_path = f"/home/ubuntu/artifacts/production_rest_releases/execution_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_path, "w") as f:
         json.dump(
             {
@@ -315,7 +315,7 @@ def main():
                 },
                 "results": results,
                 "metadata": {
-                    "execution_timestamp": datetime.utcnow().isoformat(),
+                    "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                     "api_endpoint": API_BASE_URL,
                     "mode": "PRODUCTION",
                 },

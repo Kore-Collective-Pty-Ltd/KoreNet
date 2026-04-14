@@ -14,7 +14,7 @@ import hashlib
 import base64
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Tuple
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
@@ -143,7 +143,7 @@ def activate_credit_lines(jwt_token: str, lick_key: str) -> Dict[str, Any]:
     print("CREDIT LINE ACTIVATION - UNIVERSAL & SOVEREIGN LICK")
     print("="*80)
     print(f"Banks: {', '.join(BANKS_TO_ACTIVATE)}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80 + "\n")
     
     url = f"{KORENET_API_BASE}/api/CreditLineActivation/activate-all-internal"
@@ -233,7 +233,7 @@ def print_activation_results(result: Dict[str, Any]):
 
 def save_activation_proof(result: Dict[str, Any]):
     """Save activation proof to JSON file."""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"credit_line_activation_proof_{timestamp}.json"
     
     with open(filename, 'w') as f:

@@ -471,7 +471,7 @@ def broadcast_to_ull_and_all_systems_with_apo(transfer_data: Dict[str, Any]) -> 
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "ull-broadcast",
     }
@@ -600,7 +600,7 @@ def anchor_on_korechain(data: Dict[str, Any]) -> Dict[str, Any]:
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "blockchain-anchor",
     }

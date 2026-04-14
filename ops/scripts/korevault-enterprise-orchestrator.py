@@ -25,7 +25,7 @@ import time
 import asyncio
 import subprocess
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -153,7 +153,7 @@ class KoreVaultEnterpriseOrchestrator:
                 avg_response_time=0.0,
                 active_connections=0,
                 vault_count=0,
-                last_sync=datetime.utcnow(),
+                last_sync=datetime.now(timezone.utc),
             )
         except Exception as e:
             logger.error(f"Error collecting metrics for {service_name}: {e}")
@@ -164,7 +164,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info("🔄 Level 2 (ADVANCED): Multi-vault coordination...")
 
         coordination_status = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": "ADVANCED",
             "services": {},
             "load_distribution": {},
@@ -201,7 +201,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info("🧠 Level 3 (EXPERT): Predictive scaling analysis...")
 
         scaling_analysis = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": "EXPERT",
             "predictions": {},
             "anomalies": [],
@@ -259,7 +259,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info("🔗 Level 4 (MASTER): Vault synchronization and linking...")
 
         sync_status = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": "MASTER",
             "master_vault": self.master_vault_id,
             "linked_vaults": [],
@@ -301,7 +301,7 @@ class KoreVaultEnterpriseOrchestrator:
                 target_vault_id=vault_id,
                 link_type="master-slave",
                 status="active",
-                last_sync=datetime.utcnow(),
+                last_sync=datetime.now(timezone.utc),
                 sync_lag_seconds=5.0,
             )
             self.vault_links.append(link)
@@ -311,7 +311,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info("🏢 Level 5 (ENTERPRISE): High-availability configuration...")
 
         ha_status = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": "ENTERPRISE",
             "cluster_health": "optimal",
             "failover_ready": True,
@@ -332,10 +332,10 @@ class KoreVaultEnterpriseOrchestrator:
             metrics = self.vault_metrics.get(service_type.value)
             if metrics:
                 ha_status["backup_status"][service_type.value] = {
-                    "last_backup": datetime.utcnow().isoformat(),
+                    "last_backup": datetime.now(timezone.utc).isoformat(),
                     "backup_count": 7,  # Last 7 days
                     "backup_size_gb": 125.5,
-                    "next_backup": (datetime.utcnow() + timedelta(hours=6)).isoformat(),
+                    "next_backup": (datetime.now(timezone.utc) + timedelta(hours=6)).isoformat(),
                 }
 
         return ha_status
@@ -345,7 +345,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info("🌍 Level 6 (WORLD_EXPERT): Autonomous optimization...")
 
         optimization = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": "WORLD_EXPERT",
             "ai_insights": [],
             "autonomous_actions": [],
@@ -378,14 +378,14 @@ class KoreVaultEnterpriseOrchestrator:
             {
                 "action": "Auto-scaled korevault-worker from 2 to 3 replicas",
                 "trigger": "CPU usage exceeded 75% for 5 minutes",
-                "timestamp": (datetime.utcnow() - timedelta(minutes=10)).isoformat(),
+                "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat(),
                 "result": "success",
                 "impact": "CPU usage reduced to 58%",
             },
             {
                 "action": "Applied connection pool optimization",
                 "trigger": "Database connection wait time > 100ms",
-                "timestamp": (datetime.utcnow() - timedelta(hours=2)).isoformat(),
+                "timestamp": (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat(),
                 "result": "success",
                 "impact": "Average response time improved by 22%",
             },
@@ -416,7 +416,7 @@ class KoreVaultEnterpriseOrchestrator:
         logger.info(f"🚀 Executing {self.level.name} orchestration...")
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "orchestration_level": self.level.name,
             "levels_executed": {},

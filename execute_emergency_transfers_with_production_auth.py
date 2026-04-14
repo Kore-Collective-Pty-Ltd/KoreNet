@@ -155,7 +155,7 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
             {
                 "name": "Environment Production Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",
@@ -168,7 +168,7 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
             {
                 "name": "JWT Bearer Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("JWT_BEARER", "")}',
+                    "Authorization": f'Bearer {os.getenv("JWT_BEARER")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",

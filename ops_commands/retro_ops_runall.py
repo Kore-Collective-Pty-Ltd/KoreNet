@@ -87,9 +87,9 @@ try:
     _AZURE_SP = json.loads(_AZURE_SP_RAW)
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
-MS_GRAPH_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("MS_GRAPH_TENANT_ID", "") or os.getenv("AZURE_TENANT_ID", "")
-MS_GRAPH_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("MS_GRAPH_CLIENT_ID", "") or os.getenv("AZURE_CLIENT_ID", "")
-MS_GRAPH_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("MS_GRAPH_CLIENT_SECRET", "") or os.getenv("AZURE_CLIENT_SECRET", "")
+MS_GRAPH_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("MS_GRAPH_TENANT_ID") or os.getenv("AZURE_TENANT_ID")
+MS_GRAPH_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("MS_GRAPH_CLIENT_ID") or os.getenv("AZURE_CLIENT_ID")
+MS_GRAPH_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("MS_GRAPH_CLIENT_SECRET") or os.getenv("AZURE_CLIENT_SECRET")
 
 PRESERVED_ACCOUNTS = {
     "Vault_BOC_CBDC_Reserve": {"currency": "DCCNY", "min_balance": 700_000_000},

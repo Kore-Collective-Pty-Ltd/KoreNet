@@ -150,7 +150,7 @@ class SarahEmergencyPaymentOrchestrator:
         try:
             credential = self._get_azure_credential()
             if not credential:
-                return os.getenv(secret_name, "")
+                return os.getenv(secret_name)
 
             client = SecretClient(
                 vault_url="https://koreconfigsa.vault.azure.net/", credential=credential
@@ -160,7 +160,7 @@ class SarahEmergencyPaymentOrchestrator:
             return secret.value
         except Exception as e:
             logger.warning(f"Failed to get secret from Azure Key Vault: {e}")
-            return os.getenv(secret_name, "")
+            return os.getenv(secret_name)
 
     def _get_production_auth_token(self):
         """Get production authentication token"""
@@ -182,7 +182,7 @@ class SarahEmergencyPaymentOrchestrator:
                 )
             )
 
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "bryan-maiden@korenet.vip",
                 "email": "bryan-maiden@korenet.vip",

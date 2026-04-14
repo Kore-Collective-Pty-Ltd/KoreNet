@@ -21,7 +21,7 @@ SERVICE = "fabric.vault.v1.VaultService"
 
 def get_korenet_prod_token():
     """Get KoreNet production JWT token"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 
 
 def generate_lick_signature(body, timestamp, hmac_key):
@@ -54,7 +54,7 @@ def execute_grpc_payment(payload, method_name, description):
         body_compact = json.dumps(payload, separators=(",", ":"))
 
         KORE_LICK_HMAC_KEY = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_KEY", "")
+            "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_KEY")
         )
         if not KORE_LICK_HMAC_KEY:
             print("⚠️  Warning: KORE_LICK_HMAC_KEY environment variable not set")

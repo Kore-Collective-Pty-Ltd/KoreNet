@@ -48,7 +48,7 @@ from emirates_payment_config import get_emirates_payment_context, EMIRATES_BANK_
 
 def setup_lick_authentication():
     """Setup LICK authentication using production JWT token from Azure Key Vault"""
-    production_jwt = os.getenv("KORENET_PROD_TOKEN", "")
+    production_jwt = os.getenv("KORENET_PROD_TOKEN")
     if not production_jwt:
         raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -70,7 +70,7 @@ def setup_lick_authentication():
 def generate_lick_headers(payload_dict):
     """Generate LICK authentication headers"""
     try:
-        key = os.environ.get("LICK_HMAC_SECRET", "")
+        key = os.environ.get("LICK_HMAC_SECRET")
         if not key:
             return None, None
 

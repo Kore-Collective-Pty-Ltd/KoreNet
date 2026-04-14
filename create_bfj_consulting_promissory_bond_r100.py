@@ -7,6 +7,7 @@ Cost: R90 payable to Kore Collective Pty Ltd
 
 import json
 import datetime
+from datetime import timezone
 import time
 import hashlib
 
@@ -45,9 +46,9 @@ def create_r100_promissory_bond():
         "currency": "ZAR",
         "bond_type": "PROMISSORY_BOND",
         "property_type": "IMMEDIATELY_CALLABLE",
-        "issue_date": datetime.datetime.utcnow().isoformat() + "Z",
+        "issue_date": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "maturity_date": (
-            datetime.datetime.utcnow() + datetime.timedelta(days=3650)
+            datetime.datetime.now(timezone.utc) + datetime.timedelta(days=3650)
         ).isoformat()
         + "Z",  # 10 years
         "callable_status": "IMMEDIATELY_CALLABLE",
@@ -137,25 +138,25 @@ def create_r100_promissory_bond():
                 "name": "BW Maiden",
                 "role": "Governor",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Kore Society Sovereign DAO Cooperative",
                 "role": "Sovereign Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "General Benjii",
                 "role": "Primary Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Notary Public",
                 "role": "Legal Notarization",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         ],
         "authorization_status": "FULLY_APPROVED",
@@ -184,7 +185,7 @@ def create_r100_promissory_bond():
 
 BOND CREATION DETAILS:
 ├─ Bond ID: {bond_id}
-├─ Certificate Number: KORE-PB-{datetime.datetime.utcnow().strftime('%Y%m%d')}-BFJ-001
+├─ Certificate Number: KORE-PB-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-BFJ-001
 ├─ Face Value: R{bond_config['face_value']:,.2f} ZAR
 ├─ Currency: South African Rand (ZAR)
 ├─ Issue Date: {bond_config['issue_date']}
@@ -262,7 +263,7 @@ IMMEDIATE CALLABLE PROVISIONS:
 └─ Call Notice: NOT REQUIRED (Pre-authorized immediate execution)
 
 AUDIT TRAIL:
-├─ Creation Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+├─ Creation Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 ├─ Creation Method: KoreNet LICK Engine (Liquidity Intelligent Contract Kernel)
 ├─ Validation Status: ✅ VALIDATED
 ├─ Compliance Check: ✅ PASSED
@@ -294,12 +295,12 @@ DIGITAL VERIFICATION:
 ├─ Certificate Hash: {certificate_hash}
 ├─ Verification Code: {verification_code}
 ├─ Blockchain Anchor: Binance Registry
-├─ KoreID: KID-BFJ-{datetime.datetime.utcnow().strftime('%Y%m%d')}
+├─ KoreID: KID-BFJ-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}
 └─ Verification URL: https://verify.korenet.cloud/bond/{bond_id}
 
 NOTARIZATION:
 ├─ Notary Authority: KoreNet-Sovereign-Authority
-├─ Notarization Date: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC
+├─ Notarization Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 ├─ Notary Seal: APPLIED
 ├─ Legal Jurisdiction: South African Law
 ├─ Enforceability: Legally Binding and Enforceable
@@ -349,7 +350,7 @@ LLOYD'S SEAL: ✅ VERIFIED AND ENDORSED
 BINANCE REGISTRATION: ✅ CONFIRMED
 """
 
-    timestamp_str = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     certificate_filename = f"bfj_consulting_promissory_bond_r100_{timestamp_str}.txt"
 
     with open(certificate_filename, "w") as f:
@@ -360,7 +361,7 @@ BINANCE REGISTRATION: ✅ CONFIRMED
 
     production_record = {
         "bond_id": bond_id,
-        "certificate_number": f"KORE-PB-{datetime.datetime.utcnow().strftime('%Y%m%d')}-BFJ-001",
+        "certificate_number": f"KORE-PB-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-BFJ-001",
         "face_value": bond_config["face_value"],
         "currency": bond_config["currency"],
         "bond_cost": cost_config["bond_cost"],

@@ -69,7 +69,7 @@ def apply_barclays_release_codes(release_codes):
         or os.getenv("KORENET_API_URL")
         or "https://api.korenet.cloud/api/v1"
     )
-    jwt_token = os.getenv("KORE_API_KEY") or os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("KORE_API_KEY") or os.getenv("JWT_BEARER")
 
     headers = {
         "Authorization": f"Bearer {jwt_token}",

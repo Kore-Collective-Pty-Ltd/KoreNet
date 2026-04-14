@@ -10,7 +10,7 @@ import json
 import time
 import os
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.exceptions import RequestException
 from typing import Dict, Any, List, Optional
 import asyncio
@@ -56,7 +56,7 @@ class KoreNetProductionClient:
                 "workflow_name": "production_comprehensive_release",
                 "metadata": {
                     "executed_by": "production_client",
-                    "execution_time": datetime.utcnow().isoformat(),
+                    "execution_time": datetime.now(timezone.utc).isoformat(),
                     "client_version": "7.7.7",
                 },
             }
@@ -320,9 +320,9 @@ def execute_production_comprehensive_workflow():
         logger.warning(f"⚠️ Could not check service health: {str(e)}")
 
     # Execute workflow
-    start_time = datetime.utcnow()
+    start_time = datetime.now(timezone.utc)
     result = client.execute_comprehensive_workflow(PRODUCTION_TRANSFERS)
-    end_time = datetime.utcnow()
+    end_time = datetime.now(timezone.utc)
 
     # Generate comprehensive summary
     execution_time = (end_time - start_time).total_seconds()

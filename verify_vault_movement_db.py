@@ -5,7 +5,7 @@ Verify vault fund movement by checking PostgreSQL database directly
 import os
 import sys
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 try:
     import psycopg2
@@ -21,7 +21,7 @@ DB_HOST = os.getenv("POSTGRES_HOST", "postgresql")
 DB_PORT = os.getenv("POSTGRES_PORT", "5432")
 DB_NAME = os.getenv("POSTGRES_DB", "korenet_fabric")
 DB_USER = os.getenv("POSTGRES_USER", "korenet")
-DB_PASSWORD = os.getenv("POSTGRES_PASSWORD", "")
+DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 
 VAULT_ID = "KoreNet-Treasury-Primary"
 TRANSACTION_ID = "01112502/01140001-840c-0a1b-03e8-00010e3d41c0"
@@ -81,7 +81,7 @@ def check_transactions(conn):
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             # Get timestamp for last 24 hours
-            yesterday = datetime.utcnow() - timedelta(hours=24)
+            yesterday = datetime.now(timezone.utc) - timedelta(hours=24)
 
             queries = [
                 f"SELECT * FROM transactions WHERE transaction_id = '{TRANSACTION_ID}' OR reference LIKE '%{TRANSACTION_ID}%'",

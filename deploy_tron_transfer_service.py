@@ -13,8 +13,8 @@ print("🚀 DEPLOYING TRON USDT TRC20 TRANSFER SERVICE")
 print("=" * 80)
 print()
 
-BINANCE_API_KEY = os.getenv("BINANCE_API_KEY", "")
-BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET", "")
+BINANCE_API_KEY = os.getenv("BINANCE_API_KEY")
+BINANCE_API_SECRET = os.getenv("BINANCE_API_SECRET")
 
 if BINANCE_API_KEY and BINANCE_API_SECRET:
     print("✅ Binance credentials detected - will attempt automated transfer")
