@@ -244,8 +244,6 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
         _stageResults[stageNumber] = result;
         _logger.LogInformation("[QSGKN-Launcher] ✓ STAGE {StageNumber:00} {StageName} ONLINE — {Launched}/{Total} ({Ms}ms)",
             stageNumber, stageName, launched, services.Length, sw.ElapsedMilliseconds);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -866,4 +864,5 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

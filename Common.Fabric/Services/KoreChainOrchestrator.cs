@@ -174,8 +174,6 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         });
         await Task.WhenAll(tasks);
         var chainState = await ValidateChainStateAsync(ct);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -585,4 +583,5 @@ public class KoreChainOrchestrator : IKoreChainOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}
