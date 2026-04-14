@@ -46,7 +46,7 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
-        _httpClient = _httpClientFactory.CreateClient("BlockchainOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("BlockchainOrchestrator");
         _logger = logger;
         _logger.LogInformation("[BlockchainOrchestrator] Initialized — {ChainCount} chains, {LedgerCount} ledgers", ChainIds.Length, LedgerIds.Length);
     }
@@ -114,6 +114,7 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
         {
             _logger.LogError(_orchEx, "[BlockchainOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
+
 
 
             return new BlockchainTxResult(txId, string.Empty, false, ex.Message, DateTime.UtcNow);
@@ -480,8 +481,11 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

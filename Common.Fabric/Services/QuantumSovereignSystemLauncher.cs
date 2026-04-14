@@ -106,7 +106,7 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
-        _httpClient = _httpClientFactory.CreateClient("QuantumSovereignSystemLauncher");
+        _httpClient = httpClientFactory.CreateClient("QuantumSovereignSystemLauncher");
         _logger = logger;
         _messageBus = messageBus;
         _logger.LogInformation("[QuantumSovereignSystemLauncher] v{Version} MasterPrompt={MasterPromptRev} initialized — SystemId={SystemId} Stages={StageCount} LickVariants={LickCount} Signatories={SignatoryCount}",
@@ -614,8 +614,11 @@ public class QuantumSovereignSystemLauncher : IQuantumSovereignSystemLauncher
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

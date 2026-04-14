@@ -74,7 +74,7 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("GlobalAccountOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("GlobalAccountOrchestrator");
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _logger.LogInformation("[GlobalAccountOrchestrator] v{Version} initialized", VERSION);
@@ -558,8 +558,11 @@ public class GlobalAccountOrchestrator : IGlobalAccountOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)
