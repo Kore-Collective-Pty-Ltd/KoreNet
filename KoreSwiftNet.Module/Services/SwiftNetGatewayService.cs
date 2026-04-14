@@ -209,6 +209,41 @@ public class SwiftNetPaymentRequest
     public string SenderIban { get; set; } = string.Empty;
     public string BeneficiaryIban { get; set; } = string.Empty;
     public string? Uetr { get; set; }
+
+    public async Task<object?> TraceTransactionAsync(string uetr)
+    {
+        _logger.LogInformation("Tracing UETR {Uetr} via SwiftNet GPI Tracker", uetr);
+        
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("SwiftNet");
+            var response = await httpClient.GetAsync($"/gpi/v4/tracker/payments/{uetr}/transactions");
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("SwiftNet GPI tracker returned {StatusCode} for UETR {Uetr}", 
+                    response.StatusCode, uetr);
+                return null;
+            }
+            
+            var json = await response.Content.ReadAsStringAsync();
+            var traceData = System.Text.Json.JsonSerializer.Deserialize<object>(json);
+            
+            return new
+            {
+                uetr,
+                status = "traced",
+                timestamp = DateTime.UtcNow,
+                gpiData = traceData
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GPI trace failed for UETR {Uetr}", uetr);
+            throw;
+        }
+    }
+
 }
 
 public class SwiftNetResponse
