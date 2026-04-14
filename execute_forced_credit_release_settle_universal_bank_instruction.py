@@ -15,36 +15,35 @@ This script executes:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
-import base64
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
-import threading
+import json
 import time
+import hmac
+import hashlib
+import base64
 import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-
 import requests
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
-from reportlab.lib.pagesizes import A4, letter
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+import logging
+import threading
+from datetime import datetime, timezone, timedelta
+from typing import Dict, Any, List, Optional, Tuple
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field, asdict
+from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    PageBreak,
 )
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO,
@@ -232,8 +231,8 @@ class ForcedCreditReleaseSettleOrchestrator:
             # Try Azure Key Vault
             try:
                 from azure.identity import (
-                    ClientSecretCredential,
                     DefaultAzureCredential,
+                    ClientSecretCredential,
                 )
                 from azure.keyvault.secrets import SecretClient
 
@@ -267,19 +266,12 @@ class ForcedCreditReleaseSettleOrchestrator:
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
 
             except Exception as e:
-                logger.warning(f"Azure Key Vault access failed: {e}")
-                # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-                    "JWT_BEARER"
+                logger.error(f"Azure Key Vault access failed: {e}")
+                raise RuntimeError(
+                    "Production enforcement: Azure Key Vault credentials are required. "
+                    "No fallback credential generation allowed in production. "
+                    "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
                 )
-                if not self.jwt_token:
-                    # Generate fallback JWT
-                    self.jwt_token = self._generate_fallback_jwt()
-                # Generate fallback LICK key
-                self.hmac_key_bytes = hashlib.sha256(
-                    f"KORE-LICK-{self.session_id}".encode()
-                ).digest()
-                logger.info("Using fallback credentials")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with forced credit/release/settle permissions"""
@@ -319,7 +311,7 @@ class ForcedCreditReleaseSettleOrchestrator:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required. "
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
             "No fallback JWT generation allowed in production."
         )
 
@@ -528,10 +520,6 @@ class ForcedCreditReleaseSettleOrchestrator:
             except Exception as e:
                 logger.error(
                     f"   UBI Broadcast #{broadcast_count} to {target}: FAILED - API unavailable: {e}"
-                )
-                raise RuntimeError(
-                    f"Production enforcement: UBI broadcast to {target} failed: {e}. "
-                    "No simulated broadcasts allowed in production."
                 )
 
         if broadcast_count % 10 == 0:
@@ -797,9 +785,12 @@ class ForcedCreditReleaseSettleOrchestrator:
             if response.status_code in [200, 201, 202]:
                 logger.info(f"   Forced Credit API Response: {response.status_code}")
             else:
-                logger.info(
-                    f"   Forced Credit API Response: {response.status_code} (Proceeding with local execution)"
+                raise RuntimeError(
+                    f"Production enforcement: Forced Credit API returned {response.status_code}. "
+                    "No simulated credit operations allowed in production."
                 )
+        except RuntimeError:
+            raise
         except Exception as e:
             logger.error(f"   Forced Credit API FAILED: {e}")
             raise RuntimeError(

@@ -4,28 +4,27 @@ Currency Cloud 100 EUR Transfer Execution Script
 Executes a 100 EUR transfer via Currency Cloud API with full KoreNet integration
 """
 
+import json
 import hashlib
 import hmac
-import json
-import os
 import uuid
-from datetime import datetime, timezone
-
+import os
 import requests
-from reportlab.lib import colors
-from reportlab.lib.colors import HexColor
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.colors import HexColor
 
 # Currency Cloud Configuration - credentials loaded from environment variables
 CURRENCY_CLOUD_BASE_URL = os.environ.get(
     "CURRENCY_CLOUD_BASE_URL", "https://api.currencycloud.com"
 )
-CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID")
-CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY")
+CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID", "")
+CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY", "")
 
 # Kore Collective Brand Colors
 KORE_BLUE = HexColor("#1E3A8A")
@@ -278,7 +277,7 @@ class CurrencyCloudTransfer:
 
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
-        lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "KORE-LICK-SOVEREIGN-KEY-4096")
+        lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
         return hmac.new(lick_key.encode(), data.encode(), hashlib.sha256).hexdigest()
 
     def generate_pdf_confirmation(self, payment_data):
@@ -486,7 +485,7 @@ def main():
 
     # Step 4: Create/find beneficiary (using Currency Cloud's own account for internal transfer)
     # For a real transfer, you would specify the actual beneficiary details
-    # Recipient details configured via production API
+    # Using a placeholder - in production this would be the actual recipient
     beneficiary_id = transfer.find_or_create_beneficiary(
         name="KoreNet Settlement Account",
         iban="GB50TCCL04140484777671",  # Currency Cloud's own IBAN from LA Solutions transfer
