@@ -10,13 +10,13 @@ import json
 import logging
 import os
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import aiohttp
 import grpc
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -134,7 +134,7 @@ class KoreNetOrchestrator:
 
         results = {
             "transaction_id": context.transaction_id,
-            "orchestration_start": datetime.utcnow().isoformat(),
+            "orchestration_start": datetime.now(timezone.utc).isoformat(),
             "phases": {},
         }
 
@@ -167,7 +167,7 @@ class KoreNetOrchestrator:
 
             results["phases"]["validation"] = await self._phase_validation(context)
 
-            results["orchestration_end"] = datetime.utcnow().isoformat()
+            results["orchestration_end"] = datetime.now(timezone.utc).isoformat()
             results["status"] = "SUCCESS"
 
         except Exception as e:
@@ -199,7 +199,7 @@ class KoreNetOrchestrator:
                 if not isinstance(oracle_result, Exception)
                 else {"error": str(oracle_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_symbolic(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -224,7 +224,7 @@ class KoreNetOrchestrator:
                 if not isinstance(passport_result, Exception)
                 else {"error": str(passport_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_korenow(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -237,7 +237,7 @@ class KoreNetOrchestrator:
             "korenow_processing": (
                 result if not isinstance(result, Exception) else {"error": str(result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_e2e_workflow(
@@ -258,7 +258,7 @@ class KoreNetOrchestrator:
             result = await step
             results.append(result)
 
-        return {"workflow_steps": results, "timestamp": datetime.utcnow().isoformat()}
+        return {"workflow_steps": results, "timestamp": datetime.now(timezone.utc).isoformat()}
 
     async def _phase_escrow(self, context: OrchestrationContext) -> Dict[str, Any]:
         """Phase 5: Escrow Smart Contract Deployment"""
@@ -268,7 +268,7 @@ class KoreNetOrchestrator:
 
         return {
             "contract_deployment": escrow_result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_ml_ai(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -293,7 +293,7 @@ class KoreNetOrchestrator:
                 if not isinstance(ai_result, Exception)
                 else {"error": str(ai_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_settlement(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -304,7 +304,7 @@ class KoreNetOrchestrator:
 
         return {
             "settlement": settlement_result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _phase_validation(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -347,7 +347,7 @@ class KoreNetOrchestrator:
                 if not isinstance(results[4], Exception)
                 else {"error": str(results[4])}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _call_router(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -628,7 +628,7 @@ class KoreNetOrchestrator:
                 if not isinstance(trace_result, Exception)
                 else {"error": str(trace_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _sentinel_risk_assess(
@@ -710,7 +710,7 @@ class KoreNetOrchestrator:
             "local_signature": local_signature,
             "remote_signing": remote_result,
             "payload_hash": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     # ------------------------------------------------------------------
@@ -740,7 +740,7 @@ class KoreNetOrchestrator:
                 if not isinstance(tunnel_result, Exception)
                 else {"error": str(tunnel_result)}
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _call_korebridge(self, context: OrchestrationContext) -> Dict[str, Any]:
@@ -818,7 +818,7 @@ class KoreNetOrchestrator:
         return {
             "broadcast": broadcast_result,
             "ledger_sync": sync_result,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -831,7 +831,7 @@ async def main():
         amount=1000000.00,
         currency="USD",
         status="INITIATED",
-        timestamp=datetime.utcnow(),
+        timestamp=datetime.now(timezone.utc),
         metadata={
             "parties": ["sender", "receiver"],
             "conditions": {"settlement_mode": "T+0"},

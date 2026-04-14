@@ -244,7 +244,7 @@ class JPMorganChasePostSettlementMonitor:
             
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""

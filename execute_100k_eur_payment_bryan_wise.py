@@ -9,6 +9,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import hashlib
 import uuid
 import sys
@@ -51,14 +52,14 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
 
 def generate_kore_id() -> str:
     """Generate KoreID for SWIFT MT103 compliance"""
-    timestamp = datetime.datetime.utcnow().strftime("%m%d%H%M")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%m%d%H%M")
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
 
 
 def generate_swift_mt103_confirmation(payment_data: Dict[str, Any]) -> Dict[str, Any]:
     """Generate SWIFT MT103 confirmation for EUR transfer"""
-    execution_time = datetime.datetime.utcnow()
+    execution_time = datetime.datetime.now(timezone.utc)
     kore_id = generate_kore_id()
 
     swift_mt103 = {
@@ -91,7 +92,7 @@ def execute_100k_eur_payment() -> Dict[str, Any]:
 
     print("📋 Step 2: Preparing PACS.008.001.08 payment request...")
 
-    execution_time = datetime.datetime.utcnow()
+    execution_time = datetime.datetime.now(timezone.utc)
     message_id = f"KORENET-EUR-{execution_time.strftime('%Y%m%d%H%M%S')}"
     instruction_id = f"INS-{execution_time.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
     end_to_end_id = f"E2E-{execution_time.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
@@ -224,7 +225,7 @@ def execute_100k_eur_payment() -> Dict[str, Any]:
 
 def save_payment_documentation(payment_result: Dict[str, Any]) -> str:
     """Save payment documentation to file"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"100k_eur_payment_bryan_wise_{timestamp}.json"
 
     with open(filename, "w") as f:

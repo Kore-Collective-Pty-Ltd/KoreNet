@@ -58,8 +58,8 @@ SESSION_ID = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/citibank_treasury_38m_usd_absa_uganda_{SESSION_ID}")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET", ""))
+JWT_BEARER = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET"))
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 TRANSFER = {

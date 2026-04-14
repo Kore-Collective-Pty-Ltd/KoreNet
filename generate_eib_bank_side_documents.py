@@ -6,7 +6,7 @@ for corporate account and Khadja account registrations with credit facilities.
 
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -20,7 +20,7 @@ OUTPUT_DIR = "emirates_islamic_bank_registration"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Document generation timestamp
-GENERATION_TIMESTAMP = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+GENERATION_TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 def generate_bank_letterhead(canvas_obj, doc):
     """Generate Emirates Islamic Bank letterhead"""
@@ -45,7 +45,7 @@ def generate_bank_letterhead(canvas_obj, doc):
     canvas_obj.setFont("Helvetica", 7)
     canvas_obj.setFillColorRGB(0.5, 0.5, 0.5)
     canvas_obj.drawString(0.75*inch, 0.5*inch, "Emirates Islamic Bank (P.J.S.C) is licensed and regulated by the Central Bank of the UAE")
-    canvas_obj.drawRightString(7.75*inch, 0.5*inch, f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    canvas_obj.drawRightString(7.75*inch, 0.5*inch, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     
     canvas_obj.restoreState()
 
@@ -92,7 +92,7 @@ def create_corporate_account_confirmation():
     story.append(Spacer(1, 0.2*inch))
     
     # Reference and date
-    ref_date = datetime.utcnow().strftime("%d %B %Y")
+    ref_date = datetime.now(timezone.utc).strftime("%d %B %Y")
     story.append(Paragraph(f"<b>Reference:</b> EIB/CORP/2025/001140001", body_style))
     story.append(Paragraph(f"<b>Date:</b> {ref_date}", body_style))
     story.append(Spacer(1, 0.2*inch))
@@ -269,7 +269,7 @@ def create_khadja_account_confirmation():
     story.append(Spacer(1, 0.2*inch))
     
     # Reference and date
-    ref_date = datetime.utcnow().strftime("%d %B %Y")
+    ref_date = datetime.now(timezone.utc).strftime("%d %B %Y")
     story.append(Paragraph(f"<b>Reference:</b> EIB/CORP/2025/001140002", body_style))
     story.append(Paragraph(f"<b>Date:</b> {ref_date}", body_style))
     story.append(Spacer(1, 0.2*inch))

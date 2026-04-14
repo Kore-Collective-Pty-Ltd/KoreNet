@@ -7,6 +7,7 @@ With Sovereign Vault Embassy Option
 
 import json
 import datetime
+from datetime import timezone
 import time
 import hashlib
 
@@ -45,9 +46,9 @@ def create_525m_zar_property_bond():
         "currency": "ZAR",
         "bond_type": "PROPERTY_SURETY_BOND",
         "property_type": "IMMEDIATELY_CALLABLE",
-        "issue_date": datetime.datetime.utcnow().isoformat() + "Z",
+        "issue_date": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "maturity_date": (
-            datetime.datetime.utcnow() + datetime.timedelta(days=3650)
+            datetime.datetime.now(timezone.utc) + datetime.timedelta(days=3650)
         ).isoformat()
         + "Z",  # 10 years
         "callable_status": "IMMEDIATELY_CALLABLE",
@@ -160,25 +161,25 @@ def create_525m_zar_property_bond():
                 "name": "BW Maiden",
                 "role": "Governor",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Kore Society Sovereign DAO Cooperative",
                 "role": "Sovereign Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "General Benjii",
                 "role": "Primary Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Notary Public",
                 "role": "Legal Notarization",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         ],
         "authorization_status": "FULLY_APPROVED",
@@ -327,7 +328,7 @@ EMBASSY OPTION BENEFITS:
 
     certificate_content += f"""
 AUDIT TRAIL:
-├─ Creation Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+├─ Creation Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 ├─ Creation Method: KoreNet LICK Engine (Liquidity Intelligent Contract Kernel)
 ├─ Validation Status: ✅ VALIDATED
 ├─ Compliance Check: ✅ PASSED
@@ -364,7 +365,7 @@ SOVEREIGN GUARANTEE:
 
 NOTARIZATION:
 ├─ Notary Public: KoreNet Certified Notary
-├─ Notarization Date: {datetime.datetime.utcnow().strftime('%Y-%m-%d')}
+├─ Notarization Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d')}
 ├─ Jurisdiction: South Africa
 ├─ Certificate Number: {bond_id}_NOTARIZED
 ├─ Digital Signatures: ✅ QUANTUM_SECURED (4 signatories)
@@ -387,8 +388,8 @@ OPTIONAL FEATURE: Property title may be transferred to a sovereign vault acting
 as a trust, which would make the property an embassy of the Kore Society
 Sovereignty, providing diplomatic immunity and sovereign jurisdiction protection.
 
-Certificate Valid From: {datetime.datetime.utcnow().strftime('%Y-%m-%d')}
-Certificate Expires: {(datetime.datetime.utcnow() + datetime.timedelta(days=3650)).strftime('%Y-%m-%d')}
+Certificate Valid From: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d')}
+Certificate Expires: {(datetime.datetime.now(timezone.utc) + datetime.timedelta(days=3650)).strftime('%Y-%m-%d')}
 
 DIGITAL SIGNATURE VERIFICATION:
 └─ Certificate Hash: {certificate_hash}
@@ -397,7 +398,7 @@ DIGITAL SIGNATURE VERIFICATION:
 
     production_record = {
         "operation_type": "PROPERTY_BOND_CREATION",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "bond_details": bond_config,
         "seller_beneficiary": seller_config,
         "guarantor": guarantor_config,
@@ -410,42 +411,42 @@ DIGITAL SIGNATURE VERIFICATION:
         "events": [
             {
                 "event_type": "PROPERTY_BOND_CREATION_INITIATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"525M ZAR property bond creation started for {seller_config['entity_name']}",
             },
             {
                 "event_type": "BINANCE_REGISTRATION_COMPLETED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}",
             },
             {
                 "event_type": "LLOYD_INSURANCE_ACTIVATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with R1.05B ZAR coverage (200%)",
             },
             {
                 "event_type": "KCSA_VAULT_BACKING_CONFIRMED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"€{backing_amount_eur:,.2f} EUR allocated from KCSA vault for bond backing",
             },
             {
                 "event_type": "MULTI_SIGNATURE_COMPLETED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "All 4 required signatures obtained and verified (BW Maiden, Kore Society DAO, General Benjii, Notary Public)",
             },
             {
                 "event_type": "EMBASSY_OPTION_CONFIGURED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Sovereign vault embassy option enabled for property title transfer",
             },
             {
                 "event_type": "BOND_CERTIFICATE_GENERATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Lloyd's format property bond certificate generated with quantum security",
             },
             {
                 "event_type": "CALLABLE_MECHANISM_ACTIVATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Immediate callable functionality enabled via guarantor invoice mechanism",
             },
         ],

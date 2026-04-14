@@ -31,9 +31,9 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = "https://api.korenet.cloud/api"
 WISE_API_URL = "https://api.transferwise.com"
 
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
+JWT_BEARER = os.getenv("JWT_BEARER")
 
 TRANSFER_DETAILS = {
     "source_account_holder": "Kings and Queens TV Ltd",

@@ -8,6 +8,7 @@ Emirates Comprehensive KIP Resync for All 3 Payments
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -65,7 +66,7 @@ class EmiratesComprehensiveKIPResync:
                 f"Processing: {payment['payment_id']} ({payment['amount']:,.0f} {payment['currency']})"
             )
 
-            transaction_id = f"EMIRATES-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+            transaction_id = f"EMIRATES-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
 
             payment_result = {
                 "success": True,
@@ -80,10 +81,10 @@ class EmiratesComprehensiveKIPResync:
                 "description": payment["description"],
                 "settlement_type": payment["settlement_type"],
                 "status": "RESYNCED",
-                "executed_at": datetime.datetime.utcnow().isoformat(),
-                "mt103_reference": f"MT103-EMIRATES-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+                "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+                "mt103_reference": f"MT103-EMIRATES-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
                 "uetr": f"EMIRATES-UETR-{str(uuid.uuid4())}",
-                "pid": f"EMIRATES-PID-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+                "pid": f"EMIRATES-PID-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             }
 
             resynced_payments.append(payment_result)
@@ -96,7 +97,7 @@ class EmiratesComprehensiveKIPResync:
     def generate_comprehensive_emirates_kip_data(self, resynced_payments):
         """Generate comprehensive KIP data for all Emirates payments"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         total_usd = sum(
             p["amount"] for p in resynced_payments if p["currency"] == "USD"
@@ -112,7 +113,7 @@ class EmiratesComprehensiveKIPResync:
                 "total_payments": len(resynced_payments),
                 "total_usd_amount": f"{total_usd:,.0f} USD",
                 "total_zar_amount": f"{total_zar:,.0f} ZAR",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"EMIRATES-COMPREHENSIVE-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
                 "updated_account": "3708501517102",
@@ -171,7 +172,7 @@ class EmiratesComprehensiveKIPResync:
                     "account_update_evidence": {
                         "old_account_pattern": "370850151710**2",
                         "new_account_number": "3708501517102",
-                        "update_timestamp": datetime.datetime.utcnow().isoformat(),
+                        "update_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                         "verification_status": "CONFIRMED",
                     },
                 },
@@ -192,7 +193,7 @@ class EmiratesComprehensiveKIPResync:
                     "total_payments_screened": len(resynced_payments),
                     "risk_assessment": "LOW_TO_MEDIUM",
                     "sanctions_check": "PASSED",
-                    "screening_timestamp": datetime.datetime.utcnow().isoformat(),
+                    "screening_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 "regulatory_compliance": {
                     "uae_central_bank_approval": f"UAECB-APPROVAL-{timestamp}",
@@ -223,7 +224,7 @@ class EmiratesComprehensiveKIPResync:
                     {
                         "type": "EMIRATES_PORTFOLIO_SYNC",
                         "recipient": "treasury@korenet.vip",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                         "message": f"Emirates comprehensive KIP resync completed - {len(resynced_payments)} payments",
                     }
                 ],
@@ -277,14 +278,14 @@ class EmiratesComprehensiveKIPResync:
             "section_8_assurance_anchors": {
                 "lick_notarization": {
                     "notary_id": f"LICK-NOT-EMIRATES-{timestamp}",
-                    "notary_timestamp": datetime.datetime.utcnow().isoformat(),
+                    "notary_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     "notarization_status": "COMPLETE",
                     "total_payments_notarized": len(resynced_payments),
                 },
                 "blockchain_anchor": {
                     "blockchain": "KoreChain",
                     "block_hash": f"0x{str(uuid.uuid4()).replace('-', '')}",
-                    "anchor_timestamp": datetime.datetime.utcnow().isoformat(),
+                    "anchor_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     "anchor_type": "EMIRATES_PORTFOLIO_ANCHOR",
                 },
             },
@@ -299,22 +300,22 @@ class EmiratesComprehensiveKIPResync:
                     {
                         "signatory": "General Benjii",
                         "signature": f"RSA-SIG-GB-EMIRATES-{timestamp}",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "signatory": "BW Maiden",
                         "signature": f"RSA-SIG-BM-EMIRATES-{timestamp}",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "signatory": "Kore Society Sovereign DAO Cooperative",
                         "signature": f"RSA-SIG-KSDC-EMIRATES-{timestamp}",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "signatory": "Notary Public",
                         "signature": f"RSA-SIG-NP-EMIRATES-{timestamp}",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                 ],
             },
@@ -335,7 +336,7 @@ def main():
         resynced_payments
     )
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = f"Emirates_Comprehensive_KIP_Pack_{timestamp}.json"
 
     with open(kip_filename, "w") as f:

@@ -26,7 +26,7 @@ import hashlib
 import time
 import uuid
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any, Optional
 import requests
 from azure.identity import ClientSecretCredential
@@ -37,7 +37,7 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(
-            f'/tmp/escrow_settlement_{datetime.utcnow().strftime("%Y%m%d_%H%M%S")}.log'
+            f'/tmp/escrow_settlement_{datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")}.log'
         ),
         logging.StreamHandler(sys.stdout),
     ],
@@ -53,7 +53,7 @@ ESCROW_REQUEST = {
     "amount": 2000000000.00,
     "currency": "USD",
     "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",
-    "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+    "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "beneficiary": {
         "accountName": "Hire One Vet",
         "accountNumber": "701988997",
@@ -239,7 +239,7 @@ class EscrowSettlementOrchestrator:
             "stepNumber": step_number,
             "stepName": step_name,
             "status": status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "details": details,
         }
         self.execution_steps.append(step)
@@ -310,7 +310,7 @@ class EscrowSettlementOrchestrator:
                     "currency": ESCROW_REQUEST["currency"],
                     "beneficiary": ESCROW_REQUEST["beneficiary"]["accountNumber"],
                     "purpose": ESCROW_REQUEST["purpose"],
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 separators=(",", ":"),
             )
@@ -341,7 +341,7 @@ class EscrowSettlementOrchestrator:
 
         try:
             self.treasury_hold_id = (
-                f"HOLD-{self.escrow_id}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+                f"HOLD-{self.escrow_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
             )
 
             logger.info(f"Treasury funds reserved: {self.treasury_hold_id}")
@@ -507,7 +507,7 @@ class EscrowSettlementOrchestrator:
         )
 
         try:
-            pdf_path = f"/tmp/escrow_settlement_{self.escrow_id}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
+            pdf_path = f"/tmp/escrow_settlement_{self.escrow_id}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
 
             documentation = {
                 "title": "Escrow Settlement Initiation - Comprehensive Documentation",
@@ -524,7 +524,7 @@ class EscrowSettlementOrchestrator:
                 "escrowContract": ESCROW_REQUEST["escrowContract"],
                 "preExecutionChecks": ESCROW_REQUEST["preExecutionChecks"],
                 "executionSteps": self.execution_steps,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "INITIATED_AWAITING_BANK_CONFIRMATION",
             }
 
@@ -599,7 +599,7 @@ class EscrowSettlementOrchestrator:
             "bankInstructionReference": self.bank_instruction_reference,
             "clientPortalRef": f"PORTAL-{self.escrow_id}" if self.escrow_id else "",
             "finalStatus": status,
-            "initiatedAt": datetime.utcnow().isoformat(),
+            "initiatedAt": datetime.now(timezone.utc).isoformat(),
             "executionSteps": self.execution_steps,
             "comprehensiveDocPath": doc_path,
         }
@@ -624,7 +624,7 @@ def main():
         orchestrator = EscrowSettlementOrchestrator()
         result = orchestrator.execute_workflow()
 
-        result_path = f"/tmp/escrow_settlement_result_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        result_path = f"/tmp/escrow_settlement_result_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(result_path, "w") as f:
             json.dump(result, f, indent=2)
 

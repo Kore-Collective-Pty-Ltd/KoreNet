@@ -21,7 +21,7 @@ import hmac
 import hashlib
 import time
 import warnings
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_ID = "INFINITY_MASTER_VAULT"
@@ -216,11 +216,11 @@ def save_results(results):
     """
     Save execution results to JSON file
     """
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"vault_operations_{VAULT_ID}_{timestamp}.json"
 
     output = {
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "vault_id": VAULT_ID,
         "wallet_address": WALLET_ADDRESS,
         "signer": SIGNER_ID,
@@ -248,7 +248,7 @@ def main():
     print(f"Wallet Address: {WALLET_ADDRESS}")
     print(f"Signer: {SIGNER_ID}")
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     results = {}
@@ -256,7 +256,7 @@ def main():
     vault_created = create_vault()
     results["vault_creation"] = {
         "success": vault_created,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     if not vault_created:
@@ -269,7 +269,7 @@ def main():
     wallet_paired = pair_wallet()
     results["wallet_pairing"] = {
         "success": wallet_paired,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     if not wallet_paired:
@@ -282,7 +282,7 @@ def main():
     vault_synced = sync_vault()
     results["vault_sync"] = {
         "success": vault_synced,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     output_file = save_results(results)

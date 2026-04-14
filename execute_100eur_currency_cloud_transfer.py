@@ -24,8 +24,8 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 CURRENCY_CLOUD_BASE_URL = os.environ.get(
     "CURRENCY_CLOUD_BASE_URL", "https://api.currencycloud.com"
 )
-CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID", "")
-CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY", "")
+CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID")
+CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY")
 
 # Kore Collective Brand Colors
 KORE_BLUE = HexColor("#1E3A8A")

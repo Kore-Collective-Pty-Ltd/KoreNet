@@ -8,7 +8,7 @@ import subprocess
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command):
@@ -192,7 +192,7 @@ def main():
             "success": code == 0,
             "response": stdout,
             "error": stderr,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if code == 0:
@@ -228,7 +228,7 @@ def main():
         for result in failed:
             print(f"  • {result['name']}: {result['error']}")
 
-    print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 All transfers executed server-side via kubectl exec")
 
 

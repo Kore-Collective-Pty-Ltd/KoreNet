@@ -19,8 +19,8 @@ def test_jwt_processing_methods():
     print("🔍 DEBUGGING JWT PROCESSING METHODS")
     print("=" * 60)
 
-    jwt_secret_env = os.environ.get("JWT_SECRET", "")
-    jwt_bearer_env = os.environ.get("JWT_BEARER", "")
+    jwt_secret_env = os.environ.get("JWT_SECRET")
+    jwt_bearer_env = os.environ.get("JWT_BEARER")
 
     print(
         f"Environment JWT_SECRET: {jwt_secret_env[:20]}... (length: {len(jwt_secret_env)})"
@@ -148,7 +148,7 @@ def test_existing_jwt_bearer():
     print("\n🔍 TESTING EXISTING JWT_BEARER TOKEN")
     print("=" * 50)
 
-    jwt_bearer = os.environ.get("JWT_BEARER", "")
+    jwt_bearer = os.environ.get("JWT_BEARER")
     if not jwt_bearer:
         print("❌ No JWT_BEARER token available")
         return False

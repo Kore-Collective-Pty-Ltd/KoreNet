@@ -20,7 +20,7 @@ from typing import Dict, Any, List, Optional
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 class TreasuryBookingPostQueryExecutor:
     """Executes treasury booking post queries against KoreNet production API."""

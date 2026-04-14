@@ -136,7 +136,7 @@ def main():
         password = args[4]
         conn = connect(host, port, db, user, password)
     else:
-        dsn = os.environ.get("PG_DSN", "")
+        dsn = os.environ.get("PG_DSN")
         if not dsn:
             host = os.environ.get("PGHOST", "127.0.0.1")
             port = int(os.environ.get("PGPORT", "15432"))

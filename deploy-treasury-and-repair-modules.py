@@ -8,7 +8,7 @@ import json
 import os
 import subprocess
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -125,7 +125,7 @@ def execute_standard_bank_pairing_and_vault_mesh():
 def main():
     print("🚀 Treasury Module Deployment and Blockchain Service Repair")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Execution Sequence:")
     print("  1. Deploy Treasury Module")
     print("  2. Repair All Blockchain Modules")

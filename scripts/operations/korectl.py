@@ -13,13 +13,13 @@ import hashlib
 import base64
 import argparse
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 from uuid import uuid4
 
 KORENET_API = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 KUBE_NAMESPACE = os.getenv("KUBE_NAMESPACE", "korenet")
 
 
@@ -166,7 +166,7 @@ class KoreNetAPI:
             "koreids": koreids,
             "lock_type": "emergency",
             "authorized_by": "korectl-cli",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         return self._make_request("POST", "/vault/emergency-lock", payload)

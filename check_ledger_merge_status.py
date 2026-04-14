@@ -29,8 +29,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LOGIC_APP_MERGE_URL = os.environ.get("LOGIC_APP_GLOBAL_MERGE_URL", "")
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LOGIC_APP_MERGE_URL = os.environ.get("LOGIC_APP_GLOBAL_MERGE_URL")
 
 # Plausible API paths for status and banks (adjust if your API differs)
 STATUS_ENDPOINTS = [

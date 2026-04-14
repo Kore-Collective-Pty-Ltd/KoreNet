@@ -73,12 +73,12 @@ OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/deutsche_120m_eur_attijariwafa_pr
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 WISE_API_URL = "https://api.wise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 KORE_COLLECTIVE = {
     "name": "Kore Collective Pty Ltd",
@@ -199,7 +199,7 @@ class Deutsche120MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = f"DEUTSCHE-120M-EUR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.audit_trail: List[Dict[str, Any]] = []

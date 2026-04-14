@@ -8,7 +8,7 @@ import grpc
 import sys
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def register_bank_account_grpc():
@@ -155,7 +155,7 @@ def save_registration_result(vault_id, bank_name, swift_code, account_number,
                              iban, authorized_signers, jurisdiction, pairing_id):
     """Save registration result to JSON file."""
     result = {
-        "registration_timestamp": datetime.utcnow().isoformat() + "Z",
+        "registration_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "registration_method": "gRPC Fabric.Data",
         "vault_id": vault_id,
         "bank_name": bank_name,

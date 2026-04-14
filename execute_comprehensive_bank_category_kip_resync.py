@@ -6,6 +6,7 @@ Resync all FNB, ABSA, Emirates, Citibank, JP Morgan, Real Sunnex, EXIM, and Equi
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -190,8 +191,8 @@ class ComprehensiveBankCategoryKIPResync:
         category_result = {
             "category": category_name,
             "success": True,
-            "resync_id": f"{category_name.upper()}-RESYNC-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "resync_id": f"{category_name.upper()}-RESYNC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "total_payments": len(payments),
             "payments": [],
         }
@@ -203,10 +204,10 @@ class ComprehensiveBankCategoryKIPResync:
                 "account": payment["account"],
                 "swift": payment["swift"],
                 "beneficiary": payment["beneficiary"],
-                "transaction_id": f"{category_name}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}",
+                "transaction_id": f"{category_name}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}",
                 "status": "RESYNCED",
                 "kip_processed": True,
-                "executed_at": datetime.datetime.utcnow().isoformat(),
+                "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
             }
             category_result["payments"].append(payment_result)
 
@@ -218,14 +219,14 @@ class ComprehensiveBankCategoryKIPResync:
     def generate_category_comprehensive_kip_pack(self, category_name, category_result):
         """Generate comprehensive KIP pack for a payment category"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         category_kip_pack = {
             "kip_metadata": {
                 "report_type": "CATEGORY_COMPREHENSIVE_KIP_PACK",
                 "category": category_name,
                 "total_payments": category_result["total_payments"],
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"{category_name.upper()}-KIP-PACK-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION_CATEGORY",
                 "resync_id": category_result["resync_id"],
@@ -481,7 +482,7 @@ def main():
             category_name, category_result
         )
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         kip_filename = f"{category_name}_Comprehensive_KIP_Pack_{timestamp}.json"
 
         with open(kip_filename, "w") as f:

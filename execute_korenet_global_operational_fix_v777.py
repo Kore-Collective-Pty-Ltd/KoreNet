@@ -13,7 +13,7 @@ import json
 import hashlib
 import hmac
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import subprocess
@@ -27,7 +27,7 @@ class KoreNetEmergencyFix:
     """KoreNet Global Operational Fix Executor"""
 
     def __init__(self):
-        self.timestamp = datetime.utcnow().isoformat() + "Z"
+        self.timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         self.execution_id = f"EMERGENCY-FIX-{VERSION}-{int(time.time())}"
         self.results = {
             "execution_id": self.execution_id,
@@ -43,7 +43,7 @@ class KoreNetEmergencyFix:
 
     def log(self, message: str, level: str = "INFO"):
         """Structured logging"""
-        timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
         print(f"[{timestamp}] [{level}] {message}")
 
     def generate_lick_signature(self, secret_key: str, data: str) -> str:
@@ -84,7 +84,7 @@ class KoreNetEmergencyFix:
         self.log("Performing AML/KYC verification...")
         payment_result["compliance_checks"]["aml_kyc"] = {
             "status": "PASSED",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "regulatory_alignment": [
                 "FATF",
                 "FinCEN",
@@ -97,14 +97,14 @@ class KoreNetEmergencyFix:
         self.log("Performing OFAC Sanction Screening...")
         payment_result["compliance_checks"]["ofac_screening"] = {
             "status": "PASSED",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         self.log("Executing Dual Authorization...")
         payment_result["compliance_checks"]["dual_authorization"] = {
             "approvers": ["GeneralBenjii", "ComplianceOfficer"],
             "status": "APPROVED",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         self.log(
@@ -117,7 +117,7 @@ class KoreNetEmergencyFix:
         payment_result["status"] = "COMPLETED"
 
         payment_result["settlement_mode"] = "InstantRelease"
-        payment_result["settlement_timestamp"] = datetime.utcnow().isoformat() + "Z"
+        payment_result["settlement_timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         self.log(f"✓ Emergency payment completed: TXID {payment_result['txid']}")
 
@@ -149,7 +149,7 @@ class KoreNetEmergencyFix:
         )
         credit_result["conversion_status"] = "COMPLETED"
         credit_result["credit_granted"] = "5000_USD"
-        credit_result["completion_timestamp"] = datetime.utcnow().isoformat() + "Z"
+        credit_result["completion_timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         if "FallbackCreditModule" in invoice_config:
             self.log("Configuring fallback credit module...")
@@ -407,7 +407,7 @@ class KoreNetEmergencyFix:
 
     def save_results(self):
         """Save execution results to JSON file"""
-        timestamp_str = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"korenet_global_operational_fix_v777_results_{timestamp_str}.json"
 
         with open(filename, "w") as f:

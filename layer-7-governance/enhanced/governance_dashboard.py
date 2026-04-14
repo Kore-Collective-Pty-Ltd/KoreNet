@@ -578,7 +578,7 @@ class GovernanceDashboard:
                 api_url = os.environ.get(
                     "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
                 )
-                api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+                api_token = os.environ.get("KORENET_PROD_TOKEN")
                 overview_data = None
 
                 if api_token:
@@ -640,7 +640,7 @@ class GovernanceDashboard:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             compliance_data = None
 
             if api_token:
@@ -737,7 +737,7 @@ class GovernanceDashboard:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             risk_data = None
 
             if api_token:
@@ -855,7 +855,7 @@ class GovernanceDashboard:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             audit_data = None
 
             if api_token:
@@ -902,7 +902,7 @@ class GovernanceDashboard:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             policy_data = None
 
             if api_token:
@@ -1183,7 +1183,7 @@ class GovernanceDashboard:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:

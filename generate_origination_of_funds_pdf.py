@@ -5,7 +5,7 @@ Generates comprehensive PDF documentation with Kore Collective letterhead
 """
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -46,7 +46,7 @@ def create_header_footer(canvas, doc):
     
     canvas.setFillColor(colors.white)
     canvas.setFont('Helvetica', 8)
-    canvas.drawString(40, 25, f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    canvas.drawString(40, 25, f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     canvas.drawCentredString(A4[0]/2, 25, "CONFIDENTIAL - INSTITUTIONAL USE ONLY")
     canvas.drawRightString(A4[0] - 40, 25, f"Page {doc.page}")
     

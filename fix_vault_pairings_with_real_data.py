@@ -10,7 +10,7 @@ from datetime import datetime
 import psycopg2
 
 USERNAME = os.getenv("KORENET_DB_USER", "bryanadmin")
-PASSWORD = os.getenv("KORENET_DB_PASSWORD", "")
+PASSWORD = os.getenv("KORENET_DB_PASSWORD")
 DATABASE = os.getenv("KORENET_DB_NAME", "korenet_fabric")
 PORT = int(os.getenv("KORENET_DB_PORT", "5432"))
 HOST = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")

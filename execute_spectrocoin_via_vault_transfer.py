@@ -12,7 +12,7 @@ import os
 import time
 from requests.exceptions import RequestException
 
-USER_PROVIDED_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+USER_PROVIDED_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 SPECTROCOIN_ETH_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"

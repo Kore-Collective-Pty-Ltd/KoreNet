@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from datetime import datetime, timezone
 """
 Global GFO (16 Ops) + Global Force Bank Anchor Release + Force Override Auth/ACK
 + Global Post-Transfer Completion — All LICK (21) + All UV (16) + All OGAS (6)
@@ -40,7 +41,7 @@ TREAS_AUTH    = "TREAS-AUTH-D81EB95B"
 
 OUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}/"
 os.makedirs(OUT_DIR, exist_ok=True)
-TS = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+TS = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 HMAC_KEY = b"KORE-GFO-GLOBAL-BANK-ANCHOR-HMAC"
 
