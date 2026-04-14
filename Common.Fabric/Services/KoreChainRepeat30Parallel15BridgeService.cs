@@ -312,7 +312,7 @@ namespace Common.Fabric.Services
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
