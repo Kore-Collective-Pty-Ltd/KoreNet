@@ -29,7 +29,7 @@ function WorkflowDisplay({ steps }: { steps: WorkflowStep[] }) {
             }`}>{ws.status === 'done' ? '\u2713' : ws.status === 'error' ? '\u2717' : ws.status === 'running' ? '\u21BB' : (i + 1)}</div>
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-medium ${ws.status === 'running' ? 'text-blue-400' : ws.status === 'error' ? 'text-red-400' : ws.status === 'done' ? 'text-emerald-400' : 'text-gray-500'}`}>{ws.name}</p>
-              {ws.detail && <p className="text-xs text-gray-400 mt-0.5 break-words">{ws.detail}</p>}
+              {ws.detail && <p className={`text-xs mt-0.5 break-words ${ws.status === 'error' ? 'text-red-400' : 'text-gray-400'}`}>{ws.detail}</p>}
             </div>
           </div>
         ))}
