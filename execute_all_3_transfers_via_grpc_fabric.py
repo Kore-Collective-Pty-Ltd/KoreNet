@@ -47,7 +47,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 FABRIC_HOST = "fabric.korenet.cloud:443"
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not KORE_LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

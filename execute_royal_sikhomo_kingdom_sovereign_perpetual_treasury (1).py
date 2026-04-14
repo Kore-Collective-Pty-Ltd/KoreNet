@@ -78,8 +78,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 VAULT_URL = f"{API_BASE_URL}/vault"
 INSTITUTIONAL_VAULT_URL = f"{API_BASE_URL}/institutional-vault"

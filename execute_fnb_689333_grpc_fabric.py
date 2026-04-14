@@ -26,7 +26,7 @@ FABRIC_ENDPOINT = "fabric.korenet.cloud:443"
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 TRANSFER_ID = "FNB-ZAR-20251028011338-AFFB4989"
 KORE_ID = "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2"
@@ -61,7 +61,7 @@ def fetch_lick_hmac_key():
     except Exception as e:
         print(f"⚠️  Failed to fetch from Key Vault: {e}")
         print("⚠️  Falling back to JWT_SECRET from environment")
-        return os.getenv("JWT_SECRET", "")
+        return os.getenv("JWT_SECRET")
 
 def generate_lick_signature(body_json: str, timestamp: int, hmac_key: str) -> str:
     """

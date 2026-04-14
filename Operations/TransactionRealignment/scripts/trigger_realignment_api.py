@@ -12,12 +12,12 @@ import sys
 import json
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
 
 API_BASE_URL = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')
-API_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+API_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 DB_HOST = os.getenv('DB_HOST', 'localhost')
 DB_NAME = os.getenv('DB_NAME', 'fabricdb')
 
@@ -56,7 +56,7 @@ class KoreNetRealignmentClient:
             'transactionIds': transaction_ids,
             'dryRun': self.dry_run,
             'productionMode': not self.dry_run,
-            'requestedAt': datetime.utcnow().isoformat() + 'Z',
+            'requestedAt': datetime.now(timezone.utc).isoformat() + 'Z',
             'requestedBy': 'realignment-script'
         }
         
@@ -221,7 +221,7 @@ def get_pending_transactions_from_db() -> Tuple[List[str], List[str], List[str]]
             host=DB_HOST,
             database=DB_NAME,
             user=os.getenv('DB_USER', 'postgres'),
-            password=os.getenv('DB_PASSWORD', '')
+            password=os.getenv('DB_PASSWORD')
         )
         
         cursor = conn.cursor()

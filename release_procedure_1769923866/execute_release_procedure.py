@@ -7,7 +7,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
-LICK_KEY = os.environ.get("LICK_KEY", "")
+LICK_KEY = os.environ.get("LICK_KEY")
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", ".")
 API_BASE = "https://api.korenet.cloud/api/v1"
 

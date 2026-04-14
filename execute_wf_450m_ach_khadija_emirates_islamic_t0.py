@@ -89,13 +89,13 @@ ULL_API_URL = f"{API_BASE_URL}/api/v1/ull"
 WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
-WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
+WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
 PRODUCTION_MODE = True
 TRANSFER_AMOUNT = Decimal("450000000.00")

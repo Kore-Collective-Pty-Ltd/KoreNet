@@ -23,8 +23,8 @@ API_BASE_URL = "https://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 if not JWT_TOKEN:
     logger.error("JWT_BEARER not found in environment variables")

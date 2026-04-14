@@ -189,12 +189,12 @@ _fetch_credentials_from_keyvault()
 
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET")
     )
 if not JWT_SECRET:
-    JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+    JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 if not KORENET_PROD_TOKEN:
-    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 
 
 # =============================================================================

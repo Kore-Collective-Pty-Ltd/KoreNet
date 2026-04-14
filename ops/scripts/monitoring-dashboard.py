@@ -11,7 +11,7 @@ import os
 import json
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from flask import Flask, render_template_string, jsonify
 from threading import Thread
 import subprocess
@@ -307,7 +307,7 @@ def load_metrics():
         print(f"Error loading metrics: {e}")
 
     return {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "certificate_checks": 0,
         "certificate_failures": 0,
         "api_checks": 0,
@@ -358,7 +358,7 @@ def dashboard():
         healthy_endpoints=healthy_endpoints,
         total_endpoints=total_endpoints,
         last_success=last_success,
-        current_time=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+        current_time=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
     )
 
 

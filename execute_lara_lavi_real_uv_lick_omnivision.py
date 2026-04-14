@@ -21,7 +21,7 @@ from datetime import datetime
 
 # Configuration
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_KEY = os.getenv("LICK_HMAC_KEY", os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="))
 
 # Lara Lavi Account Details

@@ -88,7 +88,7 @@ logger = logging.getLogger(__name__)
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://api.korenet.cloud/api/open-banking")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 TIMESTAMP = datetime.now(timezone.utc)

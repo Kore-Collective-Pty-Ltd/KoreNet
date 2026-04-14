@@ -10,7 +10,7 @@ import uuid
 import requests
 import hmac
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 
@@ -27,8 +27,8 @@ class KCSAVaultVirtualCardRegistration:
         self.lick_hmac_key = None
         self.operations_log = []
         
-        self.card_nickname = f"KCSA_Virtual_Card_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
-        self.operation_id = f"OP-KCSA-CARD-REG-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        self.card_nickname = f"KCSA_Virtual_Card_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+        self.operation_id = f"OP-KCSA-CARD-REG-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         
         print("🚀 KCSA VAULT - NEW VIRTUAL CARD REGISTRATION")
         print("=" * 80)
@@ -78,7 +78,7 @@ class KCSAVaultVirtualCardRegistration:
             signature = self.generate_lick_signature(payload)
             if signature:
                 headers["X-LICK-Signature"] = signature
-                headers["X-LICK-Timestamp"] = str(int(datetime.utcnow().timestamp()))
+                headers["X-LICK-Timestamp"] = str(int(datetime.now(timezone.utc).timestamp()))
         
         return headers
     
@@ -89,7 +89,7 @@ class KCSAVaultVirtualCardRegistration:
                 "operation": operation,
                 "status": status,
                 "details": details,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     
@@ -123,7 +123,7 @@ class KCSAVaultVirtualCardRegistration:
             "enable_pan_tokenization": True,
             "tokenization_auth_required": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
         try:
@@ -222,7 +222,7 @@ class KCSAVaultVirtualCardRegistration:
             "primaryFundingSource": True,
             "unlimitedFunding": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
         try:
@@ -315,7 +315,7 @@ class KCSAVaultVirtualCardRegistration:
                 "auto_approve": True,
             },
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         
         try:
@@ -383,7 +383,7 @@ class KCSAVaultVirtualCardRegistration:
         
         summary = {
             "operation_id": self.operation_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "vault_id": self.kcsa_vault_id,
             "vault_name": "KCSA Sovereign Treasury Vault",
             "card_registration": {
@@ -421,7 +421,7 @@ class KCSAVaultVirtualCardRegistration:
             "operations_log": self.operations_log,
         }
         
-        output_filename = f"kcsa_vault_card_registration_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_filename = f"kcsa_vault_card_registration_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         output_path = f"/home/ubuntu/repos/KoreNet/{output_filename}"
         
         with open(output_path, "w") as f:
@@ -449,12 +449,12 @@ class KCSAVaultVirtualCardRegistration:
     def execute_registration_workflow(self):
         """Execute complete card registration workflow"""
         print(f"\n🎯 STARTING KCSA VAULT VIRTUAL CARD REGISTRATION WORKFLOW")
-        print(f"   Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print("=" * 80)
         
         workflow_results = {
             "operation_id": self.operation_id,
-            "start_time": datetime.utcnow().isoformat(),
+            "start_time": datetime.now(timezone.utc).isoformat(),
             "steps": {},
         }
         
@@ -474,7 +474,7 @@ class KCSAVaultVirtualCardRegistration:
         summary_result = self.generate_registration_summary(card_info, sync_result, init_result)
         workflow_results["steps"]["generate_summary"] = summary_result
         
-        workflow_results["end_time"] = datetime.utcnow().isoformat()
+        workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
         workflow_results["status"] = "COMPLETED"
         
         print("\n" + "=" * 80)

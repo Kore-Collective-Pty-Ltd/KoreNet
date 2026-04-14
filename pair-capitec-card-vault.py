@@ -7,7 +7,7 @@ Savings Account: 1700079873
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -92,7 +92,7 @@ def pair_capitec_card_to_vault():
                             },
                             "pairing_result": result,
                             "endpoint_used": endpoint,
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         },
                         f,
                         indent=2,
@@ -163,7 +163,7 @@ def pair_capitec_card_to_vault():
                         "vault_id": vault_id,
                         "custodian": custodian,
                         "morrison_result": result,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     f,
                     indent=2,

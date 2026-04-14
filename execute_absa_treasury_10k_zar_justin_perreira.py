@@ -265,7 +265,7 @@ def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     if not lick_secret:
         raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
     
     message = (body_json + timestamp).encode("utf-8")

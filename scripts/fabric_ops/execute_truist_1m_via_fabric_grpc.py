@@ -54,8 +54,8 @@ def get_jwt_and_lick():
 
         return loader_fn()
     except Exception:
-        jwt = os.getenv("KORENET_PROD_TOKEN", "")
-        lick = os.getenv("KORE_LICK_HMAC_KEY", "")
+        jwt = os.getenv("KORENET_PROD_TOKEN")
+        lick = os.getenv("KORE_LICK_HMAC_KEY")
         return jwt, lick
 
 

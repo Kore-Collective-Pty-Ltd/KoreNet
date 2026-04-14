@@ -40,8 +40,8 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 KORENET_API_BASE = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # LICK Variants
 ALL_LICK_VARIANTS = [

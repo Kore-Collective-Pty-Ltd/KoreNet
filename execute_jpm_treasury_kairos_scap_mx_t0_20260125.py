@@ -177,7 +177,7 @@ class JPMTreasuryMXSettlementWorkflow:
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
             # Use fallback key from environment
-            fallback_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+            fallback_key = os.environ.get("KORE_LICK_HMAC_KEY")
 
             if not fallback_key:
 

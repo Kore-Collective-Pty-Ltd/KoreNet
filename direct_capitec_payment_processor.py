@@ -49,7 +49,7 @@ class DirectCapitecPaymentProcessor:
         try:
             response = requests.get(
                 f"{api_url}/vault/capitec-master/balance",
-                headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"},
+                headers={"Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"},
                 timeout=30
             )
             if response.status_code == 200:

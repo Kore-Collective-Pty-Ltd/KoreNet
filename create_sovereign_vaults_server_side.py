@@ -21,7 +21,7 @@ import os
 
 import sys
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command):
@@ -524,7 +524,7 @@ def main():
 
 #             "error": stderr,
 
-#             "timestamp": datetime.utcnow().isoformat()
+#             "timestamp": datetime.now(timezone.utc).isoformat()
 
 # }
 
@@ -769,7 +769,7 @@ def main():
 #         print(f"  • {name}: {vault_id}")
 
 
-#     print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+#     print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
 
 #     print("🔧 All vault operations executed server-side via kubectl exec")
 

@@ -13,12 +13,12 @@ import uuid
 import hmac
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any, List
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENTS = [
     {
@@ -79,7 +79,7 @@ def make_api_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     timestamp = str(int(time.time()))
     
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": generate_lick_signature(payload, timestamp),
@@ -349,7 +349,7 @@ def main():
     elapsed_time = time.time() - start_time
     
     summary = {
-        "timestamp": datetime.utcnow().isoformat() + 'Z',
+        "timestamp": datetime.now(timezone.utc).isoformat() + 'Z',
         "execution_time_seconds": elapsed_time,
         "payments_executed": len(all_results),
         "results": all_results

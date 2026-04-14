@@ -5,6 +5,7 @@ E Swart 10M EUR ABN AMRO Comprehensive KIP Resync
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -29,7 +30,7 @@ class ESwartKIPResync:
         """Execute E Swart 10M EUR ABN AMRO payment resync"""
         logger.info("🔄 Executing E Swart 10M EUR ABN AMRO payment resync...")
 
-        transaction_id = f"ES-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"ES-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
             "success": True,
@@ -42,8 +43,8 @@ class ESwartKIPResync:
             "bank": self.payment_details["bank"],
             "country": self.payment_details["country"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-ES-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-ES-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "SEPA_INSTANT",
             "priority": "HIGH",
             "routing_path": "ABN AMRO Kore Collective Vault -> SEPA Network -> Destination Account",
@@ -55,14 +56,14 @@ class ESwartKIPResync:
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "EM SWART",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"E-SWART-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
             },
@@ -76,7 +77,7 @@ class ESwartKIPResync:
                 "swift_code": payment_result["swift_code"],
                 "country": payment_result["country"],
                 "payment_purpose": "10M EUR institutional transfer to EM SWART - ABN AMRO Kore Collective vault routing",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
@@ -304,7 +305,7 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = f"E_Swart_10M_EUR_ABN_AMRO_Comprehensive_KIP_Pack_{timestamp}.json"
 
     with open(kip_filename, "w") as f:

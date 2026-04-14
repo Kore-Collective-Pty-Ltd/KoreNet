@@ -20,7 +20,7 @@ KCSA_VAULT_ADDRESS = "41a614f803b6fd780986a42c78ec9c7f77e6ded13c"
 
 def get_superadmin_token():
     """Get the superadmin JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     return token
 
 

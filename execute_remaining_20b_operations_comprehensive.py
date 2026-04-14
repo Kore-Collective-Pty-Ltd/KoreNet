@@ -13,6 +13,7 @@ import os
 import sys
 import json
 import datetime
+from datetime import timezone
 import logging
 import requests
 import jwt
@@ -170,7 +171,7 @@ def execute_fund_release(operation_config):
             "signers": ["bryan-maiden"],
             "excludeEscrow": ["investec-20b-usd", "boc-20b-usd"],
             "reason": f"20B Fund Release - {institution}",
-            "koreId": f"KORE-TXN-{institution.upper()}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "koreId": f"KORE-TXN-{institution.upper()}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         }
 
         response = requests.post(
@@ -262,7 +263,7 @@ def execute_broadcasting(operation_results):
                 {
                     "target": target,
                     "status": "SUCCESS",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -280,7 +281,7 @@ def execute_broadcasting(operation_results):
 def generate_comprehensive_documentation(operation_results):
     """Generate comprehensive PDF documentation for all operations"""
     try:
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"REMAINING_20B_OPERATIONS_COMPREHENSIVE_PACK_{timestamp}.pdf"
 
         doc = SimpleDocTemplate(
@@ -323,7 +324,7 @@ def generate_comprehensive_documentation(operation_results):
         )
         story.append(
             Paragraph(
-                f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
                 styles["Normal"],
             )
         )
@@ -357,7 +358,7 @@ def generate_comprehensive_documentation(operation_results):
                 ["KoreID", operation.get("kore_id", "N/A")],
                 [
                     "Execution Time",
-                    datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
                 ],
             ]
 
@@ -553,7 +554,7 @@ def main():
     documentation_file = generate_comprehensive_documentation(operation_results)
 
     final_results = {
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_operations": len(remaining_operations),
         "total_amount": "895,000,000 ZAR",
         "operations": operation_results,
@@ -576,7 +577,7 @@ def main():
         },
     }
 
-    results_filename = f"remaining_20b_operations_final_results_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    results_filename = f"remaining_20b_operations_final_results_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(results_filename, "w") as f:
         json.dump(final_results, f, indent=2)
 

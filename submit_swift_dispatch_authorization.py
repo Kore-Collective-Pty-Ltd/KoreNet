@@ -12,7 +12,7 @@ import hmac
 import hashlib
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
@@ -114,7 +114,7 @@ def submit_swift_authorization(signature_file):
         "signatures": signature_data["signatures"],
         "approvalPayload": signature_data["approvalPayload"],
         "status": "APPROVED",
-        "submittedAt": datetime.utcnow().isoformat(),
+        "submittedAt": datetime.now(timezone.utc).isoformat(),
     }
 
     # Generate LICK headers
@@ -149,7 +149,7 @@ def submit_swift_authorization(signature_file):
                         "uetr": signature_data["uetr"],
                         "status": "SWIFT_DISPATCH_AUTHORIZED",
                         "apiResponse": result,
-                        "submittedAt": datetime.utcnow().isoformat(),
+                        "submittedAt": datetime.now(timezone.utc).isoformat(),
                     },
                     f,
                     indent=2,

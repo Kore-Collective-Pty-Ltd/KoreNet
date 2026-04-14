@@ -176,7 +176,7 @@ def execute_emergency_transfers_latest_retry():
                             "status": status,
                             "amount": amount,
                             "currency": transfer["payload"]["currency"],
-                            "timestamp": datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                             "endpoint_used": endpoint.split("/")[-1],
                             "auth_method": auth_method,
                             "real_execution": True,

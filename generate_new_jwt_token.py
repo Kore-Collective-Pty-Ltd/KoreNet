@@ -6,6 +6,7 @@ Using the exact payload structure from JWT_BEARER but with fresh timestamps
 
 import jwt
 import datetime
+from datetime import timezone
 import requests
 import os
 
@@ -13,7 +14,7 @@ import os
 def generate_new_jwt_token():
     """Generate new JWT token using exact format from JWT_BEARER with fresh timestamps"""
 
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     exp_time = now + datetime.timedelta(hours=48)  # 48 hour expiration
 
     payload = {

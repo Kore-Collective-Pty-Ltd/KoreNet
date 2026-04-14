@@ -323,8 +323,8 @@ class BWMaiden50KZarFNB:
         )
 
     def _initialize_credentials(self):
-        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
-        self.jwt_secret = os.getenv("JWT_API_KEY", "")
+        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_secret = os.getenv("JWT_API_KEY")
         if not self.lick_secret:
             raise RuntimeError(
                 "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No HMAC fallback keys allowed in production."

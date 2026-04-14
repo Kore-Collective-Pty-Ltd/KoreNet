@@ -14,7 +14,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
@@ -88,7 +88,7 @@ def execute_fnb_transfer():
     print("=" * 80)
     print("EXECUTING REAL 100K ZAR FNB TRANSFER WITH ALL LICK PROTOCOLS")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Amount: ZAR {PAYMENT['amount']:,.2f}")
     print(f"Beneficiary: {PAYMENT['beneficiary_name']}")
     print(f"Account: {PAYMENT['account_number']}")
@@ -98,7 +98,7 @@ def execute_fnb_transfer():
     # Generate authentication
     jwt_token = generate_jwt_token()
     timestamp = str(int(time.time() * 1000))  # milliseconds
-    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%H%M')}"
+    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now(timezone.utc).strftime('%H%M')}"
     uetr = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
     
@@ -259,7 +259,7 @@ def execute_fnb_transfer():
     
     # Save results
     output = {
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kore_id": kore_id,
         "uetr": uetr,
         "payment": PAYMENT,
@@ -267,7 +267,7 @@ def execute_fnb_transfer():
         "results": results
     }
     
-    output_file = f"/home/ubuntu/repos/KoreNet/fnb_100k_real_transfer_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/fnb_100k_real_transfer_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump(output, f, indent=2)
     

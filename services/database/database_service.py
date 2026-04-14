@@ -13,7 +13,7 @@ import redis
 import pika
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 
 # gRPC imports
@@ -279,7 +279,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 await conn.execute(
                     "UPDATE settlements SET status = $1, updated_at = $2 WHERE id = $3",
                     "triggered",
-                    datetime.utcnow(),
+                    datetime.now(timezone.utc),
                     settlement_id,
                 )
 
@@ -289,7 +289,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 "triggerSettlement",
                 {
                     "settlementId": settlement_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             )
 
@@ -348,7 +348,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                     "sender": request.sender,
                     "receiver": request.receiver,
                     "status": "pending",
-                    "created_at": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
                 }
 
                 await asyncio.get_event_loop().run_in_executor(
@@ -372,7 +372,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                         request.sender,
                         request.receiver,
                         "pending",
-                        datetime.utcnow(),
+                        datetime.now(timezone.utc),
                     )
 
                 # Record on Fabric blockchain
@@ -386,7 +386,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                     {
                         "operation": "transaction_created",
                         "transaction_id": transaction_id,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 )
 
@@ -483,7 +483,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                     WHERE id = $3
                     """,
                     new_status,
-                    datetime.utcnow(),
+                    datetime.now(timezone.utc),
                     transaction_id,
                 )
 
@@ -501,7 +501,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             if cached_data:
                 transaction_data = json.loads(cached_data)
                 transaction_data["status"] = new_status
-                transaction_data["updated_at"] = datetime.utcnow().isoformat()
+                transaction_data["updated_at"] = datetime.now(timezone.utc).isoformat()
 
                 await asyncio.get_event_loop().run_in_executor(
                     self.executor,
@@ -518,7 +518,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 {
                     "transactionId": transaction_id,
                     "newStatus": new_status,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             )
 
@@ -529,7 +529,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                     "operation": "transaction_status_updated",
                     "transaction_id": transaction_id,
                     "new_status": new_status,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             )
 
@@ -581,7 +581,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 body=json.dumps(message),
                 properties=pika.BasicProperties(
                     delivery_mode=2,  # Make message persistent
-                    timestamp=int(datetime.utcnow().timestamp()),
+                    timestamp=int(datetime.now(timezone.utc).timestamp()),
                 ),
             )
             RABBITMQ_MESSAGES.labels(queue=routing_key, status="published").inc()
@@ -597,7 +597,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             db = self.mongo_client.korenet_audit
             collection = db.audit_events
 
-            event["stored_at"] = datetime.utcnow()
+            event["stored_at"] = datetime.now(timezone.utc)
             await collection.insert_one(event)
 
             logger.info("Audit event stored", event_id=event.get("event_id"))
@@ -612,7 +612,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             # Implementation for audit report generation
             return {
                 "audit_id": audit_id,
-                "generated_at": datetime.utcnow().isoformat(),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
                 "status": "completed",
             }
         except Exception as e:
@@ -629,7 +629,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 {
                     "audit_id": audit_id,
                     "results": results,
-                    "stored_at": datetime.utcnow(),
+                    "stored_at": datetime.now(timezone.utc),
                 }
             )
 
@@ -643,7 +643,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             # Implementation for compliance checks
             return {
                 "compliance_id": compliance_id,
-                "checks_completed": datetime.utcnow().isoformat(),
+                "checks_completed": datetime.now(timezone.utc).isoformat(),
                 "status": "compliant",
             }
         except Exception as e:
@@ -660,7 +660,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 {
                     "compliance_id": compliance_id,
                     "results": results,
-                    "stored_at": datetime.utcnow(),
+                    "stored_at": datetime.now(timezone.utc),
                 }
             )
 

@@ -13,7 +13,7 @@ import json
 import uuid
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Tuple, Optional
 
 try:
@@ -71,7 +71,7 @@ def generate_lick_signature(body: str, timestamp: str, encoding: str = "hex") ->
 
 def generate_kore_id() -> str:
     """Generate a unique KoreID for the transaction"""
-    date_part = datetime.utcnow().strftime("%d%m%y%H")
+    date_part = datetime.now(timezone.utc).strftime("%d%m%y%H")
     uuid_part = str(uuid.uuid4()).replace("-", "")[:24]
     return f"{date_part}/{uuid_part}"
 
@@ -143,9 +143,9 @@ def build_transfer_payload(payment: Dict, kore_id: str, uetr: str) -> Dict:
         "sourceBank": payment.get("from_bank", "Citibank"),
         "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
         "transferType": transfer_type,
-        "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "description": f"KORE TRANSFER - {payment['account_name']} - {format_amount(payment['amount'])} {currency}",
-        "referenceId": f"KORE-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+        "referenceId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
         "signers": ["bryan-maiden", "general-benjii"],
         "requiresMultiSig": True,
         "complianceRequired": True,
@@ -192,7 +192,7 @@ def get_jwt_token() -> str:
         return pyjwt.encode(payload, jwt_secret, algorithm="HS256")
     except Exception as e:
         print(f"JWT generation failed: {e}")
-        return os.getenv("KORENET_PROD_TOKEN", "")
+        return os.getenv("KORENET_PROD_TOKEN")
 
 
 def execute_transfer(payment: Dict, index: int, total: int) -> Dict:
@@ -204,7 +204,7 @@ def execute_transfer(payment: Dict, index: int, total: int) -> Dict:
     payload = build_transfer_payload(payment, kore_id, uetr)
     
     body = json.dumps(payload, separators=(",", ":"))
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
     
     sentinel_trace = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
@@ -232,7 +232,7 @@ def execute_transfer(payment: Dict, index: int, total: int) -> Dict:
         "status": "PENDING",
         "response": None,
         "error": None,
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
     
     for encoding in ["hex", "base64"]:
@@ -301,7 +301,7 @@ def generate_summary_report(results: List[Dict]) -> str:
     report = []
     report.append("=" * 80)
     report.append("KORE TRANSFER EXECUTION SUMMARY")
-    report.append(f"Generated: {datetime.utcnow().isoformat()}Z")
+    report.append(f"Generated: {datetime.now(timezone.utc).isoformat()}Z")
     report.append("=" * 80)
     report.append("")
     report.append(f"Total Payments: {len(results)}")
@@ -352,7 +352,7 @@ def main():
     print("=" * 80)
     print("KORE TRANSFER EXECUTION - JANUARY 15, 16, 17, 2026")
     print("=" * 80)
-    print(f"Started: {datetime.utcnow().isoformat()}Z")
+    print(f"Started: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Base URL: {API_BASE_URL}")
     print("")
     
@@ -376,7 +376,7 @@ def main():
     
     print("\nTesting LICK authentication...")
     try:
-        test_sig = generate_lick_signature("test", str(int(datetime.utcnow().timestamp())))
+        test_sig = generate_lick_signature("test", str(int(datetime.now(timezone.utc).timestamp())))
         print(f"LICK signature generated: {test_sig[:20]}...")
     except Exception as e:
         print(f"Warning: LICK signature generation issue: {e}")
@@ -403,12 +403,12 @@ def main():
     summary = generate_summary_report(results)
     print(summary)
     
-    summary_file = os.path.join(OUTPUT_DIR, f"transfer_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.txt")
+    summary_file = os.path.join(OUTPUT_DIR, f"transfer_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.txt")
     with open(summary_file, "w") as f:
         f.write(summary)
     print(f"\nSummary saved to: {summary_file}")
     
-    results_file = os.path.join(OUTPUT_DIR, f"transfer_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
+    results_file = os.path.join(OUTPUT_DIR, f"transfer_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json")
     with open(results_file, "w") as f:
         json.dump(results, f, indent=2, default=str)
     print(f"Results saved to: {results_file}")

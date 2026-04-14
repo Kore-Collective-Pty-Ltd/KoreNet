@@ -25,7 +25,7 @@ from omniversal_integration_pb2_grpc import OmniversalOrchestratorServicer
 logger = logging.getLogger("KoreNet.Fabric.Omniversal.Servicer")
 
 _API_BASE: str = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip("/")
-_LICK_KEY: str = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", ""))
+_LICK_KEY: str = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
 _TIMEOUT: int = int(os.getenv("GRPC_HTTP_TIMEOUT", "30"))
 
 

@@ -46,12 +46,12 @@ logger = logging.getLogger(__name__)
 
 # Currency Cloud Configuration - from environment variables
 CURRENCY_CLOUD_BASE_URL = os.environ.get("CURRENCY_CLOUD_BASE_URL", "https://api.currencycloud.com")
-CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID", "")
-CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY", "")
+CURRENCY_CLOUD_LOGIN_ID = os.environ.get("CURRENCY_CLOUD_LOGIN_ID")
+CURRENCY_CLOUD_API_KEY = os.environ.get("CURRENCY_CLOUD_API_KEY")
 
 # KoreNet API Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 # Transfer Details
 TRANSFER_AMOUNT = 100.00
@@ -91,14 +91,14 @@ class LICKAuthenticator:
     def _get_hmac_key(self) -> bytes:
         """Get HMAC key from environment or Azure Key Vault"""
         # First try environment variable
-        env_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        env_key = os.environ.get("KORE_LICK_HMAC_KEY")
         if env_key:
             logger.info("Using LICK HMAC key from environment variable")
             return env_key.encode('utf-8')
         
         # Try to fetch from Azure Key Vault using service principal
         try:
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
+            azure_sp = os.environ.get("Azure_Service_Principal")
             if azure_sp:
                 sp_config = json.loads(azure_sp)
                 from azure.identity import ClientSecretCredential

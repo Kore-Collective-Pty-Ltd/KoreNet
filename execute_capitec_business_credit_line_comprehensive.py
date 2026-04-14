@@ -63,7 +63,7 @@ VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"  # Global LICK key (server uses this for credit-facility-orchestrator)
 
 # Production JWT token (generated from appsettings.Production.json secret)
-PRODUCTION_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 JWT_SECRET_NAME = "jwt-secret"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
