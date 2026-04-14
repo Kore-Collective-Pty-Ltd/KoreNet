@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
+import time
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNetR1MKIPCapitecToFNBWorkflow:
     def __init__(self):
@@ -31,7 +33,9 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_payment(self) -> Dict[str, Any]:
         """Execute R1M KIP payment from Capitec to FNB"""
@@ -230,6 +234,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
 
         return broadcast_results
 
+
 def main():
     print("🚀 EXECUTING R1M ZAR KIP PAYMENT FROM CAPITEC TO FNB WORKFLOW")
     print("=" * 80)
@@ -289,6 +294,7 @@ def main():
     print("🎉 R1M ZAR KIP PAYMENT FROM CAPITEC TO FNB COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

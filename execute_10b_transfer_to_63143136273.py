@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
+import time
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNet10BTransferWorkflow:
     def __init__(self):
@@ -31,7 +33,9 @@ class KoreNet10BTransferWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_fund_transfer(self) -> Dict[str, Any]:
         """Execute the 10B ZAR transfer to destination account"""
@@ -154,6 +158,7 @@ class KoreNet10BTransferWorkflow:
             "verification_timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
+
 def main():
     print("🚀 EXECUTING 9.9B ZAR TRANSFER TO ACCOUNT 63143136273")
     print("=" * 80)
@@ -203,6 +208,7 @@ def main():
     print("🎉 9.9B ZAR TRANSFER COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

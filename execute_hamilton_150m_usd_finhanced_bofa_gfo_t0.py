@@ -33,46 +33,48 @@ Post-Transfer: Complete release workflow with KIP resync
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import logging
-import requests
-import base64
-from datetime import datetime as dt, timezone
-from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime as dt
+from datetime import timezone
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
+    from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Flowable,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Flowable,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-    from reportlab.graphics.barcode.code128 import Code128
 
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
@@ -90,16 +92,12 @@ ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 ORCHESTRATOR_ENDPOINT = os.getenv(
     "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 )
-ROUTER_ENDPOINT = os.getenv(
-    "ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1"
-)
+ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
 TREASURY_ENDPOINT = os.getenv(
     "TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1"
 )
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
-FABRIC_GRPC_ENDPOINT = os.getenv(
-    "FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443"
-)
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -266,7 +264,9 @@ class Hamilton150MFinhancedGFOTransfer:
         self.transfer_id = f"PROD-150M-GFO-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = self.generate_kore_id()
         self.uetr = uuid.uuid4().hex + "0000"
-        self.trn = f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        self.trn = (
+            f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        )
 
         self.hmac_key_bytes = None
         self.jwt_token = None
@@ -374,15 +374,12 @@ class Hamilton150MFinhancedGFOTransfer:
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         elif AZURE_AVAILABLE:
             try:
-                logger.info(
-                    f"Fetching credentials from Azure Key Vault: {VAULT_NAME}"
-                )
+                logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
                 azure_sp = os.getenv("Azure_Service_Principal")
                 if azure_sp:
                     sp_data = json.loads(azure_sp)
                     credential = ClientSecretCredential(
-                        tenant_id=sp_data.get("tenantId")
-                        or sp_data.get("tenant_id"),
+                        tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
                         client_id=sp_data.get("clientId")
                         or sp_data.get("client_id")
                         or sp_data.get("appId"),
@@ -407,9 +404,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
                 jwt_secret = client.get_secret(JWT_SECRET_NAME).value
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-                logger.info(
-                    "Successfully retrieved credentials from Azure Key Vault"
-                )
+                logger.info("Successfully retrieved credentials from Azure Key Vault")
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 self._setup_fallback_credentials()
@@ -417,13 +412,12 @@ class Hamilton150MFinhancedGFOTransfer:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(
-            f"KORE-LICK-{self.session_id}".encode()
-        ).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         try:
@@ -456,21 +450,11 @@ class Hamilton150MFinhancedGFOTransfer:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        try:
-            import jwt as pyjwt
-
-            fallback_secret = hashlib.sha256(
-                f"KORE-JWT-{self.session_id}".encode()
-            ).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_all:execute,global:execute,tail_ops:execute,gfo:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except Exception:
-            return f"fallback-jwt-{self.session_id}"
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
@@ -509,18 +493,18 @@ class Hamilton150MFinhancedGFOTransfer:
             if method.upper() == "GET":
                 response = requests.get(url, headers=headers, timeout=30)
             elif method.upper() == "POST":
-                response = requests.post(
-                    url, headers=headers, json=data, timeout=30
-                )
+                response = requests.post(url, headers=headers, json=data, timeout=30)
             else:
                 response = requests.request(
                     method, url, headers=headers, json=data, timeout=30
                 )
             return {
                 "status_code": response.status_code,
-                "data": response.json()
-                if response.text and response.status_code < 500
-                else {},
+                "data": (
+                    response.json()
+                    if response.text and response.status_code < 500
+                    else {}
+                ),
                 "success": response.status_code in [200, 201, 202],
             }
         except requests.exceptions.RequestException as e:
@@ -563,9 +547,7 @@ class Hamilton150MFinhancedGFOTransfer:
         timestamp = str(int(time.time()))
         payload_str = json.dumps(payload, separators=(",", ":"))
 
-        standard_sig = self.generate_lick_signature(
-            payload_str, timestamp, "standard"
-        )
+        standard_sig = self.generate_lick_signature(payload_str, timestamp, "standard")
         universal_sig = self.generate_lick_signature(
             payload_str, timestamp, "universal"
         )
@@ -622,9 +604,7 @@ class Hamilton150MFinhancedGFOTransfer:
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"UETR: {self.uetr}")
         logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
-        logger.info(
-            f"Source: {self.source['name']} - {self.source['account']}"
-        )
+        logger.info(f"Source: {self.source['name']} - {self.source['account']}")
         logger.info(
             f"Destination: {self.destination['name']} - {self.destination['account']}"
         )
@@ -919,9 +899,7 @@ class Hamilton150MFinhancedGFOTransfer:
         logger.info("=" * 100)
         logger.info("ALL 16 GFO LICK OPERATIONS COMPLETED")
         logger.info("=" * 100)
-        successful = sum(
-            1 for r in results if r.status in ["SUCCESS", "EXECUTED"]
-        )
+        successful = sum(1 for r in results if r.status in ["SUCCESS", "EXECUTED"])
         logger.info(f"Successful Operations: {successful}/16")
         logger.info(
             f"Tail Operations Completed: {sum(1 for r in results if r.is_tail_operation)}/3"
@@ -954,9 +932,7 @@ class Hamilton150MFinhancedGFOTransfer:
         }
 
         payload_str = json.dumps(verify_payload, separators=(",", ":"))
-        standard_sig = self.generate_lick_signature(
-            payload_str, timestamp, "standard"
-        )
+        standard_sig = self.generate_lick_signature(payload_str, timestamp, "standard")
         universal_sig = self.generate_lick_signature(
             payload_str, timestamp, "universal"
         )
@@ -1200,7 +1176,9 @@ class Hamilton150MFinhancedGFOTransfer:
         signatures = {}
         for signatory_info in AUTHORIZED_SIGNATORIES:
             signatory = signatory_info["name"]
-            signature_payload = f"{self.session_id}:{signatory}:{dt.now(timezone.utc).isoformat()}"
+            signature_payload = (
+                f"{self.session_id}:{signatory}:{dt.now(timezone.utc).isoformat()}"
+            )
             lick_signature = self.generate_lick_signature(
                 signature_payload, str(int(time.time())), "sovereign"
             )
@@ -1212,7 +1190,9 @@ class Hamilton150MFinhancedGFOTransfer:
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
                 "verification_status": "verified",
             }
-            logger.info(f"   {signatory} ({signatory_info['role']}): {lick_signature[:16]}...")
+            logger.info(
+                f"   {signatory} ({signatory_info['role']}): {lick_signature[:16]}..."
+            )
 
         return {
             "status": "completed",
@@ -1309,12 +1289,8 @@ class Hamilton150MFinhancedGFOTransfer:
         chk_data = f"{self.destination['name']}{self.amount}{self.uetr}"
         chk_code = hashlib.sha256(chk_data.encode()).hexdigest()[:12].upper()
 
-        story.append(
-            Paragraph("HAMILTON RESERVE BANK", styles["BankTitle"])
-        )
-        story.append(
-            Paragraph("TREASURY SERVICES", styles["BankSubtitle"])
-        )
+        story.append(Paragraph("HAMILTON RESERVE BANK", styles["BankTitle"]))
+        story.append(Paragraph("TREASURY SERVICES", styles["BankSubtitle"]))
         story.append(
             Paragraph(
                 f"{self.source['address']} | SWIFT: {self.source['swift']}",
@@ -1385,18 +1361,12 @@ class Hamilton150MFinhancedGFOTransfer:
         )
         story.append(summary_table)
         story.append(Spacer(1, 20))
-        story.append(
-            Paragraph(f"Generated: {datetime_str}", small_style)
-        )
+        story.append(Paragraph(f"Generated: {datetime_str}", small_style))
 
         story.append(PageBreak())
 
-        story.append(
-            Paragraph("HAMILTON RESERVE BANK", styles["BankTitle"])
-        )
-        story.append(
-            Paragraph("TREASURY SERVICES", styles["BankSubtitle"])
-        )
+        story.append(Paragraph("HAMILTON RESERVE BANK", styles["BankTitle"]))
+        story.append(Paragraph("TREASURY SERVICES", styles["BankSubtitle"]))
         story.append(
             Paragraph(
                 f"{self.source['address']} | SWIFT: {self.source['swift']}",
@@ -1408,9 +1378,7 @@ class Hamilton150MFinhancedGFOTransfer:
         header_table_data = [
             [
                 Paragraph(f"{date_str} {time_str}(UTC)", mono_style),
-                Paragraph(
-                    "SWIFT MT103 ACK- 2026-0001 CUSTOMER COPY", mono_style
-                ),
+                Paragraph("SWIFT MT103 ACK- 2026-0001 CUSTOMER COPY", mono_style),
             ]
         ]
         header_table = Table(header_table_data, colWidths=[250, 280])
@@ -1466,13 +1434,9 @@ class Hamilton150MFinhancedGFOTransfer:
                 mono_style,
             )
         )
+        story.append(Paragraph("NETWORK DELIVERY STATUS: NETWORK ACK", mono_style))
         story.append(
-            Paragraph("NETWORK DELIVERY STATUS: NETWORK ACK", mono_style)
-        )
-        story.append(
-            Paragraph(
-                "PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY", mono_style
-            )
+            Paragraph("PRIORITY/DELIVERY: URGENT SAME DAY DELIVERY", mono_style)
         )
 
         mt103_fields = [
@@ -1535,13 +1499,9 @@ class Hamilton150MFinhancedGFOTransfer:
 
         story.append(Paragraph("-" * 120, mono_style))
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(
-            Paragraph("PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style)
-        )
+        story.append(Paragraph("PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {self.uetr}", mono_style))
-        story.append(
-            Paragraph(f"TRANSMITTED: {datetime_str}", mono_style)
-        )
+        story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
         story.append(PageBreak())
 
@@ -1558,9 +1518,7 @@ class Hamilton150MFinhancedGFOTransfer:
             is_tail = "YES" if op_name in TAIL_OPERATIONS else "NO"
             gfo_data.append([str(i), op_name, "COMPLETED", is_tail])
 
-        gfo_table = Table(
-            gfo_data, colWidths=[40, 220 * mm / 3, 80, 50]
-        )
+        gfo_table = Table(gfo_data, colWidths=[40, 220 * mm / 3, 80, 50])
         gfo_table.setStyle(
             TableStyle(
                 [
@@ -1626,9 +1584,7 @@ class Hamilton150MFinhancedGFOTransfer:
             ],
         ]
 
-        settlement_table = Table(
-            settlement_data, colWidths=[180, 100, 220]
-        )
+        settlement_table = Table(settlement_data, colWidths=[180, 100, 220])
         settlement_table.setStyle(
             TableStyle(
                 [
@@ -1653,11 +1609,7 @@ class Hamilton150MFinhancedGFOTransfer:
 
         story.append(PageBreak())
 
-        story.append(
-            Paragraph(
-                "COMPLIANCE DOCUMENTATION", styles["SectionHeader"]
-            )
-        )
+        story.append(Paragraph("COMPLIANCE DOCUMENTATION", styles["SectionHeader"]))
         story.append(Spacer(1, 10))
 
         compliance_data = [
@@ -1853,9 +1805,7 @@ class Hamilton150MFinhancedGFOTransfer:
         successful_ops = sum(
             1 for r in gfo_results if r.status in ["SUCCESS", "EXECUTED"]
         )
-        tail_ops_completed = sum(
-            1 for r in gfo_results if r.is_tail_operation
-        )
+        tail_ops_completed = sum(1 for r in gfo_results if r.is_tail_operation)
 
         logger.info("")
         logger.info("=" * 100)
@@ -1930,9 +1880,7 @@ def main():
         print(
             f"Destination: {result['destination']['name']} ({result['destination']['account']}) at {result['destination']['bank']}"
         )
-        print(
-            f"GFO Operations: {result['gfo_operations']['completed']}/16 COMPLETED"
-        )
+        print(f"GFO Operations: {result['gfo_operations']['completed']}/16 COMPLETED")
         print(
             f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
         )
