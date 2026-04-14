@@ -182,11 +182,11 @@ namespace KoreNet.API.Services
 
         public CreditAllocationService(
             ILogger<CreditAllocationService> logger,
-            IAuditTrail auditTrail,
+            IServiceScopeFactory scopeFactory,
             ILiquidityPoolRegistry poolRegistry)
         {
             _logger = logger;
-            _auditTrail = auditTrail;
+            _scopeFactory = scopeFactory;
             _poolRegistry = poolRegistry;
             _allocations = new ConcurrentDictionary<string, CreditAllocationResult>();
         }
@@ -200,15 +200,19 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",
                 allocationId, request.AccountHolder, request.Bank);
 
-            await _auditTrail.LogAsync("CreditAllocationStarted", new
+            using (var scope = _scopeFactory.CreateScope())
             {
-                allocationId,
-                accountNumber = request.AccountNumber,
-                accountHolder = request.AccountHolder,
-                bank = request.Bank,
-                amount = request.CreditLineAmount,
-                currency = request.Currency
-            });
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync("CreditAllocationStarted", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency
+                });
+            }
 
             var poolId = ResolvePoolId(request);
             if (string.IsNullOrEmpty(poolId))
@@ -330,20 +334,24 @@ namespace KoreNet.API.Services
                 });
             }
 
-            await _auditTrail.LogAsync("CreditAllocationCompleted", new
+            using (var scope = _scopeFactory.CreateScope())
             {
-                allocationId,
-                accountNumber = request.AccountNumber,
-                accountHolder = request.AccountHolder,
-                bank = request.Bank,
-                amount = request.CreditLineAmount,
-                currency = request.Currency,
-                poolId,
-                poolName = pool.PoolName,
-                poolAvailableCapacity = result.PoolAvailableCapacity,
-                poolUtilizationRate = result.PoolUtilizationRate,
-                status = "ALLOCATED"
-            });
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync("CreditAllocationCompleted", new
+                {
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    poolName = pool.PoolName,
+                    poolAvailableCapacity = result.PoolAvailableCapacity,
+                    poolUtilizationRate = result.PoolUtilizationRate,
+                    status = "ALLOCATED"
+                });
+            }
 
             _logger.LogInformation(
                 "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
@@ -389,13 +397,17 @@ namespace KoreNet.API.Services
             if (released)
             {
                 allocation.Status = "REVOKED";
-                await _auditTrail.LogAsync("CreditAllocationRevoked", new
+                using (var scope = _scopeFactory.CreateScope())
                 {
-                    allocationId,
-                    accountNumber = allocation.AccountNumber,
-                    amount = allocation.EffectiveLimit,
-                    poolId = allocation.LiquidityPoolId
-                });
+                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                    await auditTrail.LogAsync("CreditAllocationRevoked", new
+                    {
+                        allocationId,
+                        accountNumber = allocation.AccountNumber,
+                        amount = allocation.EffectiveLimit,
+                        poolId = allocation.LiquidityPoolId
+                    });
+                }
             }
 
             return released;
