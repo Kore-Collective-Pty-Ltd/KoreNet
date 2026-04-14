@@ -382,11 +382,21 @@ namespace KoreNet.API.Services
                 });
             }
 
-            // Persist overdraft to BicDirectoryEntity in PostgreSQL
+            // Persist aggregated overdraft to BicDirectoryEntity in PostgreSQL
             var overdraftPersisted = false;
             if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
             {
-                overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, request.CreditLineAmount, allocationId, request.AccountNumber, ct);
+                // Sum all active overdraft allocations for this SWIFT code (including the one just added)
+                var totalOverdraft = _allocations.Values
+                    .Where(a => a.Status == "ALLOCATED"
+                        && a.OverdraftEnabled
+                        && a.Metadata != null
+                        && a.Metadata.TryGetValue("swiftCode", out var sc)
+                        && sc is string s
+                        && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
+                    .Sum(a => a.EffectiveLimit);
+
+                overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
             }
 
             await AuditLogAsync("CreditAllocationCompleted", new
