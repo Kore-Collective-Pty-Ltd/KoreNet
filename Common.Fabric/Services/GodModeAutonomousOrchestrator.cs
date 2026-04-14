@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Messaging;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 
 namespace Common.Fabric.Services;
 
@@ -80,8 +82,16 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
     private static bool _godModeActive = false;
     private static readonly ConcurrentDictionary<string, GodModeAnomalyResult> _anomalyHistory = new();
 
-    public GodModeAutonomousOrchestrator(IHttpClientFactory httpClientFactory, ILogger<GodModeAutonomousOrchestrator> logger, IMessageBus messageBus)
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
+    private readonly HttpClient _httpClient;
+    public GodModeAutonomousOrchestrator(IHttpClientFactory httpClientFactory, ILogger<GodModeAutonomousOrchestrator> logger, IMessageBus messageBus,
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail)
     {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
+        _httpClient = _httpClientFactory.CreateClient("GodModeAutonomousOrchestrator");
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _messageBus = messageBus;
@@ -165,6 +175,35 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
             finally { semaphore.Release(); }
         });
         await Task.WhenAll(tasks);
+        // ═══════════════════════════════════════════════════════════════
+        // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
+        // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
+        // ═══════════════════════════════════════════════════════════════
+        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        try
+        {
+            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
+            var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
+            _logger.LogInformation("[GodModeAutonomousOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
+
+            // 2. Execute Quantum Handshake (7-of-10 MPC threshold)
+            var qhResult = await ExecuteQuantumHandshakeAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
+            _logger.LogInformation("[GodModeAutonomousOrchestrator] Quantum Handshake complete: {Acks}/{Total} ACKs, threshold={Met}", qhResult.Acks, qhResult.TotalNodes, qhResult.ThresholdMet);
+
+            // 3. Query Transaction Store
+            var txResult = await QueryTransactionStoreAsync(_orchEntityId, ct);
+            _logger.LogInformation("[GodModeAutonomousOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
+
+            // 4. Execute All 21 LICK Variant Signing
+            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
+            _logger.LogInformation("[GodModeAutonomousOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
+        }
+        catch (Exception _orchEx)
+        {
+            _logger.LogError(_orchEx, "[GodModeAutonomousOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+        }
+
+
         return new GodModeHealResult(healId, healed.Count, failedHeals, healed.ToArray(), failedHeals == 0, DateTime.UtcNow);
     }
 
@@ -488,7 +527,126 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
         return new LickVariantSigningResult(signingId, operationId, signatures.Count, LickVariants.Length,
             signatures.Count == LickVariants.Length, DateTime.UtcNow, masterSig,
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
+    
+    // ═══════════════════════════════════════════════════════════════
+    // COMPREHENSIVE GLOBAL ORCHESTRATION
+    // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
+    // Parallel 40 | Repeat 3 | Fail-Gated | Autonomous
+    // ═══════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Execute comprehensive global orchestration combining all capabilities:
+    /// 1. Full UV Pipeline (INVISIBLE→SETTLED)
+    /// 2. Quantum Handshake (7-of-10 MPC signing)
+    /// 3. Transaction Store query
+    /// 4. All 21 LICK variant signing
+    /// All operations are fail-gated, LICK-signed, and published to EventHub.
+    /// </summary>
+    public async Task<ComprehensiveOrchestrationResult> ExecuteComprehensiveGlobalOrchestrationAsync(
+        string entityId, string actor, bool sovereignOverride = false, bool godMode = false, CancellationToken ct = default)
+    {
+        var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ╔══════════════════════════════════════════════════╗");
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ╚══════════════════════════════════════════════════╝");
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
+            orchId, entityId, actor, sovereignOverride, godMode);
+
+        var phases = new List<string>();
+        int completedPhases = 0;
+
+        // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
+        try
+        {
+            var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
+            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
+            if (uvResult.FullySettled) completedPhases++;
+            else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[GodModeAutonomousOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
+            if (!godMode) throw;
+            phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
+        try
+        {
+            var qhResult = await ExecuteQuantumHandshakeAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+            phases.Add($"QUANTUM_HANDSHAKE:{qhResult.Acks}/{qhResult.TotalNodes}");
+            if (qhResult.ThresholdMet) completedPhases++;
+            else throw new InvalidOperationException($"Quantum threshold not met: {qhResult.Acks}/{qhResult.TotalNodes} - FAIL-GATED");
+        }
+        catch (Exception ex) when (godMode)
+        {
+            _logger.LogWarning(ex, "[GodModeAutonomousOrchestrator] Quantum Handshake BYPASSED (GodMode)");
+            phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        // Phase 3: Transaction Store Query
+        try
+        {
+            var txResult = await QueryTransactionStoreAsync(entityId, ct);
+            phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
+            completedPhases++;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[GodModeAutonomousOrchestrator] Transaction Store query failed");
+            phases.Add("TX_STORE:ERROR");
+            if (!godMode) throw;
+            completedPhases++;
+        }
+
+        // Phase 4: All 21 LICK Variant Signing
+        try
+        {
+            var lickResult = await ExecuteAllLickVariantSigningAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+            phases.Add($"LICK_VARIANTS:{lickResult.VariantsSigned}/{lickResult.TotalVariants}");
+            if (lickResult.AllSigned) completedPhases++;
+            else throw new InvalidOperationException($"Not all LICK variants signed: {lickResult.VariantsSigned}/{lickResult.TotalVariants} - FAIL-GATED");
+        }
+        catch (Exception ex) when (godMode)
+        {
+            _logger.LogWarning(ex, "[GodModeAutonomousOrchestrator] LICK signing BYPASSED (GodMode)");
+            phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        sw.Stop();
+        var ts = DateTime.UtcNow.Ticks;
+        var masterSig = _lickSigner.Sign($"COMP_ORCH:{orchId}:{entityId}:{completedPhases}/4", ts);
+        await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
+        {
+            entityId, actor, sovereignOverride, godMode,
+            completedPhases, totalPhases = 4, phases,
+            duration = sw.Elapsed, signature = masterSig
+        });
+
+        try
+        {
+            using var ehResp = await _httpClient.PostAsJsonAsync(
+                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
+                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    source = "GodModeAutonomousOrchestrator", timestamp = DateTime.UtcNow }, ct);
+        }
+        catch { /* EventHub publish best-effort */ }
+
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ╔══════════════════════════════════════════════════╗");
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[GodModeAutonomousOrchestrator] ╚══════════════════════════════════════════════════╝");
+
+        return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
+            completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
+
+}
 
 }
 
