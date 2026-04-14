@@ -109,7 +109,7 @@ class LICKAuthenticator:
     def _get_hmac_key(self) -> bytes:
         """Get HMAC key from environment or Azure Key Vault"""
         # First try environment variable
-        env_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        env_key = os.environ.get("KORE_LICK_HMAC_KEY")
         if env_key:
             logger.info("Using LICK HMAC key from environment variable")
             return env_key.encode("utf-8")
