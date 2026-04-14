@@ -45,7 +45,7 @@ logger = logging.getLogger("KoreNet.EnhancedOrchestrate")
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_URL = os.getenv("KORENET_FABRIC_URL", "https://fabric.korenet.cloud")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 BLOCKCHAIN_MODE = "PRODUCTION"
 BRIDGE_MODE = "production"
 VERSION = "7.7.7"

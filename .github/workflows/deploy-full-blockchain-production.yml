@@ -2,7 +2,7 @@ name: Deploy Full Blockchain Production
 
 on:
   workflow_run:
-    workflows: ["Build and Push KoreNet Containers"]
+    workflows: ["KoreNet Build, Push & Deploy"]
     types:
       - completed
     branches: [ main ]

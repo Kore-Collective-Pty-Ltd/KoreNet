@@ -2,7 +2,7 @@
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
@@ -67,7 +67,7 @@ def onboard_bank_account_owner():
             
             print(f"\n{result.get('message')}")
             
-            output_file = f"bryan_maiden_onboarding_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            output_file = f"bryan_maiden_onboarding_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(output_file, 'w') as f:
                 json.dump(result, f, indent=2)
             print(f"\n📄 Full response saved to: {output_file}")

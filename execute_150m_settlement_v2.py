@@ -25,7 +25,7 @@ KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 
-MOCK_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+MOCK_JWT = os.getenv("KORENET_PROD_TOKEN")
 if not MOCK_JWT:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -345,7 +345,7 @@ def test_api_connectivity():
 # SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 
-# MOCK_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+# MOCK_JWT = os.getenv("KORENET_PROD_TOKEN")
 
 
 # SETTLEMENT_DATA = {
@@ -379,7 +379,7 @@ def test_api_connectivity():
 # """Generate a proper JWT token for KoreNet authentication"""
 
 # try:
-# secret_key = os.getenv("KORENET_JWT_SECRET", "")
+# secret_key = os.getenv("KORENET_JWT_SECRET")
 
 # issuer = "korenet.cloud"
 

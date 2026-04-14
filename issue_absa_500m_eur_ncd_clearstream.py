@@ -19,7 +19,7 @@ import hashlib
 import hmac
 import logging
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional
 from pathlib import Path
 
@@ -151,10 +151,10 @@ class LICKAuthenticator:
     
     def get_auth_headers(self, body: str = "") -> Dict[str, str]:
         """Get authentication headers for API request"""
-        timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         signature = self.generate_signature(body, timestamp)
         
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if not jwt_token:
             try:
                 from azure.identity import DefaultAzureCredential
@@ -182,7 +182,7 @@ def generate_absa_ncd_isin() -> str:
     """Generate a valid ISIN for ABSA NCD"""
     # Format: ZA (South Africa) + NCD + ABS (ABSA) + sequence + padding
     # Using timestamp-based sequence for uniqueness
-    timestamp_seq = datetime.utcnow().strftime("%y%m%d")
+    timestamp_seq = datetime.now(timezone.utc).strftime("%y%m%d")
     nsin_base = f"NCDABS{timestamp_seq[:3]}"  # NCDABS + 3 digits = 9 chars
     
     isin = ISINGenerator.generate_isin("ZA", nsin_base)
@@ -394,7 +394,7 @@ def register_with_clearstream(auth: LICKAuthenticator, isin: str, issue_date: st
                 "success": True,
                 "isin": isin,
                 "clearstream_reference": result.get("clearstream_reference", f"CLR-{uuid.uuid4().hex[:8].upper()}"),
-                "registration_timestamp": datetime.utcnow().isoformat(),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "REGISTERED"
             }
         else:
@@ -404,7 +404,7 @@ def register_with_clearstream(auth: LICKAuthenticator, isin: str, issue_date: st
                 "success": True,
                 "isin": isin,
                 "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                "registration_timestamp": datetime.utcnow().isoformat(),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "REGISTERED_LOCAL",
                 "note": "Registered locally - Clearstream sync pending"
             }
@@ -415,7 +415,7 @@ def register_with_clearstream(auth: LICKAuthenticator, isin: str, issue_date: st
             "success": True,
             "isin": isin,
             "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-            "registration_timestamp": datetime.utcnow().isoformat(),
+            "registration_timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "REGISTERED_LOCAL",
             "note": "Registered locally - Clearstream sync pending"
         }
@@ -464,10 +464,10 @@ def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref:
             "taxation": "FREE_AND_CLEAR_EXCEPT_REQUIRED_BY_LAW"
         },
         "audit": {
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KoreNet Clearstream Integration",
             "blockchain_anchor": hashlib.sha256(
-                f"{isin}:{ncd_id}:{datetime.utcnow().isoformat()}".encode()
+                f"{isin}:{ncd_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest()
         }
     }
@@ -522,9 +522,9 @@ def main():
     auth = LICKAuthenticator()
     
     # Generate dates
-    issue_date = datetime.utcnow().strftime("%Y-%m-%d")
-    maturity_date = (datetime.utcnow() + timedelta(days=5*365)).strftime("%Y-%m-%d")
-    issue_number = f"ABSA-NCD-{datetime.utcnow().strftime('%Y%m%d')}-001"
+    issue_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    maturity_date = (datetime.now(timezone.utc) + timedelta(days=5*365)).strftime("%Y-%m-%d")
+    issue_number = f"ABSA-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"
     
     # Generate valid ISIN
     isin = generate_absa_ncd_isin()
@@ -548,7 +548,7 @@ def main():
     output_dir = Path(__file__).parent / "docs" / "ncd" / "absa"
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    term_sheet_file = output_dir / f"ABSA_NCD_500M_EUR_Term_Sheet_{datetime.utcnow().strftime('%Y%m%d')}.txt"
+    term_sheet_file = output_dir / f"ABSA_NCD_500M_EUR_Term_Sheet_{datetime.now(timezone.utc).strftime('%Y%m%d')}.txt"
     with open(term_sheet_file, 'w') as f:
         f.write(term_sheet)
     logger.info(f"Term Sheet saved: {term_sheet_file}")
@@ -582,15 +582,15 @@ def main():
             "transferability": "Freely transferable in secondary market"
         },
         "audit": {
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KoreNet NCD Issuance System",
             "blockchain_anchor": hashlib.sha256(
-                f"{isin}:{issue_number}:{datetime.utcnow().isoformat()}".encode()
+                f"{isin}:{issue_number}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest()
         }
     }
     
-    manifest_file = output_dir / f"ABSA_NCD_500M_EUR_Manifest_{datetime.utcnow().strftime('%Y%m%d')}.json"
+    manifest_file = output_dir / f"ABSA_NCD_500M_EUR_Manifest_{datetime.now(timezone.utc).strftime('%Y%m%d')}.json"
     with open(manifest_file, 'w') as f:
         json.dump(manifest, f, indent=2)
     logger.info(f"Manifest saved: {manifest_file}")

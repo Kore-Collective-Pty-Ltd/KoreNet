@@ -23,6 +23,7 @@ Reference: Kore Collective Pty Ltd (2020/118214/07)
 
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -57,7 +58,7 @@ class KairosSovereignSuretyBondIssuer:
     
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         
         # Bond Configuration
         self.bond_amount = Decimal("5000000000.00")  # $5B USD

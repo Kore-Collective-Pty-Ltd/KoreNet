@@ -11,7 +11,7 @@ import requests
 from datetime import datetime
 
 API_BASE_URL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def execute_transfer_with_internal_call(endpoint, payload, transfer_name):
     """Execute transfer with X-Internal-Call bypass"""

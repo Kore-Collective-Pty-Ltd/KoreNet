@@ -7,7 +7,7 @@ Implements: Release funds â†’ Sync with master vault â†’ Release pairi
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -398,7 +398,7 @@ def generate_operations_pdf(operations_data):
     print("\nðŸ“„ GENERATING OPERATIONS DOCUMENTATION")
     print("=" * 60)
 
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
     filename = f"VAULT_SYNC_OPERATIONS_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
     filepath = os.path.join(os.getcwd(), filename)
 
@@ -473,7 +473,7 @@ def main():
     """Main execution function for vault synchronization operations"""
     print("ðŸš€ KORENET VAULT SYNCHRONIZATION & RELEASE OPERATIONS")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
     print(
         f"Wise Card Exclusion: {WISE_CARD_EXCLUSION['cardholderName']} (****{WISE_CARD_EXCLUSION['cardNumber'][-4:]})"

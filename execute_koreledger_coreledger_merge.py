@@ -9,7 +9,7 @@ import hmac
 import json
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -19,12 +19,12 @@ from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Operation metadata
-TIMESTAMP = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 OPERATION_ID = f"LEDGER-MERGE-{TIMESTAMP}-{uuid.uuid4().hex[:8].upper()}"
 
 # API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
-LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "")
+LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")
 
 if not LICK_SECRET:
 
@@ -317,7 +317,7 @@ def merge_koreledger_system(system: dict) -> dict:
         "merge_status": "PENDING_CONSENSUS",
         "consensus_required": True,
         "unified_ledger": False,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -337,7 +337,7 @@ def merge_coreledger_system(system: dict) -> dict:
         "consensus_required": True,
         "unified_ledger": False,
         "records": system.get("records", "N/A"),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -360,7 +360,7 @@ def merge_bank_ledger(bank: dict) -> dict:
         "consensus_required": True,
         "integration": bank["integration"],
         "merge_status": "PENDING_CONSENSUS",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -382,7 +382,7 @@ def merge_vault_ledger(vault: dict) -> dict:
         "consensus_required": True,
         "ledger_sync": vault["ledger_sync"],
         "merge_status": "PENDING_CONSENSUS",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -397,7 +397,7 @@ def broadcast_to_ull(system: str, message: str) -> dict:
         "system": system,
         "message": message,
         "status": "PENDING_CONSENSUS",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -750,12 +750,12 @@ def main():
     print("=" * 60)
     print("KORENET KORELEDGER + CORELEDGER MERGE")
     print(f"Operation ID: {OPERATION_ID}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 60)
 
     results = {
         "operation_id": OPERATION_ID,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "merge_scope": MERGE_CONFIG["merge_scope"],
         "status": "IN_PROGRESS",
         "koreledger_systems": [],
@@ -867,7 +867,7 @@ def main():
     print("PHASE 6: LICK AUTHENTICATION")
     print("=" * 60)
 
-    lick_data = f"{OPERATION_ID}|LEDGER_MERGE|{datetime.utcnow().isoformat()}"
+    lick_data = f"{OPERATION_ID}|LEDGER_MERGE|{datetime.now(timezone.utc).isoformat()}"
     lick_signature = generate_lick_signature(lick_data)
     lick_id = str(uuid.uuid4())
 
@@ -875,7 +875,7 @@ def main():
         "lick_id": lick_id,
         "signature": lick_signature,
         "status": "AUTHENTICATED",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     print(f"\n  LICK ID: {lick_id}")
@@ -884,7 +884,7 @@ def main():
 
     # Update final status
     results["status"] = "COMPLETED"
-    results["completion_timestamp"] = datetime.utcnow().isoformat()
+    results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
     # Generate outputs
     print("\n" + "=" * 60)

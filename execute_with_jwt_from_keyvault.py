@@ -40,7 +40,7 @@ if JWT_SECRET:
     print(f"JWT Secret: Found (length: {len(JWT_SECRET)})")
 else:
     print("JWT Secret: Not found")
-    JWT_SECRET = os.getenv("JWT_SECRET", "")
+    JWT_SECRET = os.getenv("JWT_SECRET")
 
 if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
@@ -113,7 +113,7 @@ for key_format in [JWT_SECRET, JWT_SECRET.encode(), base64.b64decode(JWT_SECRET)
 
 if not jwt_token:
     print("Failed to generate JWT token, using environment token")
-    jwt_token = os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("JWT_BEARER")
 
 # Build nostro-transfer payload
 payload = {

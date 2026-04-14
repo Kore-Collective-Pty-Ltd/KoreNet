@@ -12,7 +12,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import jwt as pyjwt
@@ -45,7 +45,7 @@ if not JWT_SECRET:
     logger.error("❌ JWT_SECRET environment variable not set")
     sys.exit(1)
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 def generate_production_jwt():
     """Generate production superadmin JWT token"""
@@ -101,10 +101,10 @@ def generate_release_codes():
     """Generate production release codes and identifiers"""
     codes = {
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:12].upper()}",
-        "transaction_ref": f"NOSTRO-49.5M-EUR-CAPITEC-PTSTRATEGIS-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "transaction_ref": f"NOSTRO-49.5M-EUR-CAPITEC-PTSTRATEGIS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "certificate_hash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
-        "settlement_tx_id": f"KESF-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
-        "compliance_cert": f"CC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
+        "settlement_tx_id": f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
+        "compliance_cert": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
         "primary_pid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
         "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}"
     }
@@ -195,12 +195,12 @@ def generate_final_report(transfer_data, release_codes):
         },
         "transfer_result": transfer_data,
         "release_codes": release_codes,
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "production_mode": True,
         "blockchain_operations": "REAL"
     }
     
-    filename = f"PT_Strategis_Indonesia_49.5M_EUR_Nostro_Transfer_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"PT_Strategis_Indonesia_49.5M_EUR_Nostro_Transfer_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, 'w') as f:
         json.dump(report, f, indent=2)
     

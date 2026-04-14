@@ -29,24 +29,23 @@ Execution ID: KRPT-SB-90DAY-{timestamp}
 Authority:    BW Maiden / General Benjii
 """
 
-import base64
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
+import logging
+import hmac
+import hashlib
 import time
 import uuid
+import requests
+import base64
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-import requests
-
 # ── optional azure key vault ──────────────────────────────────────────────────
 try:
-    from azure.identity import ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
+    from azure.identity import ClientSecretCredential
 
     AZURE_AVAILABLE = True
 except ImportError:
@@ -206,7 +205,7 @@ class StandardBankTreasuryStatementExecutor:
                 logger.warning("Azure Key Vault not available: %s", ex)
 
         if not self.hmac_key_bytes:
-            raw = os.getenv("KORE_LICK_HMAC_KEY", "")
+            raw = os.getenv("KORE_LICK_HMAC_KEY")
             if raw:
                 if raw.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(raw[7:])

@@ -6,6 +6,7 @@ Production-grade — all banks, regulators, RTGS systems fully hydrated.
 from __future__ import annotations
 
 import datetime
+from datetime import timezone
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
@@ -21,7 +22,7 @@ class LatinAmericaBankNode:
     vault_balance: float = 0.0
     corridors: List[str] = field(default_factory=list)
     created_at: str = field(
-        default_factory=lambda: datetime.datetime.utcnow().isoformat()
+        default_factory=lambda: datetime.datetime.now(timezone.utc).isoformat()
     )
 
 

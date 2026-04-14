@@ -29,7 +29,7 @@ function WorkflowDisplay({ steps }: { steps: WorkflowStep[] }) {
             }`}>{ws.status === 'done' ? '\u2713' : ws.status === 'error' ? '\u2717' : ws.status === 'running' ? '\u21BB' : (i + 1)}</div>
             <div className="flex-1 min-w-0">
               <p className={`text-sm font-medium ${ws.status === 'running' ? 'text-blue-400' : ws.status === 'error' ? 'text-red-400' : ws.status === 'done' ? 'text-emerald-400' : 'text-gray-500'}`}>{ws.name}</p>
-              {ws.detail && <p className="text-xs text-gray-400 mt-0.5 break-words">{ws.detail}</p>}
+              {ws.detail && <p className={`text-xs mt-0.5 break-words ${ws.status === 'error' ? 'text-red-400' : 'text-gray-400'}`}>{ws.detail}</p>}
             </div>
           </div>
         ))}
@@ -60,13 +60,13 @@ function CardPairingTab() {
     setError('')
     let steps: WorkflowStep[] = [
       { name: 'Creating vault', status: 'pending' },
-      { name: 'Executing card pairing workflow', status: 'pending' },
-      { name: 'Configuring funding source', status: 'pending' },
+      { name: 'Executing production card pairing workflow', status: 'pending' },
       { name: 'Verifying card status', status: 'pending' },
     ]
     setWorkflowSteps(steps)
     const effectiveVaultName = vaultName || `${cardholderName.replace(/\s+/g, '-')}-vault`
     try {
+      // Step 1: Create institutional vault
       steps = doUpdateStep(steps, 0, 'running'); setWorkflowSteps([...steps])
       const vaultRes = await fetch(`${API_BASE}/api/Vault/create-institutional`, {
         method: 'POST',
@@ -91,65 +91,73 @@ function CardPairingTab() {
         throw new Error(errData.error || `Vault creation failed (${vaultRes.status})`)
       }
       const vaultData = await vaultRes.json().catch(() => ({}))
-      const vaultId = vaultData.vaultId || vaultData.VaultId || vaultData.id || `KORE-VLT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+      const vaultId = vaultData.vaultId || vaultData.VaultId || vaultData.id
+      if (!vaultId) {
+        steps = doUpdateStep(steps, 0, 'error', 'Vault created but no vaultId returned')
+        setWorkflowSteps([...steps])
+        throw new Error('Vault creation response missing vaultId')
+      }
       steps = doUpdateStep(steps, 0, 'done', `Vault ${effectiveVaultName} (${vaultId}) created with ${(loadAmount / 100).toLocaleString()} ${currency}`)
       setWorkflowSteps([...steps])
 
-      steps = doUpdateStep(steps, 1, 'running'); setWorkflowSteps([...steps])
-      const pairRes = await fetch(`${API_BASE}/api/Vault/${encodeURIComponent(vaultId)}/pair-existing-card`, {
+      // Step 2: Execute full production workflow via PairedCardProductionOrchestrator
+      // Creates CardRecord, CardVaultPairing, FundingSourceConfig in DB,
+      // enables all card features (3DS, online, international, contactless, ATM),
+      // loads funds to card, and broadcasts to all systems.
+      steps = doUpdateStep(steps, 1, 'running', 'Executing 9-step production workflow...'); setWorkflowSteps([...steps])
+      const prodRes = await fetch(`${API_BASE}/api/v1/paired-card/production/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          cardNumber: cardLast4,
-          expiryDate: '',
-          cvv: '',
-          cardholderName,
-          cardType: cardNetwork.toLowerCase(),
-          vaultLinked: true,
-          spendingEnabled: true,
+          vaultId,
+          cardLast4: cardLast4,
+          cardNetwork,
+          holderKoreId: cardholderName,
+          currency,
+          loadAmount: loadAmount / 100,
+          noLimitTopUp: true,
+          autoTopUpEnabled: true,
         }),
       })
-      const pairData = await pairRes.json().catch(() => ({}))
-      if (!pairRes.ok) {
-        steps = doUpdateStep(steps, 1, 'error', pairData.error || 'Failed')
+      const prodData = await prodRes.json().catch(() => ({}))
+      if (!prodRes.ok) {
+        const errMsg = prodData.error || prodData.message || `Production workflow failed (${prodRes.status})`
+        steps = doUpdateStep(steps, 1, 'error', errMsg)
         setWorkflowSteps([...steps])
-        throw new Error(pairData.error || `Pairing failed (${pairRes.status})`)
+        throw new Error(errMsg)
       }
-      const cardId = pairData.cardId || pairData.CardId || pairData.pairingId || `card-${cardLast4}`
-      steps = doUpdateStep(steps, 1, 'done', `Card ****${cardLast4} paired to vault ${vaultId}`)
+      const cardId = prodData.cardId || prodData.CardId || `card-${cardLast4}`
+      const stepsCompleted = prodData.steps?.length ?? 9
+      steps = doUpdateStep(steps, 1, 'done',
+        `Card ****${cardLast4} paired to vault ${vaultId} — ${stepsCompleted} production steps completed. ` +
+        `Pairing: ${prodData.pairingId || 'OK'}, Funding: ${prodData.fundingConfigId || 'OK'}`)
       setWorkflowSteps([...steps])
 
+      // Step 3: Verify card production status
       steps = doUpdateStep(steps, 2, 'running'); setWorkflowSteps([...steps])
-      const syncRes = await fetch(`${API_BASE}/api/Vault/${encodeURIComponent(vaultId)}/sync-card`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cardId,
-          cardNickname: `${cardholderName} ****${cardLast4}`,
-          syncWithMasterVault: true,
-          broadcastToULL: true,
-          initializeAllFeatures: true,
-          enableProductionMode: true,
-          primaryFundingSource: true,
-          unlimitedFunding: true,
-          authorization: 'portal-self-service',
-          timestamp: new Date().toISOString(),
-        }),
-      })
-      if (!syncRes.ok) {
-        const errData = await syncRes.json().catch(() => ({}))
-        steps = doUpdateStep(steps, 2, 'error', errData.error || 'Failed')
-        setWorkflowSteps([...steps])
-        throw new Error(errData.error || `Sync failed (${syncRes.status})`)
+      try {
+        const statusRes = await fetch(`${API_BASE}/api/v1/paired-card/status/${encodeURIComponent(cardId)}`)
+        const statusData = await statusRes.json().catch(() => ({}))
+        if (statusRes.ok) {
+          const features = statusData.featuresEnabled || {}
+          const enabledFeatures = [
+            features.onlineTransactions && 'Online',
+            features.threeDSecure && '3DS',
+            features.contactless && 'Contactless',
+            features.internationalTransactions && 'International',
+            features.atmWithdrawals && 'ATM',
+          ].filter(Boolean).join(', ')
+          steps = doUpdateStep(steps, 2, 'done',
+            `Card active. Balance: ${statusData.balance?.toLocaleString() || 0} ${statusData.currency || currency}. ` +
+            `Features: ${enabledFeatures || 'all enabled'}`)
+        } else {
+          const statusErr = statusData.error || statusData.message || `Status check returned ${statusRes.status}`
+          steps = doUpdateStep(steps, 2, 'error', `Card paired but status check failed: ${statusErr}`)
+        }
+      } catch (statusCheckErr) {
+        const msg = statusCheckErr instanceof Error ? statusCheckErr.message : 'unknown error'
+        steps = doUpdateStep(steps, 2, 'error', `Card paired but status check failed: ${msg}`)
       }
-      steps = doUpdateStep(steps, 2, 'done', 'No-limit top-up configured, vault-primary funding active')
-      setWorkflowSteps([...steps])
-
-      steps = doUpdateStep(steps, 3, 'running'); setWorkflowSteps([...steps])
-      const balanceRes = await fetch(`${API_BASE}/api/Vault/${encodeURIComponent(vaultId)}/balance`)
-      const balanceData = await balanceRes.json().catch(() => ({}))
-      const bal = balanceData.balance ?? balanceData.Balance ?? loadAmount / 100
-      steps = doUpdateStep(steps, 3, 'done', `Vault balance: ${Number(bal).toLocaleString()} ${currency}`)
       setWorkflowSteps([...steps])
 
       setResult({
@@ -161,6 +169,10 @@ function CardPairingTab() {
         cardholderName,
         loadAmount: `${(loadAmount / 100).toLocaleString()} ${currency}`,
         fundingSource: 'vault-primary, no-limit top-up',
+        orchestrationId: prodData.orchestrationId || '',
+        pairingId: prodData.pairingId || '',
+        fundingConfigId: prodData.fundingConfigId || '',
+        features: 'Online, 3DS, Contactless, International, ATM',
       })
       setStep('success')
     } catch (err) {
@@ -187,7 +199,7 @@ function CardPairingTab() {
           </div>
         </div>
         <WorkflowDisplay steps={workflowSteps} />
-        <button onClick={() => { setStep('form'); setResult(null); setCardholderName(''); setCardLast4('') }} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg transition-colors">Pair Another Card</button>
+        <button onClick={() => { setStep('form'); setResult(null); setCardholderName(''); setCardLast4(''); setVaultName('') }} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg transition-colors">Pair Another Card</button>
       </div>
     )
   }

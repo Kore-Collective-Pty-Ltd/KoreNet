@@ -1,4 +1,5 @@
 import datetime
+from datetime import timezone
 import json
 import os
 import sys
@@ -26,7 +27,7 @@ def main():
         "uetr": uetr,
         "koreid": koreid,
         "tracking": tracking,
-        "timestamp_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timestamp_utc": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "lick": {
             "mirroring_terminated": True,
             "pairing_broken": True,
@@ -49,7 +50,7 @@ def main():
     out_dir = Path(__file__).resolve().parent.parent / "deliverables"
     out_json = (
         out_dir
-        / f"{trn}_operation_receipts_{datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}.json"
+        / f"{trn}_operation_receipts_{datetime.datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
     )
     save_json(out_json, receipts)
     print(

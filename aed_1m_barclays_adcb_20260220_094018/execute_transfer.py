@@ -1,4 +1,5 @@
 import requests, json, uuid, hashlib, datetime, os, sys, time
+from datetime import datetime, timezone
 
 OUTDIR = os.path.dirname(os.path.abspath(__file__))
 CC_LOGIN = os.environ.get("CC_LOGIN")
@@ -22,7 +23,7 @@ TRANSFER = {
     "beneficiary_country": "AE",
 }
 
-NOW = datetime.datetime.utcnow()
+NOW = datetime.datetime.now(timezone.utc)
 UETR = str(uuid.uuid4())
 TRN = f"PAY-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 KORE_ID = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"

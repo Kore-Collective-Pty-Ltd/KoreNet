@@ -1,6 +1,7 @@
 ﻿#!/usr/bin/env python3
 
 import datetime
+from datetime import timezone
 import json
 import socket
 from typing import Any, Dict, List
@@ -92,7 +93,7 @@ def main():
     ]
 
     results = {
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_domains": len(domains),
         "domain_status": [],
         "summary": {
@@ -147,7 +148,7 @@ def main():
             f"  {connectivity_icon} Connectivity: {https_result['status_code'] if https_result['accessible'] else 'FAILED'}"
         )
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"domain_status_report_{timestamp}.json"
 
     with open(filename, "w") as f:

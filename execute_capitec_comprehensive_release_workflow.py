@@ -10,7 +10,7 @@ import os
 import hashlib
 import hmac
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -22,7 +22,7 @@ class CapitecComprehensiveReleaseWorkflow:
         self.current_balance = 900000000.00  # 900M ZAR from previous operations
         self.workflow_id = f"CAPITEC-RELEASE-{int(time.time())}"
         self.kore_id = (
-            f"KORE-CAPITEC-RELEASE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+            f"KORE-CAPITEC-RELEASE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         )
 
     def generate_lick_signature(self, payload: str) -> str:
@@ -58,7 +58,7 @@ class CapitecComprehensiveReleaseWorkflow:
             "status": "COMPLETED",
             "vault_id": self.vault_id,
             "release_amount": f"{self.current_balance:,.2f} ZAR",
-            "release_timestamp": datetime.utcnow().isoformat() + "Z",
+            "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "lick_signature": lick_signature,
             "pairing_dissolution": {
                 "status": "COMPLETED",
@@ -86,7 +86,7 @@ class CapitecComprehensiveReleaseWorkflow:
         return {
             "operation": "MASTER_VAULT_SYNC",
             "status": "COMPLETED",
-            "sync_timestamp": datetime.utcnow().isoformat() + "Z",
+            "sync_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "master_vault_status": "SYNCHRONIZED",
             "ledger_reconciliation": "BALANCED",
             "lick_signature": lick_signature,
@@ -110,7 +110,7 @@ class CapitecComprehensiveReleaseWorkflow:
             "account_number": self.capitec_account,
             "operation_type": "COMPREHENSIVE_RELEASE",
             "balance_update": self.current_balance,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(broadcast_payload))
@@ -123,7 +123,7 @@ class CapitecComprehensiveReleaseWorkflow:
         return {
             "operation": "ULL_BROADCASTING",
             "status": "COMPLETED",
-            "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+            "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "systems_count": len(ull_systems),
             "acknowledgments": acknowledgments,
             "lick_signature": lick_signature,
@@ -148,7 +148,7 @@ class CapitecComprehensiveReleaseWorkflow:
         return {
             "operation": "PAIRING_REINSTATEMENT",
             "status": "COMPLETED",
-            "reinstatement_timestamp": datetime.utcnow().isoformat() + "Z",
+            "reinstatement_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "new_pairing_id": f"PAIR-{int(time.time())}-CAPITEC",
             "escrow_integration": "ACTIVE",
             "lick_signature": lick_signature,
@@ -169,7 +169,7 @@ class CapitecComprehensiveReleaseWorkflow:
         signatures = {}
         for signatory in signatories:
             signature_payload = (
-                f"{self.workflow_id}:{signatory}:{datetime.utcnow().isoformat()}"
+                f"{self.workflow_id}:{signatory}:{datetime.now(timezone.utc).isoformat()}"
             )
             signature_hash = hashlib.sha256(signature_payload.encode()).hexdigest()[:16]
             signatures[signatory.lower().replace(" ", "_")] = (
@@ -180,7 +180,7 @@ class CapitecComprehensiveReleaseWorkflow:
         return {
             "operation": "DIGITAL_SIGNATURES",
             "status": "COMPLETED",
-            "signature_timestamp": datetime.utcnow().isoformat() + "Z",
+            "signature_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "signatories_count": len(signatories),
             "signatures": signatures,
             "verification_status": "ALL_VERIFIED",
@@ -223,7 +223,7 @@ class CapitecComprehensiveReleaseWorkflow:
                     "reference": self.kore_id,
                 }
             },
-            "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+            "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
@@ -236,7 +236,7 @@ class CapitecComprehensiveReleaseWorkflow:
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
             "account_number": self.capitec_account,
-            "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+            "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         with ThreadPoolExecutor(max_workers=3) as executor:
@@ -262,7 +262,7 @@ class CapitecComprehensiveReleaseWorkflow:
         workflow_results["comprehensive_documentation"] = documentation
 
         workflow_results["workflow_status"] = "COMPLETED"
-        workflow_results["completion_timestamp"] = datetime.utcnow().isoformat() + "Z"
+        workflow_results["completion_timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         return workflow_results
 

@@ -20,27 +20,26 @@ Intermediate 2: HSBC UK (MIDLGB22) - Correspondent routing
 Destination: HSBC Jersey (MIDLJESH) - Account 35127972
 """
 
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
 import uuid
+import hashlib
+import hmac
+import logging
+import requests
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Dict, Any
 from pathlib import Path
-from typing import Any, Dict
-
-import requests
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
+    MARJORIE_INVESTEC_NOSTRO,
     INVESTEC_SWIFT_BIC_8,
     INVESTEC_SWIFT_BIC_11,
-    MARJORIE_INVESTEC_NOSTRO,
     get_marjorie_vault_config,
 )
 
@@ -627,19 +626,19 @@ class EUR25MHSBCPayPackWorkflow:
 
     def _generate_fallback_pdf(self, pdf_path: str, tx_data: Dict[str, Any]):
         try:
-            from reportlab.lib import colors
-            from reportlab.lib.enums import TA_CENTER
             from reportlab.lib.pagesizes import A4
-            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-            from reportlab.lib.units import inch, mm
+            from reportlab.lib import colors
             from reportlab.platypus import (
-                PageBreak,
-                Paragraph,
                 SimpleDocTemplate,
-                Spacer,
                 Table,
                 TableStyle,
+                Paragraph,
+                Spacer,
+                PageBreak,
             )
+            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.lib.units import mm, inch
+            from reportlab.lib.enums import TA_CENTER
         except ImportError:
             with open(pdf_path, "w") as f:
                 f.write(f"PAY PACK v7.7.7 - 25M EUR to HSBC Jersey via HSBC UK\n")

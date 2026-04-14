@@ -17,7 +17,7 @@ Comprehensive trace including:
 import sys
 import uuid
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
@@ -54,7 +54,7 @@ RELEASE_CODE = f"REL-{uuid.uuid4().hex[:8].upper()}"
 # Blockchain Anchoring
 BLOCKCHAIN_HASH = hashlib.sha256(f"{UETR}-{KORE_ID}".encode()).hexdigest()
 BLOCK_HEIGHT = "287542"
-TIMESTAMP = datetime.utcnow().isoformat() + "Z"
+TIMESTAMP = datetime.now(timezone.utc).isoformat() + "Z"
 
 # Settlement Details
 ROUTE = "ING-SEPA-INSTANT"
@@ -109,7 +109,7 @@ def add_footer(canvas, doc):
     canvas.drawString(30*mm, 15*mm, "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07")
     
     canvas.drawCentredString(A4[0]/2, 10*mm, 
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     
     canvas.restoreState()
 

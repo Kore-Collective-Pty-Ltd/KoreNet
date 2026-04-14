@@ -13,7 +13,7 @@ import requests
 
 import json
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def test_new_token():
@@ -33,8 +33,8 @@ def generate_test_jwt():
         "sub": "bryan@korenet.cloud",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.utcnow() + timedelta(hours=1),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        "iat": datetime.now(timezone.utc),
         "name": "Bryan Maiden",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",

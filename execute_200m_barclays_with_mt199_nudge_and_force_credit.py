@@ -5,6 +5,7 @@ Comprehensive implementation with full documentation pack generation
 """
 
 import datetime
+from datetime import timezone
 import json
 import logging
 import os
@@ -69,8 +70,8 @@ class Barclays200MExecutor:
             "sub": "devin-ai-barclays-200m",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+            "iat": datetime.datetime.now(timezone.utc),
             "scope": [
                 "vault:read",
                 "vault:write",
@@ -142,7 +143,7 @@ class Barclays200MExecutor:
 
     def generate_koreid_for_currency(self, currency, id_type="02"):
         """Generate KoreID in 34-character display format"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
 
@@ -364,7 +365,7 @@ ACCOUNT WITHOUT DELAY"""
                     "amount": self.amount,
                     "currency": self.currency,
                     "status": "COMPLETED",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 headers=self.headers,
                 timeout=30,

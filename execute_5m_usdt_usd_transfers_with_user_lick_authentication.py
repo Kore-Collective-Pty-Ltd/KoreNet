@@ -7,7 +7,7 @@ Using the user's exact Azure Key Vault LICK authentication template
 import hmac, hashlib, base64, subprocess, json, uuid
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 import time
 
 VAULT_NAME = "koreconfigsa"
@@ -38,7 +38,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 def call_api(api_url: str, body_dict: dict, description: str):
     """Call API using user's exact LICK authentication template"""
     body = json.dumps(body_dict, separators=(",", ":"))
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -171,7 +171,7 @@ def main():
     """Execute all transfers using LICK authentication"""
     print("🚀 KoreNet LICK Authentication Transfer Execution")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Authentication: Azure Key Vault LICK HMAC-SHA256")
     print("Transfers:")
     print("  1. 5M USDT → SpectroCoin (0x742d35Cc6634C0532925a3b8D4C9db96590c6C87)")

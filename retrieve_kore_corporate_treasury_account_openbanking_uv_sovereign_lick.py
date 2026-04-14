@@ -63,11 +63,11 @@ OPENBANKING_BASE_URL = os.getenv(
 )
 
 # LICK HMAC Key - from environment or Devin secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 JWT_SECRET = os.getenv(
     "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 )
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Vault Configuration
 VAULT_CONFIG = {
@@ -347,7 +347,7 @@ def generate_uv_event(
 
 def generate_kore_id(entity_type: str = "account") -> str:
     """Generate KoreID following specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime("%d%m%y")
 
     type_codes = {

@@ -71,8 +71,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 WISE_API_URL = "https://api.wise.com"
-WISE_API_TOKEN = os.environ.get("WISE_API", "")
-WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.environ.get("WISE_API")
+WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
 LICK_HMAC_KEY = (
     os.environ.get("KORE_LICK_HMAC_KEY")

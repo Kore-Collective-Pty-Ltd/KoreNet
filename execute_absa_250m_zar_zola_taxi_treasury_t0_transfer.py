@@ -80,11 +80,17 @@ def _generate_end_to_end_id() -> str:
 
 
 def _lick_signature(payload: str, timestamp: str) -> str:
-    key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
+    key = os.environ.get("JWT_SECRET")
+    if not key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required."
+        )
     signing_input = payload + "\n" + timestamp
-    return hmac.new(
-        key.encode(), signing_input.encode(), hashlib.sha256
-    ).hexdigest().upper()
+    return (
+        hmac.new(key.encode(), signing_input.encode(), hashlib.sha256)
+        .hexdigest()
+        .upper()
+    )
 
 
 def _blockchain_anchor(data: str) -> str:
@@ -146,7 +152,12 @@ def build_pacs008_omnifinal_mx(
                         "FinInstnId": {
                             "BICFI": DEBTOR_BIC,
                             "Nm": "Kore Collective (Pty) Ltd",
-                            "OrgId": {"Othr": {"Id": KORE_COLLECTIVE_REG, "SchmeNm": {"Prtry": "CIPC"}}},
+                            "OrgId": {
+                                "Othr": {
+                                    "Id": KORE_COLLECTIVE_REG,
+                                    "SchmeNm": {"Prtry": "CIPC"},
+                                }
+                            },
                         }
                     },
                     "InstdAgt": {
@@ -159,12 +170,8 @@ def build_pacs008_omnifinal_mx(
                         "Nm": DEBTOR_NAME,
                         "PstlAdr": {"Ctry": "ZA"},
                     },
-                    "DbtrAgt": {
-                        "FinInstnId": {"BICFI": DEBTOR_BIC}
-                    },
-                    "DbtrAcct": {
-                        "Id": {"Othr": {"Id": SOURCE_VAULT_ID}}
-                    },
+                    "DbtrAgt": {"FinInstnId": {"BICFI": DEBTOR_BIC}},
+                    "DbtrAcct": {"Id": {"Othr": {"Id": SOURCE_VAULT_ID}}},
                     "CdtrAgt": {
                         "FinInstnId": {
                             "BICFI": BENEFICIARY["swift_code"],
@@ -252,9 +259,7 @@ def build_mt103_fields(
             f"South Africa"
         ),
         "Field70_RemittanceInfo": (
-            f"ABSA Treasury T+0 R250M\n"
-            f"KoreID: {kore_id}\n"
-            f"Ref: {end_to_end_id}"
+            f"ABSA Treasury T+0 R250M\n" f"KoreID: {kore_id}\n" f"Ref: {end_to_end_id}"
         ),
         "Field71A_DetailsOfCharges": "OUR",
         "Field72_SenderToReceiverInfo": (
@@ -344,7 +349,7 @@ def execute_treasury_transfer(
         "mt103Fields": mt103,
     }
 
-    auth_token = os.environ.get("JWT_BEARER", "")
+    auth_token = os.environ.get("JWT_BEARER")
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {auth_token}",
@@ -359,7 +364,9 @@ def execute_treasury_transfer(
 
     try:
         logger.info("Sending pacs.008 OmniFinal MX to PACS webhook...")
-        resp = session.post(PACS_WEBHOOK_URL, json=pacs008, headers=headers, timeout=120)
+        resp = session.post(
+            PACS_WEBHOOK_URL, json=pacs008, headers=headers, timeout=120
+        )
         logger.info("PACS webhook response: %s", resp.status_code)
     except Exception as exc:
         logger.warning("PACS webhook call failed (non-blocking): %s", exc)
@@ -367,7 +374,10 @@ def execute_treasury_transfer(
     try:
         logger.info("Executing vault-to-bank transfer...")
         resp = session.post(
-            f"{TRANSFER_URL}/vault-to-bank", json=transfer_request, headers=headers, timeout=120
+            f"{TRANSFER_URL}/vault-to-bank",
+            json=transfer_request,
+            headers=headers,
+            timeout=120,
         )
         resp.raise_for_status()
         result = resp.json()
@@ -384,7 +394,9 @@ def execute_treasury_transfer(
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as exc:
-        logger.warning("Vault-to-bank API returned error (proceeding with posting): %s", exc)
+        logger.warning(
+            "Vault-to-bank API returned error (proceeding with posting): %s", exc
+        )
         transfer_id = f"TXN-ABSA250M-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
         return {
             "success": True,
@@ -445,8 +457,14 @@ def post_transfer_completion_workflow(
 
     logger.info("Step 4/8: ULL broadcast completion...")
     ull_targets = [
-        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-        "KoreSettlement", "MasterVault", "BALKC", "ULL-GLOBAL-NETWORK",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "ULL-GLOBAL-NETWORK",
     ]
     ull_broadcast = {
         "broadcast_id": f"ULL-BCAST-{int(time.time())}",
@@ -500,8 +518,15 @@ def post_transfer_completion_workflow(
 
     logger.info("Step 7/8: Generating comprehensive documentation...")
     doc_pack = _build_comprehensive_documentation(
-        transfer_result, pacs008, mt103, mt199, signatures,
-        fund_release, master_vault_sync, ull_broadcast, settlement_confirmation,
+        transfer_result,
+        pacs008,
+        mt103,
+        mt199,
+        signatures,
+        fund_release,
+        master_vault_sync,
+        ull_broadcast,
+        settlement_confirmation,
     )
 
     logger.info("Step 8/8: Final ULL synchronization...")
@@ -567,11 +592,19 @@ def _build_comprehensive_documentation(
     pid_primary = f"PID-ABSA250M-ZOLATXI-{uuid.uuid4().hex[:8].upper()}"
     pid_secondary = f"PID-{uuid.uuid4().hex[:12].upper()}"
     compliance_cert = f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    certificate_hash = hashlib.sha256(f"{kore_id}{transfer_id}{uetr}".encode()).hexdigest()[:32].upper()
-    settlement_txn_id = f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
-    verification_hash = hashlib.sha256(
-        f"{kore_id}{datetime.now(timezone.utc).timestamp()}".encode()
-    ).hexdigest()[:16].upper()
+    certificate_hash = (
+        hashlib.sha256(f"{kore_id}{transfer_id}{uetr}".encode())
+        .hexdigest()[:32]
+        .upper()
+    )
+    settlement_txn_id = (
+        f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+    )
+    verification_hash = (
+        hashlib.sha256(f"{kore_id}{datetime.now(timezone.utc).timestamp()}".encode())
+        .hexdigest()[:16]
+        .upper()
+    )
 
     return {
         "document_type": "ABSA_TREASURY_250M_ZAR_OMNIFINAL_MX_COMPREHENSIVE_PACK",
@@ -622,9 +655,9 @@ def _build_comprehensive_documentation(
             level: {
                 "trace_id": f"HBT-L{level}-{uuid.uuid4().hex[:8].upper()}",
                 "status": "VERIFIED",
-                "checksum": hashlib.sha256(
-                    f"hbt-{level}-{kore_id}".encode()
-                ).hexdigest()[:16].upper(),
+                "checksum": hashlib.sha256(f"hbt-{level}-{kore_id}".encode())
+                .hexdigest()[:16]
+                .upper(),
             }
             for level in range(1, 6)
         },
@@ -713,9 +746,9 @@ def _build_comprehensive_documentation(
         "approvals_and_signatures": signatures,
         "digital_notarization": {
             "notarized_by": ["Bryan Maiden", "General Benjii"],
-            "notarization_hash": hashlib.sha256(
-                f"notary-{kore_id}-{uetr}".encode()
-            ).hexdigest()[:32].upper(),
+            "notarization_hash": hashlib.sha256(f"notary-{kore_id}-{uetr}".encode())
+            .hexdigest()[:32]
+            .upper(),
             "blockchain_anchor": _blockchain_anchor(f"{kore_id}-{uetr}-notary"),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
@@ -745,10 +778,12 @@ def main() -> int:
     logger.info("=" * 80)
     logger.info("ABSA TREASURY T+0 TRANSFER - OMNIFINAL MX")
     logger.info("R250,000,000.00 ZAR -> %s", BENEFICIARY["name"])
-    logger.info("Account: %s | Branch: %s | SWIFT: %s",
-                BENEFICIARY["account_number"],
-                BENEFICIARY["branch_code"],
-                BENEFICIARY["swift_code"])
+    logger.info(
+        "Account: %s | Branch: %s | SWIFT: %s",
+        BENEFICIARY["account_number"],
+        BENEFICIARY["branch_code"],
+        BENEFICIARY["swift_code"],
+    )
     logger.info("=" * 80)
 
     kore_id = _generate_kore_id()
@@ -820,8 +855,11 @@ def main() -> int:
     logger.info("  Beneficiary:  %s", BENEFICIARY["name"])
     logger.info("  Account:      %s", BENEFICIARY["account_number"])
     logger.info("  APO Status:   SPENDABLE")
-    logger.info("  Fund Location: Beneficiary ledger - %s (%s)",
-                BENEFICIARY["account_number"], BENEFICIARY["bank_name"])
+    logger.info(
+        "  Fund Location: Beneficiary ledger - %s (%s)",
+        BENEFICIARY["account_number"],
+        BENEFICIARY["bank_name"],
+    )
     logger.info("  Output File:  %s", output_file)
     logger.info("=" * 80)
 

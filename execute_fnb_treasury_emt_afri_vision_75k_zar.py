@@ -36,7 +36,7 @@ class FNBTreasuryTransfer:
         if not hmac_key_str:
             raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
         self.hmac_key = hmac_key_str.encode()
-        self.token = os.getenv("KORENET_PROD_TOKEN", "")
+        self.token = os.getenv("KORENET_PROD_TOKEN")
 
     def lick_sign(self, body: Dict, ts: str) -> str:
         msg = f"{json.dumps(body, separators=(',',':'), sort_keys=True)}\n{ts}"

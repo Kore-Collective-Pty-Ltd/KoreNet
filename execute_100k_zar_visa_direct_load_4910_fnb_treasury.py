@@ -199,7 +199,7 @@ def get_production_auth_token():
         try:
             from datetime import timedelta
             import jwt as pyjwt
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             payload = {
                 "sub": "treasury.executor@korenet.vip",
                 "email": "treasury.executor@korenet.vip",

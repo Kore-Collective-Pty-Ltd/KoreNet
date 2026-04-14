@@ -41,7 +41,7 @@ class CapitecValeBridgeComprehensive:
                 import json
 
                 sp_data = json.loads(azure_sp)
-                os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId", "")
+                os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId")
                 os.environ["AZURE_CLIENT_SECRET"] = sp_data.get("clientSecret", "")
                 os.environ["AZURE_TENANT_ID"] = sp_data.get("tenantId", "")
 
@@ -107,7 +107,7 @@ class CapitecValeBridgeComprehensive:
     def log_operation(self, operation_type, status, details):
         """Log operation for comprehensive reporting"""
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "operation_type": operation_type,
             "status": status,
             "details": details,
@@ -330,7 +330,7 @@ class CapitecValeBridgeComprehensive:
         print("=" * 60)
 
         card_load_request = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-3M-ZAR",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-3M-ZAR",
             "amount": 3000000,
             "currency": "ZAR",
             "targetAccount": card_info.get("card_id"),
@@ -407,7 +407,7 @@ class CapitecValeBridgeComprehensive:
         print("=" * 60)
 
         authorization_payload = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-AUTH",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-AUTH",
             "vaultId": self.master_vault_id,
             "cardId": card_info["card_id"],
             "authorizationType": "funding_source_change_and_tokenization",
@@ -1027,14 +1027,14 @@ class CapitecValeBridgeComprehensive:
         """Execute complete Capitec Vale bridge workflow"""
         print("🚀 CAPITEC VALE BRIDGE 3M ZAR COMPREHENSIVE WORKFLOW")
         print("=" * 80)
-        print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
         print(f"🏦 Card: 4016000013075456 (Kore Collective, Mr. BW Maiden)")
         print(f"💰 Amount: 3,000,000 ZAR")
         print(f"🌉 Bridge: Vale Liquidity Bridge (Multi-bank)")
         print("=" * 80)
 
         workflow_results = {
-            "start_time": datetime.utcnow().isoformat(),
+            "start_time": datetime.now(timezone.utc).isoformat(),
             "steps": {},
             "overall_status": "IN_PROGRESS",
         }
@@ -1103,7 +1103,7 @@ class CapitecValeBridgeComprehensive:
         )
         workflow_results["steps"]["comprehensive_documentation"] = doc_result
 
-        workflow_results["end_time"] = datetime.utcnow().isoformat()
+        workflow_results["end_time"] = datetime.now(timezone.utc).isoformat()
         workflow_results["overall_status"] = "COMPLETED"
 
         print("\n" + "=" * 80)

@@ -90,7 +90,7 @@ TRANSFER = {
 
 
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key:
         key = "default-hmac-key-for-local-testing"
     return key.encode('utf-8')

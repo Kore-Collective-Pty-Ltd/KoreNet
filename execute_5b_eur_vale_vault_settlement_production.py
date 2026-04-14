@@ -5,18 +5,17 @@ Executes through KoreNet's Universal Payment Reconciliator (QUESTSystem)
 Uses comprehensive 7-phase settlement workflow with real banking integration
 """
 
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
+import logging
+import hmac
+import hashlib
 import time
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-
 import requests
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional, List
 
 logging.basicConfig(
     level=logging.INFO,
@@ -89,7 +88,6 @@ class ValeVaultSettlementProduction:
                 raise RuntimeError(
                     "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
                 )
-                return True
 
         except ImportError:
             logger.warning(
@@ -98,7 +96,6 @@ class ValeVaultSettlementProduction:
             raise RuntimeError(
                 "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
             )
-            return True
 
     def generate_lick_signature(
         self, body: Dict[str, Any], timestamp: str

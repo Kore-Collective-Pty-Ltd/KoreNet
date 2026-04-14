@@ -5,7 +5,7 @@ import hashlib
 import time
 import uuid
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 print("=" * 80)
 print("🚀 FINAL USDT TRC20 TRANSFER EXECUTION - LICK SERVICE NOW OPERATIONAL")
@@ -17,7 +17,7 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_AMOUNT = 100
 USDT_AMOUNT = BTC_AMOUNT * 95000
 TRACE_ID = str(uuid.uuid4())
-TRANSACTION_REF = f"USDT-TRC20-FINAL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = f"USDT-TRC20-FINAL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print("Transfer Details:")
 print(f"  Original Request: {BTC_AMOUNT} BTC")

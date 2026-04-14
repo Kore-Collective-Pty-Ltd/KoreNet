@@ -10,15 +10,14 @@ Execute complete vault fund release workflow after PACS008 transfers arrive
 - Generate comprehensive PDF with release notes and digital notarization
 """
 
-import json
-import logging
 import os
+import json
 import time
 import uuid
-from datetime import datetime
-from typing import Any, Dict, List
-
 import requests
+import logging
+from datetime import datetime
+from typing import Dict, Any, List
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -448,7 +447,9 @@ def main():
             logger.info(f"✅ Comprehensive PDF generated: {pdf_filename}")
 
         except ImportError:
-            logger.warning("⚠ PDF generator not available. Creating initial entry...")
+            logger.warning(
+                "⚠ PDF generator not available. Creating minimal document..."
+            )
 
         return results
 

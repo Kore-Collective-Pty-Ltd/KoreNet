@@ -22,9 +22,9 @@ class PaymentTransactionCreator:
     def __init__(self):
         self.api_base = "https://api.korenet.cloud"
         self.bearer_token = os.environ.get(
-            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+            "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
         )
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
 
         if not self.lick_hmac_key:
 

@@ -244,7 +244,7 @@ class SWIFTConnector(BankingRailConnector):
             SWIFTMessageType.PACS_002,
         ]
         # SWIFT failure simulation for integration testing
-        env_rate = os.environ.get("KORENET_SWIFT_FAILURE_RATE", "")
+        env_rate = os.environ.get("KORENET_SWIFT_FAILURE_RATE")
         self._failure_rate = float(env_rate) if env_rate else failure_rate
         self._failure_mode = failure_mode
         logger.info(

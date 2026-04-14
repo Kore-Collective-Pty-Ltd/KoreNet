@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import datetime
+from datetime import timezone
 import json
 import os
 from typing import Any, Dict
@@ -33,9 +34,9 @@ def generate_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow()
+        "exp": datetime.datetime.now(timezone.utc)
         + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        "iat": datetime.datetime.utcnow(),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "automated-transfer-system",
         "role": "admin",
     }

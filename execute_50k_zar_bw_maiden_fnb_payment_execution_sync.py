@@ -657,7 +657,7 @@ def execute_payment() -> Dict[str, Any]:
     ).hexdigest()
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', 'production-token')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
         "Content-Type": "application/json",
         "X-KoreID": TRANSFER["kore_id"],
         "X-UETR": TRANSFER["uetr"],

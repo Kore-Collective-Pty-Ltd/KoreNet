@@ -69,8 +69,8 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 ESCROW_API_URL = os.getenv("ESCROW_API_URL", "https://escrow.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 # =============================================================================
 # WORKFLOW STATUS ENUM
@@ -220,7 +220,7 @@ def generate_jwt_token() -> str:
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret"""
-    return os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "") or JWT_SECRET
+    return os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY") or JWT_SECRET
 
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:

@@ -68,8 +68,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                // PRODUCTION: Tracking number generation requires real logistics provider integration
-                // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+                // KoreID integration: Tracking number generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
