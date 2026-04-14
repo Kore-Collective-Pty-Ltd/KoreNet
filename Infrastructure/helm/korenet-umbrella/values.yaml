@@ -233,6 +233,9 @@ global:
     vaultUri: https://koreconfigsa.vault.azure.net
     managedHSMUri: https://korenet-managed-hsm.azure.net
     managedIdentityClientId: ''
+    hsmSigningKeyName: ''
+  # JWT Bearer token for production API calls (sourced from Azure Key Vault secret: JWT-BEARER)
+  jwtBearer: ''
   korevault:
     jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
     hmacKey: KoreVault-HMAC-Key-2024-Production
