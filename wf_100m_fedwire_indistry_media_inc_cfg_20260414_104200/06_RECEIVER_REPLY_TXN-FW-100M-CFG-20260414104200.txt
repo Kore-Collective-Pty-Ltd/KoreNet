@@ -1,0 +1,23 @@
+================================================================================
+RECEIVER REPLY — CHOICE FINANCIAL GROUP
+(Branded as Sender: Wells Fargo Bank, N.A.)
+================================================================================
+
+Date:                  April 14, 2026 10:43:46 UTC
+Reply Reference:       REPLY-A0E4F968
+Original Transaction:  TXN-FW-100M-CFG-20260414104200
+Fedwire IMAD:             121000243320480
+UETR:                  7c55a7ef-d6a5-48ef-b6e9-436967b25f62
+
+STATUS: ACCEPTED AND CREDITED
+
+Credited Account:      202585403434
+Credited Name:         Indistry Media, Inc.
+Credit Amount:         $100,000,000.00 USD
+Value Date:            2026-04-14
+Reference:             Indistry Media, Inc.
+
+Acknowledgment:        Funds received and credited to beneficiary account.
+Receiver Bank:         Choice Financial Group (CHFGUS41)
+Sender Bank:           Wells Fargo Bank, N.A. (WFBIUS6S)
+================================================================================

@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_TXN-FW-100M-CFG-20260414104200_20260414_104346",
+    "timestamp": "2026-04-14T10:43:46.216458Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "TXN-FW-100M-CFG-20260414104200",
+    "uetr": "7c55a7ef-d6a5-48ef-b6e9-436967b25f62",
+    "trn": "TRN20260414104346",
+    "amount": "USD 100,000,000.00",
+    "beneficiary": "Indistry Media, Inc.",
+    "beneficiary_account": "202585403434",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20260414104346\n:23B:CRED\n:32A:260414USD100000000.00\n:50K:Bryan Maiden\n:52A:WFBIUS6S\n:57A:CHFGUS41\n:59:/202585403434\nIndistry Media, Inc.\n:70:/KORE/KORE-FW-04142600/B511-9FCE\n/UETR/7c55a7ef-d6a5-48ef-b6e9-436967b25f62\n/PID/TXN-FW-100M-CFG-20260414104200\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:7c55a7ef-d6a5-48ef-b6e9-436967b25f62",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260414-D50915",
+    "settlement_tx_id": "KESF-20260414-9085A5D0"
+  },
+  "compliance": {
+    "certificate": "CC-20260414-D50915",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "7c55a7ef-d6a5-48ef-b6e9-436967b25f62",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2026-04-14T10:43:46.216385Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-FW-04142600/B511-9FCE"
+  },
+  "assurance": {
+    "release_id": "REL-20260414104346",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}
