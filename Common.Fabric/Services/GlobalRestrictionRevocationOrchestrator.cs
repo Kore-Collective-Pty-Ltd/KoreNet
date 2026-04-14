@@ -1803,7 +1803,7 @@ namespace Common.Fabric.Services
         _logger.LogInformation("[GlobalRestrictionRevocationOrchestrator] QUANTUM HANDSHAKE {OpId} id={Id} threshold={T}/{N}", operationId, handshakeId, QUANTUM_THRESHOLD, QuantumNodes.Length);
 
         int acks = 0;
-        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(DEFAULT_PARALLEL_CONCURRENCY);
         var nodeResults = new ConcurrentBag<string>();
 
         var tasks = QuantumNodes.Select(async node =>
@@ -1937,7 +1937,7 @@ namespace Common.Fabric.Services
         var signatures = new ConcurrentDictionary<string, string>();
         var ts = DateTime.UtcNow.Ticks;
 
-        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(DEFAULT_PARALLEL_CONCURRENCY);
         var tasks = LickVariants.Select(async variant =>
         {
             await semaphore.WaitAsync(ct);
