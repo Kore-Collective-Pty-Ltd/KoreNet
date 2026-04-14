@@ -1673,7 +1673,9 @@ def execute_fedwire_payment() -> ACHDebitPaymentResult:
 def main():
     logger.info("=" * 100)
     logger.info("WELLS FARGO MX FEDWIRE (PACS.008 ISO 20022) → CHOICE FINANCIAL GROUP")
-    logger.info("$100,000,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 202585403434")
+    logger.info(
+        "$100,000,000 USD — RECIPIENT: INDISTRY MEDIA, INC. — ACCOUNT 202585403434"
+    )
     logger.info("REFERENCE: Indistry Media, Inc.")
     logger.info(
         "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"
