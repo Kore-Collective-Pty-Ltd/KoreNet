@@ -2033,4 +2033,5 @@ public class SwiftUniversalHealthResult
     public int TotalBridges { get; set; }
     public bool OverallHealthy { get; set; }
     public int ParallelConcurrency { get; set; }
+#endregion
 }
