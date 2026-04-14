@@ -409,21 +409,12 @@ class ABSAJungjurutiOmniFinalMXExecutor:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        """Setup fallback credentials from environment"""
-        self.jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-        if not self.jwt_token:
-            raise RuntimeError(
-                "JWT_BEARER or KORENET_PROD_TOKEN environment variable must be set"
-            )
-        hmac_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get(
-            "JWT_SECRET", ""
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
         )
-        if not hmac_key:
-            raise RuntimeError(
-                "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set"
-            )
-        self.hmac_key_bytes = hmac_key.encode("utf-8")
-        logger.info("Using fallback credentials from environment")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token"""

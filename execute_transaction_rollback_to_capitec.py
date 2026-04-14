@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import time
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
+
 
 class KoreNetTransactionRollbackWorkflow:
     def __init__(self):
@@ -46,7 +48,9 @@ class KoreNetTransactionRollbackWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_quantum_timelock_rollback(self) -> Dict[str, Any]:
         """Execute quantum time-lock auto-rollback with 15-second timeout"""
@@ -263,6 +267,7 @@ class KoreNetTransactionRollbackWorkflow:
 
         return broadcast_results
 
+
 def main():
     print("🔄 EXECUTING COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC ACCOUNT")
     print("=" * 80)
@@ -325,6 +330,7 @@ def main():
     print("🎉 COMPREHENSIVE TRANSACTION ROLLBACK TO CAPITEC COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()
