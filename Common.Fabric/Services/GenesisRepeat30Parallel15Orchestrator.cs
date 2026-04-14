@@ -138,7 +138,7 @@ namespace Common.Fabric.Services
         ILickSigner lickSigner)
         {
         _lickSigner = lickSigner;
-        _httpClient = _httpClientFactory.CreateClient("GenesisRepeat30Parallel15Orchestrator");
+        _httpClient = httpClientFactory.CreateClient("GenesisRepeat30Parallel15Orchestrator");
             _logger = logger;
             _auditTrail = auditTrail;
             _httpClientFactory = httpClientFactory;
@@ -1092,8 +1092,11 @@ namespace Common.Fabric.Services
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

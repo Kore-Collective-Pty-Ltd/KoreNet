@@ -116,7 +116,7 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
         ILickSigner lickSigner)
     {
         _httpClientFactory = httpClientFactory;
-        _httpClient = _httpClientFactory.CreateClient("WorldExpertOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("WorldExpertOrchestrator");
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
@@ -562,8 +562,11 @@ public class WorldExpertOrchestrator : IWorldExpertOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)
