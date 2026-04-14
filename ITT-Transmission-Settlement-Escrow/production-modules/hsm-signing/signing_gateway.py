@@ -273,13 +273,18 @@ class ThalesHSMProvider(HSMProvider):
         """
         private_key = self._ensure_private_key(key_id)
 
+        from cryptography.hazmat.primitives.asymmetric.utils import Prehashed
+
         if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
+            hash_algo = (
+                hashes.SHA384() if algorithm == "ECDSA-secp384r1" else hashes.SHA256()
+            )
             signature_bytes = private_key.sign(
                 data_hash,
-                ec.ECDSA(hashes.SHA256()),
+                ec.ECDSA(Prehashed(hash_algo)),
             )
             return f"0x{signature_bytes.hex()}"
-        elif algorithm.startswith("RSA"):
+        elif algorithm == "RSA-PSS":
             from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 
             signature_bytes = private_key.sign(
@@ -288,7 +293,16 @@ class ThalesHSMProvider(HSMProvider):
                     mgf=rsa_padding.MGF1(hashes.SHA256()),
                     salt_length=rsa_padding.PSS.MAX_LENGTH,
                 ),
-                hashes.SHA256(),
+                Prehashed(hashes.SHA256()),
+            )
+            return f"0x{signature_bytes.hex()}"
+        elif algorithm == "RSA-PKCS1":
+            from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
+
+            signature_bytes = private_key.sign(
+                data_hash,
+                rsa_padding.PKCS1v15(),
+                Prehashed(hashes.SHA256()),
             )
             return f"0x{signature_bytes.hex()}"
         else:
