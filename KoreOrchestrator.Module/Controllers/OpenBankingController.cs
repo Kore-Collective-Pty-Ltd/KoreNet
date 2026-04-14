@@ -96,14 +96,15 @@ public class OpenBankingController : ControllerBase
         try
         {
             var httpClient = _httpClientFactory.CreateClient("OpenBanking");
-            var queryParams = new List<string> { $"accountId={Uri.EscapeDataString(accountId)}" };
+            var queryParams = new List<string>();
             if (fromBookingDateTime.HasValue)
                 queryParams.Add($"fromBookingDateTime={fromBookingDateTime.Value:O}");
             if (toBookingDateTime.HasValue)
                 queryParams.Add($"toBookingDateTime={toBookingDateTime.Value:O}");
 
+            var query = queryParams.Count > 0 ? $"?{string.Join("&", queryParams)}" : "";
             using var response = await httpClient.GetAsync(
-                $"{_openBankingEndpoint}/accounts/{Uri.EscapeDataString(accountId)}/transactions?{string.Join("&", queryParams)}");
+                $"{_openBankingEndpoint}/accounts/{Uri.EscapeDataString(accountId)}/transactions{query}");
 
             if (response.IsSuccessStatusCode)
             {
