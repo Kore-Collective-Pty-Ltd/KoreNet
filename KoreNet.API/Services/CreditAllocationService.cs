@@ -450,14 +450,23 @@ namespace KoreNet.API.Services
             {
                 allocation.Status = "REVOKED";
 
-                // Reset overdraft in BicDirectoryEntity if it was persisted during allocation
+                // Recompute overdraft from remaining active allocations for this SWIFT code
                 if (allocation.OverdraftEnabled
                     && allocation.Metadata != null
                     && allocation.Metadata.TryGetValue("swiftCode", out var swiftCodeObj)
                     && swiftCodeObj is string swiftCode
                     && !string.IsNullOrEmpty(swiftCode))
                 {
-                    await PersistOverdraftToDatabaseAsync(swiftCode, 0m, allocationId, allocation.AccountNumber, ct);
+                    var remainingOverdraft = _allocations.Values
+                        .Where(a => a.Status == "ALLOCATED"
+                            && a.OverdraftEnabled
+                            && a.Metadata != null
+                            && a.Metadata.TryGetValue("swiftCode", out var sc)
+                            && sc is string s
+                            && s.Equals(swiftCode, StringComparison.OrdinalIgnoreCase))
+                        .Sum(a => a.EffectiveLimit);
+
+                    await PersistOverdraftToDatabaseAsync(swiftCode, remainingOverdraft, allocationId, allocation.AccountNumber, ct);
                 }
 
                 await AuditLogAsync("CreditAllocationRevoked", new
@@ -485,6 +494,7 @@ namespace KoreNet.API.Services
                 if (entity != null)
                 {
                     entity.OverdraftLimit = overdraftAmount;
+                    entity.UpdatedAt = DateTime.UtcNow;
                     await dbContext.SaveChangesAsync(ct);
 
                     _logger.LogInformation(
