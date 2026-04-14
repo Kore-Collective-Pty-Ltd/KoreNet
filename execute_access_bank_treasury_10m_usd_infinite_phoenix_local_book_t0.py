@@ -576,20 +576,10 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             raise RuntimeError(f"Failed to generate superadmin JWT token: {e}") from e
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        if JWT_AVAILABLE:
-            fallback_secret = hashlib.sha256(
-                f"KORE-JWT-{self.tx_ids.gfo_session_id}".encode()
-            ).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_all:execute,global:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "PyJWT is required but not available — cannot generate fallback JWT"
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
 
     def generate_lick_signature(
