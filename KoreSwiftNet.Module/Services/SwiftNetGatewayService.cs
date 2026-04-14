@@ -218,7 +218,12 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             {
                 _logger.LogWarning("SwiftNet GPI tracker returned {StatusCode} for UETR {Uetr}",
                     response.StatusCode, uetr);
-                return null;
+
+                if ((int)response.StatusCode == 404)
+                    return null;
+
+                throw new HttpRequestException(
+                    $"GPI tracker returned {(int)response.StatusCode} for UETR {uetr}");
             }
 
             var json = await response.Content.ReadAsStringAsync();
