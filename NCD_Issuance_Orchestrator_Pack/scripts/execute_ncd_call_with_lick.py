@@ -50,10 +50,12 @@ def get_lick_headers(body: dict, lick_tiers: list) -> dict:
     timestamp = str(int(time.time()))
     body_str = json.dumps(body, separators=(",", ":"))
 
-    # Get LICK secret from environment (required)
-    lick_secret = os.environ.get(
-        "KORE_LICK_HMAC_KEY", "korenet-lick-hmac-key-production"
-    )
+    # Get LICK secret from environment
+    lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")
+    if not lick_secret:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
 
     signature = generate_lick_signature(body_str, timestamp, lick_secret)
 
