@@ -266,19 +266,12 @@ class ForcedCreditReleaseSettleOrchestrator:
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
 
             except Exception as e:
-                logger.warning(f"Azure Key Vault access failed: {e}")
-                # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-                    "JWT_BEARER"
+                logger.error(f"Azure Key Vault access failed: {e}")
+                raise RuntimeError(
+                    "Production enforcement: Azure Key Vault credentials are required. "
+                    "No fallback credential generation allowed in production. "
+                    "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
                 )
-                if not self.jwt_token:
-                    # Generate fallback JWT
-                    self.jwt_token = self._generate_fallback_jwt()
-                # Generate fallback LICK key
-                self.hmac_key_bytes = hashlib.sha256(
-                    f"KORE-LICK-{self.session_id}".encode()
-                ).digest()
-                logger.info("Using fallback credentials")
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with forced credit/release/settle permissions"""

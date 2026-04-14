@@ -424,13 +424,12 @@ class FNBTreasury20KBWMaidenExecutor:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(
-            f"KORE-LICK-{self.session_id}".encode()
-        ).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:
