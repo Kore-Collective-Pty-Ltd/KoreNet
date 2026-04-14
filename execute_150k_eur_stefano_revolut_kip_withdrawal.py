@@ -7,7 +7,7 @@ import json
 import os
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -25,7 +25,7 @@ def generate_blackscreen_capture_data(transfer_payload):
             "monitoring_data": {
                 "vault_balances": {"INVESTEC-NOSTRO-MARJORIE-20B": "Available"},
                 "account_states": {"status": "active"},
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
         }
 
@@ -39,13 +39,13 @@ def execute_fund_visibility_management():
             "blanket_management": "completed",
             "visibility_sync": "updated",
         },
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
     return visibility_operations
 
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def setup_authentication():
@@ -227,14 +227,14 @@ def execute_ull_broadcasting():
     broadcast_results = {
         "status": "completed",
         "systems": ull_systems,
-        "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+        "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "responses": {},
     }
 
     for system in ull_systems:
         broadcast_results["responses"][system] = {
             "status": "acknowledged",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     return broadcast_results

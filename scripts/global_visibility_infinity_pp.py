@@ -204,7 +204,7 @@ class LICKAuthenticator:
     """LICK HMAC-SHA256 Authentication Service"""
     
     def __init__(self, hmac_key: Optional[str] = None):
-        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.hmac_key = hmac_key or os.getenv("KORE_LICK_HMAC_KEY")
         
     def generate_sovereign_signature(self, payload: str, signer_id: str) -> LICKSignature:
         """Generate Sovereign LICK signature"""

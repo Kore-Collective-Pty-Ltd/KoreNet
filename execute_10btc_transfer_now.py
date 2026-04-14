@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 # Configuration
@@ -16,7 +16,7 @@ API_BASE_URL = "https://api.korenet.cloud"
 FROM_VAULT_ID = "MASTER-WALLET-PROD-20250923"
 TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 10.0
-KORE_ID = f"KORE-MASTER-10BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+KORE_ID = f"KORE-MASTER-10BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print("=" * 80)
 print("🚀 EXECUTING 10 BTC TRANSFER - T+0 SETTLEMENT")
@@ -26,7 +26,7 @@ print(f"To Address: {TO_ADDRESS}")
 print(f"Amount: {AMOUNT_BTC} BTC")
 print(f"KoreID: {KORE_ID}")
 print(f"API: {API_BASE_URL}")
-print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Get JWT token
@@ -106,7 +106,7 @@ try:
             "response": response.text,
             "headers": dict(response.headers),
             "request": transfer_payload,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         
         with open("master_wallet_10btc_transfer_error.json", "w") as f:

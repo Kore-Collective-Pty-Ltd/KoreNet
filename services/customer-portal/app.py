@@ -11,7 +11,7 @@ import json
 import os
 import requests
 from requests.exceptions import RequestException
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import uuid
 import hmac
 import hashlib
@@ -85,8 +85,8 @@ def generate_portal_token(email):
         "email": email,
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "role": "portal_user",
     }
     return pyjwt.encode(payload, key, algorithm="HS256")
@@ -145,7 +145,7 @@ PROOF_OF_RESERVES_URL = os.getenv(
     "POR_URL", "https://verify.korenet.cloud/comprehensive_vault_proof_of_reserves.json"
 )
 FABRIC_GRPC_URL = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
 FALLBACK_SETTLEMENTS = {
     "settlements": [
@@ -195,7 +195,7 @@ def fetch_proof_of_reserves():
 def generate_lick_signature(data):
     """Generate LICK HMAC-SHA256 signature"""
     payload = json.dumps(data, sort_keys=True, separators=(",", ":"))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = payload + timestamp
     signature = hmac.new(
         LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
@@ -208,7 +208,7 @@ def generate_mt103_pdf(payment_data):
     return {
         "pdf_path": f"/documents/mt103_{payment_data['reference']}.pdf",
         "pdf_url": f"https://api.korenet.cloud/documents/mt103_{payment_data['reference']}.pdf",
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -1224,7 +1224,7 @@ def get_persona_insights(persona):
 def create_bank_payment():
     try:
         data = request.json
-        reference = f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         payment_data = {
             "reference": reference,
             "beneficiary_name": data.get("beneficiary_name"),
@@ -1233,7 +1233,7 @@ def create_bank_payment():
             "bank_name": data.get("bank_name"),
             "currency": data.get("currency"),
             "amount": float(data.get("amount")),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
         documentation = generate_payment_documentation(payment_data, "comprehensive")
         return jsonify(
@@ -1242,7 +1242,7 @@ def create_bank_payment():
                 "reference": reference,
                 "status": "initiated",
                 "documentation": documentation,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1254,13 +1254,13 @@ def create_bank_payment():
 def create_bond_operation():
     try:
         data = request.json
-        reference = f"BOND-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1272,13 +1272,13 @@ def create_bond_operation():
 def create_card_operation():
     try:
         data = request.json
-        reference = f"CARD-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"CARD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:
@@ -1290,14 +1290,14 @@ def create_card_operation():
 def create_crypto_payment():
     try:
         data = request.json
-        reference = f"CRYPTO-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        reference = f"CRYPTO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         return jsonify(
             {
                 "success": True,
                 "reference": reference,
                 "transaction_hash": f"0x{uuid.uuid4().hex}",
                 "status": "initiated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
         )
     except Exception as e:

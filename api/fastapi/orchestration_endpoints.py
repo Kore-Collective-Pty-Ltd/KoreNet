@@ -6,7 +6,7 @@ Handles payment orchestration with KoreRouter and KoreOrchestrator
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 import hashlib
 import hmac
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Orchestration"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 
 class OrchestrationInitiateRequest(BaseModel):
@@ -86,7 +86,7 @@ async def initiate_orchestration(
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
     
-    orchestration_id = f"ORCH-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    orchestration_id = f"ORCH-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     
     kore_router_status = "ROUTED"
     payment_rail = "SWIFT"  # Could be SWIFT, SEPA, FEDWIRE, etc.
@@ -132,7 +132,7 @@ async def get_orchestration_status(kore_id: str):
         "kore_orchestrator_status": "EXECUTING",
         "workflow_stage": "SETTLEMENT_PENDING",
         "payment_rail": "SWIFT",
-        "estimated_completion": datetime.utcnow().isoformat() + "Z",
+        "estimated_completion": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -149,19 +149,19 @@ async def get_orchestration_events(kore_id: str):
             {
                 "event_id": str(uuid4()),
                 "event_type": "ORCHESTRATION_INITIATED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Payment orchestration initiated",
             },
             {
                 "event_id": str(uuid4()),
                 "event_type": "ROUTING_COMPLETE",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "KoreRouter determined optimal payment rail",
             },
             {
                 "event_id": str(uuid4()),
                 "event_type": "WORKFLOW_EXECUTING",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "KoreOrchestrator executing payment workflow",
             },
         ],

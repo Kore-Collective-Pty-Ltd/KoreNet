@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -34,7 +34,7 @@ def execute_312m_usd_settlement():
         "secondaryAuthority": "BW Maiden",
         "systemAuthority": "settlement.executor@korenet.vip",
         "validationStatus": "APPROVED",
-        "validationTimestamp": datetime.utcnow().isoformat() + "Z",
+        "validationTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     pacs_payload = {
@@ -113,7 +113,7 @@ def execute_312m_usd_settlement():
 
         if response.status_code == 200:
             print("✅ Settlement executed successfully!")
-            print(f"🕐 Execution timestamp: {datetime.utcnow().isoformat()}Z")
+            print(f"🕐 Execution timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
             settlement_log = {
                 "settlement_id": settlement_data["transactionId"],
@@ -124,7 +124,7 @@ def execute_312m_usd_settlement():
                 "bic": settlement_data["creditorBIC"],
                 "account": settlement_data["creditorAccount"],
                 "status": "SUCCESS",
-                "execution_time": datetime.utcnow().isoformat() + "Z",
+                "execution_time": datetime.now(timezone.utc).isoformat() + "Z",
                 "api_response": response.status_code,
                 "multi_signature_validation": signatures,
             }

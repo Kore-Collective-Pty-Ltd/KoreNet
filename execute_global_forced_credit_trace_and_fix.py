@@ -25,7 +25,7 @@ import hmac
 import base64
 import hashlib
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, List, Any
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -608,7 +608,7 @@ class BankOfficerLetterGenerator:
                        fix_results: List[FixResult]) -> str:
         """Generate a Bank Officer Instruction Letter for a destination account"""
         
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         safe_bank_name = (destination_account.bank_name or "UNKNOWN").replace(" ", "_").replace("/", "_")
         safe_account = (destination_account.account_number or destination_account.iban or "UNKNOWN")[:20].replace(" ", "_")
         filename = f"BANK_OFFICER_LETTER_{safe_bank_name}_{safe_account}_{timestamp}.txt"
@@ -635,8 +635,8 @@ class BankOfficerLetterGenerator:
         lines.append("KORE COLLECTIVE PTY LTD - KORENET FINANCIAL INFRASTRUCTURE")
         lines.append("=" * 80)
         lines.append("")
-        lines.append(f"Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-        lines.append(f"Reference: BOIL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
+        lines.append(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        lines.append(f"Reference: BOIL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
         lines.append("")
         lines.append("-" * 80)
         lines.append("BENEFICIARY ACCOUNT DETAILS")
@@ -830,7 +830,7 @@ def main():
     print("GLOBAL FORCED CREDIT TRACE AND FIX - PRODUCTION EXECUTION")
     print("STRICT MODE - NO SIMULATIONS")
     print("=" * 80)
-    print(f"Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"Lookback Hours: {LOOKBACK_HOURS}")
     print(f"Output Folder: {OUTPUT_FOLDER}")
     print("=" * 80)
@@ -896,14 +896,14 @@ def main():
         
         # Generate empty report
         report = {
-            "execution_time": datetime.utcnow().isoformat(),
+            "execution_time": datetime.now(timezone.utc).isoformat(),
             "lookback_hours": LOOKBACK_HOURS,
             "total_credits_found": 0,
             "summary": summary,
             "message": "No forced credits found in the specified lookback period"
         }
         
-        report_path = Path(OUTPUT_FOLDER) / f"GLOBAL_TRACE_REPORT_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        report_path = Path(OUTPUT_FOLDER) / f"GLOBAL_TRACE_REPORT_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
         
@@ -1093,7 +1093,7 @@ def main():
     print("=" * 80)
     
     final_report = {
-        "execution_time": datetime.utcnow().isoformat(),
+        "execution_time": datetime.now(timezone.utc).isoformat(),
         "lookback_hours": LOOKBACK_HOURS,
         "total_credits_found": len(credits),
         "unique_destination_accounts": len(destination_accounts),
@@ -1124,7 +1124,7 @@ def main():
         "fix_results": {k: asdict(v) for k, v in fix_results.items()}
     }
     
-    report_path = Path(OUTPUT_FOLDER) / f"GLOBAL_TRACE_REPORT_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    report_path = Path(OUTPUT_FOLDER) / f"GLOBAL_TRACE_REPORT_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(report_path, "w") as f:
         json.dump(final_report, f, indent=2, default=str)
     

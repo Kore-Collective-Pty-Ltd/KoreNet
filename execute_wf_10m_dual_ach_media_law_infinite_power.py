@@ -76,7 +76,7 @@ if not LICK_HMAC_KEY:
     raise RuntimeError(
         "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
     )
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 PRODUCTION_MODE = True
 
 TRANSFER_AMOUNT = 10000000.00  # $10M USD

@@ -9,7 +9,7 @@ import sys
 import json
 import subprocess
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Tuple
 
 # Setup logging
@@ -24,7 +24,7 @@ class InfrastructureRepair:
         self.namespace = "korenet-prod"
         self.cluster = "akskoreneet"
         self.results = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "repairs": {}
         }
     
@@ -290,7 +290,7 @@ class InfrastructureRepair:
             self.results["overall_status"] = "degraded"
         
         # Save report
-        report_file = f"infrastructure_repair_report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        report_file = f"infrastructure_repair_report_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(report_file, 'w') as f:
             json.dump(self.results, f, indent=2)
         

@@ -12,7 +12,7 @@ import time
 import uuid
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
@@ -297,7 +297,7 @@ summary = {
         "swift": BENEFICIARY_SWIFT
     },
     "status": "EXECUTED",
-    "timestamp": datetime.utcnow().isoformat() + 'Z'
+    "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
 }
 
 with open(f"wells_fargo_25m_execution_summary_{int(time.time())}.json", 'w') as f:

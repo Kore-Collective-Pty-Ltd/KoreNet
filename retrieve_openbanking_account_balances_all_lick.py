@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Production Flags - NO SIMULATION
 

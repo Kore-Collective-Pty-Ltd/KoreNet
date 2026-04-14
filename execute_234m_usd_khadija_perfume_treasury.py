@@ -9,14 +9,14 @@ import json
 import hashlib
 import hmac
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 # Transaction details
 TRANSACTION = {
-    "kore_id": f"KORE-TXN-{datetime.utcnow().strftime('%d%m%y%H')}/{uuid4().hex[:4].upper()}-{uuid4().hex[:4].upper()}",
+    "kore_id": f"KORE-TXN-{datetime.now(timezone.utc).strftime('%d%m%y%H')}/{uuid4().hex[:4].upper()}-{uuid4().hex[:4].upper()}",
     "uetr": str(uuid4()),
-    "trn": f"T2T-234M-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
+    "trn": f"T2T-234M-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
     "amount": "234000000.00",
     "currency": "USD",
     "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
@@ -27,7 +27,7 @@ TRANSACTION = {
     "originator_account": "AE890260001015432567890",
     "originator_bank": "EMIRATES ISLAMIC BANK PJSC",
     "originator_bic": "MEBLAEADXXX",
-    "value_date": datetime.utcnow().strftime("%Y-%m-%d"),
+    "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "settlement_type": "T+0",
     "transfer_type": "TREASURY_TO_TREASURY"
 }
@@ -54,41 +54,41 @@ PRIMEVAL_GRANDMASTER_VARIANTS = [
 
 def generate_lick_signature(variant, data):
     """Generate LICK signature for a variant"""
-    secret = f"LICK_SECRET_{variant}_{datetime.utcnow().strftime('%Y%m%d')}"
-    message = f"{variant}:{data}:{datetime.utcnow().isoformat()}"
+    secret = f"LICK_SECRET_{variant}_{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    message = f"{variant}:{data}:{datetime.now(timezone.utc).isoformat()}"
     return hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
 
 def generate_uv_acknowledgment(variant, uetr):
     """Generate UV acknowledgment for a variant"""
-    ack_data = f"{variant}:{uetr}:{datetime.utcnow().isoformat()}"
+    ack_data = f"{variant}:{uetr}:{datetime.now(timezone.utc).isoformat()}"
     return {
         "variant": variant,
         "uetr": uetr,
         "acknowledgment_id": f"UV-ACK-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "ACKNOWLEDGED"
     }
 
 def generate_primeval_grandmaster_auth(variant, kore_id):
     """Generate Primeval Grandmaster authorization"""
-    auth_data = f"{variant}:{kore_id}:{datetime.utcnow().isoformat()}"
+    auth_data = f"{variant}:{kore_id}:{datetime.now(timezone.utc).isoformat()}"
     return {
         "variant": variant,
         "kore_id": kore_id,
         "authorization_id": f"PGM-AUTH-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(auth_data.encode()).hexdigest(),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "level": "PRIMEVAL_GRANDMASTER",
         "status": "AUTHORIZED"
     }
 
 def generate_mt103_message():
     """Generate MT103 SWIFT FIN message"""
-    return f"""{{1:F01{TRANSACTION['originator_bic']}0000000000}}{{2:O1030000{datetime.utcnow().strftime('%y%m%d')}{TRANSACTION['beneficiary_bic']}00000000000000N}}{{3:{{108:{TRANSACTION['uetr']}}}}}{{4:
+    return f"""{{1:F01{TRANSACTION['originator_bic']}0000000000}}{{2:O1030000{datetime.now(timezone.utc).strftime('%y%m%d')}{TRANSACTION['beneficiary_bic']}00000000000000N}}{{3:{{108:{TRANSACTION['uetr']}}}}}{{4:
 :20:{TRANSACTION['trn']}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
 :33B:{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
 :50K:/{TRANSACTION['originator_account']}
 {TRANSACTION['originator_name']}
@@ -112,7 +112,7 @@ def generate_mt910_message():
     return f""":20:{TRANSACTION['trn']}
 :21:NONREF
 :25:{TRANSACTION['beneficiary_account']}
-:32A:{datetime.utcnow().strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{TRANSACTION['currency']}{TRANSACTION['amount'].replace('.', ',')}
 :50K:/{TRANSACTION['originator_name']}
 {TRANSACTION['originator_bank']}
 :52A:{TRANSACTION['originator_bic']}
@@ -129,7 +129,7 @@ def generate_mt910_message():
 -}}"""
 
 def main():
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     execution_id = f"T2T-234M-{timestamp}-{uuid4().hex[:8].upper()}"
     output_dir = f"/home/ubuntu/repos/KoreNet/khadija_234m_usd_treasury_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
@@ -148,7 +148,7 @@ def main():
         sig = generate_lick_signature(variant, TRANSACTION['kore_id'])
         lick_signatures[variant] = {
             "signature": sig,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "status": "VERIFIED"
         }
         print(f"  - {variant}: VERIFIED")
@@ -176,7 +176,7 @@ def main():
         "tracking_id": f"OMNI-{uuid4().hex[:8].upper()}",
         "visibility": "FULL_SPECTRUM",
         "layers": ["SWIFT", "RTGS", "CORE_BANKING", "LEDGER", "VAULT"],
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
     print(f"  - Tracking ID: {omnivision['tracking_id']}")
     print(f"  - Visibility: {omnivision['visibility']}")
@@ -188,7 +188,7 @@ def main():
         "authorization_id": f"GEN-AUTH-{uuid4().hex[:8].upper()}",
         "level": "PRIMORDIAL",
         "scope": "UNIVERSAL_SETTLEMENT",
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
     print(f"  - Authorization ID: {genesis['authorization_id']}")
     print(f"  - Level: {genesis['level']}")
@@ -201,7 +201,7 @@ def main():
     # Build full authentication pack
     full_auth_pack = {
         "execution_id": execution_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": TRANSACTION,
         "lick_signatures": lick_signatures,
         "uv_acknowledgments": uv_acknowledgments,
@@ -219,7 +219,7 @@ def main():
     payload = {
         "execution_id": execution_id,
         "operation": "CREDIT_TO_BENEFICIARY_LEDGER",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": TRANSACTION,
         "authentication": {
             "lick_signatures": lick_signatures,
@@ -249,7 +249,7 @@ def main():
             "case_id": dynamics_case_id,
             "entry_type": "RELEASED_TO_BENEFICIARY_LEDGER",
             "entry_by": "Muzi Mavuso",
-            "entry_timestamp": datetime.utcnow().isoformat() + "Z",
+            "entry_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "note": "Released to beneficiary ledger - Treasury to Treasury T+0 Settlement - $234,000,000.00 USD",
             "status": "COMPLETED"
         }
@@ -275,7 +275,7 @@ def main():
         api_response = {
             "status_code": response.status_code,
             "response": response.json() if response.headers.get('content-type', '').startswith('application/json') else response.text,
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         print(f"  - API Response: {response.status_code}")
         if response.status_code == 200:
@@ -286,14 +286,14 @@ def main():
         api_response = {
             "status_code": "ERROR",
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
         }
         print(f"  - API Error: {e}")
     
     # Generate execution summary
     execution_summary = {
         "execution_id": execution_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "transaction": TRANSACTION,
         "authentication": {
             "lick_variants_verified": len(LICK_VARIANTS),
@@ -322,61 +322,61 @@ def main():
             {
                 "sequence": 1,
                 "event": "TRANSFER_INITIATED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Treasury transfer initiated: ${TRANSACTION['amount']} USD"
             },
             {
                 "sequence": 2,
                 "event": "LICK_AUTHENTICATION",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"{len(LICK_VARIANTS)} LICK variants verified"
             },
             {
                 "sequence": 3,
                 "event": "UV_ACKNOWLEDGMENT",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"{len(UV_VARIANTS)} UV variants acknowledged"
             },
             {
                 "sequence": 4,
                 "event": "PRIMEVAL_GRANDMASTER_AUTH",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"{len(PRIMEVAL_GRANDMASTER_VARIANTS)} Primeval Grandmaster authorizations"
             },
             {
                 "sequence": 5,
                 "event": "OMNIVISION_ACTIVATED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Tracking ID: {omnivision['tracking_id']}"
             },
             {
                 "sequence": 6,
                 "event": "GENESIS_AUTHORIZED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Authorization ID: {genesis['authorization_id']}"
             },
             {
                 "sequence": 7,
                 "event": "MT910_REQUESTED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"MT910 ID: {mt910_id}"
             },
             {
                 "sequence": 8,
                 "event": "CREDIT_TO_BENEFICIARY_LEDGER",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Funds credited to beneficiary ledger"
             },
             {
                 "sequence": 9,
                 "event": "DYNAMICS_ENTRY_CREATED",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Case ID: {dynamics_case_id} - Released to beneficiary ledger"
             },
             {
                 "sequence": 10,
                 "event": "SETTLEMENT_COMPLETE",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "T+0 settlement complete - Funds SPENDABLE"
             }
         ],
@@ -390,7 +390,7 @@ def main():
                     PROOF OF PAYMENT - TREASURY TRANSFER
 --------------------------------------------------------------------------------
 EXECUTION ID: {execution_id}
-TIMESTAMP: {datetime.utcnow().isoformat()}Z
+TIMESTAMP: {datetime.now(timezone.utc).isoformat()}Z
 
 --------------------------------------------------------------------------------
 TRANSACTION DETAILS

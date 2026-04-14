@@ -7,6 +7,7 @@ Process ZAR transfers to Buang Jones Attorneys via Standard Bank and FirstRand
 import json
 import requests
 import datetime
+from datetime import timezone
 import os
 from typing import Dict, Any, List
 
@@ -134,7 +135,7 @@ class LegalTrustTransferProcessor:
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>

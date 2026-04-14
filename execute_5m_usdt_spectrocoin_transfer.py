@@ -7,6 +7,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 import sys
 from requests.exceptions import RequestException
@@ -46,10 +47,10 @@ def execute_spectrocoin_transfer():
     print(f"   Amount: {TRANSFER_CONFIG['Amount']:,.2f} USDT")
     print(f"   Destination: {TRANSFER_CONFIG['ToAddress']}")
     print(f"   Signers: {', '.join(TRANSFER_CONFIG['Signers'])}")
-    print(f"   Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("-" * 80)
 
-    fresh_token = os.getenv("KORENET_PROD_TOKEN", "")
+    fresh_token = os.getenv("KORENET_PROD_TOKEN")
     print(f"🔑 Using JWT token provided by user")
 
     headers = {
@@ -71,7 +72,7 @@ def execute_spectrocoin_transfer():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["Bryan Wayne Maiden", "General Benjii"],
-        "reference": f"SPECTROCOIN-USDT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"SPECTROCOIN-USDT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
     }
@@ -180,8 +181,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "spectrocoin-usdt-transfer",
         "role": "superadmin",
         "permissions": [
@@ -204,7 +205,7 @@ def generate_production_jwt_token():
 
 def generate_new_jwt_token():
     """Generate new JWT token using exact format from JWT_BEARER with fresh timestamps"""
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     exp_time = now + datetime.timedelta(hours=48)
 
     payload = {
@@ -264,7 +265,7 @@ def find_working_api_endpoint():
 def log_transfer_audit(result, config):
     """Log transfer details for compliance and audit trail"""
     audit_entry = {
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "operation": "SpectroCoin_USDT_Transfer",
         "amount": config["Amount"],
         "currency": config["Currency"],

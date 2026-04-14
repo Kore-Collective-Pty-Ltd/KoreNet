@@ -51,7 +51,7 @@ except ImportError:
     print("Warning: fpdf not installed. PDF generation will be skipped.")
 
 # Configuration - LICK HMAC key must be set via environment variable
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # NCD Interest Rate (5% per annum as per term sheet)
 NCD_INTEREST_RATE = float(os.getenv('BARCLAYS_NCD_5Y_RATE', '5.00'))

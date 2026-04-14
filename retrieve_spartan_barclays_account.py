@@ -56,8 +56,8 @@ def generate_jwt_token(secret_key: str) -> str:
         "permissions": "korevault.write,transfers.read,transfers.write,openbanking.read",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.utcnow() + timedelta(hours=1),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        "iat": datetime.now(timezone.utc),
     }
 
     token = jwt.encode(payload, secret_key, algorithm="HS256")
@@ -70,7 +70,7 @@ def retrieve_account_details():
     print(f"Retrieving Barclays Account Details for {ENTITY_NAME}")
     print(f"{'='*80}\n")
 
-    timestamp = str(int(datetime.utcnow().timestamp() * 1000))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
     request_data = {
         "entityName": ENTITY_NAME,
         "accountType": ACCOUNT_TYPE,
@@ -137,7 +137,7 @@ def register_bank_account(account_details):
 
     registration_url = f"{API_BASE_URL}/api/BankRegistration/register-bank-account"
 
-    timestamp = str(int(datetime.utcnow().timestamp() * 1000))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
     registration_data = {
         "vaultId": VAULT_ID,
         "bankName": BANK_NAME,

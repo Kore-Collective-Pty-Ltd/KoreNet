@@ -8,7 +8,7 @@ import os
 import json
 import time
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 import requests
 from requests.exceptions import RequestException
 
@@ -142,7 +142,7 @@ def dissolve_vault_pairings():
                         {
                             "pairingId": pairing_id,
                             "status": "DISSOLVED",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
                     logger.info(f"✅ DISSOLVED: Pairing {pairing_id}")
@@ -153,7 +153,7 @@ def dissolve_vault_pairings():
                             "pairingId": pairing_id,
                             "status": "FAILED",
                             "error": f"HTTP {dissolve_response.status_code}",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
 
@@ -217,7 +217,7 @@ def broadcast_to_ull():
             "bank": "FNB",
             "swiftCode": "FIRNZAJJ",
             "status": "RELEASED_AND_SETTLED",
-            "releaseTimestamp": datetime.utcnow().isoformat(),
+            "releaseTimestamp": datetime.now(timezone.utc).isoformat(),
             "broadcastType": "POST_SETTLEMENT_COMPLETION",
         }
 
@@ -295,7 +295,7 @@ def generate_release_documentation():
 
     release_data = {
         "release_id": f"WARD-CAPITAL-RELEASE-{datetime.now().strftime('%Y%m%d_%H%M%S')}",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "settlement_reference": "WARD-CAPITAL-FLASH-20250910_180352",
         "release_details": {
             "beneficiary": "Ward Capital VC Pty Ltd",

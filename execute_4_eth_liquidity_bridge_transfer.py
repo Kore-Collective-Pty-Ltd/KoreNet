@@ -5,6 +5,7 @@ Production-grade ETH blockchain transfer using liquidity bridge system with T+0 
 """
 
 import datetime
+from datetime import timezone
 import json
 import os
 import sys
@@ -60,8 +61,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "name": "Bryan Wayne Maiden",
         "email": "bryan@korenet.cloud",
@@ -158,7 +159,7 @@ def execute_liquidity_bridge_eth_transfer():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["bryan-maiden", "general-benjii"],
-        "reference": f"LICK-ETH-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"LICK-ETH-TRANSFER-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
         "settlement_mode": "T+0",
@@ -266,7 +267,7 @@ def main():
     print("=" * 70)
     print("⚡ KoreNet 4 ETH Liquidity Bridge Transfer")
     print("=" * 70)
-    print(f"📅 Date: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"📅 Date: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print(f"💰 Amount: {TRANSFER_AMOUNT} ETH")
     print(f"🎯 Destination: {DESTINATION_ADDRESS}")
     print(f"🌉 Source: Liquidity Bridge")
@@ -313,7 +314,7 @@ def main():
 
                 # Save transaction record
                 transaction_record = {
-                    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                     "operation": "LIQUIDITY_BRIDGE_ETH_TRANSFER",
                     "amount": TRANSFER_AMOUNT,
                     "currency": "ETH",
@@ -325,7 +326,7 @@ def main():
                     "status": "completed",
                 }
 
-                filename = f"liquidity_bridge_eth_transfer_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+                filename = f"liquidity_bridge_eth_transfer_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
                     json.dump(transaction_record, f, indent=2)
 

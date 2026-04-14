@@ -17,15 +17,15 @@ API_BASE_URL = "https://api.korenet.cloud/api/v1"
 FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Authentication
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
 
 def generate_lick_signature(payload_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
         print("⚠️  Warning: LICK_HMAC_KEY not found, using JWT_SECRET as fallback")
-        key = os.getenv("JWT_SECRET", "").encode()
+        key = os.getenv("JWT_SECRET").encode()
     else:
         key = LICK_HMAC_KEY.encode()
 

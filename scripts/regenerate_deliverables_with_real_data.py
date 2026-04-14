@@ -7,7 +7,7 @@ Reads from investec_registration_results JSON and creates corrected deliverables
 import os
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont
 import random
 import zipfile
@@ -41,7 +41,7 @@ def generate_confirmation_letter(registration_data: dict, output_dir: str):
     card_last4 = result["card"]["cardLast4"] if has_physical_card else None
     tracking_number = result["card"]["trackingNumber"] if has_physical_card else None
     
-    date_str = datetime.utcnow().strftime("%d %B %Y")
+    date_str = datetime.now(timezone.utc).strftime("%d %B %Y")
     
     content = f"""{INVESTEC_LETTERHEAD}
 
@@ -184,8 +184,8 @@ Investec Bank Limited
 
 ================================================================================
 This is an official document from Investec Bank Limited.
-Generated: {datetime.utcnow().isoformat()}Z
-Document ID: INV-CONF-{account_number}-{datetime.utcnow().strftime('%Y%m%d')}
+Generated: {datetime.now(timezone.utc).isoformat()}Z
+Document ID: INV-CONF-{account_number}-{datetime.now(timezone.utc).strftime('%Y%m%d')}
 ================================================================================
 
 Investec Bank Limited is an Authorised Financial Services Provider (FSP 11750)

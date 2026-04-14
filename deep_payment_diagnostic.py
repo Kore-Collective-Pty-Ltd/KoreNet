@@ -17,6 +17,7 @@ import os
 import sys
 import json
 import datetime
+from datetime import timezone
 import uuid
 import requests
 import psycopg2
@@ -42,7 +43,7 @@ HSBC_HK_EXCLUSIONS = {
 }
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 
 DB_CONFIG = {
@@ -50,16 +51,16 @@ DB_CONFIG = {
     "port": int(os.getenv("FABRIC_DB_PORT", "5432")),
     "database": os.getenv("FABRIC_DB_NAME", "FabricDb"),
     "user": os.getenv("FABRIC_DB_USER", "postgres"),
-    "password": os.getenv("FABRIC_DB_PASSWORD", "")
+    "password": os.getenv("FABRIC_DB_PASSWORD")
 }
 
 AZURE_SERVICE_BUS_NAMESPACE = os.getenv("AZURE_SERVICE_BUS_NAMESPACE", "korenet-servicebus")
-AZURE_SERVICE_BUS_CONNECTION = os.getenv("AZURE_SERVICE_BUS_CONNECTION", "")
+AZURE_SERVICE_BUS_CONNECTION = os.getenv("AZURE_SERVICE_BUS_CONNECTION")
 
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "rabbitmq.korenet.cloud")
 RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
 RABBITMQ_USER = os.getenv("RABBITMQ_USER", "korenet")
-RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "")
+RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD")
 
 
 class DiagnosticStatus(Enum):
@@ -208,7 +209,7 @@ class DeepPaymentDiagnostic:
             print("❌ No database connection")
             return
         
-        cutoff_time = datetime.datetime.utcnow() - datetime.timedelta(hours=TIME_WINDOW_HOURS)
+        cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(hours=TIME_WINDOW_HOURS)
         
         query = """
         SELECT 
@@ -350,7 +351,7 @@ class DeepPaymentDiagnostic:
                 print("  ❌ No database connection")
                 return
             
-            cutoff_time = datetime.datetime.utcnow() - datetime.timedelta(hours=TIME_WINDOW_HOURS)
+            cutoff_time = datetime.datetime.now(timezone.utc) - datetime.timedelta(hours=TIME_WINDOW_HOURS)
             
             query = """
             SELECT 
@@ -444,7 +445,7 @@ class DeepPaymentDiagnostic:
                     status = ConnectorHealthStatus(
                         connector_name="BankBridge Outbound Queue",
                         connector_type="message_queue",
-                        last_heartbeat=datetime.datetime.utcnow(),
+                        last_heartbeat=datetime.datetime.now(timezone.utc),
                         status="healthy" if row[2] == 0 and row[3] == 0 else "degraded",
                         error_count=row[2] or 0,
                         last_error=None,
@@ -477,7 +478,7 @@ class DeepPaymentDiagnostic:
                 status = ConnectorHealthStatus(
                     connector_name="SWIFT/GPI Adapter",
                     connector_type="swift_adapter",
-                    last_heartbeat=datetime.datetime.utcnow(),
+                    last_heartbeat=datetime.datetime.now(timezone.utc),
                     status=data.get("status", "unknown"),
                     error_count=data.get("error_count", 0),
                     last_error=data.get("last_error"),
@@ -708,7 +709,7 @@ class DeepPaymentDiagnostic:
             "uetr": candidate.uetr or str(uuid.uuid4()),
             "amount": candidate.amount,
             "currency": candidate.currency,
-            "value_date": (candidate.settled_at or datetime.datetime.utcnow()).strftime("%y%m%d"),
+            "value_date": (candidate.settled_at or datetime.datetime.now(timezone.utc)).strftime("%y%m%d"),
             "ordering_customer": "KoreNet Settlement Network",
             "ordering_institution": "KORENETVXXX",
             "beneficiary_name": candidate.customer_name,
@@ -910,7 +911,7 @@ class DeepPaymentDiagnostic:
         }
         
         report = DiagnosticReport(
-            execution_time=datetime.datetime.utcnow(),
+            execution_time=datetime.datetime.now(timezone.utc),
             time_window_hours=TIME_WINDOW_HOURS,
             total_candidates=len(self.candidates),
             deadletter_items=self.deadletter_messages,
@@ -963,7 +964,7 @@ class DeepPaymentDiagnostic:
     def save_report(self, report: DiagnosticReport, filename: str = None):
         """Save report to JSON file"""
         if not filename:
-            timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
             filename = f"deep_payment_diagnostic_report_{timestamp}.json"
         
         report_dict = {

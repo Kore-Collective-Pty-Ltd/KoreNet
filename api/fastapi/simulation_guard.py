@@ -8,7 +8,7 @@ import sys
 import argparse
 import requests
 from typing import Dict, Any, Optional, Literal
-from datetime import datetime
+from datetime import datetime, timezone
 import logging
 
 logger = logging.getLogger(__name__)
@@ -34,7 +34,7 @@ class SimulationGuard:
             "KORENET_API_URL", 
             "https://api.korenet.cloud/api/v1"
         )
-        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.jwt_token = os.getenv("JWT_BEARER")
         self.timeout = 10
         
     def validate_execution_mode(
@@ -67,7 +67,7 @@ class SimulationGuard:
         payload = {
             "mode": mode,
             "operation_type": operation_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "client": "simulation-guard/v1.0"
         }
         

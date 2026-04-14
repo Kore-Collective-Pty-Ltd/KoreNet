@@ -5,7 +5,7 @@ Handles all inter-microservice communication through Hyperledger Fabric
 
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any
 from hyperledger.fabric_shim import ChaincodeBase, ChaincodeStub
 
@@ -33,7 +33,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 json.dumps(
                     {
                         "initialized": True,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "version": "1.0.0",
                     }
                 ).encode(),
@@ -96,7 +96,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "source_service": source_service,
                 "target_service": target_service,
                 "function": function,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "initiated",
             }
 
@@ -112,7 +112,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "function": function,
                 "args": function_args,
                 "source_service": source_service,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             # Emit event for target service to pick up
@@ -127,7 +127,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "target_service": target_service,
                 "function": function,
                 "status": "routed",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             await stub.put_state(routing_key, json.dumps(routing_info).encode())
@@ -177,7 +177,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "event_type": event_type,
                 "source_service": source_service,
                 "event_data": event_data,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "published",
             }
 
@@ -194,7 +194,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
             metrics_data["events_published"] = (
                 metrics_data.get("events_published", 0) + 1
             )
-            metrics_data["last_event_time"] = datetime.utcnow().isoformat()
+            metrics_data["last_event_time"] = datetime.now(timezone.utc).isoformat()
 
             await stub.put_state(metrics_key, json.dumps(metrics_data).encode())
 
@@ -244,8 +244,8 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "endpoints": service_endpoints,
                 "capabilities": service_capabilities,
                 "status": "active",
-                "registered_at": datetime.utcnow().isoformat(),
-                "last_heartbeat": datetime.utcnow().isoformat(),
+                "registered_at": datetime.now(timezone.utc).isoformat(),
+                "last_heartbeat": datetime.now(timezone.utc).isoformat(),
             }
 
             await stub.put_state(registry_key, json.dumps(registry_entry).encode())
@@ -255,7 +255,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "event_type": "service_registered",
                 "service_name": service_name,
                 "service_version": service_version,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             await stub.set_event(
@@ -339,7 +339,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
             registry_info = {
                 "total_services": len(services),
                 "services": services,
-                "query_timestamp": datetime.utcnow().isoformat(),
+                "query_timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             return self.success(json.dumps(registry_info).encode())
@@ -360,7 +360,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
             message_data = json.loads(args[0])
 
             message_id = message_data.get(
-                "message_id", str(datetime.utcnow().timestamp())
+                "message_id", str(datetime.now(timezone.utc).timestamp())
             )
             message_type = message_data.get("message_type")
             message_content = message_data.get("content", {})
@@ -373,7 +373,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "message_type": message_type,
                 "content": message_content,
                 "source_service": source_service,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "broadcasted",
             }
 
@@ -386,7 +386,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
                 "message_type": message_type,
                 "content": message_content,
                 "source_service": source_service,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             await stub.set_event(
@@ -423,14 +423,14 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
             else:
                 # Create new metrics record
                 return {
-                    "created_at": datetime.utcnow().isoformat(),
-                    "last_updated": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "last_updated": datetime.now(timezone.utc).isoformat(),
                 }
 
         except Exception:
             return {
-                "created_at": datetime.utcnow().isoformat(),
-                "last_updated": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "last_updated": datetime.now(timezone.utc).isoformat(),
             }
 
     def success(self, payload: bytes = None) -> bytes:
@@ -444,7 +444,7 @@ class MicroserviceCommunicationChaincode(ChaincodeBase):
         error_response = {
             "status": "error",
             "message": message,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return json.dumps(error_response).encode()
 

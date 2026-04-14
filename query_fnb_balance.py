@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 def query_balance_via_grpc():
     """Query balance using gRPC call to Fabric service"""
 
-    jwt_token = os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("JWT_BEARER")
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     payload = {"vaultId": "FNB-ZAR-Vault-63172234460"}
@@ -85,7 +85,7 @@ def query_balance_via_grpc():
 def query_balance_via_api():
     """Query balance using REST API call"""
 
-    jwt_token = os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("JWT_BEARER")
 
     print(f"\n🌐 Attempting REST API balance query...")
     print(

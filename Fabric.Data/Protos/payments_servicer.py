@@ -22,7 +22,7 @@ from payments_pb2_grpc import PaymentsServicer
 logger = logging.getLogger("KoreNet.Fabric.Payments.Servicer")
 
 _API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip("/")
-_LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", ""))
+_LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
 _TIMEOUT = int(os.getenv("GRPC_HTTP_TIMEOUT", "30"))
 
 # South African BIC codes for SAMOS RTGS routing

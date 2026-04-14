@@ -2,6 +2,7 @@ import datetime as dt
 import json
 import os
 import sys
+from datetime import datetime, timezone
 
 
 def ensure_azure_deps():
@@ -69,7 +70,7 @@ def main():
             {
                 "ok": True,
                 "export_file": export_path,
-                "issued_at": dt.datetime.utcnow().isoformat() + "Z",
+                "issued_at": dt.datetime.now(timezone.utc).isoformat() + "Z",
                 "aud": "api.korenet.cloud",
                 "iss": "korenet.cloud",
             }

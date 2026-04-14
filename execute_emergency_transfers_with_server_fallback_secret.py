@@ -59,7 +59,7 @@ def execute_emergency_transfers_with_server_secret():
     print("Server is using: KoreNet-Default-Secret-Key-2024-Enterprise")
     print("=" * 70)
 
-    server_jwt_secret = os.getenv("KORENET_SECRET_KEY", "")
+    server_jwt_secret = os.getenv("KORENET_SECRET_KEY")
 
     processed_key = process_jwt_secret_server_style(server_jwt_secret)
 
@@ -198,7 +198,7 @@ def execute_emergency_transfers_with_server_secret():
                     "status": result.get("status", "UNKNOWN"),
                     "amount": result.get("amount", 0),
                     "currency": payload["currency"],
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "endpoint_used": "nostro-transfer",
                     "auth_method": "Server Fallback JWT Secret (42 chars)",
                     "real_execution": True,

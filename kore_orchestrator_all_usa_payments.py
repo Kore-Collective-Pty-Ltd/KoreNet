@@ -477,7 +477,7 @@ SENTINEL_TIERS = [
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key:
         key = "kore-lick-production-key-2026"
     return key.encode('utf-8')

@@ -5,12 +5,12 @@ import jwt
 import requests
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 API_BASE = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
-print(f"=== KIP Resync Workflow - {datetime.utcnow().isoformat()}Z ===\n")
+print(f"=== KIP Resync Workflow - {datetime.now(timezone.utc).isoformat()}Z ===\n")
 
 # Generate JWT token
 token_payload = {
@@ -18,8 +18,8 @@ token_payload = {
     "name": "System Administrator",
     "role": "superadmin",
     "permissions": ["TransfersWrite", "TransfersRead", "VaultAdmin"],
-    "iat": datetime.utcnow(),
-    "exp": datetime.utcnow() + timedelta(hours=1),
+    "iat": datetime.now(timezone.utc),
+    "exp": datetime.now(timezone.utc) + timedelta(hours=1),
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
 }
@@ -39,7 +39,7 @@ try:
         json={
             "Mode": "swift",
             "BankStyle": "fnb",
-            "IdempotencyKey": f"kip-resync-{int(datetime.utcnow().timestamp())}",
+            "IdempotencyKey": f"kip-resync-{int(datetime.now(timezone.utc).timestamp())}",
         },
         timeout=120,
     )

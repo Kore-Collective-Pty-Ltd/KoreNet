@@ -9,7 +9,7 @@ import logging
 import asyncio
 import aiohttp
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 
 logging.basicConfig(level=logging.INFO)
@@ -319,7 +319,7 @@ class VaultImportService:
                 failed_imports.append({"error": str(result)})
 
         report = {
-            "import_timestamp": datetime.utcnow().isoformat(),
+            "import_timestamp": datetime.now(timezone.utc).isoformat(),
             "sources_attempted": len(results),
             "sources_successful": len(successful_imports),
             "sources_failed": len(failed_imports),
@@ -388,7 +388,7 @@ class VaultImportService:
         enriched.update(
             {
                 "import_source": source.value,
-                "import_timestamp": datetime.utcnow().isoformat(),
+                "import_timestamp": datetime.now(timezone.utc).isoformat(),
                 "validated": True,
                 "koreops_managed": True,
             }
@@ -402,7 +402,7 @@ class VaultImportService:
 
             logs_dir = "/home/ubuntu/repos/KoreOps/logs"
             os.makedirs(logs_dir, exist_ok=True)
-            report_file = f"{logs_dir}/vault_import_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            report_file = f"{logs_dir}/vault_import_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(report_file, "w") as f:
                 json.dump(report, f, indent=2)
             logger.info(f"📊 Import report saved: {report_file}")

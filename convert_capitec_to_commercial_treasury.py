@@ -109,7 +109,7 @@ def convert_to_treasury():
     payload_json = json.dumps(upgrade_payload, separators=(",", ":"), sort_keys=True)
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         **get_lick_headers(payload_json),
     }
 
