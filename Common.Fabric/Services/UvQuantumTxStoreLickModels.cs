@@ -24,3 +24,10 @@ public record TransactionStoreQueryResult(string Uetr, bool Found, string CoreSt
 public record LickVariantSigningResult(string SigningId, string OperationId, int VariantsSigned, int TotalVariants,
     bool AllSigned, DateTime Timestamp, string MasterSignature, IReadOnlyDictionary<string, string> VariantSignatures);
 
+public record ComprehensiveOrchestrationResult(
+    string OrchestrationId, string EntityId, string Actor,
+    int CompletedPhases, int TotalPhases, bool AllPhasesComplete,
+    bool SovereignOverride, bool GodMode,
+    TimeSpan Duration, DateTime CompletedAt,
+    string MasterSignature, IReadOnlyList<string> PhaseResults);
+
