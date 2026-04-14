@@ -20,6 +20,21 @@ This directory contains the regulatory certifications and Standing Settlement In
 - **Approval Timestamp**: 2025-09-09T22:18:30Z
 - **Validity Period**: 365 days from approval
 
+### SARB Certificate of Change of Name (MB0034)
+![SARB Certificate of Change of Name](./sarb_certificate_of_change_of_name_MB0034.png)
+
+**Details:**
+- **Certificate Number**: MB0034
+- **Issuing Authority**: South African Reserve Bank — Prudential Authority
+- **Legal Basis**: Section 35 of the Mutual Banks Act 124 of 1993
+- **Previous Name**: YWBN Mutual Bank
+- **New Name**: eNL Mutual Bank
+- **Certification**: The new name has been entered in the register of mutual banks
+- **Date Issued**: 1 July 2025
+- **Place of Issue**: Pretoria
+- **Signatory**: Fundi Tshabalala — Chief Executive Officer, Prudential Authority
+- **PDF Version**: [SARB_Certificate_of_Change_of_Name_MB0034.pdf](./SARB_Certificate_of_Change_of_Name_MB0034.pdf)
+
 ### Regulatory Certifications
 ![Regulatory Certifications](./regulatory_certifications.png)
 
