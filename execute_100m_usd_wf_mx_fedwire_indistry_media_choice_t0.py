@@ -978,7 +978,7 @@ def write_bank_issued_documents_txt(
     with open(pop_path, "w") as f:
         f.write("=" * 80 + "\n")
         f.write("WELLS FARGO BANK, N.A. — PROOF OF PAYMENT (POP)\n")
-        f.write("ACH DIRECT DEBIT CONFIRMATION\n")
+        f.write("MX FEDWIRE CONFIRMATION\n")
         f.write("=" * 80 + "\n\n")
         f.write(f"Date Issued:           {now.strftime('%B %d, %Y %H:%M:%S UTC')}\n")
         f.write(f"Transaction ID:        {transaction_id}\n")
