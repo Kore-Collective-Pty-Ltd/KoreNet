@@ -165,7 +165,7 @@ public class SwiftNetController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to trace transaction {Uetr}", uetr);
-            return StatusCode(500, new { uetr, status = "error", message = ex.Message });
+            return StatusCode(500, new { uetr, status = "error", message = "An internal error occurred while tracing the transaction." });
         }
     }
 
