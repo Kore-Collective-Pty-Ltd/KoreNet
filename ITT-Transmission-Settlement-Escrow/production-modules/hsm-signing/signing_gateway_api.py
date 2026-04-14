@@ -311,13 +311,22 @@ class SigningGatewayAPI:
 
     def setup_auth(self) -> None:
         """Setup authentication"""
+        sgw_token = os.environ.get("SGW_TOKEN")
+        if not sgw_token:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] SGW_TOKEN environment variable is required. "
+                "No default tokens allowed."
+            )
+
+        sgw_admin_token = os.environ.get("SGW_ADMIN_TOKEN")
 
         @self.auth.verify_token
         def verify_token(token):
             try:
-                # In production, this would validate JWT token with proper secret
-                # For now, we'll use a simple token validation
-                if token == os.getenv("SGW_TOKEN", "test-token"):
+                if sgw_admin_token and token == sgw_admin_token:
+                    g.current_user = "admin"
+                    return True
+                if token == sgw_token:
                     g.current_user = "korenet-service"
                     return True
                 return False
@@ -463,9 +472,16 @@ class SigningGatewayAPI:
             if "key_id" not in data:
                 return jsonify({"error": "Missing required field: key_id"}), 400
 
-            # Check admin permissions (in production, this would be more sophisticated)
+            # Enforce admin-only access for key rotation
             if g.current_user != "admin":
-                return jsonify({"error": "Admin access required"}), 403
+                return (
+                    jsonify(
+                        {
+                            "error": "Admin access required. Use SGW_ADMIN_TOKEN for key rotation."
+                        }
+                    ),
+                    403,
+                )
 
             # Rotate key
             new_key_id = asyncio.run(self.hsm_manager.rotate_key(data["key_id"]))
