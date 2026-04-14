@@ -132,10 +132,12 @@ function App() {
             `Card active. Balance: ${statusData.balance?.toLocaleString() || 0} ${statusData.currency || currency}. ` +
             `Features: ${enabledFeatures || 'all enabled'}`)
         } else {
-          current = updateStep(current, 2, 'done', 'Card paired and funded — status endpoint pending sync')
+          const statusErr = statusData.error || statusData.message || `Status check returned ${statusRes.status}`
+          current = updateStep(current, 2, 'error', `Card paired but status check failed: ${statusErr}`)
         }
-      } catch {
-        current = updateStep(current, 2, 'done', 'Card paired and funded — status check will sync shortly')
+      } catch (statusCheckErr) {
+        const msg = statusCheckErr instanceof Error ? statusCheckErr.message : 'unknown error'
+        current = updateStep(current, 2, 'error', `Card paired but status check failed: ${msg}`)
       }
 
       setResult({
