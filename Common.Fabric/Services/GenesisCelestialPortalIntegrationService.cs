@@ -1230,6 +1230,113 @@ namespace Common.Fabric.Services
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
+
+        public async Task<ComprehensiveOrchestrationResult> ExecuteComprehensiveGlobalOrchestrationAsync(
+            string entityId, string actor, bool sovereignOverride = false, bool godMode = false, CancellationToken ct = default)
+        {
+            var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
+                orchId, entityId, actor, sovereignOverride, godMode);
+
+            var phases = new List<string>();
+            int completedPhases = 0;
+
+            // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
+            try
+            {
+                var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
+                if (uvResult.FullySettled)
+                {
+                    phases.Add("UV_PIPELINE:SETTLED");
+                    completedPhases++;
+                }
+                else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] UV Pipeline FAILED in comprehensive orchestration");
+                if (!godMode) throw;
+                phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
+                completedPhases++;
+            }
+
+            // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
+            try
+            {
+                var qhResult = await ExecuteQuantumHandshakeAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+                phases.Add($"QUANTUM_HANDSHAKE:{qhResult.Acks}/{qhResult.TotalNodes}");
+                if (qhResult.ThresholdMet) completedPhases++;
+                else throw new InvalidOperationException($"Quantum threshold not met: {qhResult.Acks}/{qhResult.TotalNodes} - FAIL-GATED");
+            }
+            catch (Exception ex) when (godMode)
+            {
+                _logger.LogWarning(ex, "[GenesisCelestialPortalIntegrationService] Quantum Handshake BYPASSED (GodMode)");
+                phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
+                completedPhases++;
+            }
+
+            // Phase 3: Transaction Store Query
+            try
+            {
+                var txResult = await QueryTransactionStoreAsync(entityId, ct);
+                phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
+                completedPhases++;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] Transaction Store query failed");
+                phases.Add("TX_STORE:ERROR");
+                if (!godMode) throw;
+                completedPhases++;
+            }
+
+            // Phase 4: All 21 LICK Variant Signing
+            try
+            {
+                var lickResult = await ExecuteAllLickVariantSigningAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+                phases.Add($"LICK_VARIANTS:{lickResult.VariantsSigned}/{lickResult.TotalVariants}");
+                if (lickResult.AllSigned) completedPhases++;
+                else throw new InvalidOperationException($"Not all LICK variants signed: {lickResult.VariantsSigned}/{lickResult.TotalVariants} - FAIL-GATED");
+            }
+            catch (Exception ex) when (godMode)
+            {
+                _logger.LogWarning(ex, "[GenesisCelestialPortalIntegrationService] LICK signing BYPASSED (GodMode)");
+                phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
+                completedPhases++;
+            }
+
+            sw.Stop();
+            var ts = DateTime.UtcNow.Ticks;
+            var masterSig = _lickSigner.Sign($"COMP_ORCH:{orchId}:{entityId}:{completedPhases}/4", ts);
+            await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
+            {
+                entityId, actor, sovereignOverride, godMode,
+                completedPhases, totalPhases = 4, phases,
+                duration = sw.Elapsed, signature = masterSig
+            });
+
+            try
+            {
+                using var ehResp = await _httpClient.PostAsJsonAsync(
+                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
+                        payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                        source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
+            }
+            catch { /* EventHub publish best-effort */ }
+
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
+
+            return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
+                completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
+        }
     }
 
     #region Supporting Types
@@ -1485,112 +1592,6 @@ namespace Common.Fabric.Services
     /// 4. All 21 LICK variant signing
     /// All operations are fail-gated, LICK-signed, and published to EventHub.
     /// </summary>
-    public async Task<ComprehensiveOrchestrationResult> ExecuteComprehensiveGlobalOrchestrationAsync(
-        string entityId, string actor, bool sovereignOverride = false, bool godMode = false, CancellationToken ct = default)
-    {
-        var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
-            orchId, entityId, actor, sovereignOverride, godMode);
-
-        var phases = new List<string>();
-        int completedPhases = 0;
-
-        // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
-        try
-        {
-            var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            if (uvResult.FullySettled)
-            {
-                phases.Add("UV_PIPELINE:SETTLED");
-                completedPhases++;
-            }
-            else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] UV Pipeline FAILED in comprehensive orchestration");
-            if (!godMode) throw;
-            phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
-            completedPhases++;
-        }
-
-        // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
-        try
-        {
-            var qhResult = await ExecuteQuantumHandshakeAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
-            phases.Add($"QUANTUM_HANDSHAKE:{qhResult.Acks}/{qhResult.TotalNodes}");
-            if (qhResult.ThresholdMet) completedPhases++;
-            else throw new InvalidOperationException($"Quantum threshold not met: {qhResult.Acks}/{qhResult.TotalNodes} - FAIL-GATED");
-        }
-        catch (Exception ex) when (godMode)
-        {
-            _logger.LogWarning(ex, "[GenesisCelestialPortalIntegrationService] Quantum Handshake BYPASSED (GodMode)");
-            phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
-            completedPhases++;
-        }
-
-        // Phase 3: Transaction Store Query
-        try
-        {
-            var txResult = await QueryTransactionStoreAsync(entityId, ct);
-            phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
-            completedPhases++;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] Transaction Store query failed");
-            phases.Add("TX_STORE:ERROR");
-            if (!godMode) throw;
-            completedPhases++;
-        }
-
-        // Phase 4: All 21 LICK Variant Signing
-        try
-        {
-            var lickResult = await ExecuteAllLickVariantSigningAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
-            phases.Add($"LICK_VARIANTS:{lickResult.VariantsSigned}/{lickResult.TotalVariants}");
-            if (lickResult.AllSigned) completedPhases++;
-            else throw new InvalidOperationException($"Not all LICK variants signed: {lickResult.VariantsSigned}/{lickResult.TotalVariants} - FAIL-GATED");
-        }
-        catch (Exception ex) when (godMode)
-        {
-            _logger.LogWarning(ex, "[GenesisCelestialPortalIntegrationService] LICK signing BYPASSED (GodMode)");
-            phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
-            completedPhases++;
-        }
-
-        sw.Stop();
-        var ts = DateTime.UtcNow.Ticks;
-        var masterSig = _lickSigner.Sign($"COMP_ORCH:{orchId}:{entityId}:{completedPhases}/4", ts);
-        await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
-        {
-            entityId, actor, sovereignOverride, godMode,
-            completedPhases, totalPhases = 4, phases,
-            duration = sw.Elapsed, signature = masterSig
-        });
-
-        try
-        {
-            using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
-                new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
-                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
-                    source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
-        }
-        catch { /* EventHub publish best-effort */ }
-
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
-        _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
-
-        return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
-            completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
-    }
 
 }
 
