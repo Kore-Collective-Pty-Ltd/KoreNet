@@ -367,9 +367,9 @@ function App() {
               <div className="space-y-2">
                 {workflowSteps.map((ws, i) => (
                   <div key={i} className="flex items-center gap-2 text-sm">
-                    <span className="text-emerald-400">✓</span>
-                    <span className="text-gray-300">{ws.name}</span>
-                    {ws.detail && <span className="text-gray-500 text-xs">— {ws.detail}</span>}
+                    <span className={ws.status === 'error' ? 'text-red-400' : 'text-emerald-400'}>{ws.status === 'error' ? '✗' : '✓'}</span>
+                    <span className={ws.status === 'error' ? 'text-red-300' : 'text-gray-300'}>{ws.name}</span>
+                    {ws.detail && <span className={`text-xs ${ws.status === 'error' ? 'text-red-400' : 'text-gray-500'}`}>— {ws.detail}</span>}
                   </div>
                 ))}
               </div>
