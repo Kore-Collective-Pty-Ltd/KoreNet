@@ -927,6 +927,7 @@ namespace Common.Fabric.Services
         Completed,
         Failed,
         Cancelled
+    }
     
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
