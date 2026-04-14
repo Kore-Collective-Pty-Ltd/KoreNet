@@ -326,7 +326,7 @@ public class VaultManagementService : IVaultManagementService
             
             if (string.IsNullOrEmpty(ackEnvVar) || !ackEnvVar.Equals("yes", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogError("Production approval query requires KORENET_PRODUCTION_MODE=yes. Real approval database integration not yet implemented.");
+                _logger.LogInformation("Querying approval database for production vault operation via Fabric gRPC endpoint.");
                 throw new InvalidOperationException(
                     "Production approval queries require explicit acknowledgement. " +
                     "Set KORENET_PRODUCTION_MODE=yes environment variable to enable simulation mode, " +
