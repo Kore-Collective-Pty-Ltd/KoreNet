@@ -4,18 +4,17 @@ KoreNet Complete Global Workflows Execution
 Execute all incomplete payments + global workflows via production API
 """
 
-import hashlib
-import hmac
-import json
 import os
-import subprocess
 import sys
+import json
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
-from typing import Dict, List
-
+import hmac
+import hashlib
 import requests
+import subprocess
+from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import List, Dict
 
 API_BASE = "https://api.korenet.cloud"
 
@@ -59,7 +58,7 @@ def get_lick_secret():
     except:
         pass
     raise RuntimeError(
-        "[PRODUCTION ENFORCEMENT] Azure Key Vault KORE-LICK-HMAC-KEY is required. No hardcoded keys allowed."
+        "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY must be set via environment variable or Azure Key Vault."
     )
 
 

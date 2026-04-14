@@ -10,15 +10,15 @@ Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
 SWIFT: MEBLAEADXXX
 """
 
-import datetime
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
+import hmac
+import hashlib
+import datetime
 import uuid
-from typing import Any, Dict
+import logging
+from typing import Dict, Any
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -33,7 +33,7 @@ class Emirates400MWorkflow:
         self.amount = 400000000.00
         self.currency = "USD"
         self.user_email = os.getenv("USER_EMAIL", "settlement.executor@korenet.vip")
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
         self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         if not self.lick_key:
             raise RuntimeError(
