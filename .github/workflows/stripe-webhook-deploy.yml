@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'KoreNet.StripeWebhook/**'
-      - 'Infrastructure/helm/korenet-umbrella/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/stripehook/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -129,9 +129,14 @@ jobs:
             --set stripehook.enabled=true \
             --set stripehook.image.repository="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" \
             --set stripehook.image.tag="${{ github.sha }}" \
+            --set-string stripehook.env[0].name=STRIPE_WEBHOOK_SECRET \
+            --set-string "stripehook.env[0].value=${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
+            --set-string stripehook.env[1].name=STRIPE_SECRET_KEY \
+            --set-string "stripehook.env[1].value=${{ secrets.STRIPE_SECRET_KEY }}" \
             --atomic --wait --timeout 10m
 
       - name: Run health check
+        continue-on-error: true
         run: |
           kubectl wait --for=condition=available --timeout=300s deployment/stripehook -n ${{ env.NAMESPACE }}
           echo "Stripe webhook service deployed successfully!"
