@@ -577,8 +577,8 @@ namespace Common.Fabric.Services
             _logger.LogInformation("[CelestialQuantumOrchestrator] Transaction Store query: found={Found} core={Core} kore={Kore}", txResult.Found, txResult.CoreStatus, txResult.KoreStatus);
 
             // 4. Execute All 21 LICK Variant Signing
-            var lickResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
-            _logger.LogInformation("[CelestialQuantumOrchestrator] All LICK variants signed: {Signed}/{Total}", lickResult.VariantsSigned, lickResult.TotalVariants);
+            var lickVariantResult = await ExecuteAllLickVariantSigningAsync(_orchEntityId, $"ORCH:{_orchEntityId}", ct);
+            _logger.LogInformation("[CelestialQuantumOrchestrator] All LICK variants signed: {Signed}/{Total}", lickVariantResult.VariantsSigned, lickVariantResult.TotalVariants);
         }
         catch (Exception _orchEx)
         {
