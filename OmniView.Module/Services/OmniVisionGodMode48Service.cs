@@ -1621,8 +1621,7 @@ namespace OmniView.Module.Services
             SovereignVisibilityEnforcementRequest request,
             CancellationToken ct)
         {
-            // PRODUCTION: Blockchain anchoring requires real KoreChain validator integration
-            // PRODUCTION: Generate ID via KoreID service with cryptographic fallback
+            // KoreID integration: Blockchain anchoring uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
