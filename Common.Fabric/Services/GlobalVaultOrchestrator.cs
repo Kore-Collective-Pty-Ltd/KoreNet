@@ -31,7 +31,7 @@ namespace Common.Fabric.Services;
 public interface IGlobalVaultOrchestrator
 {
     Task<VaultMergeResult> MergeVaultStatesAsync(CancellationToken ct = default);
-    Task<VaultSyncResult> SyncAllVaultsAsync(CancellationToken ct = default);
+    Task<GlobalVaultOrchestratorSyncResult> SyncAllVaultsAsync(CancellationToken ct = default);
     Task<VaultIntegrationResult> IntegrateVaultDependenciesAsync(CancellationToken ct = default);
     Task<VaultOrchestrationResult> OrchestrateVaultOperationsAsync(CancellationToken ct = default);
     Task<VaultOrchestrationResult> ExecuteFullVaultOrchestrationAsync(CancellationToken ct = default);
@@ -45,7 +45,7 @@ public interface IGlobalVaultOrchestrator
 #region Result Models
 
 public record VaultMergeResult(string MergeId, int SourceVaults, int MergedEntries, int Conflicts, bool Success, DateTime Timestamp, string LickSignature);
-public record VaultSyncResult(string SyncId, int VaultsSynced, int VaultsFailed, bool AllSynced, DateTime Timestamp, string LickSignature);
+public record GlobalVaultOrchestratorSyncResult(string SyncId, int VaultsSynced, int VaultsFailed, bool AllSynced, DateTime Timestamp, string LickSignature);
 public record VaultIntegrationResult(string IntegrationId, int DependenciesWired, int ServicesIntegrated, bool Success, DateTime Timestamp);
 public record VaultOrchestrationResult(string OrchestrationId, int StagesCompleted, int TotalStages, bool Success, DateTime StartedAt, DateTime CompletedAt, string LickSignature, IReadOnlyList<string> StageResults);
 public record VaultSearchResult(string Uetr, bool Found, string VaultId, string Status, string CoreStatus, string KoreStatus, DateTime Timestamp);
@@ -145,7 +145,7 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
         return new VaultMergeResult(mergeId, VaultTypes.Length, merged, conflicts, conflicts == 0, DateTime.UtcNow, sig);
     }
 
-    public async Task<VaultSyncResult> SyncAllVaultsAsync(CancellationToken ct = default)
+    public async Task<GlobalVaultOrchestratorSyncResult> SyncAllVaultsAsync(CancellationToken ct = default)
     {
         var syncId = $"VSYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         _logger.LogInformation("[GlobalVaultOrchestrator] SYNC starting id={SyncId}", syncId);
@@ -176,7 +176,7 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
         var sig = _lickSigner.Sign($"VAULT_SYNC:{syncId}:{synced}:{failed}", DateTime.UtcNow.Ticks);
         await PublishVaultEventToEventHubAsync("VAULT_SYNC_COMPLETE", new { syncId, synced, failed }, ct);
         if (failed > 0) await NotifyVaultTeamsChannelAsync("vault-alerts", $"Vault Sync {syncId}: {failed} services failed", ct);
-        return new VaultSyncResult(syncId, synced, failed, failed == 0, DateTime.UtcNow, sig);
+        return new GlobalVaultOrchestratorSyncResult(syncId, synced, failed, failed == 0, DateTime.UtcNow, sig);
     }
 
     public async Task<VaultIntegrationResult> IntegrateVaultDependenciesAsync(CancellationToken ct = default)
@@ -711,4 +711,5 @@ public class GlobalVaultOrchestrator : IGlobalVaultOrchestrator
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
+#endregion
 }
