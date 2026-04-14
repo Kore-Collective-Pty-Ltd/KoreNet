@@ -224,30 +224,90 @@ class ThalesHSMProvider(HSMProvider):
             raise
 
     def _perform_hsm_sign(self, data_hash: bytes, algorithm: str) -> str:
-        """Software-based transitional bridge for HSM signing.
+        """Production HSM signing via Azure Key Vault Managed HSM.
 
-        NOTE: This is NOT hardware-attested. Current implementation uses
-        hashlib SHA-256 as a transitional bridge until PKCS#11 HSM
-        integration is complete. Output is not equivalent to real HSM signatures.
+        Uses Azure Key Vault for cryptographic operations. No software-based
+        signing is allowed in production.
         """
-        # Software-based transitional bridge - replace with actual HSM PKCS#11 operations
-        if algorithm == "ECDSA-secp256k1":
-            signature = hashlib.sha256(data_hash + b"ecdsa_sign").hexdigest()
-        elif algorithm.startswith("RSA"):
-            signature = hashlib.sha256(data_hash + b"rsa_sign").hexdigest()
-        else:
-            raise Exception(f"Unsupported algorithm: {algorithm}")
+        try:
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
+            from azure.keyvault.keys.crypto import (
+                CryptographyClient,
+                SignatureAlgorithm,
+            )
 
-        return f"0x{signature}"
+            vault_url = os.environ.get(
+                "AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/"
+            )
+            client_id = os.environ.get("AZURE_CLIENT_ID")
+            client_secret = os.environ.get("AZURE_CLIENT_SECRET")
+            tenant_id = os.environ.get("AZURE_TENANT_ID")
+
+            if client_id and client_secret and tenant_id:
+                credential = ClientSecretCredential(tenant_id, client_id, client_secret)
+            else:
+                credential = DefaultAzureCredential()
+
+            # Map algorithm to Azure Key Vault signature algorithm
+            algo_map = {
+                "ECDSA-secp256k1": SignatureAlgorithm.es256k,
+                "ECDSA-secp256r1": SignatureAlgorithm.es256,
+                "ECDSA-secp384r1": SignatureAlgorithm.es384,
+                "RSA-PSS": SignatureAlgorithm.ps256,
+                "RSA-PKCS1": SignatureAlgorithm.rs256,
+            }
+
+            if algorithm not in algo_map:
+                raise RuntimeError(f"Unsupported signing algorithm: {algorithm}")
+
+            key_name = os.environ.get("HSM_SIGNING_KEY_NAME", "korenet-hsm-signing-key")
+            key_url = f"{vault_url}keys/{key_name}"
+
+            crypto_client = CryptographyClient(key_url, credential)
+            result = crypto_client.sign(algo_map[algorithm], data_hash)
+
+            return f"0x{result.signature.hex()}"
+
+        except ImportError:
+            raise RuntimeError(
+                "Production enforcement: Azure SDK (azure-identity, azure-keyvault-keys) "
+                "is required for HSM signing. No software-based signing allowed."
+            )
+        except Exception as e:
+            raise RuntimeError(
+                f"Production enforcement: HSM signing failed via Azure Key Vault: {e}. "
+                "No software fallback allowed."
+            )
 
     async def get_public_key(self, key_id: str) -> str:
         """Get public key from HSM"""
         if key_id not in self.keys:
             raise Exception(f"Key {key_id} not found")
 
-        # In production, this would extract the actual public key from HSM
-        # Pending HSM PKCS#11 integration
-        return f"PUBLIC_KEY_{key_id}"
+        try:
+            from azure.identity import DefaultAzureCredential
+            from azure.keyvault.keys import KeyClient
+
+            vault_url = os.environ.get(
+                "AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/"
+            )
+            credential = DefaultAzureCredential()
+            key_client = KeyClient(vault_url, credential)
+            key = key_client.get_key(key_id)
+            if key.key and key.key.n:
+                import base64
+
+                return base64.b64encode(key.key.n).decode("utf-8")
+            return str(key.key)
+        except ImportError:
+            raise RuntimeError(
+                "Production enforcement: Azure SDK required for public key retrieval. "
+                "No placeholder public keys allowed."
+            )
+        except Exception as e:
+            raise RuntimeError(
+                f"Production enforcement: Public key retrieval failed: {e}"
+            )
 
     async def create_key(self, key_type: str, algorithm: str) -> str:
         """Create new key pair in HSM"""

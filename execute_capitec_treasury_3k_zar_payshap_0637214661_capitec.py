@@ -400,13 +400,12 @@ class CapitecInfinityPayShap3kExecutor:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(
-            f"KORE-LICK-{self.session_id}".encode()
-        ).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:
@@ -437,25 +436,11 @@ class CapitecInfinityPayShap3kExecutor:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        if JWT_AVAILABLE:
-            try:
-                secret = hashlib.sha256(
-                    f"KORE-JWT-{self.session_id}".encode()
-                ).hexdigest()
-                payload = {
-                    "sub": "bryan@korenet.cloud",
-                    "roles": "superadmin,forced_all:execute,global:execute",
-                    "iat": int(time.time()),
-                    "exp": int(time.time()) + 86400,
-                }
-                return pyjwt.encode(payload, secret, algorithm="HS256")
-            except Exception:
-                pass
-        return f"fallback-jwt-{self.session_id}"
-
-    # ------------------------------------------------------------------
-    # Reference generation
-    # ------------------------------------------------------------------
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_kore_id(self) -> str:
         ts = datetime.now(timezone.utc).strftime("%d%m%y%S")
@@ -1646,7 +1631,9 @@ UETR:{uetr}
 
         # Step 8: Payment status check
         logger.info(f"Checking payment status for KoreID: {kore_id}…")
-        status_resp = self.api_call("GET", f"/api/v1/payments/{quote(kore_id, safe='')}/status", {})
+        status_resp = self.api_call(
+            "GET", f"/api/v1/payments/{quote(kore_id, safe='')}/status", {}
+        )
         logger.info(f"  Status check -> {status_resp['http_status']}")
 
         release_codes = self.generate_release_codes(kore_id, uetr)
