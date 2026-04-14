@@ -24,57 +24,58 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Any, Union, Tuple
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
 import re
+import time
+import uuid
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
 
-# Regulatory and compliance libraries
-import regulatory_apis
-from compliance_frameworks import sox, pci_dss, gdpr, basel_iii, mifid_ii
-from aml_screening import WorldCheckAPI, OFACSanctionsAPI, FATFListAPI
-from kyc_verification import JumioAPI, IDNowAPI, TruliooAPI
+import aiohttp
+import aioredis
 
 # Database and storage
 import asyncpg
-import aioredis
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    DateTime,
-    JSON,
-    Text,
-    Boolean,
-    Integer,
-)
-from sqlalchemy.orm import sessionmaker
-
-# Document generation and reporting
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter, A4
-import xlsxwriter
 import jinja2
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary
 import opentelemetry
-from opentelemetry import trace, metrics
+
+# Regulatory and compliance libraries
+import regulatory_apis
 
 # Additional dependencies
 import requests
-import aiohttp
+import xlsxwriter
+from aml_screening import FATFListAPI, OFACSanctionsAPI, WorldCheckAPI
+from compliance_frameworks import basel_iii, gdpr, mifid_ii, pci_dss, sox
 from cryptography.fernet import Fernet
-import xml.etree.ElementTree as ET
 from dateutil import parser as date_parser
+from kyc_verification import IDNowAPI, JumioAPI, TruliooAPI
+from opentelemetry import metrics, trace
+
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from reportlab.lib.pagesizes import A4, letter
+
+# Document generation and reporting
+from reportlab.pdfgen import canvas
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -908,13 +909,21 @@ class RegulatoryComplianceEngine:
                 )
                 return False, ""
 
-            if operator == "gt" and isinstance(value, (int, float)):
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                value, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} operator '{operator}' requires a numeric value, "
+                    f"got {type(value).__name__} for field '{field}', skipping"
+                )
+                return False, ""
+            elif operator == "gt":
                 violation = value > threshold
-            elif operator == "lt" and isinstance(value, (int, float)):
+            elif operator == "lt":
                 violation = value < threshold
-            elif operator == "gte" and isinstance(value, (int, float)):
+            elif operator == "gte":
                 violation = value >= threshold
-            elif operator == "lte" and isinstance(value, (int, float)):
+            elif operator == "lte":
                 violation = value <= threshold
             elif operator in ("eq", "neq") and threshold is None:
                 logger.warning(
