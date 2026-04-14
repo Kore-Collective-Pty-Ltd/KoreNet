@@ -19,6 +19,7 @@ namespace KoreNet.API.Services
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
+        private readonly ConcurrentDictionary<string, SemaphoreSlim> _overdraftLocks = new(StringComparer.OrdinalIgnoreCase);
 
         private static readonly Dictionary<string, string> BankToPoolMapping = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -386,17 +387,26 @@ namespace KoreNet.API.Services
             var overdraftPersisted = false;
             if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
             {
-                // Sum all active overdraft allocations for this SWIFT code (including the one just added)
-                var totalOverdraft = _allocations.Values
-                    .Where(a => a.Status == "ALLOCATED"
-                        && a.OverdraftEnabled
-                        && a.Metadata != null
-                        && a.Metadata.TryGetValue("swiftCode", out var sc)
-                        && sc is string s
-                        && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
-                    .Sum(a => a.EffectiveLimit);
+                var semaphore = _overdraftLocks.GetOrAdd(request.SwiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                await semaphore.WaitAsync(ct);
+                try
+                {
+                    // Sum all active overdraft allocations for this SWIFT code (including the one just added)
+                    var totalOverdraft = _allocations.Values
+                        .Where(a => a.Status == "ALLOCATED"
+                            && a.OverdraftEnabled
+                            && a.Metadata != null
+                            && a.Metadata.TryGetValue("swiftCode", out var sc)
+                            && sc is string s
+                            && s.Equals(request.SwiftCode, StringComparison.OrdinalIgnoreCase))
+                        .Sum(a => a.EffectiveLimit);
 
-                overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
+                    overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, totalOverdraft, allocationId, request.AccountNumber, ct);
+                }
+                finally
+                {
+                    semaphore.Release();
+                }
             }
 
             await AuditLogAsync("CreditAllocationCompleted", new
@@ -467,16 +477,25 @@ namespace KoreNet.API.Services
                     && swiftCodeObj is string swiftCode
                     && !string.IsNullOrEmpty(swiftCode))
                 {
-                    var remainingOverdraft = _allocations.Values
-                        .Where(a => a.Status == "ALLOCATED"
-                            && a.OverdraftEnabled
-                            && a.Metadata != null
-                            && a.Metadata.TryGetValue("swiftCode", out var sc)
-                            && sc is string s
-                            && s.Equals(swiftCode, StringComparison.OrdinalIgnoreCase))
-                        .Sum(a => a.EffectiveLimit);
+                    var semaphore = _overdraftLocks.GetOrAdd(swiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                    await semaphore.WaitAsync(ct);
+                    try
+                    {
+                        var remainingOverdraft = _allocations.Values
+                            .Where(a => a.Status == "ALLOCATED"
+                                && a.OverdraftEnabled
+                                && a.Metadata != null
+                                && a.Metadata.TryGetValue("swiftCode", out var sc)
+                                && sc is string s
+                                && s.Equals(swiftCode, StringComparison.OrdinalIgnoreCase))
+                            .Sum(a => a.EffectiveLimit);
 
-                    await PersistOverdraftToDatabaseAsync(swiftCode, remainingOverdraft, allocationId, allocation.AccountNumber, ct);
+                        await PersistOverdraftToDatabaseAsync(swiftCode, remainingOverdraft, allocationId, allocation.AccountNumber, ct);
+                    }
+                    finally
+                    {
+                        semaphore.Release();
+                    }
                 }
 
                 await AuditLogAsync("CreditAllocationRevoked", new
