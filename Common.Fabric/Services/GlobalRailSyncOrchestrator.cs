@@ -207,6 +207,8 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "Full rail sync orchestration failed");
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -619,7 +621,4 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
     }
 
 }
-
-}
-
 #endregion
