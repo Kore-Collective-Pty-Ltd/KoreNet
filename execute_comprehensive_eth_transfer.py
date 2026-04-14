@@ -361,7 +361,9 @@ def main():
         print("ðŸ”§ No working real blockchain ETH transfer services found in KoreNet")
         print("ðŸ” Current KoreNet ETH infrastructure status:")
         print("   - All services return mock transactions or integration pending")
-        print("   - Real blockchain connectivity not yet implemented")
+        print(
+            "   - Real blockchain connectivity requires KoreChain validator integration"
+        )
         print("   - Production ETH transfers require additional development")
         return False
 

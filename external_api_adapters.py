@@ -31,12 +31,14 @@ Usage:
     deals = stripe_adapter.fetch_transactions(from_date="2024-01-01")
 """
 
-import os
+import abc
 import logging
+import os
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional
 from decimal import Decimal
+from typing import Dict, List, Optional
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -45,7 +47,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class BaseAPIAdapter:
+class BaseAPIAdapter(abc.ABC):
     """Base class for external API adapters"""
 
     def __init__(self, api_key: str, base_url: str):
@@ -74,15 +76,17 @@ class BaseAPIAdapter:
             logger.warning(f"Rate limited. Waiting {retry_after} seconds...")
             time.sleep(retry_after)
 
+    @abc.abstractmethod
     def _to_unified_deal(self, transaction: Dict, provider: str) -> Dict:
-        """Convert provider transaction to UnifiedDeal format"""
-        raise NotImplementedError("Subclasses must implement _to_unified_deal")
+        """Convert provider transaction to UnifiedDeal format."""
+        ...
 
+    @abc.abstractmethod
     def fetch_transactions(
         self, from_date: str, to_date: Optional[str] = None
     ) -> List[Dict]:
-        """Fetch transactions from the provider API"""
-        raise NotImplementedError("Subclasses must implement fetch_transactions")
+        """Fetch transactions from the provider API."""
+        ...
 
 
 class WiseAdapter(BaseAPIAdapter):
