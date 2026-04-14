@@ -158,8 +158,6 @@ public class KoreOrchestrator : IKoreOrchestrator
         catch (Exception ex)
         {
             _logger.LogError(ex, "[KoreOrchestrator] ExecuteKoreNowOperation failed operationId={OperationId}", operationId);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -585,4 +583,5 @@ public class KoreOrchestrator : IKoreOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

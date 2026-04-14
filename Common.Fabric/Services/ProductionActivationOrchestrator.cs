@@ -279,8 +279,6 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         {
             _logger.LogError(ex, "[ProductionActivation] CRITICAL FAILURE");
             errors.Add(ex.Message);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
