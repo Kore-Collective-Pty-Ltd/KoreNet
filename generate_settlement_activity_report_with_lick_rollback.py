@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
-import json
-import uuid
 import datetime
-from datetime import timezone
 import hashlib
-import requests
+import json
 import os
+import uuid
+from datetime import timezone
+
+import requests
 
 
 def generate_production_jwt_token():
@@ -15,11 +16,15 @@ def generate_production_jwt_token():
         token = os.environ.get("KORENET_PROD_TOKEN")
         if not token:
             print("Warning: KORENET_PROD_TOKEN not found in environment")
-            return "mock_jwt_token_for_settlement_monitoring"
+            raise RuntimeError(
+                "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+            )
         return token
     except Exception as e:
         print(f"Error generating JWT token: {e}")
-        return "mock_jwt_token_for_settlement_monitoring"
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+        )
 
 
 def generate_lick_signature():

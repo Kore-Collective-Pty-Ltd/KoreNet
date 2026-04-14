@@ -470,22 +470,11 @@ class RetroOpsGlobalForceReconcile:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        try:
-            import jwt as pyjwt
-
-            fallback_secret = hashlib.sha256(
-                f"KORE-JWT-{self.session_id}".encode()
-            ).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_all:execute,global:execute,retro_ops:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except:
-            return f"fallback-jwt-{self.session_id}"
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"

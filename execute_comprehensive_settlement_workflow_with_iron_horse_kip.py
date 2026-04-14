@@ -4,16 +4,16 @@ Comprehensive Settlement Workflow with IRON HORSE Integration and KIP Report Gen
 Execute complete company account settlement reconciliation, LICK signoff, ULL broadcasting, and KIP reporting
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
-import hashlib
 import base64
 import datetime
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-from typing import Dict, Any, List
+import sys
+import uuid
+from typing import Any, Dict, List
 
 
 class ComprehensiveSettlementWorkflow:
@@ -257,13 +257,17 @@ class ComprehensiveSettlementWorkflow:
             except Exception as e:
                 print(f"⚠️ Server-side key retrieval failed: {e}")
 
-            fallback_key = "kore-lick-settlement-key-2025"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded settlement keys allowed in production."
+            )
             print(f"⚠️ Using fallback LICK key for settlement workflow")
             return fallback_key.encode()
 
         except Exception as e:
             print(f"❌ Failed to fetch LICK HMAC key: {e}")
-            return "fallback-settlement-key".encode()
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No fallback settlement keys allowed in production."
+            )
 
     def generate_lick_signature(self, data: str, timestamp: str) -> str:
         """Generate LICK HMAC signature for authentication"""

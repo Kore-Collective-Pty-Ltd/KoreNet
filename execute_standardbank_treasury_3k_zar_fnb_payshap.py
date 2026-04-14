@@ -378,13 +378,12 @@ class StdBankTreasury3kPayShapExecutor:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(
-            f"KORE-LICK-{self.session_id}".encode()
-        ).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         if not JWT_AVAILABLE:
@@ -415,25 +414,11 @@ class StdBankTreasury3kPayShapExecutor:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        if JWT_AVAILABLE:
-            try:
-                secret = hashlib.sha256(
-                    f"KORE-JWT-{self.session_id}".encode()
-                ).hexdigest()
-                payload = {
-                    "sub": "superadmin@korenet.cloud",
-                    "roles": "superadmin,forced_all:execute,global:execute",
-                    "iat": int(time.time()),
-                    "exp": int(time.time()) + 86400,
-                }
-                return pyjwt.encode(payload, secret, algorithm="HS256")
-            except Exception:
-                pass
-        return f"fallback-jwt-{self.session_id}"
-
-    # ------------------------------------------------------------------
-    # Reference generation
-    # ------------------------------------------------------------------
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_kore_id(self) -> str:
         ts = datetime.now(timezone.utc).strftime("%d%m%y%S")
