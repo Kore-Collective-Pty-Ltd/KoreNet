@@ -23,7 +23,7 @@ import requests
 # Configuration — production endpoints only
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 RECIPIENT_ADDRESS = "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh"

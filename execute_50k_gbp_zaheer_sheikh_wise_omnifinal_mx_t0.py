@@ -56,12 +56,12 @@ logger = logging.getLogger(__name__)
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 WISE_API_URL = "https://api.transferwise.com"
-WISE_API_TOKEN = os.environ.get("WISE_API", "")
-WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.environ.get("WISE_API")
+WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
 # LICK Authentication
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")

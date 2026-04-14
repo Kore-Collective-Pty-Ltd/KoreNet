@@ -55,7 +55,7 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

@@ -1244,7 +1244,7 @@ def transmit_to_korenet_api(
     lick_signature = generate_lick_signature(payload_json + "\n" + timestamp)
     
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,

@@ -243,7 +243,7 @@ class AccessInstitutionalVaultCreator:
             
         except ImportError:
             print("[AUTH] PyJWT not available, using fallback token")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
         except Exception as e:
             print(f"[AUTH] Token generation failed: {e}")
             return ""

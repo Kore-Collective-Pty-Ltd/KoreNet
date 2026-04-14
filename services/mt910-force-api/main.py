@@ -4,7 +4,7 @@ MT910 Force API - Standalone FastAPI service for MT910 force operations
 from fastapi import FastAPI, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 import hashlib
 import logging
@@ -57,18 +57,18 @@ async def force_mt910_confirmation(
     omnivision = request.authentication.get("omnivision", {})
     genesis = request.authentication.get("genesis", {})
     
-    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
-    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.utcnow().isoformat()}"
+    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
+    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     ops_confirmation = {
-        "confirmation_id": f"OPS-CONF-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
+        "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
         "accountable_owner": request.ops_directive.get("accountable_owner", {}),
         "action": request.ops_directive.get("action", "FORCE_CREDIT_CONFIRMATION"),
         "target": request.ops_directive.get("target", "BENEFICIARY_LEDGER"),
         "bypass_suspense": request.ops_directive.get("bypass_suspense", True),
         "force_posting": request.ops_directive.get("force_posting", True),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "EXECUTED",
         "authentication_summary": {
             "lick_variants_verified": len(lick_sigs),
@@ -103,8 +103,8 @@ async def force_credit_settlement(
     x_genesis_auth: Optional[str] = Header(None),
     x_primeval_grandmaster: Optional[str] = Header(None),
 ):
-    credit_reference = f"CR-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.utcnow().isoformat()}"
+    credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
+    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     logger.info(f"Force Credit Executed: {credit_reference} | KoreID: {request.kore_id}")
@@ -152,19 +152,19 @@ async def credit_to_beneficiary_ledger(
     """Credit to beneficiary ledger with ESD Dynamics note from ops team leader - move to beneficiary ledger"""
     
     # Generate references
-    posting_reference = f"POST-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    ledger_journal_id = f"LJ-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:12].upper()}"
+    posting_reference = f"POST-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
+    ledger_journal_id = f"LJ-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:12].upper()}"
     
     # Create blockchain anchor
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{request.beneficiary_account}:{datetime.utcnow().isoformat()}"
+    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{request.beneficiary_account}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     # Create ESD Dynamics case note from ops team leader
     ops_team_leader = request.ops_team_leader or {"name": "Ops Team Leader", "email": "ops@korenet.cloud"}
     dynamics_case = request.dynamics_case or {}
     
-    dynamics_case_id = dynamics_case.get("case_id", f"DYN-CREDIT-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}")
-    dynamics_case_number = dynamics_case.get("case_number", f"CAS-{datetime.utcnow().strftime('%Y-%m-%d')}-{uuid4().hex[:5].upper()}")
+    dynamics_case_id = dynamics_case.get("case_id", f"DYN-CREDIT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}")
+    dynamics_case_number = dynamics_case.get("case_number", f"CAS-{datetime.now(timezone.utc).strftime('%Y-%m-%d')}-{uuid4().hex[:5].upper()}")
     
     esd_dynamics_note = {
         "case_id": dynamics_case_id,
@@ -172,7 +172,7 @@ async def credit_to_beneficiary_ledger(
         "case_title": f"Credit to Beneficiary Ledger - {request.currency} {request.amount} - {request.beneficiary_name}",
         "entry_by": ops_team_leader.get("name", "Ops Team Leader"),
         "entry_email": ops_team_leader.get("email", "ops@korenet.cloud"),
-        "entry_timestamp": datetime.utcnow().isoformat() + "Z",
+        "entry_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "note_type": "CREDIT_TO_BENEFICIARY_LEDGER",
         "note_content": f"CREDITED TO BENEFICIARY LEDGER: Funds {request.currency} {request.amount} credited to beneficiary ledger account {request.beneficiary_account} ({request.beneficiary_name}) at {request.beneficiary_bank}. Posting reference: {posting_reference}. Ledger journal ID: {ledger_journal_id}. Suspense bypassed: {request.bypass_suspense}. Blanket lifted: {request.lift_blanket}. Visibility status: SPENDABLE. Moved to beneficiary ledger by ops team leader.",
         "kore_id": request.kore_id,
@@ -224,8 +224,8 @@ async def release_escrow(
 ):
     execution_id = request.get("execution_id", f"ESC-REL-{uuid4().hex[:8].upper()}")
     transaction = request.get("transaction", {})
-    release_id = f"ESC-REL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
-    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.utcnow().isoformat()}"
+    release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
+    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     logger.info(f"Escrow Release Executed: {release_id}")

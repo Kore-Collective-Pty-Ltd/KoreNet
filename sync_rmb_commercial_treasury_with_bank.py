@@ -85,7 +85,7 @@ class RMBBankSyncOrchestrator:
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -104,7 +104,7 @@ class RMBBankSyncOrchestrator:
 
     def generate_jwt_token(self):
         """Generate or retrieve JWT token"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             logger.info("+ Using JWT token from KORENET_PROD_TOKEN environment variable")

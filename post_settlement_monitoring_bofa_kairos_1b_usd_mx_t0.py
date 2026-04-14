@@ -184,7 +184,7 @@ TIER_SLA_HOURS = {
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             return bytes.fromhex(key)

@@ -17,8 +17,8 @@ from payments_pb2 import ExecuteTreasuryTransferRequest
 from payments_pb2_grpc import PaymentsStub
 
 FABRIC_ENDPOINTS = ["fabric.korenet.cloud:443"]
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENT_34K_ZAR = {
     "name": "R34,000 ZAR to DR LI STRYDOM",

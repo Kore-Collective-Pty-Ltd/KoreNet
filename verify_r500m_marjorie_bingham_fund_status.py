@@ -64,7 +64,7 @@ ACCOUNT_DETAILS = {
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             import base64
@@ -83,7 +83,7 @@ def generate_lick_signature(message: str) -> str:
 def get_auth_headers() -> Dict[str, str]:
     """Get authentication headers for API calls"""
     timestamp = int(time.time() * 1000)
-    token = os.getenv("JWT_BEARER", "")
+    token = os.getenv("JWT_BEARER")
     
     headers = {
         "Content-Type": "application/json",

@@ -344,7 +344,7 @@ def execute_treasury_transfer(
         "mt103Fields": mt103,
     }
 
-    auth_token = os.environ.get("JWT_BEARER", "")
+    auth_token = os.environ.get("JWT_BEARER")
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {auth_token}",

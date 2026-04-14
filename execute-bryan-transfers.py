@@ -11,7 +11,7 @@ Production-hardened:
 
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -152,7 +152,7 @@ def execute_tron_usdt_transfer():
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "overrideApproval": True,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "description": (
             "Bryan's 1000 USDT transfer to Tron wallet"
             " with production blockchain integration"
@@ -208,7 +208,7 @@ def execute_erc20_ovex_transfer():
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "overrideApproval": True,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "description": (
             "Bryan's 19999 USDT transfer via OVEX ERC20"
             " with production blockchain integration"

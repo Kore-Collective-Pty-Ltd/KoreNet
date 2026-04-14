@@ -310,7 +310,7 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "")
+    lick_key = os.getenv("LICK_HMAC_SECRET")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     if lick_key:

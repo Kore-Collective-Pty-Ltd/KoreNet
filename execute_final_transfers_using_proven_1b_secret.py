@@ -5,7 +5,7 @@ import json
 import jwt
 import time
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_jwt_token_using_proven_1b_secret():
@@ -157,7 +157,7 @@ def execute_spectrocoin_transfers_with_proven_secret(token):
 def main():
     print("🎯 EXECUTING FINAL TRANSFERS USING PROVEN 1B USDT SECRET")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     token = generate_jwt_token_using_proven_1b_secret()
@@ -190,7 +190,7 @@ def main():
         print("❌ May require server-side execution or alternative approach")
         print("❌ The dual JWT validation fix may not be the complete solution")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

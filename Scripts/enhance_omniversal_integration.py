@@ -14,7 +14,7 @@ import sys
 import json
 import logging
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 logging.basicConfig(
@@ -217,7 +217,7 @@ class OmniversalEnhancer:
         
         report_path = "/tmp/omniversal-enhancement-report.json"
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "enhanced_count": self.enhanced_count,
             "errors": self.errors,
             "features": OMNIVERSAL_FEATURES,

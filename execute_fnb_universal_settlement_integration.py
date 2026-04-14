@@ -484,7 +484,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
 
             headers = {
                 "Content-Type": "application/json",
-                "X-API-Key": os.getenv("KORENOW_API_KEY", ""),
+                "X-API-Key": os.getenv("KORENOW_API_KEY"),
                 "x-lick-ts": timestamp,
                 "x-lick-sig": signature if signature else "",
                 "x-sentinel-trace": transaction_data.get("uetr"),
@@ -601,8 +601,8 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
         try:
             token_data = {
                 "grant_type": "client_credentials",
-                "client_id": os.getenv("FNB_CLIENT_ID", ""),
-                "client_secret": os.getenv("FNB_CLIENT_SECRET", ""),
+                "client_id": os.getenv("FNB_CLIENT_ID"),
+                "client_secret": os.getenv("FNB_CLIENT_SECRET"),
                 "scope": "internal_transfer",
             }
 

@@ -48,11 +48,11 @@ class MuntahaValeBridge:
                 ),
                 "basic_auth_user": bridge_config.get(
                     "muntaha_basic_auth_user",
-                    os.getenv("MUNTAHA_BASIC_AUTH_USER", ""),
+                    os.getenv("MUNTAHA_BASIC_AUTH_USER"),
                 ),
                 "basic_auth_pass": bridge_config.get(
                     "muntaha_basic_auth_pass",
-                    os.getenv("MUNTAHA_BASIC_AUTH_PASS", ""),
+                    os.getenv("MUNTAHA_BASIC_AUTH_PASS"),
                 ),
             }
         )

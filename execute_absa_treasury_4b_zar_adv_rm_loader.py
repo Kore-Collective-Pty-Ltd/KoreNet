@@ -221,7 +221,7 @@ def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers"""
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
     
     message = (body_json + timestamp).encode("utf-8")
@@ -241,7 +241,7 @@ def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
 def generate_lick_signature(data: Dict) -> str:
     """Generate LICK signature for data"""
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(data, separators=(",", ":"))
     message = (body_json + timestamp).encode("utf-8")
     secret_bytes = lick_secret.encode("utf-8")

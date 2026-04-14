@@ -71,7 +71,7 @@ class CapitecReleaseWorkflow:
     def generate_lick_headers(self, payload_dict: Dict[str, Any]) -> tuple:
         """Generate LICK authentication headers"""
         try:
-            key = os.environ.get("LICK_HMAC_SECRET", "")
+            key = os.environ.get("LICK_HMAC_SECRET")
             if not key:
                 return None, None
 

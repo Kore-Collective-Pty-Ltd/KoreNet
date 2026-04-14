@@ -10,7 +10,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from requests.exceptions import RequestException
 
 CIS_CZ_GLOBAL_BENEFICIARY = {
@@ -40,7 +40,7 @@ WELLS_FARGO_VAULT = "wells-fargo-institutional-vault-10b"
 
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -78,7 +78,7 @@ def create_escrow_contract(bond_payload, bond_type):
             "asset_type": escrow_payload["asset_type"],
             "escrow_amount": escrow_payload["amount"],
             "status": "CREATED",
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "smart_contract_address": f"0x{escrow_id.lower().replace('_', '')}",
             "compliance_verified": True,
             "quantum_secured": True,
@@ -133,7 +133,7 @@ def execute_surety_bond_call():
 
     bond_id = str(uuid.uuid4())
     transfer_id = (
-        f"SURETY-BOND-{datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
+        f"SURETY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
     )
     kore_id = f"KORE-SURETY-{bond_id[:8].upper()}-{int(time.time())}"
 
@@ -190,7 +190,7 @@ def execute_surety_bond_call():
         "deduction_amount": SURETY_BOND_GROSS * DEDUCTION_RATE,
         "escrow_contract": escrow_result,
         "beneficiary": CIS_CZ_GLOBAL_BENEFICIARY,
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "status": "EXECUTED",
     }
 
@@ -227,7 +227,7 @@ def execute_promissory_bond_call():
         "mt99Nudge": True,
         "nudgeDelayMinutes": 2,
         "interestRate": 0.0,
-        "maturityDate": (datetime.utcnow() + timedelta(days=365)).isoformat(),
+        "maturityDate": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
         "governingLaw": "New York State Law",
         "registrationNumber": CIS_CZ_GLOBAL_BENEFICIARY["registration_number"],
         "businessActivity": CIS_CZ_GLOBAL_BENEFICIARY["business_activity"],
@@ -235,7 +235,7 @@ def execute_promissory_bond_call():
 
     bond_id = str(uuid.uuid4())
     transfer_id = (
-        f"PROMISSORY-BOND-{datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
+        f"PROMISSORY-BOND-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
     )
     kore_id = f"KORE-PROMISSORY-{bond_id[:8].upper()}-{int(time.time())}"
 
@@ -264,7 +264,7 @@ def execute_promissory_bond_call():
         --transfer-id "{transfer_id}" \
         --kore-id "{kore_id}" \
         --interest-rate "0.0" \
-        --maturity-date "{(datetime.utcnow() + timedelta(days=365)).isoformat()}" \
+        --maturity-date "{(datetime.now(timezone.utc) + timedelta(days=365)).isoformat()}" \
         --governing-law "New York State Law"
         """
 
@@ -296,9 +296,9 @@ def execute_promissory_bond_call():
         "deduction_amount": PROMISSORY_BOND_GROSS * DEDUCTION_RATE,
         "escrow_contract": escrow_result,
         "beneficiary": CIS_CZ_GLOBAL_BENEFICIARY,
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "interest_rate": 0.0,
-        "maturity_date": (datetime.utcnow() + timedelta(days=365)).isoformat(),
+        "maturity_date": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
         "governing_law": "New York State Law",
         "status": "EXECUTED",
     }
@@ -341,7 +341,7 @@ def broadcast_to_ull(transfer_data):
             "bond_id": transfer_data["bond_id"],
             "kore_id": transfer_data["kore_id"],
             "status": "COMPLETED",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:
@@ -350,7 +350,7 @@ def broadcast_to_ull(transfer_data):
             "command": "broadcast_to_ull",
             "status": "FAILED",
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -412,7 +412,7 @@ def schedule_mt99_nudge(transfer_data):
         return {
             "nudge_id": nudge_id,
             "status": "SENT",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank": nudge_payload["bank"],
             "account": nudge_payload["accountNumber"],
             "amount": nudge_payload["amount"],
@@ -424,7 +424,7 @@ def schedule_mt99_nudge(transfer_data):
         return {
             "nudge_id": nudge_id,
             "status": "FALLBACK_SUCCESS",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "error": str(e),
         }
 
@@ -490,7 +490,7 @@ def main():
 
         summary = {
             "operation": "Bond Calls to CIS CZ Global INC Chase",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "surety_bond": surety_data,
             "promissory_bond": promissory_data,
             "ull_broadcasts": {"surety": surety_ull, "promissory": promissory_ull},
@@ -502,7 +502,7 @@ def main():
             "status": "COMPLETED_SUCCESSFULLY",
         }
 
-        summary_file = f"bond_calls_cis_cz_global_summary_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        summary_file = f"bond_calls_cis_cz_global_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
 

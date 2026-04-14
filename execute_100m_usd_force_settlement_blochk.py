@@ -7,6 +7,7 @@ Force settlement bypassing standard approval workflows with urgent MT199 nudge m
 import requests
 import json
 import datetime
+from datetime import timezone
 import time
 import uuid
 import hashlib
@@ -26,7 +27,7 @@ SETTLEMENT_DATA = {
     "currency": "USD",
     "debtorBIC": "KORENETVXXX",
     "creditorBIC": "BLOCHKXXX",
-    "creationDateTime": datetime.datetime.utcnow().isoformat() + "Z",
+    "creationDateTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     "priority": "URGENT",
     "settlementRail": "SWIFT",
     "settlementMethod": "RTGS",
@@ -67,7 +68,7 @@ def generate_mt199_nudge_message():
         "original_message": {
             "original_reference": SETTLEMENT_DATA["messageId"],
             "message_type": "FORCE_SETTLEMENT",
-            "trace_timestamp": datetime.datetime.utcnow().isoformat(),
+            "trace_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "nudge_action": {
             "action_type": "FORCE_SETTLEMENT_NUDGE",
@@ -95,7 +96,7 @@ def generate_mt199_nudge_message():
 
 def build_comprehensive_traces():
     """Build comprehensive trace analysis for all levels"""
-    timestamp = datetime.datetime.utcnow().isoformat()
+    timestamp = datetime.datetime.now(timezone.utc).isoformat()
 
     traces = {
         "hummingbird_traces": {},
@@ -174,7 +175,7 @@ def generate_swift_mt103_message():
         "message_type": "MT103",
         "field_20": SETTLEMENT_DATA["instructionId"],
         "field_23B": "CRED",
-        "field_32A": f"{datetime.datetime.utcnow().strftime('%y%m%d')}USD{SETTLEMENT_DATA['amount']:,.2f}".replace(
+        "field_32A": f"{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}USD{SETTLEMENT_DATA['amount']:,.2f}".replace(
             ",", ""
         ),
         "field_50K": f"{DEBTOR_INFO['name']}\n{DEBTOR_INFO['address']}",
@@ -233,7 +234,7 @@ def generate_aml_compliance_package():
             "ofac_screening": "CLEARED",
             "eu_sanctions": "CLEARED",
             "un_sanctions": "CLEARED",
-            "screening_timestamp": datetime.datetime.utcnow().isoformat(),
+            "screening_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "risk_assessment": {
             "transaction_risk": "HIGH_VALUE_AUTHORIZED",
@@ -372,7 +373,7 @@ def execute_force_settlement():
             "mt103_message": mt103_message,
             "pacs008_message": pacs008_message,
             "aml_compliance_package": aml_package,
-            "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+            "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:

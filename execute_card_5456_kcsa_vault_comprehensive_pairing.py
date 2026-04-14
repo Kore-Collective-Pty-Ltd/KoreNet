@@ -10,7 +10,7 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -72,7 +72,7 @@ class Card5456KCSAVaultComprehensive:
             "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
             "Content-Type": "application/json",
             "X-LICK-Signature": signature,
-            "X-LICK-Timestamp": str(int(datetime.utcnow().timestamp())),
+            "X-LICK-Timestamp": str(int(datetime.now(timezone.utc).timestamp())),
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
             "Host": "api.korenet.cloud",
@@ -95,7 +95,7 @@ class Card5456KCSAVaultComprehensive:
                 "operation": operation,
                 "status": status,
                 "details": details,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -113,7 +113,7 @@ class Card5456KCSAVaultComprehensive:
             "dissolveBankPairings": True,
             "preserveCard": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -223,7 +223,7 @@ class Card5456KCSAVaultComprehensive:
                 "cardDetails": card_details,
                 "pairingType": "PRIMARY_FUNDING_SOURCE_UNLIMITED",
                 "authorization": "bryan-maiden",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             response = requests.post(
@@ -288,7 +288,7 @@ class Card5456KCSAVaultComprehensive:
             "initializeAllFeatures": True,
             "enableProductionMode": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -362,7 +362,7 @@ class Card5456KCSAVaultComprehensive:
             "autoApprove": True,
             "authorization": "bryan-maiden",
             "signers": ["bryan-maiden"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -434,7 +434,7 @@ class Card5456KCSAVaultComprehensive:
             "enableNetworkTokenization": True,
             "networkTokenProvider": "VISA",
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -499,7 +499,7 @@ class Card5456KCSAVaultComprehensive:
             "cardNumber": self.card_number,
             "cardLastFour": self.card_last_four,
             "operation": "VERIFY_CARD_VAULT_PAIRING",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -565,7 +565,7 @@ class Card5456KCSAVaultComprehensive:
 
         documentation = {
             "document_type": "CARD_KCSA_VAULT_PAIRING_COMPREHENSIVE",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "card_information": {
                 "card_number_masked": f"****{self.card_last_four}",
                 "cardholder_name": self.cardholder_name,
@@ -587,11 +587,11 @@ class Card5456KCSAVaultComprehensive:
             },
             "authorization": {
                 "authorized_by": "bryan-maiden",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
 
-        doc_filename = f"card_5456_kcsa_vault_pairing_documentation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        doc_filename = f"card_5456_kcsa_vault_pairing_documentation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)

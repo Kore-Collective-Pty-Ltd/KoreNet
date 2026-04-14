@@ -58,14 +58,14 @@ MANUAL_JWT_TOKEN = ""  # Set your JWT/Bearer token here
 # OPTION 2: Use environment variables (recommended for security)
 LICK_HMAC_KEY = (
     MANUAL_LICK_KEY
-    or os.getenv("KORE_LICK_HMAC_KEY", "")
-    or os.getenv("LICK_HMAC_SECRET", "")
+    or os.getenv("KORE_LICK_HMAC_KEY")
+    or os.getenv("LICK_HMAC_SECRET")
 )
 BEARER_TOKEN = (
     MANUAL_JWT_TOKEN
-    or os.getenv("JWT_BEARER", "")
-    or os.getenv("JWT_SECRET", "")
-    or os.getenv("KORENET_PROD_TOKEN", "")
+    or os.getenv("JWT_BEARER")
+    or os.getenv("JWT_SECRET")
+    or os.getenv("KORENET_PROD_TOKEN")
 )
 
 # API Configuration

@@ -58,7 +58,7 @@ def _session() -> requests.Session:
 
 
 def _headers() -> dict:
-    token = os.environ.get("JWT_BEARER", "")
+    token = os.environ.get("JWT_BEARER")
     return {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {token}",

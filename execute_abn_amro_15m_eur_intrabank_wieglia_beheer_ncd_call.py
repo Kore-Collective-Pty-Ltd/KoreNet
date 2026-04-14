@@ -67,7 +67,7 @@ JWT_SECRET_NAME = "JWT-SECRET-KEY"
 # Azure Service Principal (for production authentication)
 AZURE_CLIENT_ID = os.getenv("AZURE_CLIENT_ID", "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288")
 AZURE_TENANT_ID = os.getenv("AZURE_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
-AZURE_CLIENT_SECRET = os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_CLIENT_SECRET = os.getenv("AZURE_CLIENT_SECRET")
 
 
 # ================================================================================
