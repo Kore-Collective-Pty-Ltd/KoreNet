@@ -123,8 +123,8 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         IAuditTrail auditTrail,
         ILickSigner lickSigner)
     {
-        _httpClient = _httpClientFactory.CreateClient("AIMLOrchestrator");
         _httpClientFactory = httpClientFactory;
+        _httpClient = _httpClientFactory.CreateClient("AIMLOrchestrator");
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
@@ -299,7 +299,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)

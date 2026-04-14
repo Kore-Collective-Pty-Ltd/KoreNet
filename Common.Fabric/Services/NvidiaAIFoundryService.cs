@@ -26,11 +26,11 @@ namespace Common.Fabric.Services
 
     private readonly ILickSigner _lickSigner;
         public NvidiaAIFoundryService(
-            ILogger<NvidiaAIFoundryService> logger,
-            IAuditTrail auditTrail,
-            IHttpClientFactory httpClientFactory,
-            IKoreOmniOrchestrationClient? orchestrationClient = null,
-        ILickSigner lickSigner)
+        ILogger<NvidiaAIFoundryService> logger,
+        IAuditTrail auditTrail,
+        IHttpClientFactory httpClientFactory,
+        ILickSigner lickSigner,
+        IKoreOmniOrchestrationClient? orchestrationClient = null)
         {
         _lickSigner = lickSigner;
             _logger = logger;
