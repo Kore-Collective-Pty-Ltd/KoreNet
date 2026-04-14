@@ -91,8 +91,8 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("GodModeAutonomousOrchestrator");
         _httpClientFactory = httpClientFactory;
+        _httpClient = _httpClientFactory.CreateClient("GodModeAutonomousOrchestrator");
         _logger = logger;
         _messageBus = messageBus;
         _logger.LogInformation("[GodModeAutonomousOrchestrator] v{Version} MasterPrompt={MasterPromptRev} initialized — {Capabilities} capabilities, {Systems} systems monitored",
@@ -179,7 +179,7 @@ public class GodModeAutonomousOrchestrator : IGodModeAutonomousOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)

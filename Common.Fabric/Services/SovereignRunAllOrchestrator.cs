@@ -136,8 +136,8 @@ public class SovereignRunAllOrchestrator : ISovereignRunAllOrchestrator
         IAuditTrail auditTrail,
         ILickSigner lickSigner)
     {
-        _httpClient = _httpClientFactory.CreateClient("SovereignRunAllOrchestrator");
         _httpClientFactory = httpClientFactory;
+        _httpClient = _httpClientFactory.CreateClient("SovereignRunAllOrchestrator");
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;

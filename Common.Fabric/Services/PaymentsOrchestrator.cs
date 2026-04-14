@@ -52,8 +52,8 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("PaymentsOrchestrator");
         _httpClientFactory = httpClientFactory;
+        _httpClient = _httpClientFactory.CreateClient("PaymentsOrchestrator");
         _logger = logger;
         _logger.LogInformation("[PaymentsOrchestrator] v{Version} initialized — {TargetCount} broadcast targets", VERSION, BroadcastTargets.Length);
     }
@@ -177,7 +177,7 @@ public class PaymentsOrchestrator : IPaymentsOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
