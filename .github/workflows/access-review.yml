@@ -36,5 +36,19 @@ jobs:
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
 
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Convert kubeconfig for non-interactive auth
+        run: |
+          kubelogin convert-kubeconfig -l spn \
+            --client-id ${{ secrets.AZURE_CLIENT_ID }} \
+            --tenant-id ${{ secrets.AZURE_TENANT_ID }} \
+            --client-secret ${{ secrets.AZURE_CLIENT_SECRET }}
+
       - name: List Kubernetes RBAC users
         run: kubectl get clusterrolebinding -o yaml
