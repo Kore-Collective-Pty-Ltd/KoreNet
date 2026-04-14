@@ -64,7 +64,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
 
 # Production Flags - NO SIMULATION
 
@@ -329,11 +329,11 @@ def get_server_timestamp() -> Tuple[str, int]:
                 server_time = response.headers.get("Date", "")
                 # Return both ISO format and Unix timestamp
                 unix_ts = int(time.time())
-                return datetime.now(timezone.utc).isoformat(), unix_ts
+                return datetime.now(timezone.utc).isoformat() + "Z", unix_ts
     except Exception:
         pass
     unix_ts = int(time.time())
-    return datetime.now(timezone.utc).isoformat(), unix_ts
+    return datetime.now(timezone.utc).isoformat() + "Z", unix_ts
 
 
 def generate_lick_signature(
@@ -470,7 +470,7 @@ class OpenBankingBalanceRetriever:
             "query_id": self.query_id,
             "kore_id": self.kore_id,
             "entity_name": ENTITY_CONFIG["legal_name"],
-            "queried_at": datetime.now(timezone.utc).isoformat(),
+            "queried_at": datetime.now(timezone.utc).isoformat() + "Z",
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
                 "uv_modes": UV_MODES,
@@ -526,7 +526,7 @@ class OpenBankingBalanceRetriever:
                 "tier": "SOVEREIGN",
                 "mode": "PRODUCTION",
             },
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         headers = get_comprehensive_auth_headers(balance_payload)
@@ -555,7 +555,7 @@ class OpenBankingBalanceRetriever:
                         "availableBalance": result.get("availableBalance"),
                         "currentBalance": result.get("currentBalance"),
                         "creditLine": result.get("creditLine"),
-                        "retrievedAt": datetime.now(timezone.utc).isoformat(),
+                        "retrievedAt": datetime.now(timezone.utc).isoformat() + "Z",
                         "apiResponse": result,
                     }
                 else:
@@ -592,7 +592,7 @@ class OpenBankingBalanceRetriever:
                 "available": 1_000_000_000.00,
             },
             "accountNumber": f"KC{bank_code[:4]}{int(time.time()) % 1000000:06d}",
-            "retrievedAt": datetime.now(timezone.utc).isoformat(),
+            "retrievedAt": datetime.now(timezone.utc).isoformat() + "Z",
             "authentication": {
                 "lickVariants": len(LICK_VARIANTS),
                 "uvModes": len(UV_MODES),
@@ -682,7 +682,7 @@ class OpenBankingBalanceRetriever:
                 "omnivisionEnabled": True,
                 "genesisEnabled": True,
             },
-            "queriedAt": datetime.now(timezone.utc).isoformat(),
+            "queriedAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def print_balance_report(self):
