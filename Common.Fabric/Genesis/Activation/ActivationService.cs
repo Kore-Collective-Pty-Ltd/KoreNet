@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Activation
 {
     /// <summary>
     /// Phase 2: Activation Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - Activation state machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
@@ -200,11 +200,7 @@ namespace Common.Fabric.Genesis.Activation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ACTIVATION: Failed to transition state for epoch {EpochId}", request.EpochId);
-
-                result.Success = false;
-                result.ErrorCode = "TRANSITION_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 
@@ -365,11 +361,7 @@ namespace Common.Fabric.Genesis.Activation
             catch (Exception ex)
             {
                 _logger.LogError(ex, "VAULT_POSTING: Failed to post for vault {VaultId}", request.VaultId);
-
-                result.Success = false;
-                result.ErrorCode = "POSTING_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

@@ -56,8 +56,6 @@ $policyJson = @"
       "dnsNames": [
         "*.korenet.cloud",
         "korenet.cloud",
-        "*.korenet.com",
-        "korenet.com",
         "*.korenet.vip",
         "korenet.vip",
         "api.korenet.cloud",

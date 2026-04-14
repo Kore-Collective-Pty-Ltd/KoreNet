@@ -56,7 +56,7 @@ def get_existing_tags(service_name):
         return []
 
 
-def retag_image(service_name, source_tag, target_tag="77.7.7"):
+def retag_image(service_name, source_tag, target_tag="7.7.7"):
     """Retag an existing image to the target version"""
     try:
         source_image = f"korenetsacr.azurecr.io/{service_name}:{source_tag}"
@@ -209,7 +209,7 @@ def build_and_push_service(service_name):
         log_message(f"Starting build for {service_name}")
 
         dockerfile_path = get_dockerfile_path(service_name)
-        image_name = f"korenetsacr.azurecr.io/{service_name}:77.7.7"
+        image_name = f"korenetsacr.azurecr.io/{service_name}:7.7.7"
 
         if not os.path.exists(dockerfile_path):
             log_message(
@@ -278,13 +278,13 @@ def process_service(service_name):
 
         existing_tags = get_existing_tags(service_name)
 
-        if "77.7.7" in existing_tags:
-            log_message(f"Service {service_name} already has 77.7.7 tag, skipping")
+        if "7.7.7" in existing_tags:
+            log_message(f"Service {service_name} already has 7.7.7 tag, skipping")
             return {"service": service_name, "status": "already_exists"}
 
-        if "77.7.7" in existing_tags:
-            log_message(f"Found 77.7.7 tag for {service_name}, retagging to 77.7.7")
-            return retag_image(service_name, "77.7.7")
+        if "7.7.7" in existing_tags:
+            log_message(f"Found 7.7.7 tag for {service_name}, retagging to 7.7.7")
+            return retag_image(service_name, "7.7.7")
 
         timestamp_tags = [
             tag for tag in existing_tags if tag.isdigit() and len(tag) == 10
@@ -292,14 +292,14 @@ def process_service(service_name):
         if timestamp_tags:
             latest_timestamp = max(timestamp_tags)
             log_message(
-                f"Found timestamp tag {latest_timestamp} for {service_name}, retagging to 77.7.7"
+                f"Found timestamp tag {latest_timestamp} for {service_name}, retagging to 7.7.7"
             )
             return retag_image(service_name, latest_timestamp)
 
         if existing_tags:
             latest_tag = existing_tags[0]
             log_message(
-                f"Found tag {latest_tag} for {service_name}, retagging to 77.7.7"
+                f"Found tag {latest_tag} for {service_name}, retagging to 7.7.7"
             )
             return retag_image(service_name, latest_tag)
 

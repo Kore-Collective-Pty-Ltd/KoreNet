@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: bitcoin-node-data-eastus
+  name: bitcoin-node-data-australiaeast
   namespace: korenet-prod
 spec:
   accessModes:
@@ -14,27 +14,27 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: bitcoin-node-eastus
+  name: bitcoin-node-australiaeast
   namespace: korenet-prod
   labels:
-    app: bitcoin-node-eastus
-    region: eastus
+    app: bitcoin-node-australiaeast
+    region: australiaeast
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: bitcoin-node-eastus
+      app: bitcoin-node-australiaeast
   template:
     metadata:
       labels:
-        app: bitcoin-node-eastus
-        region: eastus
+        app: bitcoin-node-australiaeast
+        region: australiaeast
     spec:
       containers:
       - name: bitcoin-node
-        image: korenetsacr.azurecr.io/bitcoin:77.7.7
+        image: korenetsacr.azurecr.io/bitcoin:7.7.7
         args:
           - "-server=1"
           - "-rpcallowip=0.0.0.0/0"
@@ -101,15 +101,15 @@ spec:
       volumes:
       - name: bitcoin-data
         persistentVolumeClaim:
-          claimName: bitcoin-node-data-eastus
+          claimName: bitcoin-node-data-australiaeast
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: bitcoin-node-eastus
+  name: bitcoin-node-australiaeast
   namespace: korenet-prod
   labels:
-    app: bitcoin-node-eastus
+    app: bitcoin-node-australiaeast
 spec:
   type: ClusterIP
   ports:
@@ -122,4 +122,4 @@ spec:
     protocol: TCP
     name: p2p
   selector:
-    app: bitcoin-node-eastus
+    app: bitcoin-node-australiaeast

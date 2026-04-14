@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -10,7 +10,7 @@ using System.Security.Cryptography;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Escalation Service - Version 77.7.7
+    /// Escalation Service - Version 7.7.7
     /// Handles 6-tier escalation for Sentinel Live-Fire triggers.
     /// Part of the Omega Prompt Sentinel Live-Fire system.
     /// 
@@ -91,8 +91,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ESCALATION: Failed to escalate for {KoreId}", request.KoreId);
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

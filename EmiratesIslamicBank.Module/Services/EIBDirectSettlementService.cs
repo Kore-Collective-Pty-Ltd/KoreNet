@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -166,19 +166,7 @@ namespace EmiratesIslamicBank.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "EIB Direct Settlement: Failed for TxnId {TransactionId}", transactionId);
-
-                result.Success = false;
-                result.State = EIBSettlementState.Failed;
-                result.ErrorMessage = ex.Message;
-                result.ErrorCode = "EIB_EXECUTION_ERROR";
-
-                await _auditTrail.LogAsync("EIB.DirectSettlement.Failed", new
-                {
-                    TransactionId = transactionId,
-                    Error = ex.Message
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -714,7 +702,7 @@ namespace EmiratesIslamicBank.Module.Services
                 SwiftBic = "MEABORUXXX",
                 Currency = "AED",
                 IsActive = true,
-                UniversalSettlementEnabled = false, // Explicitly disabled
+                UniversalSettlementEnabled = true,
                 DirectSettlementEnabled = true,
                 ShariaCompliant = true,
                 Features = new EIBVaultFeatures

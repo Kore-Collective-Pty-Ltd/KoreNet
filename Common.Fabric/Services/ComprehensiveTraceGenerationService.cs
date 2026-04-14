@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
@@ -143,11 +143,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Hummingbird trace for {TransactionId}", request.TransactionId);
-                return new HummingbirdTraceResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -251,11 +247,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate SniffSniff trace for {TransactionId}", request.TransactionId);
-                return new SniffSniffTraceResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -368,11 +360,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Deep Ledger trace for {TransactionId}", request.TransactionId);
-                return new DeepLedgerTraceResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -500,11 +488,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate Deep Downstream trace for {TransactionId}", request.TransactionId);
-                return new DeepDownstreamTraceResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -558,11 +542,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate comprehensive trace pack for {TransactionId}", request.TransactionId);
-                return new ComprehensiveTracePackResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

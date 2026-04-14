@@ -3,6 +3,7 @@ using ALIE.Module.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +15,17 @@ builder.Services.AddGrpcReflection();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 builder.Services.AddSignalR()
     .AddMessagePackProtocol();
@@ -65,7 +76,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "ALIE",
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign",
     engine = "Autonomous Liquidity Intelligence Engine"
 }));
@@ -73,21 +84,21 @@ app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "ALIE",
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "ALIE",
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new
 {
     status = "omniversal",
     module = "ALIE",
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -101,7 +112,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new
     militaryGradeSecurity = true
 }));
 
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) =>
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) =>
 {
     var traceId = $"ALIE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
@@ -144,7 +155,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "ALIE",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         engine = "Autonomous Liquidity Intelligence Engine",
         capabilities = new

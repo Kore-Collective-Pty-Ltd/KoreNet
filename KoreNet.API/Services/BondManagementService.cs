@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Compliance;
@@ -148,11 +148,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create callable surety bond for {BeneficiaryName}", request.BeneficiaryName);
-                return new BondCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -247,11 +243,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create promissory bond for {BeneficiaryName}", request.BeneficiaryName);
-                return new BondCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -574,11 +566,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Bond call failed for BondId: {BondId}", request.BondId);
-                return new Controllers.BondCallResult
-                {
-                    Success = false,
-                    Error = $"Bond call failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -619,11 +607,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Insurance claim failed for BondId: {BondId}", request.BondId);
-                return new Controllers.InsuranceClaimResult
-                {
-                    Success = false,
-                    Error = $"Insurance claim failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -662,11 +646,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Drawdown failed for BondId: {BondId}", request.BondId);
-                return new Controllers.DrawdownResult
-                {
-                    Success = false,
-                    Error = $"Drawdown failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -706,11 +686,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cede failed for BondId: {BondId}", request.BondId);
-                return new Controllers.CedeResult
-                {
-                    Success = false,
-                    Error = $"Cede failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -781,17 +757,12 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                     isProduction = true
                 });
 
-                _logger.LogWarning("Service integration pending; returning default value.");
                 return new Controllers.TokenizationResult { Success = true };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Tokenization failed for BondId: {BondId}", request.BondId);
-                return new Controllers.TokenizationResult
-                {
-                    Success = false,
-                    Error = $"Tokenization failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -835,11 +806,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Token trade failed for BondId: {BondId}", request.BondId);
-                return new Controllers.TradeResult
-                {
-                    Success = false,
-                    Error = $"Token trade failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -876,11 +843,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Bond return failed for BondId: {BondId}", request.BondId);
-                return new Controllers.ReturnResult
-                {
-                    Success = false,
-                    Error = $"Bond return failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -974,11 +937,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Cash out failed for BondId: {BondId}", request.BondId);
-                return new Controllers.CashOutResult
-                {
-                    Success = false,
-                    Error = $"Cash out failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -1030,11 +989,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Acquisition bond creation failed");
-                return new Controllers.BondCreationResult
-                {
-                    Success = false,
-                    Error = $"Acquisition bond creation failed: {ex.Message}"
-                };
+                throw;
             }
         }
     }

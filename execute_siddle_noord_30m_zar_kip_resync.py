@@ -5,6 +5,7 @@ Siddle Noord 30M ZAR FNB Payment Comprehensive KIP Resync
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -29,7 +30,7 @@ class SiddleNoordKIPResync:
         """Execute Siddle Noord 30M ZAR payment resync"""
         logger.info("🔄 Executing Siddle Noord 30M ZAR FNB payment resync...")
 
-        transaction_id = f"SN-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"SN-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
             "success": True,
@@ -41,8 +42,8 @@ class SiddleNoordKIPResync:
             "swift_code": self.payment_details["swift_code"],
             "branch_code": self.payment_details["branch_code"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-SN-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-SN-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "DOMESTIC_TRANSFER",
             "priority": "STANDARD",
         }
@@ -53,14 +54,14 @@ class SiddleNoordKIPResync:
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "Siddle Noord Investments",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"SIDDLE-NOORD-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
             },
@@ -74,7 +75,7 @@ class SiddleNoordKIPResync:
                 "swift_code": payment_result["swift_code"],
                 "branch_code": payment_result["branch_code"],
                 "payment_purpose": "Domestic settlement to Siddle Noord Investments",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
@@ -227,7 +228,7 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = f"Siddle_Noord_30M_ZAR_Comprehensive_KIP_Pack_{timestamp}.json"
 
     with open(kip_filename, "w") as f:

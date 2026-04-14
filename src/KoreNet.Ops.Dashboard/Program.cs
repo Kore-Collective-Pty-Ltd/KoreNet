@@ -18,6 +18,14 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "Dashboard API for KoreNet Ops Superstack — KPIs, queue health, instruction listing, connector governance status."
     });
+
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        options.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
 });
 
 builder.Services.AddSingleton(_ =>

@@ -26,7 +26,7 @@ NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-09
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import hashlib
@@ -332,7 +332,7 @@ ALL_ACCOUNTS = STANDARD_BANK_ACCOUNTS + STANLIB_ACCOUNTS
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or fallback"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             return bytes.fromhex(key)

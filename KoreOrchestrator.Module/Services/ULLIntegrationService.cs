@@ -1,4 +1,4 @@
-using Fabric.Data.Protos.Omniversal;
+﻿using Fabric.Data.Protos.Omniversal;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -10,16 +10,16 @@ namespace KoreOrchestrator.Module.Services;
 
 public class ULLIntegrationService : IULLIntegrationService
 {
-    private readonly IConnectionFactory _rabbitMqFactory;
+    private readonly ServiceBusClient _serviceBusClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<ULLIntegrationService> _logger;
 
     public ULLIntegrationService(
-        IConnectionFactory rabbitMqFactory,
+        ServiceBusClient serviceBusClient,
         IConfiguration configuration,
         ILogger<ULLIntegrationService> logger)
     {
-        _rabbitMqFactory = rabbitMqFactory;
+        _serviceBusClient = serviceBusClient;
         _configuration = configuration;
         _logger = logger;
     }
@@ -41,15 +41,13 @@ public class ULLIntegrationService : IULLIntegrationService
                 ? request.TargetSystems.ToList() 
                 : new List<string> { "KORENETWORK", "KOREPULSE", "KOREGUARD", "KOREROUTER", "KORESETTLEMENT" };
 
-            using var connection = _rabbitMqFactory.CreateConnection();
-            using var channel = connection.CreateModel();
-
             foreach (var system in targetSystems)
             {
                 try
                 {
-                    var exchangeName = $"ull.{system.ToLower()}";
-                    channel.ExchangeDeclare(exchange: exchangeName, type: ExchangeType.Fanout, durable: true);
+                    var topicName = $"ull.{system.ToLower()}";
+                    var sender = _serviceBusClient.CreateSender(topicName);
+                    await using var senderDispose = sender;
 
                     var message = new
                     {
@@ -62,7 +60,7 @@ public class ULLIntegrationService : IULLIntegrationService
                     };
 
                     var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
-                    channel.BasicPublish(exchange: exchangeName, routingKey: "", basicProperties: null, body: body);
+                    await sender.SendMessageAsync(new ServiceBusMessage(body), ct);
 
                     response.SystemAcks[system] = "ACKNOWLEDGED";
                     _logger.LogDebug("Broadcast to {System} successful", system);
@@ -87,11 +85,7 @@ public class ULLIntegrationService : IULLIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ULL broadcast failed for KoreId: {KoreId}", request.KoreId);
-            return new ULLBroadcastResponse
-            {
-                CorrelationId = request.CorrelationId,
-                Success = false
-            };
+            throw;
         }
     }
 
@@ -156,25 +150,4 @@ public class ULLIntegrationService : IULLIntegrationService
         public long BlockNumber { get; set; }
         public DateTime Timestamp { get; set; }
     }
-}
-
-public interface IConnectionFactory
-{
-    IConnection CreateConnection();
-}
-
-public interface IConnection : IDisposable
-{
-    IModel CreateModel();
-}
-
-public interface IModel : IDisposable
-{
-    void ExchangeDeclare(string exchange, string type, bool durable);
-    void BasicPublish(string exchange, string routingKey, object? basicProperties, byte[] body);
-}
-
-public static class ExchangeType
-{
-    public const string Fanout = "fanout";
 }

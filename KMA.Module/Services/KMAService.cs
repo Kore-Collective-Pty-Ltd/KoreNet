@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// KMA (Kore Money Access) Service Implementation
     /// Universal Money Address System for KoreNet - Similar to UMA.me
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class KMAService : IKMAService
     {
@@ -29,7 +29,7 @@ namespace KMA.Module.Services
         private readonly ICryptoConversionService _cryptoConversion;
 
         private const string KMA_DOMAIN = "kma.korenet.cloud";
-        private const string KMA_VERSION = "77.7.7";
+        private const string KMA_VERSION = "7.7.7";
 
         // Supported currencies
         private static readonly List<string> SupportedFiatCurrencies = new()
@@ -120,12 +120,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to register KMA address for {Username}", request.Username);
-                return new KMAAddressRegistrationResult
-                {
-                    Success = false,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while registering the KMA address. Please try again later."
-                };
+                throw;
             }
         }
 
@@ -156,13 +151,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to resolve KMA address {KmaAddress}", request.KmaAddress);
-                return new KMAAddressResolutionResult
-                {
-                    Success = false,
-                    KmaAddress = request.KmaAddress,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while resolving the KMA address. Please try again later."
-                };
+                throw;
             }
         }
 
@@ -488,14 +477,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute KMA transfer {TransferId}", transferId);
-                return new KMATransferResult
-                {
-                    Success = false,
-                    TransferId = transferId,
-                    KoreId = koreId,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while processing the transfer. Please try again later."
-                };
+                throw;
             }
         }
 
@@ -568,17 +550,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to execute infinity pull from {InfinityAccountId}",
-                    request.InfinityAccountId);
-                return new InfinityPullResult
-                {
-                    Success = false,
-                    InfinityAccountId = request.InfinityAccountId,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while processing the infinity pull. Please try again later."
-                };
+                _logger.LogError(ex, "Failed to execute infinity pull from {InfinityAccountId}");
+                throw;
             }
         }
 
@@ -627,15 +600,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute treasury pull from {TreasuryId}", request.TreasuryId);
-                return new TreasuryPullResult
-                {
-                    Success = false,
-                    TreasuryId = request.TreasuryId,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while processing the treasury pull. Please try again later."
-                };
+                throw;
             }
         }
 
@@ -685,17 +650,8 @@ namespace KMA.Module.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to execute crypto conversion {From} to {To}",
-                    request.FromCurrency, request.ToCurrency);
-                return new CryptoConversionResult
-                {
-                    Success = false,
-                    FromCurrency = request.FromCurrency,
-                    ToCurrency = request.ToCurrency,
-                    FromAmount = request.Amount,
-                    TraceId = traceId,
-                    ErrorMessage = "An error occurred while processing the conversion. Please try again later."
-                };
+                _logger.LogError(ex, "Failed to execute crypto conversion {From} to {To}");
+                throw;
             }
         }
 

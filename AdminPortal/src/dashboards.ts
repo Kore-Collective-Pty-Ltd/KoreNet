@@ -75,5 +75,6 @@ export const dashboards: Dashboard[] = [
   { id: 'korecard', label: 'KoreCard', category: 'Finance', path: '/dash/korecard', url: 'https://korecard.korenet.cloud', icon: React.createElement(Smartphone, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['korepayx', 'payments', 'security', 'korerouter'] },
   
   { id: 'swift', label: 'SWIFT Network', category: 'Finance', path: '/dash/swift', url: 'https://swiftnet.korenet.cloud', icon: React.createElement(SwiftIcon, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['payments', 'settlement', 'treasury', 'korerouter'] },
+  { id: 'crossborder', label: 'Cross-Border', category: 'Finance', path: '/dash/crossborder', url: 'https://crossborder.korenet.cloud', icon: React.createElement(Globe, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['wise', 'swift', 'korerouter', 'koreexchange'] },
   { id: 'onekore', label: 'OneKore', category: 'Operations', path: '/dash/onekore', url: 'https://one.korenet.cloud', icon: React.createElement(OneIcon, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['korehq', 'orchestration', 'monitoring', 'korenow'] },
 ];

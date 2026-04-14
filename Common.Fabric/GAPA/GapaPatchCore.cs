@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -17,7 +17,7 @@ namespace Common.Fabric.GAPA
     /// GAPA Patch Core Module - Global Available Pending Attribution
     /// Provides core functions for governance, attribution, posting, correspondent acknowledgment,
     /// utilisation management, and final state enforcement for fund release operations.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IGapaPatchCore
     {
@@ -189,11 +189,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Governance patch failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "GOV_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -260,11 +256,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Attribution patch failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "ATTR_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -332,11 +324,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Posting patch failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "POST_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -413,11 +401,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Correspondent acknowledgment patch failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "CORR_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -478,11 +462,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Utilisation patch failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "UTIL_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -545,11 +525,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Final state enforcement failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                result.Success = false;
-                result.ErrorCode = "FINAL_PATCH_FAILED";
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -723,12 +699,7 @@ namespace Common.Fabric.GAPA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Full GAPA patch sequence failed for {GlobalOperationId}", inputs.GlobalOperationId);
-                fullResult.Success = false;
-                fullResult.ErrorCode = "FULL_PATCH_FAILED";
-                fullResult.ErrorMessage = ex.Message;
-                fullResult.BlockingReasons.Add($"Exception: {ex.Message}");
-                fullResult.CompletedAt = DateTime.UtcNow;
-                return fullResult;
+                throw;
             }
         }
 

@@ -2,8 +2,8 @@ apiVersion: v2
 name: settlement-authority
 description: Settlement Authority System - Deterministic Posting, Bank Ledger Exposure, Regulator Evidence, Auto-Escalation, Force Release, Withdrawal Choreography
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - settlement

@@ -10,7 +10,7 @@ KIP Report Packs and financial documentation.
 import os
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -204,7 +204,7 @@ class KIPReportGenerator:
         elements.append(Spacer(1, 12))
 
         header_data = [
-            ["Report Generated:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+            ["Report Generated:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Transaction ID:", transaction.transaction_id],
             ["UETR:", transaction.uetr or "N/A"],
             ["KoreID:", transaction.kore_id or "N/A"],
@@ -361,7 +361,7 @@ class KIPReportGenerator:
 
         elements.append(Spacer(1, 12))
         elements.append(Paragraph(
-            f"Compliance Certificate: CC-{datetime.utcnow().strftime('%Y%m%d')}-{hashlib.sha256(transaction.transaction_id.encode()).hexdigest()[:16].upper()}",
+            f"Compliance Certificate: CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{hashlib.sha256(transaction.transaction_id.encode()).hexdigest()[:16].upper()}",
             self.styles['KoreBody']
         ))
 
@@ -401,8 +401,8 @@ class KIPReportGenerator:
             ["Code Type", "Value"],
             ["Primary PID", f"PID-{hashlib.sha256(transaction.transaction_id.encode()).hexdigest()[:8].upper()}"],
             ["Secondary PID", f"PID2-{hashlib.sha256((transaction.transaction_id + 'SEC').encode()).hexdigest()[:8].upper()}"],
-            ["Settlement TX ID", f"KESF-{datetime.utcnow().strftime('%Y%m%d')}-{transaction.transaction_id[:12]}"],
-            ["Release ID", f"REL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"],
+            ["Settlement TX ID", f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{transaction.transaction_id[:12]}"],
+            ["Release ID", f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"],
         ]
         table = Table(release_codes, colWidths=[150, 320])
         table.setStyle(self._get_table_style())
@@ -475,7 +475,7 @@ Processing Path: Ingestion -> Merge -> Visibility Enforcement -> Anchoring -> UV
             ["Amount Transferred", f"{transaction.amount:,.2f} {transaction.currency}"],
             ["Sender", transaction.sender_name or transaction.sender_account_id or "N/A"],
             ["Receiver", transaction.receiver_name or transaction.receiver_account_id or "N/A"],
-            ["Value Date", transaction.settled_at.strftime("%Y-%m-%d") if transaction.settled_at else datetime.utcnow().strftime("%Y-%m-%d")],
+            ["Value Date", transaction.settled_at.strftime("%Y-%m-%d") if transaction.settled_at else datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ]
         table = Table(confirmation_data, colWidths=[150, 320])
         table.setStyle(self._get_table_style())
@@ -526,7 +526,7 @@ Processing Path: Ingestion -> Merge -> Visibility Enforcement -> Anchoring -> UV
         elements.append(Spacer(1, 8))
 
         verification_hash = hashlib.sha256(
-            f"{transaction.transaction_id}{transaction.amount}{transaction.currency}{datetime.utcnow().isoformat()}".encode()
+            f"{transaction.transaction_id}{transaction.amount}{transaction.currency}{datetime.now(timezone.utc).isoformat()}".encode()
         ).hexdigest()
 
         elements.append(Paragraph(
@@ -553,7 +553,7 @@ Processing Path: Ingestion -> Merge -> Visibility Enforcement -> Anchoring -> UV
             self.styles['KoreFooter']
         ))
         elements.append(Paragraph(
-            f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             self.styles['KoreFooter']
         ))
 
@@ -562,10 +562,10 @@ Processing Path: Ingestion -> Merge -> Visibility Enforcement -> Anchoring -> UV
     def _generate_mt103_content(self, transaction: TransactionData) -> str:
         """Generate MT103 message content."""
         mt103 = f"""
-{'{'}1:F01KORABORJAXXX0000000000{'}'}{'{'}2:O1031200{datetime.utcnow().strftime('%y%m%d')}KORABORJAXXX00000000001200{datetime.utcnow().strftime('%y%m%d')}N{'}'}{'{'}3:{'{'}108:{transaction.uetr or 'N/A'}{'}'}{'}'}{'{'}4:
+{'{'}1:F01KORABORJAXXX0000000000{'}'}{'{'}2:O1031200{datetime.now(timezone.utc).strftime('%y%m%d')}KORABORJAXXX00000000001200{datetime.now(timezone.utc).strftime('%y%m%d')}N{'}'}{'{'}3:{'{'}108:{transaction.uetr or 'N/A'}{'}'}{'}'}{'{'}4:
 :20:{transaction.trn or transaction.transaction_id[:16]}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{transaction.currency}{transaction.amount:.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{transaction.currency}{transaction.amount:.2f}
 :50K:/{transaction.sender_account_id or 'SENDER'}
 {transaction.sender_name or 'SENDER NAME'}
 :52A:{transaction.sender_bic or 'SENDERBIC'}
@@ -586,7 +586,7 @@ KOREID:{transaction.kore_id or 'N/A'}
         return f"""
 Message Type: pacs.008.001.08 (FI to FI Customer Credit Transfer)
 Message ID: {transaction.transaction_id}
-Creation DateTime: {datetime.utcnow().isoformat()}
+Creation DateTime: {datetime.now(timezone.utc).isoformat()}
 Number of Transactions: 1
 Settlement Method: CLRG
 Instructed Amount: {transaction.amount:,.2f} {transaction.currency}
@@ -635,7 +635,7 @@ def main():
         currency=args.currency,
         status="Completed",
         visibility_state="Spendable",
-        created_at=datetime.utcnow(),
+        created_at=datetime.now(timezone.utc),
         lick_signed=True,
         lick_level="Standard",
         ull_broadcasted=True

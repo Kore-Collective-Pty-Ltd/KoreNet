@@ -19,7 +19,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global Restriction Import Controller - Version 77.7.7
+    /// Global Restriction Import Controller - Version 7.7.7
     /// 
     /// Provides API endpoints for importing restrictions from ALL data sources globally.
     /// Supports importing from regulatory sources (SARB, OFAC, ECB, Fed) and bank datastores
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
 
         private static readonly string[] REGULATORY_SOURCES = new[]
         {
@@ -371,6 +371,15 @@ namespace KoreNet.API.Controllers
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -378,6 +387,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -385,6 +403,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -392,12 +419,30 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalRestrictionImport", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
@@ -405,17 +450,41 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalRestrictionImport", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "GlobalRestrictionImport", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 
     
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -424,7 +493,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "GlobalRestrictionImport",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

@@ -266,7 +266,7 @@ public record EscrowPreservationStatus
 public record TreasuryHubHealthResponse
 {
     public bool IsHealthy { get; init; }
-    public string Version { get; init; } = "77.7.7";
+    public string Version { get; init; } = "7.7.7";
     public string Status { get; init; } = string.Empty;
     public Dictionary<string, ServiceHealthStatus> ServiceStatuses { get; init; } = new();
     public Dictionary<string, double> PerformanceMetrics { get; init; } = new();

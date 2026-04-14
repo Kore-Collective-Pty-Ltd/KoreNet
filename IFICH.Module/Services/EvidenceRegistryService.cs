@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Evidence Registry Service - Version 77.7.7
+    /// IFICH Evidence Registry Service - Version 7.7.7
     /// 
     /// THE PUBLIC MEMORY OF FINANCIAL REALITY.
     /// 

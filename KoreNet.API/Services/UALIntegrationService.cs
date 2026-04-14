@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +11,7 @@ namespace KoreNet.API.Services
 {
     /// <summary>
     /// UAL Integration Service - Provides cross-module integration through the Universal Abstraction Layer
-    /// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+    /// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
     /// </summary>
     public interface IUALIntegrationService
     {
@@ -147,12 +147,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to execute integrated payment {IntegrationId}", integrationId);
-                return new UALIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -250,12 +245,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to execute integrated settlement {IntegrationId}", integrationId);
-                return new UALIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -327,12 +317,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to execute integrated escrow workflow {IntegrationId}", integrationId);
-                return new UALIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -366,12 +351,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to execute comprehensive compliance check {IntegrationId}", integrationId);
-                return new UALIntegrationResult
-                {
-                    Success = false,
-                    IntegrationId = integrationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -409,12 +389,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to orchestrate modules {OrchestrationId}", orchestrationId);
-                return new ModuleOrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -442,11 +417,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to get all modules health");
-                return new ModuleHealthResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -468,11 +439,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to get unified dashboard");
-                return new UnifiedDashboardResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -494,12 +461,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "UAL Integration: Failed to trace across modules for {TransactionId}", transactionId);
-                return new UnifiedTraceResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
     }

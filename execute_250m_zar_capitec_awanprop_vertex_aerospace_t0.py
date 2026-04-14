@@ -38,8 +38,8 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 VAULT_URL = os.getenv("VAULT_URL", "https://vault.korenet.cloud")
 
 _IS_PRODUCTION = (
-    os.getenv("ENVIRONMENT", "").lower() == "production"
-    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    os.getenv("ENVIRONMENT").lower() == "production"
+    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     or True
 )
 
@@ -110,7 +110,7 @@ def get_lick_key():
         return secret.value
     except Exception as e:
         logger.warning(f"Could not retrieve LICK key: {e}")
-        return os.getenv("JWT_SECRET", "")
+        return os.getenv("JWT_SECRET")
 
 
 def generate_lick_signature(payload_dict, timestamp, lick_key):
@@ -133,7 +133,7 @@ def get_auth_headers(lick_key=None, payload=None):
     headers = {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",
-        "X-KoreNet-Client": "t0-settlement/v77.7.7",
+        "X-KoreNet-Client": "t0-settlement/v7.7.7",
         "X-KoreNet-Operation": "T0_FLASH_SETTLEMENT",
         "x-lick-ts": timestamp,
         "x-lick-variant": "HMAC-SHA256",
@@ -160,7 +160,7 @@ def generate_uetr():
 
 def generate_pid():
     """Generate PID (Payment Identification) code"""
-    return f"PID-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    return f"PID-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
 
 def generate_transaction_reference():
@@ -831,7 +831,7 @@ def main():
     logger.info("AWAN PROP PTY LTD - CAPITEC BANK - 250M ZAR T+0 SETTLEMENT")
     logger.info("Reference: Vertex Aerospace investment")
     logger.info("=" * 80)
-    logger.info(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     logger.info(f"Source: INVESTEC-NOSTRO-MARJORIE-20B")
     logger.info(f"Destination: Capitec Bank Account 1054126852")
     logger.info("=" * 80)

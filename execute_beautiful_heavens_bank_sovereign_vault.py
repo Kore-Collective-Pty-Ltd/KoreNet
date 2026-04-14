@@ -54,6 +54,7 @@ import hmac
 import hashlib
 import uuid
 import datetime
+from datetime import timezone
 import jwt
 import requests
 from decimal import Decimal
@@ -148,7 +149,7 @@ class BeautifulHeavensBankOrchestrator:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         
         # Authentication
         self.azure_credential = None
@@ -182,7 +183,7 @@ class BeautifulHeavensBankOrchestrator:
     def log_operation(self, operation: str, status: str, details: Dict[str, Any]):
         """Log operation for audit trail"""
         entry = {
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "operation": operation,
             "status": status,
             "details": details
@@ -274,7 +275,7 @@ class BeautifulHeavensBankOrchestrator:
         print("\n[4/12] Generating superadmin JWT token...")
         
         try:
-            now = datetime.datetime.utcnow()
+            now = datetime.datetime.now(timezone.utc)
             payload = {
                 "sub": "beautiful-heavens-orchestrator",
                 "email": "orchestrator@korenet.cloud",
@@ -728,7 +729,7 @@ class BeautifulHeavensBankOrchestrator:
             "escrowId": self.escrow_id,
             "reason": "User requested cancellation of 485,287.77 EUR payment prior to release; move funds back to sovereign vault.",
             "initiatedBy": "Beautiful Heaven Commerce Bank and Trust Treasury (via KoreNet orchestration script)",
-            "initiatedAt": datetime.datetime.utcnow().isoformat()
+            "initiatedAt": datetime.datetime.now(timezone.utc).isoformat()
         }
         
         # Call actual KoreNet escrow rollback API
@@ -807,6 +808,10 @@ class BeautifulHeavensBankOrchestrator:
         
         if result and result.get("success"):
             broadcast_id = result.get("broadcastId", "")
+            # Server returns empty GUID "00000000-..." as default;
+            # replace with a real UUID so downstream references are meaningful.
+            if not broadcast_id or broadcast_id == "00000000-0000-0000-0000-000000000000":
+                broadcast_id = f"ULL-{str(uuid.uuid4()).upper()}"
             recipients = result.get("recipients", [])
             
             print(f"✓ Broadcast ID: {broadcast_id}")

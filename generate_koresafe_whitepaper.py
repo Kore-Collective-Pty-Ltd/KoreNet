@@ -221,7 +221,7 @@ def generate_koresafe_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -273,7 +273,7 @@ def generate_koresafe_whitepaper():
     ))
 
     story.append(Paragraph(
-        "Operating in production at version 77.7.7, KoreSafe manages 161+ wallets across "
+        "Operating in production at version 7.7.7, KoreSafe manages 161+ wallets across "
         "8 blockchain networks (KoreChain, Ethereum, Bitcoin, BSC, Tron, Polygon, Avalanche, "
         "Arbitrum), secures every vault-to-vault transfer with quantum-resistant signatures, "
         "and provides real-time decryption services for financial document processing. KoreSafe "
@@ -291,7 +291,7 @@ def generate_koresafe_whitepaper():
 
     figures_data = [
         ["Metric", "Value"],
-        ["Version", "77.7.7"],
+        ["Version", "7.7.7"],
         ["Managed Wallets", "161+ across 8 blockchain networks"],
         ["Encryption Algorithm", "CRYSTALS-Kyber (NIST PQC Standard)"],
         ["Signature Algorithm", "CRYSTALS-Dilithium (NIST PQC Standard)"],
@@ -389,7 +389,7 @@ def generate_koresafe_whitepaper():
         ["Parameter", "Value"],
         ["Namespace", "koresafe-wallets"],
         ["Replicas", "3 (high availability)"],
-        ["Image", "korenetsacr.azurecr.io/koresafe:77.7.7"],
+        ["Image", "korenetsacr.azurecr.io/koresafe:7.7.7"],
         ["CPU Request / Limit", "2 CPU / 8 CPU"],
         ["Memory Request / Limit", "4 Gi / 16 Gi"],
         ["Ports", "8080 (HTTP), 50051 (gRPC)"],

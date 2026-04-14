@@ -7,7 +7,7 @@ import time
 import subprocess
 import base64
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def fetch_jwt_secret_from_azure():
@@ -175,7 +175,7 @@ def test_api_endpoints(token):
 def main():
     print("🎯 EXECUTING TRANSFERS WITH PROGRAM.CS JWT LOGIC")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
 
     token = generate_jwt_token_with_program_cs_logic()
 

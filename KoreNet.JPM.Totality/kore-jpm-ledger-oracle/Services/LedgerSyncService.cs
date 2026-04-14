@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -70,13 +70,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to sync ledger {LedgerId}", ledgerId);
-                return new SyncResult
-                {
-                    LedgerId = ledgerId,
-                    Status = "FAILED",
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -96,7 +90,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                return JsonSerializer.Deserialize<SyncStatus>(data!) ?? new SyncStatus { LedgerId = ledgerId };
+                return JsonSerializer.Deserialize<SyncStatus>((string)data!) ?? new SyncStatus { LedgerId = ledgerId };
             }
             catch (Exception ex)
             {
@@ -136,7 +130,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 if (data.IsNullOrEmpty)
                     return new List<SyncEvent>(); // Production: empty list return
 
-                return JsonSerializer.Deserialize<List<SyncEvent>>(data!) ?? new List<SyncEvent>();
+                return JsonSerializer.Deserialize<List<SyncEvent>>((string)data!) ?? new List<SyncEvent>();
             }
             catch (Exception ex)
             {

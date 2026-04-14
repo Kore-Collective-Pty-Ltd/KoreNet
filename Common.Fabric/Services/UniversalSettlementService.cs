@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -140,12 +140,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate settlement {SettlementId}", request.SettlementId);
-                return new SettlementResult
-                {
-                    Success = false,
-                    SettlementId = request.SettlementId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -241,12 +236,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow funds for {EscrowId}", request.EscrowId);
-                return new SettlementEscrowReleaseResult
-                {
-                    Success = false,
-                    EscrowId = request.EscrowId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -329,11 +319,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute multi-party settlement");
-                return new MultiPartySettlementResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -369,12 +355,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to reconcile settlement {SettlementId}", settlementId);
-                return new UniversalSettlementReconciliationResult
-                {
-                    Success = false,
-                    SettlementId = settlementId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -427,11 +408,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast settlement to ULL");
-                return new ULLBroadcastResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -699,13 +676,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PRODUCTION: Failed to execute SWIFT transfer for UETR {UETR}", uetr);
-                return new SwiftTransferResult
-                {
-                    Success = false,
-                    Uetr = uetr,
-                    KoreId = koreId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
     }

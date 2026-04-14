@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.TreasuryForcedConvergence
 {
     /// <summary>
     /// SENTINEL EXECUTION AUTHORITY SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Upgrades Sentinel from observer to executor:
     /// - Subscribes to divergence events

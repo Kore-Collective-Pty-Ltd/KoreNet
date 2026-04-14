@@ -29,6 +29,14 @@ public class VaultManagementController : ControllerBase
         _apiKeyService = apiKeyService;
     }
 
+    /// <summary>
+    /// Get Secrets.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("secrets")]
     public async Task<IActionResult> GetSecrets()
     {
@@ -46,6 +54,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Secret.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("secrets")]
     public async Task<IActionResult> CreateSecret([FromBody] CreateSecretRequest request)
     {
@@ -68,6 +85,14 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get LICK Keys.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("lick-keys")]
     public async Task<IActionResult> GetLICKKeys()
     {
@@ -83,6 +108,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate LICK Key.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick-keys/generate")]
     public async Task<IActionResult> GenerateLICKKey([FromBody] GenerateLICKKeyRequest request)
     {
@@ -108,6 +142,16 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Rotate LICK Key.
+    /// </summary>
+    /// <param name="keyId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("lick-keys/{keyId}/rotate")]
     public async Task<IActionResult> RotateLICKKey(string keyId, [FromBody] RotateKeyRequest request)
     {
@@ -130,6 +174,14 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Api Keys.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("api-keys")]
     public async Task<IActionResult> GetApiKeys()
     {
@@ -145,6 +197,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Api Key.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("api-keys")]
     public async Task<IActionResult> CreateApiKey([FromBody] CreateApiKeyRequest request)
     {
@@ -163,6 +224,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("payments/approve")]
     public async Task<IActionResult> ApprovePayment([FromBody] PaymentApprovalRequest request)
     {
@@ -188,6 +258,16 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Audit Trail.
+    /// </summary>
+    /// <param name="fromDate">The date value.</param>
+    /// <param name="toDate">The date value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("audit-trail")]
     public async Task<IActionResult> GetAuditTrail([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
     {
@@ -208,6 +288,16 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Blockchain Anchor.
+    /// </summary>
+    /// <param name="fromDate">The date value.</param>
+    /// <param name="toDate">The date value.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("blockchain-anchor")]
     public async Task<IActionResult> CreateBlockchainAnchor([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
     {
@@ -236,6 +326,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Custom Role.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("rbac/roles")]
     public async Task<IActionResult> CreateCustomRole([FromBody] CreateRoleRequest request)
     {
@@ -261,6 +360,14 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Audit Logs.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("audit-logs")]
     public async Task<ActionResult<List<ActivityLogEntry>>> GetAuditLogs()
     {
@@ -276,6 +383,14 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Trigger Blockchain Anchor.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("anchor-blockchain")]
     public async Task<ActionResult> TriggerBlockchainAnchor()
     {
@@ -304,6 +419,15 @@ public class VaultManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Verify Blockchain Hash.
+    /// </summary>
+    /// <param name="hash">The hash parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("verify-blockchain/{hash}")]
     public async Task<ActionResult> VerifyBlockchainHash(string hash)
     {

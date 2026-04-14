@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Builder;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -14,7 +15,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -73,7 +84,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "QuantumHandshake",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "PRODUCTION",
     mode = "MILITARY_GRADE",
     encryption = "POST_QUANTUM_RESISTANT"
@@ -81,13 +92,13 @@ app.MapGet("/", () => new
 
 
 // Comprehensive omniversal health endpoints
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "QuantumHandshake", version = "77.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "QuantumHandshake", version = "77.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "QuantumHandshake", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "QuantumHandshake", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "QuantumHandshake", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "QuantumHandshake", version = "7.7.7" }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "QuantumHandshake", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -97,7 +108,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -139,7 +150,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "QuantumHandshake",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

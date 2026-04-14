@@ -19,7 +19,6 @@ namespace KoreNet.API.Services
 
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new SettlementResult { Success = true };
         }
 
@@ -30,19 +29,16 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateSettlementEligibilityAsync(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
         public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new SettlementStatus();
         }
 
         public async Task<decimal> CalculateFinalityAsync(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
     }

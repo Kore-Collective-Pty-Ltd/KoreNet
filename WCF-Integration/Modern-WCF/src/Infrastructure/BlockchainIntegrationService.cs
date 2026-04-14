@@ -68,11 +68,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing blockchain transfer");
-            return new BlockchainResponse
-            {
-                Success = false,
-                Status = $"Error: {ex.Message}"
-            };
+            throw;
         }
     }
     
@@ -83,9 +79,12 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             _logger.LogInformation("Executing Bitcoin transfer: {Amount} BTC to {To}",
                 request.Amount, request.ToAddress);
             
-            var rpcUrl = _configuration["Bitcoin:RpcUrl"] ?? "http://bitcoin-node:8332";
-            var rpcUser = _configuration["Bitcoin:RpcUser"] ?? "bryanadmin";
-            var rpcPassword = _configuration["Bitcoin:RpcPassword"] ?? "S!exy123!@#";
+            var rpcUrl = _configuration["Bitcoin:RpcUrl"]
+                ?? throw new InvalidOperationException("Bitcoin:RpcUrl is not configured. Cannot execute Bitcoin transfer without a real node endpoint.");
+            var rpcUser = _configuration["Bitcoin:RpcUser"]
+                ?? throw new InvalidOperationException("Bitcoin:RpcUser is not configured. Cannot execute Bitcoin transfer without credentials.");
+            var rpcPassword = _configuration["Bitcoin:RpcPassword"]
+                ?? throw new InvalidOperationException("Bitcoin:RpcPassword is not configured. Cannot execute Bitcoin transfer without credentials.");
             
             var client = _httpClientFactory.CreateClient();
             client.BaseAddress = new Uri(rpcUrl);
@@ -112,37 +111,23 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             var response = await client.PostAsJsonAsync("", rpcRequest);
             var result = await response.Content.ReadAsStringAsync();
             
-            if (response.IsSuccessStatusCode)
+            response.EnsureSuccessStatusCode();
+            return new BlockchainResponse
             {
-                return new BlockchainResponse
+                Success = true,
+                TransactionHash = result,
+                Status = "Confirmed",
+                Details = new Dictionary<string, string>
                 {
-                    Success = true,
-                    TransactionHash = result,
-                    Status = "Confirmed",
-                    Details = new Dictionary<string, string>
-                    {
-                        ["chain"] = "BTC",
-                        ["amount"] = request.Amount.ToString()
-                    }
-                };
-            }
-            else
-            {
-                return new BlockchainResponse
-                {
-                    Success = false,
-                    Status = $"RPC Error: {result}"
-                };
-            }
+                    ["chain"] = "BTC",
+                    ["amount"] = request.Amount.ToString()
+                }
+            };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in Bitcoin transfer");
-            return new BlockchainResponse
-            {
-                Success = false,
-                Status = $"Error: {ex.Message}"
-            };
+            throw;
         }
     }
     
@@ -192,37 +177,23 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             var response = await client.PostAsJsonAsync(rpcUrl, rpcRequest);
             var result = await response.Content.ReadAsStringAsync();
             
-            if (response.IsSuccessStatusCode)
+            response.EnsureSuccessStatusCode();
+            return new BlockchainResponse
             {
-                return new BlockchainResponse
+                Success = true,
+                TransactionHash = result,
+                Status = "Pending",
+                Details = new Dictionary<string, string>
                 {
-                    Success = true,
-                    TransactionHash = result,
-                    Status = "Pending",
-                    Details = new Dictionary<string, string>
-                    {
-                        ["chain"] = "ETH",
-                        ["amount"] = request.Amount.ToString()
-                    }
-                };
-            }
-            else
-            {
-                return new BlockchainResponse
-                {
-                    Success = false,
-                    Status = $"RPC Error: {result}"
-                };
-            }
+                    ["chain"] = "ETH",
+                    ["amount"] = request.Amount.ToString()
+                }
+            };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in Ethereum transfer");
-            return new BlockchainResponse
-            {
-                Success = false,
-                Status = $"Error: {ex.Message}"
-            };
+            throw;
         }
     }
     
@@ -263,55 +234,37 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             var response = await client.PostAsJsonAsync($"{tronApiUrl}/wallet/createtransaction", transferRequest);
             var result = await response.Content.ReadAsStringAsync();
             
-            if (response.IsSuccessStatusCode)
+            response.EnsureSuccessStatusCode();
+            return new BlockchainResponse
             {
-                return new BlockchainResponse
+                Success = true,
+                TransactionHash = result,
+                Status = "Pending",
+                Details = new Dictionary<string, string>
                 {
-                    Success = true,
-                    TransactionHash = result,
-                    Status = "Pending",
-                    Details = new Dictionary<string, string>
-                    {
-                        ["chain"] = "TRC20",
-                        ["amount"] = request.Amount.ToString()
-                    }
-                };
-            }
-            else
-            {
-                return new BlockchainResponse
-                {
-                    Success = false,
-                    Status = $"Tron API Error: {result}"
-                };
-            }
+                    ["chain"] = "TRC20",
+                    ["amount"] = request.Amount.ToString()
+                }
+            };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in TRC20 transfer");
-            return new BlockchainResponse
-            {
-                Success = false,
-                Status = $"Error: {ex.Message}"
-            };
+            throw;
         }
     }
     
     public async Task<BlockchainResponse> QueryBalanceAsync(string chain, string address)
     {
         _logger.LogInformation("Querying balance for {Address} on {Chain}", address, chain);
-        
-        return new BlockchainResponse
-        {
-            Success = true,
-            Status = "Success",
-            Details = new Dictionary<string, string>
-            {
-                ["balance"] = "0.5",
-                ["chain"] = chain,
-                ["address"] = address
-            }
-        };
+
+        var blockchainApiUrl = _configuration["Blockchain:ApiUrl"] ?? Environment.GetEnvironmentVariable("BLOCKCHAIN_API_ENDPOINT")
+            ?? throw new InvalidOperationException("BLOCKCHAIN_API_ENDPOINT is not configured. Cannot query balance without a real data source.");
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.GetAsync($"{blockchainApiUrl}/api/balance/{chain}/{address}");
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<BlockchainResponse>();
+        return result ?? throw new InvalidOperationException("QueryBalanceAsync returned null response");
     }
     
     public async Task<BlockchainResponse> BridgeTransferAsync(
@@ -329,8 +282,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
         
         if (string.IsNullOrEmpty(bridgeApiUrl) || string.IsNullOrEmpty(bridgeApiKey))
         {
-            _logger.LogWarning("Service integration pending; returning default value.");
-            return new BlockchainResponse { Success = true };
+            throw new InvalidOperationException("Bridge:ApiUrl and Bridge:ApiKey are required for bridge transfers. Cannot bridge without a real bridge endpoint.");
         }
         
         try
@@ -350,34 +302,24 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             var response = await client.PostAsJsonAsync($"{bridgeApiUrl}/api/bridge/transfer", bridgeRequest);
             var result = await response.Content.ReadAsStringAsync();
             
-            if (response.IsSuccessStatusCode)
+            response.EnsureSuccessStatusCode();
+            _logger.LogWarning("PRODUCTION BRIDGE TRANSFER INITIATED: {FromChain} -> {ToChain}, Amount: {Amount}", 
+                fromChain, toChain, amount);
+            
+            return new BlockchainResponse
             {
-                _logger.LogWarning("PRODUCTION BRIDGE TRANSFER INITIATED: {FromChain} -> {ToChain}, Amount: {Amount}", 
-                    fromChain, toChain, amount);
-                
-                return new BlockchainResponse
+                Success = true,
+                TransactionHash = result,
+                Status = "Processing",
+                Details = new Dictionary<string, string>
                 {
-                    Success = true,
-                    TransactionHash = result,
-                    Status = "Processing",
-                    Details = new Dictionary<string, string>
-                    {
-                        ["fromChain"] = fromChain,
-                        ["toChain"] = toChain,
-                        ["amount"] = amount.ToString(),
-                        ["bridgeProtocol"] = "KoreBridge2.0",
-                        ["isProduction"] = "true"
-                    }
-                };
-            }
-            else
-            {
-                return new BlockchainResponse
-                {
-                    Success = false,
-                    Status = $"Bridge API Error: {result}"
-                };
-            }
+                    ["fromChain"] = fromChain,
+                    ["toChain"] = toChain,
+                    ["amount"] = amount.ToString(),
+                    ["bridgeProtocol"] = "KoreBridge2.0",
+                    ["isProduction"] = "true"
+                }
+            };
         }
         catch (Exception ex)
         {

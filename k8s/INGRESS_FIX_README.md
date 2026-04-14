@@ -2,7 +2,7 @@
 
 ## Issue Summary
 - **503 Service Unavailable** - nginx cannot reach backend
-- **SSL Certificate Revoked** - certificate needs regeneration
+- **SSL Certificate** - migrated to Azure Key Vault Premium wildcard certificate (wildcardcloudcert)
 - **Service Port Mismatch** - service was targeting wrong container port
 
 ## Fixes Applied
@@ -13,14 +13,16 @@
 
 ### 2. Ingress Configuration  
 - **Consolidated configuration**: Single, authoritative ingress resource
-- **SSL certificate regeneration**: Uses cert-manager with Let's Encrypt
+- **SSL certificate**: Uses Azure Key Vault Premium wildcard certificate (wildcardcloudcert for *.korenet.cloud)
 - **Proper nginx annotations**: Timeouts, CORS, rate limiting, health checks
 - **Backend protocol**: Set to HTTP (matches deployment)
 
 ### 3. Certificate Management
-- **ClusterIssuer**: Let's Encrypt production issuer configured
-- **Auto-renewal**: cert-manager will handle certificate lifecycle
-- **New certificate secret**: `api-korenet-cloud-tls` (old revoked cert abandoned)
+- **Wildcard Certificate**: Azure Key Vault Premium certificate `wildcardcloudcert` for *.korenet.cloud
+- **VIP Certificate**: Azure Key Vault Premium certificate `wildcardvipcert` for *.korenet.vip
+- **Auto-renewal**: Managed by Azure Key Vault
+- **TLS secret**: `wildcardcloudcert` (synced from Azure Key Vault via CSI driver)
+- **Note**: `*.korenet.cloud` domains (database-service) still use cert-manager with `database-service-tls`
 
 ## Deployment Steps
 
@@ -58,9 +60,10 @@ kubectl describe clusterissuer letsencrypt-prod
 kubectl delete ingress korenet-api -n korenet --ignore-not-found=true
 kubectl delete ingress korenet-korenet-api -n korenet --ignore-not-found=true
 
-# Delete old/revoked certificate secret (optional)
+# Delete old certificate secrets (optional)
 kubectl delete secret korenet-api-tls -n korenet --ignore-not-found=true
-kubectl delete secret wildcardcloudcert-nfw7x -n korenet --ignore-not-found=true
+kubectl delete secret api-korenet-cloud-tls -n korenet --ignore-not-found=true
+# NOTE: database-service-tls is still used for *.korenet.cloud domains — do NOT delete
 ```
 
 ### Step 4: Apply Fixed Configuration
@@ -78,8 +81,8 @@ kubectl get ingress korenet-api -n korenet
 # Watch certificate creation
 kubectl get certificate -n korenet -w
 
-# Check certificate details
-kubectl describe certificate api-korenet-cloud-tls -n korenet
+# Check certificate secret exists
+kubectl get secret wildcardcloudcert -n korenet
 
 # Check certificate request
 kubectl get certificaterequest -n korenet
@@ -123,7 +126,7 @@ curl -v --cacert /etc/ssl/certs/ca-certificates.crt https://api.korenet.cloud/he
 - [ ] ClusterIssuer `letsencrypt-prod` is ready
 - [ ] Service `korenet-api` exists and targets port 8080
 - [ ] Ingress `korenet-api` exists with correct annotations
-- [ ] Certificate `api-korenet-cloud-tls` is ready and valid
+- [ ] Certificate secret `wildcardcloudcert` exists and is valid
 - [ ] HTTPS endpoint returns 200 OK (not 503)
 - [ ] SSL certificate is valid and trusted
 - [ ] Health endpoints accessible at /health/ready and /health/live
@@ -173,8 +176,8 @@ kubectl get svc -n ingress-nginx ingress-nginx-controller
 
 After successful deployment:
 - ✅ `https://api.korenet.cloud` returns valid response (not 503)
-- ✅ SSL certificate is trusted and valid from Let's Encrypt
-- ✅ Certificate auto-renews before expiration
+- ✅ SSL certificate is trusted and valid (Azure Key Vault Premium wildcard)
+- ✅ Certificate auto-renews via Azure Key Vault
 - ✅ All API endpoints accessible
 - ✅ Swagger UI available at https://api.korenet.cloud/docs
 
@@ -191,10 +194,10 @@ kubectl delete -f k8s/korenet-api-fixed-ingress.yaml
 
 ## Notes
 
-- **Certificate Generation Time**: Let's Encrypt certificates take 1-2 minutes to generate
-- **Rate Limits**: Let's Encrypt has rate limits (50 certs/week per domain)
-- **DNS Propagation**: Ensure DNS is properly configured before cert generation
-- **Staging First**: Test with `letsencrypt-staging` if making multiple attempts
+- **Certificate Source**: Azure Key Vault Premium wildcard certificate (wildcardcloudcert)
+- **TLS PFX Password**: Empty string when extracting from Azure Key Vault
+- **DNS Propagation**: Ensure DNS is properly configured
+- **CSI Driver**: Certificates synced to K8s secrets via Azure Key Vault CSI driver
 
 ## Contact
 

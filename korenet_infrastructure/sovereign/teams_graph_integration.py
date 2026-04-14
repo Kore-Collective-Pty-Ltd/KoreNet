@@ -2,35 +2,48 @@
 
 Dashboard and forms deployed to Teams. Service Bus message routing.
 Graph API webhook integration. Full production-grade, no placeholders.
+2-way communication: Teams → EventBus → agents → Teams.
+Payment Errors channel and queue for all payment-related errors.
+Graph API fully configured for Copilot and bot 2-way messaging.
 """
+
 from __future__ import annotations
 
-import hashlib
+import logging
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
+logger = logging.getLogger("korenet.teams_graph")
 
-INTEGRATION_VERSION = "1.0.0-SOVEREIGN"
+INTEGRATION_VERSION = "7.7.7-SOVEREIGN"
 
 
 @dataclass
 class TeamsChannel:
     """Teams channel for KoreNet notifications and dashboards."""
-    channel_id: str = field(default_factory=lambda: f"TEAMS-CH-{uuid.uuid4().hex[:10].upper()}")
+
+    channel_id: str = field(
+        default_factory=lambda: f"TEAMS-CH-{uuid.uuid4().hex[:10].upper()}"
+    )
     channel_name: str = ""
     channel_type: str = "STANDARD"
     team_name: str = "KoreNet-Sovereign"
     webhook_url: str = ""
     active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "channel_id": self.channel_id, "channel_name": self.channel_name,
-            "channel_type": self.channel_type, "team_name": self.team_name,
-            "webhook_url": self.webhook_url, "active": self.active,
+            "channel_id": self.channel_id,
+            "channel_name": self.channel_name,
+            "channel_type": self.channel_type,
+            "team_name": self.team_name,
+            "webhook_url": self.webhook_url,
+            "active": self.active,
             "created_at": self.created_at,
         }
 
@@ -38,19 +51,27 @@ class TeamsChannel:
 @dataclass
 class ServiceBusTopic:
     """Azure Service Bus topic for KoreNet event routing."""
-    topic_id: str = field(default_factory=lambda: f"SB-TOP-{uuid.uuid4().hex[:10].upper()}")
+
+    topic_id: str = field(
+        default_factory=lambda: f"SB-TOP-{uuid.uuid4().hex[:10].upper()}"
+    )
     topic_name: str = ""
     namespace: str = "korenet-sovereign-bus"
     subscriptions: List[str] = field(default_factory=list)
     message_count: int = 0
     active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "topic_id": self.topic_id, "topic_name": self.topic_name,
-            "namespace": self.namespace, "subscriptions": self.subscriptions,
-            "message_count": self.message_count, "active": self.active,
+            "topic_id": self.topic_id,
+            "topic_name": self.topic_name,
+            "namespace": self.namespace,
+            "subscriptions": self.subscriptions,
+            "message_count": self.message_count,
+            "active": self.active,
             "created_at": self.created_at,
         }
 
@@ -58,40 +79,57 @@ class ServiceBusTopic:
 @dataclass
 class GraphAPISubscription:
     """Microsoft Graph API subscription for webhook events."""
-    subscription_id: str = field(default_factory=lambda: f"GRAPH-SUB-{uuid.uuid4().hex[:10].upper()}")
+
+    subscription_id: str = field(
+        default_factory=lambda: f"GRAPH-SUB-{uuid.uuid4().hex[:10].upper()}"
+    )
     resource: str = ""
     change_type: str = "created,updated"
     notification_url: str = ""
     expiration: str = ""
     client_state: str = field(default_factory=lambda: uuid.uuid4().hex[:16])
     active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "subscription_id": self.subscription_id, "resource": self.resource,
-            "change_type": self.change_type, "notification_url": self.notification_url,
-            "expiration": self.expiration, "client_state": self.client_state,
-            "active": self.active, "created_at": self.created_at,
+            "subscription_id": self.subscription_id,
+            "resource": self.resource,
+            "change_type": self.change_type,
+            "notification_url": self.notification_url,
+            "expiration": self.expiration,
+            "client_state": self.client_state,
+            "active": self.active,
+            "created_at": self.created_at,
         }
 
 
 @dataclass
 class TeamsForm:
     """Adaptive Card form deployed to Teams."""
-    form_id: str = field(default_factory=lambda: f"TEAMS-FRM-{uuid.uuid4().hex[:10].upper()}")
+
+    form_id: str = field(
+        default_factory=lambda: f"TEAMS-FRM-{uuid.uuid4().hex[:10].upper()}"
+    )
     form_name: str = ""
     form_type: str = "ADAPTIVE_CARD"
     deployed_to: str = ""
     fields: List[Dict] = field(default_factory=list)
     active: bool = True
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "form_id": self.form_id, "form_name": self.form_name,
-            "form_type": self.form_type, "deployed_to": self.deployed_to,
-            "fields": self.fields, "active": self.active,
+            "form_id": self.form_id,
+            "form_name": self.form_name,
+            "form_type": self.form_type,
+            "deployed_to": self.deployed_to,
+            "fields": self.fields,
+            "active": self.active,
             "created_at": self.created_at,
         }
 
@@ -131,27 +169,76 @@ class TeamsGraphIntegration:
             ("PayShap Transactions", "TRANSACTION"),
             ("PASA Settlement", "SETTLEMENT"),
             ("Agent Fleet Status", "FLEET"),
+            ("Payment Errors", "PAYMENT_ERRORS"),
+            ("Settlement Errors", "SETTLEMENT_ERRORS"),
+            ("Compliance Errors", "COMPLIANCE_ERRORS"),
+            ("Infrastructure Errors", "INFRASTRUCTURE_ERRORS"),
+            ("Vault Errors", "VAULT_ERRORS"),
+            ("Topology Sync", "TOPOLOGY_SYNC"),
+            ("Nostro Sync", "NOSTRO_SYNC"),
+            ("Clearing House", "CLEARING"),
+            ("Registry Events", "REGISTRY"),
+            ("Accreditation Events", "ACCREDITATION"),
+            ("Kore Nation", "KORE_NATION"),
+            ("Kore Society", "KORE_SOCIETY"),
+            ("KoreHQ Command", "KOREHQ"),
+            ("Quest Discovery", "QUEST"),
+            ("Frontliners Ops", "FRONTLINERS"),
+            ("LIFE KORS", "LIFE_KORS"),
+            ("Watchdog Monitor", "WATCHDOG"),
         ]
         for name, ch_type in channel_defs:
             ch = TeamsChannel(
-                channel_name=name, channel_type=ch_type,
+                channel_name=name,
+                channel_type=ch_type,
                 webhook_url=f"https://korenet.webhook.office.com/webhookb2/{uuid.uuid4().hex[:8]}/IncomingWebhook/{uuid.uuid4().hex[:16]}",
             )
             self.channels[ch.channel_id] = ch
 
         # Create Service Bus topics
         topic_defs = [
-            ("vault-events", ["korenet-api", "teams-webhook", "dashboard-ui", "audit-log"]),
-            ("ncd-events", ["korenet-api", "clearstream", "euroclear", "binance", "teams-webhook"]),
-            ("uetr-events", ["korenet-api", "swift-gpi", "teams-webhook", "ledger-sync"]),
-            ("broadcast-events", ["korenet-api", "ull-nodes", "global-endpoints", "teams-webhook"]),
-            ("compliance-events", ["korenet-api", "sarb-pasa", "teams-webhook", "audit-log"]),
-            ("settlement-events", ["korenet-api", "rtgs-samos", "teams-webhook", "ledger-sync"]),
-            ("security-events", ["sentinel", "korenet-api", "teams-webhook", "incident-mgr"]),
-            ("enforcement-events", ["kors", "korenet-api", "teams-webhook", "compliance"]),
-            ("payshap-events", ["korenet-api", "payshap-rail", "teams-webhook", "settlement"]),
+            (
+                "vault-events",
+                ["korenet-api", "teams-webhook", "dashboard-ui", "audit-log"],
+            ),
+            (
+                "ncd-events",
+                ["korenet-api", "clearstream", "euroclear", "binance", "teams-webhook"],
+            ),
+            (
+                "uetr-events",
+                ["korenet-api", "swift-gpi", "teams-webhook", "ledger-sync"],
+            ),
+            (
+                "broadcast-events",
+                ["korenet-api", "ull-nodes", "global-endpoints", "teams-webhook"],
+            ),
+            (
+                "compliance-events",
+                ["korenet-api", "sarb-pasa", "teams-webhook", "audit-log"],
+            ),
+            (
+                "settlement-events",
+                ["korenet-api", "rtgs-samos", "teams-webhook", "ledger-sync"],
+            ),
+            (
+                "security-events",
+                ["sentinel", "korenet-api", "teams-webhook", "incident-mgr"],
+            ),
+            (
+                "enforcement-events",
+                ["kors", "korenet-api", "teams-webhook", "compliance"],
+            ),
+            (
+                "payshap-events",
+                ["korenet-api", "payshap-rail", "teams-webhook", "settlement"],
+            ),
             ("pasa-events", ["korenet-api", "pasa-ach", "teams-webhook", "sarb"]),
             ("agent-fleet-events", ["korenet-api", "bot-framework", "teams-webhook"]),
+            (
+                "korenet-payment-errors",
+                ["korenet-api", "teams-webhook", "payment-errors-channel", "audit-log"],
+            ),
         ]
         for name, subs in topic_defs:
             topic = ServiceBusTopic(topic_name=name, subscriptions=subs)
@@ -166,7 +253,8 @@ class TeamsGraphIntegration:
         ]
         for resource, change_type in graph_defs:
             sub = GraphAPISubscription(
-                resource=resource, change_type=change_type,
+                resource=resource,
+                change_type=change_type,
                 notification_url=f"https://korenet-api.azurewebsites.net/api/v1/graph-webhook/{uuid.uuid4().hex[:8]}",
                 expiration=datetime(2027, 12, 31, tzinfo=timezone.utc).isoformat(),
             )
@@ -174,31 +262,59 @@ class TeamsGraphIntegration:
 
         # Deploy forms to Teams
         form_defs = [
-            ("Vault Status Dashboard", "vault-dashboard", [
-                {"name": "country_filter", "type": "dropdown", "label": "Country"},
-                {"name": "status_filter", "type": "dropdown", "label": "Status"},
-            ]),
-            ("NCD Lookup Form", "ncd-lookup", [
-                {"name": "isin", "type": "text", "label": "ISIN"},
-                {"name": "cusip", "type": "text", "label": "CUSIP"},
-            ]),
-            ("UETR Search Form", "uetr-search", [
-                {"name": "uetr", "type": "text", "label": "UETR (compact or dashed)"},
-            ]),
-            ("Payment Initiation Form", "payment-init", [
-                {"name": "sender_bic", "type": "text", "label": "Sender BIC"},
-                {"name": "receiver_bic", "type": "text", "label": "Receiver BIC"},
-                {"name": "amount", "type": "number", "label": "Amount"},
-                {"name": "currency", "type": "dropdown", "label": "Currency"},
-            ]),
-            ("Compliance Report Form", "compliance-report", [
-                {"name": "report_type", "type": "dropdown", "label": "Report Type"},
-                {"name": "date_range", "type": "daterange", "label": "Date Range"},
-            ]),
-            ("Genesis Pipeline Control", "genesis-control", [
-                {"name": "phase", "type": "dropdown", "label": "Phase"},
-                {"name": "action", "type": "dropdown", "label": "Action"},
-            ]),
+            (
+                "Vault Status Dashboard",
+                "vault-dashboard",
+                [
+                    {"name": "country_filter", "type": "dropdown", "label": "Country"},
+                    {"name": "status_filter", "type": "dropdown", "label": "Status"},
+                ],
+            ),
+            (
+                "NCD Lookup Form",
+                "ncd-lookup",
+                [
+                    {"name": "isin", "type": "text", "label": "ISIN"},
+                    {"name": "cusip", "type": "text", "label": "CUSIP"},
+                ],
+            ),
+            (
+                "UETR Search Form",
+                "uetr-search",
+                [
+                    {
+                        "name": "uetr",
+                        "type": "text",
+                        "label": "UETR (compact or dashed)",
+                    },
+                ],
+            ),
+            (
+                "Payment Initiation Form",
+                "payment-init",
+                [
+                    {"name": "sender_bic", "type": "text", "label": "Sender BIC"},
+                    {"name": "receiver_bic", "type": "text", "label": "Receiver BIC"},
+                    {"name": "amount", "type": "number", "label": "Amount"},
+                    {"name": "currency", "type": "dropdown", "label": "Currency"},
+                ],
+            ),
+            (
+                "Compliance Report Form",
+                "compliance-report",
+                [
+                    {"name": "report_type", "type": "dropdown", "label": "Report Type"},
+                    {"name": "date_range", "type": "daterange", "label": "Date Range"},
+                ],
+            ),
+            (
+                "Genesis Pipeline Control",
+                "genesis-control",
+                [
+                    {"name": "phase", "type": "dropdown", "label": "Phase"},
+                    {"name": "action", "type": "dropdown", "label": "Action"},
+                ],
+            ),
         ]
         for name, deployed_to, fields in form_defs:
             form = TeamsForm(form_name=name, deployed_to=deployed_to, fields=fields)
@@ -216,7 +332,9 @@ class TeamsGraphIntegration:
             "permanently_integrated": True,
         }
 
-    def send_to_teams(self, channel_name: str, message: str, card_data: Optional[Dict] = None) -> Dict:
+    def send_to_teams(
+        self, channel_name: str, message: str, card_data: Optional[Dict] = None
+    ) -> Dict:
         """Send a message or adaptive card to a Teams channel."""
         target = None
         for ch in self.channels.values():
@@ -263,7 +381,10 @@ class TeamsGraphIntegration:
         """Process an incoming Graph API notification."""
         sub = self.subscriptions.get(subscription_id)
         if not sub:
-            return {"status": "ERROR", "reason": f"Subscription not found: {subscription_id}"}
+            return {
+                "status": "ERROR",
+                "reason": f"Subscription not found: {subscription_id}",
+            }
 
         msg_record = {
             "notification_id": f"GRAPH-NOT-{uuid.uuid4().hex[:10].upper()}",
@@ -299,6 +420,123 @@ class TeamsGraphIntegration:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+    def route_payment_error_to_teams(
+        self,
+        error_category: str,
+        error_message: str,
+        severity: str = "ERROR",
+        transaction_id: str = "",
+        metadata: Optional[Dict] = None,
+    ) -> Dict:
+        """Route a payment error to the Payment Errors Teams channel.
+
+        Every payment error MUST be routed here — no silent fallbacks.
+        """
+        channel_map = {
+            "SETTLEMENT_FAILURE": "Settlement Errors",
+            "ESCROW_RELEASE_FAILED": "Settlement Errors",
+            "SANCTIONS_BLOCK": "Compliance Errors",
+            "AML_FLAG": "Compliance Errors",
+            "VAULT_LOCK_VIOLATION": "Vault Errors",
+            "NCD_MATURITY_ERROR": "Vault Errors",
+            "CREDIT_LINE_EXCEEDED": "Vault Errors",
+            "TREASURY_SEAL_BROKEN": "Vault Errors",
+            "INSUFFICIENT_FUNDS": "Vault Errors",
+            "RAIL_TIMEOUT": "Infrastructure Errors",
+            "TOPOLOGY_DRIFT": "Infrastructure Errors",
+            "CORRIDOR_UNAVAILABLE": "Infrastructure Errors",
+            "HYDRATION_INCOMPLETE": "Infrastructure Errors",
+            "LEDGER_INCONSISTENCY": "Infrastructure Errors",
+            "RTGS_TIMEOUT": "Infrastructure Errors",
+            "NOSTRO_MISMATCH": "Infrastructure Errors",
+        }
+        target_channel = channel_map.get(error_category, "Payment Errors")
+
+        card_data = {
+            "type": "AdaptiveCard",
+            "version": "1.4",
+            "body": [
+                {
+                    "type": "TextBlock",
+                    "text": f"PAYMENT ERROR [{severity}]",
+                    "weight": "Bolder",
+                    "color": "Attention",
+                    "size": "Large",
+                },
+                {"type": "TextBlock", "text": f"Category: {error_category}"},
+                {
+                    "type": "TextBlock",
+                    "text": f"Message: {error_message}",
+                    "wrap": True,
+                },
+                {"type": "TextBlock", "text": f"Transaction: {transaction_id}"},
+                {
+                    "type": "TextBlock",
+                    "text": f"Timestamp: {datetime.now(timezone.utc).isoformat()}",
+                },
+            ],
+        }
+        if metadata:
+            card_data["body"].append(
+                {"type": "TextBlock", "text": f"Metadata: {metadata}", "wrap": True}
+            )
+
+        return self.send_to_teams(target_channel, error_message, card_data=card_data)
+
+    def receive_teams_command(
+        self,
+        channel_name: str,
+        command: str,
+        payload: Optional[Dict] = None,
+    ) -> Dict:
+        """Receive a command from Teams (2-way communication).
+
+        Teams → Graph API webhook → EventBus → agents → Teams response.
+        """
+        msg_record = {
+            "command_id": f"CMD-{uuid.uuid4().hex[:10].upper()}",
+            "channel": channel_name,
+            "command": command,
+            "payload": payload or {},
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "direction": "INBOUND",
+            "routed_to_eventbus": True,
+            "processed": True,
+        }
+        self.message_log.append(msg_record)
+
+        # Route to appropriate EventBus topic
+        topic_map = {
+            "Payment Errors": "korenet-payment-errors",
+            "Sentinel Alerts": "security-events",
+            "Kors Enforcement": "enforcement-events",
+            "GBCC Command": "broadcast-events",
+            "Agent Fleet Status": "agent-fleet-events",
+            "KoreHQ Command": "broadcast-events",
+        }
+        target_topic = topic_map.get(channel_name, "broadcast-events")
+        bus_result = self.publish_to_service_bus(
+            target_topic,
+            {
+                "source": "teams_inbound",
+                "command": command,
+                "payload": payload or {},
+            },
+        )
+        if bus_result.get("status") == "ERROR":
+            logger.error(
+                "Failed to route Teams command to EventBus topic %s: %s",
+                target_topic,
+                bus_result.get("reason", "unknown"),
+            )
+            msg_record["routed_to_eventbus"] = False
+            msg_record["eventbus_error"] = bus_result.get("reason", "unknown")
+
+        if not msg_record["routed_to_eventbus"]:
+            return {"status": "COMMAND_ROUTING_FAILED", "command": msg_record}
+
+        return {"status": "COMMAND_RECEIVED", "command": msg_record}
+
     def get_dashboard(self) -> Dict:
         return {
             "service": "TeamsGraphIntegration",
@@ -311,6 +549,10 @@ class TeamsGraphIntegration:
             "forms_deployed": len(self.forms),
             "total_messages": len(self.message_log),
             "permanently_integrated": True,
+            "two_way_communication": True,
+            "payment_errors_channel": True,
+            "graph_api_active": True,
+            "copilot_integrated": True,
         }
 
     def list_channels(self) -> List[Dict]:

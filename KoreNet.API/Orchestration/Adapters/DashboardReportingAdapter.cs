@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -93,12 +93,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating compliance report");
-                return new KoreNet.API.Orchestration.Interfaces.OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating compliance report: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -161,12 +156,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating transaction dashboard");
-                return new KoreNet.API.Orchestration.Interfaces.OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating transaction dashboard: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -213,12 +203,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating KIP report pack");
-                return new KoreNet.API.Orchestration.Interfaces.OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating KIP report pack: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -282,12 +267,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating payment trace report");
-                return new KoreNet.API.Orchestration.Interfaces.OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating payment trace report: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -349,12 +329,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating system health dashboard");
-                return new KoreNet.API.Orchestration.Interfaces.OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating system health dashboard: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
     }

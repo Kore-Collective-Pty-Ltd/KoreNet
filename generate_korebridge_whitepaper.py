@@ -20,7 +20,7 @@ from reportlab.platypus import (
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 TIMESTAMP = datetime.now(timezone.utc)
-OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet")
+OUTPUT_DIR = Path(os.environ.get("KORENET_OUTPUT_DIR", r"C:\Code\KoreNetFinal\KoreNet"))
 
 KORE_NAVY = colors.HexColor('#003366')
 KORE_BLUE = colors.HexColor('#1a365d')
@@ -97,7 +97,7 @@ def generate_korebridge_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))

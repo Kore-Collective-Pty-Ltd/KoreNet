@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -13,7 +13,7 @@ namespace KoreNet.Recognition.Engines
     /// <summary>
     /// Ops Posting Instruction Generator Interface.
     /// Generates posting instructions in ops language only - no financial terminology.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IOpsPostingInstructionGenerator
     {
@@ -380,15 +380,8 @@ namespace KoreNet.Recognition.Engines
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to generate ops posting instruction for {OperationRef}",
-                    SanitizeForLog(request.OperationReference));
-
-                return new OpsPostingInstructionResult
-                {
-                    Success = false,
-                    ErrorCode = "GENERATION_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "Failed to generate ops posting instruction for {OperationRef}");
+                throw;
             }
         }
 

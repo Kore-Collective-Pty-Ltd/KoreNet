@@ -1,4 +1,4 @@
-using Fabric.Data.Protos;
+﻿using Fabric.Data.Protos;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -887,12 +887,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("FNBBankTransferError", new { error = ex.Message, stackTrace = ex.StackTrace });
-                return new BankTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1330,8 +1325,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GenerateGoldCertificateError", new { error = ex.Message });
-                return new GoldCertificateResult { Success = false, Error = ex.Message };
+                throw;
             }
         }
 
@@ -1459,12 +1453,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CardTransactionError", new { error = ex.Message, vaultKoreId });
-                return new KoreNet.API.Models.CardTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1609,13 +1598,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("NostroTransferError", new { transferId, error = ex.Message });
-                return new Models.NostroTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransferId = transferId
-                };
+                throw;
             }
         }
 
@@ -1957,11 +1940,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2085,12 +2064,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("JPMorganCologneVaultCreationError", new { error = ex.Message });
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2272,12 +2246,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("HSBCUKSovereignPerpetualVaultCreationError", new { error = ex.Message });
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2369,12 +2338,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BotswanaCentralBankVaultCreationError", new { error = ex.Message });
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2650,12 +2614,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("5BZARInstitutionalVaultCreationError", new { error = ex.Message, stackTrace = ex.StackTrace });
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -2862,12 +2821,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("SovereignPerpetualVaultCreationError", new { error = ex.Message, stackTrace = ex.StackTrace });
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -3204,19 +3158,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("JointEscrowCreationError", new
-                {
-                    sourceVaultId,
-                    escrowAmount,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                });
-
-                return new JointEscrowResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Joint escrow creation failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -3559,19 +3501,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("EscrowDrawdownError", new
-                {
-                    escrowId,
-                    drawdownAmount,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                });
-
-                return new EscrowDrawdownResult
-                {
-                    Success = false,
-                    ErrorMessage = $"Escrow drawdown failed: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -4064,22 +3994,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreateDeutscheBankUSDTVault.Error", new
-                {
-                    operationId,
-                    vaultId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new DeutscheBankUSDTVaultCreationResult
-                {
-                    Success = false,
-                    VaultId = vaultId,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -4151,20 +4066,7 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("InfinityDrawdown.Error", new
-                {
-                    infinityAccountId,
-                    destinationVaultId,
-                    amount,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new InfinityDrawdownTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }

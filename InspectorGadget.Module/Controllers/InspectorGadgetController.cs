@@ -26,6 +26,14 @@ public class InspectorGadgetController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult GetHealth()
     {
@@ -33,7 +41,7 @@ public class InspectorGadgetController : ControllerBase
         {
             status = "healthy",
             module = "InspectorGadget",
-            version = "77.7.7",
+            version = "7.7.7",
             capabilities = new[]
             {
                 "SS7 Exploitation",
@@ -60,6 +68,15 @@ public class InspectorGadgetController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Exploit SS7.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ss7/exploit")]
     [RequireLickSecurity]
     public async Task<IActionResult> ExploitSS7([FromBody] SS7OperationRequest request)
@@ -76,6 +93,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Track Cellular.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cellular/track")]
     [RequireLickSecurity]
     public async Task<IActionResult> TrackCellular([FromBody] CellularTrackingRequest request)
@@ -92,6 +118,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Gather OSINT.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("osint/profile")]
     [RequireLickSecurity]
     public async Task<IActionResult> GatherOSINT([FromBody] OSINTRequest request)
@@ -108,6 +143,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Track Blockchain.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("blockchain/track")]
     [RequireLickSecurity]
     public async Task<IActionResult> TrackBlockchain([FromBody] BlockchainTrackingRequest request)
@@ -124,6 +168,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Training.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("training/execute")]
     public async Task<IActionResult> ExecuteTraining([FromBody] TrainingExecutionRequest request)
     {
@@ -139,6 +192,14 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Persona Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("persona/status")]
     public async Task<IActionResult> GetPersonaStatus()
     {
@@ -154,6 +215,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Intercept Communications.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("communications/intercept")]
     [RequireLickSecurity]
     public async Task<IActionResult> InterceptCommunications([FromBody] InterceptionRequest request)
@@ -170,6 +240,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Analyze Financial Intelligence.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("financial/analyze")]
     [RequireLickSecurity]
     public async Task<IActionResult> AnalyzeFinancialIntelligence([FromBody] FinancialIntelRequest request)
@@ -186,6 +265,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Full SS7Exploit.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ss7/full-exploit")]
     [RequireLickSecurity]
     public async Task<IActionResult> FullSS7Exploit([FromBody] SS7ExploitRequest request)
@@ -269,6 +357,15 @@ public class InspectorGadgetController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Multi Agent OSINT.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("osint/multi-agent")]
     [RequireLickSecurity]
     public async Task<IActionResult> MultiAgentOSINT([FromBody] MultiAgentOSINTRequest request)

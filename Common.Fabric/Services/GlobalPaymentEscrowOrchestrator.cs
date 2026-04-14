@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -187,20 +187,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Global payment with escrow failed for payment {PaymentId}", paymentId);
-                
-                await _auditTrail.LogAsync("GlobalPaymentWithEscrowFailed", new
-                {
-                    paymentId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new GlobalPaymentEscrowResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -299,11 +286,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "ULL broadcast failed for payment {PaymentId}", paymentId);
-                return new ULLBroadcastResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

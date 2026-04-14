@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http;
 using System.Text;
@@ -71,7 +71,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error validating activation token");
-            return StatusCode(500, new { success = false, error = "Failed to validate token" });
+            throw;
         }
     }
 
@@ -121,7 +121,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error completing activation");
-            return StatusCode(500, new { success = false, error = "Failed to complete activation" });
+            throw;
         }
     }
 
@@ -171,7 +171,7 @@ public class CardPortalBFFController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during login");
-            return StatusCode(500, new { success = false, error = "Login failed" });
+            throw;
         }
     }
 
@@ -1976,56 +1976,56 @@ public class CardPortalBFFController : ControllerBase
                 integration = new
                 {
                     // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
                     // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Card Networks
-                    visaDirect = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    amexExpress = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    discoverNetwork = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    unionPayGlobal = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    amexExpress = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    discoverNetwork = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    unionPayGlobal = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Payment Rails
-                    swiftBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    achBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    rtgsBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    achBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    rtgsBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Blockchain & Crypto
-                    koreChain = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ethereumBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bitcoinBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    tronBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bscBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    polygonBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    solanaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreChain = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    ethereumBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    bitcoinBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    tronBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    bscBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    polygonBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    solanaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    hummingbird = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreDoctor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    watchdog = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    hummingbird = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreDoctor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    watchdog = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Identity & Compliance
-                    koreId = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    kycAml = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreId = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    kycAml = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Treasury & Vaults
-                    koreTreasury = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreVault = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreTreasury = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreVault = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // AI & ML
-                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    fraudDetectionAi = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    fraudDetectionAi = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreMesh = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true }
+                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
                 
                 // Final Enhancement Metadata
@@ -2351,6 +2351,15 @@ public class CardPortalBFFController : ControllerBase
     }
 
     
+    /// <summary>
+    /// Get Bank Account Settings.
+    /// </summary>
+    /// <param name="accountId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/banks/{accountId}/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBankAccountSettings(string accountId)
@@ -2492,40 +2501,40 @@ public class CardPortalBFFController : ControllerBase
                 integration = new
                 {
                     // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
                     // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Payment Rails
-                    swiftBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    achBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    rtgsBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    openBanking = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    achBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    rtgsBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    openBanking = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Card Networks
-                    visaDirect = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    hummingbird = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    hummingbird = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Identity & Compliance
-                    koreId = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    kycAml = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreId = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    kycAml = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Treasury & Vaults
-                    koreTreasury = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreVault = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreTreasury = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreVault = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true }
+                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
                 
                 // Banking Features
@@ -2566,6 +2575,16 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Bank Account Settings.
+    /// </summary>
+    /// <param name="accountId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("accounts/{accountId}/settings")]
     public async Task<IActionResult> UpdateBankAccountSettings(string accountId, [FromBody] BankAccountSettingsRequest request)
     {
@@ -2587,6 +2606,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Crypto Wallet Settings.
+    /// </summary>
+    /// <param name="walletId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/crypto/{walletId}/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetCryptoWalletSettings(string walletId)
@@ -2730,39 +2758,39 @@ public class CardPortalBFFController : ControllerBase
                 integration = new
                 {
                     // Core Infrastructure
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true, finalEnhanced = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true, finalEnhanced = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true, finalEnhanced = true },
                     // Smart Contracts & Ledger
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Blockchain & DeFi
-                    atomicSwap = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    crossChainBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    defiIntegration = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreChain = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    ethereumBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bitcoinBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    tronBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    bscBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    polygonBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    solanaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    avalancheBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    atomicSwap = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    crossChainBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    defiIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreChain = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    ethereumBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    bitcoinBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    tronBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    bscBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    polygonBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    solanaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    avalancheBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Security & Monitoring
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Expert Systems
-                    koreNow = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    quantumHandshake = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    koreNow = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    quantumHandshake = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // AI & ML
-                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
-                    fraudDetectionAi = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true },
+                    nvidiaAiFoundry = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
+                    fraudDetectionAi = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true },
                     // Global Mesh
-                    globalMesh = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true, finalEnhanced = true }
+                    globalMesh = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true, finalEnhanced = true }
                 },
                 
                 // DeFi Features
@@ -2810,6 +2838,16 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Crypto Wallet Settings.
+    /// </summary>
+    /// <param name="walletId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("crypto/{walletId}/settings")]
     public async Task<IActionResult> UpdateCryptoWalletSettings(string walletId, [FromBody] CryptoWalletSettingsRequest request)
     {
@@ -2831,6 +2869,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Vault Settings.
+    /// </summary>
+    /// <param name="vaultId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/vaults/{vaultId}/settings")]
     public async Task<IActionResult> GetVaultSettings(string vaultId)
     {
@@ -2858,6 +2905,16 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Vault Settings.
+    /// </summary>
+    /// <param name="vaultId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("vaults/{vaultId}/settings")]
     public async Task<IActionResult> UpdateVaultSettings(string vaultId, [FromBody] VaultSettingsRequest request)
     {
@@ -2879,6 +2936,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Monitoring Summary.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/monitoring/summary")]
     [Authorize]
     public async Task<IActionResult> GetMonitoringSummary()
@@ -2903,6 +2968,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Audit Logs.
+    /// </summary>
+    /// <param name="cardId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/monitoring/audit")]
     [Authorize]
     public async Task<IActionResult> GetAuditLogs([FromQuery] string? cardId, [FromQuery] int limit = 50)
@@ -2936,6 +3010,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Routing Intelligence.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/routing/routes")]
     [Authorize]
     public async Task<IActionResult> GetRoutingIntelligence()
@@ -2960,6 +3042,16 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get FX Rates.
+    /// </summary>
+    /// <param name="baseCurrency">The ISO currency code.</param>
+    /// <param name="quoteCurrency">The ISO currency code.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/oracle/fx")]
     [Authorize]
     public async Task<IActionResult> GetFXRates([FromQuery] string baseCurrency, [FromQuery] string quoteCurrency)
@@ -2984,6 +3076,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Initiate Crypto Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/crypto/transfers")]
     [AllowAnonymous]
     public async Task<IActionResult> InitiateCryptoTransfer([FromBody] CryptoTransferRequest request)
@@ -3029,6 +3130,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Crypto Transfer Status.
+    /// </summary>
+    /// <param name="transferId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/crypto/transfers/{transferId}/status")]
     [AllowAnonymous]
     public async Task<IActionResult> GetCryptoTransferStatus(string transferId)
@@ -3053,6 +3163,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Payment Settings.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payments/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPaymentSettings()
@@ -3180,23 +3298,23 @@ public class CardPortalBFFController : ControllerBase
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", fxRates = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    swiftBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    visaDirect = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    stripeIntegration = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    wiseIntegration = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", fxRates = true, omegaCelestial = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    stripeIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    wiseIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
                 
                 // Payment Features
@@ -3239,6 +3357,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Stripe Charge.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/payments/stripe/charge")]
     [AllowAnonymous]
     public async Task<IActionResult> CreateStripeCharge([FromBody] StripeChargeRequest request)
@@ -3283,6 +3410,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Escrow Contract.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/escrow/contracts")]
     [Authorize]
     public async Task<IActionResult> CreateEscrowContract([FromBody] EscrowContractRequest request)
@@ -3327,6 +3463,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Escrow Contract.
+    /// </summary>
+    /// <param name="contractId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/escrow/contracts/{contractId}")]
     [Authorize]
     public async Task<IActionResult> GetEscrowContract(string contractId)
@@ -3351,6 +3496,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Run Production Workflow.
+    /// </summary>
+    /// <param name="cardId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cards/{cardId}/production/run")]
     [Authorize]
     public async Task<IActionResult> RunProductionWorkflow(string cardId)
@@ -3393,6 +3547,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Production Workflow Status.
+    /// </summary>
+    /// <param name="cardId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/cards/{cardId}/production/status")]
     [Authorize]
     public async Task<IActionResult> GetProductionWorkflowStatus(string cardId)
@@ -3417,6 +3580,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Pairing.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/pairing/validate")]
     [Authorize]
     public async Task<IActionResult> ValidatePairing([FromBody] PairingValidationRequest request)
@@ -3447,6 +3619,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Delivery Status.
+    /// </summary>
+    /// <param name="trackingNumber">The trackingNumber parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/delivery/{trackingNumber}")]
     [Authorize]
     public async Task<IActionResult> GetDeliveryStatus(string trackingNumber)
@@ -3471,6 +3652,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Ops Center Summary.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/ops-center/summary")]
     [Authorize]
     public async Task<IActionResult> GetOpsCenterSummary()
@@ -3506,6 +3695,16 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Post Payment Report.
+    /// </summary>
+    /// <param name="uetr">The uetr parameter.</param>
+    /// <param name="pid">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/postpaymentreport")]
     [Authorize]
     public async Task<IActionResult> GetPostPaymentReport([FromQuery] string uetr, [FromQuery] string pid)
@@ -3538,6 +3737,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Treasury Liquidity.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/treasury/liquidity")]
     [Authorize]
     public async Task<IActionResult> GetTreasuryLiquidity()
@@ -3567,6 +3774,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Settlement Rails.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/settlement/rails")]
     [Authorize]
     public async Task<IActionResult> GetSettlementRails()
@@ -3800,21 +4015,21 @@ public class CardPortalBFFController : ControllerBase
                 // Cross-Module Integration - Omega Celestial Sovereign
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", priceFeeds = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    visaDirect = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    swiftBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sepaBridge = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    swiftBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sepaBridge = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
                 
                 // Passport Validity
@@ -3848,6 +4063,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Register Sovereign Identity.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/passport/sovereign/register")]
     [Authorize]
     public async Task<IActionResult> RegisterSovereignIdentity([FromBody] SovereignRegistrationRequest request)
@@ -3897,6 +4121,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Cross Integration Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/cardportal-orchestration/cross-integrate")]
     [Authorize]
     public async Task<IActionResult> GetCrossIntegrationStatus()
@@ -3972,6 +4204,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Sync All Modules.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/sync-all")]
     [Authorize]
     public async Task<IActionResult> SyncAllModules()
@@ -4020,6 +4260,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Orchestration Settings.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/orchestration/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetOrchestrationSettings()
@@ -4157,18 +4405,18 @@ public class CardPortalBFFController : ControllerBase
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    coreLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    fabricData = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    visaDirect = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    mastercardSend = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    stripeIntegration = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    wiseIntegration = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true }
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    coreLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    fabricData = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    visaDirect = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    mastercardSend = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    stripeIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    wiseIntegration = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
                 
                 // Orchestration Features
@@ -4209,6 +4457,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Orchestration.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/execute")]
     [AllowAnonymous]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] JsonElement request)
@@ -4313,6 +4570,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Intelligent Routing.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/router/intelligent")]
     [Authorize]
     public async Task<IActionResult> ExecuteIntelligentRouting([FromBody] JsonElement request)
@@ -4370,6 +4636,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Oracle Enrichment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/oracle/enrich")]
     [Authorize]
     public async Task<IActionResult> ExecuteOracleEnrichment([FromBody] JsonElement request)
@@ -4424,6 +4699,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Issue Sovereign Passport Orchestration.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/passport/issue")]
     [Authorize]
     public async Task<IActionResult> IssueSovereignPassportOrchestration([FromBody] JsonElement request)
@@ -4482,6 +4766,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Escrow Orchestration.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/escrow/create")]
     [Authorize]
     public async Task<IActionResult> CreateEscrowOrchestration([FromBody] JsonElement request)
@@ -4548,6 +4841,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Blockchain Orchestration Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/cardportal-orchestration/blockchain/status")]
     [Authorize]
     public async Task<IActionResult> GetBlockchainOrchestrationStatus()
@@ -4597,6 +4898,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Process Kore Now Instant.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/korenow/instant")]
     [Authorize]
     public async Task<IActionResult> ProcessKoreNowInstant([FromBody] JsonElement request)
@@ -4654,6 +4964,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Comprehensive Ecosystem Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/cardportal-orchestration/ecosystem/comprehensive")]
     [Authorize]
     public async Task<IActionResult> GetComprehensiveEcosystemStatus()
@@ -4731,6 +5049,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Universal Access.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/symbolic/universal-access")]
     [Authorize]
     public async Task<IActionResult> GetUniversalAccess()
@@ -4781,6 +5107,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Run Comprehensive Production.
+    /// </summary>
+    /// <param name="cardId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cards/{cardId}/production/comprehensive")]
     [Authorize]
     public async Task<IActionResult> RunComprehensiveProduction(string cardId)
@@ -4838,6 +5173,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Blockchain Expert Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/blockchain/status")]
     [Authorize]
     public async Task<IActionResult> GetBlockchainExpertStatus()
@@ -4868,6 +5211,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Quantum Expert Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/quantum/status")]
     [Authorize]
     public async Task<IActionResult> GetQuantumExpertStatus()
@@ -4898,6 +5249,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Kore Now Realtime Expert.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/korenow/realtime")]
     [Authorize]
     public async Task<IActionResult> GetKoreNowRealtimeExpert()
@@ -4928,6 +5287,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Pay Lock X Security Expert.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/paylockx/security")]
     [Authorize]
     public async Task<IActionResult> GetPayLockXSecurityExpert()
@@ -4958,6 +5325,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Fraud Detection Expert.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/fraud/detection")]
     [Authorize]
     public async Task<IActionResult> GetFraudDetectionExpert()
@@ -4988,6 +5363,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Orchestrator Workflow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/orchestrator/execute")]
     [Authorize]
     public async Task<IActionResult> ExecuteOrchestratorWorkflow([FromBody] OrchestratorWorkflowRequest request)
@@ -5036,6 +5420,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Comprehensive Dashboard.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/comprehensive/dashboard")]
     [Authorize]
     public async Task<IActionResult> GetComprehensiveDashboard()
@@ -5110,6 +5502,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Bond Settings.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBondSettings()
@@ -5240,20 +5640,20 @@ public class CardPortalBFFController : ControllerBase
                 // Cross-Module Integration Status - Omega Celestial Sovereign
                 integration = new
                 {
-                    koreRouter = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "777.7.7", priceFeeds = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "777.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "777.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    governanceModule = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    treasuryModule = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    complianceModule = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "777.7.7", omegaCelestial = true }
+                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true },
+                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
+                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
+                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    governanceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    treasuryModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    complianceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
+                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
                 },
                 
                 // Bond Features
@@ -5296,6 +5696,14 @@ public class CardPortalBFFController : ControllerBase
 
     // ==================== Bonds Portal Endpoints ====================
     
+    /// <summary>
+    /// Get Bonds.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBonds()
@@ -5325,6 +5733,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Bond.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds")]
     [AllowAnonymous]
     public async Task<IActionResult> CreateBond([FromBody] JsonElement request)
@@ -5357,6 +5774,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Bonds Custody.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/custody")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBondsCustody()
@@ -5380,6 +5805,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Bonds Redemption.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/redemption")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBondsRedemption()
@@ -5396,6 +5829,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Redeem Bond.
+    /// </summary>
+    /// <param name="bondId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds/{bondId}/redeem")]
     [AllowAnonymous]
     public async Task<IActionResult> RedeemBond(string bondId)
@@ -5426,6 +5868,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Bonds Statistics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/statistics")]
     [AllowAnonymous]
     public async Task<IActionResult> GetBondsStatistics()
@@ -5451,6 +5901,14 @@ public class CardPortalBFFController : ControllerBase
 
     // ==================== Crypto Portal Endpoints ====================
 
+    /// <summary>
+    /// Get Crypto Settings General.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/crypto/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> GetCryptoSettingsGeneral()
@@ -5481,6 +5939,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Crypto Settings General.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("bff/crypto/settings")]
     [AllowAnonymous]
     public async Task<IActionResult> UpdateCryptoSettingsGeneral([FromBody] JsonElement request)
@@ -5511,6 +5978,14 @@ public class CardPortalBFFController : ControllerBase
 
     // ==================== Payments Portal Endpoints ====================
 
+    /// <summary>
+    /// Get Payment Statistics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-statistics")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPaymentStatistics()
@@ -5533,6 +6008,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Payment History.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-history")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPaymentHistory([FromQuery] int limit = 20)
@@ -5549,6 +6032,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Initiate Payment Bff.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/initiate-payment")]
     [AllowAnonymous]
     public async Task<IActionResult> InitiatePaymentBff([FromBody] JsonElement request)
@@ -5588,6 +6080,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Payment Pdf Status.
+    /// </summary>
+    /// <param name="jobId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-pdf-status/{jobId}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPaymentPdfStatus(string jobId)
@@ -5609,6 +6110,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Track Payment.
+    /// </summary>
+    /// <param name="trackingId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-tracking/{trackingId}")]
     [AllowAnonymous]
     public async Task<IActionResult> TrackPayment(string trackingId)
@@ -5634,6 +6144,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Issue Bond Expert.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/bonds/issue")]
     [AllowAnonymous]
     public async Task<IActionResult> IssueBondExpert([FromBody] BondIssuanceRequest request)
@@ -5744,6 +6263,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Advanced Monitoring.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/monitoring/advanced")]
     [Authorize]
     public async Task<IActionResult> GetAdvancedMonitoring()
@@ -5780,6 +6307,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Settlement Expert.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/settlement/execute")]
     [Authorize]
     public async Task<IActionResult> ExecuteSettlementExpert([FromBody] SettlementRequest request)
@@ -5831,6 +6367,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Comprehensive Banking.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/banking/comprehensive")]
     [Authorize]
     public async Task<IActionResult> GetComprehensiveBanking()
@@ -5876,6 +6420,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Military Orchestrate.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/military/orchestrate")]
     [Authorize]
     public async Task<IActionResult> MilitaryOrchestrate([FromBody] MilitaryOrchestrationRequest request)
@@ -5926,6 +6479,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Global Payments.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/payments/global")]
     [Authorize]
     public async Task<IActionResult> GetGlobalPayments()
@@ -5956,6 +6517,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Comprehensive Ledger.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/ledger/comprehensive")]
     [Authorize]
     public async Task<IActionResult> GetComprehensiveLedger()
@@ -6001,6 +6570,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get KESF Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/kesf/status")]
     [Authorize]
     public async Task<IActionResult> GetKESFStatus()
@@ -6031,6 +6608,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get One Kore Unified.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/onekore/unified")]
     [Authorize]
     public async Task<IActionResult> GetOneKoreUnified()
@@ -6061,6 +6646,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Kore HQ Command.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/korehq/command")]
     [Authorize]
     public async Task<IActionResult> GetKoreHQCommand()
@@ -6091,6 +6684,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Kore Nation Sovereign.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/korenation/sovereign")]
     [Authorize]
     public async Task<IActionResult> GetKoreNationSovereign()
@@ -6121,6 +6722,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Orchestrate Transactions.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/transactions/orchestrate")]
     [Authorize]
     public async Task<IActionResult> OrchestrateTransactions([FromBody] TransactionOrchestrationRequest request)
@@ -6170,6 +6780,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Omniversal Unified.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/expert/omniversal/unified")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalUnified()
@@ -6235,6 +6853,15 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Cross Module.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/cross-module/execute")]
     [Authorize]
     public async Task<IActionResult> ExecuteCrossModule([FromBody] CrossModuleExecutionRequest request)
@@ -6286,6 +6913,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Omniversal Overview.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/omniversal/overview")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalOverview()
@@ -6419,6 +7054,14 @@ public class CardPortalBFFController : ControllerBase
         return "Critical";
     }
 
+    /// <summary>
+    /// Get Omniversal Modules.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/omniversal/modules")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalModules()
@@ -6485,6 +7128,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Omniversal Orchestration.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/omniversal/orchestration")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalOrchestration()
@@ -6535,6 +7186,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Omniversal Monitoring.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/omniversal/monitoring")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalMonitoring()
@@ -6580,6 +7239,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Omniversal Statistics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/omniversal/statistics")]
     [Authorize]
     public async Task<IActionResult> GetOmniversalStatistics()
@@ -6639,6 +7306,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Card Networks Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/networks/status")]
     [Authorize]
     public async Task<IActionResult> GetCardNetworksStatus()
@@ -6681,6 +7356,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Swift Bridge Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/swift-bridge/status")]
     [Authorize]
     public async Task<IActionResult> GetSwiftBridgeStatus()
@@ -6758,6 +7441,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get UAL Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/ual/status")]
     [Authorize]
     public async Task<IActionResult> GetUALStatus()
@@ -6805,6 +7496,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get ULL Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/ull/status")]
     [Authorize]
     public async Task<IActionResult> GetULLStatus()
@@ -6861,6 +7560,14 @@ public class CardPortalBFFController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Trigger Omniversal Sync.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/omniversal/sync")]
     [Authorize]
     public async Task<IActionResult> TriggerOmniversalSync()

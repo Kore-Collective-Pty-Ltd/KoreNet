@@ -235,7 +235,7 @@ kubectl scale deployment benjii-controlplane --replicas=5
 ```bash
 # Update KoreChain validator image
 kubectl set image statefulset/kore-validator \
-  kore-validator=korenetsacr.azurecr.io/korenet/kore-validator:77.7.7
+  kore-validator=korenetsacr.azurecr.io/korenet/kore-validator:7.7.7
 
 # Rolling restart
 kubectl rollout restart deployment/korebridge
@@ -287,7 +287,7 @@ curl https://gateway.korenet.cloud/health
 
 ## Version
 
-- KoreNation Package: v77.7.7
+- KoreNation Package: v7.7.7
 - Kubernetes: 1.28+
 - Helm: 3.x
 - Terraform: 1.5+

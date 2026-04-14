@@ -12,7 +12,7 @@ import datetime
 
 def get_ovex_jwt_token():
     """Get OVEX JWT token from the codebase"""
-    ovex_token = os.getenv("OVEX_JWT_TOKEN", "")
+    ovex_token = os.getenv("OVEX_JWT_TOKEN")
     if not ovex_token:
         raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return ovex_token
@@ -20,7 +20,7 @@ def get_ovex_jwt_token():
 
 def get_superadmin_token():
     """Get the superadmin JWT token"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     return token
 
 

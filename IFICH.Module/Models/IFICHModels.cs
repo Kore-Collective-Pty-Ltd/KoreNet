@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 namespace IFICH.Module.Models
 {
     /// <summary>
-    /// IFICH Models - Version 77.7.7
+    /// IFICH Models - Version 7.7.7
     /// Core data models for the Financial & Information Clearing House
     /// </summary>
 

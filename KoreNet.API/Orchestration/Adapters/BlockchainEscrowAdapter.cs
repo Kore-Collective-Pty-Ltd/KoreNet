@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -89,7 +89,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create escrow");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
         
@@ -130,7 +130,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
         
@@ -172,7 +172,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute smart contract");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
         
@@ -229,7 +229,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute universal blockchain operation");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
     }

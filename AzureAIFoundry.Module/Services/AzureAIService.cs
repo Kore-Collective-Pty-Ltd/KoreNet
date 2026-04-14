@@ -67,11 +67,106 @@ public class AzureAIService : IAzureAIService
         // Return default result if API call fails
         return new AnomalyDetectionResult(
             request.EntityId,
-            new List<AnomalyRecord>(),
+            false,
             0.0,
-            DateTime.UtcNow,
-            "anomaly-detection-v1.5"
+            Array.Empty<string>(),
+            "Unable to detect anomalies",
+            DateTime.UtcNow
         );
+    }
+
+    public Task<RiskAssessmentResult> AssessRiskAsync(RiskAssessmentRequest request)
+    {
+        _logger.LogInformation("Assessing risk for entity {EntityId}", request.EntityId);
+        
+        var riskScore = CalculateRiskScore(request);
+        var riskLevel = riskScore > 0.7 ? "Critical" : riskScore > 0.5 ? "High" : riskScore > 0.3 ? "Medium" : "Low";
+        
+        var riskFactors = new Dictionary<string, double>
+        {
+            { "Amount Score", riskScore * 0.4 },
+            { "Frequency Score", riskScore * 0.3 },
+            { "Geography Score", riskScore * 0.3 }
+        };
+        
+        var recommendations = riskLevel switch
+        {
+            "Critical" => new[] { "Block transaction", "Alert compliance team", "Review account" },
+            "High" => new[] { "Enhanced verification required", "Monitor account" },
+            _ => new[] { "Standard processing" }
+        };
+        
+        return Task.FromResult(new RiskAssessmentResult(request.EntityId, riskLevel, riskScore, riskFactors, recommendations, DateTime.UtcNow));
+    }
+
+    public Task<TransactionClassificationResult> ClassifyTransactionAsync(TransactionClassificationRequest request)
+    {
+        _logger.LogInformation("Classifying transaction {TransactionId}", request.TransactionId);
+        
+        var category = DetermineCategory(request.Description);
+        var subCategory = "Standard";
+        var confidence = 0.92;
+        var alternatives = new[] { "Business Payment", "Transfer", "Salary" };
+        
+        return Task.FromResult(new TransactionClassificationResult(request.TransactionId, category, subCategory, confidence, alternatives, DateTime.UtcNow));
+    }
+
+    public Task<SentimentAnalysisResult> AnalyzeSentimentAsync(SentimentAnalysisRequest request)
+    {
+        _logger.LogInformation("Analyzing sentiment for text");
+        
+        var sentiment = "Neutral"; // Simplified
+        return Task.FromResult(new SentimentAnalysisResult(sentiment, 0.3, 0.4, 0.3, new[] { "key", "phrase" }, DateTime.UtcNow));
+    }
+
+    public Task<EntityExtractionResult> ExtractEntitiesAsync(EntityExtractionRequest request)
+    {
+        _logger.LogInformation("Extracting entities from text");
+        
+        var entities = new List<ExtractedEntity>();
+        return Task.FromResult(new EntityExtractionResult(entities, DateTime.UtcNow));
+    }
+
+    public Task<DocumentAnalysisResult> AnalyzeDocumentAsync(DocumentAnalysisRequest request)
+    {
+        _logger.LogInformation("Analyzing document {DocumentType}", request.DocumentType);
+        
+        var fields = new Dictionary<string, ExtractedField>();
+        return Task.FromResult(new DocumentAnalysisResult(fields, 0.95, request.DocumentType, DateTime.UtcNow));
+    }
+
+    public Task<PredictionResult> PredictAsync(PredictionRequest request)
+    {
+        _logger.LogInformation("Making prediction using model {ModelId}", request.ModelId);
+        
+        return Task.FromResult(new PredictionResult(request.ModelId, new { prediction = "result" }, 0.88, null, DateTime.UtcNow));
+    }
+
+    public Task<ModelInfo> GetModelInfoAsync(string modelId)
+    {
+        _logger.LogInformation("Getting model info for {ModelId}", modelId);
+        
+        if (_models.TryGetValue(modelId, out var model))
+            return Task.FromResult(model);
+        
+        throw new KeyNotFoundException($"Model {modelId} not found");
+    }
+
+    public Task<IEnumerable<ModelInfo>> GetAvailableModelsAsync()
+    {
+        _logger.LogInformation("Getting available models");
+        return Task.FromResult(_models.Values.AsEnumerable());
+    }
+
+    public Task<TrainingJobResult> StartTrainingJobAsync(TrainingJobRequest request)
+    {
+        _logger.LogInformation("Starting training job for model {ModelId}", request.ModelId);
+        
+        var jobId = Guid.NewGuid().ToString();
+        var status = new TrainingJobStatus(jobId, "Running", 0.0, DateTime.UtcNow, null, null, new Dictionary<string, double>());
+        _trainingJobs[jobId] = status;
+        
+        return Task.FromResult(new TrainingJobResult(jobId, request.ModelId, "Started", DateTime.UtcNow));
     }
 
     public Task<TrainingJobStatus> GetTrainingJobStatusAsync(string jobId)

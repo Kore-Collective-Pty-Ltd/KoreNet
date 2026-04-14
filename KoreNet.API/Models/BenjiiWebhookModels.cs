@@ -65,4 +65,32 @@ namespace KoreNet.API.Models
         public string? ComplianceReference { get; set; }
         public int RetryAttempt { get; set; } = 0;
     }
+
+    public class BenjiiCollateralRequest
+    {
+        [Required]
+        public string AssetId { get; set; } = string.Empty;
+
+        [Required]
+        public string CounterpartyId { get; set; } = string.Empty;
+
+        [Required]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Amount must be positive")]
+        public decimal Amount { get; set; }
+
+        public string CollateralType { get; set; } = "DeedOfAssignment";
+        public string? TitleDeedNumber { get; set; }
+        public string? Jurisdiction { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+        public Dictionary<string, object>? AdditionalData { get; set; }
+    }
+
+    public class BenjiiCollateralResult
+    {
+        public bool Success { get; set; }
+        public string PledgeReference { get; set; } = string.Empty;
+        public decimal LiquidityReleased { get; set; }
+        public DateTime PledgedAt { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
 }

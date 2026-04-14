@@ -44,6 +44,15 @@ public class Iso20022OrchestrationController : ControllerBase
         _lickService = lickService;
     }
 
+    /// <summary>
+    /// Execute E2E Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("e2e-payment")]
     public async Task<IActionResult> ExecuteE2EPayment([FromBody] E2EPaymentRequest request)
     {
@@ -301,6 +310,15 @@ public class Iso20022OrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Integrate Cross Module.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-module-integration")]
     public async Task<IActionResult> IntegrateCrossModule([FromBody] CrossModuleIntegrationRequest request)
     {
@@ -333,6 +351,15 @@ public class Iso20022OrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Military Grade.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("military-grade-validation")]
     public async Task<IActionResult> ValidateMilitaryGrade([FromBody] MilitaryGradeValidationRequest request)
     {
@@ -361,6 +388,15 @@ public class Iso20022OrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Transaction Status.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status/{transactionId}")]
     public async Task<IActionResult> GetTransactionStatus(string transactionId)
     {

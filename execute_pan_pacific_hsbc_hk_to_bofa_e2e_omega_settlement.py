@@ -78,7 +78,7 @@ ULL_ENDPOINT = "https://ull.korenet.cloud/api/v1"
 ORCHESTRATOR_ENDPOINT = "https://orchestrator.korenet.cloud/api/v1"
 ROUTER_ENDPOINT = "https://router.korenet.cloud/api/v1"
 VISIBILITY_ENDPOINT = "https://visibility.korenet.cloud/api/v1"
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
@@ -183,6 +183,7 @@ PRESERVED_ESCROW_ACCOUNTS = [
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
+
 @dataclass
 class PaymentResult:
     """Result of a payment redirection operation"""
@@ -203,6 +204,7 @@ class PaymentResult:
     execution_timestamp: str
     visibility_status: str
     spendable_status: str
+
 
 class PanPacificHSBCHKToBoFAOmegaSettlement:
     """
@@ -391,22 +393,11 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        try:
-            import jwt as pyjwt
-
-            fallback_secret = hashlib.sha256(
-                f"KORE-JWT-{self.session_id}".encode()
-            ).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,omega_omega:execute,forced_credit:execute,forced_release:execute,forced_settle:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except:
-            return f"fallback-jwt-{self.session_id}"
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
@@ -1696,10 +1687,12 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         return True
 
+
 def main():
     """Main execution function"""
     settlement = PanPacificHSBCHKToBoFAOmegaSettlement()
     settlement.execute_full_workflow()
+
 
 if __name__ == "__main__":
     main()

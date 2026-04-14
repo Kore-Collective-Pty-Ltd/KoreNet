@@ -31,7 +31,7 @@ class VanTonderPaymentExecutor:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
         )
-        self.auth_token = os.getenv("KORENET_PROD_TOKEN", "")
+        self.auth_token = os.getenv("KORENET_PROD_TOKEN")
         self.output_dir = Path("vantonder_payments_t0")
         self.output_dir.mkdir(exist_ok=True)
 

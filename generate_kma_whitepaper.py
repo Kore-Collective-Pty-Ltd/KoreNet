@@ -100,7 +100,7 @@ def generate_kma_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -525,7 +525,7 @@ def generate_kma_whitepaper():
         styles['KoreBody']))
     roadmap_data = [
         ["Phase", "Timeline", "Deliverables"],
-        ["v77.7.7 (Current)", "Completed", "Address system, visibility, transfers, infinity/treasury pull, crypto conversion"],
+        ["v7.7.7 (Current)", "Completed", "Address system, visibility, transfers, infinity/treasury pull, crypto conversion"],
         ["v8.0", "Q2 2026", "Open Banking integration, PSD2/PSD3 compliance, multi-bank aggregation"],
         ["v9.0", "Q3 2026", "CBDC integration, central bank digital currency addresses"],
         ["v10.0", "Q4 2026", "AI-powered money management, predictive cash flow, auto-rebalancing"],

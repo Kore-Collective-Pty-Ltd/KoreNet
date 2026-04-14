@@ -16,6 +16,7 @@ GLOBAL scope: All operations applied across ALL global nodes, ALL regions, ALL l
 import hashlib
 import hmac
 import datetime
+from datetime import timezone
 import os
 
 from reportlab.lib.pagesizes import A4
@@ -58,7 +59,7 @@ RELEASE_CODES = {
 
 OUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}"
 os.makedirs(OUT_DIR, exist_ok=True)
-NOW = datetime.datetime.utcnow()
+NOW = datetime.datetime.now(timezone.utc)
 TIMESTAMP = NOW.strftime("%Y%m%d_%H%M%S")
 
 LICK_VARIANTS = [

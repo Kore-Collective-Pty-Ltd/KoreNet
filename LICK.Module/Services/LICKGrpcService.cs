@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -40,7 +40,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -81,11 +81,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating LICK signature for signer {SignerId}", request.SignerId);
-            return new GenerateSignatureResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -226,11 +222,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating escrow signature for {EscrowId}", request.EscrowId);
-            return new GenerateEscrowSignatureResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -312,11 +304,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error rotating LICK keys for domain {KeyDomain}", request.KeyDomain);
-            return new RotateKeysResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -394,11 +382,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating four-signatory notarization for document {DocumentId}", request.DocumentId);
-            return new FourSignatoryNotarizationResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

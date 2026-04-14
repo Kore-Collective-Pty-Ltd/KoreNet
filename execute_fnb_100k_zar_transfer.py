@@ -112,7 +112,7 @@ PROOF_OF_FUNDS = {
         "verificationUrl": "https://verify.korenet.cloud/ledger/KORE-INV-DF5568C1",
         "ledgerType": "INVESTEC_NOSTRO_BANK_VERIFIABLE_LEDGER",
         "authorizedBy": "Bryan Wayne Maiden",
-        "system": "KoreNet Enterprise Vault v77.7.7",
+        "system": "KoreNet Enterprise Vault v7.7.7",
     },
     "systemStatus": {
         "korenetApi": "OPERATIONAL",
@@ -150,7 +150,7 @@ def get_lick_secret():
     global _lick_secret_cache
     if _lick_secret_cache:
         return _lick_secret_cache
-    secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    secret = os.getenv("KORE_LICK_HMAC_KEY")
     if secret:
         _lick_secret_cache = secret
         return secret
@@ -189,7 +189,7 @@ def generate_lick_signature_from_body(body_str, timestamp):
 
 def generate_universal_lick_signature(payload, domain="settlement"):
     lick_secret = get_lick_secret()
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     if not lick_secret:
         return "", timestamp
     
@@ -208,7 +208,7 @@ def get_production_jwt_token():
         return prod_token
     try:
         import jwt as pyjwt
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         payload = {
             "sub": "superadmin@korenet.cloud",
             "email": "superadmin@korenet.cloud",

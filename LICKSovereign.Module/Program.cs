@@ -11,6 +11,7 @@ using OpenTelemetry.Resources;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
@@ -19,7 +20,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource
-        .AddService("licksovereign-module", serviceVersion: "77.7.7"))
+        .AddService("licksovereign-module", serviceVersion: "7.7.7"))
     .WithTracing(tracerProviderBuilder =>
     {
         tracerProviderBuilder
@@ -137,6 +138,14 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
@@ -211,7 +220,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Ok(new 
 { 
     module = "LICKSovereign", 
-    version = "77.7.7", 
+    version = "7.7.7", 
     status = "Active",
     features = new[]
     {
@@ -230,25 +239,25 @@ app.MapGet("/", () => Results.Ok(new
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "LICKSovereign", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "LICKSovereign", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "LICKSovereign", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "LICKSovereign", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -287,7 +296,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "LICKSovereign",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -296,7 +305,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "LICKSovereign",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -306,7 +315,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "LICKSovereign",
-    version = "77.7.7",
+    version = "7.7.7",
     universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
@@ -315,7 +324,7 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "LICKSovereign",
-    version = "77.7.7",
+    version = "7.7.7",
     stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
@@ -331,7 +340,7 @@ app.MapGet("/health/payments", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -373,7 +382,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "LICKSovereign",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

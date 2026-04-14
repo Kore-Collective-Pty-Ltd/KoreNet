@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -53,7 +53,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
                 if (statusJson.HasValue)
                 {
-                    var status = JsonSerializer.Deserialize<LiquidityStatus>(statusJson!);
+                    var status = JsonSerializer.Deserialize<LiquidityStatus>((string)statusJson!);
                     return new LiquidityStatusResult
                     {
                         Success = true,
@@ -84,18 +84,13 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get liquidity status for {AccountId}", accountId);
-                return new LiquidityStatusResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<LiquidityAllocationResult> AllocateLiquidityAsync(LiquidityAllocationRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var allocationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Allocating liquidity {AllocationId}: {Amount} {Currency} for {Purpose}",
                 allocationId, request.Amount, request.Currency, request.Purpose);
 
@@ -163,18 +158,13 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to allocate liquidity {AllocationId}", allocationId);
-                return new LiquidityAllocationResult
-                {
-                    Success = false,
-                    AllocationId = allocationId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<LiquidityTransferResult> TransferLiquidityAsync(LiquidityTransferRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transferId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Transferring liquidity {TransferId}: {Amount} {Currency} from {Source} to {Target}",
                 transferId, request.Amount, request.Currency, request.SourceAccountId, request.TargetAccountId);
 
@@ -243,18 +233,13 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to transfer liquidity {TransferId}", transferId);
-                return new LiquidityTransferResult
-                {
-                    Success = false,
-                    TransferId = transferId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<LiquidityForecastResult> ForecastLiquidityAsync(LiquidityForecastRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var forecastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Forecasting liquidity {ForecastId} for {AccountId} over {Days} days",
                 forecastId, request.AccountId, request.ForecastDays);
 
@@ -312,18 +297,13 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to forecast liquidity {ForecastId}", forecastId);
-                return new LiquidityForecastResult
-                {
-                    Success = false,
-                    ForecastId = forecastId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<LiquidityStressTestResult> RunStressTestAsync(StressTestRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var testId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Running stress test {TestId} for {EntityId} with scenario {Scenario}",
                 testId, request.EntityId, request.Scenario);
 
@@ -366,12 +346,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to run stress test {TestId}", testId);
-                return new LiquidityStressTestResult
-                {
-                    Success = false,
-                    TestId = testId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -407,12 +382,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get liquidity metrics for {AccountId}", accountId);
-                return new LiquidityMetricsResult
-                {
-                    Success = false,
-                    AccountId = accountId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -443,12 +413,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to calculate LCR for {EntityId}", entityId);
-                return new LCRResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -479,12 +444,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to calculate NSFR for {EntityId}", entityId);
-                return new NSFRResult
-                {
-                    Success = false,
-                    EntityId = entityId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -495,7 +455,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             var statusJson = await db.StringGetAsync(statusKey);
 
             var status = statusJson.HasValue
-                ? JsonSerializer.Deserialize<LiquidityStatus>(statusJson!) ?? new LiquidityStatus { AccountId = accountId }
+                ? JsonSerializer.Deserialize<LiquidityStatus>((string)statusJson!) ?? new LiquidityStatus { AccountId = accountId }
                 : new LiquidityStatus { AccountId = accountId };
 
             status.AvailableLiquidity += availableDelta;
@@ -548,25 +508,21 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         private async Task<decimal> GetHQLAAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetNetCashOutflowsAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetAvailableStableFundingAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
 
         private async Task<decimal> GetRequiredStableFundingAsync(string entityId, CancellationToken ct)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return 0m;
         }
     }

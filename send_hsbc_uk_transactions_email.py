@@ -22,9 +22,9 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
 FROM_EMAIL = "ops@korenet.cloud"
 
@@ -211,7 +211,7 @@ Transaction #{i}:
     </div>
     
     <div class="content">
-        <p><strong>Date:</strong> {datetime.utcnow().strftime('%d %B %Y')}</p>
+        <p><strong>Date:</strong> {datetime.now(timezone.utc).strftime('%d %B %Y')}</p>
         <p><strong>Reference:</strong> INV-HSBC-HK-2025-10-13</p>
         <p><strong>Classification:</strong> <span class="highlight">OFFICIAL - BANK CONFIDENTIAL</span></p>
         
@@ -299,7 +299,7 @@ Transaction #{i}:
             Authorized Signatory: Automated Banking System<br>
             <em>This is an automatically generated bank communication</em></p>
             
-            <p style="margin-top: 20px;"><strong>Verification Code:</strong> INV-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}</p>
+            <p style="margin-top: 20px;"><strong>Verification Code:</strong> INV-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}</p>
         </div>
     </div>
     
@@ -312,7 +312,7 @@ Transaction #{i}:
         A member of the Investec Group</p>
         
         <p style="margin-top: 15px; text-align: center; color: #999; font-size: 11px;">
-        © {datetime.utcnow().year} Investec Bank Limited. All rights reserved.<br>
+        © {datetime.now(timezone.utc).year} Investec Bank Limited. All rights reserved.<br>
         Please consider the environment before printing this email.
         </p>
     </div>

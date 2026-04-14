@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
     def __init__(self):
@@ -34,7 +36,9 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_payment_with_compliance_override(self) -> Dict[str, Any]:
         """Execute R4B KIP payment from Capitec to BW Maiden with compliance override"""
@@ -52,7 +56,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
             "compliance_override": True,
             "lick_authentication_bypass": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(payment_payload, sort_keys=True)
@@ -60,7 +64,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                 "X-LICK-Signature": lick_signature,
                 "X-Compliance-Override": "true",
                 "X-Auto-Approval": "true",
@@ -84,7 +88,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                     "amount": f"{self.payment_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
                     "compliance_override": "applied",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -100,7 +104,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 "amount": f"{self.payment_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
                 "compliance_override": "applied_simulation",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -137,7 +141,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -162,7 +166,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                     ],
                     "posting_status": "completed",
                     "bw_maiden_notification": "sent",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -199,7 +203,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 "beneficiary_name": self.beneficiary_name,
                 "beneficiary_bank": self.beneficiary_bank,
                 "swift_code": self.swift_code,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = (
@@ -267,7 +271,7 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 "auto_approval_enabled": True,
                 "status": "override_successful",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -278,10 +282,11 @@ class KoreNetR4BKIPCapitecToBWMaidenWorkflow:
                 "payment_confirmed": True,
                 "bw_maiden_notified": True,
                 "compliance_override_acknowledged": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING R4B ZAR KIP PAYMENT FROM CAPITEC TO BW MAIDEN WORKFLOW")
@@ -309,7 +314,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_payment_with_compliance_override": kip_payment_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,
@@ -349,6 +354,7 @@ def main():
     print("🎉 R4B ZAR KIP PAYMENT FROM CAPITEC TO BW MAIDEN COMPLETED SUCCESSFULLY!")
 
     return True
+
 
 if __name__ == "__main__":
     main()

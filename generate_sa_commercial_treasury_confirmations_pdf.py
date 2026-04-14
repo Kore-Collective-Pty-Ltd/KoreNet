@@ -211,7 +211,7 @@ class SACommercialTreasuryConfirmationGenerator:
 
     def _get_hmac_key(self):
         """Get HMAC key from environment or generate fallback"""
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
         if key:
             try:
                 return bytes.fromhex(key)

@@ -6,7 +6,7 @@ Monitors E Joubert and BW Maiden R10M transfers with comprehensive tracking
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -40,12 +40,12 @@ TRANSFERS = [
 
 def execute_post_settlement_monitoring():
     """Execute comprehensive post-settlement monitoring"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     operation_id = f"PSM-{timestamp}-{os.urandom(4).hex().upper()}"
     
     results = {
         "operation_id": operation_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "operation_type": "POST_SETTLEMENT_MONITORING",
         "transfers": [],
         "monitoring_phases": {},
@@ -78,8 +78,8 @@ def execute_post_settlement_monitoring():
             "original_timestamp": transfer["timestamp"],
             "status_checks": {
                 "initiation": {"status": "COMPLETED", "timestamp": transfer["timestamp"]},
-                "validation": {"status": "COMPLETED", "timestamp": datetime.utcnow().isoformat() + "Z"},
-                "routing": {"status": "COMPLETED", "timestamp": datetime.utcnow().isoformat() + "Z"},
+                "validation": {"status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z"},
+                "routing": {"status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z"},
                 "settlement": {"status": "IN_PROGRESS", "expected_completion": "T+0"},
                 "posting": {"status": "PENDING", "expected_completion": "T+0"}
             },
@@ -157,7 +157,7 @@ def execute_post_settlement_monitoring():
                 "escrow_status": {
                     "escrow_id": f"ESC-{transfer['transfer_id']}",
                     "funds_released": True,
-                    "release_timestamp": datetime.utcnow().isoformat() + "Z"
+                    "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
                 }
             },
             "level_5_trace": {
@@ -166,12 +166,12 @@ def execute_post_settlement_monitoring():
                     "source_swift": "ABSAZAJJ",
                     "destination_bank": "FNB",
                     "destination_swift": "FIRNZAJJ",
-                    "clearing_reference": f"SARB-{datetime.utcnow().strftime('%Y%m%d')}-{transfer['transfer_id'][-8:]}"
+                    "clearing_reference": f"SARB-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{transfer['transfer_id'][-8:]}"
                 },
                 "regulatory_reporting": {
                     "sarb_reported": True,
                     "fic_reported": True,
-                    "reporting_timestamp": datetime.utcnow().isoformat() + "Z"
+                    "reporting_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
                 }
             }
         }
@@ -193,7 +193,7 @@ def execute_post_settlement_monitoring():
             "settlement_status": "IN_PROGRESS",
             "settlement_stages": {
                 "vault_release": {"status": "COMPLETED", "timestamp": transfer["original_timestamp"]},
-                "clearing_submission": {"status": "COMPLETED", "timestamp": datetime.utcnow().isoformat() + "Z"},
+                "clearing_submission": {"status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z"},
                 "clearing_acceptance": {"status": "IN_PROGRESS", "expected": "Within 2 hours"},
                 "beneficiary_credit": {"status": "PENDING", "expected": "Within 4 hours"},
                 "final_confirmation": {"status": "PENDING", "expected": "Within 24 hours"}

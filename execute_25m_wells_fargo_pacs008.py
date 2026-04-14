@@ -9,7 +9,7 @@ import hmac
 import hashlib
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Payment details
 AMOUNT = 25000000.00
@@ -49,8 +49,8 @@ print(f"Source Vault: {SOURCE_VAULT}")
 print("=" * 80)
 
 # Generate PACS.008 XML message
-settlement_date = datetime.utcnow().strftime('%Y-%m-%d')
-creation_datetime = datetime.utcnow().isoformat() + 'Z'
+settlement_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+creation_datetime = datetime.now(timezone.utc).isoformat() + 'Z'
 
 pacs008_message = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -244,7 +244,7 @@ payment_record = {
     },
     "pacs008_file": pacs008_filename,
     "status": "PREPARED",
-    "timestamp": datetime.utcnow().isoformat() + 'Z'
+    "timestamp": datetime.now(timezone.utc).isoformat() + 'Z'
 }
 
 # Save payment record

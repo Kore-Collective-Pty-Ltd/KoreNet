@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Builder;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -56,7 +57,7 @@ app.MapGrpcReflectionService();
 app.MapGet("/", () => Results.Ok(new
 {
     Service = "Sentinel Live Monitor",
-    Version = "77.7.7",
+    Version = "7.7.7",
     Status = "Running",
     Mode = "Liquidity-Movement Oversight",
     Features = new[]
@@ -178,7 +179,7 @@ app.MapPost("/api/monitoring-cycle", async (ISentinelLiveMonitorService monitorS
     return Results.Ok(state);
 });
 
-app.Logger.LogInformation("Sentinel Live Monitor v77.7.7 starting...");
+app.Logger.LogInformation("Sentinel Live Monitor v7.7.7 starting...");
 app.Logger.LogInformation("Mode: Liquidity-Movement Oversight");
 app.Logger.LogInformation("LICK Verify: Enabled");
 app.Logger.LogInformation("KRPT Verify: Enabled");
@@ -188,7 +189,7 @@ app.Logger.LogInformation("gRPC endpoint: http://+:50051");
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -230,7 +231,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "SentinelLiveMonitor",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

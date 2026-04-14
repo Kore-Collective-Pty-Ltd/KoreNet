@@ -7,6 +7,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
 using PaymentStatus = KoreNet.API.Models.PaymentStatus;
+using PaymentInitiationResult = KoreNet.API.Models.PaymentInitiationResult;
 
 namespace KoreNet.API.Services
 {
@@ -184,12 +185,18 @@ namespace KoreNet.API.Services
             {
                 await _auditTrail.LogAsync("open_banking_payment_status_check", new { paymentId });
 
+                var payment = await _dbContext.OpenBankingPayments
+                    .FirstOrDefaultAsync(p => p.PaymentId == paymentId);
+
+                if (payment == null)
+                    throw new InvalidOperationException($"Payment {paymentId} not found in local records");
+
                 return new PaymentStatus
                 {
                     PaymentId = paymentId,
-                    Status = "completed",
-                    SettlementStatus = "settled",
-                    LastUpdated = DateTime.UtcNow
+                    Status = payment.Status,
+                    SettlementStatus = payment.SettlementStatus,
+                    LastUpdated = payment.UpdatedAt ?? DateTime.UtcNow
                 };
             }
             catch (Exception ex)

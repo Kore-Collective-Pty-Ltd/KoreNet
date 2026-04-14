@@ -14,7 +14,7 @@ public interface IALIEService
 public sealed class ALIEHealthStatus
 {
     public bool IsHealthy { get; init; }
-    public string Version { get; init; } = "77.7.7";
+    public string Version { get; init; } = "7.7.7";
     public string Module { get; init; } = "ALIE";
     public DateTime Timestamp { get; init; } = DateTime.UtcNow;
     public int ActiveSignals { get; init; }

@@ -1,7 +1,8 @@
+import datetime as dt
+import json
 import os
 import sys
-import json
-import datetime as dt
+from datetime import datetime, timezone
 
 
 def ensure_azure_deps():
@@ -21,6 +22,8 @@ def fetch_kv_secret(vault_url: str, secret_name: str) -> str:
     cred = DefaultAzureCredential()
     client = SecretClient(vault_url=vault_url, credential=cred)
     sec = client.get_secret(secret_name)
+    if not sec.value:
+        raise RuntimeError(f"Key Vault secret '{secret_name}' is empty or None")
     return sec.value
 
 
@@ -32,7 +35,7 @@ def write_env_export(key: str, value: str):
 
 
 def generate_superadmin_token(hours: int = 24) -> str:
-    import subprocess, tempfile
+    import subprocess
 
     py = sys.executable or "python3"
     cmd = [py, "generate_superadmin_jwt_token.py", str(hours)]
@@ -46,37 +49,28 @@ def generate_superadmin_token(hours: int = 24) -> str:
         raise RuntimeError(f"Token generation failed: {res.stderr or res.stdout}")
     token = res.stdout.strip()
     if token.startswith("{") and "token" in token:
-        try:
-            token = json.loads(token).get("token", token)
-        except Exception:
-            pass
+        parsed = json.loads(token)
+        token = parsed["token"]
     return token
 
 
 def main():
     ensure_azure_deps()
-    vault = os.environ.get("KORENET_KV_URL", "https://koreconfigsa.vault.azure.net")
+    vault = os.environ.get(
+        "KORENET_KV_URL",
+        "https://koreconfigsa.vault.azure.net",
+    )
     secret_name = os.environ.get("KORENET_JWT_SECRET_NAME", "jwt-secret")
-    try:
-        secret = fetch_kv_secret(vault, secret_name)
-    except Exception as e:
-        print(json.dumps({"ok": False, "step": "kv_fetch", "error": str(e)}))
-        sys.exit(1)
+    secret = fetch_kv_secret(vault, secret_name)
     os.environ["KORENET_JWT_SECRET"] = secret
-    try:
-        token = generate_superadmin_token(
-            int(os.environ.get("KORENET_TOKEN_HOURS", "24"))
-        )
-    except Exception as e:
-        print(json.dumps({"ok": False, "step": "token_generate", "error": str(e)}))
-        sys.exit(2)
+    token = generate_superadmin_token(int(os.environ.get("KORENET_TOKEN_HOURS", "24")))
     export_path = write_env_export("KORENET_PROD_TOKEN", token)
     print(
         json.dumps(
             {
                 "ok": True,
                 "export_file": export_path,
-                "issued_at": dt.datetime.utcnow().isoformat() + "Z",
+                "issued_at": dt.datetime.now(timezone.utc).isoformat() + "Z",
                 "aud": "api.korenet.cloud",
                 "iss": "korenet.cloud",
             }

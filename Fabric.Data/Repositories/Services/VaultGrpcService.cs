@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -112,8 +112,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("UpdateVaultError", new { error = ex.Message, vaultId = request.VaultId });
-                return new UpdateVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -151,8 +151,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreatePayLockXVaultError", new { error = ex.Message, ownerId = request.OwnerId });
-                return new CreatePayLockXVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -212,8 +212,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GetAllVaultsError", new { error = ex.Message });
-                return new GetAllVaultsResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -239,8 +239,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GetVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
-                return new GetVaultBalanceResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -308,8 +308,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GetPairedWalletBalancesError", new { error = ex.Message, vaultId = request.VaultId });
-                return new GetPairedWalletBalancesResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -384,8 +384,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GetAggregatedVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
-                return new GetAggregatedVaultBalanceResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -473,8 +473,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreateInstitutionalVaultError", new { error = ex.Message, request = req });
-                return new CreateInstitutionalVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -536,8 +536,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreateSovereignVaultError", new { error = ex.Message, request = req });
-                return new CreateSovereignVaultResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -584,8 +584,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GetAllVaultsByTypeError", new { error = ex.Message, request = req });
-                return new GetAllVaultsByTypeResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -609,8 +609,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("RegisterBankAccountError", new { error = ex.Message, request = req });
-                return new RegisterBankAccountResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -677,8 +677,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GenerateCallableInsuranceBondError", new { error = ex.Message, request = req });
-                return new GenerateCallableInsuranceBondResponse { Success = false, Error = ex.Message };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

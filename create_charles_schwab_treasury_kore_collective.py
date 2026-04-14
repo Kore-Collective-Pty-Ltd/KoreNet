@@ -74,7 +74,7 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def get_required_secret(name: str) -> str:
     """Get a required secret from environment variables. Raises error if not set."""
@@ -229,12 +229,12 @@ BLOCKCHAIN_CONFIG = {
 
 def get_lick_headers_any(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers - ANY type"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
         lick_secret = secrets.token_hex(32)
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     message = (body_json + timestamp).encode('utf-8')
@@ -253,12 +253,12 @@ def get_lick_headers_any(body_dict: Dict[str, Any]) -> Dict[str, str]:
 
 def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate Universal LICK (UV) authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
         lick_secret = secrets.token_hex(32)
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     message = (f"UV:{body_json}:{timestamp}").encode('utf-8')
@@ -279,12 +279,12 @@ def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
 
 def get_lick_headers_omnivision(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate OmniVision LICK authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
         lick_secret = secrets.token_hex(32)
     
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))
     
     message = (f"OMNIVISION:{body_json}:{timestamp}").encode('utf-8')
@@ -309,7 +309,7 @@ def get_production_jwt_token() -> str:
     if jwt is None:
         return ""
     
-    jwt_secret = os.getenv("JWT_SECRET", "")
+    jwt_secret = os.getenv("JWT_SECRET")
     if not jwt_secret:
         return ""
     
@@ -334,8 +334,8 @@ def get_production_jwt_token() -> str:
         "superadminOverride": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=48),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=48),
     }
     
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -427,7 +427,7 @@ class CharlesSchwabTreasuryOrchestrator:
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -442,7 +442,7 @@ class CharlesSchwabTreasuryOrchestrator:
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True

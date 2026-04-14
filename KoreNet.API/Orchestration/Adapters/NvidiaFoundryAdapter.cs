@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -103,7 +103,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to process Nvidia request");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
     }

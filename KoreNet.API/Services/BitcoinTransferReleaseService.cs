@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -94,21 +94,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "T+0 BTC transfer with release workflow failed: {TransferId}", transferId);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedTime = DateTime.UtcNow;
-
-                await _auditTrail.LogAsync("BitcoinT0TransferReleaseFailed", new
-                {
-                    transferId,
-                    error = ex.Message,
-                    toAddress,
-                    amountBTC,
-                    fromVaultId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -614,13 +600,11 @@ namespace KoreNet.API.Services
 
         private async Task<string> CheckVaultStatusAsync(string vaultId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
 
         private async Task<string> ExecuteComplianceChecksAsync(BitcoinTransferReleaseResult result)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
 

@@ -4,7 +4,7 @@ Treasury Booking Post Query Executor
 Triggers treasury booking post queries in Dynamics to encourage posting
 to customer/beneficiary ledger for all transactions released to beneficiary ledger.
 
-Version 77.7.7 - Production Ready
+Version 7.7.7 - Production Ready
 """
 
 import os
@@ -20,7 +20,7 @@ from typing import Dict, Any, List, Optional
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 class TreasuryBookingPostQueryExecutor:
     """Executes treasury booking post queries against KoreNet production API."""
@@ -140,7 +140,7 @@ class TreasuryBookingPostQueryExecutor:
         """Execute the full treasury booking post query workflow."""
         print("=" * 80)
         print("TREASURY BOOKING POST QUERY EXECUTOR")
-        print("Version 77.7.7 - Production Ready")
+        print("Version 7.7.7 - Production Ready")
         print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
         print("=" * 80)
         

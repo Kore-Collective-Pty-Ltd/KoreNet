@@ -63,7 +63,7 @@ KORECHAIN_API_URL = f"{KORENET_API_URL}/api/v1/chain"
 
 # Authentication
 PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
 
 # Kore Collective Branding
@@ -188,7 +188,7 @@ class LICKAuthenticator:
             "x-lick-variant": "omegaCelestialSovereign0",  # Highest security variant
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-KoreNet-Version": "77.7.7",
+            "X-KoreNet-Version": "7.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",

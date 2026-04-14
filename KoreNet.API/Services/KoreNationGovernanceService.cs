@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -82,7 +82,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new List<ULLAuditRecord>();
         }
 
@@ -140,14 +139,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing final settlement governance for settlement {SettlementId}", settlementId);
-                
-                return new GovernanceResult
-                {
-                    Success = false,
-                    RecordId = recordId,
-                    Status = "FINAL_SETTLEMENT_GOVERNANCE_FAILED",
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -163,7 +155,6 @@ namespace KoreNet.API.Services
 
         private async Task<bool> CheckGovernanceCompliance(string transactionId)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
     }

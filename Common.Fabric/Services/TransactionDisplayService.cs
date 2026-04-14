@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -93,11 +93,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update transaction display for {TransactionId}", transactionId);
-                return new TransactionDisplayResponse
-                {
-                    Success = false,
-                    Message = $"Failed to update transaction display: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -166,11 +162,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to apply SWIFT transparency patch for {TransactionId}", transactionId);
-                return new TransactionDisplayResponse
-                {
-                    Success = false,
-                    Message = $"Failed to apply SWIFT transparency patch: {ex.Message}"
-                };
+                throw;
             }
         }
 

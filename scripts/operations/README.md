@@ -179,7 +179,7 @@ See `example_settlement.json` for a complete reference. Key fields:
 ```json
 {
   "settlement_id": "SETTLEMENT-YYYYMMDD-XXXXX",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "settlement_type": "multi_koreid_batch",
   "transactions": [
     {
@@ -471,7 +471,7 @@ korectl vault lock --vault-id <ID> --reason "Emergency" --koreids <IDs>
 
 ## Version History
 
-- **v77.7.7** (2025-10-21): Initial release
+- **v7.7.7** (2025-10-21): Initial release
   - Multi-KoreID batch processing
   - Three-phase execution (dry-run → live → reconcile)
   - Automatic ACK collection

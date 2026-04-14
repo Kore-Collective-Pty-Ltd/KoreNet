@@ -36,7 +36,7 @@ except ImportError:
     from payments_pb2 import ExecuteTreasuryTransferRequest, ExecuteTreasuryTransferResponse
     from payments_pb2_grpc import PaymentsStub
 
-GRPC_ENDPOINT = "fabric.korenet.com:443"  # Public gRPC endpoint
+GRPC_ENDPOINT = "fabric.korenet.cloud:443"  # Public gRPC endpoint
 
 NO_SIMULATION = True
 

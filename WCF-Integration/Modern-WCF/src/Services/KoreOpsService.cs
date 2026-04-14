@@ -1,4 +1,4 @@
-using CoreWCF;
+﻿using CoreWCF;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
@@ -84,12 +84,7 @@ public class KoreOpsService : IKoreOpsService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing vault operation");
-            return new VaultOperationResponse
-            {
-                Success = false,
-                Message = $"Error: {ex.Message}",
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -122,12 +117,7 @@ public class KoreOpsService : IKoreOpsService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing payment");
-            return new PaymentResponse
-            {
-                Success = false,
-                Status = "Failed",
-                ProcessedAt = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -159,11 +149,7 @@ public class KoreOpsService : IKoreOpsService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing blockchain transaction");
-            return new BlockchainResponse
-            {
-                Success = false,
-                Status = "Failed"
-            };
+            throw;
         }
     }
 
@@ -194,7 +180,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = isHealthy,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -205,7 +191,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = false,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -273,12 +259,7 @@ public class KoreOpsService : IKoreOpsService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in cross-module operation");
-            return new CrossModuleResponse
-            {
-                Success = false,
-                Results = results,
-                FailedModules = request.TargetModules
-            };
+            throw;
         }
     }
 

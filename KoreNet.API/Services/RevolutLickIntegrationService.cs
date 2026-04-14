@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -152,13 +152,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut transfer with Classic LICK error: {OperationId}", operationId);
-                return new RevolutLickResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message,
-                    LickType = "Classic"
-                };
+                throw;
             }
         }
 
@@ -206,13 +200,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut payment with Classic LICK error: {OperationId}", operationId);
-                return new RevolutLickResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message,
-                    LickType = "Classic"
-                };
+                throw;
             }
         }
 
@@ -262,13 +250,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut FX exchange with Classic LICK error: {OperationId}", operationId);
-                return new RevolutLickResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message,
-                    LickType = "Classic"
-                };
+                throw;
             }
         }
 
@@ -429,13 +411,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut event broadcast with Universal LICK error: {OperationId}", operationId);
-                return new RevolutLickResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message,
-                    LickType = "Universal"
-                };
+                throw;
             }
         }
 
@@ -547,12 +523,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "High-value Revolut transfer with Dual-Sign LICK error: {OperationId}", operationId);
-                return new RevolutDualSignResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -830,12 +801,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut dissolution error: {OperationId}", operationId);
-                return new RevolutDissolutionResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -887,12 +853,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut accounts query error: {OperationId}", operationId);
-                return new RevolutAccountsResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -966,12 +927,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut exchange rate query error: {OperationId}", operationId);
-                return new RevolutExchangeRateResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -1006,13 +962,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Revolut health check error: {OperationId}", operationId);
-                return new RevolutHealthResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Status = "error",
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 

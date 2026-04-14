@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -107,7 +107,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "lb-primary-eastus";
+                component.PrimaryNode = "lb-primary-australiaeast";
                 component.ReplicaNodes = new List<string> { "lb-replica-westus", "lb-replica-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -212,7 +212,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "storage-eastus";
+                component.PrimaryNode = "storage-australiaeast";
                 component.ReplicaNodes = new List<string> { "storage-westus", "storage-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -238,7 +238,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "vnet-eastus";
+                component.PrimaryNode = "vnet-australiaeast";
                 component.ReplicaNodes = new List<string> { "vnet-westus", "vnet-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -264,7 +264,7 @@ namespace Fabric.Data.Services
 
             try
             {
-                component.PrimaryNode = "aks-eastus";
+                component.PrimaryNode = "aks-australiaeast";
                 component.ReplicaNodes = new List<string> { "aks-westus", "aks-northeurope" };
                 component.FailoverReady = true;
                 component.AutoFailoverEnabled = true;
@@ -523,15 +523,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Circuit breaker execution failed for {ServiceName}", serviceName);
-                
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CircuitState = "OPEN";
-
-                RecordFailure(serviceName, config);
-
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -588,10 +581,8 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger?.LogError(ex, "Self-healing failed for {ComponentName}", componentName);
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

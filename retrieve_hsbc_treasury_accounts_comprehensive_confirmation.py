@@ -85,9 +85,9 @@ SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 HSBC_OPENBANKING_URL = os.getenv("HSBC_OPENBANKING_URL", "https://openbanking.hsbc.co.uk/api/v1")
 
 # LICK HMAC Key - from environment or Devin secrets
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 # =============================================================================
 # HSBC TREASURY ACCOUNT CONFIGURATIONS

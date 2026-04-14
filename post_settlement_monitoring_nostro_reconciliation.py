@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Source Vault Configuration
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"

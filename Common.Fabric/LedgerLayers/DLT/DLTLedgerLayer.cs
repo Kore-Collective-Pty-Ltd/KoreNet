@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +28,7 @@ namespace Common.Fabric.LedgerLayers.DLT
 
         private static readonly string[] DistributedNodes = new[]
         {
-            "ULL", "UBL", "UAL", "KoreChain", "CoreLedger", "KoreLedger",
+            "ULL", "UBL", "UAL", "KoreChain", "KoreLedger",
             "MasterVault", "BALKC", "NostroLedger", "SettlementLedger"
         };
 
@@ -131,17 +131,7 @@ namespace Common.Fabric.LedgerLayers.DLT
             catch (Exception ex)
             {
                 _logger.LogError(ex, "DLT: Failed to post entry for transaction {TransactionId}", request.TransactionId);
-                return new LayerPostingResult
-                {
-                    PostingId = postingId,
-                    TransactionId = request.TransactionId,
-                    KoreId = koreId,
-                    Success = false,
-                    Layer = LedgerLayerType.DLT,
-                    PostedAt = DateTime.UtcNow,
-                    ProcessingTime = DateTime.UtcNow - startTime,
-                    Errors = { $"DLT posting failed: {ex.Message}" }
-                };
+                throw;
             }
         }
 

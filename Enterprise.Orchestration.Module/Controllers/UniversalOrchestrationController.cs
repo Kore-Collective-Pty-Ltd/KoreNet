@@ -21,6 +21,15 @@ public class UniversalOrchestrationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Orchestrate AI.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ai/orchestrate")]
     [ProducesResponseType(typeof(AIOrchestrationResult), 200)]
     public async Task<IActionResult> OrchestrateAI([FromBody] AIOrchestrationRequest request)
@@ -51,6 +60,15 @@ public class UniversalOrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Integrate Cross Module.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-module/integrate")]
     [ProducesResponseType(typeof(CrossModuleIntegrationResult), 200)]
     public async Task<IActionResult> IntegrateCrossModule([FromBody] CrossModuleIntegrationRequest request)
@@ -77,6 +95,15 @@ public class UniversalOrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Military Grade.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("military/validate")]
     [ProducesResponseType(typeof(MilitaryGradeValidationResult), 200)]
     public async Task<IActionResult> ValidateMilitaryGrade([FromBody] MilitaryGradeValidationRequest request)
@@ -103,6 +130,14 @@ public class UniversalOrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Orchestrate All.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/all")]
     [ProducesResponseType(typeof(AIOrchestrationResult), 200)]
     public async Task<IActionResult> OrchestrateAll()
@@ -194,6 +229,14 @@ public class UniversalOrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Integrate All Personas.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("integrate/all-personas")]
     [ProducesResponseType(typeof(List<CrossModuleIntegrationResult>), 200)]
     public async Task<IActionResult> IntegrateAllPersonas()
@@ -291,6 +334,14 @@ public class UniversalOrchestrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health()
     {
@@ -298,7 +349,7 @@ public class UniversalOrchestrationController : ControllerBase
         {
             status = "healthy",
             service = "Universal AI/ML Orchestration",
-            version = "77.7.7",
+            version = "7.7.7",
             capabilities = new[]
             {
                 "AI/ML Orchestration",
@@ -321,6 +372,14 @@ public class UniversalOrchestrationController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Get Modules.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("modules")]
     public IActionResult GetModules()
     {

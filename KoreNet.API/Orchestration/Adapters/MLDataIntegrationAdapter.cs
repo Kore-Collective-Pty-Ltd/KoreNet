@@ -1,4 +1,4 @@
-using KoreNet.API.Utilities;
+﻿using KoreNet.API.Utilities;
 using System;
 using System.Net.Http;
 using System.Text;
@@ -109,7 +109,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to train ML model");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
         
@@ -180,7 +180,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to run ML prediction");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
         
@@ -252,7 +252,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to integrate system data for ML");
-                return new OrchestrationResult { Success = false, Message = ex.Message };
+                throw;
             }
         }
     }

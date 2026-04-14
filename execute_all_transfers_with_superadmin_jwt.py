@@ -8,7 +8,7 @@ import hashlib
 import hmac
 import base64
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def generate_superadmin_jwt_token():
@@ -287,7 +287,7 @@ def execute_blackstone_transfer(token, lick_key):
 def main():
     print("🎯 EXECUTING ALL TRANSFERS WITH SUPERADMIN JWT AUTHENTICATION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     token = generate_superadmin_jwt_token()
@@ -324,7 +324,7 @@ def main():
         print("❌ Additional investigation may be required")
         print("❌ Check individual transfer logs above for details")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

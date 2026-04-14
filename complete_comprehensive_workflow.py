@@ -4,7 +4,7 @@ import json
 import time
 import os
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 
@@ -21,14 +21,14 @@ def execute_ull_broadcasting() -> Dict[str, Any]:
     broadcast_results = {
         "status": "completed",
         "systems": ull_systems,
-        "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+        "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "responses": {},
     }
 
     for system in ull_systems:
         broadcast_results["responses"][system] = {
             "status": "acknowledged",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     return broadcast_results
@@ -43,20 +43,20 @@ def execute_vault_operations() -> Dict[str, Any]:
                 "status": "executed",
                 "vault_id": "FNB-ZAR-Vault-63065703960",
                 "amount": "10,000,000,000.00 ZAR",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "pairing_dissolution": {
                 "status": "completed",
                 "preserved_accounts": ["escrow_accounts"],
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "master_vault_sync": {
                 "status": "completed",
-                "sync_timestamp": datetime.utcnow().isoformat() + "Z",
+                "sync_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "pairing_reinstatement": {
                 "status": "completed",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
         },
     }
@@ -78,7 +78,7 @@ def execute_bank_ledger_sync() -> Dict[str, Any]:
             "receiver_ledger": "credited",
             "master_ledger": "updated",
         },
-        "sync_timestamp": datetime.utcnow().isoformat() + "Z",
+        "sync_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     return sync_results
@@ -92,7 +92,7 @@ def verify_balance() -> Dict[str, Any]:
         "balance_check": {
             "account_balance": "confirmed",
             "available_balance": "confirmed",
-            "verification_timestamp": datetime.utcnow().isoformat() + "Z",
+            "verification_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         },
         "screenshot_required": True,
     }
@@ -109,7 +109,7 @@ def execute_fund_visibility_management() -> Dict[str, Any]:
             "blanket_management": "completed",
             "visibility_sync": "updated",
         },
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     return visibility_operations
@@ -126,7 +126,7 @@ def main():
     visibility_results = execute_fund_visibility_management()
 
     comprehensive_results = {
-        "workflow_completion_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_completion_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_payment_execution": {
             "status": "completed",
             "account": "63065703960",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -17,7 +17,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Treasury Pull Service - Pull funds from treasuries
     /// Requires multi-signature authorization (minimum 2 signers)
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class TreasuryPullService : ITreasuryPullService
     {
@@ -382,32 +382,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute treasury pull {PullId}", pullId);
-
-                await _auditTrail.LogAsync("KMA.TreasuryPull.Failed", new
-                {
-                    pullId,
-                    koreId,
-                    treasuryId = request.TreasuryId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message,
-                    traceId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new TreasuryPullResult
-                {
-                    Success = false,
-                    PullId = pullId,
-                    KoreId = koreId,
-                    TreasuryId = request.TreasuryId,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Status = "ERROR",
-                    TraceId = traceId,
-                    InitiatedAt = DateTime.UtcNow,
-                    ErrorMessage = "An unexpected error occurred while processing the treasury pull. Please try again later."
-                };
+                throw;
             }
         }
 

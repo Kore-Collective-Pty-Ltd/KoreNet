@@ -122,7 +122,7 @@ public sealed class VisibilityPipelineWorker : BackgroundService
                     {
                         _logger.LogWarning(
                             "GOVERNANCE_GATE: Settlement advance REJECTED for {TransactionId} — {ReasonCode}: {Detail}",
-                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.Detail);
+                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.ReasonDescription);
                         continue; // Do not advance — governance rejected
                     }
                 }
@@ -185,7 +185,7 @@ public sealed class VisibilityPipelineWorker : BackgroundService
                     {
                         _logger.LogWarning(
                             "RELEASE_GATE: Spendable release REJECTED for {TransactionId} — {ReasonCode}: {Detail}",
-                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.Detail);
+                            txn.Id, grex.Verdict.ReasonCode, grex.Verdict.ReasonDescription);
                         continue; // Do not advance to SPENDABLE — release gate rejected
                     }
                 }

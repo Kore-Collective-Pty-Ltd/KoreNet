@@ -34,7 +34,11 @@ class Emirates400MWorkflow:
         self.currency = "USD"
         self.user_email = os.getenv("USER_EMAIL", "settlement.executor@korenet.vip")
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
 
         self.emirates_transfer_data = {
             "transferId": f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -73,7 +77,9 @@ class Emirates400MWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""

@@ -18,7 +18,7 @@ namespace KoreReconcile.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("reconcile")
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -135,11 +135,6 @@ namespace KoreReconcile.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("escalation_email");
-
-                    b.Property<string>("EscalationSlackChannel")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("escalation_slack_channel");
 
                     b.Property<string>("EscalationTeamsChannel")
                         .HasMaxLength(255)

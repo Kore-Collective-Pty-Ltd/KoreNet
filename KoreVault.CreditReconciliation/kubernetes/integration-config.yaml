@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: korevault-integration-config
-  namespace: default
+  namespace: korenet-umbrella
 data:
   ETH_PROVIDER: "https://mainnet.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161"
   BNB_PROVIDER: "https://bsc-dataseed1.binance.org/"
@@ -31,7 +31,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: korevault-integration-secrets
-  namespace: default
+  namespace: korenet-umbrella
 type: Opaque
 stringData:
   INFURA_PROJECT_ID: "9aa3d95b3bc440fa88ea12eaa4456161"

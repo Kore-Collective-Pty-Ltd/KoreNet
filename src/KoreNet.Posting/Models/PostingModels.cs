@@ -4,7 +4,7 @@ namespace KoreNet.Posting.Models;
 
 /// <summary>
 /// Phase 2: Posting Engine Models
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining

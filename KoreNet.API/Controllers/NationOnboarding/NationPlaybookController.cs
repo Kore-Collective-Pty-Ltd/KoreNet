@@ -18,19 +18,36 @@ namespace KoreNet.API.Controllers.NationOnboarding
             _logger = logger;
         }
 
+        /// <summary>
+        /// List Playbooks.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet]
         public IActionResult ListPlaybooks()
         {
             var playbooks = new List<object>
             {
                 new { id = "country-onboarding", title = "KoreNation Country Onboarding Playbook", entityType = "country",
-                    version = "77.7.7", path = "/docs/playbooks/korenation-country-onboarding.md" },
+                    version = "7.7.7", path = "/docs/playbooks/korenation-country-onboarding.md" },
                 new { id = "kingdom-onboarding", title = "KoreNation Kingdom Onboarding Playbook", entityType = "kingdom",
-                    version = "77.7.7", path = "/docs/playbooks/korenation-kingdom-onboarding.md" }
+                    version = "7.7.7", path = "/docs/playbooks/korenation-kingdom-onboarding.md" }
             };
             return Ok(new { playbooks });
         }
 
+        /// <summary>
+        /// Get Playbook.
+        /// </summary>
+        /// <param name="playbookId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("{playbookId}")]
         public IActionResult GetPlaybook(string playbookId)
         {
@@ -56,16 +73,25 @@ namespace KoreNet.API.Controllers.NationOnboarding
                 return Ok(new
                 {
                     playbookId,
-                    version = "77.7.7",
+                    version = "7.7.7",
                     message = "Playbook content available in docs directory",
                     path = $"/docs/playbooks/{filename}"
                 });
             }
 
             var content = System.IO.File.ReadAllText(filePath);
-            return Ok(new { playbookId, version = "77.7.7", content });
+            return Ok(new { playbookId, version = "7.7.7", content });
         }
 
+        /// <summary>
+        /// Search Playbooks.
+        /// </summary>
+        /// <param name="query">The query parameters.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("search")]
         public IActionResult SearchPlaybooks([FromQuery] string query)
         {
@@ -95,19 +121,36 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { query, results });
         }
 
+        /// <summary>
+        /// List Forms.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("forms")]
         public IActionResult ListForms()
         {
             var forms = new List<object>
             {
                 new { id = "country-onboarding-form", title = "Country Onboarding Application Form",
-                    entityType = "country", version = "77.7.7", path = "/docs/forms/country-onboarding-form.md" },
+                    entityType = "country", version = "7.7.7", path = "/docs/forms/country-onboarding-form.md" },
                 new { id = "kingdom-onboarding-form", title = "Kingdom Onboarding Application Form",
-                    entityType = "kingdom", version = "77.7.7", path = "/docs/forms/kingdom-onboarding-form.md" }
+                    entityType = "kingdom", version = "7.7.7", path = "/docs/forms/kingdom-onboarding-form.md" }
             };
             return Ok(new { forms });
         }
 
+        /// <summary>
+        /// Get Form.
+        /// </summary>
+        /// <param name="formId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("forms/{formId}")]
         public IActionResult GetForm(string formId)
         {
@@ -133,14 +176,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
                 return Ok(new
                 {
                     formId,
-                    version = "77.7.7",
+                    version = "7.7.7",
                     message = "Form content available in docs directory",
                     path = $"/docs/forms/{filename}"
                 });
             }
 
             var content = System.IO.File.ReadAllText(filePath);
-            return Ok(new { formId, version = "77.7.7", content });
+            return Ok(new { formId, version = "7.7.7", content });
         }
     }
 }

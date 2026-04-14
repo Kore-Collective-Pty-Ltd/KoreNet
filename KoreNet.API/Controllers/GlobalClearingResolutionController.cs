@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -24,6 +24,16 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
         }
 
+        /// <summary>
+        /// Execute Global Clearing Resolution.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute")]
         [ProducesResponseType(typeof(GlobalClearingResolutionResult), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 400)]
@@ -74,21 +84,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.ExecuteError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Global Visibility Report.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("visibility-report")]
         [ProducesResponseType(typeof(GlobalClearingVisibilityReport), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 500)]
@@ -111,21 +119,20 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.VisibilityReportError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Sync All Ledgers.
+        /// </summary>
+        /// <param name="resolutionId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sync-ledgers/{resolutionId}")]
         [ProducesResponseType(typeof(GlobalLedgerSyncResult), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 400)]
@@ -171,22 +178,21 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.SyncLedgersError", new
-                {
-                    resolutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Broadcast To All ULL Targets.
+        /// </summary>
+        /// <param name="resolutionId">The unique identifier.</param>
+        /// <param name="request">The request payload.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("broadcast-ull/{resolutionId}")]
         [ProducesResponseType(typeof(GlobalULLBroadcastResult), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 400)]
@@ -239,22 +245,20 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.ULLBroadcastError", new
-                {
-                    resolutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute GFO Protocol.
+        /// </summary>
+        /// <param name="resolutionId">The unique identifier.</param>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-gfo/{resolutionId}")]
         [ProducesResponseType(typeof(GFOExecutionResult), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 400)]
@@ -300,22 +304,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.GFOProtocolError", new
-                {
-                    resolutionId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Global Metrics.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [ProducesResponseType(typeof(GlobalClearingMetrics), 200)]
         [ProducesResponseType(typeof(GlobalClearingResolutionErrorResponse), 500)]
@@ -338,21 +339,19 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.MetricsError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Execute Auto Global Resolution.
+        /// </summary>
+        /// <param name="default">The default parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalClearingResolutionResult), 200)]
@@ -385,22 +384,20 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("GlobalClearingResolution.AutoExecuteError", new
-                {
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return StatusCode(500, new GlobalClearingResolutionErrorResponse
-                {
-                    Success = false,
-                    ErrorCode = "INTERNAL_ERROR",
-                    ErrorMessage = ex.Message
-                });
+                throw;
             }
         }
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -408,6 +405,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "GlobalClearingResolution", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -415,6 +421,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "GlobalClearingResolution", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -422,25 +437,59 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "GlobalClearingResolution", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "GlobalClearingResolution", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalClearingResolution", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "GlobalClearingResolution", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "GlobalClearingResolution", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalClearingResolution", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "GlobalClearingResolution", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

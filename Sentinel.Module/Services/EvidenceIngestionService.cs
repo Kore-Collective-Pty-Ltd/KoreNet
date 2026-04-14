@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -185,16 +185,8 @@ public class EvidenceIngestionService : IEvidenceIngestionService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex,
-                "Error ingesting observation for transaction {TransactionId}",
-                request.TransactionId);
-
-            return new EvidenceIngestionResult
-            {
-                Success = false,
-                ErrorCode = "INGESTION_ERROR",
-                ErrorMessage = ex.Message
-            };
+            _logger.LogError(ex, "An error occurred.");
+            throw;
         }
     }
 

@@ -17,7 +17,7 @@ import os
 import hashlib
 import hmac
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional
 import requests
 
@@ -39,7 +39,7 @@ except ImportError:
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_TOKEN = os.getenv("JWT_BEARER")
 
 # Bond Configuration
 BOND_CONFIG = {
@@ -95,14 +95,14 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
 
 def generate_kore_id(entity_type: str = "BOND") -> str:
     """Generate KoreID following the standard format"""
-    date_part = datetime.utcnow().strftime("%d%m%y")
+    date_part = datetime.now(timezone.utc).strftime("%d%m%y")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-{entity_type}-{date_part}-{unique_part}"
 
 
 def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]:
     """Register bond with Binance Institutional Asset Registry"""
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     
     registry_id = str(uuid.uuid4())
     asset_id = f"KORE-SURETY-BOND-{bond_id[:8].upper()}"
@@ -112,11 +112,11 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
     contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
     contract_address = "0x" + contract_hash[:40].lower()
     
-    tx_data = f"TX_{bond_id}_{bond_data['bond_amount']}_{datetime.utcnow().timestamp()}"
+    tx_data = f"TX_{bond_id}_{bond_data['bond_amount']}_{datetime.now(timezone.utc).timestamp()}"
     tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
     
     # Generate immutable proof
-    proof_data = f"{bond_id}:{json.dumps(bond_data)}:{int(datetime.utcnow().timestamp())}"
+    proof_data = f"{bond_id}:{json.dumps(bond_data)}:{int(datetime.now(timezone.utc).timestamp())}"
     immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
     
     binance_registry = {
@@ -135,7 +135,7 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
         "currency": bond_data["currency"],
         "beneficiary": bond_data["beneficiary"]["full_name"],
         "exchange": "Binance",
-        "registration_reference": f"BNB-KORE-{datetime.utcnow().strftime('%Y%m%d')}-{registry_id[:8].upper()}"
+        "registration_reference": f"BNB-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{registry_id[:8].upper()}"
     }
     
     print(f"   Binance Registry ID: {registry_id}")
@@ -148,7 +148,7 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
 
 def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]:
     """Register bond with OKX Exchange Registry"""
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     
     registry_id = str(uuid.uuid4())
     asset_id = f"KORE-OKX-BOND-{bond_id[:8].upper()}"
@@ -158,11 +158,11 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
     contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
     contract_address = "0x" + contract_hash[:40].lower()
     
-    tx_data = f"OKX_TX_{bond_id}_{bond_data['bond_amount']}_{datetime.utcnow().timestamp()}"
+    tx_data = f"OKX_TX_{bond_id}_{bond_data['bond_amount']}_{datetime.now(timezone.utc).timestamp()}"
     tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
     
     # Generate immutable proof for OKX
-    proof_data = f"OKX:{bond_id}:{json.dumps(bond_data)}:{int(datetime.utcnow().timestamp())}"
+    proof_data = f"OKX:{bond_id}:{json.dumps(bond_data)}:{int(datetime.now(timezone.utc).timestamp())}"
     immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
     
     okx_registry = {
@@ -181,7 +181,7 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
         "currency": bond_data["currency"],
         "beneficiary": bond_data["beneficiary"]["full_name"],
         "exchange": "OKX",
-        "registration_reference": f"OKX-KORE-{datetime.utcnow().strftime('%Y%m%d')}-{registry_id[:8].upper()}"
+        "registration_reference": f"OKX-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{registry_id[:8].upper()}"
     }
     
     print(f"   OKX Registry ID: {registry_id}")
@@ -195,7 +195,7 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
 def create_lloyds_insurance_policy(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]:
     """Create Lloyd's of London 200% Insurance Wrap Policy"""
     policy_id = str(uuid.uuid4())
-    issue_date = datetime.utcnow()
+    issue_date = datetime.now(timezone.utc)
     expiry_date = issue_date + timedelta(days=bond_data.get("validity_days", 366))
     
     coverage_amount = bond_data["bond_amount"] * (bond_data["lloyds_coverage_percentage"] / 100)
@@ -719,8 +719,8 @@ def generate_lloyds_insurance_certificate_pdf(bond_data: Dict[str, Any], lloyds_
 def execute_bond_issuance():
     """Main function to execute the $250B USD Non-Callable Surety Bond issuance"""
     
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-    issue_date = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    issue_date = datetime.now(timezone.utc)
     expiry_date = issue_date + timedelta(days=BOND_CONFIG["validity_days"])
     
     print("=" * 80)
@@ -789,7 +789,7 @@ def execute_bond_issuance():
     # Generate certificate hash and LICK signature
     cert_data = f"{bond_id}|{BOND_CONFIG['beneficiary']['full_name']}|{BOND_CONFIG['bond_amount']}|{BOND_CONFIG['currency']}|{timestamp}"
     certificate_hash = generate_certificate_hash(cert_data)
-    lick_timestamp = datetime.utcnow().isoformat() + "Z"
+    lick_timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     lick_signature = generate_lick_signature(cert_data, lick_timestamp)
     
     # Compile complete bond data

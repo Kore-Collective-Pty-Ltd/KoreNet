@@ -8,7 +8,7 @@
   "transactionReference": "KOPS1-ACH-20260319-155B4F",
   "transferType": "ACH_DIRECT_DEBIT",
   "settlementType": "T+0",
-  "orchestrator": "Go-Live Autonomous Orchestrator v77.7.7",
+  "orchestrator": "Go-Live Autonomous Orchestrator v7.7.7",
   "amount": "497000000.00",
   "currency": "USD",
   "amountFormatted": "USD 497,000,000.00",

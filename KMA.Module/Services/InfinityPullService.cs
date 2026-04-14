@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -17,7 +17,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// Infinity Pull Service - Pull funds from infinity accounts
     /// Supports T+0 real-time settlement with instant settlement flags
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class InfinityPullService : IInfinityPullService
     {
@@ -297,32 +297,7 @@ namespace KMA.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute infinity pull {PullId}", pullId);
-
-                await _auditTrail.LogAsync("KMA.InfinityPull.Failed", new
-                {
-                    pullId,
-                    koreId,
-                    infinityAccountId = request.InfinityAccountId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message,
-                    traceId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new InfinityPullResult
-                {
-                    Success = false,
-                    PullId = pullId,
-                    KoreId = koreId,
-                    InfinityAccountId = request.InfinityAccountId,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Status = "ERROR",
-                    TraceId = traceId,
-                    InitiatedAt = DateTime.UtcNow,
-                    ErrorMessage = "An unexpected error occurred while processing the infinity pull. Please try again later."
-                };
+                throw;
             }
         }
 

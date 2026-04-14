@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -72,15 +72,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Payment validation failed for payment {PaymentId}", request.PaymentId);
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    Message = $"Payment validation failed: {ex.Message}",
-                    CorrelationId = request.PaymentId,
-                    Result = null
-                };
+                throw;
             }
         }
         
@@ -121,15 +113,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Payment assignment failed for payment {PaymentId}", request.PaymentId);
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    Message = $"Payment assignment failed: {ex.Message}",
-                    CorrelationId = request.PaymentId,
-                    Result = null
-                };
+                throw;
             }
         }
         
@@ -176,15 +160,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Payment commit failed for payment {PaymentId}", request.PaymentId);
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    Message = $"Payment commit failed: {ex.Message}",
-                    CorrelationId = request.PaymentId,
-                    Result = null
-                };
+                throw;
             }
         }
         
@@ -224,15 +200,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Consolidated PDF generation failed for payment {PaymentId}", paymentId);
-                
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    OrchestrationId = orchestrationId,
-                    Message = $"Consolidated PDF generation failed: {ex.Message}",
-                    CorrelationId = paymentId,
-                    Result = null
-                };
+                throw;
             }
         }
     }

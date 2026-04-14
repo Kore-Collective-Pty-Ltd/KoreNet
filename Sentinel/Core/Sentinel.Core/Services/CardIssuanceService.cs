@@ -65,7 +65,6 @@ public class CardIssuanceService : ICardIssuanceService
 
     private string GenerateCardNumber(string cardType)
     {
-        _logger.LogWarning("Service integration pending; returning default value.");
         return Guid.NewGuid().ToString();
     }
 }

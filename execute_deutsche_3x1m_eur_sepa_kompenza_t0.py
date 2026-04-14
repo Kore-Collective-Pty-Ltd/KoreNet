@@ -31,7 +31,7 @@ NO MOCKS OR SIMULATIONS - Production mode only
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-07
-Version: 77.7.7 - OmniFinal MX Universal Settlement
+Version: 7.7.7 - OmniFinal MX Universal Settlement
 """
 
 import base64
@@ -312,7 +312,7 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
         logger.info(f"Fetching secret {secret_name} from Azure Key Vault {AZURE_VAULT_NAME}...")
         
         # Try with service principal from environment
-        azure_sp = os.getenv("Azure_Service_Principal", "")
+        azure_sp = os.getenv("Azure_Service_Principal")
         if azure_sp:
             try:
                 sp_config = json.loads(azure_sp)
@@ -456,7 +456,7 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
         "x-krpt-route": "standardbank-pacs008-kompenza-t0",
         "idempotency-key": str(uuid.uuid4()),
         "audit-tags": "production,standardbank,pacs008,pacs009,kompenza,t0,omnifinal-mx",
-        "X-KoreNet-Client": "standardbank-3x1m-eur-pacs008-kompenza/v77.7.7",
+        "X-KoreNet-Client": "standardbank-3x1m-eur-pacs008-kompenza/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-All-LICK-Variants": "true",

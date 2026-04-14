@@ -49,6 +49,15 @@ public class ManagementController : ControllerBase
         _sasginService = sasginService;
     }
 
+    /// <summary>
+    /// Process Vault Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault-payment")]
     public async Task<IActionResult> ProcessVaultPayment([FromBody] VaultPaymentRequest request)
     {
@@ -115,6 +124,16 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Transaction.
+    /// </summary>
+    /// <param name="approvalId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("approve-transaction/{approvalId}")]
     public async Task<IActionResult> ApproveTransaction(Guid approvalId, [FromBody] ApprovalRequest request)
     {
@@ -169,6 +188,14 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Family Dashboard.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("family-dashboard")]
     public async Task<IActionResult> GetFamilyDashboard()
     {
@@ -195,6 +222,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Pair Vault With Barclays.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pair-vault")]
     public async Task<IActionResult> PairVaultWithBarclays([FromBody] VaultPairingApiRequest request)
     {
@@ -218,6 +254,14 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Supported Payment Formats.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("payment-formats")]
     public IActionResult GetSupportedPaymentFormats()
     {
@@ -231,6 +275,15 @@ public class ManagementController : ControllerBase
         return Ok(new { SupportedFormats = formats, Count = formats.Length });
     }
 
+    /// <summary>
+    /// Get MT103Trace.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("mt103-trace")]
     public async Task<IActionResult> GetMT103Trace([FromQuery] string transactionId)
     {
@@ -257,6 +310,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Pair Sepa Vault With Hamilton M.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pair-sepa-vault")]
     public async Task<IActionResult> PairSepaVaultWithHamiltonM([FromBody] SepaVaultPairingRequest request)
     {
@@ -284,6 +346,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Force Sepa Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("force-sepa-transfer")]
     public async Task<IActionResult> ForceSepaTransfer([FromBody] SepaVaultPairingRequest request)
     {
@@ -353,6 +424,15 @@ public class ManagementController : ControllerBase
         await _dbContext.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Force Vault Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("force-vault-payment")]
     public async Task<IActionResult> ForceVaultPayment([FromBody] ForceVaultPaymentRequest request)
     {
@@ -448,6 +528,15 @@ public class ManagementController : ControllerBase
     }
 
     
+    /// <summary>
+    /// Vault Override.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault-override")]
     public async Task<IActionResult> VaultOverride([FromBody] VaultOverrideRequest request)
     {
@@ -472,6 +561,15 @@ public class ManagementController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Emergency Payment.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("emergency-payment")]
     public async Task<IActionResult> EmergencyPayment([FromBody] Sentinel.Core.Models.EmergencyPaymentRequest request)
     {
@@ -522,6 +620,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Pair Vault With Bank Account.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pair-vault-bank")]
     public async Task<IActionResult> PairVaultWithBankAccount([FromBody] VaultBankPairingRequest request)
     {
@@ -547,6 +654,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Force Signature.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("force-signature")]
     public async Task<IActionResult> ForceSignature([FromBody] ForceSignatureRequest request)
     {
@@ -578,6 +694,15 @@ public class ManagementController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Force Vault Withdrawal.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("force-vault-withdrawal")]
     public async Task<IActionResult> ForceVaultWithdrawal([FromBody] VaultToBankWithdrawalRequest request)
     {
@@ -618,6 +743,15 @@ public class ManagementController : ControllerBase
         return $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
     }
 
+    /// <summary>
+    /// Process Philippine Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("philippine-transfer")]
     public async Task<IActionResult> ProcessPhilippineTransfer([FromBody] PhilippineBankTransferRequest request)
     {
@@ -699,6 +833,15 @@ ADVANCED RECOVERY SYSTEMS, INC.
             request.BankName);
     }
 
+    /// <summary>
+    /// Process South African Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("south-african-transfer")]
     public async Task<IActionResult> ProcessSouthAfricanTransfer([FromBody] SouthAfricanBankTransferRequest request)
     {
@@ -746,6 +889,14 @@ ADVANCED RECOVERY SYSTEMS, INC.
         }
     }
 
+    /// <summary>
+    /// Process FNB Transfer.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("fnb-transfer")]
     public async Task<IActionResult> ProcessFNBTransfer()
     {
@@ -753,6 +904,14 @@ ADVANCED RECOVERY SYSTEMS, INC.
         return await ProcessSouthAfricanTransfer(request);
     }
 
+    /// <summary>
+    /// Process Nedbank Transfer.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("nedbank-transfer")]
     public async Task<IActionResult> ProcessNedbankTransfer()
     {
@@ -760,6 +919,14 @@ ADVANCED RECOVERY SYSTEMS, INC.
         return await ProcessSouthAfricanTransfer(request);
     }
 
+    /// <summary>
+    /// Process Standard Bank Transfer.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("standard-bank-transfer")]
     public async Task<IActionResult> ProcessStandardBankTransfer()
     {
@@ -767,6 +934,15 @@ ADVANCED RECOVERY SYSTEMS, INC.
         return await ProcessSouthAfricanTransfer(request);
     }
 
+    /// <summary>
+    /// Process ABNAMRO Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("abn-amro-transfer")]
     public async Task<IActionResult> ProcessABNAMROTransfer([FromBody] ABNAMROTransferRequest request)
     {
@@ -816,6 +992,14 @@ ADVANCED RECOVERY SYSTEMS, INC.
         }
     }
 
+    /// <summary>
+    /// Process Erica Swart Maintenance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("erica-swart-maintenance")]
     public async Task<IActionResult> ProcessEricaSwartMaintenance()
     {

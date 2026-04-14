@@ -24,7 +24,7 @@ Beneficiary:
 
 Author: Devin AI
 Date: 2025-12-09
-Version: 77.7.7 - Omega Ultra Sovereign Celestial Infinity++ Edition
+Version: 7.7.7 - Omega Ultra Sovereign Celestial Infinity++ Edition
 """
 
 import base64
@@ -110,12 +110,12 @@ SEPA_API_URL = os.environ.get("SEPA_API_URL", f"{API_BASE_URL}/api/v1/sepa")
 
 # Authentication
 KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
+    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER")
 )
 LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET")
 )
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -295,7 +295,7 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
             logger.warning(f"DefaultAzureCredential failed: {e}")
 
             # Try with service principal from environment
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
+            azure_sp = os.environ.get("Azure_Service_Principal")
             if azure_sp:
                 try:
                     sp_config = json.loads(azure_sp)
@@ -463,7 +463,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "sepa-instant-eur-transfer",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,wise,eur,sepa,instant,omega-celestial,omega-ultra-prime-infinity",
-        "X-KoreNet-Client": "sepa-instant-eur-transfer/v77.7.7",
+        "X-KoreNet-Client": "sepa-instant-eur-transfer/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",
@@ -1420,7 +1420,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("SEPA INSTANT EUR TRANSFER EXECUTION")
-    logger.info("Omega Ultra Sovereign Celestial Infinity++ Edition v77.7.7")
+    logger.info("Omega Ultra Sovereign Celestial Infinity++ Edition v7.7.7")
     logger.info("=" * 80)
     logger.info(f"Beneficiary: {BENEFICIARY['name']}")
     logger.info(f"IBAN: {BENEFICIARY['iban_formatted']}")

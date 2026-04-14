@@ -24,6 +24,15 @@ public class S2SIBANController : ControllerBase
         _slaMonitoring = slaMonitoring;
     }
 
+    /// <summary>
+    /// Process Transfer.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transfer")]
     [ProducesResponseType(typeof(IBANTransferResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -50,6 +59,15 @@ public class S2SIBANController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Onboard Sovereign Entity.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("onboard")]
     [ProducesResponseType(typeof(SovereignOnboardingResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -76,6 +94,14 @@ public class S2SIBANController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get SLA Metrics.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("sla/metrics")]
     [ProducesResponseType(typeof(SLAMetrics), StatusCodes.Status200OK)]
     public async Task<ActionResult<SLAMetrics>> GetSLAMetrics()
@@ -92,6 +118,14 @@ public class S2SIBANController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health()
@@ -99,7 +133,7 @@ public class S2SIBANController : ControllerBase
         return Ok(new
         {
             service = "KoreS2SIBAN.Module",
-            version = "77.7.7",
+            version = "7.7.7",
             status = "healthy",
             timestamp = DateTime.UtcNow
         });

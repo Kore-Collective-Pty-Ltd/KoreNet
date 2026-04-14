@@ -1,4 +1,4 @@
-using KoreNet.API.Models;
+﻿using KoreNet.API.Models;
 using KoreNet.API.Orchestration.Adapters;
 using KoreNet.API.Orchestration.Interfaces;
 using global::Common.Fabric.Audit;
@@ -249,22 +249,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to activate credit line for {Bank}", request.Bank);
-                
-                await _auditTrail.LogAsync("CreditLineActivationFailed", new
-                {
-                    activationId,
-                    bank = request.Bank,
-                    error = ex.Message
-                });
-
-                return new CreditLineActivationResult
-                {
-                    Success = false,
-                    Bank = request.Bank,
-                    ActivationId = activationId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow.ToString("O")
-                };
+                throw;
             }
         }
 

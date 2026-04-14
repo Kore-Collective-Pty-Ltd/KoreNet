@@ -3,7 +3,7 @@
 ## Architecture Overview
 
 **System Name**: korenet-vault-to-korenow  
-**Version**: 77.7.7  
+**Version**: 7.7.7  
 **Environment**: Production  
 **Description**: Production-grade integration between KoreNet Vault and KoreNow/E2E settlement network including HSM signing, compliance screening, monitoring, and real-time settlement confirmation.
 

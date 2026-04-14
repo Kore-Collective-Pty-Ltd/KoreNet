@@ -24,6 +24,15 @@ namespace LICKSovereign.Module.Controllers
             _onboardingService = onboardingService;
         }
 
+        /// <summary>
+        /// Get Certificate Status.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status")]
         [HttpGet("{sovereignId}/status")]
         public async Task<ActionResult<CertificateHealthResponse>> GetCertificateStatus(string? sovereignId = null)
@@ -43,6 +52,15 @@ namespace LICKSovereign.Module.Controllers
             }
         }
 
+        /// <summary>
+        /// Renew Certificate.
+        /// </summary>
+        /// <param name="sovereignId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("{sovereignId}/renew")]
         public async Task<ActionResult<bool>> RenewCertificate(string sovereignId)
         {

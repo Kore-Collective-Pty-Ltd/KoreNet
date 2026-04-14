@@ -15,7 +15,7 @@ BASE_URL = "http://4.236.240.87"
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
-    _token = os.getenv("KORENET_PROD_TOKEN", "")
+    _token = os.getenv("KORENET_PROD_TOKEN")
     if not _token:
         raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return {

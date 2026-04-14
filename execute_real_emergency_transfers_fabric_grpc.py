@@ -20,7 +20,7 @@ import subprocess
 import requests
 from google.protobuf.json_format import MessageToDict
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 API_BASE_URL = "https://api.korenet.cloud"
 
 LUKE_TRANSFER = {
@@ -228,7 +228,7 @@ def execute_luke_eur_transfer_fabric(jwt_token, lick_secret):
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
 
         try:
-            grpc_web_url = f"https://fabric.korenet.com/fabric.payments.v1.Payments/ExecuteWiseGbpTransfer"
+            grpc_web_url = f"https://fabric.korenet.cloud/fabric.payments.v1.Payments/ExecuteWiseGbpTransfer"
 
             headers = {
                 "Authorization": f"Bearer {jwt_token}",
@@ -408,7 +408,7 @@ def execute_lara_usd_transfer_fabric(jwt_token, lick_secret):
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
 
         try:
-            grpc_web_url = f"https://fabric.korenet.com/fabric.payments.v1.Payments/ExecuteNostroTransfer"
+            grpc_web_url = f"https://fabric.korenet.cloud/fabric.payments.v1.Payments/ExecuteNostroTransfer"
 
             headers = {
                 "Authorization": f"Bearer {jwt_token}",

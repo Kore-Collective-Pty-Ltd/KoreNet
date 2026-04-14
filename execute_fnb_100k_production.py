@@ -10,7 +10,7 @@ import uuid
 import hashlib
 import hmac
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
@@ -24,7 +24,7 @@ SWIFT_CODE = "FIRNZAJJ"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # Generate identifiers
-timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{timestamp[-4:]}"
 uetr = str(uuid.uuid4())
 
@@ -67,7 +67,7 @@ headers = {
 results = {
     "kore_id": kore_id,
     "uetr": uetr,
-    "timestamp": datetime.utcnow().isoformat(),
+    "timestamp": datetime.now(timezone.utc).isoformat(),
     "amount": AMOUNT,
     "currency": CURRENCY,
     "beneficiary": BENEFICIARY_NAME,

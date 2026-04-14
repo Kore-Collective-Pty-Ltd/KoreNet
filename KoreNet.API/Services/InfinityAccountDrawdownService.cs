@@ -90,18 +90,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Infinity account drawdown failed: {DrawdownId}", drawdownId);
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedTime = DateTime.UtcNow;
-
-                await _auditTrail.LogAsync("InfinityDrawdownFailed", new
-                {
-                    drawdownId,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -199,23 +188,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Single currency drawdown failed: {Currency} {Amount}", 
-                    drawdown.Currency, drawdown.Amount);
-
-                result.Success = false;
-                result.Error = ex.Message;
-                result.CompletedTime = DateTime.UtcNow;
-
-                await _auditTrail.LogAsync("InfinityDrawdownTransactionFailed", new
-                {
-                    transactionId,
-                    currency = drawdown.Currency,
-                    amount = drawdown.Amount,
-                    error = ex.Message,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                _logger.LogError(ex, "Single currency drawdown failed: {Currency} {Amount}");
+                throw;
             }
         }
 

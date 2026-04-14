@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -221,14 +221,8 @@ namespace KoreNet.API.Services
                 }
                 catch (Exception ex)
                 {
-                    await AddExecutionStep(result, 3, "Reserve Treasury Funds", "FAILED", 
-                        $"Vault debit failed: {ex.Message}");
-                    result.Success = false;
-                    result.ErrorMessage = $"FAILED: Vault debit failed - {ex.Message}";
-                    result.FinalStatus = "VAULT_DEBIT_FAILED";
-                    
-                    await SaveEscrowSettlementToDatabase(request, result, ct);
-                    return result;
+                    _logger.LogError(ex, "Operation failed.");
+                    throw;
                 }
 
                 await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
@@ -316,14 +310,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate escrow settlement");
-                
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.FinalStatus = "INITIATION_FAILED";
-
-                await AddExecutionStep(result, 0, "Error", "FAILED", ex.Message);
-
-                return result;
+                throw;
             }
         }
 
@@ -514,11 +501,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute rollback for escrow: {EscrowId}", request.EscrowId);
-                
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                
-                return result;
+                throw;
             }
         }
 

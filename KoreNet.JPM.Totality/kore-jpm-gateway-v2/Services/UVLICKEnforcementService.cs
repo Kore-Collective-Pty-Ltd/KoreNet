@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -209,13 +209,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate signature for {PaymentId}", paymentId);
-                return new UVLICKSignatureResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    SignerId = signerId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -316,12 +310,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to rotate signing key {KeyId}", keyId);
-                return new UVLICKKeyResult
-                {
-                    Success = false,
-                    OldKeyId = keyId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -411,12 +400,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute sovereign override for {PaymentId}", request.PaymentId);
-                return new UVLICKSovereignOverrideResult
-                {
-                    Success = false,
-                    PaymentId = request.PaymentId,
-                    Reason = ex.Message
-                };
+                throw;
             }
         }
 
@@ -500,12 +484,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate compliance signatures for {PaymentId}", paymentId);
-                return new UVLICKComplianceResult
-                {
-                    Success = false,
-                    PaymentId = paymentId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

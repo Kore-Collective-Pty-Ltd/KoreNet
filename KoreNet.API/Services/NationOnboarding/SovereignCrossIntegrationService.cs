@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -287,25 +287,10 @@ namespace KoreNet.API.Services.NationOnboarding
             }
             catch (Exception ex)
             {
-                entity.Status = "failed";
-                entity.ErrorMessage = ex.Message;
-                entity.CompletedAt = DateTime.UtcNow;
-                entity.RetryCount++;
-                await _db.SaveChangesAsync();
-
                 _logger.LogError(ex,
                     "Sovereign cross-integration failed: service={Service}, entity={EntityType}, app={AppId}",
                     targetService, entityType, applicationId);
-
-                return new SovereignIntegrationCheckResult
-                {
-                    TargetService = targetService,
-                    Operation = operation,
-                    Success = false,
-                    Status = "failed",
-                    Details = $"{targetService} sovereign integration failed: {ex.Message}",
-                    CompletedAt = DateTime.UtcNow
-                };
+                throw;
             }
         }
     }

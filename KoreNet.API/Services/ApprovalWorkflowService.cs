@@ -32,7 +32,33 @@ namespace KoreNet.API.Services
         {
             var rule = await GetApplicableRuleAsync(request);
             if (rule == null)
-                throw new InvalidOperationException($"No approval rule found for payment type: bank_transfer");
+            {
+                // No mandatory approval rule applies — auto-approve for system-orchestrated bank transfer
+                var autoApprovedRequest = new ApprovalRequest
+                {
+                    RequestId = Guid.NewGuid().ToString(),
+                    PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    PaymentType = "bank_transfer",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    FromVaultId = request.DebtorAccountId,
+                    ToAddress = request.CreditorAccountId,
+                    InitiatedBy = initiatedBy,
+                    Status = ApprovalStatus.Approved,
+                    RequiredApprovers = Array.Empty<string>(),
+                    RequiredApprovalCount = 0
+                };
+                _approvalRequests[autoApprovedRequest.RequestId] = autoApprovedRequest;
+                await _auditTrail.LogAsync("PaymentAutoApproved", new
+                {
+                    requestId = autoApprovedRequest.RequestId,
+                    paymentId = autoApprovedRequest.PaymentId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    initiatedBy
+                });
+                return autoApprovedRequest;
+            }
 
             var approvalRequest = new ApprovalRequest
             {

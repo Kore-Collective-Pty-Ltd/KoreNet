@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using KoreNet.Config.Options;
@@ -121,12 +121,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending Sentinel alert, correlation: {CorrelationId}", correlationId);
-            return new ProactiveMessageResult
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -182,12 +177,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending escalation notification, correlation: {CorrelationId}", correlationId);
-            return new ProactiveMessageResult
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -250,12 +240,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending case update, correlation: {CorrelationId}", correlationId);
-            return new ProactiveMessageResult
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -317,12 +302,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending approval request, correlation: {CorrelationId}", correlationId);
-            return new ProactiveMessageResult
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 
@@ -377,12 +357,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending execution result, correlation: {CorrelationId}", correlationId);
-            return new ProactiveMessageResult
-            {
-                Success = false,
-                Error = ex.Message,
-                CorrelationId = correlationId
-            };
+            throw;
         }
     }
 

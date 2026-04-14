@@ -33,7 +33,7 @@ Pipeline: GoLive Autonomous Orchestrator (7-phase)
     4. Last Mile Closing Orchestrator (10-phase)
     5. Force Local Posting (APO state management)
     6. GFO (16 force operations)
-    7. Pay Pack PDF 77.7.7 (23-section settlement documentation)
+    7. Pay Pack PDF 7.7.7 (23-section settlement documentation)
 
 Output: Raw bank-issued docs as TXT per payment:
     1. pacs.008 Credit Transfer (plain text)
@@ -77,9 +77,9 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 

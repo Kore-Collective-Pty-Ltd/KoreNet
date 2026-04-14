@@ -24,6 +24,15 @@ namespace LICKSovereign.Module.Controllers
             _onboardingService = onboardingService;
         }
 
+        /// <summary>
+        /// Check Revocation.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("check-revocation")]
         public async Task<ActionResult<JwtRevocationCheckResponse>> CheckRevocation(
             [FromBody] JwtRevocationCheckRequest request)

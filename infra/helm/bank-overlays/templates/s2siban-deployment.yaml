@@ -58,16 +58,27 @@ spec:
                 secretKeyRef:
                   name: korenet-keyvault-secrets
                   key: FABRIC_DB_CONNECTION_STRING
+          envFrom:
+            - configMapRef:
+                name: bank-connectors-global-config
+            - configMapRef:
+                name: s2siban-connector-config
           resources:
             {{- toYaml .Values.s2siban.resources | nindent 12 }}
           volumeMounts:
-            - name: bank-config
+            - name: bank-overlays-config
               mountPath: /app/config
               readOnly: true
+            - name: connector-config
+              mountPath: /app/config/connector
+              readOnly: true
       volumes:
-        - name: bank-config
+        - name: bank-overlays-config
           configMap:
             name: bank-overlays-config
+        - name: connector-config
+          configMap:
+            name: s2siban-connector-config
 ---
 apiVersion: v1
 kind: Service

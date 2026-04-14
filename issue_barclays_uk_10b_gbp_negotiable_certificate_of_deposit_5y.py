@@ -17,7 +17,7 @@ NCD Terms:
 - Negotiability: Freely negotiable bearer instrument
 - Listing: Clearstream Banking S.A.
 
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -51,7 +51,7 @@ except ImportError:
     print("Warning: fpdf not installed. PDF generation will be skipped.")
 
 # Configuration - LICK HMAC key must be set via environment variable
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # NCD Interest Rate (5% per annum as per term sheet)
 NCD_INTEREST_RATE = float(os.getenv('BARCLAYS_NCD_5Y_RATE', '5.00'))
@@ -1418,7 +1418,7 @@ Head of Corporate Banking                 Head of Treasury Operations""",
             "instrument_kore_id": self.instrument_kore_id,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

@@ -18,6 +18,14 @@ namespace SentinelWebApi.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Initialize Framework.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("initialize")]
         public async Task<IActionResult> InitializeFramework()
         {
@@ -33,6 +41,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate Compliance.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-compliance")]
         public async Task<IActionResult> ValidateCompliance([FromBody] GovernanceValidationRequest request)
         {
@@ -48,6 +65,14 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Active Proposals.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("proposals")]
         public async Task<IActionResult> GetActiveProposals()
         {
@@ -63,6 +88,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Submit Proposal.
+        /// </summary>
+        /// <param name="proposal">The proposal parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("proposals")]
         public async Task<IActionResult> SubmitProposal([FromBody] GovernanceProposal proposal)
         {
@@ -78,6 +112,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Process Vote.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("vote")]
         public async Task<IActionResult> ProcessVote([FromBody] VotingRequest request)
         {
@@ -93,6 +136,15 @@ namespace SentinelWebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Generate Compliance Report.
+        /// </summary>
+        /// <param name="jurisdiction">The jurisdiction parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("compliance-report/{jurisdiction}")]
         public async Task<IActionResult> GenerateComplianceReport(string jurisdiction)
         {

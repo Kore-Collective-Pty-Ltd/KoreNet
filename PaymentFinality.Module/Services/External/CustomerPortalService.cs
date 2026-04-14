@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of Customer Portal Service.
     /// Manages fund visibility and eligibility in customer-facing systems.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// 
     /// Critical for Economic Finality Gate:
@@ -137,13 +137,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to set funds visibility for {KoreId}", koreId);
-                return new PortalVisibilityResult
-                {
-                    Success = false,
-                    KoreId = koreId,
-                    CustomerId = customerId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -189,13 +183,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get funds visibility for {KoreId}", koreId);
-                return new PortalVisibilityResult
-                {
-                    Success = false,
-                    KoreId = koreId,
-                    CustomerId = customerId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -254,12 +242,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get customer balance for {CustomerId}", customerId);
-                return new CustomerBalanceResult
-                {
-                    Success = false,
-                    CustomerId = customerId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -339,13 +322,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to check withdrawal eligibility for {KoreId}", koreId);
-                return new WithdrawalEligibilityResult
-                {
-                    Success = false,
-                    IsEligible = false,
-                    BlockingReasons = new List<string> { ex.Message },
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -438,13 +415,7 @@ namespace PaymentFinality.Module.Services.External
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to check pledge eligibility for {KoreId}", koreId);
-                return new PledgeEligibilityResult
-                {
-                    Success = false,
-                    IsEligible = false,
-                    BlockingReasons = new List<string> { ex.Message },
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

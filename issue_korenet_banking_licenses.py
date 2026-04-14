@@ -785,7 +785,7 @@ class BankingLicenseIssuanceService:
     
     def _get_hmac_key(self) -> bytes:
         """Get HMAC key for signature generation"""
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
         if key:
             logger.info("HMAC key loaded from environment")
             return key.encode('utf-8') if isinstance(key, str) else key

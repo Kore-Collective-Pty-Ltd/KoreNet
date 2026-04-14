@@ -9,7 +9,7 @@
          BARCLAYS BANK PLC - TREASURY OPERATIONS - NCD BLACKSCREEN
 ================================================================================
 
-  SYSTEM:     KoreNet Sovereign Treasury v77.7.7 Omega Ultra
+  SYSTEM:     KoreNet Sovereign Treasury v7.7.7 Omega Ultra
   TERMINAL:   BARC-TREASURY-UK-TERMINAL-001
   OPERATOR:   BW Maiden Governor
   SESSION:    2026-03-17T12:45:47.643688+00:00

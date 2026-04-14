@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -120,12 +120,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending SWIFT MT103");
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error sending SWIFT MT103: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -191,12 +186,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending SWIFT MT199");
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error sending SWIFT MT199: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -268,12 +258,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error tracking SWIFT UETR");
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error tracking SWIFT UETR: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -332,12 +317,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error generating SWIFT payment pack");
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error generating SWIFT payment pack: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         
@@ -385,12 +365,7 @@ namespace KoreNet.API.Orchestration.Adapters
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error connecting to swift.com");
-                return new OrchestrationResult
-                {
-                    Success = false,
-                    Message = $"Error connecting to swift.com: {ex.Message}",
-                    Result = new { Error = ex.Message }
-                };
+                throw;
             }
         }
         

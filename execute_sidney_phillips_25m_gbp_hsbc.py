@@ -42,7 +42,7 @@ SOURCE = {
 
 # API Configuration
 KORENET_API = "https://api.korenet.cloud"
-FABRIC_GRPC_HOST = "fabric.korenet.com"
+FABRIC_GRPC_HOST = "fabric.korenet.cloud"
 FABRIC_GRPC_PORT = 443
 
 def generate_timestamp():

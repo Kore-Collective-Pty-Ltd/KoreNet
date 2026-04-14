@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -64,7 +64,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[PayShap] Submit failed for KoreId={KoreId}", request.KoreId);
-                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "PayShap" }));
+                throw;
             }
         }
 
@@ -110,25 +110,57 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[RTC] Submit failed for KoreId={KoreId}", request.KoreId);
-                return Task.FromResult<IActionResult>(StatusCode(500, new { success = false, error = ex.Message, service = "RTC" }));
+                throw;
             }
         }
 
+        /// <summary>
+        /// Pay Shap Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/health")]
         [AllowAnonymous]
-        public IActionResult PayShapHealth() => Ok(new { service = "PayShapSubmission", status = "HEALTHY", version = "77.7.7", rail = "PayShap", maxAmount = 3000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapHealth() => Ok(new { service = "PayShapSubmission", status = "HEALTHY", version = "7.7.7", rail = "PayShap", maxAmount = 3000m, currency = "ZAR", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Rtc Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/health")]
         [AllowAnonymous]
-        public IActionResult RtcHealth() => Ok(new { service = "RTCSubmission", status = "HEALTHY", version = "77.7.7", rail = "RTC", maxAmount = 5000000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult RtcHealth() => Ok(new { service = "RTCSubmission", status = "HEALTHY", version = "7.7.7", rail = "RTC", maxAmount = 5000000m, currency = "ZAR", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Pay Shap Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/readiness")]
         [AllowAnonymous]
-        public IActionResult PayShapReadiness() => Ok(new { ready = true, service = "PayShapSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapReadiness() => Ok(new { ready = true, service = "PayShapSubmission", version = "7.7.7", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Rtc Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/readiness")]
         [AllowAnonymous]
-        public IActionResult RtcReadiness() => Ok(new { ready = true, service = "RTCSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult RtcReadiness() => Ok(new { ready = true, service = "RTCSubmission", version = "7.7.7", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>

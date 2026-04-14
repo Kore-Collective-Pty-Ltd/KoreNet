@@ -29,8 +29,8 @@ from datetime import datetime
 from typing import Dict, Any
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 def generate_lick_signature(body: str, timestamp: str, secret: str) -> str:
     """Generate LICK HMAC-SHA256 signature for request authentication."""

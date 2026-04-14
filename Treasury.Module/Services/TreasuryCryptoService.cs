@@ -14,7 +14,7 @@ namespace Treasury.Module.Services;
 
 /// <summary>
 /// Treasury Crypto Service - Citi NY Treasury USD -> USDT TRC20 workflow.
-/// Version: 77.7.7 - Production Grade
+/// Version: 7.7.7 - Production Grade
 /// Implements complete state machine, LICK signing, Fedwire integration, and audit trail.
 /// </summary>
 public class TreasuryCryptoService : ITreasuryCryptoService

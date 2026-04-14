@@ -1,6 +1,6 @@
 # Sentinel Bank Ledger Suppression Detection & Force Clear System
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Platform:** Azure Kubernetes Service (AKS)  
 **Target:** .NET 9.0
 
@@ -131,7 +131,7 @@ kubectl create namespace sentinel --dry-run=client -o yaml | kubectl apply -f -
 helm upgrade --install sentinel-forceclear \
   Infrastructure/helm/korenet-umbrella/charts/sentinel-forceclear \
   --namespace sentinel \
-  --set global.imageTag=77.7.7 \
+  --set global.imageTag=7.7.7 \
   --set service.enabled=true \
   --set engine.enabled=true \
   --wait \
@@ -149,14 +149,14 @@ kubectl rollout status deployment/sentinel-forceclear-engine -n sentinel --timeo
 az acr login --name korenetsacr
 
 # Build and push Sentinel Service
-docker build -t korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7 \
+docker build -t korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:7.7.7 \
   -f Sentinel.ForceClear.Service/Dockerfile .
-docker push korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7
+docker push korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:7.7.7
 
 # Build and push Sentinel Engine
-docker build -t korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7 \
+docker build -t korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:7.7.7 \
   -f Sentinel.ForceClear.Engine/Dockerfile .
-docker push korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7
+docker push korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:7.7.7
 ```
 
 ## Running Tests

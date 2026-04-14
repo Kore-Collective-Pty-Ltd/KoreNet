@@ -37,6 +37,16 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Set Ledger State.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apo/set-ledger-state")]
         public async Task<IActionResult> SetLedgerState([FromBody] SetLedgerStateRequest request, CancellationToken ct)
         {
@@ -62,6 +72,16 @@ namespace KoreNet.API.Controllers
             return Ok(new { status = "LEDGER_STATE_SET", request.TransactionId, request.CoreStatus, request.KoreStatus, lickTimestamp = ts });
         }
 
+        /// <summary>
+        /// Transition State.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apo/transition")]
         public async Task<IActionResult> TransitionState([FromBody] TransitionStateRequest request, CancellationToken ct)
         {
@@ -88,6 +108,16 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Get Current State.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("apo/state/{transactionId}")]
         public async Task<IActionResult> GetCurrentState(string transactionId, CancellationToken ct)
         {
@@ -95,6 +125,16 @@ namespace KoreNet.API.Controllers
             return Ok(new { transactionId, currentState = state.ToString() });
         }
 
+        /// <summary>
+        /// Get Transition History.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("apo/history/{transactionId}")]
         public async Task<IActionResult> GetTransitionHistory(string transactionId, CancellationToken ct)
         {
@@ -117,6 +157,16 @@ namespace KoreNet.API.Controllers
             })});
         }
 
+        /// <summary>
+        /// Get State Requirements.
+        /// </summary>
+        /// <param name="state">The state parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("apo/requirements/{state}")]
         public async Task<IActionResult> GetStateRequirements(APOState state, CancellationToken ct)
         {
@@ -124,6 +174,16 @@ namespace KoreNet.API.Controllers
             return Ok(requirements);
         }
 
+        /// <summary>
+        /// Check Double Credit.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("double-credit/check/{transactionId}")]
         public async Task<IActionResult> CheckDoubleCredit(string transactionId, CancellationToken ct)
         {
@@ -131,6 +191,16 @@ namespace KoreNet.API.Controllers
             return Ok(new { transactionId, hasBeenCredited });
         }
 
+        /// <summary>
+        /// Verify Settlement.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("settlement/verify")]
         public async Task<IActionResult> VerifySettlement([FromBody] VerifySettlementRequest request, CancellationToken ct)
         {
@@ -138,6 +208,16 @@ namespace KoreNet.API.Controllers
             return Ok(verification);
         }
 
+        /// <summary>
+        /// Verify PASA Rail.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("settlement/verify-pasa")]
         public async Task<IActionResult> VerifyPASARail([FromBody] VerifySettlementRequest request, CancellationToken ct)
         {
@@ -145,6 +225,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { transactionId = request.TransactionId, pasaRailCrossed = result });
         }
 
+        /// <summary>
+        /// Get Settlement Truth Status.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("settlement/truth-status")]
         public async Task<IActionResult> GetSettlementTruthStatus(CancellationToken ct)
         {
@@ -152,6 +241,15 @@ namespace KoreNet.API.Controllers
             return Ok(status);
         }
 
+        /// <summary>
+        /// Assess Financial Truth.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("assess")]
         public async Task<IActionResult> AssessFinancialTruth(CancellationToken ct)
         {
@@ -159,6 +257,16 @@ namespace KoreNet.API.Controllers
             return Ok(state);
         }
 
+        /// <summary>
+        /// Enforce Financial Truth.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("enforce")]
         public async Task<IActionResult> EnforceFinancialTruth([FromBody] EnforceRequest request, CancellationToken ct)
         {
@@ -166,6 +274,16 @@ namespace KoreNet.API.Controllers
             return Ok(new { transactionId = request.TransactionId, enforced = result });
         }
 
+        /// <summary>
+        /// Validate Money Exists.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-money")]
         public async Task<IActionResult> ValidateMoneyExists([FromBody] EnforceRequest request, CancellationToken ct)
         {
@@ -173,6 +291,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { transactionId = request.TransactionId, moneyExists = exists });
         }
 
+        /// <summary>
+        /// Get Active Violations.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("violations")]
         public async Task<IActionResult> GetActiveViolations(CancellationToken ct)
         {
@@ -180,6 +307,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { count = violations.Count, violations });
         }
 
+        /// <summary>
+        /// Get Truth Score.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("truth-score")]
         public async Task<IActionResult> GetTruthScore(CancellationToken ct)
         {
@@ -187,6 +323,16 @@ namespace KoreNet.API.Controllers
             return Ok(new { overallTruthScore = score });
         }
 
+        /// <summary>
+        /// Run Full APO Pipeline.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apo/full-pipeline")]
         public async Task<IActionResult> RunFullAPOPipeline([FromBody] FullPipelineRequest request, CancellationToken ct)
         {
@@ -250,18 +396,51 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "FinancialTruth", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "FinancialTruth", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "FinancialTruth", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "FinancialTruth", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "FinancialTruth", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "FinancialTruth", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -269,6 +448,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { authenticated = true, variants = variants.Length, service = "FinancialTruth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -276,6 +464,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "FinancialTruth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -283,9 +480,27 @@ namespace KoreNet.API.Controllers
             return Ok(new { executed = true, operations = ops.Length, service = "FinancialTruth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "FinancialTruth", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "FinancialTruth", timestamp = DateTime.UtcNow });
 

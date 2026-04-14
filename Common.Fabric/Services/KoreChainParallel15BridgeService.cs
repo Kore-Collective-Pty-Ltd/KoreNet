@@ -1,5 +1,5 @@
-// KoreChainParallel15BridgeService.cs
-// Version 77.7.7 - Genesis Celestial Quantum State
+﻿// KoreChainParallel15BridgeService.cs
+// Version 7.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all blockchain operations - Repeat 15x
 
 
@@ -18,7 +18,7 @@ namespace Common.Fabric.Services
 {
     /// <summary>
     /// KoreChain Parallel 15 Bridge Service Interface
-    /// Version 77.7.7 - Genesis Celestial Quantum State
+    /// Version 7.7.7 - Genesis Celestial Quantum State
     /// 
     /// Provides comprehensive blockchain bridge operations with parallel 15 concurrency:
     /// - 15 Blockchain Networks
@@ -49,7 +49,7 @@ namespace Common.Fabric.Services
         private readonly ILickSigner _lickSigner;
 
         private const int PARALLEL_CONCURRENCY = 15;
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
         private const string GENESIS_STATE = "CELESTIAL_QUANTUM";
 
         // 15 Blockchain Networks
@@ -69,7 +69,7 @@ namespace Common.Fabric.Services
             new("FANTOM", "FTM", 250, "https://rpc.ftm.tools", true),
             new("CRONOS", "CRO", 25, "https://evm.cronos.org", true),
             new("NEAR", "NEAR", 0, "https://rpc.mainnet.near.org", true),
-            new("KORECHAIN", "KORE", 7777, "https://rpc.korechain.io", true)
+            new("KORECHAIN", "KORE", 7777, "https://rpc.korenet.cloud", true)
         };
 
         // 15 Bridge Protocols
@@ -226,10 +226,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Cross-chain transfer failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -327,10 +324,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] Parallel 15 bridge operations failed", koreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.EndTime = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

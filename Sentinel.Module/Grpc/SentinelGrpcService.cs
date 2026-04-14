@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Module.Data;
 using Sentinel.Module.Enums;
@@ -89,11 +89,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC IngestObservation");
-            return new IngestObservationResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -136,11 +132,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC EvaluateExpectations");
-            return new EvaluateExpectationsResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -183,11 +175,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GenerateIncidentPack");
-            return new GenerateIncidentPackResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -236,11 +224,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetTransactionStatus");
-            return new GetTransactionStatusResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -328,11 +312,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetTransactionTimeline");
-            return new GetTransactionTimelineResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

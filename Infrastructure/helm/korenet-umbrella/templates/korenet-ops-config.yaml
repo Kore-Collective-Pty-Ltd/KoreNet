@@ -145,4 +145,9 @@ data:
           "enabled": false
         }
       ]
+    },
+    "globalPolicies": {
+      "uetrIuvSyncPolicy": "korenet-uetr-iuv-sync-policy",
+      "railCorridorPolicy": "korenet-rail-corridor-policy",
+      "atomicSettlementPolicy": "korenet-atomic-settlement-policy"
     }

@@ -27,7 +27,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 PAYMENT = {

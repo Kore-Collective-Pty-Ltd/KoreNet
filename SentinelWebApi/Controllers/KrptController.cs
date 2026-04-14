@@ -20,6 +20,15 @@ public class KrptController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Process Trigger.
+    /// </summary>
+    /// <param name="trigger">The trigger parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("trigger")]
     public async Task<IActionResult> ProcessTrigger([FromBody] KrptTrigger trigger)
     {
@@ -76,6 +85,14 @@ public class KrptController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public IActionResult GetStatus()
     {
@@ -88,6 +105,15 @@ public class KrptController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Get Trigger Status.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("triggers/{id}")]
     public async Task<IActionResult> GetTriggerStatus(Guid id)
     {
@@ -106,6 +132,14 @@ public class KrptController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Get Pending Approvals.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("pending-approvals")]
     public async Task<IActionResult> GetPendingApprovals()
     {
@@ -167,6 +201,16 @@ public class KrptController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Krpt Trigger.
+    /// </summary>
+    /// <param name="approvalId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("approve/{approvalId}")]
     public async Task<IActionResult> ApproveKrptTrigger(Guid approvalId, [FromBody] JsonElement request)
     {

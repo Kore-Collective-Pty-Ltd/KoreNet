@@ -22,6 +22,15 @@ public class SentinelOperatorController : ControllerBase
         _lickValidation = lickValidation;
     }
 
+    /// <summary>
+    /// Get All Operators.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("operators")]
     public async Task<IActionResult> GetAllOperators(CancellationToken ct)
     {
@@ -37,6 +46,15 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Allowed Operators.
+    /// </summary>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("operators/allowed")]
     public async Task<IActionResult> GetAllowedOperators(CancellationToken ct)
     {
@@ -52,6 +70,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Operator By Kore Id.
+    /// </summary>
+    /// <param name="koreId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("operators/{koreId}")]
     public async Task<IActionResult> GetOperatorByKoreId(string koreId, CancellationToken ct)
     {
@@ -71,6 +99,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Operator.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("operators")]
     public async Task<IActionResult> CreateOperator([FromBody] CreateSentinelOperatorRequest request, CancellationToken ct)
     {
@@ -110,6 +148,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Approve Operator.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("operators/approve")]
     public async Task<IActionResult> ApproveOperator([FromBody] SentinelOperatorApprovalRequest request, CancellationToken ct)
     {
@@ -140,6 +188,17 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Disable Operator.
+    /// </summary>
+    /// <param name="operatorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("operators/{operatorId}/disable")]
     public async Task<IActionResult> DisableOperator(Guid operatorId, [FromBody] DisableOperatorRequest request, CancellationToken ct)
     {
@@ -170,6 +229,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Prune Unauthorized Operators.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("prune")]
     public async Task<IActionResult> PruneUnauthorizedOperators([FromBody] SentinelOperatorPruneRequest request, CancellationToken ct)
     {
@@ -203,6 +272,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Audit History.
+    /// </summary>
+    /// <param name="operatorId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("audit")]
     public async Task<IActionResult> GetAuditHistory([FromQuery] Guid? operatorId, CancellationToken ct)
     {
@@ -218,6 +297,16 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Review Krpt Actions For Operator.
+    /// </summary>
+    /// <param name="operatorId">The unique identifier.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("operators/{operatorId}/review-krpt")]
     public async Task<IActionResult> ReviewKrptActionsForOperator(Guid operatorId, CancellationToken ct)
     {
@@ -242,6 +331,17 @@ public class SentinelOperatorController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Mark Operator As Allowed.
+    /// </summary>
+    /// <param name="operatorId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <param name="ct">The ct parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("operators/{operatorId}/mark-allowed")]
     public async Task<IActionResult> MarkOperatorAsAllowed(Guid operatorId, [FromBody] MarkAllowedRequest request, CancellationToken ct)
     {

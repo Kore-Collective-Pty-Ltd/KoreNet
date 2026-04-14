@@ -1,5 +1,5 @@
 // SettlementVerificationService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Settlement Verification
 // Funds must NOT be marked as "credited", "posted", or "available" until PASA rails have actually crossed the node desk
 
@@ -26,7 +26,7 @@ public class SettlementVerificationService : ISettlementVerificationService
     private readonly ITripleAuditService _tripleAudit;
     private readonly ILickSigner _lickSigner;
     private readonly INodeDeskVerificationService _nodeDeskVerification;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public SettlementVerificationService(
         ILogger<SettlementVerificationService> logger,
@@ -213,36 +213,48 @@ public class SettlementVerificationService : ISettlementVerificationService
 
     public async Task<SettlementTruthStatus> GetSettlementTruthStatusAsync(CancellationToken ct = default)
     {
-        await Task.Delay(10, ct);
-
-        return new SettlementTruthStatus
-        {
-            TotalTransactions = 50_000_000,
-            SettledTransactions = 49_500_000,
-            PendingTransactions = 450_000,
-            FailedTransactions = 50_000,
-            SettlementRate = 99.0m,
-            AverageSettlementTime = TimeSpan.FromMinutes(5),
-            TotalSettledAmount = 500_000_000_000m,
-            TotalPendingAmount = 5_000_000_000m,
-            AllSettlementsVerified = true
-        };
+        var baseUrl = Environment.GetEnvironmentVariable("SETTLEMENT_TRUTH_API_BASE_URL") ?? "https://api.korenet.cloud/api/v1";
+        using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var response = await http.GetAsync($"{baseUrl}/settlement/truth/status", ct);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync(ct);
+        var status = System.Text.Json.JsonSerializer.Deserialize<SettlementTruthStatus>(json,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return status ?? throw new InvalidOperationException("Settlement truth status returned null");
     }
 
     #region Private Helper Methods
 
     private async Task<(SettlementRail Rail, decimal Amount, string Currency, string SourceAccount, string DestinationAccount)> DetermineSettlementRailAsync(string transactionId, CancellationToken ct)
     {
-        await Task.Delay(10, ct);
-
-        return (SettlementRail.RTGS, 1_000_000m, "ZAR", "KORENET-NOSTRO-001", "CLIENT-ACCOUNT-001");
+        var baseUrl = Environment.GetEnvironmentVariable("SETTLEMENT_TRUTH_API_BASE_URL") ?? "https://api.korenet.cloud/api/v1";
+        using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var payload = System.Text.Json.JsonSerializer.Serialize(new { transactionId });
+        using var content = new System.Net.Http.StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+        var response = await http.PostAsync($"{baseUrl}/settlement/transaction/rail-info", content, ct);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync(ct);
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        var rail = System.Enum.Parse<SettlementRail>(root.GetProperty("rail").GetString()!);
+        var amount = root.GetProperty("amount").GetDecimal();
+        var currency = root.GetProperty("currency").GetString()!;
+        var sourceAccount = root.GetProperty("sourceAccount").GetString()!;
+        var destinationAccount = root.GetProperty("destinationAccount").GetString()!;
+        return (rail, amount, currency, sourceAccount, destinationAccount);
     }
 
     private async Task<SettlementStatus> CheckRailSettlementStatusAsync(string transactionId, SettlementRail rail, CancellationToken ct)
     {
-        await Task.Delay(10, ct);
-
-        return SettlementStatus.Settled;
+        var baseUrl = Environment.GetEnvironmentVariable("SETTLEMENT_TRUTH_API_BASE_URL") ?? "https://api.korenet.cloud/api/v1";
+        using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var payload = System.Text.Json.JsonSerializer.Serialize(new { transactionId, rail = rail.ToString() });
+        using var content = new System.Net.Http.StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+        var response = await http.PostAsync($"{baseUrl}/settlement/transaction/status", content, ct);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync(ct);
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        return System.Enum.Parse<SettlementStatus>(doc.RootElement.GetProperty("status").GetString()!);
     }
 
     #endregion
