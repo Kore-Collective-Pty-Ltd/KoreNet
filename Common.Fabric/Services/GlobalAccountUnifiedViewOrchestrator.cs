@@ -669,4 +669,5 @@ public sealed class GlobalAccountUnifiedViewOrchestrator : IGlobalAccountUnified
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
+#endregion
 }
