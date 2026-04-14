@@ -531,8 +531,8 @@ class ForcedCreditReleaseSettleOrchestrator:
                         f"   UBI Broadcast #{broadcast_count} to {target}: {response.status_code}"
                     )
             except Exception as e:
-                logger.debug(
-                    f"   UBI Broadcast #{broadcast_count} to {target}: Simulated (API unavailable)"
+                logger.error(
+                    f"   UBI Broadcast #{broadcast_count} to {target}: FAILED - API unavailable: {e}"
                 )
 
         if broadcast_count % 10 == 0:
