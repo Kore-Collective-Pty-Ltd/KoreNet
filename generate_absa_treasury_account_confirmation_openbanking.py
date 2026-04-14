@@ -30,19 +30,15 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from reportlab.graphics import renderPDF
-from reportlab.graphics.shapes import Circle, Drawing, Rect, String
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
     HRFlowable,
-    Image,
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -302,7 +298,7 @@ LICK_VARIANTS = [
 
 def generate_kore_id(entity_type: str = "confirmation") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_prefix = now.strftime("%d%m%y")
     type_codes = {
         "confirmation": "01",
@@ -323,7 +319,7 @@ def generate_lick_signature(payload: str, variant: str = "omega777") -> tuple:
         raise RuntimeError(
             "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
         )
-    timestamp = int(datetime.utcnow().timestamp())
+    timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload}\n{timestamp}"
     signature = hmac.new(
         lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
@@ -342,7 +338,7 @@ class ABSATreasuryConfirmationGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.kore_id = generate_kore_id("confirmation")
         self.document_ref = f"ABSA/TREASURY/CONF/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
         self.verification_hash = None
