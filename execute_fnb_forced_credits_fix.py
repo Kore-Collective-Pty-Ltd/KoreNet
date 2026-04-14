@@ -29,7 +29,7 @@ import uuid
 
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, List, Any, Tuple
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -514,7 +514,7 @@ class KoreNetAPIClient:
             "creditId": credit_id,
             "uetr": uetr,
             "bank": "FNB",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
         headers = self._generate_lick_headers(body)
@@ -540,7 +540,7 @@ class KoreNetAPIClient:
             "currentState": current_state,
             "targetState": "SPENDABLE",
             "bank": "FNB",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
         headers = self._generate_lick_headers(body)
@@ -567,7 +567,7 @@ class KoreNetAPIClient:
             body = {
                 "creditId": credit_id,
                 "operation": operation,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "source": "FNB_FORCED_CREDIT_FIX"
             }
 
@@ -654,7 +654,7 @@ class LickSigningService:
                 "correlationId": credit.correlation_id,
                 "operation": op,
                 "operationNumber": i,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "bank": "FNB",
                 "currency": credit.currency,
                 "amount": credit.amount
@@ -676,8 +676,8 @@ class GBCCAuthorityService:
 
     def check_sla_status(self, credit: ForcedCredit) -> GBCCStatus:
         """Check GBCC SLA status for a forced credit"""
-        created_at = datetime.fromisoformat(credit.created_at.replace('Z', '+00:00')) if credit.created_at else datetime.utcnow()
-        hours_elapsed = (datetime.utcnow().replace(tzinfo=None) - created_at.replace(tzinfo=None)).total_seconds() / 3600
+        created_at = datetime.fromisoformat(credit.created_at.replace('Z', '+00:00')) if credit.created_at else datetime.now(timezone.utc)
+        hours_elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - created_at.replace(tzinfo=None)).total_seconds() / 3600
 
         sla_breach = hours_elapsed > self.config["sla_posting_max_hours"]
 
@@ -748,8 +748,8 @@ class SentinelEnforcementService:
 
     def determine_tier(self, credit: ForcedCredit) -> SentinelEscalation:
         """Determine appropriate Sentinel tier for a credit"""
-        created_at = datetime.fromisoformat(credit.created_at.replace('Z', '+00:00')) if credit.created_at else datetime.utcnow()
-        hours_elapsed = (datetime.utcnow().replace(tzinfo=None) - created_at.replace(tzinfo=None)).total_seconds() / 3600
+        created_at = datetime.fromisoformat(credit.created_at.replace('Z', '+00:00')) if credit.created_at else datetime.now(timezone.utc)
+        hours_elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - created_at.replace(tzinfo=None)).total_seconds() / 3600
 
         tier = 0
         for t in range(5, -1, -1):
@@ -766,14 +766,14 @@ class SentinelEnforcementService:
             sla_hours=tier_info["sla_hours"],
             actions=tier_info["actions"],
             evidence_pack_generated=tier >= 2,
-            escalated_at=datetime.utcnow().isoformat()
+            escalated_at=datetime.now(timezone.utc).isoformat()
         )
 
     def check_spendability_enforcement(self, credit: ForcedCredit) -> Dict[str, Any]:
         """Check spendability enforcement (30min SLA from POSTED)"""
         if credit.posted_at:
             posted_at = datetime.fromisoformat(credit.posted_at.replace('Z', '+00:00'))
-            minutes_elapsed = (datetime.utcnow().replace(tzinfo=None) - posted_at.replace(tzinfo=None)).total_seconds() / 60
+            minutes_elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - posted_at.replace(tzinfo=None)).total_seconds() / 60
 
             if minutes_elapsed > 30 and not credit.is_spendable:
                 return {
@@ -790,7 +790,7 @@ class SentinelEnforcementService:
         """Check destination finality enforcement (60min SLA from ACKNOWLEDGED)"""
         if credit.settled_at:
             settled_at = datetime.fromisoformat(credit.settled_at.replace('Z', '+00:00'))
-            minutes_elapsed = (datetime.utcnow().replace(tzinfo=None) - settled_at.replace(tzinfo=None)).total_seconds() / 60
+            minutes_elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - settled_at.replace(tzinfo=None)).total_seconds() / 60
 
             if minutes_elapsed > 60 and credit.visibility_status != "VISIBLE":
                 return {
@@ -818,7 +818,7 @@ class BankOfficerLetterGenerator:
                         sentinel: SentinelEscalation) -> Tuple[str, str]:
         """Generate Bank Officer Instruction Letter (MD) and consolidated PDF"""
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         safe_account = (credit.beneficiary_account_number or credit.beneficiary_iban or "UNKNOWN")[:20].replace(" ", "_")
 
         md_filename = f"FNB_{safe_account}_{timestamp}.md"
@@ -852,8 +852,8 @@ class BankOfficerLetterGenerator:
         lines.append("FIRST NATIONAL BANK (FNB) - SOUTH AFRICA")
         lines.append("=" * 100)
         lines.append("")
-        lines.append(f"Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-        lines.append(f"Reference: BOIL-FNB-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
+        lines.append(f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        lines.append(f"Reference: BOIL-FNB-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
         lines.append(f"UETR: {credit.uetr or 'N/A'}")
         lines.append(f"Correlation ID: {credit.correlation_id}")
         lines.append("")
@@ -892,9 +892,9 @@ class BankOfficerLetterGenerator:
         lines.append(f"Settlement Reference:        {credit.settlement_reference or 'N/A'}")
         lines.append(f"USI ID:                      {credit.usi_id or 'N/A'}")
         lines.append(f"Certificate Hash:            {hashlib.sha256(credit.id.encode()).hexdigest()[:32]}")
-        lines.append(f"Settlement Transaction ID:   KESF-{datetime.utcnow().strftime('%Y%m%d')}-{credit.id[:8]}")
-        lines.append(f"Release ID:                  REL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
-        lines.append(f"Compliance Certificate:      CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}")
+        lines.append(f"Settlement Transaction ID:   KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{credit.id[:8]}")
+        lines.append(f"Release ID:                  REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
+        lines.append(f"Compliance Certificate:      CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}")
         lines.append(f"Verification Hash:           {hashlib.sha256((credit.id + credit.correlation_id).encode()).hexdigest()[:32]}")
         lines.append(f"Primary PID:                 PID-{credit.correlation_id[:12]}")
         lines.append(f"Secondary PID:               PID2-{credit.id[:12]}")
@@ -1014,7 +1014,7 @@ class BankOfficerLetterGenerator:
         lines.append("Sanctions Check:             CLEARED")
         lines.append("PEP Screening:               CLEARED")
         lines.append("Source of Funds:             VERIFIED")
-        lines.append(f"Compliance Certificate:      CC-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}")
+        lines.append(f"Compliance Certificate:      CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}")
         lines.append("FIC Clearance:               APPROVED")
         lines.append("SARB Authorization:          APPROVED")
         lines.append("")
@@ -1033,7 +1033,7 @@ class BankOfficerLetterGenerator:
         lines.append("Cooperative                            Digital Certification")
         lines.append("")
         lines.append(f"Document Hash: {hashlib.sha256(credit.id.encode()).hexdigest()}")
-        lines.append(f"Blockchain Anchor: KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}")
+        lines.append(f"Blockchain Anchor: KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}")
         lines.append("")
 
         lines.append("-" * 100)
@@ -1043,7 +1043,7 @@ class BankOfficerLetterGenerator:
         lines.append("                    KORE COLLECTIVE PTY LTD")
         lines.append("                    REMITTANCE ADVICE")
         lines.append("")
-        lines.append(f"Date:                {datetime.utcnow().strftime('%Y-%m-%d')}")
+        lines.append(f"Date:                {datetime.now(timezone.utc).strftime('%Y-%m-%d')}")
         lines.append(f"Reference:           {credit.correlation_id}")
         lines.append(f"Amount:              {credit.amount:,.2f} {credit.currency}")
         lines.append(f"Beneficiary:         {credit.beneficiary_name or 'N/A'}")
@@ -1068,7 +1068,7 @@ class BankOfficerLetterGenerator:
         mt103.append("{4:")
         mt103.append(f":20:{credit.correlation_id[:16]}")
         mt103.append(":23B:CRED")
-        mt103.append(f":32A:{datetime.utcnow().strftime('%y%m%d')}{credit.currency}{credit.amount:,.2f}".replace(",", ""))
+        mt103.append(f":32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{credit.currency}{credit.amount:,.2f}".replace(",", ""))
         mt103.append(":33B:ZAR" + f"{credit.amount:,.2f}".replace(",", ""))
         mt103.append(":50K:/KORENET-TREASURY")
         mt103.append("KORE COLLECTIVE PTY LTD")
@@ -1091,10 +1091,10 @@ class BankOfficerLetterGenerator:
         pacs.append('  <FIToFICstmrCdtTrf>')
         pacs.append('    <GrpHdr>')
         pacs.append(f'      <MsgId>{credit.correlation_id}</MsgId>')
-        pacs.append(f'      <CreDtTm>{datetime.utcnow().isoformat()}</CreDtTm>')
+        pacs.append(f'      <CreDtTm>{datetime.now(timezone.utc).isoformat()}</CreDtTm>')
         pacs.append('      <NbOfTxs>1</NbOfTxs>')
         pacs.append(f'      <TtlIntrBkSttlmAmt Ccy="{credit.currency}">{credit.amount}</TtlIntrBkSttlmAmt>')
-        pacs.append(f'      <IntrBkSttlmDt>{datetime.utcnow().strftime("%Y-%m-%d")}</IntrBkSttlmDt>')
+        pacs.append(f'      <IntrBkSttlmDt>{datetime.now(timezone.utc).strftime("%Y-%m-%d")}</IntrBkSttlmDt>')
         pacs.append('      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>')
         pacs.append('    </GrpHdr>')
         pacs.append('    <CdtTrfTxInf>')
@@ -1197,7 +1197,7 @@ def parse_forced_credit(data: Dict[str, Any]) -> ForcedCredit:
         is_spendable=data.get("isSpendable", False),
         last_error=data.get("lastError"),
         retry_count=data.get("retryCount", 0),
-        created_at=data.get("createdAt", datetime.utcnow().isoformat()),
+        created_at=data.get("createdAt", datetime.now(timezone.utc).isoformat()),
         updated_at=data.get("updatedAt"),
         settled_at=data.get("settledAt"),
         posted_at=data.get("postedAt"),
@@ -1284,10 +1284,10 @@ def generate_master_report(
         letters_generated: List[Tuple[str, str]]) -> Tuple[str, str]:
     """Generate master report (JSON and Markdown)"""
 
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
     json_report = {
-        "execution_time": datetime.utcnow().isoformat(),
+        "execution_time": datetime.now(timezone.utc).isoformat(),
         "scope": {
             "bank": BANK_TO_SCAN,
             "currency": CURRENCY,
@@ -1329,7 +1329,7 @@ def generate_master_report(
     md_lines = []
     md_lines.append("# FNB Forced Credits - Global Visibility Sweep Report")
     md_lines.append("")
-    md_lines.append(f"**Execution Time:** {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    md_lines.append(f"**Execution Time:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     md_lines.append(f"**Bank:** {BANK_TO_SCAN}")
     md_lines.append(f"**Currency:** {CURRENCY}")
     md_lines.append(f"**Lookback:** {LOOKBACK_HOURS} hours")
@@ -1394,7 +1394,7 @@ def main():
     print("FNB FORCED CREDITS TRACE AND FIX - PRODUCTION EXECUTION")
     print("GBCC HIGH RISK - 6 HOUR SLA ENFORCEMENT")
     print("=" * 100)
-    print(f"Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"Bank: {BANK_TO_SCAN}")
     print(f"Currency: {CURRENCY}")
     print(f"Lookback Hours: {LOOKBACK_HOURS}")
@@ -1491,7 +1491,7 @@ def main():
                 "correlationId": credit.correlation_id,
                 "amount": credit.amount,
                 "currency": credit.currency,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
 
             credit.sovereign_lick_signature = lick_service.sign_sovereign(payload) if vault_type == "sovereign" else None

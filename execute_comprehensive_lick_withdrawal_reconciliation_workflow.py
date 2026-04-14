@@ -87,7 +87,7 @@ TRANSFERS_CONFIG = [
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("❌ Azure Service Principal credentials not available")
             return None
@@ -138,7 +138,7 @@ def fetch_lick_hmac_key(credential):
 def generate_production_jwt_token():
     """Generate production JWT token with correct secret"""
     try:
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.getenv("JWT_SECRET")
         if not jwt_secret:
             jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
@@ -233,7 +233,7 @@ class ComprehensiveLICKWorkflow:
         reference_id = (
             f"LICK-WITHDRAW-{int(time.time())}-{str(uuid.uuid4())[:8].upper()}"
         )
-        timestamp = str(int(datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.now(timezone.utc).timestamp()))
         release_code = (
             f"RC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )

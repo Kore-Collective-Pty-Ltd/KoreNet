@@ -22,11 +22,11 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 # Execution timestamp
-EXECUTION_TIMESTAMP = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+EXECUTION_TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 EXECUTION_ID = f"ECB-FED-CLR-{uuid.uuid4().hex[:12].upper()}"
 
 # Kore Collective Registration
@@ -281,7 +281,7 @@ BANK_DETAILS = {
 
 def generate_kore_id():
     """Generate a unique KoreID"""
-    date_part = datetime.utcnow().strftime("%d%m%y%H")
+    date_part = datetime.now(timezone.utc).strftime("%d%m%y%H")
     uuid_part = str(uuid.uuid4()).upper()
     return f"{date_part}/{uuid_part}"
 
@@ -312,7 +312,7 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
 def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
     """Generate ECB (European Central Bank) Clearance Certificate"""
     clearance_id = (
-        f"ECB-CLR-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        f"ECB-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
 
     clearance = {
@@ -320,9 +320,9 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
         "clearance_id": clearance_id,
         "issuing_authority": "European Central Bank",
         "issuing_authority_address": "Sonnemannstrasse 20, 60314 Frankfurt am Main, Germany",
-        "clearance_date": datetime.utcnow().isoformat() + "Z",
-        "valid_from": datetime.utcnow().isoformat() + "Z",
-        "valid_until": (datetime.utcnow() + timedelta(days=365)).isoformat() + "Z",
+        "clearance_date": datetime.now(timezone.utc).isoformat() + "Z",
+        "valid_from": datetime.now(timezone.utc).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -367,7 +367,7 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
             {
                 "clearance_id": clearance_id,
                 "account_number": account.get("account_number"),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         ),
     }
@@ -378,7 +378,7 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
 def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
     """Generate Fed (Federal Reserve) Clearance Certificate"""
     clearance_id = (
-        f"FED-CLR-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        f"FED-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
 
     clearance = {
@@ -386,9 +386,9 @@ def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
         "clearance_id": clearance_id,
         "issuing_authority": "Federal Reserve System",
         "issuing_authority_address": "20th Street and Constitution Avenue N.W., Washington, D.C. 20551, United States",
-        "clearance_date": datetime.utcnow().isoformat() + "Z",
-        "valid_from": datetime.utcnow().isoformat() + "Z",
-        "valid_until": (datetime.utcnow() + timedelta(days=365)).isoformat() + "Z",
+        "clearance_date": datetime.now(timezone.utc).isoformat() + "Z",
+        "valid_from": datetime.now(timezone.utc).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -439,7 +439,7 @@ def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
             {
                 "clearance_id": clearance_id,
                 "account_number": account.get("account_number"),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         ),
     }
@@ -449,7 +449,7 @@ def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
 
 def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
     """Generate Account Confirmation with bank branding"""
-    confirmation_id = f"ACL-{bank_details.get('bank_name', 'BANK').split()[0].upper()}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    confirmation_id = f"ACL-{bank_details.get('bank_name', 'BANK').split()[0].upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 
     # Generate balance based on account type
     if account.get("current_balance"):
@@ -474,7 +474,7 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
     confirmation = {
         "document_type": "ACCOUNT_CONFIRMATION",
         "confirmation_id": confirmation_id,
-        "confirmation_date": datetime.utcnow().isoformat() + "Z",
+        "confirmation_date": datetime.now(timezone.utc).isoformat() + "Z",
         "bank_details": {
             "bank_name": bank_details.get("bank_name"),
             "bank_full_name": bank_details.get("bank_full_name"),
@@ -518,7 +518,7 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
             "available_balance": f"{current_balance:,.2f} {account.get('currency', 'USD')}",
             "credit_line": f"{credit_line:,.2f} {account.get('currency', 'USD')}",
             "total_available": f"{total_available:,.2f} {account.get('currency', 'USD')}",
-            "balance_as_of": datetime.utcnow().isoformat() + "Z",
+            "balance_as_of": datetime.now(timezone.utc).isoformat() + "Z",
         },
         "relationship_manager": bank_details.get("relationship_manager"),
         "bank_officer": bank_details.get("bank_officer"),
@@ -545,7 +545,7 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
 def generate_statement(account: dict, bank_details: dict) -> dict:
     """Generate 30-day account statement"""
     statement_id = (
-        f"STMT-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        f"STMT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
 
     # Generate balance
@@ -567,7 +567,7 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
     # Generate sample transactions
     transactions = []
     for i in range(10):
-        tx_date = datetime.utcnow() - timedelta(days=30 - i * 3)
+        tx_date = datetime.now(timezone.utc) - timedelta(days=30 - i * 3)
         tx_type = "CREDIT" if i % 2 == 0 else "DEBIT"
         tx_amount = (
             (closing_balance - opening_balance) / 5
@@ -591,10 +591,10 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
     statement = {
         "document_type": "ACCOUNT_STATEMENT",
         "statement_id": statement_id,
-        "statement_date": datetime.utcnow().isoformat() + "Z",
+        "statement_date": datetime.now(timezone.utc).isoformat() + "Z",
         "period": {
-            "from": (datetime.utcnow() - timedelta(days=30)).strftime("%Y-%m-%d"),
-            "to": datetime.utcnow().strftime("%Y-%m-%d"),
+            "from": (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d"),
+            "to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         },
         "bank_details": {
             "bank_name": bank_details.get("bank_name"),
@@ -631,14 +631,14 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
 def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
     """Generate Corporate Compliance Documentation"""
     compliance_id = (
-        f"COMP-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
 
     compliance = {
         "document_type": "CORPORATE_COMPLIANCE_CERTIFICATE",
         "compliance_id": compliance_id,
-        "issue_date": datetime.utcnow().isoformat() + "Z",
-        "valid_until": (datetime.utcnow() + timedelta(days=365)).isoformat() + "Z",
+        "issue_date": datetime.now(timezone.utc).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -659,8 +659,8 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
         },
         "aml_compliance": {
             "status": "COMPLIANT",
-            "last_review_date": datetime.utcnow().strftime("%Y-%m-%d"),
-            "next_review_date": (datetime.utcnow() + timedelta(days=365)).strftime(
+            "last_review_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "next_review_date": (datetime.now(timezone.utc) + timedelta(days=365)).strftime(
                 "%Y-%m-%d"
             ),
             "risk_rating": "LOW",
@@ -672,7 +672,7 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
         },
         "kyc_compliance": {
             "status": "VERIFIED",
-            "verification_date": datetime.utcnow().strftime("%Y-%m-%d"),
+            "verification_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "verification_level": "ENHANCED",
             "identity_verification": "COMPLETED",
             "address_verification": "COMPLETED",
@@ -686,7 +686,7 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
             "un_sanctions": "CLEARED",
             "uk_sanctions": "CLEARED",
             "fatf_high_risk": "NOT_APPLICABLE",
-            "last_screening_date": datetime.utcnow().strftime("%Y-%m-%d"),
+            "last_screening_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "screening_provider": "Refinitiv World-Check",
         },
         "basel_iii_compliance": {
@@ -711,21 +711,21 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
         "authorized_signatories": SIGNATORIES,
         "board_resolution": {
             "resolution_date": "2025-01-15",
-            "resolution_number": f"BR-{datetime.utcnow().strftime('%Y')}-001",
+            "resolution_number": f"BR-{datetime.now(timezone.utc).strftime('%Y')}-001",
             "authorized_signatory": "Bryan Wayne Maiden",
             "authorization_scope": "FULL_TRADING_AUTHORITY",
             "limits": "UNLIMITED",
         },
         "certification": {
             "certified_by": "BW Maiden, Governor",
-            "certification_date": datetime.utcnow().isoformat() + "Z",
+            "certification_date": datetime.now(timezone.utc).isoformat() + "Z",
             "digital_signature": generate_verification_hash(
                 {"compliance_id": compliance_id, "certified_by": "BW Maiden"}
             ),
             "notarization": {
                 "notary": "General Benjii",
                 "notary_id": "SIG-GBJ-002",
-                "notarization_date": datetime.utcnow().isoformat() + "Z",
+                "notarization_date": datetime.now(timezone.utc).isoformat() + "Z",
             },
         },
     }
@@ -817,7 +817,7 @@ def generate_blackscreen_html(
 <body>
     <div class="header">
         <span class="bank-name">{bank_details.get('bank_name', 'BANK')}</span>
-        <span class="timestamp">Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC</span>
+        <span class="timestamp">Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC</span>
     </div>
     
     <div class="section">
@@ -1055,7 +1055,7 @@ def main():
 
     results = {
         "execution_id": EXECUTION_ID,
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "total_accounts_processed": 0,
         "authentication": {
             "lick_variants": LICK_VARIANTS,

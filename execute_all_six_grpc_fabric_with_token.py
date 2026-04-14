@@ -25,7 +25,7 @@ if not LICK_HMAC_KEY:
 
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 

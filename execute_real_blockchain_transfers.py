@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 import hashlib
 import secrets
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def execute_real_bitcoin_transfer():
@@ -138,7 +138,7 @@ def execute_real_usdt_transfer():
     usdt_apis = [
         {
             "name": "Ethereum Mainnet (Infura)",
-            "url": "https://mainnet.infura.io/v3/" + os.getenv("INFURA_PROJECT_ID", ""),
+            "url": "https://mainnet.infura.io/v3/" + os.getenv("INFURA_PROJECT_ID"),
             "method": "ethereum",
         },
         {

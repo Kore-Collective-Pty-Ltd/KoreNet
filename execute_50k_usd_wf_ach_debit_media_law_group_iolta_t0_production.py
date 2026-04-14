@@ -54,10 +54,10 @@ from azure.keyvault.secrets import SecretClient
 # ---------------------------------------------------------------------------
 
 AZURE_USER = os.getenv("AZURE_USER", "bryan@korenet.cloud")
-AZURE_PASSWORD = os.getenv("AZURE_PASSWORD", "")
-AZURE_TENANT_ID = os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_PASSWORD = os.getenv("AZURE_PASSWORD")
+AZURE_TENANT_ID = os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = os.getenv("AZURE_CLIENT_SECRET")
 
 # Key Vault names
 KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
@@ -242,7 +242,7 @@ def _download_mtls_certificates() -> Tuple[str, str, str]:
                 )
                 if extract.returncode != 0:
                     # Empty password failed — fetch real password then retry
-                    pfx_password = os.getenv("TLS_PFX_PASSWORD", "")
+                    pfx_password = os.getenv("TLS_PFX_PASSWORD")
                     if not pfx_password:
                         pfx_password = _fetch_secret(_build_kv_client(), "PFX-PASSWORD")
                     subprocess.run(
@@ -316,7 +316,7 @@ _kv_client = _build_kv_client()
 # Fetch all required credentials at startup — fail fast if any are missing
 LICK_HMAC_KEY: str = _fetch_secret(_kv_client, "KORE-LICK-HMAC-KEY")
 JWT_SECRET: str = _fetch_secret(_kv_client, "JWT-SECRET")
-JWT_BEARER: str = os.getenv("JWT_BEARER", "")  # optional elevated token
+JWT_BEARER: str = os.getenv("JWT_BEARER")  # optional elevated token
 
 # Download mTLS certificates from Key Vault
 _MTLS_CERT, _MTLS_KEY, _MTLS_CA = _download_mtls_certificates()
@@ -358,7 +358,7 @@ QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://api.korenet.cloud/api")
 
 # SSL verification — disable when KORENET_SKIP_TLS_VERIFY is set (e.g. when the
 # api.korenet.cloud cert is not in the local CA bundle).
-SKIP_TLS_VERIFY = os.getenv("KORENET_SKIP_TLS_VERIFY", "").strip().lower() in (
+SKIP_TLS_VERIFY = os.getenv("KORENET_SKIP_TLS_VERIFY").strip().lower() in (
     "1", "true", "yes",
 )
 SSL_VERIFY = not SKIP_TLS_VERIFY

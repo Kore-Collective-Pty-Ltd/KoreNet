@@ -2,7 +2,7 @@
 import requests
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def execute_real_usdc_transfer():
@@ -12,7 +12,7 @@ def execute_real_usdc_transfer():
     print(f"Target Address: 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5")
     print(f"Amount: 1000 USDC")
     print(f"Source Vault: KCSA (GUID: 12345678-1234-5678-9abc-123456789012)")
-    print(f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"Timestamp: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
     base_url = "https://api.korenet.cloud/api"

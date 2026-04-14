@@ -12,18 +12,18 @@ import hmac
 import hashlib
 import requests
 import jwt as pyjwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Dict, Any
 
 # Generate new JWT token with correct secret
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
 ISSUER = "korenet.cloud"
 AUDIENCE = "api.korenet.cloud"
 
 def generate_jwt_token():
     """Generate superadmin JWT token with correct secret"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin",
         "email": "bryan@korechain.cloud",
@@ -40,7 +40,7 @@ def generate_jwt_token():
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
 JWT_BEARER = generate_jwt_token()
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 print(f"Generated new JWT token: {JWT_BEARER[:50]}...")
 

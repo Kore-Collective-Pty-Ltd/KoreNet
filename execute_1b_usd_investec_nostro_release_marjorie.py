@@ -66,7 +66,7 @@ def get_production_auth_token():
 
         jwt_secret = os.getenv("JWT_SECRET", "default-dev-secret")
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",

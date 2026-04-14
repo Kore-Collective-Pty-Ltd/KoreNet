@@ -9,7 +9,7 @@ Usage:
 import argparse
 import csv
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def load_triage(path: Path):
@@ -66,7 +66,7 @@ def main():
 
     summary_lines = []
     summary_lines.append(f"# Triage Summary - Top {len(top_rows)} Items")
-    summary_lines.append(f"Generated: {datetime.utcnow().isoformat()}Z")
+    summary_lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}Z")
     summary_lines.append("")
 
     for i, r in enumerate(top_rows, start=1):

@@ -62,7 +62,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_KEY:
     raise RuntimeError(
@@ -653,8 +653,8 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
     db_host = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")
     db_port = os.getenv("KORENET_DB_PORT", "5432")
     db_name = os.getenv("KORENET_DB_NAME", "korenet_fabric")
-    db_user = os.getenv("KORENET_DB_USER", "")
-    db_pass = os.getenv("KORENET_DB_PASS", "")
+    db_user = os.getenv("KORENET_DB_USER")
+    db_pass = os.getenv("KORENET_DB_PASS")
 
     if not db_user or not db_pass:
         try:
@@ -676,7 +676,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                 timeout=15,
                 env={
                     **os.environ,
-                    "PATH": os.environ.get("PATH", "")
+                    "PATH": os.environ.get("PATH")
                     + ":/usr/local/bin:"
                     + os.path.expanduser("~/bin"),
                 },
@@ -701,7 +701,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                 timeout=15,
                 env={
                     **os.environ,
-                    "PATH": os.environ.get("PATH", "")
+                    "PATH": os.environ.get("PATH")
                     + ":/usr/local/bin:"
                     + os.path.expanduser("~/bin"),
                 },

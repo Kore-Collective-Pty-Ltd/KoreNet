@@ -13,7 +13,7 @@ import time
 import hmac
 import hashlib
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 
 # Configuration
@@ -25,7 +25,7 @@ if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY = os.getenv("JWT_SECRET")
 
 # All 21 LICK Variants
 ALL_LICK_VARIANTS = [
@@ -72,8 +72,8 @@ def get_lick_headers(body: str) -> Dict[str, str]:
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": f"GCPT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{os.urandom(4).hex()}",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}"
+        "x-sentinel-trace": f"GCPT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{os.urandom(4).hex()}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}"
     }
 
 
@@ -242,8 +242,8 @@ def execute_post_transfer_workflow(
 def generate_local_execution_result(deal_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
     """Generate execution result for local testing when API is not available"""
     
-    execution_id = f"GCPT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{os.urandom(4).hex()}"
-    anchor_hash = hashlib.sha256(f"{deal_id}{uetr}{datetime.utcnow().isoformat()}".encode()).hexdigest()
+    execution_id = f"GCPT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{os.urandom(4).hex()}"
+    anchor_hash = hashlib.sha256(f"{deal_id}{uetr}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
     
     result = {
         "success": True,
@@ -252,7 +252,7 @@ def generate_local_execution_result(deal_id: str, uetr: str, amount: float, curr
         "uetr": uetr,
         "amount": amount,
         "currency": currency,
-        "completedAt": datetime.utcnow().isoformat() + "Z",
+        "completedAt": datetime.now(timezone.utc).isoformat() + "Z",
         "phases": {
             "phase1_lick_auth": {"success": True, "variantsAuthenticated": len(ALL_LICK_VARIANTS), "variants": ALL_LICK_VARIANTS},
             "phase2_uv_activation": {"success": True, "variantsActivated": len(ALL_UV_VARIANTS), "variants": ALL_UV_VARIANTS, "omniVisionEnabled": True},
@@ -261,23 +261,23 @@ def generate_local_execution_result(deal_id: str, uetr: str, amount: float, curr
             "phase5_ull_broadcast": {"success": True, "targetsReached": len(ULL_BROADCAST_TARGETS), "targets": ULL_BROADCAST_TARGETS},
             "phase6_pasa_verification": {"success": True, "nodeDeskCrossed": True, "settlementConfirmed": True},
             "phase7_reconciliation": {"success": True, "glMessageMatch": True, "ackCompleteness": True, "nostroReconciliation": True, "subledgerConsistency": True, "uetrTracking": True},
-            "phase8_pdf_generation": {"success": True, "pagesGenerated": 19, "pdfPath": f"/output/GCPT_{deal_id}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"},
+            "phase8_pdf_generation": {"success": True, "pagesGenerated": 19, "pdfPath": f"/output/GCPT_{deal_id}_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"},
             "phase9_individual_vault_pdfs": {"success": True, "vaultPdfsGenerated": 0},
             "phase10_final_sync": {"success": True, "ullSynced": True, "blockchainAnchored": True, "anchorHash": anchor_hash, "anchorTransactionId": f"0x{os.urandom(32).hex()}"}
         },
         "signatories": ["BW Maiden Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii", "Notary Public"],
         "auditTrail": [
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "WORKFLOW_STARTED", "actor": "GlobalCompletePostTransferOrchestrator"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "LICK_AUTH_COMPLETE", "actor": "UniversalLickService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "UV_ACTIVATION_COMPLETE", "actor": "UniversalLickService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "KIP_RESYNC_COMPLETE", "actor": "KipResyncOrchestrator"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "RELEASE_WORKFLOW_COMPLETE", "actor": "GlobalReleaseOrchestrator"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "ULL_BROADCAST_COMPLETE", "actor": "UniversalLiquidityLedgerService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "PASA_VERIFICATION_COMPLETE", "actor": "PasaRailExecutionService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "RECONCILIATION_COMPLETE", "actor": "ReconciliationService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "PDF_GENERATION_COMPLETE", "actor": "KIPReportPackPDFService19Pages"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "FINAL_SYNC_COMPLETE", "actor": "UniversalLiquidityLedgerService"},
-            {"timestamp": datetime.utcnow().isoformat() + "Z", "action": "WORKFLOW_COMPLETED", "actor": "GlobalCompletePostTransferOrchestrator"}
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "WORKFLOW_STARTED", "actor": "GlobalCompletePostTransferOrchestrator"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "LICK_AUTH_COMPLETE", "actor": "UniversalLickService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "UV_ACTIVATION_COMPLETE", "actor": "UniversalLickService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "KIP_RESYNC_COMPLETE", "actor": "KipResyncOrchestrator"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "RELEASE_WORKFLOW_COMPLETE", "actor": "GlobalReleaseOrchestrator"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "ULL_BROADCAST_COMPLETE", "actor": "UniversalLiquidityLedgerService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "PASA_VERIFICATION_COMPLETE", "actor": "PasaRailExecutionService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "RECONCILIATION_COMPLETE", "actor": "ReconciliationService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "PDF_GENERATION_COMPLETE", "actor": "KIPReportPackPDFService19Pages"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "FINAL_SYNC_COMPLETE", "actor": "UniversalLiquidityLedgerService"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "action": "WORKFLOW_COMPLETED", "actor": "GlobalCompletePostTransferOrchestrator"}
         ]
     }
     
@@ -296,14 +296,14 @@ def main():
     print("GLOBAL COMPLETE POST-TRANSFER ORCHESTRATOR")
     print("Production Execution with ALL LICK and UV Variants")
     print("="*80)
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Base URL: {API_BASE_URL}")
     print(f"LICK Variants: {len(ALL_LICK_VARIANTS)}")
     print(f"UV Variants: {len(ALL_UV_VARIANTS)}")
     print(f"ULL Broadcast Targets: {len(ULL_BROADCAST_TARGETS)}")
     print("="*80 + "\n")
     
-    deal_id = sys.argv[1] if len(sys.argv) > 1 else f"DEAL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    deal_id = sys.argv[1] if len(sys.argv) > 1 else f"DEAL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     uetr = sys.argv[2] if len(sys.argv) > 2 else None
     amount = float(sys.argv[3]) if len(sys.argv) > 3 else None
     currency = sys.argv[4] if len(sys.argv) > 4 else "USD"
@@ -318,7 +318,7 @@ def main():
         include_individual_vault_pdfs=True
     )
     
-    output_file = f"/home/ubuntu/repos/KoreNet/output/GCPT_EXECUTION_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"/home/ubuntu/repos/KoreNet/output/GCPT_EXECUTION_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
     with open(output_file, 'w') as f:
         json.dump(result, f, indent=2)

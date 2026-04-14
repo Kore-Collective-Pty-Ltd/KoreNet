@@ -33,7 +33,7 @@ import pickle
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -981,8 +981,8 @@ class EventCoordinator:
                 completed_steps=[],
                 failed_steps=[],
                 compensation_steps=[],
-                started_at=datetime.utcnow(),
-                updated_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc),
                 context=context,
             )
 
@@ -1010,7 +1010,7 @@ class EventCoordinator:
                     event_id=str(uuid.uuid4()),
                     correlation_id=context.get("correlation_id", str(uuid.uuid4())),
                     causation_id=str(uuid.uuid4()),
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     version="1.0.0",
                     source="saga-orchestrator",
                 ),
@@ -1061,11 +1061,11 @@ class EventCoordinator:
 
             # Check timeout
             if (
-                datetime.utcnow() - execution.started_at
+                datetime.now(timezone.utc) - execution.started_at
             ).total_seconds() > execution.saga_definition.timeout_seconds:
                 execution.status = SagaStatus.FAILED
                 execution.error_message = "Saga timeout"
-                execution.updated_at = datetime.utcnow()
+                execution.updated_at = datetime.now(timezone.utc)
                 await self._compensate_saga(execution)
                 return
 
@@ -1079,12 +1079,12 @@ class EventCoordinator:
                 if success:
                     execution.completed_steps.append(current_step.step_id)
                     execution.current_step += 1
-                    execution.updated_at = datetime.utcnow()
+                    execution.updated_at = datetime.now(timezone.utc)
 
                     # Check if saga is complete
                     if execution.current_step >= len(execution.saga_definition.steps):
                         execution.status = SagaStatus.COMPLETED
-                        execution.updated_at = datetime.utcnow()
+                        execution.updated_at = datetime.now(timezone.utc)
 
                         saga_executions_total.labels(
                             saga_type=execution.saga_definition.saga_type,
@@ -1095,7 +1095,7 @@ class EventCoordinator:
                 else:
                     execution.failed_steps.append(current_step.step_id)
                     execution.status = SagaStatus.FAILED
-                    execution.updated_at = datetime.utcnow()
+                    execution.updated_at = datetime.now(timezone.utc)
 
                     saga_executions_total.labels(
                         saga_type=execution.saga_definition.saga_type, status="failed"
@@ -1115,7 +1115,7 @@ class EventCoordinator:
             )
             execution.status = SagaStatus.FAILED
             execution.error_message = str(e)
-            execution.updated_at = datetime.utcnow()
+            execution.updated_at = datetime.now(timezone.utc)
 
     async def _execute_saga_step(
         self, execution: SagaExecution, step: SagaStep
@@ -1182,7 +1182,7 @@ class EventCoordinator:
                     execution.compensation_steps.append(step.step_id)
 
             execution.status = SagaStatus.CANCELLED
-            execution.updated_at = datetime.utcnow()
+            execution.updated_at = datetime.now(timezone.utc)
 
             saga_executions_total.labels(
                 saga_type=execution.saga_definition.saga_type, status="cancelled"
@@ -1201,7 +1201,7 @@ class EventCoordinator:
             dead_letter_event = {
                 "original_event": event.to_dict(),
                 "failure_reason": reason,
-                "failed_at": datetime.utcnow().isoformat(),
+                "failed_at": datetime.now(timezone.utc).isoformat(),
                 "retry_count": event.metadata.retry_count,
             }
 
@@ -1246,7 +1246,7 @@ class EventCoordinator:
         """Clean up completed saga executions."""
         while True:
             try:
-                current_time = datetime.utcnow()
+                current_time = datetime.now(timezone.utc)
                 cleanup_threshold = current_time - timedelta(hours=24)
 
                 to_remove = []
@@ -1279,7 +1279,7 @@ class EventCoordinator:
         """Get comprehensive event coordinator metrics."""
         try:
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "active_event_streams": len(self.stream_processors),
                 "registered_handlers": sum(
                     len(handlers) for handlers in self.event_handlers.values()
@@ -1435,7 +1435,7 @@ async def main():
                 event_id=str(uuid.uuid4()),
                 correlation_id=str(uuid.uuid4()),
                 causation_id=str(uuid.uuid4()),
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(timezone.utc),
                 version="1.0.0",
                 source="settlement-service",
                 priority=EventPriority.HIGH,

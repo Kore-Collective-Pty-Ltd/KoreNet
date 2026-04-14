@@ -10,7 +10,7 @@ import requests
 import json
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 
 JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
@@ -276,7 +276,7 @@ def main():
 
     print("🎯 FINAL TRANSFERS WITH PRODUCTION JWT PROCESSING")
     print("=" * 70)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     if not check_api_health():
@@ -354,7 +354,7 @@ def main():
         print("   2. Check if transfer endpoints require different authentication")
         print("   3. Examine server-side JWT validation logs")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
 
 if __name__ == "__main__":

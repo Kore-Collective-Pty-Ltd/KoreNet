@@ -12,7 +12,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -111,7 +111,7 @@ class InternalCapitecTransfer:
             "accountId": self.account_id,
             "amount": self.amount,
             "currency": self.currency,
-            "reference": f"Internal Transfer - Card 5456 Funding Test - {datetime.utcnow().isoformat()}",
+            "reference": f"Internal Transfer - Card 5456 Funding Test - {datetime.now(timezone.utc).isoformat()}",
             "autoApprove": True,
             "signers": ["General Benjii", "BW Maiden"],
         }
@@ -159,7 +159,7 @@ class InternalCapitecTransfer:
                     print(f"{'='*70}")
                     print(f"\n   Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"   Status: {result.get('status', 'N/A')}")
-                    print(f"   Timestamp: {datetime.utcnow().isoformat()}")
+                    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}")
                     print(f"\n   💡 Next steps:")
                     print(f"      1. Verify account balance via Capitec online banking")
                     print(f"      2. Test card 5456 with R100 transaction")

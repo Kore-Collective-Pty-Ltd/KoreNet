@@ -11,7 +11,7 @@ import os
 from datetime import datetime, timezone
 import time
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def verify_transaction_on_blockchain(txid, network):

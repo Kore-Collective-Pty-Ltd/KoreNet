@@ -17,6 +17,7 @@ GLOBAL scope: All operations applied across ALL 18 global nodes, ALL 16 regions,
 import hashlib
 import hmac
 import datetime
+from datetime import timezone
 import os
 import json
 
@@ -59,7 +60,7 @@ RELEASE_CODES = {
 
 OUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}"
 os.makedirs(OUT_DIR, exist_ok=True)
-NOW = datetime.datetime.utcnow()
+NOW = datetime.datetime.now(timezone.utc)
 
 LICK_VARIANTS = [
     "standard", "uv", "omni-view", "omega-celestial",

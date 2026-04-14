@@ -52,7 +52,7 @@ except ImportError:
 # API Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 
 # Timestamps

@@ -110,7 +110,7 @@ UV_MODES = [
 
 def _get_lick_key() -> str:
     """Retrieve the LICK HMAC key from environment or Key Vault."""
-    key = os.getenv("LICK_HMAC_SECRET", "")
+    key = os.getenv("LICK_HMAC_SECRET")
     if key:
         return key
 
@@ -120,7 +120,7 @@ def _get_lick_key() -> str:
         from azure.identity import ClientSecretCredential
         from azure.keyvault.secrets import SecretClient
 
-        sp_json = os.getenv("Azure_Service_Principal", "")
+        sp_json = os.getenv("Azure_Service_Principal")
         if not sp_json:
             return ""
         creds = json.loads(sp_json)

@@ -312,7 +312,7 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
         logger.info(f"Fetching secret {secret_name} from Azure Key Vault {AZURE_VAULT_NAME}...")
         
         # Try with service principal from environment
-        azure_sp = os.getenv("Azure_Service_Principal", "")
+        azure_sp = os.getenv("Azure_Service_Principal")
         if azure_sp:
             try:
                 sp_config = json.loads(azure_sp)

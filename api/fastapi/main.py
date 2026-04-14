@@ -5,7 +5,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, validator
 from typing import Optional, List, Dict, Any, Union
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 import uvicorn
 import logging
@@ -240,7 +240,7 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
             error=error,
             message=message,
             code=code,
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             request_id=str(uuid4()),
         ).dict(),
     )
@@ -267,7 +267,7 @@ async def login_user(request: LoginRequest):
                 "vaults:read",
                 "vaults:write",
             ],
-            "expires_at": datetime.utcnow() + timedelta(hours=1),
+            "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
         }
 
         return AuthResponse(
@@ -304,7 +304,7 @@ async def refresh_token(request: RefreshRequest):
             "vaults:read",
             "vaults:write",
         ],
-        "expires_at": datetime.utcnow() + timedelta(hours=1),
+        "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
     }
 
     return AuthResponse(
@@ -328,7 +328,7 @@ async def initiate_payment(request: PaymentRequest, user: dict = Depends(verify_
 
     # Create payment
     payment_id = uuid4()
-    created_at = datetime.utcnow()
+    created_at = datetime.now(timezone.utc)
 
     payment = Payment(
         payment_id=payment_id,
@@ -427,7 +427,7 @@ async def cancel_payment(payment_id: UUID, user: dict = Depends(verify_token)):
         )
 
     payment.status = "CANCELLED"
-    payment.updated_at = datetime.utcnow()
+    payment.updated_at = datetime.now(timezone.utc)
 
     return {"message": "Payment cancelled successfully"}
 
@@ -468,8 +468,8 @@ async def get_payments_history(
             "status": "RELEASED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=30)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
             "from_account": "VAULT-KORENET-001",
             "to_account": "FNB-62275315228",
             "reference": "KIP-RECONCILE-001",
@@ -484,8 +484,8 @@ async def get_payments_history(
             "status": "POSTED",
             "visibility_status": "CONFIRMED",
             "settlement_status": "COMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=15)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
             "from_account": "VAULT-KORENET-002",
             "to_account": "WISE-GBP-001",
             "reference": "KIP-RECONCILE-002",
@@ -500,8 +500,8 @@ async def get_payments_history(
             "status": "CREDIT_CONFIRMED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=7)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
             "from_account": "VAULT-KORENET-003",
             "to_account": "CAPITEC-1053597150",
             "reference": "KIP-RECONCILE-003",
@@ -587,7 +587,7 @@ async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
         "settlement_id": settlement_id,
         "status": "PROCESSING",
         "blockchain_tx_hash": hashlib.sha256(str(settlement_id).encode()).hexdigest(),
-        "estimated_confirmation": datetime.utcnow() + timedelta(minutes=10),
+        "estimated_confirmation": datetime.now(timezone.utc) + timedelta(minutes=10),
     }
 
 
@@ -620,7 +620,7 @@ async def create_vault(request: VaultCreateRequest, user: dict = Depends(verify_
         "currency": request.currency,
         "vault_type": request.vault_type,
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
         "metadata": request.metadata,
     }
 
@@ -651,7 +651,7 @@ async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
         reserved_balance=500.00,
         total_balance=10500.00,
         currency=vault["currency"],
-        last_updated=datetime.utcnow(),
+        last_updated=datetime.now(timezone.utc),
     )
 
 
@@ -694,7 +694,7 @@ async def get_account_balance(account_id: str, user: dict = Depends(verify_token
                 "amount": {"amount": "5000.00", "currency": "GBP"},
                 "credit_debit_indicator": "Credit",
                 "type": "InterimAvailable",
-                "date_time": datetime.utcnow().isoformat(),
+                "date_time": datetime.now(timezone.utc).isoformat(),
             }
         ],
     }
@@ -762,7 +762,7 @@ async def health_check():
     return {
         "status": "healthy",
         "version": "7.7.7",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "environment": "Production",
     }
 
@@ -792,7 +792,7 @@ async def create_webhook(request: dict, user: dict = Depends(verify_token)):
         "url": request.get("url"),
         "events": request.get("events", []),
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
     }
 
     return webhook

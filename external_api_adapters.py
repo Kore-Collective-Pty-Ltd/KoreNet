@@ -34,7 +34,7 @@ Usage:
 import os
 import logging
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 from decimal import Decimal
 import requests
@@ -128,7 +128,7 @@ class WiseAdapter(BaseAPIAdapter):
                 url = f"{self.base_url}/profiles/{profile_id}/transfers"
                 params = {
                     "createdDateStart": from_date,
-                    "createdDateEnd": to_date or datetime.utcnow().isoformat(),
+                    "createdDateEnd": to_date or datetime.now(timezone.utc).isoformat(),
                     "offset": offset,
                     "limit": limit,
                 }
@@ -223,7 +223,7 @@ class StripeAdapter(BaseAPIAdapter):
             datetime.fromisoformat(from_date.replace("Z", "+00:00")).timestamp()
         )
         to_timestamp = (
-            int(datetime.utcnow().timestamp())
+            int(datetime.now(timezone.utc).timestamp())
             if not to_date
             else int(datetime.fromisoformat(to_date.replace("Z", "+00:00")).timestamp())
         )
@@ -352,7 +352,7 @@ class FNBAdapter(BaseAPIAdapter):
                 url = f"{self.base_url}/accounts/{account_id}/transactions"
                 params = {
                     "fromDate": from_date,
-                    "toDate": to_date or datetime.utcnow().isoformat(),
+                    "toDate": to_date or datetime.now(timezone.utc).isoformat(),
                     "page": page,
                     "pageSize": page_size,
                 }
@@ -469,7 +469,7 @@ class InvestecAdapter(BaseAPIAdapter):
             url = f"{self.base_url}/accounts/{account_id}/transactions"
             params = {
                 "fromDate": from_date,
-                "toDate": to_date or datetime.utcnow().strftime("%Y-%m-%d"),
+                "toDate": to_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             }
 
             response = self.session.get(url, headers=headers, params=params, timeout=30)
@@ -580,7 +580,7 @@ class PaystackAdapter(BaseAPIAdapter):
                 url = f"{self.base_url}/transaction"
                 params = {
                     "from": from_date,
-                    "to": to_date or datetime.utcnow().isoformat(),
+                    "to": to_date or datetime.now(timezone.utc).isoformat(),
                     "page": page,
                     "perPage": per_page,
                 }
@@ -714,7 +714,7 @@ class OvexAdapter(BaseAPIAdapter):
             date = datetime.fromisoformat(date_str.replace("Z", "+00:00"))
             from_dt = datetime.fromisoformat(from_date.replace("Z", "+00:00"))
             to_dt = (
-                datetime.utcnow()
+                datetime.now(timezone.utc)
                 if not to_date
                 else datetime.fromisoformat(to_date.replace("Z", "+00:00"))
             )

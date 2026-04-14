@@ -7,6 +7,7 @@ Each PDF includes proper bank letterhead, SWIFT message formatting, and regulato
 import json
 import os
 import datetime
+from datetime import timezone
 from typing import Dict, Any, List
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
@@ -238,7 +239,7 @@ class OfficialPaymentConfirmationGenerator:
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>

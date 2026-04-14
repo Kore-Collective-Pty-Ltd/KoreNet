@@ -2,6 +2,7 @@
 import json
 import hashlib
 import datetime
+from datetime import timezone
 from typing import Dict, Any, List, Optional
 
 
@@ -9,7 +10,7 @@ def generate_koreid(
     vault_id: str, transfer_id: str, currency: str = "USD", id_type: str = "02"
 ) -> str:
     """Generate KoreID in official PDF specification format"""
-    utc_now = datetime.datetime.utcnow()
+    utc_now = datetime.datetime.now(timezone.utc)
     date_prefix = utc_now.strftime("%d%m%y")
     s1 = f"{date_prefix}{id_type}"
 
@@ -71,7 +72,7 @@ def generate_payment_slip(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "signature_verified": True,
             "vault_balance_confirmed": True,
         },
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "generated_by": "KoreNet Payment System",
     }
 
@@ -91,7 +92,7 @@ def generate_mt103_trace(transfer_data: Dict[str, Any]) -> str:
     mt103_trace = f"""
 :20:{transfer_data.get('transferId', 'UNKNOWN')[:16]}
 :23B:CRED
-:32A:{datetime.datetime.utcnow().strftime('%y%m%d')}{transfer_data.get('currency', 'USD')}{transfer_data.get('amount', 0):.2f}
+:32A:{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}{transfer_data.get('currency', 'USD')}{transfer_data.get('amount', 0):.2f}
 :50K:/KORENET VAULT SYSTEM
 KORE COLLECTIVE PTY LTD
 CAPE TOWN, SOUTH AFRICA
@@ -143,7 +144,7 @@ def generate_bank_verifiable_ledger(transfer_data: Dict[str, Any]) -> Dict[str, 
             ).hexdigest(),
         },
         "audit_trail": {
-            "created_at": datetime.datetime.utcnow().isoformat(),
+            "created_at": datetime.datetime.now(timezone.utc).isoformat(),
             "authorized_by": "Bryan Maiden",
             "system": "KoreNet Enterprise Vault",
             "compliance_status": "VERIFIED",
@@ -157,7 +158,7 @@ def generate_bank_verifiable_ledger(transfer_data: Dict[str, Any]) -> Dict[str, 
 def generate_all_documentation(transfers: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Generate complete payment documentation for all transfers"""
     documentation = {
-        "generation_timestamp": datetime.datetime.utcnow().isoformat(),
+        "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_transfers": len(transfers),
         "documentation_type": "KORENET_COMPREHENSIVE_PAYMENT_DOCUMENTATION",
         "transfers": [],
@@ -178,7 +179,7 @@ def generate_all_documentation(transfers: List[Dict[str, Any]]) -> Dict[str, Any
 def save_documentation(documentation: Dict[str, Any], filename: Optional[str] = None):
     """Save documentation to file"""
     if filename is None:
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"korenet_payment_documentation_{timestamp}.json"
 
     with open(filename, "w") as f:

@@ -6,7 +6,7 @@ Implements transaction, orchestration, and ULL broadcast endpoints
 from fastapi import APIRouter, HTTPException, Header, status, Depends
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 import logging
 
@@ -72,7 +72,7 @@ async def create_execution_intent(request: ExecutionIntentRequest):
             detail=f"Invalid execution mode: {request.mode}. Must be 'simulate' or 'execute'"
         )
     
-    intent_id = f"INTENT-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    intent_id = f"INTENT-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     intent_record = {
         "intent_id": intent_id,
@@ -82,7 +82,7 @@ async def create_execution_intent(request: ExecutionIntentRequest):
         "currency": request.currency,
         "client": request.client,
         "timestamp": request.timestamp,
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "ACTIVE",
         "allowed_actions": ["create_transaction", "execute_payment"] if request.mode == "execute" else ["simulate_transaction"]
     }
@@ -152,8 +152,8 @@ async def get_payments_history(
             "status": "RELEASED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=30)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
             "from_account": "VAULT-KORENET-001",
             "to_account": "FNB-62275315228",
             "reference": "KIP-RECONCILE-001",
@@ -168,8 +168,8 @@ async def get_payments_history(
             "status": "POSTED",
             "visibility_status": "CONFIRMED",
             "settlement_status": "COMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=15)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
             "from_account": "VAULT-KORENET-002",
             "to_account": "WISE-GBP-001",
             "reference": "KIP-RECONCILE-002",
@@ -184,8 +184,8 @@ async def get_payments_history(
             "status": "CREDIT_CONFIRMED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=7)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
             "from_account": "VAULT-KORENET-003",
             "to_account": "CAPITEC-1053597150",
             "reference": "KIP-RECONCILE-003",
@@ -225,20 +225,20 @@ async def get_payment(payment_ref: str):
 async def create_transaction(transaction: Dict[str, Any]):
     """Create a new transaction"""
     
-    kore_id = transaction.get("koreId", f"KORE-TXN-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}")
+    kore_id = transaction.get("koreId", f"KORE-TXN-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}")
     
     tx_record = {
         "koreId": kore_id,
         "uetr": transaction.get("uetr", str(uuid4())),
-        "trn": transaction.get("trn", f"TRN-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"),
-        "paymentReference": transaction.get("paymentReference", f"PAY-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"),
+        "trn": transaction.get("trn", f"TRN-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"),
+        "paymentReference": transaction.get("paymentReference", f"PAY-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"),
         "amount": transaction.get("amount"),
         "currency": transaction.get("currency"),
         "sourceVault": transaction.get("sourceVault"),
         "beneficiary": transaction.get("beneficiary", {}),
         "status": "INITIATED",
-        "createdAt": datetime.utcnow().isoformat(),
-        "updatedAt": datetime.utcnow().isoformat()
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "updatedAt": datetime.now(timezone.utc).isoformat()
     }
     
     transactions_db[kore_id] = tx_record
@@ -251,12 +251,12 @@ async def create_transaction(transaction: Dict[str, Any]):
         "events": [
             {
                 "type": "TransactionInitiated",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "data": {"koreId": kore_id}
             }
         ],
-        "createdAt": datetime.utcnow().isoformat(),
-        "updatedAt": datetime.utcnow().isoformat()
+        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "updatedAt": datetime.now(timezone.utc).isoformat()
     }
     
     logger.info(f"Created transaction {kore_id}")
@@ -343,12 +343,12 @@ async def get_escrow_audit(escrow_id: str):
         "auditTrail": [
             {
                 "event": "ESCROW_CREATED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "actor": "System"
             },
             {
                 "event": "FUNDS_RESERVED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "actor": "Treasury"
             }
         ]
@@ -408,7 +408,7 @@ async def get_ull_transaction(kore_id: str):
             "amount": tx.get("amount"),
             "currency": tx.get("currency"),
             "ullSyncStatus": "SYNCED",
-            "lastSyncTimestamp": datetime.utcnow().isoformat()
+            "lastSyncTimestamp": datetime.now(timezone.utc).isoformat()
         }
     
     raise HTTPException(
@@ -425,7 +425,7 @@ async def get_vault_status(vault_id: str):
         "status": "ACTIVE",
         "balance": 1000000000.00,
         "currency": "USD",
-        "lastUpdated": datetime.utcnow().isoformat()
+        "lastUpdated": datetime.now(timezone.utc).isoformat()
     }
 
 @router.get("/settlements/{kore_id}")
@@ -440,7 +440,7 @@ async def get_settlement(kore_id: str):
             "status": "COMPLETED",
             "amount": tx.get("amount"),
             "currency": tx.get("currency"),
-            "settledAt": datetime.utcnow().isoformat()
+            "settledAt": datetime.now(timezone.utc).isoformat()
         }
     
     raise HTTPException(
@@ -458,12 +458,12 @@ async def get_settlement_confirmations(kore_id: str):
             {
                 "type": "BANK_CONFIRMATION",
                 "status": "RECEIVED",
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             },
             {
                 "type": "MULTISIG_RELEASE",
                 "status": "EXECUTED",
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
         ]
     }

@@ -52,7 +52,7 @@ class WellsFargoIronHorseResyncProcessor:
     def get_production_token(self):
         """Get production authentication token"""
         try:
-            jwt_secret = os.environ.get("JWT_SECRET", "")
+            jwt_secret = os.environ.get("JWT_SECRET")
 
             if not jwt_secret:
 

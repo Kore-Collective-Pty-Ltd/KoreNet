@@ -11,7 +11,7 @@ import os
 import time
 from requests.exceptions import RequestException
 
-NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 SPECTROCOIN_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_API_KEY = (

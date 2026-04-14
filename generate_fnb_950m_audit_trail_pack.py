@@ -203,7 +203,7 @@ def add_footer(canvas, doc):
     canvas.drawRightString(A4[0] - 15*mm, 12*mm, f"Page {doc.page}")
     canvas.drawString(15*mm, 12*mm, "CONFIDENTIAL - KoreNet Financial Services")
     canvas.drawCentredString(A4[0]/2, 8*mm, 
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     
     canvas.restoreState()
 

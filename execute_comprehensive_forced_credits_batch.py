@@ -241,7 +241,7 @@ class ComprehensiveForcedCreditExecutor:
             
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN")
 
     def generate_kore_id(self, payment: Dict[str, Any]) -> str:
         """Generate KoreID following specification format"""

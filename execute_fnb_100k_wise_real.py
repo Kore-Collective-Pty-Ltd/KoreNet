@@ -17,8 +17,8 @@ with open('/tmp/wise_creds.env', 'r') as f:
             key, value = line.strip().split('=', 1)
             os.environ[key] = value
 
-WISE_API_TOKEN = os.environ.get('WISE_API_TOKEN', '')
-WISE_PROFILE_ID = os.environ.get('WISE_PROFILE_ID', '')
+WISE_API_TOKEN = os.environ.get('WISE_API_TOKEN')
+WISE_PROFILE_ID = os.environ.get('WISE_PROFILE_ID')
 
 # Payment details - FNB 100K ZAR
 BENEFICIARY = "Ambient Morrison Connect"

@@ -13,7 +13,7 @@ import sys
 import json
 import hmac
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -106,7 +106,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
     story.append(Paragraph("SWIFT: HBUKGB4B | Sort Code: 40-05-16", header_style))
     story.append(Spacer(1, 0.3*inch))
     
-    story.append(Paragraph(f"Date: {datetime.utcnow().strftime('%d %B %Y')}", body_style))
+    story.append(Paragraph(f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}", body_style))
     story.append(Spacer(1, 0.2*inch))
     
     story.append(Paragraph("ACCOUNT CONFIRMATION LETTER", bold_style))
@@ -169,7 +169,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
         "bankName": "HSBC UK Bank plc",
         "swiftCode": "HBUKGB4B",
         "branchCode": "LONDON-MAIN",
-        "registrationTimestamp": datetime.utcnow().isoformat(),
+        "registrationTimestamp": datetime.now(timezone.utc).isoformat(),
         "vaultId": vault_id
     }
     
@@ -178,7 +178,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
     story.append(Paragraph("<b>Front Office Registration</b>", bold_style))
     story.append(Paragraph(
         f"This account has been registered with HSBC UK Front Office using Universal LICK authentication. "
-        f"Registration completed on {datetime.utcnow().strftime('%d %B %Y at %H:%M UTC')}.",
+        f"Registration completed on {datetime.now(timezone.utc).strftime('%d %B %Y at %H:%M UTC')}.",
         body_style
     ))
     story.append(Spacer(1, 0.1*inch))

@@ -19,7 +19,7 @@ import logging
 import os
 import sys
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -139,7 +139,7 @@ ACCESS_MODULES = [
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_SECRET:
     raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
 
@@ -235,7 +235,7 @@ class LICKAuthenticator:
 
     def get_headers(self, version: str, payload: str = "") -> Dict[str, str]:
         """Get authentication headers for a specific LICK version"""
-        timestamp = int(datetime.utcnow().timestamp())
+        timestamp = int(datetime.now(timezone.utc).timestamp())
         signature = self.generate_signature(version, payload, timestamp)
 
         return {

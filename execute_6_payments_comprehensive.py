@@ -26,7 +26,7 @@ KORENET_API_BASE = os.getenv(
 )
 VAULT_TO_BANK_ENDPOINT = f"{KORENET_API_BASE}/Transfer/vault-to-bank"
 
-JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN", ""))
+JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN"))
 
 HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {JWT_TOKEN}"}
 

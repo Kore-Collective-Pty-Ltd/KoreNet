@@ -9,7 +9,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 import time
 import hashlib
 import uuid
@@ -18,7 +18,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 FROM_VAULT_ID = "SOHAR-BANK-BTC-RESERVE"
 TO_ADDRESS = "bc1q6d32l7349hmznmz9kvw7nfr9js4uzwlfacpmne"
 AMOUNT_BTC = 50.0
-KORE_ID = f"KORE-SOHAR-50BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+KORE_ID = f"KORE-SOHAR-50BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 
 def get_bearer_token():
@@ -247,11 +247,11 @@ def execute_kip_resync():
 
 def save_results(results):
     """Save execution results to JSON file"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"sohar_50btc_transfer_production_{timestamp}.json"
 
     output = {
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "from_vault_id": FROM_VAULT_ID,
         "to_address": TO_ADDRESS,
         "amount_btc": AMOUNT_BTC,
@@ -279,7 +279,7 @@ def main():
     print(f"Amount: {AMOUNT_BTC} BTC")
     print(f"Kore ID: {KORE_ID}")
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     results = {}

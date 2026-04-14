@@ -347,7 +347,7 @@ import time
 import os
 
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 JWT_ISSUER = "korenet.cloud"
 

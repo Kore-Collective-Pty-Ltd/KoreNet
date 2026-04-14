@@ -8,7 +8,7 @@ import os
 import requests
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 import urllib3
 
@@ -24,7 +24,7 @@ OUTPUT_DIR = f"wf_docs_{PAYMENT_ID}_{TIMESTAMP}"
 
 # Wells Fargo API Configuration
 WF_API_BASE = "https://api.wellsfargo.com"
-WF_ACH_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY", "")
+WF_ACH_API_KEY = os.environ.get("WELLSFARGO_ACH_API_KEY")
 
 # mTLS Certificate Paths
 MTLS_CERT = os.environ.get(
@@ -94,7 +94,7 @@ def build_auth_headers(request_id: str = None) -> Dict[str, str]:
     if request_id is None:
         request_id = str(uuid.uuid4())
     
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     
     headers = {
         "Content-Type": "application/json",
@@ -149,7 +149,7 @@ def retrieve_document(session: requests.Session, doc_type: Dict[str, str]) -> Di
         "document_type": doc_type["name"],
         "endpoint": url,
         "request_id": request_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "success": False,
         "status_code": None,
         "content": None,

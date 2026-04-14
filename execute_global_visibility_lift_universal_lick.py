@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class GlobalVisibilityLiftUniversalLICK:
     def __init__(self, scope="all", ttl_hours=8760, dry_run=False):
-        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+        self.lick_hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
         if not self.lick_hmac_key:
             raise RuntimeError(
                 "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."

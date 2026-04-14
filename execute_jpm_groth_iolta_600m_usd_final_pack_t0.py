@@ -138,8 +138,8 @@ class JPMGrothIOLTATransfer:
         self.pid_secondary = f"PID2-{str(uuid.uuid4())[:12].upper()}"
         
         # Fetch secrets
-        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
-        self.jwt_secret = os.getenv("JWT_SECRET", os.getenv("KORENET_JWT_SECRET", ""))
+        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_secret = os.getenv("JWT_SECRET", os.getenv("KORENET_JWT_SECRET"))
         
         # Create output directory
         os.makedirs(self.output_dir, exist_ok=True)

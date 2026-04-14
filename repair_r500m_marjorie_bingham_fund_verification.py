@@ -49,7 +49,7 @@ DB_CONFIG = {
     "port": int(os.getenv("KORENET_DB_PORT", "5432")),
     "database": os.getenv("KORENET_DB_NAME", "korenet_fabric"),
     "user": os.getenv("KORENET_DB_USER", "bryanadmin"),
-    "password": os.getenv("KORENET_DB_PASSWORD", ""),
+    "password": os.getenv("KORENET_DB_PASSWORD"),
     "sslmode": "require"
 }
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
@@ -85,7 +85,7 @@ TRANSFER_DETAILS = {
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
     if key:
         try:
             import base64
@@ -104,7 +104,7 @@ def generate_lick_signature(message: str) -> str:
 def get_auth_headers() -> Dict[str, str]:
     """Get authentication headers for API calls"""
     timestamp = int(time.time() * 1000)
-    token = os.getenv("JWT_BEARER", "")
+    token = os.getenv("JWT_BEARER")
     
     headers = {
         "Content-Type": "application/json",
@@ -168,7 +168,7 @@ def query_grpc_fabric_balance(account_number: str) -> Dict[str, Any]:
     print(f"  Querying gRPC fabric for account {account_number}...")
     
     try:
-        token = os.getenv("KORE_TOKEN", os.getenv("JWT_BEARER", ""))
+        token = os.getenv("KORE_TOKEN", os.getenv("JWT_BEARER"))
         
         cmd = [
             "grpcurl",

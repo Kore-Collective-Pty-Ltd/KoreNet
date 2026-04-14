@@ -9,6 +9,7 @@ import json
 import jwt
 import hashlib
 import datetime
+from datetime import timezone
 import logging
 import os
 from typing import Dict, Any
@@ -40,8 +41,8 @@ def generate_jwt_token() -> str:
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
             "sub": "korenow-payment-processor",
-            "iat": datetime.datetime.utcnow(),
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=1),
+            "iat": datetime.datetime.now(timezone.utc),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=1),
             "roles": [
                 "superadmin",
                 "korevault.write",

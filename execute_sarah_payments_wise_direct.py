@@ -13,7 +13,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
+WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_API_BASE = "https://api.transferwise.com"
 WISE_PROFILE_ID = 70201339  # Infinite Power Systems, LLC
 

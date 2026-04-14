@@ -217,7 +217,7 @@ def generate_jwt_token() -> str:
         return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     except Exception as e:
         logger.warning(f"JWT generation failed: {e}")
-        return os.getenv("KORENET_PROD_TOKEN", "")
+        return os.getenv("KORENET_PROD_TOKEN")
 
 
 def get_auth_headers(kore_id: str, payload: dict) -> Dict[str, str]:
