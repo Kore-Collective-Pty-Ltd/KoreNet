@@ -6685,7 +6685,7 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
     {
         return $@"
 PAYMENT SLIP - THEMBA VAULT
-============================
+----------------------------
 Transfer ID: {transferId}
 Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
 Source Vault: Themba Vault (221e3588-0474-4b2d-8964-02564d0629cc)
@@ -6696,7 +6696,7 @@ Bank: Nedbank Limited
 SWIFT Code: NEDSZAJJ
 Purpose: Urgent operational funds from Themba Vault
 Status: COMPLETED
-============================";
+----------------------------";
     }
 
     private async Task<object> GenerateThembaAuditTrail(string operationId, object pairingResult, object syncResult, object stpResult, object paymentResult)
