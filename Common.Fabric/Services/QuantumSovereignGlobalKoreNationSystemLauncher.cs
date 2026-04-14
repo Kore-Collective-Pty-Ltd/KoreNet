@@ -159,7 +159,7 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
         IMessageBus messageBus)
     {
         _httpClientFactory = httpClientFactory;
-        _httpClient = _httpClientFactory.CreateClient("QuantumSovereignGlobalKoreNationSystemLauncher");
+        _httpClient = httpClientFactory.CreateClient("QuantumSovereignGlobalKoreNationSystemLauncher");
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
@@ -775,8 +775,11 @@ public class QuantumSovereignGlobalKoreNationSystemLauncher : IQuantumSovereignG
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

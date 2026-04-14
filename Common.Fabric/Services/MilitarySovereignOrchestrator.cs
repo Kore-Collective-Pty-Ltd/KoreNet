@@ -105,7 +105,7 @@ public class MilitarySovereignOrchestrator : IMilitarySovereignOrchestrator
         ILickSigner lickSigner)
     {
         _lickSigner = lickSigner;
-        _httpClient = _httpClientFactory.CreateClient("MilitarySovereignOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("MilitarySovereignOrchestrator");
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _auditTrail = auditTrail;
@@ -1163,7 +1163,8 @@ public class GenesisPhase5StepResult
     public string StepName { get; set; } = string.Empty;
     public bool Success { get; set; }
     public TimeSpan Duration { get; set; }
-    public string Details { get; set; 
+    public string Details { get; set; } = string.Empty;
+
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
@@ -1196,8 +1197,11 @@ public class GenesisPhase5StepResult
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)
@@ -1282,5 +1286,4 @@ public class GenesisPhase5StepResult
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
-} = string.Empty;
 }
