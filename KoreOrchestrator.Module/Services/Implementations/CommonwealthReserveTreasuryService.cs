@@ -1236,14 +1236,10 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
             _logger.LogError(ex, "Blockchain anchor service unavailable");
         }
 
-        // Fail closed: anchor failure must be visible to caller
-        return new BlockchainAnchorInfo
-        {
-            Network = "KoreChain",
-            AnchoredAt = DateTime.UtcNow,
-            TransactionHash = string.Empty,
-            Confirmations = 0
-        };
+        // Fail closed: anchor failure must halt the operation
+        throw new InvalidOperationException(
+            "Production enforcement: Blockchain anchor service is unavailable. " +
+            "Treasury operations require successful blockchain anchoring.");
     }
 
     private async Task BroadcastToULLAsync(object payload, CancellationToken ct)
