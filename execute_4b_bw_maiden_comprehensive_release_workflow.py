@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from typing import Any, Dict
+
+import requests
 
 
 class BWMaidenComprehensiveReleaseWorkflow:
@@ -38,7 +39,9 @@ class BWMaidenComprehensiveReleaseWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_vault_fund_release(self) -> Dict[str, Any]:
         """Execute vault fund release with pairing dissolution while preserving escrows"""
