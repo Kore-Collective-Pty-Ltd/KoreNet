@@ -231,7 +231,7 @@ def generate_final_report():
         "authentication_methods": ["JWT", "Basic Auth"],
         "final_status": "SUCCESS" if success else "FAILED",
         "conclusion": (
-            "Real blockchain ETH transfers not yet implemented in KoreNet"
+            "Real blockchain ETH transfers require KoreChain validator integration"
             if not success
             else "ETH transfer successful with basic auth"
         ),
