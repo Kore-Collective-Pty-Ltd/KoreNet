@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 
-import datetime
-import hashlib
 import json
-import os
 import uuid
+import datetime
 from datetime import timezone
-
+import hashlib
 import requests
+import os
 
 
 def generate_production_jwt_token():
@@ -17,13 +16,13 @@ def generate_production_jwt_token():
         if not token:
             print("Warning: KORENET_PROD_TOKEN not found in environment")
             raise RuntimeError(
-                "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+                "[PRODUCTION ENFORCEMENT] JWT_BEARER environment variable is required."
             )
         return token
     except Exception as e:
         print(f"Error generating JWT token: {e}")
         raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+            "[PRODUCTION ENFORCEMENT] JWT_BEARER environment variable is required."
         )
 
 

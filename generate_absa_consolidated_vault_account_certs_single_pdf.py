@@ -17,28 +17,28 @@ Author: Devin AI
 Date: 2026-02-06
 """
 
-import hashlib
-import hmac
 import os
 import uuid
+import hashlib
+import hmac
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Dict, List, Tuple
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
-    HRFlowable,
-    KeepTogether,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
 
 TIMESTAMP = datetime.now(timezone.utc)

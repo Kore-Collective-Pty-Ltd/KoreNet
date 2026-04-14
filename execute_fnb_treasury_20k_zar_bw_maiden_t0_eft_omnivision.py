@@ -21,23 +21,22 @@ Beneficiary Details:
 - SWIFT: FIRNZAJJ
 """
 
-import base64
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
-import time
+import json
+import hmac
+import hashlib
 import uuid
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from decimal import Decimal
-from enum import Enum
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-
+import time
+import logging
+import base64
 import requests
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional, List
+from dataclasses import dataclass, asdict, field
+from decimal import Decimal
+from pathlib import Path
+from enum import Enum
 
 try:
     import jwt as pyjwt
@@ -47,22 +46,22 @@ except ImportError:
     JWT_AVAILABLE = False
 
 try:
-    from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        Flowable,
-        KeepTogether,
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
+        Flowable,
+        KeepTogether,
     )
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.graphics.barcode.code128 import Code128
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -458,7 +457,7 @@ class FNBTreasury20KBWMaidenExecutor:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required. "
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
             "No fallback JWT generation allowed in production."
         )
 

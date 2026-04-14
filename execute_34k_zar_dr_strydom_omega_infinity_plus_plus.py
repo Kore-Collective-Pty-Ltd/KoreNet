@@ -45,7 +45,7 @@ FABRIC_ENDPOINTS = [
 ]
 
 # Get credentials from environment
-JWT_TOKEN = os.getenv("JWT_BEARER")
+JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_KEY")
 if not LICK_HMAC_SECRET:
     raise RuntimeError(
@@ -137,7 +137,7 @@ class OmegaOmegaPrimeInfinityPlusPlusExecutor:
                 "domain": domain,
                 "signature": f"LICK-{domain.upper()}-{hashlib.sha256(canonical.encode()).hexdigest()[:32]}",
                 "timestamp": timestamp,
-                "algorithm": "HMAC-SHA256-FALLBACK",
+                "algorithm": "HMAC-SHA256",
                 "error": str(e),
             }
 

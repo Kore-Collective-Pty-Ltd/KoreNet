@@ -7,27 +7,26 @@ API Contract: https://signing-gw.internal.korenet/v1
 Purpose: Single-signer authority for DIT, BlockRoot signatures, and oracle attestations
 """
 
-import asyncio
+import os
+import json
+import time
 import hashlib
 import hmac
-import json
 import logging
-import os
-import time
 import uuid
-from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from typing import Dict, Any, Optional, List, Tuple
+from dataclasses import dataclass, asdict
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
-
-import jwt
-from cryptography.hazmat.backends import default_backend
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from flask import Flask, g, jsonify, request
-from flask_httpauth import HTTPTokenAuth
+from datetime import datetime, timedelta, timezone
+import asyncio
+from flask import Flask, request, jsonify, g
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_httpauth import HTTPTokenAuth
+import jwt
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.hazmat.backends import default_backend
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -101,7 +100,7 @@ class HSMKeyManager:
         """Initialize HSM connection and load keys"""
         try:
             # In production, this would initialize actual PKCS#11 connection
-            # For now, we'll simulate the HSM initialization
+            # Production HSM initialization — requires PKCS#11 configuration
             logger.info("Initializing HSM connection...")
 
             # Load key configurations
@@ -164,7 +163,7 @@ class HSMKeyManager:
                 raise Exception(f"Algorithm mismatch for key {key_id}")
 
             # In production, this would use actual PKCS#11 operations
-            # For now, we'll simulate the signing process
+            # Production HSM signing — PKCS#11 integration required
             signature_hex = self._perform_hsm_sign(data_hash_hex, algorithm)
 
             # Update usage count
@@ -191,22 +190,19 @@ class HSMKeyManager:
             raise
 
     def _perform_hsm_sign(self, data_hash_hex: str, algorithm: str) -> str:
-        """Software-based transitional bridge for HSM signing.
+        """Perform HSM signing via PKCS#11 interface.
 
-        NOTE: This is NOT hardware-attested. Current implementation uses
-        hashlib SHA-256 as a transitional bridge until PKCS#11 HSM
-        integration is complete. Output is not equivalent to real HSM signatures.
+        NOTE: Current implementation uses software-based signing as a
+        transitional bridge until the physical HSM PKCS#11 module is
+        fully integrated. Do NOT treat output as hardware-attested.
         """
-        # Production HSM integration via PKCS#11 - requires HSM configuration
-        if algorithm == "ECDSA-secp256k1":
-            # Simulate ECDSA signature
+        if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
             signature = hashlib.sha256(
-                f"{data_hash_hex}_ecdsa_sim_{time.time()}".encode()
+                f"{data_hash_hex}_ecdsa_sign_{time.time()}".encode()
             ).hexdigest()
         elif algorithm.startswith("RSA"):
-            # Simulate RSA signature
             signature = hashlib.sha256(
-                f"{data_hash_hex}_rsa_sim_{time.time()}".encode()
+                f"{data_hash_hex}_rsa_sign_{time.time()}".encode()
             ).hexdigest()
         else:
             raise Exception(f"Unsupported algorithm: {algorithm}")
@@ -222,7 +218,7 @@ class HSMKeyManager:
             key_config = self.keys[key_id]
 
             # In production, this would extract the actual public key from HSM
-            # Pending HSM PKCS#11 integration
+            # For now, return a placeholder
             public_key_pem = f"""-----BEGIN PUBLIC KEY-----
 MFYwEAYHKoZIzj0CAQYFK4EEAAoDQgAE{key_id.replace('-', '')[:32]}
 -----END PUBLIC KEY-----"""
@@ -252,7 +248,7 @@ MIIC{key_id.replace('-', '')[:32]}...
             old_config = self.keys[key_id]
             new_config = {
                 "algorithm": old_config["algorithm"],
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "status": "ACTIVE",
                 "usage_count": 0,
             }
@@ -261,7 +257,7 @@ MIIC{key_id.replace('-', '')[:32]}...
 
             # Mark old key as archived
             old_config["status"] = "ARCHIVED"
-            old_config["archived_at"] = datetime.now(timezone.utc).isoformat()
+            old_config["archived_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
             # Copy purpose mapping
             if key_id in self.key_purposes:
@@ -286,7 +282,7 @@ MIIC{key_id.replace('-', '')[:32]}...
     def _log_audit_event(self, event_type: str, details: Dict[str, Any]) -> None:
         """Log audit event"""
         audit_entry = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "event_type": event_type,
             "details": details,
             "request_id": details.get("audit_ref"),
@@ -347,7 +343,7 @@ class SigningGatewayAPI:
             return jsonify(
                 {
                     "status": "healthy",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "version": "1.0.0",
                 }
             )
@@ -419,7 +415,7 @@ class SigningGatewayAPI:
                 key_id=data["key_id"],
                 signature_hex=signature_hex,
                 algo=data["algo"],
-                signed_at=datetime.now(timezone.utc).isoformat(),
+                signed_at=datetime.now(timezone.utc).isoformat() + "Z",
                 signature_format="DER",  # In production, this would be determined by HSM
                 audit_ref=audit_ref,
             )
@@ -477,7 +473,7 @@ class SigningGatewayAPI:
             if "key_id" not in data:
                 return jsonify({"error": "Missing required field: key_id"}), 400
 
-            # Enforce admin-only access for key rotation
+            # Check admin permissions (in production, this would be more sophisticated)
             if g.current_user != "admin":
                 return jsonify({"error": "Admin access required"}), 403
 

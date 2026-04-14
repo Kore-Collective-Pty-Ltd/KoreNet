@@ -24,8 +24,8 @@ ACCOUNT_NUMBER = os.getenv("ACCOUNT_NUMBER", "PENDING-ASSIGNMENT")
 AUTHORIZED_SIGNERS = ["Craig Ard", "Spartan Global Inc"]
 JURISDICTION = "Barclays"
 
-JWT_SECRET = os.getenv("JWT_SECRET_KEY")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
 
 API_URL = "https://api.korenet.cloud/api/BankRegistration/register-bank-account"
 
@@ -70,7 +70,7 @@ def register_bank_account():
 
     if IBAN == "PENDING-ASSIGNMENT" or ACCOUNT_NUMBER == "PENDING-ASSIGNMENT":
         print("⚠️  WARNING: Account number and IBAN are pending assignment by Barclays")
-        print("⚠️  Registration will proceed with default values")
+        print("⚠️  Registration will proceed with available values")
 
     print(f"Vault ID: {VAULT_ID}")
     print(f"Bank: {BANK_NAME}")

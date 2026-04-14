@@ -32,38 +32,37 @@ US Banking Compliance:
 - Fedwire settlement system
 """
 
-import base64
-import hashlib
-import hmac
-import json
-import logging
 import os
 import sys
+import json
 import time
+import hmac
+import hashlib
+import base64
 import uuid
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-
 import requests
+import logging
+from datetime import datetime, timezone, timedelta
+from typing import Dict, Any, List, Optional, Tuple
+from pathlib import Path
+from dataclasses import dataclass, field, asdict
+from decimal import Decimal
 
 try:
+    from reportlab.lib.pagesizes import letter, A4
+    from reportlab.lib.units import inch, cm
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import cm, inch
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
-        Image,
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
+        Image,
     )
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -375,7 +374,7 @@ class WellsFargoCottonwoodTitle500MGFO:
 
         # Priority 3: Try Azure Key Vault
         try:
-            from azure.identity import ClientSecretCredential, DefaultAzureCredential
+            from azure.identity import DefaultAzureCredential, ClientSecretCredential
             from azure.keyvault.secrets import SecretClient
 
             logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
@@ -453,7 +452,7 @@ class WellsFargoCottonwoodTitle500MGFO:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required. "
+            "[PRODUCTION ENFORCEMENT] JWT_SECRET environment variable is required for JWT generation. "
             "No fallback JWT generation allowed in production."
         )
 
