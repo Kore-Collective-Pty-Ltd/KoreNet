@@ -62,8 +62,10 @@ try:
     from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
     from reportlab.platypus.frames import Frame
 except ImportError:
+    import subprocess
+
     print("Installing reportlab...")
-    os.system(f"{sys.executable} -m pip install reportlab")
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "reportlab"])
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
@@ -126,10 +128,10 @@ def gen_trn():
 
 def lick_sig(variant, payload, key=None):
     if key is None:
-        _k = os.getenv("KORE_LICK_HMAC_KEY")
+        _k = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
         if not _k:
             raise RuntimeError(
-                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+                "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
             )
         key = _k.encode("utf-8")
     msg = f"{variant}:{payload}:{TIMESTAMP_ISO}".encode()
