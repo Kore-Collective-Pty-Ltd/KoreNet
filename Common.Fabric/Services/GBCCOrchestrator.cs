@@ -501,23 +501,27 @@ namespace Common.Fabric.Services
         var sig = _lickSigner.Sign($"UV_TRANSITION:{transitionId}:{entityId}:{fromState}:{toState}", ts);
         await _auditTrail.LogAsync("UvTransition:" + transitionId, new { entityId, fromState, toState, signature = sig });
 
+        bool transitionSuccess = false;
         try
         {
-            await _httpClient.PostAsJsonAsync(
+            using var resp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
+            transitionSuccess = resp.IsSuccessStatusCode;
+            if (!transitionSuccess)
+                _logger.LogWarning("[GBCCOrchestrator] UV transition HTTP returned {Status}", resp.StatusCode);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GBCCOrchestrator] UV transition HTTP call failed"); }
 
         try
         {
-            await _httpClient.PostAsJsonAsync(
+            using var ehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
-                new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState }, source = "GBCCOrchestrator", timestamp = DateTime.UtcNow }, ct);
+                new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GBCCOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GBCCOrchestrator] UV EventHub publish failed"); }
 
-        return new UvTransitionResult(transitionId, entityId, fromState, toState, true, DateTime.UtcNow, sig);
+        return new UvTransitionResult(transitionId, entityId, fromState, toState, transitionSuccess, DateTime.UtcNow, sig);
     }
 
     /// <summary>
@@ -562,7 +566,7 @@ namespace Common.Fabric.Services
         _logger.LogInformation("[GBCCOrchestrator] QUANTUM HANDSHAKE {OpId} id={Id} threshold={T}/{N}", operationId, handshakeId, QUANTUM_THRESHOLD, QuantumNodes.Length);
 
         int acks = 0;
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var nodeResults = new ConcurrentBag<string>();
 
         var tasks = QuantumNodes.Select(async node =>
@@ -570,7 +574,7 @@ namespace Common.Fabric.Services
             await semaphore.WaitAsync(ct);
             try
             {
-                var resp = await _httpClient.PostAsJsonAsync(
+                using var resp = await _httpClient.PostAsJsonAsync(
                     $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
@@ -595,7 +599,7 @@ namespace Common.Fabric.Services
 
         try
         {
-            await _httpClient.PostAsJsonAsync(
+            using var qehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GBCCOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
@@ -621,7 +625,7 @@ namespace Common.Fabric.Services
 
         try
         {
-            var resp = await _httpClient.PostAsJsonAsync(
+            using var resp = await _httpClient.PostAsJsonAsync(
                 $"{TransactionStoreEndpoint}/internal/transaction-store/query",
                 new {
                     uetr,
@@ -637,7 +641,7 @@ namespace Common.Fabric.Services
 
             try
             {
-                await _httpClient.PostAsJsonAsync(
+                using var txehResp = await _httpClient.PostAsJsonAsync(
                     "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GBCCOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
@@ -696,7 +700,7 @@ namespace Common.Fabric.Services
         var signatures = new ConcurrentDictionary<string, string>();
         var ts = DateTime.UtcNow.Ticks;
 
-        var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
+        using var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var tasks = LickVariants.Select(async variant =>
         {
             await semaphore.WaitAsync(ct);
@@ -716,7 +720,7 @@ namespace Common.Fabric.Services
 
         try
         {
-            await _httpClient.PostAsJsonAsync(
+            using var lehResp = await _httpClient.PostAsJsonAsync(
                 "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GBCCOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
