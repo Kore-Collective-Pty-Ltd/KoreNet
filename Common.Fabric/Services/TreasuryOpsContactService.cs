@@ -281,13 +281,13 @@ namespace Common.Fabric.Services
 
     private readonly ILickSigner _lickSigner;
         public TreasuryOpsContactService(
-            ILogger<TreasuryOpsContactService> logger,
-            IAuditTrail auditTrail,
-            IMessageBus messageBus,
-            IUniversalLickService lickService,
-            HttpClient httpClient,
-            IEmailService? emailService = null,
-        ILickSigner lickSigner)
+        ILogger<TreasuryOpsContactService> logger,
+        IAuditTrail auditTrail,
+        IMessageBus messageBus,
+        IUniversalLickService lickService,
+        HttpClient httpClient,
+        ILickSigner lickSigner,
+        IEmailService? emailService = null)
         {
         _lickSigner = lickSigner;
             _logger = logger;
