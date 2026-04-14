@@ -25,27 +25,30 @@ Author: Devin AI
 Date: 2026-01-17
 """
 
+import os
+import json
+import uuid
 import hashlib
 import hmac
-import json
-import os
-import uuid
 from datetime import datetime, timedelta, timezone
-
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    HRFlowable,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    Image,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.graphics.shapes import Drawing, Rect, Circle, String
+from reportlab.graphics import renderPDF
 
 # =============================================================================
 # CONFIGURATION

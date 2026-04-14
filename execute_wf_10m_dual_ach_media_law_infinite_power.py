@@ -20,35 +20,34 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor, General Benjii
 """
 
-import base64
-import hashlib
-import hmac
 import json
+import uuid
+import hmac
+import hashlib
+import base64
 import logging
 import os
 import time
-import uuid
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-
 import requests
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from typing import Dict, Any, List, Optional
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
     )
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from PIL import Image, ImageDraw, ImageFont
 
     HAS_REPORTLAB = True
 except ImportError:
@@ -76,7 +75,7 @@ if not LICK_HMAC_KEY:
     raise RuntimeError(
         "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
     )
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 PRODUCTION_MODE = True
 
 TRANSFER_AMOUNT = 10000000.00  # $10M USD
@@ -249,6 +248,11 @@ def convert_keys_to_camel_case(obj: Any) -> Any:
 
 
 def generate_lick_signature(payload_dict: Dict[str, Any], timestamp: int) -> tuple:
+    if not LICK_HMAC_KEY:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+        )
+
     camel_payload = convert_keys_to_camel_case(payload_dict)
     payload_json = json.dumps(
         camel_payload, separators=(",", ":"), ensure_ascii=False, sort_keys=False
