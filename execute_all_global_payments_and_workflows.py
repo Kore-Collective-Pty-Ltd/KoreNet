@@ -5,15 +5,16 @@ Executes all incomplete/pending/blocked payments globally
 Followed by global release, resync, card resync, load and initialize
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import requests
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud"
 KORENET_HOOKS_BASE = "https://hooks.korenet.cloud"
@@ -56,14 +57,17 @@ class GlobalPaymentExecutor:
             print("[+] Retrieved LICK HMAC secret from Azure Key Vault")
         except Exception as e:
             print(f"[!] Could not retrieve LICK secret from Key Vault: {e}")
-            self.lick_secret = "FALLBACK_LICK_KEY"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No fallback LICK keys allowed in production."
+            )
 
         print("[+] Authentication initialized")
 
     def generate_superadmin_token(self) -> str:
         """Generate superadmin JWT token"""
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         try:
             from azure.identity import DefaultAzureCredential
