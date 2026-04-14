@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 HSBC_HK_API_BASE = "https://api.hsbc.com.hk/banking/v1"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
 
 # ─── Endpoints ────────────────────────────────────────────────────────────────
 SWIFT_REGENERATE_ENDPOINT = f"{KORENET_API_BASE}/api/v1/swift/regenerate-messages"
@@ -362,7 +362,7 @@ def build_mt910_message(payment: Dict, mt910_api_result: Dict) -> str:
         "settlement_reference", f"SREF-{now.strftime('%Y%m%d%H%M%S')}"
     )
 
-    amount_str = f"{payment['amount']:,.2f}".replace(",", "")
+    amount_str = f"{payment['amount']:.2f}"
 
     mt910 = f"""\
 {{1:F01HSBCHKHHHKH0000000000}}
@@ -392,7 +392,7 @@ def build_mt103_message(payment: Dict) -> str:
     """Build the corresponding MT103 message for reference."""
     now = datetime.now(timezone.utc)
     value_date = now.strftime("%y%m%d")
-    amount_str = f"{payment['amount']:,.2f}".replace(",", "")
+    amount_str = f"{payment['amount']:.2f}"
 
     mt103 = f"""\
 {{1:F01BOFAUS3NXXXX0000000000}}
