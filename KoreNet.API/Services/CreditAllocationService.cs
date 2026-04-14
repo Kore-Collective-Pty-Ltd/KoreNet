@@ -200,39 +200,31 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Processing credit allocation {AllocationId} for {AccountHolder} at {Bank}",
                 allocationId, request.AccountHolder, request.Bank);
 
-            using (var scope = _scopeFactory.CreateScope())
+            await AuditLogAsync("CreditAllocationStarted", new
             {
-                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                await auditTrail.LogAsync("CreditAllocationStarted", new
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency
+            });
+
+            var poolId = ResolvePoolId(request);
+            if (string.IsNullOrEmpty(poolId))
+            {
+                _logger.LogWarning("No liquidity pool found for bank {Bank}", request.Bank);
+                await AuditLogAsync("CreditAllocationFailed", new
                 {
                     allocationId,
                     accountNumber = request.AccountNumber,
                     accountHolder = request.AccountHolder,
                     bank = request.Bank,
                     amount = request.CreditLineAmount,
-                    currency = request.Currency
+                    currency = request.Currency,
+                    reason = "NO_POOL_CONFIGURED",
+                    error = $"No liquidity pool configured for bank: {request.Bank}"
                 });
-            }
-
-            var poolId = ResolvePoolId(request);
-            if (string.IsNullOrEmpty(poolId))
-            {
-                _logger.LogWarning("No liquidity pool found for bank {Bank}", request.Bank);
-                using (var scope = _scopeFactory.CreateScope())
-                {
-                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                    await auditTrail.LogAsync("CreditAllocationFailed", new
-                    {
-                        allocationId,
-                        accountNumber = request.AccountNumber,
-                        accountHolder = request.AccountHolder,
-                        bank = request.Bank,
-                        amount = request.CreditLineAmount,
-                        currency = request.Currency,
-                        reason = "NO_POOL_CONFIGURED",
-                        error = $"No liquidity pool configured for bank: {request.Bank}"
-                    });
-                }
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -249,22 +241,18 @@ namespace KoreNet.API.Services
             if (pool == null)
             {
                 _logger.LogWarning("Liquidity pool {PoolId} not found", poolId);
-                using (var scope = _scopeFactory.CreateScope())
+                await AuditLogAsync("CreditAllocationFailed", new
                 {
-                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                    await auditTrail.LogAsync("CreditAllocationFailed", new
-                    {
-                        allocationId,
-                        accountNumber = request.AccountNumber,
-                        accountHolder = request.AccountHolder,
-                        bank = request.Bank,
-                        amount = request.CreditLineAmount,
-                        currency = request.Currency,
-                        poolId,
-                        reason = "POOL_NOT_FOUND",
-                        error = $"Liquidity pool not found: {poolId}"
-                    });
-                }
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    reason = "POOL_NOT_FOUND",
+                    error = $"Liquidity pool not found: {poolId}"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -281,24 +269,20 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning("Insufficient capacity in pool {PoolId}. Available: {Available}, Requested: {Requested}",
                     poolId, pool.AvailableCapacity, request.CreditLineAmount);
-                using (var scope = _scopeFactory.CreateScope())
+                await AuditLogAsync("CreditAllocationFailed", new
                 {
-                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                    await auditTrail.LogAsync("CreditAllocationFailed", new
-                    {
-                        allocationId,
-                        accountNumber = request.AccountNumber,
-                        accountHolder = request.AccountHolder,
-                        bank = request.Bank,
-                        amount = request.CreditLineAmount,
-                        currency = request.Currency,
-                        poolId,
-                        poolName = pool.PoolName,
-                        poolAvailableCapacity = pool.AvailableCapacity,
-                        reason = "INSUFFICIENT_CAPACITY",
-                        error = $"Insufficient liquidity pool capacity. Available: {pool.AvailableCapacity:N2} {pool.Currency}, Requested: {request.CreditLineAmount:N2} {request.Currency}"
-                    });
-                }
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    poolName = pool.PoolName,
+                    poolAvailableCapacity = pool.AvailableCapacity,
+                    reason = "INSUFFICIENT_CAPACITY",
+                    error = $"Insufficient liquidity pool capacity. Available: {pool.AvailableCapacity:N2} {pool.Currency}, Requested: {request.CreditLineAmount:N2} {request.Currency}"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -318,23 +302,19 @@ namespace KoreNet.API.Services
             if (!reserved)
             {
                 _logger.LogError("Failed to reserve capacity in pool {PoolId}", poolId);
-                using (var scope = _scopeFactory.CreateScope())
+                await AuditLogAsync("CreditAllocationFailed", new
                 {
-                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                    await auditTrail.LogAsync("CreditAllocationFailed", new
-                    {
-                        allocationId,
-                        accountNumber = request.AccountNumber,
-                        accountHolder = request.AccountHolder,
-                        bank = request.Bank,
-                        amount = request.CreditLineAmount,
-                        currency = request.Currency,
-                        poolId,
-                        poolName = pool.PoolName,
-                        reason = "RESERVATION_FAILED",
-                        error = "Failed to reserve capacity in liquidity pool"
-                    });
-                }
+                    allocationId,
+                    accountNumber = request.AccountNumber,
+                    accountHolder = request.AccountHolder,
+                    bank = request.Bank,
+                    amount = request.CreditLineAmount,
+                    currency = request.Currency,
+                    poolId,
+                    poolName = pool.PoolName,
+                    reason = "RESERVATION_FAILED",
+                    error = "Failed to reserve capacity in liquidity pool"
+                });
                 return new CreditAllocationResult
                 {
                     Success = false,
@@ -400,24 +380,20 @@ namespace KoreNet.API.Services
                 });
             }
 
-            using (var scope = _scopeFactory.CreateScope())
+            await AuditLogAsync("CreditAllocationCompleted", new
             {
-                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                await auditTrail.LogAsync("CreditAllocationCompleted", new
-                {
-                    allocationId,
-                    accountNumber = request.AccountNumber,
-                    accountHolder = request.AccountHolder,
-                    bank = request.Bank,
-                    amount = request.CreditLineAmount,
-                    currency = request.Currency,
-                    poolId,
-                    poolName = pool.PoolName,
-                    poolAvailableCapacity = result.PoolAvailableCapacity,
-                    poolUtilizationRate = result.PoolUtilizationRate,
-                    status = "ALLOCATED"
-                });
-            }
+                allocationId,
+                accountNumber = request.AccountNumber,
+                accountHolder = request.AccountHolder,
+                bank = request.Bank,
+                amount = request.CreditLineAmount,
+                currency = request.Currency,
+                poolId,
+                poolName = pool.PoolName,
+                poolAvailableCapacity = result.PoolAvailableCapacity,
+                poolUtilizationRate = result.PoolUtilizationRate,
+                status = "ALLOCATED"
+            });
 
             _logger.LogInformation(
                 "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
@@ -463,20 +439,25 @@ namespace KoreNet.API.Services
             if (released)
             {
                 allocation.Status = "REVOKED";
-                using (var scope = _scopeFactory.CreateScope())
+                await AuditLogAsync("CreditAllocationRevoked", new
                 {
-                    var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
-                    await auditTrail.LogAsync("CreditAllocationRevoked", new
-                    {
-                        allocationId,
-                        accountNumber = allocation.AccountNumber,
-                        amount = allocation.EffectiveLimit,
-                        poolId = allocation.LiquidityPoolId
-                    });
-                }
+                    allocationId,
+                    accountNumber = allocation.AccountNumber,
+                    amount = allocation.EffectiveLimit,
+                    poolId = allocation.LiquidityPoolId
+                });
             }
 
             return released;
+        }
+
+        private async Task AuditLogAsync(string action, object data)
+        {
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+                await auditTrail.LogAsync(action, data);
+            }
         }
 
         private string ResolvePoolId(CreditAllocationRequest request)
