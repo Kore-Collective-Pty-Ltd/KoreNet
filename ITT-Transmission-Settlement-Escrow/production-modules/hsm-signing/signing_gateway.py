@@ -229,7 +229,7 @@ class ThalesHSMProvider(HSMProvider):
         transitional bridge until the physical HSM PKCS#11 module is
         fully integrated. Do NOT treat output as hardware-attested.
         """
-        if algorithm == "ECDSA-secp256k1":
+        if algorithm in ("ECDSA-secp256k1", "ECDSA-secp256r1", "ECDSA-secp384r1"):
             signature = hashlib.sha256(data_hash + b"ecdsa_sign").hexdigest()
         elif algorithm.startswith("RSA"):
             signature = hashlib.sha256(data_hash + b"rsa_sign").hexdigest()
