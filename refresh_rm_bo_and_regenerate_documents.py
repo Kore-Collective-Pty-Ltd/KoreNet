@@ -11,7 +11,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from reportlab.lib import colors
@@ -24,7 +24,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 OUTPUT_DIR = "emirates_islamic_bank_registration"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -93,7 +93,7 @@ def query_cif_system(account_number):
     print(f"{'='*100}")
 
     try:
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         payload = {"accountNumber": account_number}
         signature, nonce = generate_lick_signature(payload, timestamp)
 
@@ -142,7 +142,7 @@ def validate_cif_information(account_number, cif_info):
     print(f"\n→ Validating CIF information for account {account_number}")
 
     try:
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         payload = {"accountNumber": account_number}
         signature, nonce = generate_lick_signature(payload, timestamp)
 
@@ -272,7 +272,7 @@ def generate_bank_letterhead(canvas_obj, doc):
     canvas_obj.drawRightString(
         7.75 * inch,
         0.5 * inch,
-        f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
     )
 
     canvas_obj.restoreState()
@@ -282,7 +282,7 @@ def generate_account_confirmation(
     account_info, rm_info, bo_info, branch_code, cif_number
 ):
     """Generate account confirmation document in PDF/A format"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"{OUTPUT_DIR}/EIB_Account_Confirmation_{account_info['name'].replace(' ', '_')}_{timestamp}.pdf"
 
     # Create PDF/A compliant document
@@ -336,7 +336,7 @@ def generate_account_confirmation(
     story.append(Spacer(1, 0.2 * inch))
 
     # Reference and date
-    ref_date = datetime.utcnow().strftime("%d %B %Y")
+    ref_date = datetime.now(timezone.utc).strftime("%d %B %Y")
     ref_number = f"EIB/CORP/2025/{account_info['account_number'][:10]}"
     story.append(Paragraph(f"<b>Reference:</b> {ref_number}", body_style))
     story.append(Paragraph(f"<b>Date:</b> {ref_date}", body_style))

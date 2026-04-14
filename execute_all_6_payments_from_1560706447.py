@@ -8,7 +8,7 @@ import requests
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 INTERNAL_API = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 SOURCE_ACCOUNT = "1560706447"
@@ -123,7 +123,7 @@ def execute_sa_bank_payment_internal(payment):
             "response": (
                 response.json() if response.status_code == 200 else response.text
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
@@ -143,7 +143,7 @@ def execute_sa_bank_payment_internal(payment):
             "payment": payment["name"],
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -187,7 +187,7 @@ def execute_gbp_payment_grpc():
             "response": (
                 response.json() if response.status_code == 200 else response.text
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
@@ -207,7 +207,7 @@ def execute_gbp_payment_grpc():
             "payment": GBP_PAYMENT["name"],
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -215,7 +215,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 PAYMENTS FROM SOURCE ACCOUNT 1560706447")
     print(f"   Source Vault: {SOURCE_VAULT_ID}")
-    print(f"   Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"   Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     results = []
@@ -250,7 +250,7 @@ def main():
     with open(output_file, "w") as f:
         json.dump(
             {
-                "execution_time": datetime.utcnow().isoformat(),
+                "execution_time": datetime.now(timezone.utc).isoformat(),
                 "source_account": SOURCE_ACCOUNT,
                 "total_payments": 6,
                 "successful": len(successful),

@@ -9,7 +9,7 @@ import json
 import time
 import uuid
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command, timeout=60):
@@ -205,7 +205,7 @@ def main():
         "success": False,
         "response": stdout,
         "error": stderr,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     if code == 0 and stdout:

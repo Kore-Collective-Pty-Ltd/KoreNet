@@ -8,6 +8,7 @@ Fix KoreNet production authentication and enable real Bitcoin transactions
 
 
 import datetime
+from datetime import timezone
 import json
 import os
 import subprocess
@@ -17,7 +18,7 @@ from typing import Any, Dict
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -40,9 +41,9 @@ def generate_production_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow()
+        "exp": datetime.datetime.now(timezone.utc)
         + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        "iat": datetime.datetime.utcnow(),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",  # Must match expected user identity
         "name": "bryan@korenet.cloud",  # User.Identity.Name in .NET
         "role": "superadmin",
@@ -259,7 +260,7 @@ def configure_bitcoin_mainnet():
         "KORENET_MODE": "PRODUCTION",
         "BITCOIN_NETWORK": "mainnet",
         "BITCOIN_NODE_URL": "https://bitcoin-mainnet.korenet.cloud:8332",
-        "OVEX_JWT_TOKEN": os.getenv("OVEX_JWT_TOKEN", ""),
+        "OVEX_JWT_TOKEN": os.getenv("OVEX_JWT_TOKEN"),
         "TRON_API_KEY": "327ef4c2-2683-4fc0-aa1b-556236e67101",
     }
 
@@ -542,7 +543,7 @@ from typing import Any, Dict
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -565,9 +566,9 @@ def generate_production_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow()
+        "exp": datetime.datetime.now(timezone.utc)
         + datetime.timedelta(minutes=JWT_EXPIRATION_MINUTES),
-        "iat": datetime.datetime.utcnow(),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",  # Must match expected user identity
         "name": "bryan@korenet.cloud",  # User.Identity.Name in .NET
         "role": "superadmin",
@@ -804,7 +805,7 @@ def configure_bitcoin_mainnet():
         "KORENET_MODE": "PRODUCTION",
         "BITCOIN_NETWORK": "mainnet",
         "BITCOIN_NODE_URL": "https://bitcoin-mainnet.korenet.cloud:8332",
-        "OVEX_JWT_TOKEN": os.getenv("OVEX_JWT_TOKEN", ""),
+        "OVEX_JWT_TOKEN": os.getenv("OVEX_JWT_TOKEN"),
         "TRON_API_KEY": "327ef4c2-2683-4fc0-aa1b-556236e67101",
     }
 

@@ -6,7 +6,7 @@ Distribution: Vault transfer, 30B joint escrow, 10B ZAR nostro account
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -20,7 +20,7 @@ def get_auth_token():
     """Get production authentication token"""
     login_data = {
         "username": os.getenv("KORENET_USERNAME", "bryan@korenet.cloud"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     try:
@@ -299,7 +299,7 @@ def verify_treasury_module():
 def main():
     print("ðŸ¦ Executing 250B USD Infinity Account Withdrawal")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Distribution Plan:")
     print(f"  - Primary Treasury: 210B USD")
     print(f"  - Joint Escrow: 30B USD (shared with Standard Bank Bugan Jones)")

@@ -6,6 +6,7 @@ Using the exact LICK signature format from working examples
 """
 import base64
 import datetime
+from datetime import timezone
 import hashlib
 import hmac
 import json
@@ -26,7 +27,7 @@ PRODUCTION_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Mi
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("âŒ Azure Service Principal credentials not available")
             return None
@@ -180,7 +181,7 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
             "dryRun": False,
         }
 
-        timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
         body_json = json.dumps(payload, separators=(",", ":"))
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
 
@@ -293,7 +294,7 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
             "beneficiaryCountry": "UNITED STATES",
         }
 
-        timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
         body_json = json.dumps(payload, separators=(",", ":"))
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
 

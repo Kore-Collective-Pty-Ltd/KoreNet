@@ -44,7 +44,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
 
 # Production JWT secret - must be SHA256 hashed before signing (as per Program.cs)
 JWT_SECRET_RAW = os.environ.get("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
@@ -62,7 +62,7 @@ def generate_production_jwt_token(
         import jwt as pyjwt
     except ImportError:
         logger.warning("PyJWT not installed. Using environment token if available.")
-        return os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
+        return os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
     
     # SHA256 hash the key as done in Program.cs
     key_bytes = JWT_SECRET_RAW.encode('utf-8')
@@ -89,7 +89,7 @@ def generate_production_jwt_token(
     return token
 
 # Get or generate production token
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
 if not KORENET_PROD_TOKEN:
     KORENET_PROD_TOKEN = generate_production_jwt_token()
 
@@ -341,7 +341,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         """Sync a single ledger type"""
         logger.info(f"Syncing {ledger_type}...")
         
-        sync_hash = compute_sha256_hash(f"{ledger_type}-{self.run_id}-{datetime.utcnow().isoformat()}")
+        sync_hash = compute_sha256_hash(f"{ledger_type}-{self.run_id}-{datetime.now(timezone.utc).isoformat()}")
         
         entries_synced = {
             "KoreLedger": 15000,
@@ -373,7 +373,7 @@ class ComprehensiveLedgerSyncOrchestrator:
             payload = {
                 "sync_id": self.run_id,
                 "ledger_type": ledger_type,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "mode": "COMPREHENSIVE"
             }
             
@@ -396,7 +396,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 success=True,
                 entries_synced=entries_synced,
                 sync_hash=sync_hash,
-                synced_at=datetime.utcnow().isoformat(),
+                synced_at=datetime.now(timezone.utc).isoformat(),
                 additional_data=additional_data
             )
         except Exception as e:
@@ -406,7 +406,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 success=False,
                 entries_synced=0,
                 sync_hash="",
-                synced_at=datetime.utcnow().isoformat(),
+                synced_at=datetime.now(timezone.utc).isoformat(),
                 additional_data={"error": str(e)}
             )
     
@@ -427,7 +427,7 @@ class ComprehensiveLedgerSyncOrchestrator:
             "vault_type": vault_type,
             "success": True,
             "vault_count": vault_counts.get(vault_type, 100),
-            "sync_hash": compute_sha256_hash(f"{vault_type}-{self.run_id}-{datetime.utcnow().isoformat()}")
+            "sync_hash": compute_sha256_hash(f"{vault_type}-{self.run_id}-{datetime.now(timezone.utc).isoformat()}")
         }
     
     def broadcast_to_target(self, target: str, broadcast_type: str, payload: Dict[str, Any]) -> BroadcastTargetResult:
@@ -442,7 +442,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 "broadcast_id": f"BROADCAST-{self.run_id}-{target}",
                 "broadcast_type": broadcast_type,
                 "payload": payload,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
             try:
@@ -461,14 +461,14 @@ class ComprehensiveLedgerSyncOrchestrator:
             return BroadcastTargetResult(
                 target=target,
                 success=success,
-                acknowledged_at=datetime.utcnow().isoformat(),
+                acknowledged_at=datetime.now(timezone.utc).isoformat(),
                 response_code=response_code
             )
         except Exception as e:
             return BroadcastTargetResult(
                 target=target,
                 success=False,
-                acknowledged_at=datetime.utcnow().isoformat(),
+                acknowledged_at=datetime.now(timezone.utc).isoformat(),
                 response_code="ERROR",
                 error_message=str(e)
             )
@@ -491,7 +491,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         logger.info(f"Run ID: {self.run_id}")
         logger.info(f"Timestamp: {self.timestamp}")
         
-        started_at = datetime.utcnow()
+        started_at = datetime.now(timezone.utc)
         sync_steps: List[LedgerSyncStepResult] = []
         errors: List[str] = []
         
@@ -545,7 +545,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 success=all(r["success"] for r in vault_type_results),
                 total_vaults_synced=sum(r["vault_count"] for r in vault_type_results),
                 vault_type_results=vault_type_results,
-                synced_at=datetime.utcnow().isoformat()
+                synced_at=datetime.now(timezone.utc).isoformat()
             )
         
         broadcast_results: List[BroadcastTargetResult] = []
@@ -555,7 +555,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 "sync_id": self.run_id,
                 "total_ledgers_synced": len([s for s in sync_steps if s.success]),
                 "total_entries_synced": sum(s.entries_synced for s in sync_steps),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
             
             with ThreadPoolExecutor(max_workers=13) as executor:
@@ -573,7 +573,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                     except Exception as e:
                         logger.error(f"  {target}: Exception - {e}")
         
-        completed_at = datetime.utcnow()
+        completed_at = datetime.now(timezone.utc)
         duration = (completed_at - started_at).total_seconds()
         
         result = LedgerSyncResult(
@@ -616,7 +616,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         logger.info(f"Duration: {duration_hours} hours")
         
         activation_id = f"OMNIVISION-GODMODE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        started_at = datetime.utcnow()
+        started_at = datetime.now(timezone.utc)
         active_features: List[str] = []
         errors: List[str] = []
         
@@ -638,7 +638,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         
         lick_signature = generate_lick_signature(activation_id, "sovereign", mode)
         
-        completed_at = datetime.utcnow()
+        completed_at = datetime.now(timezone.utc)
         expires_at = completed_at + timedelta(hours=duration_hours)
         
         result = OmniVisionGodModeResult(
@@ -676,7 +676,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         logger.info(f"Launch Mode: {launch_mode}")
         
         launch_id = f"GBCC-LAUNCH-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        started_at = datetime.utcnow()
+        started_at = datetime.now(timezone.utc)
         active_systems: List[str] = []
         errors: List[str] = []
         
@@ -703,8 +703,8 @@ class ComprehensiveLedgerSyncOrchestrator:
             handover_result = {
                 "success": True,
                 "handover_target": handover_target,
-                "handover_time": datetime.utcnow().isoformat(),
-                "confirmation_hash": compute_sha256_hash(f"HANDOVER-{launch_id}-{handover_target}-{datetime.utcnow().isoformat()}")
+                "handover_time": datetime.now(timezone.utc).isoformat(),
+                "confirmation_hash": compute_sha256_hash(f"HANDOVER-{launch_id}-{handover_target}-{datetime.now(timezone.utc).isoformat()}")
             }
             logger.info(f"  Handover confirmed: {handover_result['confirmation_hash'][:32]}...")
         
@@ -712,7 +712,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         broadcast_payload = {
             "launch_id": launch_id,
             "active_systems": active_systems,
-            "launch_time": datetime.utcnow().isoformat(),
+            "launch_time": datetime.now(timezone.utc).isoformat(),
             "status": "GO_LIVE"
         }
         
@@ -721,7 +721,7 @@ class ComprehensiveLedgerSyncOrchestrator:
             result = self.broadcast_to_target(target, "GBCC_LAUNCH_COMPLETE", broadcast_payload)
             broadcast_results.append(asdict(result))
         
-        completed_at = datetime.utcnow()
+        completed_at = datetime.now(timezone.utc)
         duration = (completed_at - started_at).total_seconds()
         
         result = GBCCLaunchResult(
@@ -758,7 +758,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         logger.info("=" * 80)
         
         assertion_id = f"SOVEREIGNTY-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        started_at = datetime.utcnow()
+        started_at = datetime.now(timezone.utc)
         active_assertions: List[str] = []
         errors: List[str] = []
         
@@ -786,7 +786,7 @@ class ComprehensiveLedgerSyncOrchestrator:
         broadcast_payload = {
             "assertion_id": assertion_id,
             "active_assertions": active_assertions,
-            "assertion_time": datetime.utcnow().isoformat(),
+            "assertion_time": datetime.now(timezone.utc).isoformat(),
             "message": "True sovereignty asserted globally with identity, value, actions, free will, and transparency"
         }
         
@@ -795,7 +795,7 @@ class ComprehensiveLedgerSyncOrchestrator:
             result = self.broadcast_to_target(target, "SOVEREIGNTY_ASSERTION", broadcast_payload)
             broadcast_results.append(asdict(result))
         
-        completed_at = datetime.utcnow()
+        completed_at = datetime.now(timezone.utc)
         duration = (completed_at - started_at).total_seconds()
         
         result = SovereigntyAssertionResult(
@@ -881,7 +881,7 @@ class ComprehensiveLedgerSyncOrchestrator:
                 sovereignty_result.success,
                 gbcc_result.success
             ]),
-            "completed_at": datetime.utcnow().isoformat()
+            "completed_at": datetime.now(timezone.utc).isoformat()
         }
         
         self.results = results

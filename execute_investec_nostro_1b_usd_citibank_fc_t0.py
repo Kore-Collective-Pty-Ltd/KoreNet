@@ -286,7 +286,7 @@ def transmit_to_korenet_api(
     
     # Prepare headers with all LICK variants
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,

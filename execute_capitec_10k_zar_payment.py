@@ -35,7 +35,7 @@ class Capitec10KZARPaymentProcessor:
 
         self.headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN', '')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN')}",
         }
 
     def process_capitec_payment(self) -> Dict[str, Any]:

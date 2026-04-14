@@ -24,7 +24,7 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -512,7 +512,7 @@ def main():
 
 #     print("=" * 70)
 
-#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+#     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 #     print(f"Source Vault: {SOURCE_VAULT_ID}")
 
@@ -1207,7 +1207,7 @@ def main():
 
 #     print("=" * 70)
 
-#     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+#     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 #     print(f"Source Vault: {SOURCE_VAULT_ID}")
 

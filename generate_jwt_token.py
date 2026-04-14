@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import jwt
 import datetime
+from datetime import timezone
 import sys
 
 
@@ -10,8 +11,8 @@ def generate_jwt_token():
         "sub": "system",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=1),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=1),
+        "iat": datetime.datetime.now(timezone.utc),
         "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read",
     }
     token = jwt.encode(payload, secret, algorithm="HS256")

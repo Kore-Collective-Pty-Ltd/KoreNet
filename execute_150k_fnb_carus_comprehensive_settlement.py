@@ -96,7 +96,7 @@ def generate_production_jwt_token():
             logger.info("✅ Using JWT_BEARER from environment")
             return JWT_BEARER
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "sub": "devin-ai-integration",

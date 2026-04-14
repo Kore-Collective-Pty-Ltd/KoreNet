@@ -149,8 +149,8 @@ class DeutscheBankVaultDistributor:
                     "blockchain:production", "vault_admin:access",
                     "eth:transfer", "usdt:transfer",
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-deutsche-vault-distributor",
             }
 

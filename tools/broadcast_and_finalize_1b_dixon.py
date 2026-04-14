@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import sys
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from azure.identity import DefaultAzureCredential
@@ -86,7 +86,7 @@ def create_final_bundle():
     metadata = {
         "transaction_id": tx["transaction_id"],
         "transfer_id": tx["transfer_id"],
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "final_pdf": os.path.relpath(FINAL_PDF, ROOT),
     }
     with open(

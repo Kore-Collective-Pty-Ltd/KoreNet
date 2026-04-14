@@ -76,8 +76,8 @@ UV_API_URL = os.getenv(
 OMNIVISION_URL = os.getenv("OMNIVISION_URL", "https://omniview.korenet.cloud/api/v1")
 
 # JWT from environment
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 # =============================================================================
 # ENTITY CONFIG

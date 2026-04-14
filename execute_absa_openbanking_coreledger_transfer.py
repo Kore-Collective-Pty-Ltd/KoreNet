@@ -58,12 +58,12 @@ UV_API_URL = os.getenv("UV_API_URL", "https://api.korenet.cloud/api/v1/universal
 OPENBANKING_API_URL = os.getenv("OPENBANKING_API_URL", "https://api.korenet.cloud/api/v1/openbanking")
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration (for generating tokens when needed)
 # JWT secret must be provided via environment variable - never hardcode secrets
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -207,7 +207,7 @@ def get_lick_hmac_secret() -> str:
     The LICK HMAC key is stored in Azure Key Vault 'koreconfigsa' as 'KORE_LICK_HMAC_KEY'.
     It must be provided via environment variable - do NOT use JWT_SECRET as fallback.
     """
-    secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
+    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
     if not secret:
         print("WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY.")
         print("         The LICK key is stored in Azure Key Vault 'koreconfigsa' as 'KORE_LICK_HMAC_KEY'.")

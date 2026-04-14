@@ -10,7 +10,7 @@ OmniView Universal Visibility Pipeline.
 import os
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -157,7 +157,7 @@ class OmniViewAnalytics:
         )
 
         balances = {}
-        as_of = as_of_date or datetime.utcnow()
+        as_of = as_of_date or datetime.now(timezone.utc)
 
         if not self.engine:
             logger.warning("No database connection, returning empty balances")
@@ -409,8 +409,8 @@ def main():
 
     args = parser.parse_args()
 
-    date_from = datetime.fromisoformat(args.date_from) if args.date_from else datetime.utcnow() - timedelta(days=30)
-    date_to = datetime.fromisoformat(args.date_to) if args.date_to else datetime.utcnow()
+    date_from = datetime.fromisoformat(args.date_from) if args.date_from else datetime.now(timezone.utc) - timedelta(days=30)
+    date_to = datetime.fromisoformat(args.date_to) if args.date_to else datetime.now(timezone.utc)
 
     analytics = OmniViewAnalytics()
 

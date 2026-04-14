@@ -12,6 +12,7 @@ import hmac
 import base64
 import time
 import datetime
+from datetime import timezone
 import requests
 from typing import Dict, Any
 
@@ -74,7 +75,7 @@ def compute_lick_signature(canonical: str, timestamp: str, key_base64: str) -> s
 def generate_kore_id() -> str:
     """Generate a unique KoreID"""
     unique_part = uuid.uuid4().hex[:8].upper()
-    timestamp_part = datetime.datetime.utcnow().strftime("%H%M")
+    timestamp_part = datetime.datetime.now(timezone.utc).strftime("%H%M")
     return f"KORE-TXN-{unique_part}-{timestamp_part}"
 
 def generate_uetr() -> str:
@@ -124,7 +125,7 @@ def execute_vale_transfer():
     print(f"\nKoreID: {kore_id}")
     print(f"UETR: {uetr}")
     print(f"Unix Timestamp: {lick_ts}")
-    print(f"Human Time: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Human Time: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print(f"\nSource: Vale Liquidity Bridge (Citibank, Capitec, JP Morgan, Bank of China)")
     print(f"Payout via: Bank of China -> Wise")
     print(f"\nDestination:")
@@ -183,7 +184,7 @@ def execute_vale_transfer():
     }
     
     # Add JWT token if available
-    jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    jwt_token = os.getenv("KORENET_PROD_TOKEN")
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
         print(f"\nJWT Token: Present ({len(jwt_token)} chars)")
@@ -244,7 +245,7 @@ def execute_vale_transfer():
     transfer_record = {
         "koreId": kore_id,
         "uetr": uetr,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "lickTimestamp": lick_ts,
         "source": {
             "type": "VALE_LIQUIDITY_BRIDGE",
@@ -273,7 +274,7 @@ def execute_vale_transfer():
     }
     
     # Save transfer record
-    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_fixed_lick_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_fixed_lick_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     os.makedirs("fnb_100k_output", exist_ok=True)
     with open(output_file, "w") as f:
         json.dump(transfer_record, f, indent=2, default=str)

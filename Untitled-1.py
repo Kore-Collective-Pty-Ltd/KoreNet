@@ -62,8 +62,8 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION
 # =============================================================================
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://localhost:52955")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 PRODUCTION_MODE = True
 TRANSFER_AMOUNT = 10000000.00  # $10M USD
 CURRENCY = "USD"

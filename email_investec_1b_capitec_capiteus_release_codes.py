@@ -61,9 +61,9 @@ INVESTEC_OPENBANKING_URL = f"{KORENET_API_URL}/api/investec/openbanking"
 INVESTEC_API_BASE = "https://openapi.investec.com"
 
 # JWT / Auth
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -73,15 +73,15 @@ try:
     AZURE_SP = json.loads(_AZURE_SP_RAW)
 except (json.JSONDecodeError, TypeError):
     AZURE_SP = {}
-AZURE_TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
 # Azure Service Bus
 AZURE_SERVICEBUS_NAMESPACE = os.getenv(
     "AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net"
 )
-AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
+AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 SERVICEBUS_TOPIC = os.getenv("SERVICEBUS_TOPIC", "korenet-events")
 
 # Investec Account Details (Kore Collective)

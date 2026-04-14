@@ -13,8 +13,8 @@ from datetime import datetime
 API_BASE = "https://api.korenet.cloud"
 
 # Get secrets from environment
-JWT_BEARER = os.environ.get("JWT_BEARER", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+JWT_BEARER = os.environ.get("JWT_BEARER")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 print(f"=== 100K ZAR FNB Payment with Devin Secrets ===")
 print(f"JWT_BEARER available: {bool(JWT_BEARER)}")

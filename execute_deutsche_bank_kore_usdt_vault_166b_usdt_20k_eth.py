@@ -41,7 +41,7 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -246,8 +246,8 @@ class DeutscheBankKoreUSDTVaultCreator:
                     "eth:wallet:create",
                     "eth:privatekey:export",
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-deutsche-kore-usdt-creator",
             }
 
@@ -257,7 +257,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         except Exception as e:
             print(f"[AUTH] Azure Key Vault access failed: {e}")
-            fallback_token = os.getenv("KORENET_PROD_TOKEN", "")
+            fallback_token = os.getenv("KORENET_PROD_TOKEN")
             if fallback_token:
                 return fallback_token
             print("[AUTH] WARNING: No valid token available, operations may fail")
@@ -488,7 +488,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "vault_name": VAULT_CONFIG["vault_name"],
                 "account_number": self.account_number,
                 "eth_wallet_address": self.eth_wallet_address,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -500,7 +500,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "vault_name": VAULT_CONFIG["vault_name"],
                 "account_number": self.account_number,
                 "eth_wallet_address": self.eth_wallet_address,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -544,7 +544,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["usdt_balance"],
                 "currency": "USDT",
                 "network": VAULT_CONFIG["usdt_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -558,7 +558,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["usdt_balance"],
                 "currency": "USDT",
                 "network": VAULT_CONFIG["usdt_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -603,7 +603,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["eth_balance"],
                 "currency": "ETH",
                 "network": VAULT_CONFIG["eth_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -617,7 +617,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["eth_balance"],
                 "currency": "ETH",
                 "network": VAULT_CONFIG["eth_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -658,7 +658,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "bank_name": DEUTSCHE_BANK_CONFIG["bank_name"],
                 "swift_code": DEUTSCHE_BANK_CONFIG["swift_code"],
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -669,7 +669,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "bank_name": DEUTSCHE_BANK_CONFIG["bank_name"],
                 "swift_code": DEUTSCHE_BANK_CONFIG["swift_code"],
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -703,7 +703,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "integration_tags": INTEGRATION_TAGS,
                 "count": len(INTEGRATION_TAGS),
                 "status": "INITIALIZED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -713,7 +713,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "integration_tags": INTEGRATION_TAGS,
                 "count": len(INTEGRATION_TAGS),
                 "status": "INITIALIZED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -728,9 +728,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Escrow Type: MULTI_ASSET_SOVEREIGN_VAULT")
         print("=" * 100)
 
-        self.escrow_id = f"ESC-{self.vault_id}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        self.escrow_id = f"ESC-{self.vault_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         self.escrow_contract_address = f"0x{uuid.uuid4().hex[:40]}"
-        escrow_data = f"escrow-{self.vault_id}-{datetime.utcnow().isoformat()}"
+        escrow_data = f"escrow-{self.vault_id}-{datetime.now(timezone.utc).isoformat()}"
         self.escrow_anchor_hash = f"0x{hashlib.sha256(escrow_data.encode()).hexdigest()}"
 
         payload = {
@@ -773,7 +773,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "contract_address": self.escrow_contract_address,
                 "anchor_hash": self.escrow_anchor_hash,
                 "chain": "ethereum",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -784,7 +784,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "contract_address": self.escrow_contract_address,
                 "anchor_hash": self.escrow_anchor_hash,
                 "chain": "ethereum",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -845,7 +845,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "anchor_id": self.blockchain_anchor_id,
                 "tx_hash": self.blockchain_tx_hash,
                 "network": "ethereum-mainnet",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -855,7 +855,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "anchor_id": self.blockchain_anchor_id,
                 "tx_hash": self.blockchain_tx_hash,
                 "network": "ethereum-mainnet",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -886,7 +886,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "key_vault_reference": key_vault_ref,
                 "network": "ethereum-mainnet",
                 "paired_vault_id": self.vault_id,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
                 "integrations": {
                     "stp_enabled": True,
                     "ledger_sync_enabled": True,
@@ -938,7 +938,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             "success": True,
             "wallet_count": 3,
             "wallets": self.koresafe_wallets,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"\n[KORESAFE] Three KoreSafe wallets created and paired to vault")
@@ -993,7 +993,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         self.results["additional_integrations"] = {
             "success": True,
             "integrations": additional_integrations,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"\n[INTEGRATIONS] All additional integrations initialized")
@@ -1005,7 +1005,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("STEP 10: GENERATING VAULT AND WALLET PDF DOCUMENTATION")
         print("=" * 100)
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         self.pdf_output_path = f"kore_usdt_vault_wallets_{timestamp}.pdf"
 
         try:
@@ -1101,7 +1101,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
             elements.append(Spacer(1, 0.5 * inch))
             footer_style = ParagraphStyle("Footer", parent=styles["Normal"], fontSize=8, alignment=1)
-            elements.append(Paragraph(f"Generated: {datetime.utcnow().isoformat()}", footer_style))
+            elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}", footer_style))
             elements.append(Paragraph(f"Operation KoreID: {self.operation_kore_id}", footer_style))
             elements.append(Paragraph("Digitally Notarized by BW Maiden Governor & General Benjii", footer_style))
             elements.append(Paragraph("CONFIDENTIAL - STORE SECURELY", footer_style))
@@ -1112,7 +1112,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["pdf_generation"] = {
                 "success": True,
                 "pdf_path": self.pdf_output_path,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
 
@@ -1152,7 +1152,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     f.write("All Security Features: ENABLED\n")
 
                 f.write("\n" + "=" * 80 + "\n")
-                f.write(f"Generated: {datetime.utcnow().isoformat()}\n")
+                f.write(f"Generated: {datetime.now(timezone.utc).isoformat()}\n")
                 f.write(f"Operation KoreID: {self.operation_kore_id}\n")
                 f.write("Digitally Notarized by BW Maiden Governor & General Benjii\n")
                 f.write("CONFIDENTIAL - STORE SECURELY\n")
@@ -1163,7 +1163,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["pdf_generation"] = {
                 "success": True,
                 "pdf_path": text_output_path,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
 
@@ -1193,7 +1193,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["ull_broadcast"] = {
                 "success": True,
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -1201,7 +1201,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["ull_broadcast"] = {
                 "success": True,
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -1226,7 +1226,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             "eth_wallet_address": self.eth_wallet_address,
             "eth_private_key": self.eth_private_key,
             "key_vault_reference": f"koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def generate_summary_report(self) -> None:
@@ -1235,7 +1235,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("DEUTSCHE BANK KORE_USDT VAULT CREATION - SUMMARY REPORT")
         print("=" * 100)
         print(f"Operation KoreID: {self.operation_kore_id}")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print("-" * 100)
         
         print("\nVAULT DETAILS:")
@@ -1306,7 +1306,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("=" * 100)
 
         # Save results to JSON file
-        output_file = f"kore_usdt_vault_creation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"kore_usdt_vault_creation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, "w") as f:
             json.dump({
                 "operation_kore_id": self.operation_kore_id,
@@ -1358,7 +1358,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 },
                 "integration_tags": INTEGRATION_TAGS,
                 "results": self.results,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }, f, indent=2)
         print(f"\nResults saved to: {output_file}")
 
@@ -1413,7 +1413,7 @@ def main():
     print("=" * 100)
     print("DEUTSCHE BANK KORE_USDT VAULT CREATION SCRIPT")
     print("=" * 100)
-    print(f"Start Time: {datetime.utcnow().isoformat()}")
+    print(f"Start Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"API Base URL: {API_BASE_URL}")
     print(f"Production Mode: {PRODUCTION_MODE}")
     print("=" * 100)
@@ -1422,7 +1422,7 @@ def main():
     success = creator.execute()
 
     print("\n" + "=" * 100)
-    print(f"End Time: {datetime.utcnow().isoformat()}")
+    print(f"End Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"Overall Status: {'SUCCESS' if success else 'FAILED'}")
     print("=" * 100)
 

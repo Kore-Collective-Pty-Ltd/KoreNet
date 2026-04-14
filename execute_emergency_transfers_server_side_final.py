@@ -107,7 +107,7 @@ def get_jwt_secret_from_pod(pod_name):
             return stdout.strip()
 
     print("⚠️ JWT secret not found in pod environment, using fallback")
-    return os.getenv("KORENET_SECRET_KEY", "")
+    return os.getenv("KORENET_SECRET_KEY")
 
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):

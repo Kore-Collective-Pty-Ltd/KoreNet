@@ -19,7 +19,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -94,8 +94,8 @@ def generate_jwt_token():
             ],
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "iat": datetime.utcnow(),
-            "exp": datetime.utcnow() + timedelta(hours=24)
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24)
         }
         
         token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")

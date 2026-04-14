@@ -8,7 +8,7 @@ import subprocess
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run_kubectl_command(command):
@@ -99,7 +99,7 @@ def execute_escrow_settlement_server_side(pod_name, token, namespace="korenet-pr
         "amount": 2000000000.00,
         "currency": "USD",
         "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",
-        "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "beneficiary": {
             "accountName": "Hire One Vet",
             "accountNumber": "701988997",
@@ -261,7 +261,7 @@ def main():
         print(f"❌ Error: {stderr}")
         print(f"📄 Response: {stdout}")
 
-    print(f"\n🕒 Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(f"\n🕒 Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC")
     print("🔧 Escrow settlement executed server-side via kubectl exec")
 
 

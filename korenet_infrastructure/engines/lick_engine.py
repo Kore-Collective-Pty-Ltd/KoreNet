@@ -178,8 +178,8 @@ class LICKEngine:
     def __init__(self, root_secret: Optional[str] = None) -> None:
         raw = (
             root_secret
-            or os.environ.get("KORE_LICK_HMAC_KEY", "")
-            or os.environ.get("LICK_HMAC_SECRET", "")
+            or os.environ.get("KORE_LICK_HMAC_KEY")
+            or os.environ.get("LICK_HMAC_SECRET")
         )
         if raw:
             try:

@@ -4,7 +4,7 @@ import json
 import time
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def create_abn_amro_vault_direct():
@@ -22,7 +22,7 @@ def create_abn_amro_vault_direct():
         "swiftCode": "ABNANL2A",
         "bankAddress": "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands",
         "custodianId": "kore-collective-abn-amro@korenet.vip",
-        "createdAt": datetime.utcnow().isoformat(),
+        "createdAt": datetime.now(timezone.utc).isoformat(),
         "weeklyTransferLimit": 500000000.0,  # 500M EUR weekly limit
         "requiredApprovals": 2,
         "regulatoryCompliance": {
@@ -52,7 +52,7 @@ def create_abn_amro_vault_direct():
 
 def execute_10m_eur_payment_to_em_swart(vault_id):
     """Execute 10M EUR payment to EM SWART using direct implementation"""
-    transaction_id = f"ABN_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}_{str(uuid.uuid4()).replace('-', '')[:8]}"
+    transaction_id = f"ABN_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}_{str(uuid.uuid4()).replace('-', '')[:8]}"
     payment_id = str(uuid.uuid4())
 
     payment_result = {
@@ -66,7 +66,7 @@ def execute_10m_eur_payment_to_em_swart(vault_id):
         "swiftCode": "ABNANL2A",
         "routingPath": "ABN AMRO Kore Collective Vault -> SEPA Network -> Destination Account",
         "status": "executed",
-        "executedAt": datetime.utcnow().isoformat(),
+        "executedAt": datetime.now(timezone.utc).isoformat(),
         "sourceVault": vault_id,
         "paymentReference": "10M EUR institutional transfer to EM SWART - ABN AMRO Kore Collective vault routing",
         "approvalStatus": "auto_approved_institutional",
@@ -96,7 +96,7 @@ def execute_10m_eur_payment_to_em_swart(vault_id):
 def log_audit_trail(operation, data):
     """Log audit trail for operations"""
     audit_entry = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "operation": operation,
         "data": data,
         "executedBy": "Bryan Maiden (bmaiden@gdcbs.org)",

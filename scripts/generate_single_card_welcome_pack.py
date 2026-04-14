@@ -11,7 +11,7 @@ import hashlib
 import uuid
 import random
 import zipfile
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
@@ -195,7 +195,7 @@ def generate_welcome_letter(
     story.append(Paragraph("Your Virtual Card is Ready", heading_style))
     story.append(Spacer(1, 0.2 * inch))
 
-    date_str = datetime.utcnow().strftime("%d %B %Y")
+    date_str = datetime.now(timezone.utc).strftime("%d %B %Y")
     story.append(Paragraph(f"<b>Date:</b> {date_str}", body_style))
     story.append(Paragraph(f"<b>Dear {cardholder_name},</b>", body_style))
     story.append(Spacer(1, 0.2 * inch))
@@ -335,18 +335,18 @@ def issue_virtual_card_with_welcome_pack(
 
     print(f"\n[INFO] Issuing Virtual Card for: {cardholder_name}")
 
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
             "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
         )
 
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     card_number = generate_virtual_card_number("454638")
     cvv = "".join([str(random.randint(0, 9)) for _ in range(3)])
-    expiry_date = (datetime.utcnow() + timedelta(days=1095)).strftime("%m/%y")
-    card_id = f"VCARD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{random.randint(1000, 9999)}"
+    expiry_date = (datetime.now(timezone.utc) + timedelta(days=1095)).strftime("%m/%y")
+    card_id = f"VCARD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{random.randint(1000, 9999)}"
 
     card_payload = {
         "operation": "ISSUE_VIRTUAL_CARD",

@@ -109,7 +109,7 @@ def get_lick_key() -> str:
 
 def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     """Get authentication headers with JWT and LICK signature"""
-    jwt_token = os.getenv('KORENET_PROD_TOKEN', '')
+    jwt_token = os.getenv('KORENET_PROD_TOKEN')
     lick_key = get_lick_key()
     
     headers = {

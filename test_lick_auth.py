@@ -8,7 +8,7 @@ import hmac
 import hashlib
 import json
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def test_azure_keyvault_access():
@@ -44,7 +44,7 @@ def test_lick_signature_generation(key):
 
     test_payload = {"test": "connectivity", "vaultId": "test-vault"}
     body = json.dumps(test_payload, separators=(",", ":"))
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
 
     signing_string = body + ts
     sig_bytes = hmac.new(key, signing_string.encode(), hashlib.sha256).digest()

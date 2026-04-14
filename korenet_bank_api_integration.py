@@ -5431,8 +5431,8 @@ class KoreNetBankApiClient:
         """Load SUPERADMIN mTLS certificate"""
         import tempfile
 
-        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
         if cert_env and key_env:
             cert_fd, cert_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_cert_")
@@ -5518,13 +5518,13 @@ class KoreNetBankApiClient:
 
         api_key_env = config.get("apiKeyEnvVar", "")
         if api_key_env:
-            api_key = os.getenv(api_key_env, "")
+            api_key = os.getenv(api_key_env)
             if api_key and config.get("apiKeyHeader"):
                 headers[config["apiKeyHeader"]] = api_key
 
-        bearer_token = os.getenv(f"KORENET_{bank_key}_BEARER_TOKEN", "")
+        bearer_token = os.getenv(f"KORENET_{bank_key}_BEARER_TOKEN")
         if not bearer_token:
-            bearer_token = os.getenv("KORENET_PROD_TOKEN", "")
+            bearer_token = os.getenv("KORENET_PROD_TOKEN")
         if bearer_token:
             headers["Authorization"] = f"Bearer {bearer_token}"
 
@@ -6345,8 +6345,8 @@ def register_bank_endpoints_in_korenet():
 
     # Register with KoreNet CoreLedger
     korenet_session = requests.Session()
-    cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-    key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+    cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+    key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
     temp_files = []
     if cert_env and key_env:
         import tempfile

@@ -92,9 +92,9 @@ GLOBAL_LEDGER_API_URL = os.getenv("GLOBAL_LEDGER_API_URL", "https://api.korenet.
 CREDIT_LINE_API_URL = os.getenv("CREDIT_LINE_API_URL", "https://api.korenet.cloud/api/v1/credit-lines")
 LIQUIDITY_POOL_API_URL = os.getenv("LIQUIDITY_POOL_API_URL", "https://api.korenet.cloud/api/v1/liquidity-pools")
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
