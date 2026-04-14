@@ -128,7 +128,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         var assessmentId = $"ASSESS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         var started = DateTime.UtcNow;
         _logger.LogInformation("[ProductionAssessmentEcosystem] FULL ASSESSMENT starting id={Id}", assessmentId);
-        await _auditTrail.RecordAsync("ProductionAssessment", assessmentId, "STARTED", ct);
+        await _auditTrail.LogAsync("ProductionAssessment:" + assessmentId, new { status = "STARTED" });
 
         var serviceHealth = await AssessServiceHealthAsync(ct);
         var ledgerSync = await AssessLedgerSyncAsync(ct);
@@ -144,8 +144,8 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         int failed = totalChecks - passed;
         bool productionReady = failed == 0;
 
-        var sig = await _lickSigner.SignAsync($"ASSESSMENT:{assessmentId}:{passed}:{failed}:{productionReady}", ct);
-        await _auditTrail.RecordAsync("ProductionAssessment", assessmentId, productionReady ? "PRODUCTION_READY" : "NOT_READY", ct);
+        var sig = _lickSigner.Sign($"ASSESSMENT:{assessmentId}:{passed}:{failed}:{productionReady}", DateTime.UtcNow.Ticks);
+        await _auditTrail.LogAsync("ProductionAssessment:" + assessmentId, new { status = productionReady ? "PRODUCTION_READY" : "NOT_READY" });
 
         await PublishAssessmentEventAsync("PRODUCTION_ASSESSMENT_COMPLETE", new { assessmentId, productionReady, passed, failed }, ct);
         await NotifyAssessmentTeamsAsync("production-assessment",
@@ -295,7 +295,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         {
             try
             {
-                var testSig = await _lickSigner.SignAsync($"ASSESSMENT_PROBE:{variant}", ct);
+                var testSig = _lickSigner.Sign($"ASSESSMENT_PROBE:{variant}", DateTime.UtcNow.Ticks);
                 if (!string.IsNullOrEmpty(testSig)) lickVariants++;
             }
             catch { /* variant not available */ }
@@ -315,7 +315,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         var resp = await _httpClient.GetAsync($"http://korenet-api.default.svc.cluster.local/api/v1/assessment/search/uetr/{uetr}", ct);
         await _httpClient.PostAsJsonAsync("https://api.korenet.cloud/api/v1/graph/correlate", new { uetr, source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
         await PublishAssessmentEventAsync("ASSESSMENT_UETR_SEARCH", new { uetr, found = resp.IsSuccessStatusCode, timestamp = DateTime.UtcNow }, ct);
-        await _auditTrail.RecordAsync("AssessmentUetrSearch", uetr, resp.IsSuccessStatusCode ? "FOUND" : "NOT_FOUND", ct);
+        await _auditTrail.LogAsync("AssessmentUetrSearch:" + uetr, new { status = resp.IsSuccessStatusCode ? "FOUND" : "NOT_FOUND" });
         if (resp.IsSuccessStatusCode)
             return new AssessmentSearchResult(uetr, true, "ASSESSED", "POSTED", "SYNCED", DateTime.UtcNow);
         return new AssessmentSearchResult(uetr, false, "NOT_FOUND", "", "", DateTime.UtcNow);
