@@ -151,10 +151,12 @@ function CardPairingTab() {
             `Card active. Balance: ${statusData.balance?.toLocaleString() || 0} ${statusData.currency || currency}. ` +
             `Features: ${enabledFeatures || 'all enabled'}`)
         } else {
-          steps = doUpdateStep(steps, 2, 'done', 'Card paired and funded — status endpoint pending sync')
+          const statusErr = statusData.error || statusData.message || `Status check returned ${statusRes.status}`
+          steps = doUpdateStep(steps, 2, 'error', `Card paired but status check failed: ${statusErr}`)
         }
-      } catch {
-        steps = doUpdateStep(steps, 2, 'done', 'Card paired and funded — status check will sync shortly')
+      } catch (statusCheckErr) {
+        const msg = statusCheckErr instanceof Error ? statusCheckErr.message : 'unknown error'
+        steps = doUpdateStep(steps, 2, 'error', `Card paired but status check failed: ${msg}`)
       }
       setWorkflowSteps([...steps])
 
@@ -197,7 +199,7 @@ function CardPairingTab() {
           </div>
         </div>
         <WorkflowDisplay steps={workflowSteps} />
-        <button onClick={() => { setStep('form'); setResult(null); setCardholderName(''); setCardLast4('') }} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg transition-colors">Pair Another Card</button>
+        <button onClick={() => { setStep('form'); setResult(null); setCardholderName(''); setCardLast4(''); setVaultName('') }} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg transition-colors">Pair Another Card</button>
       </div>
     )
   }
