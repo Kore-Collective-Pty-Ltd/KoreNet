@@ -82,9 +82,8 @@ class DiscoveryBankLICKSigner:
 
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {str(e)}")
-            logger.warning("⚠️ Using fallback HMAC key for demonstration")
             raise RuntimeError(
-                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No fallback HMAC keys allowed in production."
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
             )
 
     def generate_lick_signature(self, body_dict, hmac_key):

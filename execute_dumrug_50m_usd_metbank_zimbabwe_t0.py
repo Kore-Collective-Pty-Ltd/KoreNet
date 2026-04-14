@@ -37,28 +37,27 @@ Destination: Metbank Limited Zimbabwe (MBOZZWHA) - USD 50,000,000
 Beneficiary: DumRug Trading (Pty) Ltd - Account 1020066705
 """
 
+import os
+import json
+import uuid
 import hashlib
 import hmac
-import json
 import logging
-import os
-import subprocess
+import requests
 import sys
-import uuid
+import subprocess
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Dict, Any, List
 from pathlib import Path
-from typing import Any, Dict, List
-
-import requests
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
+    MARJORIE_INVESTEC_NOSTRO,
     INVESTEC_SWIFT_BIC_8,
     INVESTEC_SWIFT_BIC_11,
-    MARJORIE_INVESTEC_NOSTRO,
     get_marjorie_vault_config,
 )
 
@@ -1353,18 +1352,18 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def _generate_fallback_pdf(self, pdf_path: str, tx_data: Dict[str, Any]):
         try:
-            from reportlab.lib import colors
             from reportlab.lib.pagesizes import A4
-            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-            from reportlab.lib.units import mm
+            from reportlab.lib import colors
             from reportlab.platypus import (
-                PageBreak,
-                Paragraph,
                 SimpleDocTemplate,
-                Spacer,
                 Table,
                 TableStyle,
+                Paragraph,
+                Spacer,
+                PageBreak,
             )
+            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.lib.units import mm
         except ImportError:
             with open(pdf_path, "w") as f:
                 f.write(

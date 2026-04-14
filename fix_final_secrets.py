@@ -4,9 +4,7 @@ Final secret patches for korenet-umbrella:
 2. Creates jpm-genesis-secrets
 """
 
-import base64
-import json
-import subprocess
+import subprocess, base64, json
 
 AZ = ["cmd", "/c", "az"]
 KUBECTL = ["kubectl"]
@@ -132,7 +130,7 @@ jpm_acct = get_kv("JPM-ACCOUNT-NUMBER", "001234567890")
 jpm_route = get_kv("JPM-ROUTING-NUMBER", "021000021")
 jpm_swift = get_kv("JPM-SWIFT-CODE", "CHASUS33")
 jpm_name = get_kv("JPM-ACCOUNT-NAME", "Kore Collective")
-jpm_api = get_kv("JWT-API-KEY", "jpm-pending-config")
+jpm_api = get_kv("JWT-API-KEY", "")
 
 jpm_data = {
     "account-number": jpm_acct,
