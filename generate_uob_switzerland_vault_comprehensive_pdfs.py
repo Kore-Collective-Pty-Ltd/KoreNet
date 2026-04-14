@@ -25,36 +25,34 @@ Author: Devin AI
 Date: 2026-02-05
 """
 
-import base64
+import os
+import json
+import uuid
 import hashlib
 import hmac
-import json
-import os
-import uuid
+import base64
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-
-from PIL import Image as PILImage
-from PIL import ImageDraw, ImageFont
-from reportlab.graphics import renderPDF
-from reportlab.graphics.barcode import code128
-from reportlab.graphics.shapes import Circle, Drawing, Rect, String
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    HRFlowable,
-    Image,
-    KeepTogether,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
+    Paragraph,
     Spacer,
     Table,
     TableStyle,
+    Image,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.graphics.shapes import Drawing, Rect, Circle, String
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode import code128
+from PIL import Image as PILImage, ImageDraw, ImageFont
 
 # =============================================================================
 # CONFIGURATION

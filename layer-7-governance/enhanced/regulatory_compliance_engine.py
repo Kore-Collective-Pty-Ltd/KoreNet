@@ -24,58 +24,57 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import hashlib
-import json
 import logging
-import re
+import json
 import time
-import uuid
-import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional, Any, Union, Tuple
+from dataclasses import dataclass, field, asdict
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple, Union
-
-import aiohttp
-import aioredis
-
-# Database and storage
-import asyncpg
-import jinja2
-import opentelemetry
+import uuid
+import hashlib
+import re
 
 # Regulatory and compliance libraries
 import regulatory_apis
+from compliance_frameworks import sox, pci_dss, gdpr, basel_iii, mifid_ii
+from aml_screening import WorldCheckAPI, OFACSanctionsAPI, FATFListAPI
+from kyc_verification import JumioAPI, IDNowAPI, TruliooAPI
 
-# Additional dependencies
-import requests
-import xlsxwriter
-from aml_screening import FATFListAPI, OFACSanctionsAPI, WorldCheckAPI
-from compliance_frameworks import basel_iii, gdpr, mifid_ii, pci_dss, sox
-from cryptography.fernet import Fernet
-from dateutil import parser as date_parser
-from kyc_verification import IDNowAPI, JumioAPI, TruliooAPI
-from opentelemetry import metrics, trace
-
-# Monitoring and observability
-from prometheus_client import Counter, Gauge, Histogram, Summary
-from reportlab.lib.pagesizes import A4, letter
+# Database and storage
+import asyncpg
+import aioredis
+from sqlalchemy import (
+    create_engine,
+    MetaData,
+    Table,
+    Column,
+    String,
+    DateTime,
+    JSON,
+    Text,
+    Boolean,
+    Integer,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Document generation and reporting
 from reportlab.pdfgen import canvas
-from sqlalchemy import (
-    JSON,
-    Boolean,
-    Column,
-    DateTime,
-    Integer,
-    MetaData,
-    String,
-    Table,
-    Text,
-    create_engine,
-)
-from sqlalchemy.orm import sessionmaker
+from reportlab.lib.pagesizes import letter, A4
+import xlsxwriter
+import jinja2
+
+# Monitoring and observability
+from prometheus_client import Counter, Histogram, Gauge, Summary
+import opentelemetry
+from opentelemetry import trace, metrics
+
+# Additional dependencies
+import requests
+import aiohttp
+from cryptography.fernet import Fernet
+import xml.etree.ElementTree as ET
+from dateutil import parser as date_parser
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -308,8 +307,12 @@ class RegulatoryComplianceEngine:
                 Column("parameters", JSON),
                 Column("remediation_guidance", Text),
                 Column("regulatory_reference", String),
-                Column("created_at", DateTime, default=lambda: datetime.now(timezone.utc)),
-                Column("updated_at", DateTime, default=lambda: datetime.now(timezone.utc)),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
+                Column(
+                    "updated_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Compliance violations table
@@ -365,7 +368,9 @@ class RegulatoryComplianceEngine:
                 Column("priority", String),
                 Column("source", String),
                 Column("published_at", DateTime),
-                Column("processed_at", DateTime, default=lambda: datetime.now(timezone.utc)),
+                Column(
+                    "processed_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             self.metadata.create_all(self.engine)
@@ -814,7 +819,7 @@ class RegulatoryComplianceEngine:
                 # Check access control implementation
                 access_control = entity_data.get("access_control_implemented", False)
                 if not access_control:
-                    return True, "Access control requires production IAM configuration"
+                    return True, "Proper access control not implemented"
 
             return False, ""
 
@@ -1147,7 +1152,7 @@ class RegulatoryComplianceEngine:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
@@ -1179,7 +1184,7 @@ class RegulatoryComplianceEngine:
             api_url = os.environ.get(
                 "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
             )
-            api_token = os.environ.get("KORENET_PROD_TOKEN")
+            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
@@ -1394,7 +1399,7 @@ async def main():
         config = {
             "database_url": "postgresql://localhost/korenet_compliance",
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "worldcheck_api_key": "test-key",
+            "worldcheck_api_key": os.getenv("WORLDCHECK_API_KEY", ""),
             "ofac_api_endpoint": "https://api.ofac.gov",
             "fed_api_key": "test-fed-key",
             "ecb_api_key": "test-ecb-key",

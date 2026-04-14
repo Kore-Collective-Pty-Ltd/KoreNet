@@ -5,13 +5,12 @@ Captures blackscreen data from master_vault operations for ULL broadcast
 Includes source of funds and proof of funds documentation
 """
 
-import hashlib
-import json
 import os
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
-
+import json
+import hashlib
 import requests
+from datetime import datetime, timezone
+from typing import Dict, Any, Optional, List
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -34,7 +33,7 @@ class MasterVaultBlackscreenCapture:
         source_of_funds = self._generate_source_of_funds(vault_id, vault_state)
 
         blackscreen_data = {
-            "capture_timestamp": datetime.now(timezone.utc).isoformat(),
+            "capture_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "vault_id": vault_id,
             "operation_type": operation_type,
             "vault_state": vault_state,
@@ -133,7 +132,7 @@ class MasterVaultBlackscreenCapture:
         self, vault_id: str, vault_state: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Generate proof of funds documentation"""
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
 
         proof_of_funds = {
             "proof_type": "MASTER_VAULT_PROOF_OF_FUNDS",
@@ -180,7 +179,7 @@ class MasterVaultBlackscreenCapture:
         self, vault_id: str, vault_state: Dict[str, Any]
     ) -> Dict[str, Any]:
         """Generate source of funds documentation"""
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
 
         source_of_funds = {
             "source_type": "MASTER_VAULT_SOURCE_OF_FUNDS",
@@ -257,7 +256,7 @@ class MasterVaultBlackscreenCapture:
             "kyc_verification": "ACTIVE",
             "regulatory_compliance": "ACTIVE",
             "monitoring_systems": "OPERATIONAL",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _generate_blackscreen_hash(self, blackscreen_data: Dict[str, Any]) -> str:
@@ -471,7 +470,7 @@ class MasterVaultBlackscreenCapture:
                     "KoreSettlement",
                     "ULL-GLOBAL-NETWORK",
                 ],
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             response = requests.post(
@@ -492,7 +491,7 @@ class MasterVaultBlackscreenCapture:
                 return {
                     "success": False,
                     "error": response.text,
-                    "fallback_broadcast": True,
+                    "emergency_broadcast": True,
                 }
 
         except Exception as e:
@@ -500,7 +499,7 @@ class MasterVaultBlackscreenCapture:
             return {
                 "success": False,
                 "error": str(e),
-                "fallback_broadcast": True,
+                "emergency_broadcast": True,
                 "broadcast_id": f"FAILED-BROADCAST-{hashlib.sha256(str(datetime.now(timezone.utc)).encode()).hexdigest()[:16].upper()}",
             }
 
@@ -528,7 +527,7 @@ def integrate_blackscreen_with_master_vault_sync(
         "blackscreen_data": blackscreen_data,
         "blackscreen_png": blackscreen_png,
         "broadcast_result": broadcast_result,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
