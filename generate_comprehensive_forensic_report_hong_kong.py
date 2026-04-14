@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 
-import json
-import uuid
 import datetime
-from datetime import timezone
 import hashlib
-import requests
+import json
 import os
+import uuid
+from datetime import timezone
+
+import requests
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
     PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
 
 
 def generate_production_jwt_token():
@@ -27,11 +28,15 @@ def generate_production_jwt_token():
         token = os.environ.get("KORENET_PROD_TOKEN")
         if not token:
             print("Warning: KORENET_PROD_TOKEN not found in environment")
-            return "mock_jwt_token_for_forensic_operations"
+            raise RuntimeError(
+                "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+            )
         return token
     except Exception as e:
         print(f"Error generating JWT token: {e}")
-        return "mock_jwt_token_for_forensic_operations"
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required for token generation. No mock tokens allowed in production."
+        )
 
 
 def generate_lick_signature():
