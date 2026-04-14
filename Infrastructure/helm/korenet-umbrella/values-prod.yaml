@@ -104,6 +104,12 @@ keyVault:
     - objectName: "LICK-SIGNING-TOKEN"
       objectType: secret
       envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "JWT-BEARER"
+      objectType: secret
+      envVar: "JWT_BEARER"
+    - objectName: "HSM-SIGNING-KEY-NAME"
+      objectType: secret
+      envVar: "HSM_SIGNING_KEY_NAME"
 
 istio:
   enabled: false
