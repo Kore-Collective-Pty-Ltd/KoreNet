@@ -136,12 +136,11 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
     public async Task<E2EPaymentResponse> ExecuteE2EPaymentAsync(E2EPaymentRequest request, CancellationToken ct = default)
     {
-        var correlationId = Guid.NewGuid().ToString("N");
+        // PRODUCTION: Generate cryptographically secure correlation ID
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var correlationId = $"e2e-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
 
-//        var correlationId = Guid.NewGuid().ToString();
-        // PRODUCTION: Correlation ID generation requires real KoreID service integration
-        _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
-        return new E2EPaymentResponse { Status = "PENDING", CurrentStage = "SERVICE_INTEGRATION_PENDING" };
         var response = new E2EPaymentResponse
         {
             KoreId = request.KoreId,
