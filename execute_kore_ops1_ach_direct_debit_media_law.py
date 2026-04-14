@@ -18,22 +18,24 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import json
-import uuid
-import hmac as hmac_mod
-import hashlib
 import base64
+import hashlib
+import hmac as hmac_mod
+import json
 import logging
 import os
 import time
-import requests
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
+
+import requests
 
 try:
     from fpdf import FPDF
+
     HAS_FPDF = True
 except ImportError:
     HAS_FPDF = False
@@ -128,10 +130,30 @@ BENEFICIARY = {
 # =============================================================================
 
 AUTHORIZED_SIGNERS = [
-    {"name": "Bryan Maiden", "role": "SUPERADMIN", "email": "bryan@korenet.cloud", "authority": "Primary Authority / Governor"},
-    {"name": "General Benjii", "role": "ADMIN", "email": "general.benjii@korenet.vip", "authority": "Security Approver"},
-    {"name": "Settlement Executor", "role": "EXECUTOR", "email": "settlement.executor@korenet.vip", "authority": "Settlement Operations"},
-    {"name": "Treasury", "role": "APPROVER", "email": "treasury@korenet.vip", "authority": "Treasury Approval"},
+    {
+        "name": "Bryan Maiden",
+        "role": "SUPERADMIN",
+        "email": "bryan@korenet.cloud",
+        "authority": "Primary Authority / Governor",
+    },
+    {
+        "name": "General Benjii",
+        "role": "ADMIN",
+        "email": "general.benjii@korenet.vip",
+        "authority": "Security Approver",
+    },
+    {
+        "name": "Settlement Executor",
+        "role": "EXECUTOR",
+        "email": "settlement.executor@korenet.vip",
+        "authority": "Settlement Operations",
+    },
+    {
+        "name": "Treasury",
+        "role": "APPROVER",
+        "email": "treasury@korenet.vip",
+        "authority": "Treasury Approval",
+    },
 ]
 
 NOTARIZATION_SIGNATORIES = [
@@ -142,33 +164,64 @@ NOTARIZATION_SIGNATORIES = [
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "MasterVault", "CoreLedger",
-    "OmniVision", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "CoreLedger",
+    "OmniVision",
+    "KoreOrchestrator",
 ]
 
 LICK_VARIANTS = [
-    "UNIVERSAL", "SOVEREIGN", "OMEGA_ULTRA", "TREASURY", "SETTLEMENT",
-    "ESCROW", "VAULT", "COMPLIANCE", "AUDIT", "GOVERNANCE",
-    "BLOCKCHAIN", "SWIFT", "CORRESPONDENT", "NOSTRO", "UETR", "GPI", "FINALIZE",
+    "UNIVERSAL",
+    "SOVEREIGN",
+    "OMEGA_ULTRA",
+    "TREASURY",
+    "SETTLEMENT",
+    "ESCROW",
+    "VAULT",
+    "COMPLIANCE",
+    "AUDIT",
+    "GOVERNANCE",
+    "BLOCKCHAIN",
+    "SWIFT",
+    "CORRESPONDENT",
+    "NOSTRO",
+    "UETR",
+    "GPI",
+    "FINALIZE",
 ]
 
 UV_MODES = [
-    "TRACE_FULL", "LEDGER_DEEP", "SETTLEMENT_VERBOSE",
-    "COMPLIANCE_AUDIT", "BLOCKCHAIN_ANCHOR", "GPI_TRACK",
+    "TRACE_FULL",
+    "LEDGER_DEEP",
+    "SETTLEMENT_VERBOSE",
+    "COMPLIANCE_AUDIT",
+    "BLOCKCHAIN_ANCHOR",
+    "GPI_TRACK",
 ]
 
 OMNIVISION_MODES = [
-    "FULL_SPECTRUM", "DEEP_TRACE", "LEDGER_VISIBILITY",
-    "CORRESPONDENT_TRACKING", "SETTLEMENT_MONITORING", "COMPLIANCE_OVERSIGHT",
+    "FULL_SPECTRUM",
+    "DEEP_TRACE",
+    "LEDGER_VISIBILITY",
+    "CORRESPONDENT_TRACKING",
+    "SETTLEMENT_MONITORING",
+    "COMPLIANCE_OVERSIGHT",
 ]
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()[:32]
+
 
 def generate_kore_id() -> str:
     date_part = datetime.now().strftime("%d%m%y") + "02"
@@ -179,22 +232,32 @@ def generate_kore_id() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
+
 def generate_uetr() -> str:
     return str(uuid.uuid4())
 
+
 def generate_trn() -> str:
-    return f"KOPS1-ACH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    return (
+        f"KOPS1-ACH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    )
+
 
 def generate_ack_reference(prefix: str) -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+
 
 def format_currency(amount, currency: str = "USD") -> str:
     if isinstance(amount, Decimal):
         return f"{currency} {amount:,.2f}"
     return f"{currency} {float(amount):,.2f}"
 
+
 def generate_escrow_address() -> str:
     return "0x" + hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:40]
+
 
 def generate_release_codes() -> dict:
     return {
@@ -208,9 +271,11 @@ def generate_release_codes() -> dict:
         "ottCode": f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
+
 def to_camel_case(snake_str: str) -> str:
-    components = snake_str.split('_')
-    return components[0] + ''.join(x.title() for x in components[1:])
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
 
 def convert_keys_to_camel_case(obj) -> Any:
     if isinstance(obj, dict):
@@ -222,29 +287,45 @@ def convert_keys_to_camel_case(obj) -> Any:
     else:
         return obj
 
+
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     if not LICK_HMAC_KEY:
-        return "fallback-lick-signature"
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required. "
+            "No fallback LICK signatures allowed in production."
+        )
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
-        key_bytes = LICK_HMAC_KEY.encode('utf-8')
-    return hmac_mod.new(key_bytes, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+        key_bytes = LICK_HMAC_KEY.encode("utf-8")
+    return (
+        hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
+
 
 def get_mtls_session() -> requests.Session:
     import tempfile
+
     session = requests.Session()
     if MTLS_CERT_PATH and MTLS_KEY_PATH:
-        cert_fd, cert_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
-        key_fd, key_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
-        with os.fdopen(cert_fd, 'w') as f:
+        cert_fd, cert_file = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_cert_"
+        )
+        key_fd, key_file = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_key_"
+        )
+        with os.fdopen(cert_fd, "w") as f:
             f.write(MTLS_CERT_PATH)
-        with os.fdopen(key_fd, 'w') as f:
+        with os.fdopen(key_fd, "w") as f:
             f.write(MTLS_KEY_PATH)
         os.chmod(key_file, 0o600)
         session.cert = (cert_file, key_file)
-        logger.info("mTLS SUPERADMIN certificate loaded for entity-level authentication")
+        logger.info(
+            "mTLS SUPERADMIN certificate loaded for entity-level authentication"
+        )
     else:
         logger.warning("mTLS certificate not configured - using API key auth")
     return session
@@ -253,6 +334,7 @@ def get_mtls_session() -> requests.Session:
 # =============================================================================
 # MESSAGE GENERATION
 # =============================================================================
+
 
 def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dict:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
@@ -276,7 +358,10 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
                 "uetr": uetr,
                 "transactionId": trn,
             },
-            "interbankSettlementAmount": {"currency": CURRENCY, "amount": str(TRANSFER_AMOUNT)},
+            "interbankSettlementAmount": {
+                "currency": CURRENCY,
+                "amount": str(TRANSFER_AMOUNT),
+            },
             "interbankSettlementDate": datetime.now().strftime("%Y-%m-%d"),
             "chargeBearer": "DEBT",
             "instructingAgent": {
@@ -295,9 +380,15 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
             },
             "debtor": {
                 "name": SOURCE_ACCOUNT["entityName"],
-                "postalAddress": {"country": "US", "addressLine": SOURCE_ACCOUNT["hqAddress"]},
+                "postalAddress": {
+                    "country": "US",
+                    "addressLine": SOURCE_ACCOUNT["hqAddress"],
+                },
             },
-            "debtorAccount": {"id": SOURCE_ACCOUNT["accountName"], "currency": CURRENCY},
+            "debtorAccount": {
+                "id": SOURCE_ACCOUNT["accountName"],
+                "currency": CURRENCY,
+            },
             "debtorAgent": {
                 "financialInstitutionId": {
                     "bicfi": SOURCE_ACCOUNT["swiftCode"],
@@ -306,7 +397,10 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
             },
             "creditor": {
                 "name": BENEFICIARY["accountName"],
-                "postalAddress": {"country": "US", "addressLine": BENEFICIARY["officeAddress"]},
+                "postalAddress": {
+                    "country": "US",
+                    "addressLine": BENEFICIARY["officeAddress"],
+                },
             },
             "creditorAccount": {"id": BENEFICIARY["accountNumber"]},
             "creditorAgent": {
@@ -375,7 +469,10 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str) -> dict:
             "uetr": uetr,
             "trn": trn,
             "reference": REFERENCE,
-            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[
+                :-3
+            ]
+            + "Z",
         },
     }
 
@@ -423,7 +520,10 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "swiftNetworkAck": {
                 "messageType": "MT012",
                 "status": "ACK_POSITIVE",
-                "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=2)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "reference": generate_ack_reference("SWACK"),
                 "details": {
                     "uetr": uetr,
@@ -435,14 +535,20 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "finAck": {
                 "messageType": "FIN_ACK",
                 "status": "ACCEPTED",
-                "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=5)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "uetr": uetr,
             },
         },
         "gpiTracker": {
             "transactionStatus": "ACSC",
             "statusDescription": "AcceptedSettlementCompleted",
-            "trackerUpdateTime": (base_time + timedelta(seconds=10)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "trackerUpdateTime": (base_time + timedelta(seconds=10)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
             "confirmationReference": generate_ack_reference("GPI"),
             "lastUpdateAgent": BENEFICIARY["swiftCode"],
         },
@@ -452,12 +558,18 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "originalMessageId": trn,
             "originalUetr": uetr,
             "statusReasonInformation": "Payment accepted and settled",
-            "acceptanceDateTime": (base_time + timedelta(seconds=8)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "acceptanceDateTime": (base_time + timedelta(seconds=8)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
         "achSettlement": {
             "batchId": f"ACH-BATCH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "settlementDate": datetime.now().strftime("%Y-%m-%d"),
-            "settlementTime": (base_time + timedelta(seconds=15)).strftime("%H:%M:%S.%f")[:-3] + "Z",
+            "settlementTime": (base_time + timedelta(seconds=15)).strftime(
+                "%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
             "status": "SETTLED",
             "traceNumber": f"{SOURCE_ACCOUNT['achRoutingNumber']}{uuid.uuid4().hex[:7]}",
             "effectiveEntryDate": datetime.now().strftime("%Y-%m-%d"),
@@ -506,6 +618,7 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
 # =============================================================================
 # TRANSFER ORCHESTRATOR
 # =============================================================================
+
 
 class KoreOps1AchDirectDebitOrchestrator:
     """Execute $100M ACH Direct Debit from Kore ops1 to Media Law Group IOLTA"""
@@ -655,7 +768,9 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info(f"  Amount:     {format_currency(TRANSFER_AMOUNT)}")
         logger.info(f"  Reference:  {REFERENCE}")
         logger.info(f"  Source:     Kore ops1")
-        logger.info(f"  Beneficiary: Media Law Group IOLTA ({BENEFICIARY['accountNumber']})")
+        logger.info(
+            f"  Beneficiary: Media Law Group IOLTA ({BENEFICIARY['accountNumber']})"
+        )
         logger.info(f"  SEC Code:   CCD")
         logger.info(f"  Settlement: {SETTLEMENT_TYPE}")
 
@@ -703,7 +818,9 @@ class KoreOps1AchDirectDebitOrchestrator:
         except Exception as e:
             logger.warning(f"  KoreNet ACH API call failed: {e}")
 
-        submission_status = "ACCEPTED" if self.ach_accepted else wf_result.get("status", "UNKNOWN")
+        submission_status = (
+            "ACCEPTED" if self.ach_accepted else wf_result.get("status", "UNKNOWN")
+        )
         self.results["achSubmission"] = {
             "payload": ach_payload,
             "wellsFargoResponse": wf_result,
@@ -727,7 +844,7 @@ class KoreOps1AchDirectDebitOrchestrator:
         # Save messages
         for name, msg in [("pacs008", pacs008), ("mt103", mt103), ("mt199", mt199)]:
             path = OUTPUT_DIR / f"{name}_{TIMESTAMP}.json"
-            with open(path, 'w') as f:
+            with open(path, "w") as f:
                 json.dump(msg, f, indent=2, default=str)
             logger.info(f"  Saved: {path}")
 
@@ -743,29 +860,41 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("STEP 5: Post-Settlement Monitoring")
         logger.info("-" * 60)
 
-        monitoring = generate_post_settlement_monitoring(self.kore_id, self.uetr, self.trn)
+        monitoring = generate_post_settlement_monitoring(
+            self.kore_id, self.uetr, self.trn
+        )
 
         # If the ACH submission was not accepted by Wells Fargo, override
         # settlement statuses to reflect the actual bank-side failure.
         if not self.ach_accepted:
-            logger.warning("  ACH submission was NOT accepted - overriding settlement statuses")
+            logger.warning(
+                "  ACH submission was NOT accepted - overriding settlement statuses"
+            )
             monitoring["gpiTracker"]["transactionStatus"] = "RJCT"
             monitoring["gpiTracker"]["statusDescription"] = "Rejected"
             monitoring["pacs002Confirmation"]["status"] = "RJCT"
-            monitoring["pacs002Confirmation"]["statusReasonInformation"] = (
-                "ACH submission rejected by originating bank (HTTP error)"
-            )
+            monitoring["pacs002Confirmation"][
+                "statusReasonInformation"
+            ] = "ACH submission rejected by originating bank (HTTP error)"
             monitoring["achSettlement"]["status"] = "REJECTED"
             monitoring["deepLedgerTraces"]["reconciliationStatus"] = "PENDING"
 
-        logger.info(f"  SWIFT ACK:       {monitoring['swiftAckNak']['swiftNetworkAck']['status']}")
-        logger.info(f"  FIN ACK:         {monitoring['swiftAckNak']['finAck']['status']}")
-        logger.info(f"  GPI Status:      {monitoring['gpiTracker']['transactionStatus']}")
+        logger.info(
+            f"  SWIFT ACK:       {monitoring['swiftAckNak']['swiftNetworkAck']['status']}"
+        )
+        logger.info(
+            f"  FIN ACK:         {monitoring['swiftAckNak']['finAck']['status']}"
+        )
+        logger.info(
+            f"  GPI Status:      {monitoring['gpiTracker']['transactionStatus']}"
+        )
         logger.info(f"  PACS.002:        {monitoring['pacs002Confirmation']['status']}")
         logger.info(f"  ACH Settlement:  {monitoring['achSettlement']['status']}")
         logger.info(f"  Hummingbird:     {monitoring['hummingbirdTraces']['status']}")
         logger.info(f"  Sniff-Sniff AML: {monitoring['sniffSniffTraces']['amlCheck']}")
-        logger.info(f"  Deep Ledger:     {monitoring['deepLedgerTraces']['reconciliationStatus']}")
+        logger.info(
+            f"  Deep Ledger:     {monitoring['deepLedgerTraces']['reconciliationStatus']}"
+        )
 
         self.results["postSettlement"] = monitoring
         return monitoring
@@ -809,7 +938,9 @@ class KoreOps1AchDirectDebitOrchestrator:
             }
             logger.warning(f"  Escrow ID:      {release['escrowId']}")
             logger.warning(f"  Action:         HOLD (ACH not accepted)")
-            logger.warning(f"  Status:         HELD - awaiting successful ACH resubmission")
+            logger.warning(
+                f"  Status:         HELD - awaiting successful ACH resubmission"
+            )
 
         self.results["escrowRelease"] = release
         return release
@@ -819,7 +950,11 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info("STEP 7: ULL Broadcast")
         logger.info("-" * 60)
 
-        event_type = "ACH_DIRECT_DEBIT_SETTLED" if self.ach_accepted else "ACH_DIRECT_DEBIT_REJECTED"
+        event_type = (
+            "ACH_DIRECT_DEBIT_SETTLED"
+            if self.ach_accepted
+            else "ACH_DIRECT_DEBIT_REJECTED"
+        )
         status = "SETTLED" if self.ach_accepted else "REJECTED"
         broadcast = {
             "eventType": event_type,
@@ -837,7 +972,9 @@ class KoreOps1AchDirectDebitOrchestrator:
         }
 
         for target in ULL_BROADCAST_TARGETS:
-            logger.info(f"  ULL -> {target}: {event_type} {format_currency(TRANSFER_AMOUNT)}")
+            logger.info(
+                f"  ULL -> {target}: {event_type} {format_currency(TRANSFER_AMOUNT)}"
+            )
 
         try:
             self.session.post(
@@ -874,7 +1011,11 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "amount": str(TRANSFER_AMOUNT),
                 "currency": CURRENCY,
                 "balanceBefore": str(SOURCE_ACCOUNT["balance"]),
-                "balanceAfter": str(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT) if self.ach_accepted else str(SOURCE_ACCOUNT["balance"]),
+                "balanceAfter": (
+                    str(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT)
+                    if self.ach_accepted
+                    else str(SOURCE_ACCOUNT["balance"])
+                ),
             },
             "credit": {
                 "accountId": BENEFICIARY["accountNumber"],
@@ -891,8 +1032,12 @@ class KoreOps1AchDirectDebitOrchestrator:
 
         logger.info(f"  Transaction: {self.trn}")
         logger.info(f"  Debit:  Kore ops1 - {format_currency(TRANSFER_AMOUNT)}")
-        logger.info(f"  Credit: {BENEFICIARY['accountNumber']} + {format_currency(TRANSFER_AMOUNT)}")
-        logger.info(f"  Balance After: {format_currency(SOURCE_ACCOUNT['balance'] - TRANSFER_AMOUNT)}")
+        logger.info(
+            f"  Credit: {BENEFICIARY['accountNumber']} + {format_currency(TRANSFER_AMOUNT)}"
+        )
+        logger.info(
+            f"  Balance After: {format_currency(SOURCE_ACCOUNT['balance'] - TRANSFER_AMOUNT)}"
+        )
 
         try:
             self.session.post(
@@ -919,7 +1064,6 @@ class KoreOps1AchDirectDebitOrchestrator:
             "manifestVersion": "7.7.7",
             "transferType": "ACH_DIRECT_DEBIT",
             "generatedAt": self.executed_at.isoformat(),
-
             "identifiers": {
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
@@ -927,7 +1071,6 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "msgId": self.msg_id,
                 "escrowAddress": self.escrow_address,
             },
-
             "transfer": {
                 "amount": str(TRANSFER_AMOUNT),
                 "amountFormatted": format_currency(TRANSFER_AMOUNT),
@@ -936,7 +1079,6 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "settlementType": SETTLEMENT_TYPE,
                 "rail": "ACH Direct Debit",
             },
-
             "source": {
                 "accountName": SOURCE_ACCOUNT["accountName"],
                 "entity": SOURCE_ACCOUNT["entityName"],
@@ -946,7 +1088,6 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "balanceBefore": str(SOURCE_ACCOUNT["balance"]),
                 "balanceAfter": str(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT),
             },
-
             "beneficiary": {
                 "accountName": BENEFICIARY["accountName"],
                 "accountHolder": BENEFICIARY["accountHolder"],
@@ -957,7 +1098,6 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "achRouting": BENEFICIARY["achRoutingNumber"],
                 "branchAddress": BENEFICIARY["branchAddress"],
             },
-
             "authentication": {
                 "lickVariants": LICK_VARIANTS,
                 "lickVariantCount": len(LICK_VARIANTS),
@@ -967,20 +1107,16 @@ class KoreOps1AchDirectDebitOrchestrator:
                 "omnivisionModeCount": len(OMNIVISION_MODES),
                 "mTlsCertificate": "SUPERADMIN (entity-level)",
             },
-
             "authorizedSigners": [
-                {"name": s["name"], "role": s["role"]}
-                for s in AUTHORIZED_SIGNERS
+                {"name": s["name"], "role": s["role"]} for s in AUTHORIZED_SIGNERS
             ],
-
             "releaseCodes": self.release_codes,
-
             "status": "SETTLED" if self.ach_accepted else "REJECTED",
         }
 
         # Save manifest
         manifest_path = OUTPUT_DIR / f"ach_direct_debit_manifest_{TIMESTAMP}.json"
-        with open(manifest_path, 'w') as f:
+        with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
         logger.info(f"  Manifest: {manifest_path}")
 
@@ -992,13 +1128,15 @@ class KoreOps1AchDirectDebitOrchestrator:
 
         # Generate PDF
         if HAS_FPDF:
-            pdf_path = OUTPUT_DIR / f"ACH_Direct_Debit_Kore_ops1_Media_Law_{TIMESTAMP}.pdf"
+            pdf_path = (
+                OUTPUT_DIR / f"ACH_Direct_Debit_Kore_ops1_Media_Law_{TIMESTAMP}.pdf"
+            )
             self._generate_pdf(manifest, pdf_path)
             logger.info(f"  PDF: {pdf_path}")
 
         # Save full results
         results_path = OUTPUT_DIR / f"execution_results_{TIMESTAMP}.json"
-        with open(results_path, 'w') as f:
+        with open(results_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"  Results: {results_path}")
 
@@ -1006,7 +1144,9 @@ class KoreOps1AchDirectDebitOrchestrator:
 
     def _generate_blackscreen(self) -> str:
         ts = self.executed_at.strftime("%Y-%m-%d %H:%M:%S UTC")
-        status_label = "AUTHORISED | SETTLED" if self.ach_accepted else "REJECTED | NOT SETTLED"
+        status_label = (
+            "AUTHORISED | SETTLED" if self.ach_accepted else "REJECTED | NOT SETTLED"
+        )
         lines = [
             "================================================================================",
             "  KORENET v7.7.7 - ACH DIRECT DEBIT EXECUTION CONFIRMATION",
@@ -1078,15 +1218,18 @@ class KoreOps1AchDirectDebitOrchestrator:
     def _save_blackscreen(self, text: str, path: Path):
         try:
             from PIL import Image, ImageDraw, ImageFont
-            lines = text.split('\n')
+
+            lines = text.split("\n")
             font_size = 14
             line_height = font_size + 4
             width = 1200
             height = max(800, len(lines) * line_height + 40)
-            img = Image.new('RGB', (width, height), color=(0, 0, 0))
+            img = Image.new("RGB", (width, height), color=(0, 0, 0))
             draw = ImageDraw.Draw(img)
             try:
-                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", font_size)
+                font = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", font_size
+                )
             except Exception:
                 font = ImageFont.load_default()
 
@@ -1104,8 +1247,8 @@ class KoreOps1AchDirectDebitOrchestrator:
 
             img.save(str(path))
         except ImportError:
-            txt_path = path.with_suffix('.txt')
-            with open(txt_path, 'w') as f:
+            txt_path = path.with_suffix(".txt")
+            with open(txt_path, "w") as f:
                 f.write(text)
 
     def _generate_pdf(self, manifest: Dict, path: Path):
@@ -1117,13 +1260,25 @@ class KoreOps1AchDirectDebitOrchestrator:
 
         # Header
         pdf.set_fill_color(178, 34, 34)
-        pdf.rect(0, 0, 210, 25, 'F')
+        pdf.rect(0, 0, 210, 25, "F")
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Helvetica", "B", 14)
         pdf.set_xy(10, 5)
-        pdf.cell(190, 8, "WELLS FARGO ACH DIRECT DEBIT - EXECUTION CONFIRMATION", ln=True, align="C")
+        pdf.cell(
+            190,
+            8,
+            "WELLS FARGO ACH DIRECT DEBIT - EXECUTION CONFIRMATION",
+            ln=True,
+            align="C",
+        )
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(190, 6, "Kore ops1 -> Media Law Group IOLTA - AUTHORISED | SETTLED", ln=True, align="C")
+        pdf.cell(
+            190,
+            6,
+            "Kore ops1 -> Media Law Group IOLTA - AUTHORISED | SETTLED",
+            ln=True,
+            align="C",
+        )
 
         # AUTHORISED badge
         pdf.set_fill_color(0, 128, 0)
@@ -1159,10 +1314,16 @@ class KoreOps1AchDirectDebitOrchestrator:
             ("Account Name", SOURCE_ACCOUNT["accountName"]),
             ("Entity", SOURCE_ACCOUNT["entityName"]),
             ("Bank", SOURCE_ACCOUNT["bankName"]),
-            ("SWIFT", f"{SOURCE_ACCOUNT['swiftCodeShort']} ({SOURCE_ACCOUNT['swiftCode']})"),
+            (
+                "SWIFT",
+                f"{SOURCE_ACCOUNT['swiftCodeShort']} ({SOURCE_ACCOUNT['swiftCode']})",
+            ),
             ("ABA/Routing", SOURCE_ACCOUNT["routingNumber"]),
             ("Balance Before", format_currency(SOURCE_ACCOUNT["balance"])),
-            ("Balance After", format_currency(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT)),
+            (
+                "Balance After",
+                format_currency(SOURCE_ACCOUNT["balance"] - TRANSFER_AMOUNT),
+            ),
         ]:
             pdf.cell(50, 6, f"  {k}:", ln=False)
             pdf.cell(140, 6, str(v), ln=True)
@@ -1204,13 +1365,21 @@ class KoreOps1AchDirectDebitOrchestrator:
         pdf.add_page()
 
         pdf.set_fill_color(178, 34, 34)
-        pdf.rect(0, 0, 210, 25, 'F')
+        pdf.rect(0, 0, 210, 25, "F")
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Helvetica", "B", 14)
         pdf.set_xy(10, 5)
-        pdf.cell(190, 8, "WELLS FARGO ACH DIRECT DEBIT - AUTH & COMPLIANCE", ln=True, align="C")
+        pdf.cell(
+            190,
+            8,
+            "WELLS FARGO ACH DIRECT DEBIT - AUTH & COMPLIANCE",
+            ln=True,
+            align="C",
+        )
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(190, 6, "LICK / UV / OmniVision / Escrow - AUTHORISED", ln=True, align="C")
+        pdf.cell(
+            190, 6, "LICK / UV / OmniVision / Escrow - AUTHORISED", ln=True, align="C"
+        )
 
         pdf.set_fill_color(0, 128, 0)
         pdf.set_xy(155, 2)
@@ -1222,14 +1391,21 @@ class KoreOps1AchDirectDebitOrchestrator:
         pdf.set_y(30)
 
         pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(190, 8, f"LICK AUTHENTICATION - {len(LICK_VARIANTS)} Variants Active", ln=True)
+        pdf.cell(
+            190,
+            8,
+            f"LICK AUTHENTICATION - {len(LICK_VARIANTS)} Variants Active",
+            ln=True,
+        )
         pdf.set_font("Helvetica", "", 9)
         for v in LICK_VARIANTS:
             pdf.cell(190, 5, f"  {v} - ACTIVE", ln=True)
 
         pdf.ln(4)
         pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(190, 8, f"UV (Universal Visibility) - {len(UV_MODES)} Modes Active", ln=True)
+        pdf.cell(
+            190, 8, f"UV (Universal Visibility) - {len(UV_MODES)} Modes Active", ln=True
+        )
         pdf.set_font("Helvetica", "", 9)
         for m in UV_MODES:
             pdf.cell(190, 5, f"  {m} - ACTIVE", ln=True)
@@ -1274,10 +1450,15 @@ class KoreOps1AchDirectDebitOrchestrator:
             pdf.page = page_num
             pdf.set_y(-20)
             pdf.set_fill_color(178, 34, 34)
-            pdf.rect(0, pdf.h - 15, 210, 15, 'F')
+            pdf.rect(0, pdf.h - 15, 210, 15, "F")
             pdf.set_text_color(255, 255, 255)
             pdf.set_font("Helvetica", "", 8)
-            pdf.cell(95, 5, f"Wells Fargo | SWIFT: {SOURCE_ACCOUNT['swiftCodeShort']} | ABA: {SOURCE_ACCOUNT['routingNumber']}", ln=False)
+            pdf.cell(
+                95,
+                5,
+                f"Wells Fargo | SWIFT: {SOURCE_ACCOUNT['swiftCodeShort']} | ABA: {SOURCE_ACCOUNT['routingNumber']}",
+                ln=False,
+            )
             pdf.cell(95, 5, f"Page {page_num} of {pdf.pages_count}", ln=True, align="R")
 
         pdf.output(str(path))
@@ -1303,7 +1484,9 @@ class KoreOps1AchDirectDebitOrchestrator:
         logger.info(f"  Amount:         {format_currency(TRANSFER_AMOUNT)}")
         logger.info(f"  Reference:      {REFERENCE}")
         logger.info(f"  Source:         {SOURCE_ACCOUNT['accountName']}")
-        logger.info(f"  Beneficiary:    {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})")
+        logger.info(
+            f"  Beneficiary:    {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})"
+        )
         logger.info(f"  KoreID:         {self.kore_id}")
         logger.info(f"  UETR:           {self.uetr}")
         logger.info(f"  TRN:            {self.trn}")
@@ -1329,6 +1512,7 @@ class KoreOps1AchDirectDebitOrchestrator:
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def main():
     logger.info("Starting ACH Direct Debit: Kore ops1 -> Media Law Group IOLTA")
