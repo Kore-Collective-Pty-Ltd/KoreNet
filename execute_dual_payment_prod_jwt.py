@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def make_api_call(endpoint: str, method: str = "POST", data: Optional[Dict] = None) -> Dict[str, Any]:
     try:

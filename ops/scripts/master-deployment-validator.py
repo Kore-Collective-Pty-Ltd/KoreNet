@@ -18,7 +18,7 @@ import json
 import time
 import subprocess
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple, Any
 from dataclasses import dataclass, asdict
 
@@ -84,7 +84,7 @@ class MasterDeploymentValidator:
                         passed=passed,
                         message=message,
                         details=details,
-                        timestamp=datetime.utcnow(),
+                        timestamp=datetime.now(timezone.utc),
                     )
                 )
 
@@ -360,7 +360,7 @@ class MasterDeploymentValidator:
         passed_checks = sum(1 for r in self.validation_results if r.passed)
 
         return {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "total_checks": total_checks,
             "passed_checks": passed_checks,

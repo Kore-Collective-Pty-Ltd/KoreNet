@@ -5,6 +5,7 @@ From account 63172234460 to Dixon Attorneys FNB account
 """
 
 import datetime
+from datetime import timezone
 import json
 import logging
 import os
@@ -103,7 +104,7 @@ def execute_fnb_zar_transfer():
         "settlementMode": "T+0",
         "complianceReference": "DIXON-1B-ZAR-TRANSFER",
         "requestedBy": "bryan@korenet.cloud",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     headers = {
@@ -146,7 +147,7 @@ def execute_fnb_zar_transfer():
                     "koreId": kore_id,
                     "endpoint": endpoint,
                     "response": response.text,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
 
                 results_file = f"dixon_1b_zar_transfer_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -216,7 +217,7 @@ Compliance Information:
 - Regulatory Framework: SARB Compliant
 
 Digital Signature: KoreNet Transfer System
-Generated: {datetime.datetime.utcnow().isoformat()}Z
+Generated: {datetime.datetime.now(timezone.utc).isoformat()}Z
 """
 
     doc_file = f"dixon_1b_zar_transfer_documentation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"

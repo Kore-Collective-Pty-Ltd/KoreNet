@@ -850,84 +850,6 @@ namespace Common.Fabric.Services
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
-    }
-
-    public class UtxoReconciliationRequest
-    {
-        public string BitcoinTxId { get; set; } = string.Empty;
-        public int OutputIndex { get; set; }
-        public string TargetAccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public int Confirmations { get; set; }
-        public string Uetr { get; set; } = string.Empty;
-    }
-
-    public class UtxoReconciliationResult
-    {
-        public string ReconciliationId { get; set; } = string.Empty;
-        public ReconciliationStatus Status { get; set; }
-        public bool Success { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public UtxoState UtxoState { get; set; }
-        public AccountState AccountState { get; set; }
-        public double ProcessingTimeMs { get; set; }
-    }
-
-    public class UtxoState
-    {
-        public string TxId { get; set; } = string.Empty;
-        public int OutputIndex { get; set; }
-        public double Amount { get; set; }
-        public bool IsSpent { get; set; }
-        public string SpendingTxId { get; set; } = string.Empty;
-        public int Confirmations { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime? SpentAt { get; set; }
-        public DateTime LastUpdated { get; set; }
-    }
-
-    public class AccountState
-    {
-        public string AccountId { get; set; } = string.Empty;
-        public double Balance { get; set; }
-        public double PendingCredits { get; set; }
-        public double PendingDebits { get; set; }
-        public DateTime LastUpdated { get; set; }
-        public List<AccountTransaction> TransactionHistory { get; set; } = new();
-    }
-
-    public class AccountTransaction
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public string Type { get; set; } = string.Empty; // CREDIT or DEBIT
-        public double Amount { get; set; }
-        public string Reference { get; set; } = string.Empty;
-        public DateTime Timestamp { get; set; }
-        public double BalanceAfter { get; set; }
-    }
-
-    public class PendingReconciliation
-    {
-        public string ReconciliationId { get; set; } = string.Empty;
-        public string BitcoinTxId { get; set; } = string.Empty;
-        public int OutputIndex { get; set; }
-        public string TargetAccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public int CurrentConfirmations { get; set; }
-        public int RequiredConfirmations { get; set; }
-        public ReconciliationStatus Status { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime? ResolvedAt { get; set; }
-        public string Uetr { get; set; } = string.Empty;
-    }
-
-    public enum ReconciliationStatus
-    {
-        PendingConfirmations,
-        Completed,
-        Failed,
-        Cancelled
-    
     // ═══════════════════════════════════════════════════════════════
     // COMPREHENSIVE GLOBAL ORCHESTRATION
     // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
@@ -1049,5 +971,82 @@ namespace Common.Fabric.Services
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
 
-}
+    }
+
+    public class UtxoReconciliationRequest
+    {
+        public string BitcoinTxId { get; set; } = string.Empty;
+        public int OutputIndex { get; set; }
+        public string TargetAccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public int Confirmations { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+    }
+
+    public class UtxoReconciliationResult
+    {
+        public string ReconciliationId { get; set; } = string.Empty;
+        public ReconciliationStatus Status { get; set; }
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public UtxoState UtxoState { get; set; }
+        public AccountState AccountState { get; set; }
+        public double ProcessingTimeMs { get; set; }
+    }
+
+    public class UtxoState
+    {
+        public string TxId { get; set; } = string.Empty;
+        public int OutputIndex { get; set; }
+        public double Amount { get; set; }
+        public bool IsSpent { get; set; }
+        public string SpendingTxId { get; set; } = string.Empty;
+        public int Confirmations { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? SpentAt { get; set; }
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class AccountState
+    {
+        public string AccountId { get; set; } = string.Empty;
+        public double Balance { get; set; }
+        public double PendingCredits { get; set; }
+        public double PendingDebits { get; set; }
+        public DateTime LastUpdated { get; set; }
+        public List<AccountTransaction> TransactionHistory { get; set; } = new();
+    }
+
+    public class AccountTransaction
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty; // CREDIT or DEBIT
+        public double Amount { get; set; }
+        public string Reference { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+        public double BalanceAfter { get; set; }
+    }
+
+    public class PendingReconciliation
+    {
+        public string ReconciliationId { get; set; } = string.Empty;
+        public string BitcoinTxId { get; set; } = string.Empty;
+        public int OutputIndex { get; set; }
+        public string TargetAccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public int CurrentConfirmations { get; set; }
+        public int RequiredConfirmations { get; set; }
+        public ReconciliationStatus Status { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ResolvedAt { get; set; }
+        public string Uetr { get; set; } = string.Empty;
+    }
+
+    public enum ReconciliationStatus
+    {
+        PendingConfirmations,
+        Completed,
+        Failed,
+        Cancelled
+    }
 }

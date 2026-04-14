@@ -90,9 +90,9 @@ ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://api.korenet.cl
 ULL_API_URL = os.getenv("ULL_API_URL", "https://api.korenet.cloud/api/v1/ull")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"

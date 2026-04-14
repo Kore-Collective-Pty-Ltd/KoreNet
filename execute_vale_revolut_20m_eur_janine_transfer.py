@@ -91,7 +91,7 @@ class LICKAuthenticator:
     LICK_VERSIONS = ["universal", "sovereign", "omega", "omniversal", "infinity"]
     
     def __init__(self):
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "").encode('utf-8')
+        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY").encode('utf-8')
         if not self.hmac_key:
             import secrets
             self.hmac_key = secrets.token_bytes(32)

@@ -69,7 +69,7 @@ except ImportError:
 # =============================================================================
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 # Kore Collective Brand Colors
 KORE_BLUE = HexColor('#1E3A8A') if PDF_AVAILABLE else None

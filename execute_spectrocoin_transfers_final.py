@@ -7,6 +7,7 @@ Using the user-provided JWT token with the exact working payload structure from 
 import requests
 import json
 import datetime
+from datetime import timezone
 import os
 import sys
 
@@ -14,7 +15,7 @@ import sys
 def execute_both_transfers():
     """Execute both 5M USDT and 5M USD transfers using the user token"""
 
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -35,13 +36,13 @@ def execute_both_transfers():
             "name": "5M USDT Transfer",
             "amount": 5000000.0,
             "currency": "USDT",
-            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USDT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
         {
             "name": "5M USD Transfer",
             "amount": 5000000.0,
             "currency": "USDT",  # USD converted to USDT via bridge
-            "reference": f"SPECTROCOIN-USD-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "reference": f"SPECTROCOIN-USD-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         },
     ]
 
@@ -97,7 +98,7 @@ def execute_both_transfers():
                     print(f"📊 Status: {result.get('status', 'N/A')}")
 
                     audit_entry = {
-                        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                         "operation": transfer["name"],
                         "amount": transfer["amount"],
                         "currency": transfer["currency"],

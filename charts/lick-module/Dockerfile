@@ -3,6 +3,8 @@ LABEL version="7.7.7"
 WORKDIR /src
 COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "LICK.Module/LICK.Module.csproj"
 COPY . .
 WORKDIR "/src/LICK.Module"

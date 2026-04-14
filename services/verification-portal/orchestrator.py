@@ -10,7 +10,7 @@ import hmac
 import hashlib
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -145,7 +145,7 @@ class KoreNetOrchestrator:
         url = f"{base_url}/{endpoint}"
 
         data["lick_signature"] = self._generate_lick_signature(data)
-        data["timestamp"] = datetime.utcnow().isoformat() + "Z"
+        data["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         try:
             response = self.session.post(url, json=data, timeout=30)
@@ -291,7 +291,7 @@ class KoreNetOrchestrator:
             predictions=data.get("predictions", []),
             recommendations=data.get("recommendations", []),
             risk_score=data.get("risk_score", 0.1),
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         )
 
     def _generate_fallback_insights(
@@ -480,7 +480,7 @@ class KoreNetOrchestrator:
             monitoring_data["overall_health"] = all(
                 result.get("success", False) for result in validation_results.values()
             )
-            monitoring_data["timestamp"] = datetime.utcnow().isoformat() + "Z"
+            monitoring_data["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         except Exception as e:
             errors.append(f"Orchestration error: {str(e)}")
@@ -492,7 +492,7 @@ class KoreNetOrchestrator:
             ai_insights=ai_insights,
             validation_results=validation_results,
             monitoring_data=monitoring_data,
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             errors=errors if errors else None,
         )
 
@@ -510,7 +510,7 @@ class KoreNetOrchestrator:
         return {
             "valid": all(v.get("valid", False) for v in validations.values()),
             "validations": validations,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_lick_signature(self, context: TransactionContext) -> Dict[str, Any]:
@@ -518,7 +518,7 @@ class KoreNetOrchestrator:
         return {
             "valid": True,
             "method": "HMAC-SHA256",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_blockchain_anchor(
@@ -529,7 +529,7 @@ class KoreNetOrchestrator:
             "valid": context.blockchain_anchor is not None,
             "anchor": context.blockchain_anchor,
             "confirmations": 142,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_escrow_contract(self, context: TransactionContext) -> Dict[str, Any]:
@@ -538,7 +538,7 @@ class KoreNetOrchestrator:
             "valid": context.escrow_contract is not None,
             "contract": context.escrow_contract,
             "status": "active",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _validate_compliance(self, context: TransactionContext) -> Dict[str, Any]:
@@ -548,7 +548,7 @@ class KoreNetOrchestrator:
             "aml_check": "passed",
             "kyc_check": "passed",
             "sanctions_check": "passed",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def _calculate_risk_score(self, context: TransactionContext) -> Dict[str, Any]:
@@ -567,7 +567,7 @@ class KoreNetOrchestrator:
             "level": (
                 "low" if risk_score < 0.2 else "medium" if risk_score < 0.5 else "high"
             ),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 
@@ -589,7 +589,7 @@ def orchestrate_portal_transaction(transaction_data: Dict[str, Any]) -> Dict[str
         escrow_contract=transaction_data.get("escrow_contract"),
         bank_msg_id=transaction_data.get("bank_msg_id"),
         swift_ref=transaction_data.get("swift_ref"),
-        timestamp=datetime.utcnow().isoformat() + "Z",
+        timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         metadata=transaction_data.get("metadata", {}),
     )
 

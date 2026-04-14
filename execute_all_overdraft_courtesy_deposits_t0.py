@@ -103,8 +103,8 @@ ULL_API_URL = f"{API_BASE_URL}/api/v1/ull"
 TRANSFER_API_URL = f"{API_BASE_URL}/api/transfer"
 
 # Authentication from environment
-KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+KORENET_PROD_TOKEN = os.getenv("JWT_BEARER")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

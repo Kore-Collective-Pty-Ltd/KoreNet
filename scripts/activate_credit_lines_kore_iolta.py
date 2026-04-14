@@ -13,11 +13,11 @@ import base64
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
@@ -312,7 +312,7 @@ def main():
     print("CREDIT LINE ACTIVATION SYSTEM")
     print("Kore Collective Pty Ltd & IOLTA Account")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Base URL: {API_BASE_URL}")
     
     if not BEARER_TOKEN:

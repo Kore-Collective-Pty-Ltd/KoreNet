@@ -52,7 +52,7 @@ except ImportError:
 
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET", "KoreNet-LICK-Production-HMAC-Key-2024-Secure")
 JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Transfer Details
 TRANSFER_AMOUNT = 100000000.00  # R100M ZAR

@@ -10,12 +10,12 @@ import json
 import requests
 import hmac
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 INVESTEC_ONBOARDING_ENDPOINT = f"{KORENET_API_URL}/api/investec/InvestecOnboarding"
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
@@ -70,7 +70,7 @@ def register_account(full_name):
         "relationshipManagerTitle": "Senior Relationship Manager"
     }
     
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     body_json = json.dumps(payload, separators=(',', ':'))
     path = "/api/investec/InvestecOnboarding"
     signature = generate_lick_signature("POST", path, body_json, timestamp)
@@ -125,7 +125,7 @@ def main():
     print("=" * 80)
     print(f"API Endpoint: {INVESTEC_ONBOARDING_ENDPOINT}")
     print(f"Total Accounts: {len(NEW_ACCOUNTS)}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     
     results = []
@@ -147,7 +147,7 @@ def main():
                     "error": str(e)
                 })
     
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_file = f"/home/ubuntu/repos/KoreNet/investec_16_new_accounts_results_{timestamp}.json"
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2)

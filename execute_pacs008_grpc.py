@@ -7,7 +7,7 @@ import grpc
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import time
 
@@ -89,7 +89,7 @@ execution_record = {
         "address": BENEFICIARY_ADDRESS,
     },
     "sourceVault": SOURCE_VAULT,
-    "timestamp": datetime.utcnow().isoformat() + "Z",
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     "status": "PREPARED_FOR_GRPC",
 }
 

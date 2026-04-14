@@ -6,7 +6,7 @@ Generates official bank-issued certificate on JP Morgan letterhead
 
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -23,14 +23,14 @@ def generate_certificate_hash(vault_id, timestamp):
 
 def generate_compliance_cert_number():
     """Generate compliance certificate number"""
-    date_str = datetime.utcnow().strftime("%Y%m%d")
+    date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"CC-{date_str}-{unique_id}"
 
 def generate_pid_codes():
     """Generate primary and secondary PID codes"""
-    primary = f"PID-JPM-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-    secondary = f"PID-SEC-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    primary = f"PID-JPM-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    secondary = f"PID-SEC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     return primary, secondary
 
 def generate_verification_hash(vault_id, cert_number):
@@ -41,7 +41,7 @@ def generate_verification_hash(vault_id, cert_number):
 def generate_jpmorgan_bank_issued_certificate(vault_data):
     """Generate JP Morgan bank-issued vault certificate"""
     
-    timestamp = datetime.utcnow()
+    timestamp = datetime.now(timezone.utc)
     filename = f"JPMorgan_Cologne_Bank_Issued_Vault_Certificate_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
     
     doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
@@ -276,8 +276,8 @@ def main():
     print("=" * 80)
     
     vault_data = {
-        'vaultId': f"JPMORGAN-COLOGNE-VAULT-{datetime.utcnow().strftime('%Y%m%d')}",
-        'localBankId': f"JPM-COLOGNE-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+        'vaultId': f"JPMORGAN-COLOGNE-VAULT-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+        'localBankId': f"JPM-COLOGNE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
         'accountNumber': "DE89370400440532013000",  # German IBAN format
         'callableAmount': 100000000000.00,  # 100B USD
         'reserveAmount': 10000000000.00,    # 10B USD

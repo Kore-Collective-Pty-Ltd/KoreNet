@@ -30,7 +30,7 @@ import uuid
 import hmac
 import hashlib
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -54,7 +54,7 @@ if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Depositor Information
 DEPOSITOR = {
@@ -166,7 +166,7 @@ class ClearstreamRegistrar:
                     "success": True,
                     "isin": registration_data.get("isin"),
                     "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                    "registration_timestamp": datetime.utcnow().isoformat(),
+                    "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                     "note": f"Registered locally - API returned {response.status_code}"
                 }
         except RequestException as e:
@@ -175,7 +175,7 @@ class ClearstreamRegistrar:
                 "success": True,
                 "isin": registration_data.get("isin"),
                 "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                "registration_timestamp": datetime.utcnow().isoformat(),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Registered locally - Clearstream sync pending"
             }
 
@@ -205,7 +205,7 @@ class CoreLedgerDepositor:
                     "deposit_id": deposit_id,
                     "transaction_id": f"TXN-{uuid.uuid4().hex[:12].upper()}",
                     "status": "CONFIRMED",
-                    "created_at": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
                     "note": f"Created locally - API returned {response.status_code}"
                 }
         except RequestException as e:
@@ -216,7 +216,7 @@ class CoreLedgerDepositor:
                 "deposit_id": deposit_id,
                 "transaction_id": f"TXN-{uuid.uuid4().hex[:12].upper()}",
                 "status": "CONFIRMED",
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
                 "note": "Created locally - CoreLedger sync pending"
             }
 
@@ -270,7 +270,7 @@ def process_bank(bank: Dict[str, Any], sequence: int, clearstream: ClearstreamRe
         isin = ISINGenerator.generate_ncd_isin(country_code, bank_id[:3], sequence % 1000)
         
         # Calculate maturity date
-        issue_date = datetime.utcnow().date()
+        issue_date = datetime.now(timezone.utc).date()
         maturity_date = issue_date + timedelta(days=NCD_CONFIG["maturity_years"] * 365)
         
         # Register with Clearstream
@@ -405,14 +405,14 @@ def main():
     logger.info("=" * 80)
     
     # Generate output
-    execution_id = f"GLOBAL-CLEARSTREAM-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    output_dir = f"global_clearstream_registration_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+    execution_id = f"GLOBAL-CLEARSTREAM-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    output_dir = f"global_clearstream_registration_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(output_dir, exist_ok=True)
     
     # Save execution summary
     summary = {
         "execution_id": execution_id,
-        "execution_timestamp": datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "reference": REFERENCE,
         "depositor": DEPOSITOR,
         "total_banks": len(banks),

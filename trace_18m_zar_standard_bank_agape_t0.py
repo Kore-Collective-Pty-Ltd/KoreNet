@@ -25,7 +25,7 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 TIMEOUT = 30
 # Set KORENET_SKIP_TLS_VERIFY=1 when the api.korenet.cloud SSL cert is not in
 # the local CA bundle (e.g. CI runners, sandboxed environments).
-TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY", "")
+TLS_VERIFY = not os.environ.get("KORENET_SKIP_TLS_VERIFY")
 
 # Transaction identifiers from the production execution (2026-04-12 08:06 UTC)
 TXN = {
@@ -65,7 +65,7 @@ logger = logging.getLogger("payment-tracer")
 
 # ── Auth helpers ───────────────────────────────────────────────────────────
 def get_jwt_token():
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise RuntimeError("JWT_SECRET environment variable not set")
     return pyjwt.encode(
@@ -83,7 +83,7 @@ def get_jwt_token():
 
 
 def get_lick_headers(payload_dict):
-    hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+    hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not hmac_key:
         raise RuntimeError("KORE_LICK_HMAC_KEY environment variable not set")
     hmac_key = hmac_key.encode()

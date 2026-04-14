@@ -41,10 +41,10 @@ logger = logging.getLogger(__name__)
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 WISE_API_BASE = "https://api.transferwise.com"
 
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER", ""))
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
+JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER"))
 
 PAYMENT_CONFIG = {
     "amount": 10000000.00,
@@ -176,7 +176,7 @@ class ValeWise10MEURPaymentWorkflow:
         timestamp_ms = str(int(time.time() * 1000))
         
         return {
-            "Authorization": f"Bearer {jwt_token}" if jwt_token else f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+            "Authorization": f"Bearer {jwt_token}" if jwt_token else f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp_ms,
             "x-lick-sig": signature,

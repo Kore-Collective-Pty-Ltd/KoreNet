@@ -61,7 +61,7 @@ class NCDCoreLedgerSync:
         self.lick_signature = self._generate_lick_signature()
 
     def _get_hmac_key(self):
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
         if key:
             try:
                 return bytes.fromhex(key)

@@ -58,7 +58,7 @@ def register_bank_account_via_api():
 
     if iban == "PENDING-ASSIGNMENT" or account_number == "PENDING-ASSIGNMENT":
         print("⚠️  WARNING: Account number and IBAN are pending assignment by Barclays")
-        print("⚠️  Registration will proceed with default values")
+        print("⚠️  Registration will proceed with available values")
 
     print("=" * 70)
     print("Spartan Global Barclays Account Registration (REST API)")

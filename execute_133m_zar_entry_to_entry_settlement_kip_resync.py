@@ -233,8 +233,8 @@ class Marjorie133MEntryToEntryWorkflow:
 
         # PRODUCTION: PRODUCTION ERROR must not be used in production
         _is_production = (
-            os.getenv("ENVIRONMENT", "").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            os.getenv("ENVIRONMENT").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         )
         if _is_production:
             raise RuntimeError(
@@ -297,8 +297,8 @@ class Marjorie133MEntryToEntryWorkflow:
             else:
                 # PRODUCTION: PRODUCTION ERROR must not be used in production
                 _is_production = (
-                    os.getenv("ENVIRONMENT", "").lower() == "production"
-                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                    os.getenv("ENVIRONMENT").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
                 )
                 if _is_production:
                     raise RuntimeError(
@@ -393,8 +393,8 @@ class Marjorie133MEntryToEntryWorkflow:
             else:
                 # PRODUCTION: PRODUCTION ERROR must not be used in production
                 _is_production = (
-                    os.getenv("ENVIRONMENT", "").lower() == "production"
-                    or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+                    os.getenv("ENVIRONMENT").lower() == "production"
+                    or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
                 )
                 if _is_production:
                     raise RuntimeError(

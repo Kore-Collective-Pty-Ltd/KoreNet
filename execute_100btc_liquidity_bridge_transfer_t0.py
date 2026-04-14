@@ -9,6 +9,7 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 import time
 import sys
@@ -35,8 +36,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "liquidity-bridge-bitcoin-transfer-t0",
         "role": "superadmin",
         "permissions": [
@@ -223,7 +224,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["bryan-maiden", "general-benjii"],
-        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
         "settlement_mode": "T+0",

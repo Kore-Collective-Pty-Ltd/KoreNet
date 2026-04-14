@@ -440,7 +440,7 @@ class GlobalVaultSyncAllBanksDLT:
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
         if not self.lick_secret:
-            self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+            self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
         if not self.jwt_token:
             self.jwt_token = self._generate_jwt(os.getenv("JWT_SECRET", "korenet-production-jwt-secret-2024"))
         return True

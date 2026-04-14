@@ -30,7 +30,7 @@ API_BASE_URL = "https://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
 if not LICK_HMAC_SECRET:

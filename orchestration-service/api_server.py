@@ -9,7 +9,7 @@ import logging
 import os
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import uvicorn
@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 app = FastAPI(
     title="KoreNet Universal Orchestration API",
@@ -121,7 +121,7 @@ def _compute_lick_signature(data: str) -> str:
 
 def _record_audit(transaction_id: str, action: str, details: Dict[str, Any]) -> None:
     """Append an audit record for the given transaction."""
-    ts = datetime.utcnow().isoformat()
+    ts = datetime.now(timezone.utc).isoformat()
     record = {
         "audit_id": uuid.uuid4().hex,
         "transaction_id": transaction_id,
@@ -143,7 +143,7 @@ def _update_status(
     """Update orchestration status in the state store."""
     entry = _orchestration_store.get(orchestration_id, {})
     entry["status"] = status
-    entry["updated_at"] = datetime.utcnow().isoformat()
+    entry["updated_at"] = datetime.now(timezone.utc).isoformat()
     if phase:
         entry.setdefault("phases_completed", []).append(phase)
         entry["current_phase"] = phase
@@ -163,7 +163,7 @@ def _update_status(
 async def health_check():
     """Health check endpoint"""
     return HealthResponse(
-        status="healthy", timestamp=datetime.utcnow().isoformat(), version="7.7.7"
+        status="healthy", timestamp=datetime.now(timezone.utc).isoformat(), version="7.7.7"
     )
 
 
@@ -181,7 +181,7 @@ async def orchestrate_transfer(request: TransferRequest) -> Dict[str, Any]:
             amount=request.amount,
             currency=request.currency,
             status=request.status,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
             metadata=request.metadata,
         )
 
@@ -189,8 +189,8 @@ async def orchestrate_transfer(request: TransferRequest) -> Dict[str, Any]:
             "orchestration_id": orchestration_id,
             "transaction_id": request.transaction_id,
             "status": "IN_PROGRESS",
-            "created_at": datetime.utcnow().isoformat(),
-            "updated_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
             "phases_completed": [],
             "current_phase": "routing",
         }
@@ -261,7 +261,7 @@ async def orchestrate_batch(request: BatchTransferRequest) -> Dict[str, Any]:
                     amount=transfer.amount,
                     currency=transfer.currency,
                     status=transfer.status,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                     metadata={
                         **transfer.metadata,
                         "batch_id": batch_id,
@@ -275,8 +275,8 @@ async def orchestrate_batch(request: BatchTransferRequest) -> Dict[str, Any]:
                     "batch_id": batch_id,
                     "cycle": cycle,
                     "status": "IN_PROGRESS",
-                    "created_at": datetime.utcnow().isoformat(),
-                    "updated_at": datetime.utcnow().isoformat(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
                     "phases_completed": [],
                     "current_phase": "routing",
                 }
@@ -338,7 +338,7 @@ async def orchestrate_batch(request: BatchTransferRequest) -> Dict[str, Any]:
         "success_count": success_count,
         "failed_count": failed_count,
         "results": results,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -374,7 +374,7 @@ async def cancel_orchestration(
         "orchestration_id": orchestration_id,
         "status": "CANCELLED",
         "reason": request.reason,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -423,7 +423,7 @@ async def retry_orchestration(
                 amount=orig_result.get("amount", 0.0),
                 currency=orig_result.get("currency", "USD"),
                 status="RETRY",
-                timestamp=datetime.utcnow(),
+                timestamp=datetime.now(timezone.utc),
                 metadata={
                     "retry_attempt": attempt,
                     "original_orchestration_id": orchestration_id,
@@ -436,8 +436,8 @@ async def retry_orchestration(
                 "status": "IN_PROGRESS",
                 "retry_of": orchestration_id,
                 "attempt": attempt,
-                "created_at": datetime.utcnow().isoformat(),
-                "updated_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
                 "phases_completed": [],
                 "current_phase": "routing",
             }
@@ -458,7 +458,7 @@ async def retry_orchestration(
                 "status": "COMPLETED",
                 "attempt": attempt,
                 "result": result,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
         except Exception as e:
@@ -491,7 +491,7 @@ async def retry_orchestration(
         "status": "FAILED",
         "attempts_made": request.max_retries,
         "last_error": last_error,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -519,7 +519,7 @@ async def orchestration_history(
         "limit": limit,
         "offset": offset,
         "entries": page,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -564,7 +564,7 @@ async def validate_orchestration(request: ValidateRequest) -> Dict[str, Any]:
         "modules_available": len(
             [m for m in orchestrator.modules.values() if m.enabled]
         ),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -631,7 +631,7 @@ async def module_health(module_name: str) -> Dict[str, Any]:
         "health_status": health_status,
         "latency_ms": latency_ms,
         "error": error_detail,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -659,7 +659,7 @@ async def get_status(transaction_id: str) -> Dict[str, Any]:
                             "transaction_id": transaction_id,
                             "source": "remote",
                             "orchestrations": [data] if data else [],
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
         except Exception as e:
             logger.warning("Remote status lookup failed for %s: %s", transaction_id, e)
@@ -669,7 +669,7 @@ async def get_status(transaction_id: str) -> Dict[str, Any]:
             "source": "local",
             "orchestrations": [],
             "message": "No orchestration records found for this transaction",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     matching.sort(key=lambda e: e.get("created_at", ""), reverse=True)
@@ -681,7 +681,7 @@ async def get_status(transaction_id: str) -> Dict[str, Any]:
         "latest_status": matching[0].get("status"),
         "latest_phase": matching[0].get("current_phase"),
         "phases_completed": matching[0].get("phases_completed", []),
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -689,7 +689,7 @@ async def get_status(transaction_id: str) -> Dict[str, Any]:
 async def receive_module_event(event: ModuleEventPayload) -> Dict[str, Any]:
     """Receive and process webhook events from integrated modules."""
     event_id = uuid.uuid4().hex
-    event_timestamp = event.timestamp or datetime.utcnow().isoformat()
+    event_timestamp = event.timestamp or datetime.now(timezone.utc).isoformat()
 
     logger.info(
         "Module event received: module=%s type=%s txn=%s",
@@ -805,7 +805,7 @@ async def reconciliation_status(
         "reconciled_count": reconciled_count,
         "total_enabled": total_enabled,
         "transaction_id": transaction_id,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -830,7 +830,7 @@ async def audit_trail(transaction_id: str) -> Dict[str, Any]:
                             "source": "remote",
                             "records": data.get("records", []),
                             "total": data.get("total", 0),
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
         except Exception as e:
             logger.warning("Remote audit lookup failed for %s: %s", transaction_id, e)
@@ -852,7 +852,7 @@ async def audit_trail(transaction_id: str) -> Dict[str, Any]:
         "records": records,
         "total": len(records),
         "integrity_status": "ALL_VERIFIED" if all_verified else "INTEGRITY_BREACH",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -952,7 +952,7 @@ async def ai_chat(request: AIChatRequest) -> AIChatResponse:
         message=response_message,
         action=action,
         persona=persona["name"],
-        timestamp=datetime.utcnow().isoformat(),
+        timestamp=datetime.now(timezone.utc).isoformat(),
     )
 
 

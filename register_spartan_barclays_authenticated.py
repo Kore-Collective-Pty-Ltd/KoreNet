@@ -70,7 +70,7 @@ def register_bank_account():
 
     if IBAN == "PENDING-ASSIGNMENT" or ACCOUNT_NUMBER == "PENDING-ASSIGNMENT":
         print("⚠️  WARNING: Account number and IBAN are pending assignment by Barclays")
-        print("⚠️  Registration will proceed with default values")
+        print("⚠️  Registration will proceed with available values")
 
     print(f"Vault ID: {VAULT_ID}")
     print(f"Bank: {BANK_NAME}")

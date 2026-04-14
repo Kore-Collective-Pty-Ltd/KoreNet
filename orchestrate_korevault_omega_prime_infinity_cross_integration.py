@@ -122,9 +122,9 @@ ADMIN_URL = os.getenv("ADMIN_URL", "https://admin.korenet.cloud")
 GLOBALMESH_URL = os.getenv("GLOBALMESH_URL", "https://globalmesh.korenet.cloud")
 
 # Authentication
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 # Execution Configuration
 SEQUENTIAL_RUNS = 2

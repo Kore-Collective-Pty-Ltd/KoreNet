@@ -178,7 +178,7 @@ class ComplianceRule:
     rule_logic: str  # Python expression or SQL query
     severity: ViolationSeverity
     enabled: bool = True
-    effective_date: datetime = field(default_factory=datetime.utcnow)
+    effective_date: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     expiry_date: Optional[datetime] = None
     parameters: Dict[str, Any] = field(default_factory=dict)
     remediation_guidance: str = ""
@@ -308,8 +308,12 @@ class RegulatoryComplianceEngine:
                 Column("parameters", JSON),
                 Column("remediation_guidance", Text),
                 Column("regulatory_reference", String),
-                Column("created_at", DateTime, default=datetime.utcnow),
-                Column("updated_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
+                Column(
+                    "updated_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Compliance violations table
@@ -365,7 +369,9 @@ class RegulatoryComplianceEngine:
                 Column("priority", String),
                 Column("source", String),
                 Column("published_at", DateTime),
-                Column("processed_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "processed_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             self.metadata.create_all(self.engine)
@@ -814,7 +820,7 @@ class RegulatoryComplianceEngine:
                 # Check access control implementation
                 access_control = entity_data.get("access_control_implemented", False)
                 if not access_control:
-                    return True, "Access control requires production IAM configuration"
+                    return True, "Proper access control not implemented"
 
             return False, ""
 
@@ -871,23 +877,75 @@ class RegulatoryComplianceEngine:
     async def _evaluate_generic_rule(
         self, entity_data: Dict[str, Any], rule: ComplianceRule
     ) -> Tuple[bool, str]:
-        """Evaluate generic compliance rule."""
-        try:
-            # Execute rule logic as Python expression
-            # This is a simplified implementation - in production, use a secure sandboxed environment
-            rule_context = {
-                "entity_data": entity_data,
-                "parameters": rule.parameters,
-                "datetime": datetime,
-                "timedelta": timedelta,
-            }
+        """Evaluate generic compliance rule using safe field-based checks.
 
-            try:
-                result = eval(rule.rule_logic, {"__builtins__": {}}, rule_context)
-                if result:
-                    return True, f"Rule violation: {rule.description}"
-            except Exception as e:
-                logger.error(f"Error executing rule logic for {rule.rule_id}: {str(e)}")
+        Rules are evaluated by comparing entity_data fields against
+        rule parameters using a declarative approach. No arbitrary code
+        execution is permitted.
+        """
+        try:
+            # Safe declarative rule evaluation — no eval() / exec()
+            # Rule parameters define: field, operator, threshold
+            field = rule.parameters.get("field")
+            operator = rule.parameters.get("operator")
+            threshold = rule.parameters.get("threshold")
+
+            if not field or not operator:
+                logger.warning(
+                    f"Rule {rule.rule_id} missing 'field' or 'operator' in parameters, skipping"
+                )
+                return False, ""
+
+            value = entity_data.get(field)
+            if value is None:
+                return False, ""
+
+            violation = False
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                threshold, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a numeric 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                value, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} operator '{operator}' requires a numeric value, "
+                    f"got {type(value).__name__} for field '{field}', skipping"
+                )
+                return False, ""
+            elif operator == "gt":
+                violation = value > threshold
+            elif operator == "lt":
+                violation = value < threshold
+            elif operator == "gte":
+                violation = value >= threshold
+            elif operator == "lte":
+                violation = value <= threshold
+            elif operator in ("eq", "neq") and threshold is None:
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+            elif operator == "eq":
+                violation = value == threshold
+            elif operator == "neq":
+                violation = value != threshold
+            elif operator == "is_false":
+                violation = not value
+            elif operator == "is_true":
+                violation = bool(value)
+            else:
+                logger.warning(
+                    f"Rule {rule.rule_id} has unsupported operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if violation:
+                return True, f"Rule violation: {rule.description}"
 
             return False, ""
 
@@ -1350,7 +1408,7 @@ async def main():
         config = {
             "database_url": "postgresql://localhost/korenet_compliance",
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "worldcheck_api_key": "test-key",
+            "worldcheck_api_key": os.getenv("WORLDCHECK_API_KEY", ""),
             "ofac_api_endpoint": "https://api.ofac.gov",
             "fed_api_key": "test-fed-key",
             "ecb_api_key": "test-ecb-key",

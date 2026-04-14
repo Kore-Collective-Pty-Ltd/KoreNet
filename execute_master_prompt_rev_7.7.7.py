@@ -26,8 +26,8 @@ from requests.exceptions import RequestException
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_SECRET = os.getenv("LICK_SECRET_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET_KEY", "")
+LICK_SECRET = os.getenv("LICK_SECRET_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET_KEY")
 
 # REV 7.7.7 Constants
 CURRENT_REVISION = "7.7.7"

@@ -9,6 +9,7 @@ import sys
 import json
 import jwt
 import datetime
+from datetime import timezone
 import requests
 import logging
 import uuid
@@ -52,8 +53,8 @@ class LukeLyForcedSettlementExecutor:
             "sub": "korenet-forced-settlement-system",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+            "iat": datetime.datetime.now(timezone.utc),
             "scope": "vault:release vault:sync vault:pairing transfer:execute settlement:force mt199:nudge",
             "role": "system-executor",
             "permissions": [
