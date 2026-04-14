@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using KoreNet.API.Data;
 
 namespace KoreNet.API.Services
 {
@@ -380,6 +382,12 @@ namespace KoreNet.API.Services
                 });
             }
 
+            // Persist overdraft to BicDirectoryEntity in PostgreSQL
+            if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
+            {
+                await PersistOverdraftToDatabaseAsync(request.SwiftCode, request.CreditLineAmount, allocationId, request.AccountNumber);
+            }
+
             await AuditLogAsync("CreditAllocationCompleted", new
             {
                 allocationId,
@@ -392,12 +400,13 @@ namespace KoreNet.API.Services
                 poolName = pool.PoolName,
                 poolAvailableCapacity = result.PoolAvailableCapacity,
                 poolUtilizationRate = result.PoolUtilizationRate,
-                status = "ALLOCATED"
+                status = "ALLOCATED",
+                overdraftPersisted = request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode)
             });
 
             _logger.LogInformation(
-                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%",
-                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate);
+                "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%, OverdraftPersisted: {Persisted}",
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, request.EnableOverdraft);
 
             return result;
         }
@@ -449,6 +458,40 @@ namespace KoreNet.API.Services
             }
 
             return released;
+        }
+
+        private async Task PersistOverdraftToDatabaseAsync(string swiftCode, decimal overdraftAmount, string allocationId, string accountNumber)
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+
+                var entity = await dbContext.BicDirectory
+                    .FirstOrDefaultAsync(b => b.SwiftBic == swiftCode);
+
+                if (entity != null)
+                {
+                    entity.OverdraftLimit = overdraftAmount;
+                    await dbContext.SaveChangesAsync();
+
+                    _logger.LogInformation(
+                        "Overdraft limit persisted to BicDirectory for SWIFT {SwiftCode}: {Amount}, AllocationId: {AllocationId}, Account: {AccountNumber}",
+                        swiftCode, overdraftAmount, allocationId, accountNumber);
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "BicDirectory entry not found for SWIFT {SwiftCode} — overdraft not persisted to database. AllocationId: {AllocationId}",
+                        swiftCode, allocationId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Failed to persist overdraft to BicDirectory for SWIFT {SwiftCode}, AllocationId: {AllocationId}",
+                    swiftCode, allocationId);
+            }
         }
 
         private async Task AuditLogAsync(string action, object data)
