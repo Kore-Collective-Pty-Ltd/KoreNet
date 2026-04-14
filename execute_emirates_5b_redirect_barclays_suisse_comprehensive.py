@@ -99,7 +99,9 @@ class Emirates5BBarclaysSuisseRedirect:
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_LICK_SIGNATURE"
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
@@ -109,7 +111,9 @@ class Emirates5BBarclaysSuisseRedirect:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_LICK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def setup_pdf_styles(self):
         """Setup PDF styles"""

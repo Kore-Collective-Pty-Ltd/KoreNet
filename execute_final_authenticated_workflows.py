@@ -73,7 +73,7 @@ def get_lick_secret():
     except:
         pass
     raise RuntimeError(
-        "[PRODUCTION ENFORCEMENT] Azure Key Vault KORE-LICK-HMAC-KEY is required. No hardcoded keys allowed."
+        "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY must be set via environment variable or Azure Key Vault."
     )
 
 

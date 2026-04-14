@@ -25,18 +25,18 @@ from decimal import Decimal
 
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        HRFlowable,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        HRFlowable,
     )
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -54,8 +54,8 @@ OUTPUT_DIR = REPO_ROOT / "kyc_reference_pack_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Key Vault secret name for LICK HMAC key (resolved at runtime in prod).
-# For local generation the env var KORE_LICK_HMAC_KEY or a placeholder is used.
-LICK_HMAC_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "KORE-LICK-HMAC-MISSING")
+# KORE_LICK_HMAC_KEY must be set via environment variable.
+LICK_HMAC_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "")
 
 # =============================================================================
 # ISSUING ENTITY

@@ -34,55 +34,53 @@ Includes:
 Branded as Standard Chartered (sender/source bank).
 """
 
-import hashlib
-import hmac
-import json
 import os
 import sys
+import hashlib
+import hmac
 import uuid
-from datetime import datetime, timedelta, timezone
+import json
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 try:
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import cm, inch, mm
-    from reportlab.pdfgen import canvas
+    from reportlab.lib.units import inch, cm, mm
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
-        Image,
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
+        Image,
     )
-    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.pdfgen import canvas
     from reportlab.platypus.frames import Frame
+    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 except ImportError:
-    import subprocess
-
     print("Installing reportlab...")
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "reportlab"])
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    os.system(f"{sys.executable} -m pip install reportlab")
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-    from reportlab.lib.units import cm, inch, mm
-    from reportlab.pdfgen import canvas
+    from reportlab.lib.units import inch, cm, mm
+    from reportlab.lib import colors
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.platypus import (
-        Image,
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
+        Image,
     )
-    from reportlab.platypus.doctemplate import BaseDocTemplate, PageTemplate
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.pdfgen import canvas
     from reportlab.platypus.frames import Frame
+    from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate
 
 try:
     from reportlab.graphics.barcode import code128
@@ -128,12 +126,12 @@ def gen_trn():
 
 def lick_sig(variant, payload, key=None):
     if key is None:
-        _k = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
-        if not _k:
+        raw = os.getenv("KORE_LICK_HMAC_KEY")
+        if not raw:
             raise RuntimeError(
-                "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
             )
-        key = _k.encode("utf-8")
+        key = raw.encode()
     msg = f"{variant}:{payload}:{TIMESTAMP_ISO}".encode()
     return hmac.new(key, msg, hashlib.sha256).hexdigest()
 
