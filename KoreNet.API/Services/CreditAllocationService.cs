@@ -383,9 +383,10 @@ namespace KoreNet.API.Services
             }
 
             // Persist overdraft to BicDirectoryEntity in PostgreSQL
+            var overdraftPersisted = false;
             if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
             {
-                await PersistOverdraftToDatabaseAsync(request.SwiftCode, request.CreditLineAmount, allocationId, request.AccountNumber);
+                overdraftPersisted = await PersistOverdraftToDatabaseAsync(request.SwiftCode, request.CreditLineAmount, allocationId, request.AccountNumber, ct);
             }
 
             await AuditLogAsync("CreditAllocationCompleted", new
@@ -401,12 +402,12 @@ namespace KoreNet.API.Services
                 poolAvailableCapacity = result.PoolAvailableCapacity,
                 poolUtilizationRate = result.PoolUtilizationRate,
                 status = "ALLOCATED",
-                overdraftPersisted = request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode)
+                overdraftPersisted
             });
 
             _logger.LogInformation(
                 "Credit allocation {AllocationId} completed. Account: {AccountNumber}, Amount: {Amount} {Currency}, Pool: {PoolName}, Pool Utilization: {Utilization:F2}%, OverdraftPersisted: {Persisted}",
-                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, request.EnableOverdraft);
+                allocationId, request.AccountNumber, request.CreditLineAmount, request.Currency, pool.PoolName, result.PoolUtilizationRate, overdraftPersisted);
 
             return result;
         }
@@ -448,6 +449,17 @@ namespace KoreNet.API.Services
             if (released)
             {
                 allocation.Status = "REVOKED";
+
+                // Reset overdraft in BicDirectoryEntity if it was persisted during allocation
+                if (allocation.OverdraftEnabled
+                    && allocation.Metadata != null
+                    && allocation.Metadata.TryGetValue("swiftCode", out var swiftCodeObj)
+                    && swiftCodeObj is string swiftCode
+                    && !string.IsNullOrEmpty(swiftCode))
+                {
+                    await PersistOverdraftToDatabaseAsync(swiftCode, 0m, allocationId, allocation.AccountNumber, ct);
+                }
+
                 await AuditLogAsync("CreditAllocationRevoked", new
                 {
                     allocationId,
@@ -460,7 +472,7 @@ namespace KoreNet.API.Services
             return released;
         }
 
-        private async Task PersistOverdraftToDatabaseAsync(string swiftCode, decimal overdraftAmount, string allocationId, string accountNumber)
+        private async Task<bool> PersistOverdraftToDatabaseAsync(string swiftCode, decimal overdraftAmount, string allocationId, string accountNumber, CancellationToken ct = default)
         {
             try
             {
@@ -468,22 +480,24 @@ namespace KoreNet.API.Services
                 var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
 
                 var entity = await dbContext.BicDirectory
-                    .FirstOrDefaultAsync(b => b.SwiftBic == swiftCode);
+                    .FirstOrDefaultAsync(b => b.SwiftBic == swiftCode, ct);
 
                 if (entity != null)
                 {
                     entity.OverdraftLimit = overdraftAmount;
-                    await dbContext.SaveChangesAsync();
+                    await dbContext.SaveChangesAsync(ct);
 
                     _logger.LogInformation(
                         "Overdraft limit persisted to BicDirectory for SWIFT {SwiftCode}: {Amount}, AllocationId: {AllocationId}, Account: {AccountNumber}",
                         swiftCode, overdraftAmount, allocationId, accountNumber);
+                    return true;
                 }
                 else
                 {
                     _logger.LogWarning(
                         "BicDirectory entry not found for SWIFT {SwiftCode} — overdraft not persisted to database. AllocationId: {AllocationId}",
                         swiftCode, allocationId);
+                    return false;
                 }
             }
             catch (Exception ex)
@@ -491,6 +505,7 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex,
                     "Failed to persist overdraft to BicDirectory for SWIFT {SwiftCode}, AllocationId: {AllocationId}",
                     swiftCode, allocationId);
+                return false;
             }
         }
 
