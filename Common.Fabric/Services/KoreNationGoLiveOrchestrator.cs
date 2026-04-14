@@ -236,8 +236,6 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         _phaseResults[phaseNumber] = result;
         _logger.LogInformation("[KoreNationGoLive] ✓ PHASE {PhaseNumber:00} {PhaseName} ONLINE — services={Activated}/{Total} ({Ms}ms)",
             phaseNumber, phaseName, activated, services.Length, sw.ElapsedMilliseconds);
-    }
-
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -877,4 +875,5 @@ public class KoreNationGoLiveOrchestrator : IKoreNationGoLiveOrchestrator
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
             completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
     }
-#endregion
+
+}

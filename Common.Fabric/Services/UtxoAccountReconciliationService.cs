@@ -1049,5 +1049,4 @@ namespace Common.Fabric.Services
         Failed,
         Cancelled
     }
-
 }
