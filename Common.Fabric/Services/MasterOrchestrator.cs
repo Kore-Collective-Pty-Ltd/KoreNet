@@ -105,6 +105,8 @@ public class MasterOrchestrator : IMasterOrchestrator
         var result = new MasterPhaseResult(phaseName, orchestratorNames, failed == 0, succeeded, failed, actor, phaseId, DateTime.UtcNow);
         _phaseHistory[phaseId] = result;
         _logger.LogInformation("[MasterOrchestrator] PHASE {PhaseName} {Status} — {Succeeded}/{Total}", phaseName, failed == 0 ? "COMPLETE" : "PARTIAL", succeeded, orchestratorNames.Length);
+    }
+
         // ═══════════════════════════════════════════════════════════════
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
@@ -572,7 +574,4 @@ public class MasterOrchestrator : IMasterOrchestrator
     }
 
 }
-
-}
-
 #endregion
