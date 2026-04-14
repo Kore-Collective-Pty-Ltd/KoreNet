@@ -235,9 +235,11 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
 
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
-    public ApexSovereignOrchestrator(ILogger<ApexSovereignOrchestrator> logger, IHttpClientFactory? httpClientFactory = null,
+    public ApexSovereignOrchestrator(
+        ILogger<ApexSovereignOrchestrator> logger,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IHttpClientFactory? httpClientFactory = null)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
@@ -740,7 +742,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)

@@ -168,10 +168,10 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
     private readonly IAuditTrail _auditTrail;
     public OmegaCelestialOrchestrator(
         ILogger<OmegaCelestialOrchestrator> logger,
-        IConfiguration? configuration = null,
-        IHttpClientFactory? httpClientFactory = null,
         ILickSigner lickSigner,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        IConfiguration? configuration = null,
+        IHttpClientFactory? httpClientFactory = null)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
@@ -538,7 +538,7 @@ public class OmegaCelestialOrchestrator : IOmegaCelestialOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)

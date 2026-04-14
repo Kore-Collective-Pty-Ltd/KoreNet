@@ -67,8 +67,8 @@ public class MasterOrchestrator : IMasterOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("MasterOrchestrator");
         _httpClientFactory = httpClientFactory;
+        _httpClient = _httpClientFactory.CreateClient("MasterOrchestrator");
         _logger = logger;
         _logger.LogInformation("[MasterOrchestrator] v{Version} initialized — {PhaseCount} standard phases, {Signatories} signatories",
             VERSION, StandardPhases.Length, FourSignatories.Length);
@@ -109,7 +109,7 @@ public class MasterOrchestrator : IMasterOrchestrator
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
         // ═══════════════════════════════════════════════════════════════
-        var _orchEntityId = $"{orchId ?? Guid.NewGuid().ToString("N")[..16]}-ENTITY";
+        var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
             // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
