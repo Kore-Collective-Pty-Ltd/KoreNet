@@ -46,7 +46,7 @@ jobs:
         - language: actions
           build-mode: none
         - language: csharp
-          build-mode: none
+          build-mode: manual
         - language: go
           build-mode: autobuild
         - language: java-kotlin
