@@ -52,7 +52,7 @@ Integrated Systems:
 - Blockchain/KoreChain
 
 NO SIMULATION - PRODUCTION MODE ONLY
-Version: 77.7.7 Omega-Omega-Prime-Infinity+++
+Version: 7.7.7 Omega-Omega-Prime-Infinity+++
 
 Author: Devin AI
 Date: 2025-12-29
@@ -93,7 +93,7 @@ logger = logging.getLogger(__name__)
 # CONFIGURATION - OMEGA-OMEGA-PRIME-INFINITY+++
 # =============================================================================
 
-VERSION = "77.7.7"
+VERSION = "7.7.7"
 EDITION = "Omega-Omega-Prime-Infinity+++"
 TIER = "Celestial Sovereign Quantum Primeval Grandmaster World Expert Military Ultra Prime Infinity+++ IMAX Totality"
 
@@ -122,9 +122,9 @@ ADMIN_URL = os.getenv("ADMIN_URL", "https://admin.korenet.cloud")
 GLOBALMESH_URL = os.getenv("GLOBALMESH_URL", "https://globalmesh.korenet.cloud")
 
 # Authentication
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
+JWT_SECRET = os.getenv('JWT_SECRET')
+KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN')
 
 # Execution Configuration
 SEQUENTIAL_RUNS = 2
@@ -156,7 +156,7 @@ class KoreNetModule:
     grpc_port: int = 50051
     http_port: int = 8080
     enabled: bool = True
-    version: str = "77.7.7"
+    version: str = "7.7.7"
     features: List[str] = field(default_factory=list)
 
 # Complete list of all KoreNet modules for cross-integration

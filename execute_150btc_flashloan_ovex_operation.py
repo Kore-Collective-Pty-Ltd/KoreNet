@@ -8,7 +8,7 @@ import os
 import json
 import asyncio
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 KORENET_API_BASE = "https://api.korenet.cloud"
@@ -24,7 +24,7 @@ OVEX_SECRET = os.getenv("OVEX_SECRET")
 class FlashLoanOVEXOperation:
     def __init__(self):
         self.operation_id = (
-            f"FLASHLOAN_OVEX_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}"
+            f"FLASHLOAN_OVEX_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
         )
         self.headers = {
             "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
@@ -280,7 +280,7 @@ class FlashLoanOVEXOperation:
 
         report = {
             "operation_id": self.operation_id,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "operation_type": "FLASH_LOAN_OVEX_DISSOLUTION",
             "blockchain_mode": "PRODUCTION",
             "summary": {
@@ -325,7 +325,7 @@ class FlashLoanOVEXOperation:
 
         failure_log = {
             "operation_id": self.operation_id,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "status": "FAILED",
             "error": error_message,
             "cleanup_initiated": True,

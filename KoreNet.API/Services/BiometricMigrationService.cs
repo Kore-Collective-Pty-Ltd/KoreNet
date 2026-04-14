@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
@@ -87,12 +87,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Biometric verification failed for user {UserId}", userId);
-                return new BiometricVerificationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message,
-                    VerificationId = verificationId
-                };
+                throw;
             }
         }
 
@@ -123,11 +118,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create DNA identity proof for user {UserId}", userId);
-                return new DnaIdentityResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

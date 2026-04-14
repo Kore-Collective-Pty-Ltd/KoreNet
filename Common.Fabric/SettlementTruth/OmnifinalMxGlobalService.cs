@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -381,10 +381,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Omnifinal MX failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -433,10 +430,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PACS.008 generation failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -636,10 +630,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Settlement execution failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 
@@ -719,10 +710,7 @@ namespace Common.Fabric.SettlementTruth
             catch (Exception ex)
             {
                 _logger.LogError(ex, "PDF generation failed for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                return result;
+                throw;
             }
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -11,7 +11,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Ledger Service - Version 77.7.7
+    /// Ledger Service - Version 7.7.7
     /// Handles ledger operations with immutability constraints.
     /// Part of the Omega Prompt Foundational Invariants Layer.
     /// 
@@ -131,8 +131,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LEDGER: Failed to create entry for {KoreId}", request.KoreId);
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

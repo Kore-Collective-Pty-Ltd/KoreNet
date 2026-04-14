@@ -1,4 +1,4 @@
-using KoreNet.API.Models.ISO20022;
+﻿using KoreNet.API.Models.ISO20022;
 using global::Common.Fabric.Audit;
 using System.Text.Json;
 
@@ -129,9 +129,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error enriching ISO20022 payment data");
-                result.Success = false;
-                result.Error = ex.Message;
-                return result;
+                throw;
             }
         }
 

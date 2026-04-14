@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -414,12 +414,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"✗ Error requesting CIF refresh: {ex.Message}");
-                return new CifRefreshResult
-                {
-                    Success = false,
-                    Message = $"Exception: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
     }

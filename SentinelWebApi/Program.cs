@@ -19,7 +19,17 @@ Console.WriteLine($"Application will listen on port {port} via ASPNETCORE_URLS")
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 
 builder.Services.AddCors(options =>
@@ -272,7 +282,7 @@ app.MapGet("/health", () => new
 {
     Status = "Healthy",
     Service = "Sentinel",
-    Version = "77.7.7",
+    Version = "7.7.7",
     Timestamp = DateTime.UtcNow.ToString("o"),
     Environment = app.Environment.EnvironmentName
 });
@@ -290,7 +300,7 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
             return Results.Ok(new { 
                 status = "ready", 
                 service = "Sentinel",
-                version = "77.7.7",
+                version = "7.7.7",
                 database = "connected",
                 features = new[] { "LiveMonitor", "TriggerHandling", "KRPT", "OmniView", "PersonaAlerts" },
                 timestamp = DateTime.UtcNow.ToString("o")
@@ -318,14 +328,14 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "alive", 
     service = "Sentinel",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Sentinel",
-    version = "77.7.7",
+    version = "7.7.7",
     uptime = Environment.TickCount64 / 1000,
     backgroundServices = new[] { "SniffSniffBackgroundScanner", "PersonaHealthMonitor", "ComplianceMonitor", "TelemetryCollector", "AutomatedSecretRotationService" },
     timestamp = DateTime.UtcNow.ToString("o")
@@ -334,7 +344,7 @@ app.MapGet("/metrics", () => Results.Ok(new {
 // Cross-integration endpoint for Fabric.Data monitoring
 app.MapGet("/api/sentinel/status", () => Results.Ok(new {
     service = "Sentinel",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     features = new {
         liveMonitor = true,

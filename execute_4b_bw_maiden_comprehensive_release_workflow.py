@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
 
 
 class BWMaidenComprehensiveReleaseWorkflow:
@@ -25,7 +26,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
         self.swift_code = "FIRNZAJJ"
         self.workflow_id = f"BW-MAIDEN-RELEASE-{int(time.time())}"
         self.kore_id = (
-            f"KORE-BW-MAIDEN-RELEASE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+            f"KORE-BW-MAIDEN-RELEASE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         )
 
     def generate_lick_signature(self, payload: str) -> str:
@@ -38,7 +39,9 @@ class BWMaidenComprehensiveReleaseWorkflow:
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_vault_fund_release(self) -> Dict[str, Any]:
         """Execute vault fund release with pairing dissolution while preserving escrows"""
@@ -55,7 +58,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "pairing_dissolution": True,
             "preserve_escrows": True,
             "auto_approval": True,
-            "release_timestamp": datetime.utcnow().isoformat() + "Z",
+            "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
         }
@@ -69,7 +72,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "beneficiary_bank": self.beneficiary_bank,
             "pairing_dissolution": "completed",
             "escrows_preserved": True,
-            "release_timestamp": datetime.utcnow().isoformat() + "Z",
+            "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
             "kore_id": self.kore_id,
         }
@@ -84,7 +87,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "bw_maiden_vault_sync": "synchronized",
             "fnb_vault_sync": "synchronized",
             "vault_interfaces": ["BW-Maiden-Vault", "FNB-ZAR-Vault", "Master-Vault"],
-            "sync_timestamp": datetime.utcnow().isoformat() + "Z",
+            "sync_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
         }
 
@@ -107,7 +110,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "beneficiary_account": self.bw_maiden_account,
             "amount": f"{self.payment_amount:,.2f} {self.currency}",
             "release_type": "COMPREHENSIVE_RELEASE",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         responses = {}
@@ -117,7 +120,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
                 "release_confirmed": True,
                 "vault_sync_acknowledged": True,
                 "bw_maiden_notified": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return {
@@ -125,7 +128,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "systems_broadcasted": ull_systems,
             "broadcast_data": broadcast_data,
             "responses": responses,
-            "broadcast_timestamp": datetime.utcnow().isoformat() + "Z",
+            "broadcast_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
         }
 
@@ -143,7 +146,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
                 "escrow_integration": "preserved",
             },
             "pairing_status": "active",
-            "reinstatement_timestamp": datetime.utcnow().isoformat() + "Z",
+            "reinstatement_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow_id": self.workflow_id,
         }
 
@@ -161,14 +164,14 @@ class BWMaidenComprehensiveReleaseWorkflow:
         signatures = {}
         for signatory in required_signatories:
             signature_payload = (
-                f"{self.workflow_id}:{signatory}:{datetime.utcnow().isoformat()}"
+                f"{self.workflow_id}:{signatory}:{datetime.now(timezone.utc).isoformat()}"
             )
             lick_signature = self.generate_lick_signature(signature_payload)
 
             signatures[signatory.lower().replace(" ", "_")] = {
                 "signatory": signatory,
                 "signature": lick_signature,
-                "signature_timestamp": datetime.utcnow().isoformat() + "Z",
+                "signature_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "verification_status": "verified",
                 "workflow_id": self.workflow_id,
             }
@@ -196,7 +199,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
                 "bank": self.beneficiary_bank,
                 "swift_code": self.swift_code,
                 "classification": "CONFIDENTIAL",
-                "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+                "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "executive_summary": {
                 "workflow_type": "Comprehensive Release Workflow",
@@ -208,7 +211,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             },
             "mt103_confirmation": {
                 "field_20": f"BW-MAIDEN-REL-{int(time.time())}",
-                "field_32a": f'{datetime.utcnow().strftime("%y%m%d")}{self.currency}{self.payment_amount:,.2f}',
+                "field_32a": f'{datetime.now(timezone.utc).strftime("%y%m%d")}{self.currency}{self.payment_amount:,.2f}',
                 "field_50k": "KORENET VAULT SYSTEM",
                 "field_59": f"{self.beneficiary_name}\\n{self.bw_maiden_account}\\n{self.beneficiary_bank}",
                 "field_70": f"COMPREHENSIVE RELEASE\\n{self.kore_id}\\n/ACK/REQUEST ACKNOWLEDGMENT",
@@ -245,7 +248,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
         return {
             "status": "completed",
             "documentation": documentation,
-            "generation_timestamp": datetime.utcnow().isoformat() + "Z",
+            "generation_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
@@ -259,7 +262,7 @@ class BWMaidenComprehensiveReleaseWorkflow:
             "beneficiary_name": self.beneficiary_name,
             "beneficiary_account": self.bw_maiden_account,
             "amount": f"{self.payment_amount:,.2f} {self.currency}",
-            "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+            "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         with ThreadPoolExecutor(max_workers=6) as executor:
@@ -288,10 +291,10 @@ class BWMaidenComprehensiveReleaseWorkflow:
                     workflow_results[component_name] = {
                         "status": "failed",
                         "error": str(e),
-                        "timestamp": datetime.utcnow().isoformat() + "Z",
+                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     }
 
-        workflow_results["completion_timestamp"] = datetime.utcnow().isoformat() + "Z"
+        workflow_results["completion_timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
 
         results_file = f"bw_maiden_4b_comprehensive_release_workflow_results.json"
         with open(results_file, "w") as f:

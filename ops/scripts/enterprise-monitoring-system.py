@@ -18,7 +18,7 @@ import json
 import time
 import asyncio
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, asdict
 from collections import deque
@@ -66,7 +66,7 @@ class MetricsCollector:
             self.metrics[metric_name] = deque(maxlen=1000)
 
         point = MetricPoint(
-            timestamp=datetime.utcnow(), value=value, labels=labels or {}
+            timestamp=datetime.now(timezone.utc), value=value, labels=labels or {}
         )
 
         self.metrics[metric_name].append(point)
@@ -75,7 +75,7 @@ class MetricsCollector:
 
     def _prune_old_metrics(self, metric_name: str):
         """Remove metrics older than retention period"""
-        cutoff_time = datetime.utcnow() - timedelta(minutes=self.retention_minutes)
+        cutoff_time = datetime.now(timezone.utc) - timedelta(minutes=self.retention_minutes)
 
         while (
             self.metrics[metric_name]
@@ -88,7 +88,7 @@ class MetricsCollector:
         if metric_name not in self.metrics:
             return {}
 
-        cutoff_time = datetime.utcnow() - timedelta(minutes=minutes)
+        cutoff_time = datetime.now(timezone.utc) - timedelta(minutes=minutes)
 
         recent_values = [
             p.value for p in self.metrics[metric_name] if p.timestamp >= cutoff_time
@@ -130,7 +130,7 @@ class MetricsCollector:
             severity=severity,
             module=module,
             message=message,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
         )
 
         self.alerts.append(alert)
@@ -162,25 +162,25 @@ class SLAMonitor:
     def record_availability(self, is_available: bool):
         """Record availability measurement"""
         self.sla_measurements["availability"].append(
-            {"timestamp": datetime.utcnow(), "available": is_available}
+            {"timestamp": datetime.now(timezone.utc), "available": is_available}
         )
 
     def record_response_time(self, duration_ms: float):
         """Record response time"""
         self.sla_measurements["response_times"].append(
-            {"timestamp": datetime.utcnow(), "duration": duration_ms}
+            {"timestamp": datetime.now(timezone.utc), "duration": duration_ms}
         )
 
     def record_error(self, is_error: bool):
         """Record error occurrence"""
         self.sla_measurements["errors"].append(
-            {"timestamp": datetime.utcnow(), "error": is_error}
+            {"timestamp": datetime.now(timezone.utc), "error": is_error}
         )
 
     def record_grpc_call(self, success: bool):
         """Record gRPC call"""
         self.sla_measurements["grpc_calls"].append(
-            {"timestamp": datetime.utcnow(), "success": success}
+            {"timestamp": datetime.now(timezone.utc), "success": success}
         )
 
     def get_sla_compliance(self) -> Dict[str, Any]:
@@ -327,7 +327,7 @@ class EnterpriseMonitoringSystem:
     def generate_report(self) -> Dict[str, Any]:
         """Generate comprehensive monitoring report"""
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "metrics_summary": {},
             "sla_compliance": self.sla_monitor.get_sla_compliance(),

@@ -138,7 +138,7 @@ def generate_lick_signature(body, timestamp, hmac_key_bytes):
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    return os.getenv("KORENET_PROD_TOKEN", "")
+    return os.getenv("KORENET_PROD_TOKEN")
 
 
 class T0EscrowSettlementOrchestrator:
@@ -1407,12 +1407,13 @@ def main():
     print(f"📄 Invoice: {INVOICE_DETAILS['invoice_number']}")
     print("=" * 100)
 
-    hmac_key_bytes = b"dummy_key_for_documentation_only"
-    if False:  # Skip LICK check for documentation generation
+    hmac_key_raw = os.getenv("KORE_LICK_HMAC_KEY")
+    if not hmac_key_raw:
         print(
             "❌ Failed to fetch LICK HMAC key. Cannot proceed with T+0 escrow settlement."
         )
         return False
+    hmac_key_bytes = hmac_key_raw.encode("utf-8")
 
     orchestrator = T0EscrowSettlementOrchestrator()
 

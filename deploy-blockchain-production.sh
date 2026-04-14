@@ -7,7 +7,7 @@ set -e  # Exit on any error
 
 # Configuration
 RESOURCE_GROUP="rg-korenet-blockchain-prod"
-LOCATION="East US 2"
+LOCATION="australiaeast"
 DEPLOYMENT_NAME="korenet-blockchain-$(date +%Y%m%d-%H%M%S)"
 BICEP_TEMPLATE="./infra/blockchain-production.bicep"
 

@@ -7,6 +7,7 @@ import json
 import argparse
 
 import datetime
+from datetime import timezone
 
 from reportlab.lib.pagesizes import A4
 
@@ -386,7 +387,7 @@ def build_pdf(output_path, transfer, artifacts, release_summary):
 
         OPERATION: {transfer.get("trn","N/A")}
 
-        TIMESTAMP: {datetime.datetime.utcnow().isoformat()}Z
+        TIMESTAMP: {datetime.datetime.now(timezone.utc).isoformat()}Z
 
         BENEFICIARY: {transfer.get("beneficiary_name","")}
 

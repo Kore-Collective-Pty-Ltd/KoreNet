@@ -27,7 +27,7 @@ NETWORK = "TRC20"
 
 SIGNERS = ["bryan-maiden", "general-benjii", "thabiso-mokoena"]
 
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "").encode()
+LICK_HMAC_KEY = os.getenv("JWT_SECRET").encode()
 
 
 def generate_lick_signature(payload_json: str, timestamp: int) -> str:
@@ -189,7 +189,7 @@ def broadcast_to_ull(transfer_data):
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "ull-broadcast",
     }

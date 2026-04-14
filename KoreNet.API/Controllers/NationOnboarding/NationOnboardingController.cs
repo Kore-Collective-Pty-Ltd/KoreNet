@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -48,6 +48,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             _logger = logger;
         }
 
+        /// <summary>
+        /// Apply Country.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apply/country")]
         public async Task<IActionResult> ApplyCountry([FromBody] CountryApplicationRequest request)
         {
@@ -179,10 +188,19 @@ namespace KoreNet.API.Controllers.NationOnboarding
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Country application submission failed");
-                return StatusCode(500, new NationApplicationResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Apply Kingdom.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apply/kingdom")]
         public async Task<IActionResult> ApplyKingdom([FromBody] KingdomApplicationRequest request)
         {
@@ -328,10 +346,19 @@ namespace KoreNet.API.Controllers.NationOnboarding
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Kingdom application submission failed");
-                return StatusCode(500, new NationApplicationResponse { Success = false, Message = "Internal server error" });
+                throw;
             }
         }
 
+        /// <summary>
+        /// Get Status.
+        /// </summary>
+        /// <param name="trackingToken">Authentication or session token.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("status/{trackingToken}")]
         public async Task<IActionResult> GetStatus(string trackingToken)
         {
@@ -358,6 +385,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return NotFound(new { success = false, message = "Application not found" });
         }
 
+        /// <summary>
+        /// Verify Application.
+        /// </summary>
+        /// <param name="applicationId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("verify/{applicationId}")]
         public async Task<IActionResult> VerifyApplication(string applicationId)
         {
@@ -396,6 +432,16 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return NotFound(new { success = false, message = "Application not found" });
         }
 
+        /// <summary>
+        /// Upload Document.
+        /// </summary>
+        /// <param name="applicationId">The unique identifier.</param>
+        /// <param name="file">The file parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("upload/{applicationId}")]
         public async Task<IActionResult> UploadDocument(string applicationId, IFormFile file, [FromQuery] string entityType = "country")
         {
@@ -442,6 +488,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             });
         }
 
+        /// <summary>
+        /// Api Onboard.
+        /// </summary>
+        /// <param name="payload">The payload parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("api/onboard")]
         public async Task<IActionResult> ApiOnboard([FromBody] JsonElement payload)
         {
@@ -460,6 +515,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             }
         }
 
+        /// <summary>
+        /// Get Workflow Status.
+        /// </summary>
+        /// <param name="applicationId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("workflow/{applicationId}")]
         public async Task<IActionResult> GetWorkflowStatus(string applicationId, [FromQuery] string entityType = "country")
         {
@@ -467,6 +531,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(status);
         }
 
+        /// <summary>
+        /// Get Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         public async Task<IActionResult> GetMetrics()
         {

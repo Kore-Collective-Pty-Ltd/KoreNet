@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -625,13 +625,8 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "POSTING TRUTH TRIDENT: Treasury Posting Instruction generation failed for KoreId {KoreId}",
-                    koreId);
-
-                instruction.Success = false;
-                instruction.ErrorMessage = ex.Message;
-                return instruction;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -713,13 +708,8 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "POSTING TRUTH TRIDENT: Regulator Escalation Pack generation failed for KoreId {KoreId}",
-                    koreId);
-
-                pack.Success = false;
-                pack.ErrorMessage = ex.Message;
-                return pack;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -826,13 +816,8 @@ namespace Common.Fabric.SettlementTruth.PostingTruthTrident
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "POSTING TRUTH TRIDENT: Sentinel Enforcement Rule execution failed for KoreId {KoreId}",
-                    koreId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

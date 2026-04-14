@@ -1,4 +1,5 @@
-using Microsoft.AspNetCore.Builder;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -6,11 +7,23 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric;
+using One.KoreNet.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -34,6 +47,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IUnifiedDashboardService, UnifiedDashboardService>();
+builder.Services.AddCommonFabric(builder.Configuration);
 
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -62,7 +78,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "One.KoreNet.Module",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "PRODUCTION",
     mode = "MILITARY_GRADE",
     description = "Global unified dashboard for KoreNet operations"
@@ -73,25 +89,25 @@ app.MapGet("/", () => new
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "One.KoreNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "One.KoreNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "One.KoreNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "One.KoreNet", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -110,7 +126,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "One.KoreNet",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -119,7 +135,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "One.KoreNet",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -129,7 +145,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, IAuditTrail? auditTrail) => {
+app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
     var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
@@ -171,7 +187,7 @@ app.MapGet("/health/lick", async (HttpContext context, ILickSigner? lickSigner, 
         authMessage,
         traceId,
         module = "OneKoreNet",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

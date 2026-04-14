@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -117,11 +117,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to process signal: EventId={EventId}", signal.EventId);
-            return new ProcessingResult
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

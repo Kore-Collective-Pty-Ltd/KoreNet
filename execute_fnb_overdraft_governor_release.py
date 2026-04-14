@@ -58,7 +58,7 @@ def generate_lick_signature(payload: str, key_type: str = "universal") -> Dict[s
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
     nonce = uuid.uuid4().hex[:16]
     
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_key:
         lick_key = hashlib.sha256(f"korenet-{key_type}-lick-key".encode()).hexdigest()
     

@@ -19,6 +19,15 @@ public class ComplianceIntegrationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Screen Comply Advantage.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("screen/comply-advantage")]
     public async Task<IActionResult> ScreenComplyAdvantage([FromBody] TransactionData transaction)
     {
@@ -34,6 +43,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Screen Refinitiv.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("screen/refinitiv")]
     public async Task<IActionResult> ScreenRefinitiv([FromBody] TransactionData transaction)
     {
@@ -49,6 +67,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Screen Lexis Nexis.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("screen/lexisnexis")]
     public async Task<IActionResult> ScreenLexisNexis([FromBody] TransactionData transaction)
     {
@@ -64,6 +91,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Screen Accuity.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("screen/accuity")]
     public async Task<IActionResult> ScreenAccuity([FromBody] TransactionData transaction)
     {
@@ -79,6 +115,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check Mi CA.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("check/mica")]
     public async Task<IActionResult> CheckMiCA([FromBody] TransactionData transaction)
     {
@@ -94,6 +139,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check Fin CEN.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("check/fincen")]
     public async Task<IActionResult> CheckFinCEN([FromBody] TransactionData transaction)
     {
@@ -109,6 +163,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check POPIA.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("check/popia")]
     public async Task<IActionResult> CheckPOPIA([FromBody] TransactionData transaction)
     {
@@ -124,6 +187,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check PDPA.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("check/pdpa")]
     public async Task<IActionResult> CheckPDPA([FromBody] TransactionData transaction)
     {
@@ -139,6 +211,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Check OFAC.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sanctions/ofac")]
     public async Task<IActionResult> CheckOFAC([FromBody] SanctionsCheckRequest request)
     {
@@ -154,6 +235,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Screen PEP.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pep/screen")]
     public async Task<IActionResult> ScreenPEP([FromBody] PEPScreenRequest request)
     {
@@ -169,6 +259,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Travel Rule.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("travel-rule/validate")]
     public async Task<IActionResult> ValidateTravelRule([FromBody] TransactionData transaction)
     {
@@ -184,6 +283,15 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// File SAR.
+    /// </summary>
+    /// <param name="sar">The sar parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sar/file")]
     public async Task<IActionResult> FileSAR([FromBody] SuspiciousActivityReport sar)
     {
@@ -199,6 +307,14 @@ public class ComplianceIntegrationController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health()
     {

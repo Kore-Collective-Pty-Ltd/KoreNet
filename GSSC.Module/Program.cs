@@ -14,12 +14,21 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "GSSC API",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "Global Systemic Stability Controller - KoreNet + KoreNation meta-orchestrator"
-    });
+    
+    // Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 });
 
 builder.Services.AddSignalR()
@@ -96,7 +105,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "GSSC",
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign",
     engine = "Global Systemic Stability Controller"
 }));
@@ -104,14 +113,14 @@ app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "GSSC",
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "GSSC",
-    version = "77.7.7"
+    version = "7.7.7"
 }));
 
 await app.RunAsync();

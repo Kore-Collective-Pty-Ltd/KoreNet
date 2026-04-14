@@ -5,7 +5,7 @@ RESOURCE_GROUP="${1:-korenetprod}"
 LOGIC_APP_NAME="${2:-swift-treasury-dispatch}"
 SWIFT_API_ENDPOINT="${3}"
 SWIFT_API_TOKEN="${4}"
-LOCATION="eastus2"
+LOCATION="australiaeast"
 STORAGE_ACCOUNT="koreconfigsa"
 
 echo "Deploying Logic App: $LOGIC_APP_NAME to Resource Group: $RESOURCE_GROUP"

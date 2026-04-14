@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -224,15 +224,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing exchange transfer: {OperationId}", operationId);
-
-                return new ExchangeTransferResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Exchange = request.Exchange,
-                    Message = $"Transfer error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 
@@ -306,15 +298,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching balance for {Exchange} - {Currency}", exchange, currency);
-
-                return new ExchangeBalanceResult
-                {
-                    Success = false,
-                    Exchange = exchange,
-                    Currency = currency,
-                    Message = $"Balance fetch error: {ex.Message}",
-                    Timestamp = DateTimeOffset.UtcNow
-                };
+                throw;
             }
         }
 

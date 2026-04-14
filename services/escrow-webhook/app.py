@@ -10,7 +10,7 @@ import json
 import hmac
 import hashlib
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 app = Flask(__name__)
 
@@ -41,7 +41,7 @@ def health():
         {
             "status": "healthy",
             "service": "korenet-escrow-webhook",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
 
@@ -53,7 +53,7 @@ def ready():
         {
             "status": "ready",
             "service": "korenet-escrow-webhook",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
 
@@ -86,7 +86,7 @@ def escrow_release():
                 "success": True,
                 "escrow_id": escrow_id,
                 "status": "release_processed",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -120,7 +120,7 @@ def escrow_lock():
                 "success": True,
                 "escrow_id": escrow_id,
                 "status": "lock_processed",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -152,7 +152,7 @@ def escrow_dispute():
                 "success": True,
                 "escrow_id": escrow_id,
                 "status": "dispute_registered",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -184,7 +184,7 @@ def escrow_status():
                 "success": True,
                 "escrow_id": escrow_id,
                 "status": "status_updated",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 

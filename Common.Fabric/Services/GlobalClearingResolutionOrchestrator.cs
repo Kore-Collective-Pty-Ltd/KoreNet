@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -197,23 +197,8 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: Critical failure in global resolution {GlobalResolutionId}",
-                    globalResolutionId);
-
-                result.Status = "FAILED";
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                await _auditTrail.LogAsync("GlobalClearingResolution.Failed", new
-                {
-                    globalResolutionId,
-                    error = ex.Message
-                });
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -325,16 +310,8 @@ var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: Ledger sync failed for resolution {ResolutionId}",
-                    resolutionId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -408,16 +385,8 @@ var broadcastId = $"BCAST-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: ULL broadcast failed for resolution {ResolutionId}",
-                    resolutionId);
-
-                broadcastResult.Success = false;
-                broadcastResult.ErrorMessage = ex.Message;
-                broadcastResult.CompletedAt = DateTime.UtcNow;
-                broadcastResult.Duration = broadcastResult.CompletedAt - broadcastResult.StartedAt;
-
-                return broadcastResult;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -494,16 +463,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: GFO protocol failed for resolution {ResolutionId}",
-                    resolutionId);
-
-                result.Success = false;
-                result.ErrorMessage = ex.Message;
-                result.CompletedAt = DateTime.UtcNow;
-                result.Duration = result.CompletedAt - result.StartedAt;
-
-                return result;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -576,17 +537,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: Failed to process jurisdiction {Jurisdiction}",
-                    jurisdiction);
-
-                jurisdictionResult.Success = false;
-                jurisdictionResult.Status = "FAILED";
-                jurisdictionResult.ErrorMessage = ex.Message;
-                jurisdictionResult.CompletedAt = DateTime.UtcNow;
-                jurisdictionResult.Duration = jurisdictionResult.CompletedAt - jurisdictionResult.StartedAt;
-
-                return jurisdictionResult;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -615,15 +567,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "GLOBAL_CLEARING_RESOLUTION: Sovereign LICK authentication failed for {ResolutionId}",
-                    resolutionId);
-
-                return new GlobalLickAuthenticationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -669,12 +614,8 @@ var gfoId = $"GFO-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             }
             catch (Exception ex)
             {
-                operation.Success = false;
-                operation.ErrorMessage = ex.Message;
-                operation.CompletedAt = DateTime.UtcNow;
-                operation.Duration = operation.CompletedAt - operation.StartedAt;
-
-                return operation;
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 

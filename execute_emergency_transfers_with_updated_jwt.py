@@ -228,7 +228,7 @@ def execute_emergency_transfers_with_updated_jwt():
                     "status": result.get("status", "UNKNOWN"),
                     "amount": result.get("amount", 0),
                     "currency": payload["currency"],
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "endpoint_used": "nostro-transfer",
                     "auth_method": "Updated JWT Secret (44 chars)",
                     "jwt_secret_used": jwt_secret_to_use[:20] + "...",

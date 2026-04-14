@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Universal Bank API Integration v77.7.7
+KoreNet Universal Bank API Integration v7.7.7
 
 Activates all banks in the directory with full API integration using mTLS
 for statements, proof of payment (POP), transfer slips, and direct debits.
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # CONSTANTS
 # =============================================================================
 
-KORENET_VERSION = "77.7.7"
+KORENET_VERSION = "7.7.7"
 ENTITY_NAME = "Kore Collective Pty Ltd"
 ENTITY_ID = "2020/118214/07"
 SUPERADMIN_USER = "bryan@korenet.cloud"
@@ -5431,8 +5431,8 @@ class KoreNetBankApiClient:
         """Load SUPERADMIN mTLS certificate"""
         import tempfile
 
-        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+        cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+        key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
         if cert_env and key_env:
             cert_fd, cert_path = tempfile.mkstemp(suffix=".pem", prefix="korenet_cert_")
@@ -5518,13 +5518,13 @@ class KoreNetBankApiClient:
 
         api_key_env = config.get("apiKeyEnvVar", "")
         if api_key_env:
-            api_key = os.getenv(api_key_env, "")
+            api_key = os.getenv(api_key_env)
             if api_key and config.get("apiKeyHeader"):
                 headers[config["apiKeyHeader"]] = api_key
 
-        bearer_token = os.getenv(f"KORENET_{bank_key}_BEARER_TOKEN", "")
+        bearer_token = os.getenv(f"KORENET_{bank_key}_BEARER_TOKEN")
         if not bearer_token:
-            bearer_token = os.getenv("KORENET_PROD_TOKEN", "")
+            bearer_token = os.getenv("KORENET_PROD_TOKEN")
         if bearer_token:
             headers["Authorization"] = f"Bearer {bearer_token}"
 
@@ -6007,7 +6007,7 @@ def activate_all_banks():
     output_dir.mkdir(exist_ok=True)
 
     print("\n" + "=" * 100)
-    print("KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION")
+    print("KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION")
     print("=" * 100)
     print(f"  Entity:        {ENTITY_NAME}")
     print(f"  Entity ID:     {ENTITY_ID}")
@@ -6186,7 +6186,7 @@ def _generate_blackscreen(output_dir: Path, ts: str, status: Dict):
         cyan = (0, 255, 255)
         yellow = (255, 255, 0)
 
-        draw.text((20, y), "KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION", fill=green, font=font_title)
+        draw.text((20, y), "KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION", fill=green, font=font_title)
         y += 30
         draw.text((20, y), "=" * 90, fill=green, font=font)
         y += 20
@@ -6265,7 +6265,7 @@ def _generate_blackscreen(output_dir: Path, ts: str, status: Dict):
         # Fallback: text-based blackscreen
         bs_path = output_dir / f"bank_api_activation_{ts}_blackscreen.txt"
         lines = [
-            "KORENET v77.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION",
+            "KORENET v7.7.7 - UNIVERSAL BANK API INTEGRATION ACTIVATION",
             "=" * 80,
             f"Entity: {ENTITY_NAME}",
             f"Entity ID: {ENTITY_ID}",
@@ -6345,8 +6345,8 @@ def register_bank_endpoints_in_korenet():
 
     # Register with KoreNet CoreLedger
     korenet_session = requests.Session()
-    cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-    key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+    cert_env = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+    key_env = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
     temp_files = []
     if cert_env and key_env:
         import tempfile

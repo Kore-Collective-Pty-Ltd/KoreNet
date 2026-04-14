@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -57,12 +57,7 @@ namespace OmniView.Ingestion.Services
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Failed to ingest from {Source}", adapter.SourceName);
-                    return new SourceIngestionResult
-                    {
-                        SourceName = adapter.SourceName,
-                        Success = false,
-                        ErrorMessage = ex.Message
-                    };
+                    throw;
                 }
             });
 

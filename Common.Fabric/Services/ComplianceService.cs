@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -13,7 +13,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Compliance Service - Version 77.7.7
+    /// Compliance Service - Version 7.7.7
     /// Handles compliance checks and legal hold management.
     /// Part of the Omega Prompt Foundational Invariants Layer.
     /// </summary>
@@ -109,10 +109,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPLIANCE: Failed to perform check for {KoreId}", request.KoreId);
-                result.Success = false;
-                result.IsCompliant = false;
-                result.Status = "ERROR";
-                return result;
+                throw;
             }
         }
 
@@ -160,10 +157,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPLIANCE: Failed to place legal hold on {KoreId}", request.KoreId);
-                result.Success = false;
-                result.IsActive = false;
-                result.Status = "ERROR";
-                return result;
+                throw;
             }
         }
 
@@ -291,8 +285,7 @@ namespace Common.Fabric.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "COMPLIANCE: Failed to generate report");
-                result.Success = false;
-                return result;
+                throw;
             }
         }
 

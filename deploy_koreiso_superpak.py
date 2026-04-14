@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreISO SuperPak Deployment Script
-Version 77.7.7 - Full Production Deployment
+Version 7.7.7 - Full Production Deployment
 
 Deploys all 6 layers of the KoreISO SuperPak architecture to Azure Kubernetes Service
 with parallel execution, quantum-resistant security, and comprehensive monitoring.
@@ -102,7 +102,7 @@ CORE_INFRASTRUCTURE = [
     {"name": "korevalues", "port": 5003, "grpc": True},
 ]
 
-VERSION = "77.7.7"
+VERSION = "7.7.7"
 NAMESPACE = "default"
 REGISTRY = "korenetsacr.azurecr.io"
 CERT_SECRET = "wildcardcloudcert"

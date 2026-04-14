@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -21,9 +23,9 @@
     <PackageReference Include="Azure.Identity" Version="1.14.1" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
         <PackageReference Include="JsonSchema.Net" Version="7.3.4" />
-        <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.16.0" />
-        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.16.0" />
-        <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.16.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.17.0" />
+        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.17.0" />
+        <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.17.0" />
     <PackageReference Include="itext7" Version="8.0.2" />
     <PackageReference Include="itext7.bouncy-castle-adapter" Version="8.0.2" />
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
@@ -38,6 +40,10 @@
 
   <ItemGroup>
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Migrations/**" />
   </ItemGroup>
 
 </Project>

@@ -9,7 +9,7 @@ metadata:
   labels:
     app: korenet
     component: api-gateway
-    version: {{ .Values.app.version }}
+    version: {{ .Values.app.version | quote }}
   annotations:
     {{- if .Values.apiGateway.ingress.className }}
     kubernetes.io/ingress.class: {{ .Values.apiGateway.ingress.className }}
@@ -50,8 +50,8 @@ spec:
     - host: {{ .host }}
       http:
         paths:
-          # API v77.7.7 routes
-          - path: /api/v77.7.7
+          # API v7.7.7 routes
+          - path: /api/v7.7.7
             pathType: Prefix
             backend:
               service:

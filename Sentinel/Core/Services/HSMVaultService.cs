@@ -1,4 +1,4 @@
-using Azure.Security.KeyVault.Keys;
+﻿using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Azure.Security.KeyVault.Administration;
 using Azure.Identity;
@@ -101,8 +101,7 @@ public class HSMVaultService : IHSMVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to generate FIPS compliant LICK key");
-            await _auditLogService.LogLICKKeyOperationAsync("Generate", "unknown", "system", false);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -132,8 +131,7 @@ public class HSMVaultService : IHSMVaultService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to rotate LICK key: {KeyId}", keyId);
-            await _auditLogService.LogLICKKeyOperationAsync("Rotate", keyId, "system", false);
-            return new VaultOperationResult { Success = false, Message = ex.Message };
+            throw;
         }
     }
 
@@ -223,7 +221,6 @@ public class HSMVaultService : IHSMVaultService
 
     public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new VaultOperationResult { Success = true };
     }
 

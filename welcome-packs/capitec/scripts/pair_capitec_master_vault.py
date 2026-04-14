@@ -14,7 +14,7 @@ import json
 import hashlib
 import requests
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 API_ENDPOINT = os.environ.get("KORENET_API_ENDPOINT", "https://api.korenet.cloud")
 CAPITEC_SWIFT_CODE = "CABLZAJJ"
@@ -22,7 +22,7 @@ CAPITEC_BRANCH_CODE = "470010"
 
 def get_production_jwt_token():
     """Get the production JWT token from environment"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
     
@@ -43,8 +43,8 @@ def get_production_jwt_token():
         "vault_access": ["*"],
         "bank": "CAPITEC",
         "swift_code": CAPITEC_SWIFT_CODE,
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
     
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -56,7 +56,7 @@ def create_capitec_institutional_vault(jwt_token):
     print("=" * 80)
     print("CAPITEC INSTITUTIONAL VAULT CREATION")
     print("=" * 80)
-    print(f"Creation Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Creation Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
     
     vault_data = {
@@ -125,7 +125,7 @@ def pair_capitec_account(vault_id, jwt_token):
     
     print(f"\n🏦 Pairing Capitec Bank Account with Vault...")
     
-    capitec_account = os.environ.get("CAPITEC_ACCOUNT_NUMBER", "")
+    capitec_account = os.environ.get("CAPITEC_ACCOUNT_NUMBER")
     if not capitec_account:
         print(f"⚠️  CAPITEC_ACCOUNT_NUMBER not set. Using placeholder.")
         capitec_account = "CAPITEC-OPERATIONAL-ACCOUNT"

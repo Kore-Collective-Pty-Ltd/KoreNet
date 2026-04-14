@@ -11,6 +11,11 @@ data:
   UMBRELLA_SIMULATION: {{ .Values.config.simulation | quote }}
   UMBRELLA_DRY_RUN: {{ .Values.config.dryRun | quote }}
   UMBRELLA_ROLLBACK: {{ .Values.config.rollback | quote }}
+  UMBRELLA_BANK_CONNECTORS_CONFIG_ENABLED: {{ .Values.config.bankConnectorsConfigEnabled | quote }}
+  UMBRELLA_BANK_CONNECTORS_GLOBAL_ENABLED: {{ .Values.config.bankConnectorsGlobalEnabled | quote }}
+  S2SIBAN_CONNECTOR_ENABLED: {{ .Values.config.s2sibanConnectorEnabled | quote }}
+  SWIFT_GATEWAY_CONNECTOR_ENABLED: {{ .Values.config.swiftGatewayConnectorEnabled | quote }}
+  RTGS_CONNECTOR_ENABLED: {{ .Values.config.rtgsConnectorEnabled | quote }}
   UMBRELLA_EXTERNAL_DISPATCH_MODE: {{ .Values.config.externalDispatchMode | quote }}
   UMBRELLA_BANKS: {{ .Values.config.banks | quote }}
   UMBRELLA_BLOCKER_CLASSES: {{ .Values.config.blockerClasses | quote }}

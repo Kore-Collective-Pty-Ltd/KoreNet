@@ -4,7 +4,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 builder.Services.AddGrpc();
 
 // Only configure Kestrel explicitly if ASPNETCORE_URLS is not set (to avoid port conflicts)
@@ -59,7 +69,7 @@ app.MapGet("/metrics", () => Results.Ok(new { metrics = "prometheus_format", tim
 
 app.MapGet("/bridge/status", () => Results.Ok(new { 
     bridgeType = Environment.GetEnvironmentVariable("BRIDGE_TYPE") ?? "universal-bridge",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     timestamp = DateTime.UtcNow,
     supportedChains = Environment.GetEnvironmentVariable("SUPPORTED_CHAINS")?.Split(',') ?? new string[0],

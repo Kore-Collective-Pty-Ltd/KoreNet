@@ -33,7 +33,7 @@ Features:
 
 Author: KoreNet Treasury Operations
 Date: 2026-01-19
-Version: 77.7.7 - Omega Celestial Sovereign Edition
+Version: 7.7.7 - Omega Celestial Sovereign Edition
 """
 
 import base64
@@ -121,9 +121,9 @@ SEPA_API_URL = os.environ.get("SEPA_API_URL", f"{API_BASE_URL}/api/v1/sepa")
 SENTINEL_API_URL = os.environ.get("SENTINEL_API_URL", f"{API_BASE_URL}/api/v1/sentinel")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -362,7 +362,7 @@ def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
         logger.info(f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}...")
         
         # Try with service principal from environment
-        azure_sp = os.environ.get("Azure_Service_Principal", "")
+        azure_sp = os.environ.get("Azure_Service_Principal")
         if azure_sp:
             try:
                 sp_config = json.loads(azure_sp)
@@ -509,7 +509,7 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
         "x-krpt-route": "barclays-treasury-sepa-atreides",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,barclays,treasury,eur,sepa,atreides,malta,omega-celestial",
-        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v77.7.7",
+        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",

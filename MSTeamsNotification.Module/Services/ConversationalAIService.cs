@@ -13,6 +13,7 @@ namespace MSTeamsNotification.Module.Services;
 public interface IConversationalAIService
 {
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
+    Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
 }
 
 public class ConversationalAIService : IConversationalAIService
@@ -143,4 +144,8 @@ public class ConversationalAIService : IConversationalAIService
                $"Once fully online, I'll be able to have full conversations about {persona.Title.ToLowerInvariant()}. " +
                $"In the meantime, try **help** to see my command capabilities or **status** for a system check.";
     }
+
+    // Stateless implementation — delegates to single-turn call (no memory in base service)
+    public Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default)
+        => GetResponseAsync(persona, userMessage, userName, cancellationToken);
 }

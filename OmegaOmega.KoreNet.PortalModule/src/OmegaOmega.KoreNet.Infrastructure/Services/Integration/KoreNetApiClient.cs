@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -61,7 +61,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch vault {VaultId}", vaultId);
-                return new VaultResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -89,7 +89,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create vault");
-                return new VaultResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -142,7 +142,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate transfer");
-                return new TransferResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -170,7 +170,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get transfer status for {TransferId}", transferId);
-                return new TransferResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -198,7 +198,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create escrow");
-                return new EscrowResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -226,7 +226,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get escrow {EscrowId}", escrowId);
-                return new EscrowResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -254,7 +254,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to release escrow {EscrowId}", escrowId);
-                return new EscrowResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -282,7 +282,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to initiate settlement");
-                return new SettlementResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -310,7 +310,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get settlement status for {SettlementId}", settlementId);
-                return new SettlementResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 
@@ -338,7 +338,7 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to validate compliance");
-                return new ComplianceResponse { Success = false, ErrorMessage = ex.Message };
+                throw;
             }
         }
 

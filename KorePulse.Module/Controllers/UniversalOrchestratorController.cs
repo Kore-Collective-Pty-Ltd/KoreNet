@@ -20,6 +20,15 @@ public class UniversalOrchestratorController : ControllerBase
         _orchestrator = orchestrator;
     }
 
+    /// <summary>
+    /// Execute Workflow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     public async Task<ActionResult<OrchestratorResponse>> ExecuteWorkflow([FromBody] OrchestratorRequest request)
     {
@@ -28,6 +37,14 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(response);
     }
 
+    /// <summary>
+    /// Get Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public async Task<ActionResult<HealthStatus>> GetHealth()
@@ -36,6 +53,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(health);
     }
 
+    /// <summary>
+    /// Analyze With AI.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ai/analyze")]
     public async Task<ActionResult<AIAnalysisResult>> AnalyzeWithAI([FromBody] AIAnalysisRequest request)
     {
@@ -43,6 +69,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Validate With Pulse.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("pulse/validate")]
     public async Task<ActionResult<ValidationResult>> ValidateWithPulse([FromBody] PulseValidationRequest request)
     {
@@ -50,6 +85,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Manage Escrow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("escrow/manage")]
     public async Task<ActionResult<EscrowResult>> ManageEscrow([FromBody] EscrowRequest request)
     {
@@ -57,6 +101,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Analyze Symbolic.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("symbolic/analyze")]
     public async Task<ActionResult<SymbolicResult>> AnalyzeSymbolic([FromBody] SymbolicRequest request)
     {
@@ -64,6 +117,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Validate Passport.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("passport/validate")]
     public async Task<ActionResult<PassportResult>> ValidatePassport([FromBody] PassportRequest request)
     {
@@ -71,6 +133,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Execute Real Time.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("korenow/execute")]
     public async Task<ActionResult<KoreNowResult>> ExecuteRealTime([FromBody] KoreNowRequest request)
     {
@@ -78,6 +149,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Optimize Route.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("router/optimize")]
     public async Task<ActionResult<RouterResult>> OptimizeRoute([FromBody] RouterRequest request)
     {
@@ -85,6 +165,15 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Consult Persona.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("persona/consult")]
     public async Task<ActionResult<PersonaResponse>> ConsultPersona([FromBody] PersonaRequest request)
     {
@@ -92,6 +181,14 @@ public class UniversalOrchestratorController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get Cross Level Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("crosslevel/status")]
     public async Task<ActionResult<CrossLevelStatus>> GetCrossLevelStatus()
     {

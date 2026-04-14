@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Investec Open Banking Controller
     /// Comprehensive API for Investec Open Banking integration with all LICK variants,
     /// UV (Universal Visibility), OmniVision, and Celestial Sovereign Quantum Audit
-    /// Version 77.7.7 - PRODUCTION READY
+    /// Version 7.7.7 - PRODUCTION READY
     /// </summary>
     [ApiController]
     [Route("api/investec/openbanking")]
@@ -430,6 +430,15 @@ namespace KoreNet.API.Controllers
 
         #region UV (Universal Visibility) Endpoints
 
+        /// <summary>
+        /// Get Universal Visibility.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("uv/{accountId}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetUniversalVisibility(string accountId)
@@ -452,6 +461,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Broadcast To UV.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/broadcast")]
         [AllowAnonymous]
         public async Task<IActionResult> BroadcastToUV([FromBody] UVBroadcastRequest request)
@@ -480,6 +498,15 @@ namespace KoreNet.API.Controllers
 
         #region OmniVision Endpoints
 
+        /// <summary>
+        /// Get Omni Vision Report.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("omnivision/{accountId}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetOmniVisionReport(string accountId)
@@ -502,6 +529,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Trace Transaction Omni Vision.
+        /// </summary>
+        /// <param name="transactionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("omnivision/trace/{transactionId}")]
         [AllowAnonymous]
         public async Task<IActionResult> TraceTransactionOmniVision(string transactionId)
@@ -528,6 +564,15 @@ namespace KoreNet.API.Controllers
 
         #region Celestial Sovereign Quantum Audit Endpoints
 
+        /// <summary>
+        /// Execute Celestial Audit.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("celestial/audit")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteCelestialAudit([FromBody] InvestecCelestialAuditRequest request)
@@ -550,6 +595,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Quantum Audit.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum/audit/{accountId}")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteQuantumAudit(string accountId)
@@ -572,6 +626,15 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Execute Sovereign Audit.
+        /// </summary>
+        /// <param name="accountId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sovereign/audit/{accountId}")]
         [AllowAnonymous]
         public async Task<IActionResult> ExecuteSovereignAudit(string accountId)
@@ -598,18 +661,51 @@ namespace KoreNet.API.Controllers
 
         #region Health Check
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => Ok(new { service = "InvestecOpenBanking", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "InvestecOpenBanking", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => Ok(new { ready = true, service = "InvestecOpenBanking", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "InvestecOpenBanking", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -617,6 +713,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { authenticated = true, variants = variants.Length, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -624,6 +729,15 @@ namespace KoreNet.API.Controllers
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -631,9 +745,27 @@ namespace KoreNet.API.Controllers
             return Ok(new { executed = true, operations = ops.Length, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "InvestecOpenBanking", timestamp = DateTime.UtcNow });
 
@@ -655,6 +787,15 @@ namespace KoreNet.API.Controllers
         #endregion
 
 
+        /// <summary>
+        /// Validate Global.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-global")]
         public IActionResult ValidateGlobal([FromBody] GlobalAccountValidationRequest request)
         {
@@ -685,6 +826,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// List Supported Banks.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("banks")]
         [AllowAnonymous]
         public IActionResult ListSupportedBanks()

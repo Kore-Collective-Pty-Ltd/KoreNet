@@ -48,6 +48,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             _logger = logger;
         }
 
+        /// <summary>
+        /// Provision Tenant.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("provision")]
         public async Task<IActionResult> ProvisionTenant([FromBody] NationProvisioningRequest request)
         {
@@ -77,6 +86,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(result);
         }
 
+        /// <summary>
+        /// Activate Tenant.
+        /// </summary>
+        /// <param name="applicationId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("activate/{applicationId}")]
         public async Task<IActionResult> ActivateTenant(string applicationId, [FromQuery] string entityType = "country")
         {
@@ -87,6 +105,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success = true, message = "Tenant activated successfully" });
         }
 
+        /// <summary>
+        /// Deactivate Tenant.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("deactivate/{tenantId}")]
         public async Task<IActionResult> DeactivateTenant(string tenantId, [FromQuery] string reason = "Administrative action")
         {
@@ -97,6 +124,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success = true, message = "Tenant deactivated" });
         }
 
+        /// <summary>
+        /// Get Tenant.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("tenant/{tenantId}")]
         public async Task<IActionResult> GetTenant(string tenantId)
         {
@@ -105,6 +141,16 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(tenant);
         }
 
+        /// <summary>
+        /// List Tenants.
+        /// </summary>
+        /// <param name="null">The null parameter.</param>
+        /// <param name="null">The null parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("tenants")]
         public async Task<IActionResult> ListTenants([FromQuery] string? entityType = null, [FromQuery] string? status = null)
         {
@@ -118,6 +164,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(tenants);
         }
 
+        /// <summary>
+        /// Toggle Module.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("module/toggle")]
         public async Task<IActionResult> ToggleModule([FromBody] NationModuleToggleRequest request)
         {
@@ -146,6 +201,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success, message = $"Module {request.Action} {(success ? "successful" : "failed")}" });
         }
 
+        /// <summary>
+        /// Get Available Modules.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("modules")]
         public async Task<IActionResult> GetAvailableModules()
         {
@@ -153,6 +216,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { modules });
         }
 
+        /// <summary>
+        /// Get Tenant Modules.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("modules/{tenantId}")]
         public async Task<IActionResult> GetTenantModules(string tenantId)
         {
@@ -162,6 +234,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(modules);
         }
 
+        /// <summary>
+        /// Rotate Credential.
+        /// </summary>
+        /// <param name="credentialId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("credential/rotate/{credentialId}")]
         public async Task<IActionResult> RotateCredential(string credentialId)
         {
@@ -169,6 +250,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success, message = success ? "Credential rotated" : "Rotation failed" });
         }
 
+        /// <summary>
+        /// Revoke Credential.
+        /// </summary>
+        /// <param name="credentialId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("credential/revoke/{credentialId}")]
         public async Task<IActionResult> RevokeCredential(string credentialId, [FromQuery] string reason = "Administrative revocation")
         {
@@ -176,6 +266,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success, message = success ? "Credential revoked" : "Revocation failed" });
         }
 
+        /// <summary>
+        /// Get Tenant Credentials.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("credentials/{tenantId}")]
         public async Task<IActionResult> GetTenantCredentials(string tenantId)
         {
@@ -185,6 +284,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(credentials);
         }
 
+        /// <summary>
+        /// Get Tenant Roles.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("roles/{tenantId}")]
         public async Task<IActionResult> GetTenantRoles(string tenantId)
         {
@@ -194,6 +302,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(roles);
         }
 
+        /// <summary>
+        /// Create Report Subscription.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("report/subscribe")]
         public async Task<IActionResult> CreateReportSubscription([FromBody] NationReportSubscriptionRequest request)
         {
@@ -201,6 +318,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success = true, subscriptionId });
         }
 
+        /// <summary>
+        /// Cancel Report Subscription.
+        /// </summary>
+        /// <param name="subscriptionId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpDelete("report/subscription/{subscriptionId}")]
         public async Task<IActionResult> CancelReportSubscription(string subscriptionId)
         {
@@ -208,6 +334,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success });
         }
 
+        /// <summary>
+        /// Get Compliance Report.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("report/compliance/{tenantId}")]
         public async Task<IActionResult> GetComplianceReport(string tenantId, [FromQuery] string reportType = "full")
         {
@@ -215,6 +350,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(report);
         }
 
+        /// <summary>
+        /// Get Monitoring Status.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("monitoring/{tenantId}")]
         public async Task<IActionResult> GetMonitoringStatus(string tenantId)
         {
@@ -222,6 +366,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(status);
         }
 
+        /// <summary>
+        /// Get Ssp Status.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("ssp/{tenantId}")]
         public async Task<IActionResult> GetSspStatus(string tenantId)
         {
@@ -229,6 +382,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(status);
         }
 
+        /// <summary>
+        /// Get Sgcp Status.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("sgcp/{tenantId}")]
         public async Task<IActionResult> GetSgcpStatus(string tenantId)
         {
@@ -236,6 +398,15 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(status);
         }
 
+        /// <summary>
+        /// Get Sovereign Audit Log.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("audit/sovereign/{tenantId}")]
         public async Task<IActionResult> GetSovereignAuditLog(string tenantId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
         {
@@ -248,6 +419,18 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(logs);
         }
 
+        /// <summary>
+        /// Validate Dual Control.
+        /// </summary>
+        /// <param name="tenantId">The unique identifier.</param>
+        /// <param name="action">The action parameter.</param>
+        /// <param name="governmentApprover">The governmentApprover parameter.</param>
+        /// <param name="royalApprover">The royalApprover parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("dual-control/validate")]
         public async Task<IActionResult> ValidateDualControl(
             [FromQuery] string tenantId,
@@ -259,6 +442,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
             return Ok(new { success, message = success ? "Dual control validated" : "Dual control validation failed" });
         }
 
+        /// <summary>
+        /// Get Nation Directory.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("directory")]
         public async Task<IActionResult> GetNationDirectory()
         {

@@ -12,7 +12,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
     /// Implements KoreNet Treasury Credit Assertion with LICK signing.
     /// Bank posting becomes reconciliation only after treasury assertion.
     /// 
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("treasury_override_posting", Schema = "treasury")]
     [Index(nameof(LedgerTruthEventId))]

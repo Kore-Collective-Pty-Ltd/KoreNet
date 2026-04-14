@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
         private void ConfigureHttpClient()
         {
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FnbEWallet/77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FnbEWallet/7.7.7");
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
         }
 
@@ -131,15 +131,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{OperationId}] Error sending FNB eWallet", operationId);
-                return new FnbEWalletResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"Error: {ex.Message}",
-                    Cellphone = request.Cellphone,
-                    Amount = request.Amount,
-                    Reference = request.Reference
-                };
+                throw;
             }
         }
 
@@ -360,13 +352,8 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[{OperationId}] Paystack transfer error", operationId);
-                return new FnbEWalletResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"Paystack error: {ex.Message}"
-                };
+                _logger.LogError(ex, "Operation failed.");
+                throw;
             }
         }
 
@@ -474,12 +461,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{OperationId}] Error checking eWallet status", operationId);
-                return new FnbEWalletResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -533,12 +515,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{OperationId}] Error cancelling eWallet", operationId);
-                return new FnbEWalletResult
-                {
-                    Success = false,
-                    OperationId = operationId,
-                    Message = $"Error: {ex.Message}"
-                };
+                throw;
             }
         }
 

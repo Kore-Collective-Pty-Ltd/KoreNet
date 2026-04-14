@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -82,13 +82,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
-                    Error = ex.Message,
-                    TransactionHash = string.Empty
-                };
+                throw;
             }
         }
 
@@ -249,23 +243,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                // NO MOCK HASHES ALLOWED - Return error instead of generating fake hash
-                await _auditTrail.LogAsync("BitcoinValidatorBtcException", new { 
-                    error = ex.Message, 
-                    toAddress, 
-                    amount,
-                    note = "Exception during Bitcoin RPC call - no mock hashes allowed",
-                    privateKeyConfigured = !string.IsNullOrEmpty(_privateKey),
-                    nodeUrl = _nodeUrl,
-                    network = _network
-                });
-
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
-                    Error = $"Bitcoin transfer failed: {ex.Message}. No mock hashes allowed.",
-                    TransactionHash = string.Empty
-                };
+                throw;
             }
         }
 
@@ -301,13 +279,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinValidatorValidationError", new { error = ex.Message, txHash });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
-                    Error = ex.Message,
-                    TransactionHash = txHash
-                };
+                throw;
             }
         }
 
@@ -362,12 +334,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.TransactionStatusResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransactionHash = txId
-                };
+                throw;
             }
         }
 
@@ -401,11 +368,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.FeeEstimateResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -426,11 +389,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.UtxoConsolidationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -457,12 +416,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.AddressValidationResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    Address = address ?? ""
-                };
+                throw;
             }
         }
 
@@ -482,11 +436,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.WalletBalanceResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -506,11 +456,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.MempoolInfoResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
 
@@ -524,11 +470,7 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
     }

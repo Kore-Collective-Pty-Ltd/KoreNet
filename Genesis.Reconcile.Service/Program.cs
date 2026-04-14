@@ -2,6 +2,7 @@ using Common.Fabric.Genesis.Reconcile;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Gating;
+using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +52,21 @@ builder.Services.AddSingleton<IGenesisReconcileAuditService, FileBasedGenesisRec
 builder.Services.AddSingleton<IKillSwitchService, KillSwitchService>();
 builder.Services.AddSingleton<IAuditTrail, AuditTrail>();
 
+// Register services required by LogicAppWebhookBridgeController
+builder.Services.AddSingleton<ISentinelGenesisReconcileTrigger, SentinelGenesisReconcileTrigger>();
+builder.Services.AddSingleton<IGenesisReconcilePlanner, GenesisReconcilePlanner>();
+builder.Services.AddSingleton<IGenesisReconcileOpsNotifier, GenesisReconcileOpsNotifier>();
+builder.Services.AddSingleton<IUniversalLickService, UniversalLickService>();
+builder.Services.AddSingleton<ICoreLedgerDataService, CoreLedgerDataService>();
+builder.Services.AddSingleton<IKoreLedgerDataService, KoreLedgerDataService>();
+builder.Services.AddSingleton<IWebhookSignatureValidator, HmacWebhookSignatureValidator>();
+
+// Register FabricDbContext for direct DB fallback in ledger data services
+builder.Services.AddFabricData(builder.Configuration);
+// Forward DbContext resolution to FabricDbContext so Common.Fabric can resolve it without a direct reference
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>());
+
 // Add the worker as a hosted service
 builder.Services.AddHostedService<GenesisReconcileWorker>();
 
@@ -58,14 +74,14 @@ var app = builder.Build();
 
 // Health endpoints
 app.MapHealthChecks("/health");
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "genesis-reconcile", version = "77.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", service = "genesis-reconcile", version = "7.7.7" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live" }));
 
 // Status endpoint
 app.MapGet("/api/status", () => Results.Ok(new
 {
     service = "genesis-reconcile",
-    version = "77.7.7",
+    version = "7.7.7",
     mode = Environment.GetEnvironmentVariable("GENESIS_MODE") ?? "RECONCILE",
     runId = Environment.GetEnvironmentVariable("GENESIS_RUN_ID") ?? "unknown",
     environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production",

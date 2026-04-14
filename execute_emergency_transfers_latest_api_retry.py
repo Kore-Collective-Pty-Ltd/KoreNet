@@ -176,7 +176,7 @@ def execute_emergency_transfers_latest_retry():
                             "status": status,
                             "amount": amount,
                             "currency": transfer["payload"]["currency"],
-                            "timestamp": datetime.utcnow().isoformat() + "Z",
+                            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                             "endpoint_used": endpoint.split("/")[-1],
                             "auth_method": auth_method,
                             "real_execution": True,
@@ -192,7 +192,7 @@ def execute_emergency_transfers_latest_retry():
                         transfer_successful = True
                     else:
                         print(
-                            f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})"
+                            f"⚠️ {transfer['name']} returned empty execution (amount: {amount}, status: {status})"
                         )
                 else:
                     print(f"❌ {transfer['name']} failed: HTTP {response.status_code}")
@@ -214,7 +214,7 @@ def execute_emergency_transfers_latest_retry():
         print("⚠️ Partial success - one transfer completed")
         return False
     else:
-        print("❌ Both transfers failed or returned mock executions")
+        print("❌ Both transfers failed or returned empty executions")
         print("Consider server-side execution as fallback")
         return False
 

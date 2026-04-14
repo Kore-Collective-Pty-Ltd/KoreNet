@@ -7,7 +7,7 @@ Main orchestration script for identifying and generating reports for payments no
 import os
 import sys
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
 
@@ -16,7 +16,7 @@ def main():
     """Main orchestration function"""
     print("🎯 COMPREHENSIVE KIP RESYNC FOR NON-CONCLUDED PAYMENTS")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     print("Step 1: Identifying payments not on beneficiary available balance...")

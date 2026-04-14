@@ -64,8 +64,11 @@ namespace KoreReconcile.Services
             }
             else
             {
-                // Always use Azure PostgreSQL
-                var azureConnectionString = $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_reconcile;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "S!exy!@#12345"};SSL Mode=Require;Trust Server Certificate=true";
+                // Always use connection string from configuration or environment
+                var azureConnectionString = configuration.GetConnectionString("ReconcileDb")
+                    ?? Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                    ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
                 services.AddDbContext<ReconcileDbContext>(options =>
                     options.UseNpgsql(azureConnectionString));
             }

@@ -13,7 +13,7 @@ import time
 import sys
 from datetime import datetime
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-GRPC-FABRIC-{TIMESTAMP}"
@@ -24,7 +24,7 @@ if not LICK_HMAC_KEY:
 
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
 
-SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 def generate_lick_signature(body_json, timestamp_ms):
     """Generate LICK HMAC-SHA256 signature"""

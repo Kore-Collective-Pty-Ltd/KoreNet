@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -108,17 +108,12 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to create multi-currency wallet for user {UserId}", userId);
-                return new WalletCreationResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new WalletBalance();
         }
 

@@ -26,6 +26,15 @@ namespace OmniView.Module.Controllers
             _krptService = krptService;
         }
 
+        /// <summary>
+        /// Get All Triggers.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("triggers")]
         public async Task<ActionResult<List<KRPTTrigger>>> GetAllTriggers(CancellationToken ct)
         {
@@ -34,6 +43,16 @@ namespace OmniView.Module.Controllers
             return Ok(triggers);
         }
 
+        /// <summary>
+        /// Get Trigger By Id.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("triggers/{triggerId}")]
         public async Task<ActionResult<KRPTTrigger>> GetTriggerById(
             string triggerId,
@@ -44,6 +63,16 @@ namespace OmniView.Module.Controllers
             return Ok(trigger);
         }
 
+        /// <summary>
+        /// Create Trigger.
+        /// </summary>
+        /// <param name="trigger">The trigger parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("triggers")]
         public async Task<ActionResult<KRPTTrigger>> CreateTrigger(
             [FromBody] KRPTTrigger trigger,
@@ -54,6 +83,17 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Update Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="trigger">The trigger parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPut("triggers/{triggerId}")]
         public async Task<ActionResult<KRPTTrigger>> UpdateTrigger(
             string triggerId,
@@ -66,6 +106,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Delete Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpDelete("triggers/{triggerId}")]
         public async Task<ActionResult<bool>> DeleteTrigger(
             string triggerId,
@@ -76,6 +126,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Execute Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("triggers/{triggerId}/execute")]
         public async Task<ActionResult<bool>> ExecuteTrigger(
             string triggerId,
@@ -86,6 +146,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Enable Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("triggers/{triggerId}/enable")]
         public async Task<ActionResult<bool>> EnableTrigger(
             string triggerId,
@@ -96,6 +166,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Disable Trigger.
+        /// </summary>
+        /// <param name="triggerId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("triggers/{triggerId}/disable")]
         public async Task<ActionResult<bool>> DisableTrigger(
             string triggerId,
@@ -106,6 +186,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Active Alerts.
+        /// </summary>
+        /// <param name="severity">The severity parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("alerts")]
         public async Task<ActionResult<List<OperatorAlert>>> GetActiveAlerts(
             [FromQuery] AlertSeverity? severity,
@@ -116,6 +206,16 @@ namespace OmniView.Module.Controllers
             return Ok(alerts);
         }
 
+        /// <summary>
+        /// Create Alert.
+        /// </summary>
+        /// <param name="alert">The alert parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("alerts")]
         public async Task<ActionResult<OperatorAlert>> CreateAlert(
             [FromBody] OperatorAlert alert,
@@ -126,6 +226,17 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Acknowledge Alert.
+        /// </summary>
+        /// <param name="alertId">The unique identifier.</param>
+        /// <param name="acknowledgedBy">The acknowledgedBy parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("alerts/{alertId}/acknowledge")]
         public async Task<ActionResult<bool>> AcknowledgeAlert(
             string alertId,
@@ -137,6 +248,17 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Resolve Alert.
+        /// </summary>
+        /// <param name="alertId">The unique identifier.</param>
+        /// <param name="resolvedBy">The resolvedBy parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("alerts/{alertId}/resolve")]
         public async Task<ActionResult<bool>> ResolveAlert(
             string alertId,

@@ -130,7 +130,7 @@ Since Zero-Trust blocks client certificate authentication currently, these alter
 ### Option 2: Fabric gRPC Execution
 **Script:** `execute_100btc_grpc_fabric_production.py`
 **Status:** ⏳ Ready for server-side execution
-**Endpoint:** fabric.korenet.com:443
+**Endpoint:** fabric.korenet.cloud:443
 **Approach:** Use Fabric.Data gRPC service with LICK authentication
 
 ### Option 3: kubectl Server-Side

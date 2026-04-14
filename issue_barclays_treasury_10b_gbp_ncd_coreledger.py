@@ -1992,7 +1992,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "coreledger_isin": self.coreledger_isin,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Celestial Sovereign Global Quantum Audit Grandmaster Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

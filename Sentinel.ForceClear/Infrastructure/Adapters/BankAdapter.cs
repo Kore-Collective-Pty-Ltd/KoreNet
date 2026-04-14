@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -162,12 +162,7 @@ public class FnbBankAdapter : BaseBankAdapter
         catch (Exception ex)
         {
             _logger.LogError(ex, "FNB adapter error executing action {Action}", action);
-            return new ActionResult
-            {
-                Action = action,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }
@@ -246,12 +241,7 @@ public class AbsaBankAdapter : BaseBankAdapter
         catch (Exception ex)
         {
             _logger.LogError(ex, "ABSA adapter error executing action {Action}", action);
-            return new ActionResult
-            {
-                Action = action,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }
@@ -330,12 +320,7 @@ public class CapitecBankAdapter : BaseBankAdapter
         catch (Exception ex)
         {
             _logger.LogError(ex, "Capitec adapter error executing action {Action}", action);
-            return new ActionResult
-            {
-                Action = action,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }
@@ -414,12 +399,7 @@ public class NedbankBankAdapter : BaseBankAdapter
         catch (Exception ex)
         {
             _logger.LogError(ex, "Nedbank adapter error executing action {Action}", action);
-            return new ActionResult
-            {
-                Action = action,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }
@@ -498,12 +478,7 @@ public class InvestecBankAdapter : BaseBankAdapter
         catch (Exception ex)
         {
             _logger.LogError(ex, "Investec adapter error executing action {Action}", action);
-            return new ActionResult
-            {
-                Action = action,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }

@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 using System.Text.Json;
 
@@ -153,19 +153,8 @@ namespace KoreNet.API.Services
             catch (Exception ex)
 
             {
-
                 _logger.LogError(ex, "Error during TymeBank vault to account transfer");
-
-                return new TymebankTransferResult
-
-                {
-
-                    Success = false,
-
-                    Error = ex.Message
-
-                };
-
+                throw;
             }
 
         }

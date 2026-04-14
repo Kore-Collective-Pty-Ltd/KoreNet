@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -42,7 +42,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
     /// Production-ready orchestration for T+0 treasury transfers.
     /// Supports: INTRABANK, DOMESTIC, SWIFT MT103
     /// Enforces: Account confirmation, limits, dual-control, LICK signing, OmniVision visibility, UV sync, ledger merge.
-    /// Version 77.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
+    /// Version 7.7.7 - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
     /// </summary>
     public class TreasuryTransferOrchestrator : ITreasuryTransferOrchestrator
     {
@@ -251,33 +251,8 @@ namespace Common.Fabric.Services.TreasuryTransfer
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "TreasuryTransferOrchestrator: Critical failure in transfer {TransferId}",
-                    receipt.TransferId);
-
-                receipt.Success = false;
-                receipt.Status = TreasuryTransferStatus.FAILED;
-                receipt.ErrorMessage = $"Critical failure: {ex.Message}";
-                receipt.CompletedAt = DateTime.UtcNow;
-                receipt.Duration = receipt.CompletedAt - receipt.InitiatedAt;
-
-                AddEvent(receipt, "CRITICAL_FAILURE", "S_ERROR", false, ex.Message);
-
-                if (instruction != null)
-                {
-                    instruction.Status = TreasuryTransferStatus.FAILED;
-                    await _repository.UpdateInstructionAsync(instruction, ct);
-                }
-
-                await _auditTrail.LogAsync("TreasuryTransferOrchestrator.CriticalFailure", new
-                {
-                    receipt.TransferId,
-                    receipt.CorrelationId,
-                    Error = ex.Message,
-                    StackTrace = ex.StackTrace
-                });
-
-                return receipt;
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 
@@ -651,10 +626,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Compliance check failed for {TransferId}", instruction.TransferId);
-                result.Success = false;
-                result.ErrorMessage = $"Compliance check error: {ex.Message}";
-                AddEvent(receipt, "S2_COMPLIANCE_CHECK_ERROR", "S2", false, result.ErrorMessage);
-                return result;
+                throw;
             }
         }
 
@@ -796,10 +768,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             catch (Exception ex)
             {
                 _logger.LogError(ex, "LICK signing failed for {TransferId}", instruction.TransferId);
-                result.Success = false;
-                result.ErrorMessage = $"LICK signing error: {ex.Message}";
-                AddEvent(receipt, "S3_LICK_SIGNING_ERROR", "S3", false, result.ErrorMessage);
-                return result;
+                throw;
             }
         }
 
@@ -1023,10 +992,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Ledger write failed for {TransferId}", instruction.TransferId);
-                result.Success = false;
-                result.ErrorMessage = $"Ledger write error: {ex.Message}";
-                AddEvent(receipt, "S7_LEDGER_WRITE_FAILED", "S7", false, result.ErrorMessage);
-                return result;
+                throw;
             }
         }
 
@@ -1147,10 +1113,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Ledger sync failed for {TransferId}", instruction.TransferId);
-                result.Success = false;
-                result.ErrorMessage = $"Ledger sync error: {ex.Message}";
-                AddEvent(receipt, "S9_LEDGER_SYNC_FAILED", "S9", false, result.ErrorMessage);
-                return result;
+                throw;
             }
         }
 
@@ -1265,10 +1228,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Audit pack generation failed for {TransferId}", instruction.TransferId);
-                result.Success = false;
-                result.ErrorMessage = $"Audit pack error: {ex.Message}";
-                AddEvent(receipt, "S10_AUDIT_PACK_FAILED", "S10", false, result.ErrorMessage);
-                return result;
+                throw;
             }
         }
 

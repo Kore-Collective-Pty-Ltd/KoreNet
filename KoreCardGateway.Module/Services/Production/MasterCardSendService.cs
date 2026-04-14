@@ -1,4 +1,4 @@
-using KoreCardGateway.Module.Configuration;
+﻿using KoreCardGateway.Module.Configuration;
 using KoreCardGateway.Module.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -196,13 +196,7 @@ public class MasterCardSendService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing MasterCard Send authorization for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 
@@ -283,13 +277,7 @@ public class MasterCardSendService : ICardNetworkService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing MasterCard Send refund for transaction {TransactionId}", request.TransactionId);
-            return new CardNetworkResponse
-            {
-                Success = false,
-                TransactionId = request.TransactionId,
-                Status = "ERROR",
-                Message = ex.Message
-            };
+            throw;
         }
     }
 

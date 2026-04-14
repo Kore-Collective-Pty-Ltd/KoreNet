@@ -26,7 +26,7 @@ class VaultToOvexBitcoinPurchase:
         )
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
-        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN")
         self.purchase_amount = 50.0
         self.operation_report = {
             "operation_id": self.operation_id,
@@ -253,7 +253,7 @@ class VaultToOvexBitcoinPurchase:
         vault_balance = self.check_vault_balance()
         if "error" in vault_balance:
             logger.warning(
-                "Vault balance check failed - continuing with mock operation"
+                "Vault balance check failed - continuing with degraded operation"
             )
 
         btc_price = self.get_bitcoin_price()

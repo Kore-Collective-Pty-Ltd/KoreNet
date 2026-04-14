@@ -46,7 +46,7 @@ app = FastAPI(
 # Add middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_origins=["https://korenet.cloud", "https://*.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -54,13 +54,13 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.com", "gateway.korenet.com", "localhost"],
+    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
 )
 
 # Service configuration
 SERVICES = {
     "korenet": {
-        "base_url": "https://api.korenet.com",
+        "base_url": "https://api.korenet.cloud",
         "health_endpoint": "/health",
         "description": "Core KoreNet API",
     },
@@ -70,12 +70,12 @@ SERVICES = {
         "description": "KoreNow Real-time Messaging",
     },
     "vaults": {
-        "base_url": "https://vaults.korenet.com/api/v3",
+        "base_url": "https://vaults.korenet.cloud/api/v3",
         "health_endpoint": "/health",
         "description": "Secure Vaults API",
     },
     "sentinel": {
-        "base_url": "https://sentinel.korenet.com/api/v4",
+        "base_url": "https://sentinel.korenet.cloud/api/v4",
         "health_endpoint": "/monitoring/status",
         "description": "Security Monitoring",
     },
@@ -187,8 +187,8 @@ async def check_service_health(
     try:
         
         import os
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                       os.getenv("KORENET_ENVIRONMENT").lower() == "production"
         
         if is_production:
             raise RuntimeError(
@@ -434,8 +434,8 @@ async def simulate_service_search(
     """Simulate search within a specific service"""
     
     import os
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         raise RuntimeError(
@@ -533,8 +533,8 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
 
     
     import os
-    is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                   os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+    is_production = os.getenv("ENVIRONMENT").lower() == "production" or \
+                   os.getenv("KORENET_ENVIRONMENT").lower() == "production"
     
     if is_production:
         raise HTTPException(

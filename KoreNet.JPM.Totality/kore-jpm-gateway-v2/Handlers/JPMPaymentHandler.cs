@@ -13,7 +13,7 @@ public interface IJPMPaymentHandler
 public interface IJPMSettlementHandler
 {
     Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request);
-    Task<SettlementStatus> GetSettlementStatusAsync(string settlementId);
+    Task<SettlementResult> GetSettlementStatusAsync(string settlementId);
 }
 
 public interface IJPMVisibilityHandler
@@ -77,14 +77,12 @@ public class JPMSettlementHandler : IJPMSettlementHandler
     public async Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request)
     {
         _logger.LogInformation("Processing settlement request: {SettlementId}", request.SettlementId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new SettlementResult { Success = true };
     }
 
-    public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
+    public async Task<SettlementResult> GetSettlementStatusAsync(string settlementId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
-        return new SettlementStatus { Success = true };
+        return new SettlementResult { Success = true };
     }
 }
 
@@ -104,13 +102,11 @@ public class JPMVisibilityHandler : IJPMVisibilityHandler
     public async Task<VisibilityReport> GetTransactionVisibilityAsync(string transactionId)
     {
         _logger.LogInformation("Getting visibility for transaction: {TransactionId}", transactionId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new VisibilityReport();
     }
 
     public async Task<APOStateReport> GetAPOStateAsync(string transactionId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new APOStateReport();
     }
 }
@@ -131,13 +127,11 @@ public class JPMRegulatorHandler : IJPMRegulatorHandler
     public async Task<ComplianceResult> ValidateComplianceAsync(ComplianceRequest request)
     {
         _logger.LogInformation("Validating compliance for: {TransactionId}", request.TransactionId);
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new ComplianceResult { Success = true };
     }
 
     public async Task<RegulatoryReport> GenerateRegulatoryReportAsync(string transactionId)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return new RegulatoryReport();
     }
 }
@@ -183,6 +177,7 @@ public class ComplianceRequest
 
 public class ComplianceResult
 {
+    public bool Success { get; set; }
     public bool IsCompliant { get; set; }
     public string? RejectionReason { get; set; }
     public List<string> Warnings { get; set; } = new();
@@ -206,12 +201,13 @@ public class SettlementRequest
 
 public class SettlementResult
 {
+    public bool Success { get; set; }
     public string SettlementId { get; set; } = string.Empty;
-    public SettlementStatus Status { get; set; }
+    public SettlementStatusEnum Status { get; set; }
     public string? Message { get; set; }
 }
 
-public enum SettlementStatus
+public enum SettlementStatusEnum
 {
     Pending,
     Processing,

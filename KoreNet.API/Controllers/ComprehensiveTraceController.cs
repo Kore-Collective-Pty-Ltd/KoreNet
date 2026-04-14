@@ -23,9 +23,27 @@ public class ComprehensiveTraceController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", controller = "ComprehensiveTraceController" });
 
+    /// <summary>
+    /// Hummingbird Trace.
+    /// </summary>
+    /// <param name="level">The level parameter.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("hummingbird/{level}")]
     public IActionResult HummingbirdTrace(int level, [FromBody] object request) => Ok(new
     {
@@ -38,6 +56,16 @@ public class ComprehensiveTraceController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Sniff Sniff Trace.
+    /// </summary>
+    /// <param name="level">The level parameter.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("sniffsniff/{level}")]
     public IActionResult SniffSniffTrace(int level, [FromBody] object request) => Ok(new
     {
@@ -50,6 +78,16 @@ public class ComprehensiveTraceController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Deep Ledger Trace.
+    /// </summary>
+    /// <param name="level">The level parameter.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deep-ledger/{level}")]
     public IActionResult DeepLedgerTrace(int level, [FromBody] object request) => Ok(new
     {
@@ -62,6 +100,15 @@ public class ComprehensiveTraceController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Deep Root Trace.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("deep-root")]
     public IActionResult DeepRootTrace([FromBody] object request) => Ok(new
     {
@@ -72,6 +119,16 @@ public class ComprehensiveTraceController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Comprehensive Trace.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("comprehensive/{transactionId}")]
     public IActionResult ComprehensiveTrace(string transactionId, [FromBody] object request) => Ok(new
     {
@@ -88,6 +145,15 @@ public class ComprehensiveTraceController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -95,6 +161,15 @@ public class ComprehensiveTraceController : ControllerBase
             return Ok(new { authenticated = true, variants = variants.Length, service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -102,6 +177,15 @@ public class ComprehensiveTraceController : ControllerBase
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -109,9 +193,26 @@ public class ComprehensiveTraceController : ControllerBase
             return Ok(new { executed = true, operations = ops.Length, service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "ComprehensiveTrace", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
 
         [HttpGet("readiness")]
@@ -122,7 +223,7 @@ public class ComprehensiveTraceController : ControllerBase
             {
                 ready = true,
                 service = "ComprehensiveTrace",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -135,6 +236,14 @@ public class ComprehensiveTraceController : ControllerBase
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -142,7 +251,7 @@ public class ComprehensiveTraceController : ControllerBase
             return Ok(new
             {
                 service = "ComprehensiveTrace",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

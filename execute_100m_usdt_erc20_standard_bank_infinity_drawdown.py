@@ -363,7 +363,7 @@ class StandardBankInfinityUSDTDrawdown:
             # UV authentication
             "x-uv-timestamp": timestamp,
             "x-uv-signature": signatures.get("uv", ""),
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
             # OmniVision
             "x-omnivision-sig": signatures.get("omni-view", ""),
@@ -534,7 +534,7 @@ class StandardBankInfinityUSDTDrawdown:
         logger.info("Executing server-side transfer via kubectl...")
         
         # Prepare the curl command for internal API execution
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        jwt_token = os.getenv("KORENET_PROD_TOKEN")
         
         transfer_payload = {
             "fromVaultId": "vale",

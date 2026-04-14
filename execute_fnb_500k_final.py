@@ -10,7 +10,7 @@ import json
 
 import requests
 
-SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 
 def execute_transfer():

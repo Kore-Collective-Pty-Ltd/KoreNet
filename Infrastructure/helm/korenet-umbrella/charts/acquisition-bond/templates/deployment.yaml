@@ -43,6 +43,61 @@ spec:
           protocol: TCP
         env:
         {{- toYaml .Values.env | nindent 8 }}
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__ServiceBus
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret
+        - name: DATABASE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: encryption-key
+        - name: HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
         - name: COSMOSDB_ACCOUNT_NAME
           value: {{ .Values.cosmosDb.accountName | quote }}
         - name: COSMOSDB_DATABASE_NAME
@@ -55,9 +110,18 @@ spec:
           value: {{ .Values.lloyds.apiEndpoint | quote }}
         - name: LLOYDS_PAYOUT_MULTIPLIER
           value: {{ .Values.lloyds.payoutMultiplier | quote }}
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-servicebus-connection-string
         envFrom:
-        - secretRef:
-            name: {{ include "acquisition-bond.fullname" . }}-secrets
+          - secretRef:
+              name: {{ include "acquisition-bond.fullname" . }}-secrets
+          - configMapRef:
+              name: korenet-topology-hydration
+          - configMapRef:
+              name: korenet-uv-hydration
         livenessProbe:
           {{- toYaml .Values.livenessProbe | nindent 12 }}
         readinessProbe:
@@ -65,16 +129,28 @@ spec:
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:
-        {{- if .Values.persistence.enabled }}
-        - name: bond-data
-          mountPath: {{ .Values.persistence.mountPath }}
-        {{- end }}
+          {{- if .Values.persistence.enabled }}
+          - name: bond-data
+            mountPath: {{ .Values.persistence.mountPath }}
+          {{- end }}
+          - name: krpt-config
+            mountPath: /config/krpt
+            readOnly: true
+          - name: sentinel-config
+            mountPath: /config/sentinel
+            readOnly: true
       volumes:
       {{- if .Values.persistence.enabled }}
       - name: bond-data
         persistentVolumeClaim:
           claimName: {{ include "acquisition-bond.fullname" . }}-pvc
       {{- end }}
+      - name: krpt-config
+        configMap:
+          name: korenet-krpt-yaml
+      - name: sentinel-config
+        configMap:
+          name: korenet-sentinel-yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

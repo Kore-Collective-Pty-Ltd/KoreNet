@@ -1,4 +1,4 @@
-using CoreWCF;
+﻿using CoreWCF;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
@@ -53,11 +53,7 @@ public class BlockchainService : IBlockchainService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending blockchain transaction");
-            return new BlockchainTransactionResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
+            throw;
         }
     }
     
@@ -88,11 +84,7 @@ public class BlockchainService : IBlockchainService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting blockchain balance");
-            return new BlockchainBalanceResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
+            throw;
         }
     }
     
@@ -112,11 +104,7 @@ public class BlockchainService : IBlockchainService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting transaction status");
-            return new BlockchainStatusResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
+            throw;
         }
     }
 }

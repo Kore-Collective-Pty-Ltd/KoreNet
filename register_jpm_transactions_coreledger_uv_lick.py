@@ -23,7 +23,7 @@ Features:
 - KoreChain DLT anchoring
 
 Author: KoreNet Systems
-Version: 77.7.7
+Version: 7.7.7
 Contract Reference: KORE-ZAH-JPM-001
 """
 
@@ -74,7 +74,7 @@ OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud
 CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", "https://api.korenet.cloud/api/v1/coreledger")
 
 # Authentication - LICK HMAC key from environment or secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
 
 # LICK Variants (8 total)
 LICK_VARIANTS = [
@@ -639,7 +639,7 @@ class CoreLedgerUVLICKService:
         
         proof = {
             "document_type": "CORELEDGER_UV_LICK_VISIBILITY_PROOF",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "run_id": self.run_id,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "contract_reference": "KORE-ZAH-JPM-001",

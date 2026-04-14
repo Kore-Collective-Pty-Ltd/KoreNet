@@ -4,11 +4,12 @@
   "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
   "isin": "CA78008RAA64",
   "cusip": "78008RAA6",
+  "cins": "C78008RA6",
   "issue_number": "RBC-20260325-5084A4",
   "instrument_kore_id": "KORE-NCD-4F847426-6198",
   "uetr": "2652b5b8-d91b-4a48-b32c-0e3e6dcb20a8",
   "escrow_id": "KESF-20260325-3c89539d",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "edition": "Omega Ultra Sovereign Edition",
   "started_at": "2026-03-25T10:45:00+00:00",
   "completed_at": "2026-03-25T10:45:00+00:00",
@@ -52,6 +53,7 @@
       "status": "REGISTERED",
       "globally_searchable": true
     },
+    "cins": "C78008RA6",
     "clearstream": {
       "depository": "Clearstream Banking S.A.",
       "code": "CEDELULLXXX",
@@ -77,6 +79,7 @@
       "status": "completed",
       "isin": "CA78008RAA64",
       "cusip": "78008RAA6",
+      "cins": "C78008RA6",
       "isin_cusip_match": true,
       "lick_signature_id": "dfef27dd9b7a45d19641ef1b911d45e0",
       "uv_event_id": "UV-NCD-D8FA5F5DF8F74B7B",
@@ -161,7 +164,9 @@
           "Bloomberg Terminal",
           "Refinitiv",
           "NexusLexus"
-        ]
+        ],
+        "cins_registered": "C78008RA6",
+        "cins_status": "REGISTERED"
       },
       "lick_signature_id": "33e51c66b23d490f8a2aad321451c4fd",
       "uv_event_id": "UV-NCD-F1F3A5BAF96B4F69",
@@ -189,7 +194,9 @@
           "Bloomberg Terminal",
           "Refinitiv",
           "NexusLexus"
-        ]
+        ],
+        "cins_registered": "C78008RA6",
+        "cins_status": "REGISTERED"
       },
       "lick_signature_id": "f30d62d8ac7647c998bc0bb79e9a8209",
       "uv_event_id": "UV-NCD-891F1B965C244FFF",
@@ -221,7 +228,9 @@
           "CoinMarketCap",
           "CoinGecko",
           "NexusLexus"
-        ]
+        ],
+        "cins_registered": "C78008RA6",
+        "cins_status": "REGISTERED"
       },
       "lick_signature_id": "74cb3d932a574f1ea4cc23c97f5afdd6",
       "uv_event_id": "UV-NCD-19F9B5CCE91B49E8",
@@ -251,7 +260,8 @@
         "Binance",
         "NexusLexus",
         "Anna_DSB",
-        "CUSIP_Global_Services"
+        "CUSIP_Global_Services",
+        "SP_CINS_Master_File"
       ],
       "broadcast_results": [
         {
@@ -311,6 +321,11 @@
         },
         {
           "target": "CUSIP_Global_Services",
+          "status": "ACKNOWLEDGED",
+          "timestamp": "2026-03-25T10:45:00+00:00"
+        },
+        {
+          "target": "SP_CINS_Master_File",
           "status": "ACKNOWLEDGED",
           "timestamp": "2026-03-25T10:45:00+00:00"
         }
@@ -482,7 +497,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-25T10:45:00+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 - force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-25T10:45:00+00:00",

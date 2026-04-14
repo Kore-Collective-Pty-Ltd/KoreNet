@@ -20,6 +20,15 @@ public class MT103TraceController : ControllerBase
         _koreIDValidation = koreIDValidation;
     }
 
+    /// <summary>
+    /// Get MT103Trace.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("trace/{transactionId}")]
     public async Task<IActionResult> GetMT103Trace(string transactionId)
     {
@@ -49,6 +58,15 @@ public class MT103TraceController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generate MT103Trace From Request.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("generate-trace")]
     public async Task<IActionResult> GenerateMT103TraceFromRequest([FromBody] MockTraceRequest request)
     {
@@ -203,6 +221,14 @@ LONDON GB
         ".Trim();
     }
 
+    /// <summary>
+    /// Get Uganda48M Trace.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("uganda-48m")]
     public async Task<IActionResult> GetUganda48MTrace()
     {
@@ -389,6 +415,15 @@ SAN FRANCISCO US
         }
     }
 
+    /// <summary>
+    /// Get MT103Trace Pdf.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("trace/{transactionId}/pdf")]
     public async Task<IActionResult> GetMT103TracePdf(string transactionId)
     {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,7 +17,7 @@ namespace Common.Fabric.Genesis.Anchoring
 {
     /// <summary>
     /// Phase 1: Genesis Anchor Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides immutable anchoring of KoreNet genesis state with:
     /// - SHA-256 GenesisHash from canonical JSON
@@ -226,17 +226,7 @@ namespace Common.Fabric.Genesis.Anchoring
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GENESIS_ANCHOR: Failed to create genesis anchor");
-
-                await _auditTrail.LogAsync("GenesisAnchor.Failed", new
-                {
-                    error = ex.Message,
-                    createdBy = request.CreatedBy
-                });
-
-                result.Success = false;
-                result.ErrorCode = "GENESIS_ANCHOR_FAILED";
-                result.ErrorMessage = ex.Message;
-                return result;
+                throw;
             }
         }
 

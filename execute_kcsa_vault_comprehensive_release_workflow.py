@@ -469,7 +469,9 @@ def execute_kcsa_vault_comprehensive_release_workflow():
         logger.error(
             "❌ Failed to obtain authentication token. Proceeding with mock execution..."
         )
-        auth_token = "MOCK_TOKEN"
+        raise RuntimeError(
+            "Production enforcement: Authentication token generation failed. No mock tokens allowed in production."
+        )
 
     workflow_results["steps"]["fund_release"] = release_kcsa_vault_funds(
         auth_token, transfer_id

@@ -26,6 +26,18 @@ namespace OmniView.Module.Controllers
             _ledgerEventService = ledgerEventService;
         }
 
+        /// <summary>
+        /// Get Ledger Events.
+        /// </summary>
+        /// <param name="vaultId">The unique identifier.</param>
+        /// <param name="fromDate">The date value.</param>
+        /// <param name="toDate">The date value.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("events")]
         public async Task<ActionResult<List<LedgerEvent>>> GetLedgerEvents(
             [FromQuery] string vaultId,
@@ -38,6 +50,16 @@ namespace OmniView.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Ledger Events By Kore Id.
+        /// </summary>
+        /// <param name="koreId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("events/by-koreid/{koreId}")]
         public async Task<ActionResult<List<LedgerEvent>>> GetLedgerEventsByKoreId(
             string koreId,
@@ -48,6 +70,16 @@ namespace OmniView.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Ledger Events By UETR.
+        /// </summary>
+        /// <param name="uetr">The uetr parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("events/by-uetr/{uetr}")]
         public async Task<ActionResult<List<LedgerEvent>>> GetLedgerEventsByUETR(
             string uetr,
@@ -58,6 +90,16 @@ namespace OmniView.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Track Ledger Event.
+        /// </summary>
+        /// <param name="ledgerEvent">The ledgerEvent parameter.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("events")]
         public async Task<ActionResult<LedgerEvent>> TrackLedgerEvent(
             [FromBody] LedgerEvent ledgerEvent,
@@ -68,6 +110,16 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Reconcile Ledger Event.
+        /// </summary>
+        /// <param name="eventId">The unique identifier.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("events/{eventId}/reconcile")]
         public async Task<ActionResult<bool>> ReconcileLedgerEvent(
             string eventId,
@@ -78,6 +130,15 @@ namespace OmniView.Module.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Get Unreconciled Events.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("events/unreconciled")]
         public async Task<ActionResult<List<LedgerEvent>>> GetUnreconciledEvents(CancellationToken ct)
         {
@@ -86,6 +147,15 @@ namespace OmniView.Module.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Get Ledger Visibility Summary.
+        /// </summary>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("summary")]
         public async Task<ActionResult<LedgerVisibilitySummary>> GetLedgerVisibilitySummary(CancellationToken ct)
         {

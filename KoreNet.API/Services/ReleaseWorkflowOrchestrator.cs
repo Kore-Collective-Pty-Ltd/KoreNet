@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -147,15 +147,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Release workflow failed: {WorkflowId}", workflowId);
-                
-                result.Status = "failed";
-                result.Success = false;
-                result.Errors.Add($"Release workflow failed: {ex.Message}");
-                result.CompletedAt = DateTime.UtcNow;
-
-                await AddStepAsync(result, "error", "failed", ex.Message);
-
-                return result;
+                throw;
             }
         }
 

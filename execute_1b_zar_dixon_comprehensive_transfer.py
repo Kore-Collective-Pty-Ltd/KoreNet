@@ -6,6 +6,7 @@ Generates complete transfer documentation and transaction records
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import logging
 from decimal import Decimal
@@ -49,7 +50,7 @@ def execute_comprehensive_transfer():
     transfer_id = f"DIXON-1B-ZAR-{int(datetime.datetime.now().timestamp())}"
     kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
-    timestamp = datetime.datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
     transfer_record = {
         "transferId": transfer_id,

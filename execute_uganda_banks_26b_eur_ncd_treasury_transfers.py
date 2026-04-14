@@ -375,7 +375,7 @@ def broadcast_to_ull_and_all_systems_with_apo(bank_key: str, transaction_data: d
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "ull-broadcast",
     }
@@ -434,7 +434,7 @@ def anchor_on_korechain(bank_key: str, transaction_data: dict):
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER')}",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "blockchain-anchor",
     }

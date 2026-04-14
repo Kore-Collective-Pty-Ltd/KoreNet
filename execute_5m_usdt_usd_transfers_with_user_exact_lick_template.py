@@ -13,7 +13,7 @@ This script implements the exact LICK authentication format provided by the user
 import hmac, hashlib, base64, subprocess, json, uuid
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 import time
 
 VAULT_NAME = "koreconfigsa"
@@ -44,7 +44,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 def call_api(body_dict, api_url):
     """Call API using user's exact LICK authentication template"""
     body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-    ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
+    ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -240,7 +240,7 @@ def main():
     """Main execution function using user's exact LICK authentication template"""
     print("🎯 EXECUTING ALL TRANSFERS WITH USER'S EXACT LICK AUTHENTICATION TEMPLATE")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print("🔐 Authentication: User's Exact LICK Template")
     print("🔑 Algorithm: HMAC-SHA256")
     print("🗝️ Key Source: Azure Key Vault (KORE_LICK_HMAC_KEY)")
@@ -306,7 +306,7 @@ def main():
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {total_transfers - successful_transfers}")
     print("🔐 Authentication Method: User's Exact LICK Template")
-    print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
 
     print("\n📋 DETAILED RESULTS:")
     for transfer_name, success, response in results:

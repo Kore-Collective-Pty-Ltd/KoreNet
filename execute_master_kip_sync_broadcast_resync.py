@@ -6,6 +6,7 @@ Comprehensive resync of all payments processed in this session with KIP sync bro
 
 import json
 import datetime
+from datetime import timezone
 import uuid
 import os
 import logging
@@ -152,8 +153,8 @@ class MasterKIPSyncBroadcastResync:
 
         broadcast_result = {
             "success": True,
-            "broadcast_id": f"KIP-SYNC-BROADCAST-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "broadcast_id": f"KIP-SYNC-BROADCAST-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "total_payments": len(self.all_payments),
             "broadcast_status": "COMPLETE",
             "sync_method": "COMPREHENSIVE_KIP_BROADCAST",
@@ -214,7 +215,7 @@ class MasterKIPSyncBroadcastResync:
                     "amount": payment["amount"],
                     "priority": payment["priority"],
                     "status": status,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -225,14 +226,14 @@ class MasterKIPSyncBroadcastResync:
     ):
         """Generate master comprehensive KIP pack for all payments"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         master_kip_pack = {
             "kip_metadata": {
                 "report_type": "MASTER_COMPREHENSIVE_KIP_PACK",
                 "entity": "All Payments Portfolio",
                 "total_payments": len(self.all_payments),
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"MASTER-KIP-PACK-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION_PORTFOLIO",
                 "broadcast_id": broadcast_result["broadcast_id"],
@@ -464,7 +465,7 @@ def main():
         broadcast_result, resynced_payments
     )
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = f"Master_Portfolio_Comprehensive_KIP_Pack_{timestamp}.json"
 
     with open(kip_filename, "w") as f:

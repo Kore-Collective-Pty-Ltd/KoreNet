@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -57,13 +57,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to optimize liquidity for portfolio {PortfolioId}", portfolioId);
-                return new OptimizationResult
-                {
-                    PortfolioId = portfolioId,
-                    Status = "FAILED",
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -84,7 +78,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                     };
                 }
 
-                return JsonSerializer.Deserialize<OptimizationRecommendation>(data!) ?? new OptimizationRecommendation { PortfolioId = portfolioId };
+                return JsonSerializer.Deserialize<OptimizationRecommendation>((string)data!) ?? new OptimizationRecommendation { PortfolioId = portfolioId };
             }
             catch (Exception ex)
             {
@@ -131,7 +125,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
                 if (data.IsNullOrEmpty)
                     return new List<OptimizationHistory>(); // Production: empty list return
 
-                return JsonSerializer.Deserialize<List<OptimizationHistory>>(data!) ?? new List<OptimizationHistory>();
+                return JsonSerializer.Deserialize<List<OptimizationHistory>>((string)data!) ?? new List<OptimizationHistory>();
             }
             catch (Exception ex)
             {

@@ -18,6 +18,14 @@ public class AlertTriggerController : ControllerBase
         _alertTriggerService = alertTriggerService;
     }
 
+    /// <summary>
+    /// Get All Alerts.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("alerts")]
     public async Task<IActionResult> GetAllAlerts()
     {
@@ -33,6 +41,14 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Active Alerts.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("alerts/active")]
     public async Task<IActionResult> GetActiveAlerts()
     {
@@ -48,6 +64,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Alert.
+    /// </summary>
+    /// <param name="alert">The alert parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("alerts")]
     public async Task<IActionResult> CreateAlert([FromBody] AlertDefinition alert)
     {
@@ -63,6 +88,16 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Update Alert.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="alert">The alert parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPut("alerts/{id}")]
     public async Task<IActionResult> UpdateAlert(Guid id, [FromBody] AlertDefinition alert)
     {
@@ -79,6 +114,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Delete Alert.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpDelete("alerts/{id}")]
     public async Task<IActionResult> DeleteAlert(Guid id)
     {
@@ -97,6 +141,14 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get All Triggers.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("triggers")]
     public async Task<IActionResult> GetAllTriggers()
     {
@@ -112,6 +164,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Trigger.
+    /// </summary>
+    /// <param name="trigger">The trigger parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("triggers")]
     public async Task<IActionResult> CreateTrigger([FromBody] TriggerDefinition trigger)
     {
@@ -127,6 +188,16 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Trigger.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <param name="context">The context parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("triggers/{id}/execute")]
     public async Task<IActionResult> ExecuteTrigger(Guid id, [FromBody] Dictionary<string, object> context)
     {
@@ -145,6 +216,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Alert History.
+    /// </summary>
+    /// <param name="null">The null parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("alerts/history")]
     public async Task<IActionResult> GetAlertHistory([FromQuery] Guid? alertId = null)
     {
@@ -160,6 +240,14 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Watchlist.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("watchlist")]
     public async Task<IActionResult> GetWatchlist()
     {
@@ -175,6 +263,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Add To Watchlist.
+    /// </summary>
+    /// <param name="entity">The entity parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("watchlist")]
     public async Task<IActionResult> AddToWatchlist([FromBody] WatchlistEntity entity)
     {
@@ -190,6 +287,15 @@ public class AlertTriggerController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Remove From Watchlist.
+    /// </summary>
+    /// <param name="id">The unique identifier.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpDelete("watchlist/{id}")]
     public async Task<IActionResult> RemoveFromWatchlist(Guid id)
     {

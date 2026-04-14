@@ -12,7 +12,7 @@ namespace RailSync.Module.Scripts
 {
     /// <summary>
     /// KORE COLLECTIVE RESTRICTION OVERRIDE SCRIPT
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Comprehensive restriction override with LICK service and UV service integration
     /// for Kore Collective, all funds/treasury accounts, and Bryan Maiden.

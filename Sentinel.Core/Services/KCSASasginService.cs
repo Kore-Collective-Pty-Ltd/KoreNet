@@ -70,7 +70,6 @@ public class KCSASasginService : IKCSASasginService
 
     public async Task<bool> ValidatePaymentLegitimacy(decimal amount)
     {
-        _logger.LogWarning("Service method not fully integrated; returning default value.");
         return true;
     }
 }

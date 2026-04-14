@@ -1,0 +1,93 @@
+================================================================================
+BLACKSTONE UK INVESTMENTS LIMITED — NcD FINAL PACK SUMMARY
+================================================================================
+
+Generated:       01 April 2026 16:41:49 UTC
+Total Instruments: 4
+Total GBP Value: £5,000,000,000  (5.0B GBP)
+Total EUR Value: €4,000,000,000  (4.0B EUR)
+Holder:          BLACKSTONE UK INVESTMENTS LIMITED
+Holder Address:  40 Berkeley Square, London W1J 5AL, United Kingdom
+
+
+NcD #1: HSBC UK Bank plc
+--------------------------------------------------------------------------------
+NcD Number:       NCD-BLKS-20260326-A1785C0F
+ISIN:             GBBLKST153603
+CUSIP:            BLKST059058032
+Principal:        GBP £5.00 Billion
+Currency:         GBP
+Interest Rate:    4.00% per annum
+Issue Date:       26 March 2026
+Maturity Date:    25 March 2031
+Issuer SWIFT:     MIDLGB2LXXX
+Euroclear Ref:    ECL-GBBLKST153603-C9A08B80
+Clearstream Ref:  CST-GBBLKST153603-D2CAF775
+Binance Ref:      BNC-BLKST059058032-375B474B
+Custody Ref:      KC-CUST-F38EACDA662E
+Security Hash:    a7ec5f32abe48ccc01b14986eb30abcc582cf42eee8195439a92f2f62da9aad8...
+Document Hash:    2a046739954968f67d1e6da5ba328e74513ecddb406fa7c46dbdaf9684b7299d
+
+NcD #2: Barclays Bank UK PLC
+--------------------------------------------------------------------------------
+NcD Number:       NCD-BLKS-20260326-AAF16254
+ISIN:             GBBLKST310138
+CUSIP:            BLKST011905626
+Principal:        EUR €3.00 Billion
+Currency:         EUR
+Interest Rate:    3.75% per annum
+Issue Date:       26 March 2026
+Maturity Date:    25 March 2031
+Issuer SWIFT:     BARCGB22
+Euroclear Ref:    ECL-GBBLKST310138-A419AC25
+Clearstream Ref:  CST-GBBLKST310138-C9206922
+Binance Ref:      BNC-BLKST011905626-609C4B0B
+Custody Ref:      KC-CUST-CA57C218-0C1
+Security Hash:    1c44187c6f4be9e0ad82c761b89c37289a674e541688f0ecb2012e550a8fd377...
+Document Hash:    5324a663fb3171cd5ceb570add69b4100e51e779fa64d49e1dae47188b7bf4d8
+
+NcD #3: Hamilton Reserve Bank
+--------------------------------------------------------------------------------
+NcD Number:       NCD-BLKS-20260326-4877C318
+ISIN:             GBBLKST859977
+CUSIP:            BLKST012979947
+Principal:        EUR €500.00 Million
+Currency:         EUR
+Interest Rate:    4.25% per annum
+Issue Date:       26 March 2026
+Maturity Date:    25 March 2031
+Issuer SWIFT:     HAMRKNSK
+Euroclear Ref:    ECL-GBBLKST859977-B0FC05B4
+Clearstream Ref:  CST-GBBLKST859977-76D40771
+Binance Ref:      BNC-BLKST012979947-760E915A
+Custody Ref:      KC-CUST-447EA030-EFE
+Security Hash:    7c768c27d02a9e24ed47a1d2c54ec37a6031e266770863097176318278e4a645...
+Document Hash:    35f07722856fbf9f01c4fa28bbb509f5df4df58903d55ec75430f18008164935
+
+NcD #4: Bank Negara Indonesia (Persero) Tbk
+--------------------------------------------------------------------------------
+NcD Number:       NCD-BLKS-20260326-1D2CB96A
+ISIN:             GBBLKST283533
+CUSIP:            BLKST012371969
+Principal:        EUR €500.00 Million
+Currency:         EUR
+Interest Rate:    4.50% per annum
+Issue Date:       26 March 2026
+Maturity Date:    25 March 2031
+Issuer SWIFT:     BNINIDJA
+Euroclear Ref:    ECL-GBBLKST283533-B66245B4
+Clearstream Ref:  CST-GBBLKST283533-BD4E35C5
+Binance Ref:      BNC-BLKST012371969-4A49FCE1
+Custody Ref:      KC-CUST-45850793-DE1
+Security Hash:    ca46625ec931b51b0058c10def5b7224b2500c5ca3b838365dff30e398717444...
+Document Hash:    fdf166129bc3e4d033065fff5f6fcd6fdda0dcf9d83a42f9fa774406346f1e19
+
+================================================================================
+PDF FILES GENERATED
+================================================================================
+  • BLACKSTONE_UK_NcD_FINAL_PACK_ALL_4_INSTRUMENTS_20260401_164149.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_5B_GBP_HSBC_UK_20260401_164149.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_3B_EUR_BARCLAYS_UK_20260401_164149.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_HAMILTON_RESERVE_20260401_164149.pdf
+  • BLACKSTONE_UK_NcD_FINAL_PACK_500M_EUR_BNI_20260401_164149.pdf
+================================================================================

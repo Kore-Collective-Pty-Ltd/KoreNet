@@ -6,6 +6,7 @@ Generate comprehensive PDF pack for bond calls with release notes
 import os
 import json
 import datetime
+from datetime import timezone
 import hashlib
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
@@ -409,17 +410,17 @@ class BondCallComprehensivePDFGenerator:
         # Generate comprehensive release codes
         bond_id = self.bond_data["bond_id"]
         transfer_id = self.bond_data["transfer_id"]
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 
         certificate_hash = hashlib.sha256(
             f"{bond_id}{transfer_id}".encode()
         ).hexdigest()[:32]
 
-        settlement_tx_id = f"KESF-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
+        settlement_tx_id = f"KESF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
 
         release_id = f"REL-{timestamp}-{bond_id[:8].upper()}"
 
-        compliance_cert_number = f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}"
+        compliance_cert_number = f"CC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}"
 
         primary_pid = f"PID-{bond_id[:4].upper()}-{transfer_id[-4:].upper()}"
         secondary_pid = (
@@ -487,7 +488,7 @@ class BondCallComprehensivePDFGenerator:
 
         bond_id = self.bond_data["bond_id"]
         transfer_id = self.bond_data["transfer_id"]
-        notary_timestamp = datetime.datetime.utcnow().isoformat()
+        notary_timestamp = datetime.datetime.now(timezone.utc).isoformat()
 
         notarization_hash = hashlib.sha256(
             f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
@@ -498,7 +499,7 @@ class BondCallComprehensivePDFGenerator:
         ).hexdigest()
 
         digital_seal_code = (
-            f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}"
+            f"DSC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}"
         )
 
         notary_cert_number = f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}"
@@ -588,8 +589,8 @@ class BondCallComprehensivePDFGenerator:
             # Generate comprehensive release codes for metadata
             bond_id = self.bond_data["bond_id"]
             transfer_id = self.bond_data["transfer_id"]
-            timestamp_code = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
-            notary_timestamp = datetime.datetime.utcnow().isoformat()
+            timestamp_code = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+            notary_timestamp = datetime.datetime.now(timezone.utc).isoformat()
 
             metadata = {
                 "document_type": f"{self.bond_data['bond_type']}_COMPREHENSIVE_PACK",
@@ -610,9 +611,9 @@ class BondCallComprehensivePDFGenerator:
                     "certificate_hash": hashlib.sha256(
                         f"{bond_id}{transfer_id}".encode()
                     ).hexdigest()[:32],
-                    "settlement_transaction_id": f"KESF-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}",
+                    "settlement_transaction_id": f"KESF-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}",
                     "release_id": f"REL-{timestamp_code}-{bond_id[:8].upper()}",
-                    "compliance_certificate_number": f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}",
+                    "compliance_certificate_number": f"CC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{hashlib.sha256(bond_id.encode()).hexdigest()[:8].upper()}",
                     "primary_pid_code": f"PID-{bond_id[:4].upper()}-{transfer_id[-4:].upper()}",
                     "secondary_pid_code": f"SPID-{hashlib.sha256(transfer_id.encode()).hexdigest()[:8].upper()}",
                     "verification_hash": hashlib.sha256(
@@ -621,7 +622,7 @@ class BondCallComprehensivePDFGenerator:
                     "notarization_hash": hashlib.sha256(
                         f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
                     ).hexdigest(),
-                    "digital_seal_code": f"DSC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{bond_id[:8].upper()}",
+                    "digital_seal_code": f"DSC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{bond_id[:8].upper()}",
                     "notary_certificate_number": f"NCN-{hashlib.sha256((bond_id + notary_timestamp).encode()).hexdigest()[:12].upper()}",
                     "blockchain_transaction_hash": hashlib.sha256(
                         f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()
@@ -651,7 +652,7 @@ def main():
         "gross_amount": 1800000000.0,
         "net_amount": 1620000000.0,
         "deduction_amount": 180000000.0,
-        "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "status": "EXECUTED",
         "beneficiary": {
             "company_name": "CZ GLOBAL INC",
@@ -674,7 +675,7 @@ def main():
             "asset_type": "USD",
             "escrow_amount": 1620000000.0,
             "status": "CREATED",
-            "created_at": datetime.datetime.utcnow().isoformat(),
+            "created_at": datetime.datetime.now(timezone.utc).isoformat(),
             "compliance_verified": True,
             "quantum_secured": True,
         },

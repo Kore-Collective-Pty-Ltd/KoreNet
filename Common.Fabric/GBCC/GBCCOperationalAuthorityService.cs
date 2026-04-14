@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -346,17 +346,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC OPERATIONAL AUTHORITY: Activation failed {ActivationId}", result.ActivationId);
-                result.Success = false;
-                result.Errors.Add($"Activation failed: {ex.Message}");
-
-                await _auditTrail.LogAsync("GBCCOperationalAuthority.ActivationFailed", new
-                {
-                    result.ActivationId,
-                    Error = ex.Message,
-                    Timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                throw;
             }
         }
 
@@ -414,9 +404,7 @@ namespace Common.Fabric.GBCC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "GBCC OPERATIONAL AUTHORITY: Deactivation failed");
-                result.Success = false;
-                result.Errors.Add($"Deactivation failed: {ex.Message}");
-                return result;
+                throw;
             }
         }
 
@@ -1741,11 +1729,16 @@ namespace Common.Fabric.GBCC
                     return result;
                 }
 
-                // Verify certificate against Fabric.Data certificate store via gRPC
+                // Verify certificate against Fabric.Data certificate store via HTTP
                 bool certificateValid = false;
                 try
                 {
-                    var certQuery = await _messageBus.RequestAsync<object>("gbcc.certificate.verify", new
+                    var gbccApiBase = _configuration["GBCC:ApiBaseUrl"]
+                        ?? Environment.GetEnvironmentVariable("GBCC_API_BASE_URL")
+                        ?? "https://api.korenet.cloud";
+                    using var certHttpClient = new System.Net.Http.HttpClient();
+                    certHttpClient.Timeout = TimeSpan.FromSeconds(30);
+                    var certPayload = System.Text.Json.JsonSerializer.Serialize(new
                     {
                         request.CertificateId,
                         request.CertificateType,
@@ -1753,7 +1746,9 @@ namespace Common.Fabric.GBCC
                         request.Currency,
                         Timestamp = DateTime.UtcNow
                     });
-                    certificateValid = certQuery != null;
+                    var certHttpContent = new System.Net.Http.StringContent(certPayload, System.Text.Encoding.UTF8, "application/json");
+                    var certResponse = await certHttpClient.PostAsync($"{gbccApiBase}/api/gbcc/certificates/verify", certHttpContent, ct);
+                    certificateValid = certResponse.IsSuccessStatusCode;
                 }
                 catch (Exception ex)
                 {
@@ -1770,7 +1765,12 @@ namespace Common.Fabric.GBCC
                     bool ledgerEntryFound = false;
                     try
                     {
-                        var ledgerQuery = await _messageBus.RequestAsync<object>("gbcc.ledger.query", new
+                        var gbccApiBase = _configuration["GBCC:ApiBaseUrl"]
+                            ?? Environment.GetEnvironmentVariable("GBCC_API_BASE_URL")
+                            ?? "https://api.korenet.cloud";
+                        using var ledgerHttpClient = new System.Net.Http.HttpClient();
+                        ledgerHttpClient.Timeout = TimeSpan.FromSeconds(30);
+                        var ledgerPayload = System.Text.Json.JsonSerializer.Serialize(new
                         {
                             request.CertificateId,
                             request.VaultId,
@@ -1778,7 +1778,9 @@ namespace Common.Fabric.GBCC
                             RequiredStatus = new[] { "POSTED", "SETTLED", "VERIFIED" },
                             Timestamp = DateTime.UtcNow
                         });
-                        ledgerEntryFound = ledgerQuery != null;
+                        var ledgerHttpContent = new System.Net.Http.StringContent(ledgerPayload, System.Text.Encoding.UTF8, "application/json");
+                        var ledgerResponse = await ledgerHttpClient.PostAsync($"{gbccApiBase}/api/gbcc/ledger/query", ledgerHttpContent, ct);
+                        ledgerEntryFound = ledgerResponse.IsSuccessStatusCode;
                     }
                     catch (Exception ex)
                     {
@@ -1807,7 +1809,12 @@ namespace Common.Fabric.GBCC
                     bool spendAuthorityGranted = false;
                     try
                     {
-                        var authorityQuery = await _messageBus.RequestAsync<object>("gbcc.spend_authority.check", new
+                        var gbccApiBase = _configuration["GBCC:ApiBaseUrl"]
+                            ?? Environment.GetEnvironmentVariable("GBCC_API_BASE_URL")
+                            ?? "https://api.korenet.cloud";
+                        using var spendAuthHttpClient = new System.Net.Http.HttpClient();
+                        spendAuthHttpClient.Timeout = TimeSpan.FromSeconds(30);
+                        var spendAuthPayload = System.Text.Json.JsonSerializer.Serialize(new
                         {
                             request.CertificateId,
                             request.VaultId,
@@ -1816,7 +1823,9 @@ namespace Common.Fabric.GBCC
                             RequestedBy = "C2CVerifier",
                             Timestamp = DateTime.UtcNow
                         });
-                        spendAuthorityGranted = authorityQuery != null;
+                        var spendAuthHttpContent = new System.Net.Http.StringContent(spendAuthPayload, System.Text.Encoding.UTF8, "application/json");
+                        var spendAuthResponse = await spendAuthHttpClient.PostAsync($"{gbccApiBase}/api/gbcc/spend-authority/check", spendAuthHttpContent, ct);
+                        spendAuthorityGranted = spendAuthResponse.IsSuccessStatusCode;
                     }
                     catch (Exception ex)
                     {

@@ -1,4 +1,4 @@
-# KoreNet v777.7.7 Azure Functions Integration Hub
+﻿# KoreNet v7.7.7 Azure Functions Integration Hub
 # Orchestrates workflows and inter-service communication
 # Implements Durable Functions for reliable processing
 
@@ -268,11 +268,7 @@ namespace KoreNet.Functions
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Failed to reserve funds for workflow {request.WorkflowId}");
-                return new ReservationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
         
@@ -326,11 +322,7 @@ namespace KoreNet.Functions
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Failed to record transaction for workflow {request.WorkflowId}");
-                return new TransactionResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
+                throw;
             }
         }
         
@@ -554,7 +546,7 @@ namespace KoreNet.Functions
             {
                 Status = "Healthy",
                 Timestamp = DateTime.UtcNow,
-                Version = "777.7.7",
+                Version = "7.7.7",
                 Services = new
                 {
                     KeyVault = await CheckKeyVaultHealth(),

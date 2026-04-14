@@ -215,7 +215,7 @@ def generate_korechain_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -861,7 +861,7 @@ def generate_korechain_whitepaper():
         ["Namespace", "default"],
         ["Replicas", "3 (auto-scaling to 10)"],
         [".NET Framework", "9.0"],
-        ["Container Version", "77.7.7"],
+        ["Container Version", "7.7.7"],
         ["Ingress", "korechain.korenet.cloud (TLS/HTTP2)"],
         ["Health Check", "/api/v1/audit/health"],
         ["Persistent Storage", "FileAuditStorage with Azure Blob backup"],

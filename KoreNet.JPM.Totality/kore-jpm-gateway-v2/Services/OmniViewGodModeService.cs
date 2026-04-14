@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -127,11 +127,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to broadcast payment event to OmniView");
-                return new OmniViewBroadcastResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -235,12 +231,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to execute deep trace for {TransactionId}", transactionId);
-                return new OmniViewTraceResult
-                {
-                    Success = false,
-                    TransactionId = transactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -296,11 +287,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to trigger sovereign alert");
-                return new OmniViewAlertResult
-                {
-                    Success = false,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -430,12 +417,7 @@ namespace KoreNet.JPM.Gateway.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to generate cinematic report for {TransactionId}", request.TransactionId);
-                return new OmniViewCinematicResult
-                {
-                    Success = false,
-                    TransactionId = request.TransactionId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 

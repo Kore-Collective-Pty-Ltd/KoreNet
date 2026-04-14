@@ -4,7 +4,7 @@ set -e
 # Add KoreSafe wallet sidecar containers to all validators for secure private key management
 
 NETWORKS=("bitcoin" "ethereum" "polygon" "bsc" "arbitrum" "avalanche" "tron")
-CONTEXTS=("eastus" "westeurope" "eastus2" "southafricanorth" "westus")
+CONTEXTS=("westeurope" "southafricanorth" "westus")
 
 echo "Adding KoreSafe wallet integration to all validators..."
 

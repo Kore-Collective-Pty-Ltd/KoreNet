@@ -29,7 +29,7 @@ Reference: KORE-COLLECTIVE-BOFA-TREASURY-REALLOC-001
 
 Author: Devin AI
 Date: 2025-12-29
-Version: 77.7.7 - Omega Ultra Sovereign Treasury Edition
+Version: 7.7.7 - Omega Ultra Sovereign Treasury Edition
 """
 
 import os
@@ -101,9 +101,9 @@ TREASURY_API_URL = os.environ.get("TREASURY_API_URL", f"{API_BASE_URL}/api/v1/tr
 ULL_API_URL = os.environ.get("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -403,7 +403,7 @@ def generate_all_lick_authentication(operation: str = "BOFA_TREASURY_TRANSFER") 
         "x-sentinel-trace": trace_id,
         "x-krpt-route": "bofa-treasury-1-3t-internal-transfer",
         "Idempotency-Key": str(uuid.uuid4()),
-        "X-KoreNet-Client": "treasury-transfer/v77.7.7",
+        "X-KoreNet-Client": "treasury-transfer/v7.7.7",
         "X-KoreNet-Environment": "PRODUCTION",
         "X-KoreNet-Mode": "TREASURY_OPERATIONS",
         "X-OmniVision-Enabled": "true",

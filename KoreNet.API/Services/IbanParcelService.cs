@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -309,11 +309,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to prepare IBAN parcel");
-                return new IbanTransferResponse
-                {
-                    Success = false,
-                    Error = $"Parcel preparation failed: {ex.Message}"
-                };
+                throw;
             }
         }
 

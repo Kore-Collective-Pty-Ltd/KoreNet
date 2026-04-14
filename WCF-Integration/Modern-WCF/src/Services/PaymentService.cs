@@ -1,4 +1,4 @@
-using CoreWCF;
+﻿using CoreWCF;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.Extensions.Logging;
 
@@ -54,12 +54,7 @@ public class PaymentService : IPaymentService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing payment");
-            return new PaymentExecutionResponse
-            {
-                Success = false,
-                ProcessedAt = DateTime.UtcNow,
-                Message = ex.Message
-            };
+            throw;
         }
     }
     
@@ -79,11 +74,7 @@ public class PaymentService : IPaymentService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting payment status");
-            return new PaymentStatusResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
+            throw;
         }
     }
     
@@ -104,11 +95,7 @@ public class PaymentService : IPaymentService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating payment document");
-            return new PaymentDocumentResponse
-            {
-                Success = false,
-                Message = ex.Message
-            };
+            throw;
         }
     }
 }

@@ -41,7 +41,7 @@ import sqlite3
 import threading
 import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -394,8 +394,8 @@ class KoreNetSecurityFramework:
         try:
             payload = {
                 "user_id": user_id,
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=expiry_hours),
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=expiry_hours),
                 "issuer": "KoreNet-Security",
                 "token_type": "access",
             }
@@ -644,7 +644,7 @@ class KoreNetSecurityFramework:
         import requests
 
         api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        token = os.getenv("KORENET_PROD_TOKEN", "")
+        token = os.getenv("KORENET_PROD_TOKEN")
 
         headers = {
             "Authorization": f"Bearer {token}",

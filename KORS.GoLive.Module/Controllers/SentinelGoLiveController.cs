@@ -28,6 +28,15 @@ public class SentinelGoLiveController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Activate Governance.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("governance/activate")]
     public IActionResult ActivateGovernance([FromBody] SentinelGovernanceActivationRequest request)
     {
@@ -58,6 +67,15 @@ public class SentinelGoLiveController : ControllerBase
         return Ok(activatedRules);
     }
 
+    /// <summary>
+    /// Activate Risk Monitoring.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("risk/activate")]
     public IActionResult ActivateRiskMonitoring([FromBody] SentinelRiskActivationRequest request)
     {
@@ -88,6 +106,15 @@ public class SentinelGoLiveController : ControllerBase
         return Ok(activatedMonitors);
     }
 
+    /// <summary>
+    /// Activate Monitoring Loop.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("monitoring/activate")]
     public IActionResult ActivateMonitoringLoop([FromBody] SentinelMonitoringActivationRequest request)
     {
@@ -120,6 +147,15 @@ public class SentinelGoLiveController : ControllerBase
         return Ok(loopState);
     }
 
+    /// <summary>
+    /// Get Monitoring Loop State.
+    /// </summary>
+    /// <param name="monitorType">The type classification.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("monitoring/{monitorType}/state")]
     public IActionResult GetMonitoringLoopState(string monitorType)
     {
@@ -129,6 +165,15 @@ public class SentinelGoLiveController : ControllerBase
         return NotFound(new { error = $"Monitoring loop not found: {monitorType}" });
     }
 
+    /// <summary>
+    /// Evaluate Corridor Activation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("approvals/corridor-activation")]
     public IActionResult EvaluateCorridorActivation([FromBody] SentinelCorridorApprovalRequest request)
     {

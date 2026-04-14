@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import base64
 import datetime
+from datetime import timezone
 import requests
 from typing import Dict, Any
 
@@ -40,7 +41,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 def generate_kore_id() -> str:
     """Generate a unique KoreID"""
-    timestamp = datetime.datetime.utcnow().strftime("%H%M")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%H%M")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp}"
 
@@ -60,7 +61,7 @@ def execute_iban_transfer():
     
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    timestamp = datetime.datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.datetime.now(timezone.utc).isoformat() + "Z"
     
     print("=" * 80)
     print("500K EUR IBAN TRANSFER TO WISE VIA VALE LIQUIDITY BRIDGE")
@@ -108,7 +109,7 @@ def execute_iban_transfer():
     
     # Generate LICK signature
     payload_str = json.dumps(transfer_payload, sort_keys=True)
-    lick_ts = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    lick_ts = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     lick_sig = generate_lick_signature(payload_str, lick_ts, lick_key)
     
     print(f"\nLICK Authentication:")
@@ -128,7 +129,7 @@ def execute_iban_transfer():
     }
     
     # Try JWT authentication
-    jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
     
@@ -192,7 +193,7 @@ def execute_iban_transfer():
     }
     
     # Save transfer record
-    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     os.makedirs("fnb_100k_output", exist_ok=True)
     with open(output_file, "w") as f:
         json.dump(transfer_record, f, indent=2, default=str)

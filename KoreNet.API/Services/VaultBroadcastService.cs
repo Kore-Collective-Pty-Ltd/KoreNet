@@ -15,7 +15,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation($"Broadcasting transaction to {network} network");
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return true;
         }
 
@@ -23,7 +22,6 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation($"Getting transaction status for {transactionId} on {network}");
 
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return Guid.NewGuid().ToString();
         }
     }

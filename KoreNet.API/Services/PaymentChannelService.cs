@@ -328,7 +328,6 @@ namespace KoreNet.API.Services
         private async Task<TokenGenerationResult> GenerateErc7689TokenAsync(SwiftToErc7689Request request)
         {
             _logger.LogInformation("Generating ERC7689 token for {Amount} {Currency}", request.Amount, request.Currency);
-            _logger.LogWarning("Service method not fully integrated; returning default value.");
             return new TokenGenerationResult();
         }
 

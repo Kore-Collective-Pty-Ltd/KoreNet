@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "southindia"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-southindia.korenet.cloud"
+    command: "command-southindia.korenet.cloud"
+    treasury: "treasury-southindia.korenet.cloud"
+    vault: "vault-southindia.korenet.cloud"
+    settlement: "settlement-southindia.korenet.cloud"
+    openbanking: "openbanking-southindia.korenet.cloud"
+    bond: "bond-southindia.korenet.cloud"
+    crypto: "crypto-southindia.korenet.cloud"
+    one: "one-southindia.korenet.cloud"
+    globalmesh: "globalmesh-southindia.korenet.cloud"
+    governance: "governance-southindia.korenet.cloud"
+    compliance: "compliance-southindia.korenet.cloud"
+    security: "security-southindia.korenet.cloud"

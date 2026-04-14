@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
@@ -91,7 +91,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to initiate atomic swap");
-            return new SwapInitiationResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -137,7 +137,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to participate in swap {SwapId}", swapId);
-            return new SwapParticipationResult { Success = false, SwapId = swapId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -183,7 +183,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to redeem swap {SwapId}", swapId);
-            return new SwapRedemptionResult { Success = false, SwapId = swapId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -224,7 +224,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to refund swap {SwapId}", swapId);
-            return new SwapRefundResult { Success = false, SwapId = swapId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -262,7 +262,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve status for swap {SwapId}", swapId);
-            return new SwapStatusResult { Success = false, SwapId = swapId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -286,7 +286,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve swap history for address {Address}", address);
-            return new SwapHistoryResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -310,7 +310,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve active swaps for address {Address}", address);
-            return new ActiveSwapsResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -368,7 +368,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create cross-chain swap");
-            return new CrossChainSwapResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -410,7 +410,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to complete cross-chain swap {SwapId}", swapId);
-            return new CrossChainCompletionResult { Success = false, SwapId = swapId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -468,7 +468,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create HTLC");
-            return new HTLCCreationResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -511,7 +511,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to claim HTLC {HTLCId}", htlcId);
-            return new HTLCClaimResult { Success = false, HTLCId = htlcId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -553,7 +553,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to refund HTLC {HTLCId}", htlcId);
-            return new HTLCRefundResult { Success = false, HTLCId = htlcId, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -613,7 +613,7 @@ public class AtomicSwapModuleService : IAtomicSwapModuleService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve system statistics");
-            return new SystemStatisticsResult { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 

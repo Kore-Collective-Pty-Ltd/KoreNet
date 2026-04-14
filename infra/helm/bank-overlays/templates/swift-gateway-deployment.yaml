@@ -48,16 +48,27 @@ spec:
             {{- toYaml .Values.swiftGateway.env | nindent 12 }}
             - name: Azure__KeyVaultUri
               value: {{ .Values.global.azure.vaultUri }}
+          envFrom:
+            - configMapRef:
+                name: bank-connectors-global-config
+            - configMapRef:
+                name: swift-gateway-connector-config
           resources:
             {{- toYaml .Values.swiftGateway.resources | nindent 12 }}
           volumeMounts:
-            - name: bank-config
+            - name: bank-overlays-config
               mountPath: /app/config
               readOnly: true
+            - name: connector-config
+              mountPath: /app/config/connector
+              readOnly: true
       volumes:
-        - name: bank-config
+        - name: bank-overlays-config
           configMap:
             name: bank-overlays-config
+        - name: connector-config
+          configMap:
+            name: swift-gateway-connector-config
 ---
 apiVersion: v1
 kind: Service

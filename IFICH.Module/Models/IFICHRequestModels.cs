@@ -5,7 +5,7 @@ using IFICH.Module.Enums;
 namespace IFICH.Module.Models
 {
     /// <summary>
-    /// IFICH Request Models - Version 77.7.7
+    /// IFICH Request Models - Version 7.7.7
     /// Request and result types for IFICH service operations
     /// </summary>
 

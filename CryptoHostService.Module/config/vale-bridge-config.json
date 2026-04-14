@@ -1,7 +1,7 @@
 {
   "vale_bridge": {
     "name": "Vale Liquidity Bridge",
-    "version": "77.7.7",
+    "version": "7.7.7",
     "mode": "PRODUCTION",
     "settlement_mode": "T+0",
     "banking_partners": [

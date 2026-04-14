@@ -1,4 +1,4 @@
-using Grpc.Core;
+﻿using Grpc.Core;
 using Microsoft.Extensions.Logging;
 
 namespace AtomicSwap.Module.Services;
@@ -31,7 +31,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         var response = new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         };
         response.SupportedChains.AddRange(SupportedChains);
@@ -72,7 +72,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initiating swap");
-            return new InitiateSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -102,7 +102,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error participating in swap");
-            return new ParticipateSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -130,7 +130,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error redeeming swap");
-            return new RedeemSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -156,7 +156,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error refunding swap");
-            return new RefundSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -193,7 +193,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting swap status");
-            return new GetSwapStatusResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -236,7 +236,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting swap history");
-            return new GetSwapHistoryResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -274,7 +274,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting active swaps");
-            return new GetActiveSwapsResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -315,7 +315,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating cross-chain swap");
-            return new CreateCrossChainSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -341,7 +341,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error completing cross-chain swap");
-            return new CompleteCrossChainSwapResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -378,7 +378,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating HTLC");
-            return new CreateHTLCResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -405,7 +405,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error claiming HTLC");
-            return new ClaimHTLCResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -431,7 +431,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error refunding HTLC");
-            return new RefundHTLCResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -461,7 +461,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting HTLC status");
-            return new GetHTLCStatusResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 
@@ -503,7 +503,7 @@ public class AtomicSwapGrpcService : AtomicSwapService.AtomicSwapServiceBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting system statistics");
-            return new GetSystemStatisticsResponse { Success = false, ErrorMessage = ex.Message };
+            throw;
         }
     }
 

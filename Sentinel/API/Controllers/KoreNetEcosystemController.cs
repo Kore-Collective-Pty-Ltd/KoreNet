@@ -19,6 +19,15 @@ public class KoreNetEcosystemController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Process Quest.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("quest/process")]
     public async Task<IActionResult> ProcessQuest([FromBody] QuestTransactionRequest request)
     {
@@ -34,6 +43,15 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Cross Chain.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bridge/cross-chain")]
     public async Task<IActionResult> ExecuteCrossChain([FromBody] CrossChainTransferRequest request)
     {
@@ -49,6 +67,15 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Perform Fraud Detection.
+    /// </summary>
+    /// <param name="transaction">The transaction parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("mass-ai/fraud-detection")]
     public async Task<IActionResult> PerformFraudDetection([FromBody] TransactionData transaction)
     {
@@ -64,6 +91,15 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Create Vault.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("vault/create")]
     public async Task<IActionResult> CreateVault([FromBody] VaultCreationRequest request)
     {
@@ -79,6 +115,15 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Treasury.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("treasury/execute")]
     public async Task<IActionResult> ExecuteTreasury([FromBody] TreasuryOperationRequest request)
     {
@@ -94,6 +139,15 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Verify Kore ID.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("koreid/verify")]
     public async Task<IActionResult> VerifyKoreID([FromBody] KoreIDVerifyRequest request)
     {
@@ -109,6 +163,14 @@ public class KoreNetEcosystemController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health()
     {

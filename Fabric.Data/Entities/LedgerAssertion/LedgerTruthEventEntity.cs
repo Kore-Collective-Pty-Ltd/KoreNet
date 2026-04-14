@@ -12,7 +12,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
     /// Rule: If a bank ACK or clearing confirmation exists, funds are considered received,
     /// regardless of posting state.
     /// 
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("ledger_truth_event", Schema = "treasury")]
     [Index(nameof(KoreId))]

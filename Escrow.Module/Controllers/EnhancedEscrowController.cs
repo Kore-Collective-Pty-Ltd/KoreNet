@@ -20,6 +20,15 @@ public class EnhancedEscrowController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Orchestrate Enhanced Escrow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate")]
     public async Task<IActionResult> OrchestrateEnhancedEscrow([FromBody] EnhancedEscrowRequest request)
     {
@@ -43,6 +52,15 @@ public class EnhancedEscrowController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Extend Escrow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("extend")]
     public async Task<IActionResult> ExtendEscrow([FromBody] ExtendEscrowRequest request)
     {
@@ -86,6 +104,15 @@ public class EnhancedEscrowController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Fund Escrow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("fund")]
     public async Task<IActionResult> FundEscrow([FromBody] FundEscrowRequest request)
     {
@@ -127,6 +154,15 @@ public class EnhancedEscrowController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Release Escrow.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("release")]
     public async Task<IActionResult> ReleaseEscrow([FromBody] ReleaseEscrowRequest request)
     {
@@ -170,6 +206,14 @@ public class EnhancedEscrowController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     [AllowAnonymous]
     public IActionResult Health()

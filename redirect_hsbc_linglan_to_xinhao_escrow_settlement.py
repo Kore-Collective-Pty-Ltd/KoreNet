@@ -109,7 +109,7 @@ NEW_BENEFICIARY = {
     "country": "HONG KONG",
 }
 
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.com:443")
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 AUTO_APPROVE = True  # Use auto approval for internal operations
 

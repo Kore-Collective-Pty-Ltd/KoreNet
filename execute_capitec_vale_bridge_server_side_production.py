@@ -11,7 +11,7 @@ import subprocess
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 
 def run_kubectl_command(command):
@@ -233,7 +233,7 @@ def main():
             "blockchainAnchor": True,
             "productionMode": True,
             "simulationMode": False,
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-3M-ZAR",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-3M-ZAR",
         }
 
         stdout, stderr, code = execute_server_side_operation(
@@ -335,7 +335,7 @@ def main():
         print(f"✅ No Limits: Applied")
         print("=" * 80)
 
-        print(f"🕒 Completed at: {datetime.utcnow().isoformat()} UTC")
+        print(f"🕒 Completed at: {datetime.now(timezone.utc).isoformat()} UTC")
 
     except Exception as e:
         print(f"\n❌ CRITICAL ERROR: {str(e)}")

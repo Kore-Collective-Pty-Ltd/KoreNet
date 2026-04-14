@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 BULK FINALITY CLOSURE PIPELINE EXECUTION SCRIPT
-Version: 77.7.7
+Version: 7.7.7
 
 Executes the complete Bulk Finality Closure pipeline for advancing all eligible
 transactions to terminal FINAL|VISIBLE|WITHDRAWABLE state.
@@ -34,7 +34,7 @@ import hmac
 import hashlib
 import time
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field, asdict
 from enum import Enum
@@ -54,8 +54,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.getenv("JWT_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 GLOBAL_OPERATION_ID = "GLOBAL-FINAL-RELEASE-20251219205711-C7A6EC1D99CD"
 BATCH_SIZE = 200
@@ -278,7 +278,7 @@ class BulkFinalityClosureExecutor:
 
     def _generate_lick_signature(self, payload: str, operation: str) -> Tuple[str, str]:
         """Generate LICK HMAC-SHA256 signature."""
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         message = f"{operation}|{payload}|{timestamp}"
         
         key = LICK_HMAC_KEY.encode() if LICK_HMAC_KEY else b"korenet-lick-hmac-key"
@@ -292,7 +292,7 @@ class BulkFinalityClosureExecutor:
 
     def _generate_execution_id(self) -> str:
         """Generate unique execution ID."""
-        timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
         unique_id = str(uuid.uuid4()).replace("-", "")[:8].upper()
         return f"BFC-{timestamp}-{unique_id}"
 
@@ -303,7 +303,7 @@ class BulkFinalityClosureExecutor:
     def execute(self) -> BulkFinalityClosureResult:
         """Execute the complete Bulk Finality Closure pipeline."""
         execution_id = self._generate_execution_id()
-        initiated_at = datetime.utcnow()
+        initiated_at = datetime.now(timezone.utc)
         
         result = BulkFinalityClosureResult(
             execution_id=execution_id,
@@ -348,7 +348,7 @@ class BulkFinalityClosureExecutor:
                             current_state=txn.state,
                             reason_code="RELEASE_REQUIRED",
                             ops_queue="RELEASE_QUEUE",
-                            last_attempt_timestamp=datetime.utcnow().isoformat() + "Z"
+                            last_attempt_timestamp=datetime.now(timezone.utc).isoformat() + "Z"
                         ))
                     
                     result.state = BulkFinalityState.HALTED_RELEASE_REQUIRED
@@ -368,7 +368,7 @@ class BulkFinalityClosureExecutor:
                             current_state=txn.state,
                             reason_code="HARD_COMPLIANCE_BLOCK",
                             ops_queue="COMPLIANCE_REVIEW_QUEUE",
-                            last_attempt_timestamp=datetime.utcnow().isoformat() + "Z"
+                            last_attempt_timestamp=datetime.now(timezone.utc).isoformat() + "Z"
                         ))
                     
                     transactions = [t for t in transactions if t.state not in HARD_BLOCK_STATES]
@@ -407,7 +407,7 @@ class BulkFinalityClosureExecutor:
                 result.state = BulkFinalityState.COMPLETED
                 result.success = len(result.exceptions) == 0
 
-            completed_at = datetime.utcnow()
+            completed_at = datetime.now(timezone.utc)
             result.completed_at = completed_at.isoformat() + "Z"
             result.duration_seconds = (completed_at - initiated_at).total_seconds()
             result.total_batches = batch_number
@@ -434,8 +434,8 @@ class BulkFinalityClosureExecutor:
             result.state = BulkFinalityState.FAILED
             result.error_code = "EXECUTION_EXCEPTION"
             result.error_message = str(ex)
-            result.completed_at = datetime.utcnow().isoformat() + "Z"
-            result.duration_seconds = (datetime.utcnow() - initiated_at).total_seconds()
+            result.completed_at = datetime.now(timezone.utc).isoformat() + "Z"
+            result.duration_seconds = (datetime.now(timezone.utc) - initiated_at).total_seconds()
             
             return result
 
@@ -461,7 +461,7 @@ class BulkFinalityClosureExecutor:
                 rail=rails[i % len(rails)],
                 amount=1000000.0 + (i * 10000),
                 currency="USD",
-                created_at=(datetime.utcnow() - timedelta(days=30 - i)).isoformat() + "Z",
+                created_at=(datetime.now(timezone.utc) - timedelta(days=30 - i)).isoformat() + "Z",
                 uetr=str(uuid.uuid4())
             ))
 
@@ -474,7 +474,7 @@ class BulkFinalityClosureExecutor:
         idempotency_key: str
     ) -> BulkFinalityBatchResult:
         """Process a batch of transactions."""
-        started_at = datetime.utcnow()
+        started_at = datetime.now(timezone.utc)
         
         batch_result = BulkFinalityBatchResult(
             batch_number=batch_number,
@@ -498,7 +498,7 @@ class BulkFinalityClosureExecutor:
                         reason_code="OPS_CASE_CANNOT_CLOSE",
                         ops_queue="OPS_SUPERVISOR_QUEUE",
                         owner=close_ops_result.get("owner"),
-                        last_attempt_timestamp=datetime.utcnow().isoformat() + "Z"
+                        last_attempt_timestamp=datetime.now(timezone.utc).isoformat() + "Z"
                     ))
                     batch_result.exceptions_raised += 1
                     continue
@@ -513,7 +513,7 @@ class BulkFinalityClosureExecutor:
                         reason_code="APO_NOT_FINAL",
                         ops_queue="TREASURY_OPS_QUEUE",
                         owner=apo_result.get("owner"),
-                        last_attempt_timestamp=datetime.utcnow().isoformat() + "Z"
+                        last_attempt_timestamp=datetime.now(timezone.utc).isoformat() + "Z"
                     ))
                     batch_result.exceptions_raised += 1
                     continue
@@ -538,13 +538,13 @@ class BulkFinalityClosureExecutor:
                     current_state=transaction.state,
                     reason_code="PROCESSING_ERROR",
                     ops_queue="EXCEPTION_QUEUE",
-                    last_attempt_timestamp=datetime.utcnow().isoformat() + "Z"
+                    last_attempt_timestamp=datetime.now(timezone.utc).isoformat() + "Z"
                 ))
                 batch_result.exceptions_raised += 1
 
             batch_result.transactions_processed += 1
 
-        completed_at = datetime.utcnow()
+        completed_at = datetime.now(timezone.utc)
         batch_result.completed_at = completed_at.isoformat() + "Z"
         batch_result.duration_seconds = (completed_at - started_at).total_seconds()
 
@@ -602,7 +602,7 @@ class BulkFinalityClosureExecutor:
         report = BulkFinalityReport(
             report_id=f"BFR-{str(uuid.uuid4()).replace('-', '')[:16].upper()}",
             global_operation_id=result.global_operation_id,
-            generated_at=datetime.utcnow().isoformat() + "Z",
+            generated_at=datetime.now(timezone.utc).isoformat() + "Z",
             total_enumerated=result.total_enumerated,
             total_finalised=result.total_finalised,
             total_skipped=result.total_skipped,
@@ -640,7 +640,7 @@ class BulkFinalityClosureExecutor:
         logger.info(f"Generating finality certificate for operation {result.global_operation_id}")
 
         certificate_id = str(uuid.uuid4())
-        issued_at = datetime.utcnow().isoformat() + "Z"
+        issued_at = datetime.now(timezone.utc).isoformat() + "Z"
 
         certificate_data = json.dumps({
             "global_operation_id": result.global_operation_id,
@@ -714,7 +714,7 @@ class BulkFinalityClosureExecutor:
 TREASURY OPERATIONS NOTE - BULK FINALITY CLOSURE CONFIRMATION REQUEST
 ================================================================================
 
-Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC
+Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 Global Operation ID: {result.global_operation_id}
 Reference: BFC-{result.execution_id}
 
@@ -809,7 +809,7 @@ RESPONSE REQUIRED
 Please respond to this note with confirmation of items 1-3 above, or escalate 
 any discrepancies to the Treasury Operations Supervisor.
 
-Response Deadline: {(datetime.utcnow() + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')} UTC
+Response Deadline: {(datetime.now(timezone.utc) + timedelta(hours=24)).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
 ================================================================================
 END OF TREASURY OPERATIONS NOTE
@@ -957,7 +957,7 @@ def main():
     print(f"Global Operation ID: {GLOBAL_OPERATION_ID}")
     print(f"Batch Size: {BATCH_SIZE}")
     print(f"Max Parallel Partitions: {MAX_PARALLEL_PARTITIONS}")
-    print(f"Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     executor = BulkFinalityClosureExecutor(GLOBAL_OPERATION_ID)

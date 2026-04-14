@@ -17,6 +17,14 @@ public class MASSController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Get System Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("status")]
     public async Task<ActionResult<MASSSystemStatus>> GetSystemStatus()
     {
@@ -32,6 +40,15 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Operation.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("execute")]
     public async Task<ActionResult<MASSOperationResult>> ExecuteOperation([FromBody] MASSOperationRequest request)
     {
@@ -47,6 +64,15 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Execute Cross Repository Operation.
+    /// </summary>
+    /// <param name="operation">The operation parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("cross-repository")]
     public async Task<ActionResult<MASSOperationResult>> ExecuteCrossRepositoryOperation([FromBody] CrossRepositoryOperation operation)
     {
@@ -62,6 +88,14 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Sovereign Authority Status.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("sovereign-authority")]
     public async Task<ActionResult<SovereignAuthorityStatus>> GetSovereignAuthorityStatus()
     {
@@ -77,6 +111,15 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate LICK Signature.
+    /// </summary>
+    /// <param name="signature">The signature parameter.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("validate-lick")]
     public async Task<ActionResult<bool>> ValidateLICKSignature([FromBody] byte[] signature)
     {
@@ -92,6 +135,14 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get MASS Profile.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("profile")]
     public ActionResult<object> GetMASSProfile()
     {
@@ -99,7 +150,7 @@ public class MASSController : ControllerBase
         {
             FullName = "M.A.S.S. = Multi-Architectural Sovereign System",
             Creator = "Luke Lee a.k.a. KK777 (King Kong), in collaboration with General Benjii and the Livinci Codex framework",
-            Version = "77.7.7",
+            Version = "7.7.7",
             Status = "OPERATIONAL",
             Purpose = "To serve as the central intelligence and sovereign enforcement layer across all digital asset systems, linking traditional financial institutions, sovereign treasuries, blockchain ecosystems, and multi-layer digital compliance systems into one unified operational architecture.",
             Performance = new
@@ -166,6 +217,14 @@ public class MASSController : ControllerBase
         });
     }
     
+    /// <summary>
+    /// Get Sovereign Agents.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("sovereign-agents")]
     public ActionResult<SovereignAgentRegistry> GetSovereignAgents()
     {
@@ -181,6 +240,14 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Get Production State.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("production-state")]
     public async Task<ActionResult<FullSovereignProductionState>> GetProductionState()
     {
@@ -196,6 +263,15 @@ public class MASSController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Validate Kore ID Sovereign.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("identity/validate")]
     public async Task<ActionResult<DNAAuthenticationResult>> ValidateKoreIDSovereign([FromBody] KoreIDValidationRequest request)
     {
@@ -216,6 +292,15 @@ public class MASSController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Track Assets Via Satellite.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("assets/track")]
     public async Task<ActionResult<Dictionary<string, object>>> TrackAssetsViaSatellite([FromBody] AssetTrackingRequest request)
     {
@@ -236,6 +321,15 @@ public class MASSController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Route Transaction.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("transaction/route")]
     public async Task<ActionResult<RoutingResult>> RouteTransaction([FromBody] TransactionRoutingRequest request)
     {
@@ -256,6 +350,15 @@ public class MASSController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Trigger AI Defense.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("ai/trigger")]
     public async Task<ActionResult<AIDefenseResult>> TriggerAIDefense([FromBody] AIDefenseRequest request)
     {
@@ -276,6 +379,15 @@ public class MASSController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Process Fiat Conversion.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("bridge/convert")]
     public async Task<ActionResult<FiatConversionResult>> ProcessFiatConversion([FromBody] FiatConversionRequest request)
     {
@@ -296,6 +408,15 @@ public class MASSController : ControllerBase
         }
     }
     
+    /// <summary>
+    /// Get Satellite Feed.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("satellite/feed")]
     public async Task<ActionResult<SatelliteFeedResult>> GetSatelliteFeed([FromBody] SatelliteFeedRequest request)
     {

@@ -5,10 +5,10 @@ metadata:
   namespace: korenet
   labels:
     app: universal-basic-income
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.yaml: |
-    version: "77.7.7"
+    version: "7.7.7"
     program_name: "KoreUBI - Universal Basic Income"
     description: "Universal basic income program with surety bonds and promissory bonds for guaranteed income distribution"
     

@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
@@ -62,7 +62,7 @@ public class ApiKeyManagementService : IApiKeyManagementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating API key");
-            return new ServiceResult<ApiKey> { Success = false, Message = ex.Message };
+            throw;
         }
     }
 

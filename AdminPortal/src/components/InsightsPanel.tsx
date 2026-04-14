@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Brain, TrendingUp, AlertTriangle, Info, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Brain, TrendingUp, AlertTriangle, Info, Sparkles, RefreshCw } from 'lucide-react';
 import { aiClient } from '../services/aiClient';
 
 interface InsightsPanelProps {
@@ -23,15 +23,11 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
   const [insights, setInsights] = useState<Insight[]>([]);
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (expanded) {
-      generateInsights();
-    }
-  }, [expanded, dashboardId]);
-
-  const generateInsights = async () => {
+  const generateInsights = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const response = await aiClient.sendMessage({
         model: 'gpt-4',
@@ -72,12 +68,19 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
           timestamp: new Date()
         }]);
       }
-    } catch (error) {
-      console.error('Failed to generate insights:', error);
+    } catch (err) {
+      console.error('Failed to generate insights:', err);
+      setError('Failed to load AI insights. Click refresh to retry.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [dashboardId, dashboardLabel, pageContext]);
+
+  useEffect(() => {
+    if (expanded) {
+      generateInsights();
+    }
+  }, [expanded, generateInsights]);
 
   const getInsightIcon = (type: string) => {
     switch (type) {
@@ -106,6 +109,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
       overflow: 'hidden'
     }}>
       <button
+        title={expanded ? 'Collapse AI Insights' : 'Expand AI Insights'}
         onClick={() => setExpanded(!expanded)}
         style={{
           width: '100%',
@@ -123,7 +127,28 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
         }}
       >
         <Brain size={20} />
-        {expanded && <span>AI Insights</span>}
+        {expanded && (
+          <>
+            <span style={{ flex: 1, textAlign: 'left' }}>AI Insights</span>
+            <button
+              title="Refresh insights"
+              onClick={(e) => { e.stopPropagation(); generateInsights(); }}
+              disabled={loading}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#ffffff',
+                cursor: loading ? 'not-allowed' : 'pointer',
+                padding: '2px',
+                display: 'flex',
+                alignItems: 'center',
+                opacity: loading ? 0.5 : 1
+              }}
+            >
+              <RefreshCw size={14} />
+            </button>
+          </>
+        )}
       </button>
 
       {expanded && (
@@ -140,6 +165,14 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({
                 margin: '0 auto 12px'
               }} />
               Generating insights...
+            </div>
+          ) : error ? (
+            <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <AlertTriangle size={16} color="#ef4444" />
+                <span style={{ fontSize: '13px', fontWeight: 600, color: '#b91c1c' }}>Error</span>
+              </div>
+              <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>{error}</p>
             </div>
           ) : insights.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

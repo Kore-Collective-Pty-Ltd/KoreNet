@@ -1,4 +1,4 @@
-using InspectorGadget.Module.Models;
+﻿using InspectorGadget.Module.Models;
 using Sentinel.Core.Services;
 using System.Text.Json;
 
@@ -94,18 +94,7 @@ Generate concise behavioral summary.";
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error building OSINT profile");
-            return new OSINTProfileResult
-            {
-                Success = false,
-                ProfileId = generatedId,
-                ProfileData = new Dictionary<string, string>
-                {
-                    ["Error"] = ex.Message
-                },
-                RiskIndicators = new List<string>(),
-                RiskScore = 0,
-                BehavioralAnalysis = "Profile generation failed"
-            };
+            throw;
         }
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -89,18 +89,13 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to route callback {CallbackId}", callback.CallbackId);
-                return new RoutingResult
-                {
-                    Success = false,
-                    CallbackId = callback.CallbackId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
         public async Task<RoutingRuleResult> AddRoutingRuleAsync(RoutingRule rule, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var ruleId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Adding routing rule {RuleId}: {Name}", ruleId, rule.Name);
 
             try
@@ -127,12 +122,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to add routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -155,7 +145,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var rule = JsonSerializer.Deserialize<RoutingRule>(ruleJson!);
+                var rule = JsonSerializer.Deserialize<RoutingRule>((string)ruleJson!);
                 return new RoutingRuleResult
                 {
                     Success = true,
@@ -166,12 +156,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to get routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -194,12 +179,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete routing rule {RuleId}", ruleId);
-                return new RoutingRuleResult
-                {
-                    Success = false,
-                    RuleId = ruleId,
-                    ErrorMessage = ex.Message
-                };
+                throw;
             }
         }
 
@@ -218,7 +198,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var ruleJson = await db.StringGetAsync($"routing:rule:{ruleId}");
                     if (ruleJson.HasValue)
                     {
-                        var rule = JsonSerializer.Deserialize<RoutingRule>(ruleJson!);
+                        var rule = JsonSerializer.Deserialize<RoutingRule>((string)ruleJson!);
                         if (rule != null)
                         {
                             rules.Add(rule);

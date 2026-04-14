@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -84,11 +84,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC Evaluate");
-            return new EvaluateResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -121,11 +117,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC AppendEvidence");
-            return new AppendEvidenceResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -166,11 +158,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC PackageEvidence");
-            return new PackageEvidenceResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -234,11 +222,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC DispatchClearance");
-            return new DispatchClearanceResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -298,11 +282,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetDecision");
-            return new GetDecisionResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -342,11 +322,7 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetMerkleRoot");
-            return new GetMerkleRootResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 }

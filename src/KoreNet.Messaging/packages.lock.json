@@ -110,12 +110,6 @@
           "Polly.Core": "8.2.0"
         }
       },
-      "RabbitMQ.Client": {
-        "type": "Direct",
-        "requested": "[6.8.1, )",
-        "resolved": "6.8.1",
-        "contentHash": "jNsmGgmCNw2S/NzskeN2ijtGywtH4Sk/G6jWUTD5sY9SrC27Xz6BsLIiB8hdsfjeyWCa4j4GvCIGkpE8wrjU1Q=="
-      },
       "StackExchange.Redis": {
         "type": "Direct",
         "requested": "[2.7.33, )",

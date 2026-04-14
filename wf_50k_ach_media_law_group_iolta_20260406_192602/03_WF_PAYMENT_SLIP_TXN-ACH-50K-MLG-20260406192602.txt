@@ -1,0 +1,25 @@
+================================================================================
+WELLS FARGO BANK — PAYMENT SLIP
+================================================================================
+
+Slip Date:             April 06, 2026
+Slip Reference:        WF-SLIP-TXN-ACH-50K-MLG-20260406192602
+
+FROM:
+  Bryan Maiden
+  Wells Fargo Bank, N.A.
+  Routing: 121000248
+
+TO:
+  Media Law Group IOLTA Account
+  Laura Ann Lavi, Esq.
+  999 N Northlake Way, Suite 207, Seattle, WA 98103
+  Wells Fargo Bank, N.A. — Lake City Branch
+  Account: 2861998850
+  Routing: 121000248
+
+AMOUNT:                $50,000.00 USD
+REFERENCE:             Kore Collective
+METHOD:                ACH Direct Debit (Same Day / Intra-Bank)
+STATUS:                COMPLETED
+================================================================================

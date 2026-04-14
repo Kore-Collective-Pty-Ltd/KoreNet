@@ -24,6 +24,15 @@ namespace KoreNet.API.Controllers
             _lickService = lickService;
         }
 
+        /// <summary>
+        /// Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("authenticate")]
         public async Task<IActionResult> Authenticate([FromBody] LickAuthRequest request)
         {
@@ -41,6 +50,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Validate Signature.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate-signature")]
         public async Task<IActionResult> ValidateSignature([FromBody] LickSignatureValidation request)
         {
@@ -70,6 +88,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Rotate Keys.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("rotate-keys")]
         public async Task<IActionResult> RotateKeys([FromBody] LickKeyRotationRequest request)
         {
@@ -98,6 +125,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Multi Variant Auth.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("multi-variant")]
         public async Task<IActionResult> MultiVariantAuth([FromBody] MultiVariantAuthRequest request)
         {
@@ -124,6 +160,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Uv Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/authenticate")]
         public async Task<IActionResult> UvAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -139,6 +184,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omni View Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omni-view/authenticate")]
         public async Task<IActionResult> OmniViewAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -153,6 +207,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omega Celestial Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omega-celestial/authenticate")]
         public async Task<IActionResult> OmegaCelestialAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -167,6 +230,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omega Ultra Sovereign Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omega-ultra-sovereign/authenticate")]
         public async Task<IActionResult> OmegaUltraSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -181,6 +253,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Quantum Sovereign Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum-sovereign/authenticate")]
         public async Task<IActionResult> QuantumSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -195,6 +276,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Prime Infinity Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("prime-infinity/authenticate")]
         public async Task<IActionResult> PrimeInfinityAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -209,6 +299,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Primeval Grandmaster Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("primeval-grandmaster/authenticate")]
         public async Task<IActionResult> PrimevalGrandmasterAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -223,6 +322,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Genesis Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("genesis/authenticate")]
         public async Task<IActionResult> GenesisAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -237,6 +345,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Transcendental Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("transcendental/authenticate")]
         public async Task<IActionResult> TranscendentalAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -251,6 +368,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Military Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("military/authenticate")]
         public async Task<IActionResult> MilitaryAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -265,6 +391,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Global Audit Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("global-audit/authenticate")]
         public async Task<IActionResult> GlobalAuditAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -279,6 +414,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Passport Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("passport/authenticate")]
         public async Task<IActionResult> PassportAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -292,6 +436,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// No Vision Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("novision/authenticate")]
         public async Task<IActionResult> NoVisionAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -305,6 +458,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// World Expert Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("world-expert/authenticate")]
         public async Task<IActionResult> WorldExpertAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -321,6 +483,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Symbolic Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("symbolic/authenticate")]
         public async Task<IActionResult> SymbolicAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -336,6 +507,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Ultra Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("ultra/authenticate")]
         public async Task<IActionResult> UltraAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -351,6 +531,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Sovereign Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("sovereign/authenticate")]
         public async Task<IActionResult> SovereignAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -366,6 +555,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Quantum Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("quantum/authenticate")]
         public async Task<IActionResult> QuantumAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -381,6 +579,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Audit Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("audit/authenticate")]
         public async Task<IActionResult> AuditAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -396,6 +603,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Infinity Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("infinity/authenticate")]
         public async Task<IActionResult> InfinityAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -411,6 +627,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Infinite Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("infinite/authenticate")]
         public async Task<IActionResult> InfiniteAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -426,6 +651,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Celestial Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("celestial/authenticate")]
         public async Task<IActionResult> CelestialAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -441,6 +675,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omega Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omega/authenticate")]
         public async Task<IActionResult> OmegaAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -456,6 +699,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Prime Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("prime/authenticate")]
         public async Task<IActionResult> PrimeAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -471,6 +723,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Celestial Quantum Sovereign Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("celestial-quantum-sovereign/authenticate")]
         public async Task<IActionResult> CelestialQuantumSovereignAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -487,6 +748,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// World Expert Primeval Grandmaster Military Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("world-expert-primeval-grandmaster-military/authenticate")]
         public async Task<IActionResult> WorldExpertPrimevalGrandmasterMilitaryAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -503,6 +773,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Omega Prime Infinity Celestial Transcendental Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("omega-prime-infinity-celestial-transcendental/authenticate")]
         public async Task<IActionResult> OmegaPrimeInfinityCelestialTranscendentalAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -519,6 +798,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Apex Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("apex/authenticate")]
         public async Task<IActionResult> ApexAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -535,6 +823,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Global Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("global/authenticate")]
         public async Task<IActionResult> GlobalAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -550,6 +847,15 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Full Spectrum Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("full-spectrum/authenticate")]
         public async Task<IActionResult> FullSpectrumAuthenticate([FromBody] LickAuthRequest request)
         {
@@ -574,6 +880,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// List Variants.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("variants")]
         [AllowAnonymous]
         public async Task<IActionResult> ListVariants()
@@ -581,7 +895,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                version = "77.7.7",
+                version = "7.7.7",
                 totalVariants = 34,
                 variants = new[]
                 {
@@ -621,6 +935,14 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        /// <summary>
+        /// Health.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
         public async Task<IActionResult> Health()
@@ -629,7 +951,7 @@ namespace KoreNet.API.Controllers
             {
                 service = "LICK Authentication",
                 status = "HEALTHY",
-                version = "77.7.7",
+                version = "7.7.7",
                 algorithm = "HMAC-SHA256",
                 totalVariants = 34,
                 crossIntegrationStatus= "ACTIVE",
@@ -668,6 +990,15 @@ namespace KoreNet.API.Controllers
         };
     
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -675,6 +1006,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { authenticated = true, variants = variants.Length, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -682,6 +1022,15 @@ namespace KoreNet.API.Controllers
         return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "LickAuth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -689,18 +1038,46 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, operations = ops.Length, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
         return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "LickAuth", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_core.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/core")]
         public async Task<IActionResult> Validate_core([FromBody] object request, CancellationToken ct)
         {
@@ -708,6 +1085,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "core", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_advanced.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/advanced")]
         public async Task<IActionResult> Validate_advanced([FromBody] object request, CancellationToken ct)
         {
@@ -715,6 +1102,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "advanced", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_professional.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/professional")]
         public async Task<IActionResult> Validate_professional([FromBody] object request, CancellationToken ct)
         {
@@ -722,6 +1119,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "professional", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_enterprise.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/enterprise")]
         public async Task<IActionResult> Validate_enterprise([FromBody] object request, CancellationToken ct)
         {
@@ -729,6 +1136,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "enterprise", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_regulatory.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/regulatory")]
         public async Task<IActionResult> Validate_regulatory([FromBody] object request, CancellationToken ct)
         {
@@ -736,6 +1153,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "regulatory", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_forensic.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/forensic")]
         public async Task<IActionResult> Validate_forensic([FromBody] object request, CancellationToken ct)
         {
@@ -743,6 +1170,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "forensic", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_omniversal.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/omniversal")]
         public async Task<IActionResult> Validate_omniversal([FromBody] object request, CancellationToken ct)
         {
@@ -750,6 +1187,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "omniversal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_universal.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/universal")]
         public async Task<IActionResult> Validate_universal([FromBody] object request, CancellationToken ct)
         {
@@ -757,6 +1204,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "universal", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_master.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/master")]
         public async Task<IActionResult> Validate_master([FromBody] object request, CancellationToken ct)
         {
@@ -764,6 +1221,16 @@ namespace KoreNet.API.Controllers
         return Ok(new { variant = "master", status = "SEALED", hmac = "SHA256", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Validate_supreme.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <param name="ct">The ct parameter.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("validate/supreme")]
         public async Task<IActionResult> Validate_supreme([FromBody] object request, CancellationToken ct)
         {
@@ -773,6 +1240,14 @@ namespace KoreNet.API.Controllers
 
     
 
+        /// <summary>
+        /// Readiness.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
@@ -781,7 +1256,7 @@ namespace KoreNet.API.Controllers
             {
                 ready = true,
                 service = "LickAuth",
-                version = "77.7.7",
+                version = "7.7.7",
                 dependencies = new
                 {
                     database = "CONNECTED",
@@ -794,6 +1269,14 @@ namespace KoreNet.API.Controllers
         }
 
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -801,7 +1284,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "LickAuth",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

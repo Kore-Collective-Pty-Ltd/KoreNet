@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
@@ -196,21 +196,8 @@ namespace Common.Fabric.RetroOps.Resilience
             }
             catch (Exception ex)
             {
-                stopwatch.Stop();
-                metrics.RecordFailure();
-                
-                _logger.LogError(ex,
-                    "Unhandled exception for {ConnectorType}. Operation {Operation} failed.",
-                    connectorType, operationName);
-
-                return new ConnectorResult
-                {
-                    Success = false,
-                    ConnectorType = connectorType.ToString(),
-                    ErrorCode = "UNHANDLED_EXCEPTION",
-                    ErrorMessage = ex.Message,
-                    LatencyMs = stopwatch.ElapsedMilliseconds
-                };
+                _logger.LogError(ex, "An error occurred.");
+                throw;
             }
         }
 

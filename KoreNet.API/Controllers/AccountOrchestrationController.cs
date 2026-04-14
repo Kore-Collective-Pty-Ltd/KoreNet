@@ -23,18 +23,51 @@ public class AccountOrchestrationController : ControllerBase
         _logger = logger;
     }
 
+    /// <summary>
+    /// Health.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
     public IActionResult Health() => Ok(new { status = "healthy", controller = "AccountOrchestrationController" });
 
+    /// <summary>
+    /// Readiness.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
     public IActionResult Readiness() => Ok(new { ready = true });
 
+    /// <summary>
+    /// List Types.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("types")]
     public IActionResult ListTypes() => Ok(new {
         total = 5,
         types = new[] { "sender", "beneficiary", "pool", "nostro", "vostro" }
     });
 
+    /// <summary>
+    /// Orchestrate All.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate-all")]
     public IActionResult OrchestrateAll([FromBody] object request) => Ok(new {
         total_accounts = 5,
@@ -43,6 +76,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Reconcile All.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("reconcile-all")]
     public IActionResult ReconcileAll() => Ok(new {
         total_checks = 6,
@@ -52,6 +93,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Get Sender Balance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/sender")]
     public IActionResult GetSenderBalance() => Ok(new {
         account_type = "sender",
@@ -60,6 +109,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Orchestrate Sender.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/sender")]
     public IActionResult OrchestrateSender([FromBody] object request) => Ok(new {
         account_type = "sender",
@@ -68,6 +126,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Get Beneficiary Balance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/beneficiary")]
     public IActionResult GetBeneficiaryBalance() => Ok(new {
         account_type = "beneficiary",
@@ -76,6 +142,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Orchestrate Beneficiary.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/beneficiary")]
     public IActionResult OrchestrateBeneficiary([FromBody] object request) => Ok(new {
         account_type = "beneficiary",
@@ -84,6 +159,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Get Pool Balance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/pool")]
     public IActionResult GetPoolBalance() => Ok(new {
         account_type = "pool",
@@ -92,6 +175,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Orchestrate Pool.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/pool")]
     public IActionResult OrchestratePool([FromBody] object request) => Ok(new {
         account_type = "pool",
@@ -100,6 +192,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Get Nostro Balance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/nostro")]
     public IActionResult GetNostroBalance() => Ok(new {
         account_type = "nostro",
@@ -108,6 +208,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Orchestrate Nostro.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/nostro")]
     public IActionResult OrchestrateNostro([FromBody] object request) => Ok(new {
         account_type = "nostro",
@@ -116,6 +225,14 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Get Vostro Balance.
+    /// </summary>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/vostro")]
     public IActionResult GetVostroBalance() => Ok(new {
         account_type = "vostro",
@@ -124,6 +241,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+    /// <summary>
+    /// Orchestrate Vostro.
+    /// </summary>
+    /// <param name="request">The request payload.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/vostro")]
     public IActionResult OrchestrateVostro([FromBody] object request) => Ok(new {
         account_type = "vostro",
@@ -132,6 +258,15 @@ public class AccountOrchestrationController : ControllerBase
         timestamp = DateTime.UtcNow
     });
 
+        /// <summary>
+        /// Lick Authenticate.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
@@ -139,6 +274,15 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new { authenticated = true, variants = variants.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Uv Visibility.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
@@ -146,6 +290,15 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Gfo Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
@@ -153,12 +306,38 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new { executed = true, operations = ops.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
 
+        /// <summary>
+        /// Cross Integration Sync.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Orchestrator Execute.
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
 
+        /// <summary>
+        /// Metrics.
+        /// </summary>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
@@ -166,7 +345,7 @@ public class AccountOrchestrationController : ControllerBase
             return Ok(new
             {
                 service = "AccountOrchestration",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

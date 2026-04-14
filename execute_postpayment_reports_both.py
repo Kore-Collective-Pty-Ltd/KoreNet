@@ -11,7 +11,7 @@ import requests
 from datetime import datetime
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 
 PAYMENTS = [
     {

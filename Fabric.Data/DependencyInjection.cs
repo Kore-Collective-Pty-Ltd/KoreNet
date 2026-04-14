@@ -8,6 +8,7 @@ using Fabric.Data.Repositories.Impl;
 using Fabric.Data.Services;
 using Fabric.Data.Services.SettlementAuthority;
 using Common.Fabric;
+using Common.Fabric.Services.UnifiedAccount;
 
 namespace Fabric.Data
 {
@@ -37,6 +38,7 @@ namespace Fabric.Data
             services.AddScoped<IULLRepository, ULLRepository>();
             services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
             services.AddScoped<INostroRepository, NostroRepository>();
+            services.AddScoped<ILinkedBankAccountStore, LinkedBankAccountStore>();
 
             services.AddScoped<VaultGrpcService>();
             services.AddScoped<IdentityGrpcService>();
@@ -51,7 +53,7 @@ namespace Fabric.Data
             services.AddScoped<ISentinelOperatorPruneService, SentinelOperatorPruneService>();
 
             // ============================================================================
-            // SETTLEMENT AUTHORITY SYSTEM - Version 77.7.7
+            // SETTLEMENT AUTHORITY SYSTEM - Version 7.7.7
             // Transforms KoreNet from payment participant to Settlement Authority
             // Implements deterministic settlement assertion, not cooperation
             // Scope: GLOBAL | ALL REGIONS | ALL BANKS | ALL ACTIVE LEDGERS

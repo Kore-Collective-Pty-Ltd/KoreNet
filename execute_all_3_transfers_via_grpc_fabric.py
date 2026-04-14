@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute All 3 Production Transfers via gRPC Fabric
-NO SIMULATION CODE - Production Only via fabric.korenet.com:443
+NO SIMULATION CODE - Production Only via fabric.korenet.cloud:443
 
 Transfers:
 1. 5M EUR Sohar Bank → Kings Queens TV Ltd (s2siban, remittance: Payroll)
@@ -47,7 +47,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 FABRIC_HOST = "fabric.korenet.cloud:443"
-JWT_BEARER = os.getenv("JWT_BEARER", "")
+JWT_BEARER = os.getenv("JWT_BEARER")
 KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not KORE_LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

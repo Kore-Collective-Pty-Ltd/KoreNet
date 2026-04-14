@@ -34,7 +34,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_HOST = "fabric.korenet.com:443"
+FABRIC_GRPC_HOST = "fabric.korenet.cloud:443"
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
 BENEFICIARY_CONFIG = {

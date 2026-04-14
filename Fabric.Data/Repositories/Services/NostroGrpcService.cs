@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -217,13 +217,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error assigning Nostro account to vault {VaultId}", request.VaultId);
-                await _auditTrail.LogAsync("NostroAccountAssignmentError", new { error = ex.Message, vaultId = request.VaultId });
-                
-                return new AssignNostroAccountResponse
-                {
-                    Success = false,
-                    Message = $"Assignment error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -292,13 +286,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting Nostro account status for {NostroAccountId}", request.NostroAccountId);
-                await _auditTrail.LogAsync("NostroAccountStatusError", new { error = ex.Message, nostroAccountId = request.NostroAccountId });
-                
-                return new GetNostroAccountStatusResponse
-                {
-                    Success = false,
-                    Message = $"Status retrieval error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -407,13 +395,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error executing Nostro funding deposit from vault {SourceVaultId}", request.SourceVaultId);
-                await _auditTrail.LogAsync("NostroFundingDepositError", new { error = ex.Message, sourceVaultId = request.SourceVaultId });
-                
-                return new ExecuteNostroFundingDepositResponse
-                {
-                    Success = false,
-                    Message = $"Funding deposit error: {ex.Message}"
-                };
+                throw;
             }
         }
 
@@ -513,13 +495,7 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error activating payment authorization for vault {VaultId}", request.VaultId);
-                await _auditTrail.LogAsync("PaymentAuthorizationActivationError", new { error = ex.Message, vaultId = request.VaultId });
-                
-                return new ActivatePaymentAuthorizationResponse
-                {
-                    Success = false,
-                    Message = $"Authorization activation error: {ex.Message}"
-                };
+                throw;
             }
         }
 

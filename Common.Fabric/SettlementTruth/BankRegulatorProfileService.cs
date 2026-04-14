@@ -12,7 +12,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// BANK & REGULATOR PROFILE SERVICE (Section 2)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Manages bank-specific profiles including:
     /// - Country and jurisdiction
@@ -391,7 +391,7 @@ namespace Common.Fabric.SettlementTruth
             {
                 Banks = _bankProfiles.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
                 LastUpdated = DateTime.UtcNow,
-                Version = "77.7.7"
+                Version = "7.7.7"
             };
             return Task.FromResult(registry); // Production: sync result wrapped
         }

@@ -45,7 +45,7 @@ KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/
 # Authentication - JWT Bearer + LICK HMAC dual authentication
 # Production JWT secret from prod-values-akskoreneet.yaml
 PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
+JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
 
 # Kore Collective Branding
@@ -145,7 +145,7 @@ class LICKAuthenticator:
             "x-lick-ts": str(timestamp),
             "x-lick-sig": signature,
             "Content-Type": "application/json",
-            "X-KoreNet-Version": "77.7.7",
+            "X-KoreNet-Version": "7.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",

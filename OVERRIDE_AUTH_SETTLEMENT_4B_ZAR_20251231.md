@@ -5,7 +5,7 @@
 
 **KORE COLLECTIVE (PTY) LTD**  
 Registration Number: 2020/118214/07  
-Settlement Authority: KoreNet Omega Ultra v77.7.7  
+Settlement Authority: KoreNet Omega Ultra v7.7.7  
 
 ---
 
@@ -302,7 +302,7 @@ This override authentication settlement confirms the successful processing of R4
 
 **Document Generated**: 2025-12-31T14:06:00.000000+00:00  
 **Document Reference**: OVERRIDE-AUTH-20251231134413-352ADC91  
-**KoreNet Version**: Omega Ultra v77.7.7  
+**KoreNet Version**: Omega Ultra v7.7.7  
 
 ---
 

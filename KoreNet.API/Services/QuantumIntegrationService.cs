@@ -1,4 +1,4 @@
-using global::Common.Fabric.Audit;
+﻿using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
@@ -82,15 +82,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error integrating quantum layers for module {ModuleId}", moduleId);
-            
-            return new QuantumModuleIntegrationResult
-            {
-                IntegrationId = integrationId,
-                ModuleId = moduleId,
-                Success = false,
-                ErrorMessage = ex.Message,
-                Timestamp = DateTime.UtcNow
-            };
+            throw;
         }
     }
 
@@ -117,13 +109,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in quantum key distribution for module {ModuleId}", moduleId);
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Key Distribution",
-                LayerLevel = 1,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -149,13 +135,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in post-quantum encryption for module {ModuleId}", moduleId);
-            return new QuantumLayerResult
-            {
-                LayerName = "Post-Quantum Encryption",
-                LayerLevel = 2,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -181,13 +161,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in quantum-resistant signatures for module {ModuleId}", moduleId);
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum-Resistant Signatures",
-                LayerLevel = 3,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -213,13 +187,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in quantum entanglement for module {ModuleId}", moduleId);
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Entanglement Verification",
-                LayerLevel = 4,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 
@@ -251,13 +219,7 @@ public class QuantumIntegrationService : IQuantumIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in quantum audit trail for module {ModuleId}", moduleId);
-            return new QuantumLayerResult
-            {
-                LayerName = "Quantum Audit Trail",
-                LayerLevel = 5,
-                Success = false,
-                ErrorMessage = ex.Message
-            };
+            throw;
         }
     }
 

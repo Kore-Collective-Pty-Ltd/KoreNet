@@ -15,7 +15,17 @@ if (string.IsNullOrEmpty(urls))
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+// Include XML documentation comments for Swagger
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+    {
+        c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+    }
+});
+
 builder.Services.AddJpmModule(builder.Configuration);
 
 var app = builder.Build();
@@ -32,6 +42,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 // Health check endpoint
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "JPM.Module", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "JPM.Module", version = "7.7.7" }));
 
 app.Run();
