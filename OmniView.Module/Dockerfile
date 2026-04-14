@@ -15,6 +15,7 @@ WORKDIR /src
 
 COPY ["OmniView.Module/OmniView.Module.csproj", "OmniView.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 RUN dotnet restore "OmniView.Module/OmniView.Module.csproj"
