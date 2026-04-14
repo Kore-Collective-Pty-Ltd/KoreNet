@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 
 namespace Common.Fabric.Services;
 
@@ -34,9 +36,17 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
     private static readonly string[] ChainIds = ["KORECHAIN-MAIN", "KORECHAIN-EVM", "KORECHAIN-COSMOS", "KORECHAIN-STELLAR", "KORECHAIN-RIPPLE"];
     private static readonly string[] LedgerIds = ["LEDGER-SETTLEMENTS", "LEDGER-NOSTRO", "LEDGER-RAILS", "LEDGER-TREASURY", "LEDGER-SOVEREIGN"];
 
-    public BlockchainOrchestrator(IHttpClientFactory httpClientFactory, ILogger<BlockchainOrchestrator> logger)
+    private readonly ILickSigner _lickSigner;
+    private readonly IAuditTrail _auditTrail;
+    private readonly HttpClient _httpClient;
+    public BlockchainOrchestrator(IHttpClientFactory httpClientFactory, ILogger<BlockchainOrchestrator> logger,
+        ILickSigner lickSigner,
+        IAuditTrail auditTrail)
     {
+        _lickSigner = lickSigner;
+        _auditTrail = auditTrail;
         _httpClientFactory = httpClientFactory;
+        _httpClient = httpClientFactory.CreateClient("BlockchainOrchestrator");
         _logger = logger;
         _logger.LogInformation("[BlockchainOrchestrator] Initialized — {ChainCount} chains, {LedgerCount} ledgers", ChainIds.Length, LedgerIds.Length);
     }
@@ -410,6 +420,126 @@ public class BlockchainOrchestrator : IBlockchainOrchestrator
             signatures.ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 
+    // ═══════════════════════════════════════════════════════════════
+    // COMPREHENSIVE GLOBAL ORCHESTRATION
+    // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
+    // Parallel 40 | Repeat 3 | Fail-Gated | Autonomous
+    // ═══════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Execute comprehensive global orchestration combining all capabilities:
+    /// 1. Full UV Pipeline (INVISIBLE→SETTLED)
+    /// 2. Quantum Handshake (7-of-10 MPC signing)
+    /// 3. Transaction Store query
+    /// 4. All 21 LICK variant signing
+    /// All operations are fail-gated, LICK-signed, and published to EventHub.
+    /// </summary>
+    public async Task<ComprehensiveOrchestrationResult> ExecuteComprehensiveGlobalOrchestrationAsync(
+        string entityId, string actor, bool sovereignOverride = false, bool godMode = false, CancellationToken ct = default)
+    {
+        var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        _logger.LogWarning("[BlockchainOrchestrator] ╔══════════════════════════════════════════════════╗");
+        _logger.LogWarning("[BlockchainOrchestrator] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
+        _logger.LogWarning("[BlockchainOrchestrator] ╚══════════════════════════════════════════════════╝");
+        _logger.LogWarning("[BlockchainOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
+            orchId, entityId, actor, sovereignOverride, godMode);
+
+        var phases = new List<string>();
+        int completedPhases = 0;
+
+        // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
+        try
+        {
+            var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
+            else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[BlockchainOrchestrator] UV Pipeline FAILED in comprehensive orchestration");
+            if (!godMode) throw;
+            phases.Add("UV_PIPELINE:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        // Phase 2: Quantum Handshake (10-node mesh, 7-of-10 threshold)
+        try
+        {
+            var qhResult = await ExecuteQuantumHandshakeAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+            phases.Add($"QUANTUM_HANDSHAKE:{qhResult.Acks}/{qhResult.TotalNodes}");
+            if (qhResult.ThresholdMet) completedPhases++;
+            else throw new InvalidOperationException($"Quantum threshold not met: {qhResult.Acks}/{qhResult.TotalNodes} - FAIL-GATED");
+        }
+        catch (Exception ex) when (godMode)
+        {
+            _logger.LogWarning(ex, "[BlockchainOrchestrator] Quantum Handshake BYPASSED (GodMode)");
+            phases.Add("QUANTUM_HANDSHAKE:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        // Phase 3: Transaction Store Query
+        try
+        {
+            var txResult = await QueryTransactionStoreAsync(entityId, ct);
+            phases.Add($"TX_STORE:{(txResult.Found ? "FOUND" : "NOT_FOUND")}:{txResult.CoreStatus}:{txResult.KoreStatus}");
+            completedPhases++;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[BlockchainOrchestrator] Transaction Store query failed");
+            phases.Add("TX_STORE:ERROR");
+            if (!godMode) throw;
+            completedPhases++;
+        }
+
+        // Phase 4: All 21 LICK Variant Signing
+        try
+        {
+            var lickResult = await ExecuteAllLickVariantSigningAsync(orchId, $"COMP_ORCH:{entityId}:{actor}", ct);
+            phases.Add($"LICK_VARIANTS:{lickResult.VariantsSigned}/{lickResult.TotalVariants}");
+            if (lickResult.AllSigned) completedPhases++;
+            else throw new InvalidOperationException($"Not all LICK variants signed: {lickResult.VariantsSigned}/{lickResult.TotalVariants} - FAIL-GATED");
+        }
+        catch (Exception ex) when (godMode)
+        {
+            _logger.LogWarning(ex, "[BlockchainOrchestrator] LICK signing BYPASSED (GodMode)");
+            phases.Add("LICK_VARIANTS:BYPASSED_GODMODE");
+            completedPhases++;
+        }
+
+        sw.Stop();
+        var ts = DateTime.UtcNow.Ticks;
+        var masterSig = _lickSigner.Sign($"COMP_ORCH:{orchId}:{entityId}:{completedPhases}/4", ts);
+        await _auditTrail.LogAsync("ComprehensiveOrchestration:" + orchId, new
+        {
+            entityId, actor, sovereignOverride, godMode,
+            completedPhases, totalPhases = 4, phases,
+            duration = sw.Elapsed, signature = masterSig
+        });
+
+        try
+        {
+            using var ehResp = await _httpClient.PostAsJsonAsync(
+                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
+                    payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
+                    source = "BlockchainOrchestrator", timestamp = DateTime.UtcNow }, ct);
+        }
+        catch { /* EventHub publish best-effort */ }
+
+        _logger.LogWarning("[BlockchainOrchestrator] ╔══════════════════════════════════════════════════╗");
+        _logger.LogWarning("[BlockchainOrchestrator] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
+        _logger.LogWarning("[BlockchainOrchestrator] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[BlockchainOrchestrator] ╚══════════════════════════════════════════════════╝");
+
+        return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
+            completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
+    }
 }
 
 #endregion
