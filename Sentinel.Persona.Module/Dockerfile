@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Sentinel.Persona.Module/Sentinel.Persona.Module.csproj", "Sentinel.Persona.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 RUN dotnet restore "Sentinel.Persona.Module/Sentinel.Persona.Module.csproj"
