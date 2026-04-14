@@ -58,7 +58,7 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("GlobalRailSyncOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("GlobalRailSyncOrchestrator");
         _logger = logger;
         _httpClientFactory = httpClientFactory;
     }
@@ -234,6 +234,7 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
         {
             _logger.LogError(_orchEx, "[GlobalRailSyncOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
+
 
 
             return new GlobalRailSyncOrchestrationResult(false, new GlobalRailSyncResult(false, 0, 0, KnownRails.Length, KnownRails), 0, 0, ex.Message);
@@ -528,8 +529,11 @@ public class GlobalRailSyncOrchestrator : IGlobalRailSyncOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)

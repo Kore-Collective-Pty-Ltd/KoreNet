@@ -63,7 +63,7 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
-        _httpClient = _httpClientFactory.CreateClient("GlobalUvOrchestrator");
+        _httpClient = httpClientFactory.CreateClient("GlobalUvOrchestrator");
         _logger = logger;
         _httpClientFactory = httpClientFactory;
     }
@@ -199,6 +199,7 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
         {
             _logger.LogError(_orchEx, "[GlobalUvOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
         }
+
 
 
             return new GlobalUvOrchestrationResult(0, 0, 0, false, DateTime.UtcNow);
@@ -493,8 +494,11 @@ public class GlobalUvOrchestrator : IGlobalUvOrchestrator
         try
         {
             var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
-            phases.Add($"UV_PIPELINE:{(uvResult.FullySettled ? "SETTLED" : "INCOMPLETE")}");
-            if (uvResult.FullySettled) completedPhases++;
+            if (uvResult.FullySettled)
+            {
+                phases.Add("UV_PIPELINE:SETTLED");
+                completedPhases++;
+            }
             else throw new InvalidOperationException("UV Pipeline did not reach SETTLED state - FAIL-GATED");
         }
         catch (Exception ex)
