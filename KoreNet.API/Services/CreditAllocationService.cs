@@ -517,8 +517,9 @@ namespace KoreNet.API.Services
                 using var scope = _scopeFactory.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
 
+                var normalizedSwiftCode = swiftCode.ToUpperInvariant();
                 var entity = await dbContext.BicDirectory
-                    .FirstOrDefaultAsync(b => b.SwiftBic == swiftCode, ct);
+                    .FirstOrDefaultAsync(b => b.SwiftBic == normalizedSwiftCode, ct);
 
                 if (entity != null)
                 {
